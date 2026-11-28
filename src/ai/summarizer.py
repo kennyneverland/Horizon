@@ -482,6 +482,8 @@ class DailySummarizer:
         if not items:
             return self._generate_empty_summary(date, total_fetched, labels, language)
 
+        # 这一段的格式（H1 与统计行引用块）被 tests/test_summarizer.py 断言住：
+        # 改标题或统计行的写法，要在同一个 PR 里同步改那里的断言。
         if language == "zh":
             # 标题只写日期与星期：早报 09:02 起跑、数据到 09:40 才齐，
             # 写任何固定时刻都会与正文对不上。
@@ -926,6 +928,8 @@ class DailySummarizer:
         if not items:
             return self._generate_empty_summary(date, total_fetched, labels, language)
 
+        # 推送正文的这一屏同样被 tests/test_summarizer.py 断言住：
+        # 改这里的标题或统计行，要在同一个 PR 里同步改那里的断言。
         if language == "zh":
             # 推送正文的第一屏就是这个标题：品牌一行、刊期一行。
             header = (
@@ -1127,6 +1131,8 @@ class DailySummarizer:
         self, date: str, total_fetched: int, labels: dict, language: str = "en"
     ) -> str:
         """Generate summary when no high-scoring items were found."""
+        # 空摘要这一屏也有断言（tests/test_summarizer.py 的 empty 用例）：
+        # 改这里的 header 或统计行，要在同一个 PR 里同步改断言。
         header = (
             f"# 新闻早报 {date} {_weekday_cn(date, long=True)}"
             if language == "zh"
