@@ -15,6 +15,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -155,3 +156,48 @@ def test_counts_line_lists_all_three_categories(monkeypatch, pm, slept, capsys):
     assert "bad_code=1" in err
     assert "取到 1 只" in err
     assert payload["focus_pos"]["网络票"]["gain60"].startswith("+")
+
+
+def test_http_404_is_bad_code_and_not_retried(monkeypatch, pm, slept):
+    calls: list[str] = []
+
+    def fake(req, timeout=None):
+        calls.append(req.full_url)
+        raise urllib.error.HTTPError(req.full_url, 404, "Not Found", None, None)
+
+    monkeypatch.setattr(pm.urllib.request, "urlopen", fake)
+
+    hit, reason = pm._kline_60_with_retry("000001")
+
+    assert (hit, reason) == (None, "bad_code")
+    assert len(calls) == 1, "源站没有这个代码，重试变不出数据"
+
+
+def test_http_503_is_net_error_and_retried(monkeypatch, pm, slept):
+    calls: list[str] = []
+
+    def fake(req, timeout=None):
+        calls.append(req.full_url)
+        raise urllib.error.HTTPError(req.full_url, 503, "Service Unavailable", None, None)
+
+    monkeypatch.setattr(pm.urllib.request, "urlopen", fake)
+
+    hit, reason = pm._kline_60_with_retry("000001")
+
+    assert (hit, reason) == (None, "net_error")
+    assert len(calls) == 1 + len(pm._KLINE_RETRY_DELAYS)
+
+
+def test_empty_klines_is_bad_code_not_short_history(monkeypatch, pm, slept):
+    calls: list[str] = []
+
+    def fake(req, timeout=None):
+        calls.append(req.full_url)
+        return _Resp(json.dumps({"data": {"klines": []}}).encode())
+
+    monkeypatch.setattr(pm.urllib.request, "urlopen", fake)
+
+    hit, reason = pm._kline_60_with_retry("000001")
+
+    assert (hit, reason) == (None, "bad_code"), "空 K 线是代码的问题，不是次新股"
+    assert len(calls) == 1
