@@ -54,9 +54,12 @@ CALENDAR_DIR = Path("data/calendar")
 
 
 def save_events(events: List[Dict[str, Any]], day: str, root: Path = CALENDAR_DIR) -> bool:
-    """把某天的三星落盘，供次日早报读。写不进去只丢一天，不抛。"""
-    if not events:
-        return False
+    """把某天的三星落盘，供次日早报读。空列表也写，写不进去只丢一天，不抛。
+
+    空档是「今天查过、确实没有三星」的证据：次日页面取不到时，靠它才分得清
+    「确定没有」与「没取到」。所以只有调用方确认页面取到时才该进来（``page_ok``）；
+    取不到页面时写空档，等于把「没取到」记成「确定没有」。
+    """
     try:
         root = Path(root)
         root.mkdir(parents=True, exist_ok=True)
@@ -177,22 +180,21 @@ def archive_exists(day: str, root: Path = CALENDAR_DIR) -> bool:
         return False
 
 
-def calendar_note(
-    day: str, count: int, page_ok: bool, archived: bool
-) -> Tuple[str, str]:
-    """日志该写哪一种「没有」——三种情形不许共用一句话。
+def calendar_note(day: str, page_ok: bool, archived: bool) -> Tuple[str, str]:
+    """日志该写哪一种「没有」——两种情形不许共用一句话。
 
-    * ``count`` 有数：正常注入；
     * 页面取到了、或存档在：这时说「无事件」是确定的结论；
     * 页面取不到、也没有存档：这次只是没取到，不能据此判断那天没有事件。
+
+    「有事件」那一态不在这里：它由注入处（``main.py``）逐条打「日历事件进检索」，
+    多给一个 ``count`` 参数只会得到一条产品里永远走不到的分支。两句话都用 ``day``，
+    不写死「昨日」——补跑旧日期时，「昨日」会说错日子。
     """
-    if count:
-        return "dim", f"日历事件进检索：{day} {count} 条"
     if page_ok or archived:
         return "dim", f"日历无 {day} 三星事件，跳过注入"
     return (
         "yellow",
-        f"日历页取不到、{day} 也没有存档：本次未注入，不能据此判断昨日无事件",
+        f"日历页取不到、{day} 也没有存档：本次未注入，不能据此判断 {day} 无事件",
     )
 
 

@@ -6,11 +6,15 @@
 「昨天没有数据落地」——读日志的人不会再去查，那天的题材就静默地少了，而三处
 画面全都正常。
 
-三态在这里各钉一条，全部不碰网络：
+这条线要跨日才成立，所以有三层证据：
 
-* `fetch_calendar` 取不到返回 `None`，取到就返回页面（哪怕页面上一个三星都没有）；
-* `archive_exists` 分出「次日没有存档」与「存档在」；
-* `calendar_note` 三种情形给三句不同的话，只有「确实没取到」才用 yellow。
+* `fetch_calendar` 取不到返回 `None`，取到就返回页面（哪怕一个三星都没有）；
+* `save_events` 对空列表也落档——空档是「今天查过、确实没有」的证据，
+  次日页面取不到时，靠它才分得清「确定没有」与「没取到」；
+* `archive_exists` 分出「没有存档」与「存档在」；
+* `calendar_note` 给两种「没有」两句不同的话，只有确实没取到才用 yellow。
+
+全部不碰网络。
 """
 
 from __future__ import annotations
@@ -70,40 +74,56 @@ def test_archive_exists_separates_missing_from_present(tmp_path):
     assert calendar.archive_exists("2026-11-27", root=tmp_path) is True
 
 
-def test_note_when_events_were_found():
-    level, text = calendar.calendar_note("2026-11-27", 3, page_ok=True, archived=False)
+def test_empty_events_still_write_an_archive(tmp_path):
+    """空列表也要落档：那是「查过、确实没有」的证据，不是「没查到」。"""
+    assert calendar.save_events([], "2026-11-27", root=tmp_path) is True
+    assert calendar.archive_exists("2026-11-27", root=tmp_path) is True
+    assert calendar.load_events("2026-11-27", root=tmp_path) == []
+
+
+def test_confirmed_zero_survives_a_day_with_no_page(tmp_path):
+    """D 日页面取到、零事件 → 落空档；D+1 页面取不到，仍落在「确定没有」那句。"""
+    calendar.save_events([], "2026-11-27", root=tmp_path)
+    archived = calendar.archive_exists("2026-11-27", root=tmp_path)
+    level, text = calendar.calendar_note("2026-11-27", page_ok=False, archived=archived)
     assert level == "dim"
-    assert "3 条" in text
+    assert "无 2026-11-27 三星事件" in text
 
 
 def test_note_confirmed_empty_when_the_page_was_read():
     """页面取到了、昨日没有三星：这是确定的「没有」，不该报警。"""
-    level, text = calendar.calendar_note("2026-11-27", 0, page_ok=True, archived=False)
+    level, text = calendar.calendar_note("2026-11-27", page_ok=True, archived=False)
     assert level == "dim"
     assert "无 2026-11-27 三星事件" in text
 
 
 def test_note_confirmed_empty_when_only_the_archive_was_read():
-    """页面取不到，但昨日存档在：仍属确定结论。"""
-    level, text = calendar.calendar_note("2026-11-27", 0, page_ok=False, archived=True)
+    """页面取不到，但昨日存档在（含空档）：仍属确定结论。"""
+    level, text = calendar.calendar_note("2026-11-27", page_ok=False, archived=True)
     assert level == "dim"
     assert "无 2026-11-27 三星事件" in text
 
 
 def test_note_unknown_when_nothing_was_fetched_or_archived():
     """页面取不到、存档也没有：只能说「这次没取到」，不许说「没有事件」。"""
-    level, text = calendar.calendar_note("2026-11-27", 0, page_ok=False, archived=False)
+    level, text = calendar.calendar_note("2026-11-27", page_ok=False, archived=False)
     assert level == "yellow"
     assert "取不到" in text
     assert "不能据此判断" in text
     assert "无 2026-11-27 三星事件" not in text
 
 
-def test_the_three_notes_are_three_different_sentences():
-    """验收条件本身：三种造数下的日志三句不同。"""
+def test_unknown_note_names_the_day_twice_and_never_says_yesterday():
+    """补跑旧日期时不能把日子说错：前后两半用同一个 day，且不许出现「昨日」。"""
+    _, text = calendar.calendar_note("2026-10-09", page_ok=False, archived=False)
+    assert text.count("2026-10-09") == 2
+    assert "昨日" not in text
+
+
+def test_the_two_notes_are_two_different_sentences():
+    """验收条件本身：两种造数下的日志两句不同。"""
     texts = {
-        calendar.calendar_note("2026-11-27", 2, page_ok=True, archived=False)[1],
-        calendar.calendar_note("2026-11-27", 0, page_ok=True, archived=False)[1],
-        calendar.calendar_note("2026-11-27", 0, page_ok=False, archived=False)[1],
+        calendar.calendar_note("2026-11-27", page_ok=True, archived=False)[1],
+        calendar.calendar_note("2026-11-27", page_ok=False, archived=False)[1],
     }
-    assert len(texts) == 3
+    assert len(texts) == 2
