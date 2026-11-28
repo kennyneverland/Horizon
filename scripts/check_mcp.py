@@ -5,6 +5,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
+from pathlib import Path
+
+# README 里写的是 `python scripts/check_mcp.py`；这样跑时 sys.path[0] 是 scripts/，
+# 仓库根不在路径上，下一行的 `from src.mcp...` 会直接 ModuleNotFoundError。
+# 这里补两行引导，让脚本在任何 cwd 下都能按 README 的写法跑通（A4 复现时撞到的）。
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.mcp.horizon_adapter import resolve_horizon_path
 from src.mcp.server import hz_get_metrics

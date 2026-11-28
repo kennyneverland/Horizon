@@ -42,7 +42,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 # scripts/ 只作兜底放末尾：这 5 个模块只住在 scripts/ 下，仓库根置顶供 `from src...` 解析。
 sys.path.append(str(Path(__file__).resolve().parent))
@@ -309,12 +309,18 @@ def _name_code_map(payload: Dict[str, Any]) -> Dict[str, str]:
     return out
 
 
-def _kline_60(code: str) -> Optional[Dict[str, str]]:
+def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
     """60 日涨幅与距 60 日高点，用日线收盘算。
 
     连板网那两列没标口径，这里统一按收盘价：涨幅取第 61 根到最新一根，
     高点取最近 60 根收盘里的最高。个别票会和它差零点几个点。取不到返回
-    None，页面上就不显示这两项，不拿估算值填。
+    ``(None, reason)``，页面上就不显示这两项，不拿估算值填。
+
+    ``reason`` 把「没取到」分成三类，因为三类处置完全不同：``net_error`` 是接口
+    没连上，值得退避重试；``short_history`` 是上市不满 61 个交易日、本来就没有
+    60 日口径，重试多少次都一样；``bad_code`` 是代码在源站查不到或价格字段异常，
+    属于数据问题，同样不该重试。三类混成一个 None 时，日志只剩一句「N 只未取到」，
+    每次都要人工翻接口日志才知道该不该重试。
     """
     query = urllib.parse.urlencode(
         {
@@ -332,7 +338,7 @@ def _kline_60(code: str) -> Optional[Dict[str, str]]:
             data = json.loads(resp.read().decode("utf-8", "replace"))
     except Exception as exc:  # noqa: BLE001 - 少一只不影响别的
         print(f"kline({code}) failed: {exc}", file=sys.stderr)
-        return None
+        return None, "net_error"
     closes: List[float] = []
     for line in (data.get("data") or {}).get("klines") or []:
         parts = str(line).split(",")
@@ -343,16 +349,32 @@ def _kline_60(code: str) -> Optional[Dict[str, str]]:
         except ValueError:
             continue
     if len(closes) < 61:
-        return None
+        return None, "short_history"
     last, base, high = closes[-1], closes[-61], max(closes[-60:])
     prev = closes[-2]
     if base <= 0 or high <= 0 or prev <= 0:
-        return None
+        return None, "bad_code"
     return {
         "today": f"{(last / prev - 1) * 100:+.1f}%",
         "gain60": f"{(last / base - 1) * 100:+.1f}%",
         "from_high": f"{(last / high - 1) * 100:+.1f}%",
-    }
+    }, "ok"
+
+
+# 只对 net_error 退避重试：两次，合计 1.2 秒。次新与坏代码重试多少次都是同一个结果，
+# 整趟晚报不该为它们多花时间。
+_KLINE_RETRY_DELAYS = (0.3, 0.9)
+
+
+def _kline_60_with_retry(code: str) -> Tuple[Optional[Dict[str, str]], str]:
+    """取 60 日位置；只有 ``net_error`` 退避重试，另外两类直接返回。"""
+    hit, reason = _kline_60(code)
+    for delay in _KLINE_RETRY_DELAYS:
+        if reason != "net_error":
+            break
+        time.sleep(delay)
+        hit, reason = _kline_60(code)
+    return hit, reason
 
 
 def _fill_focus_position(payload: Dict[str, Any], read: Any) -> None:
@@ -368,10 +390,13 @@ def _fill_focus_position(payload: Dict[str, Any], read: Any) -> None:
     codes = _name_code_map(payload)
     missing = 0
 
+    counts = {"ok": 0, "net_error": 0, "short_history": 0, "bad_code": 0}
+
     def merge(name: str, code: str, keep: set) -> None:
         """取日线，把缺的补上。keep 里的字段不覆盖——面板那份是源站原值。"""
         nonlocal missing
-        hit = _kline_60(code)
+        hit, reason = _kline_60_with_retry(code)
+        counts[reason] += 1
         if not hit:
             missing += 1
             return
@@ -404,8 +429,19 @@ def _fill_focus_position(payload: Dict[str, Any], read: Any) -> None:
                     continue
                 merge(name, code, set())
 
-    if missing:
-        print(f"focus_pos: {missing} 只未取到日线", file=sys.stderr)
+    if missing or counts["ok"]:
+        print(
+            f"focus_pos: 未取到日线 {missing} 只"
+            f"（net_error={counts['net_error']}, short_history={counts['short_history']}"
+            f", bad_code={counts['bad_code']}），取到 {counts['ok']} 只",
+            file=sys.stderr,
+        )
+    if counts["net_error"]:
+        print(
+            f"::warning::focus_pos: {counts['net_error']} 只因子线接口网络错误未取到，"
+            f"已退避重试 {len(_KLINE_RETRY_DELAYS)} 次",
+            file=sys.stderr,
+        )
 
 
 _PCT_2PLUS_RE = re.compile(r"(\d+\.\d{2,})%")
