@@ -22,3 +22,4 @@ Anything reviewers should pay attention to?
 - [ ] I explained the change clearly
 - [ ] I kept the PR focused and easy to review
 - [ ] I tested the change locally when applicable
+- [ ] Changed any output format (page / push / card / title)? Then the assertions in `tests/test_summarizer.py` are updated in this same PR（动了输出格式 → 同步改 `test_summarizer` 断言）
