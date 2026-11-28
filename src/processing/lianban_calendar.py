@@ -16,7 +16,7 @@ import json
 import logging
 import re
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..models import GoogleNewsConfig
 
@@ -54,9 +54,12 @@ CALENDAR_DIR = Path("data/calendar")
 
 
 def save_events(events: List[Dict[str, Any]], day: str, root: Path = CALENDAR_DIR) -> bool:
-    """把某天的三星落盘，供次日早报读。写不进去只丢一天，不抛。"""
-    if not events:
-        return False
+    """把某天的三星落盘，供次日早报读。空列表也写，写不进去只丢一天，不抛。
+
+    空档是「今天查过、确实没有三星」的证据：次日页面取不到时，靠它才分得清
+    「确定没有」与「没取到」。所以只有调用方确认页面取到时才该进来（``page_ok``）；
+    取不到页面时写空档，等于把「没取到」记成「确定没有」。
+    """
     try:
         root = Path(root)
         root.mkdir(parents=True, exist_ok=True)
@@ -153,13 +156,46 @@ async def fetch_page(client) -> str:
     return resp.text
 
 
-async def fetch_events(client, day: str, cutoff: str = CUTOFF) -> List[Dict[str, Any]]:
-    """抓日历页并解析。取不到就返回空，早报照常出。"""
+async def fetch_calendar(client) -> Optional[str]:
+    """抓一次日历页；取不到返回 ``None``。
+
+    ``None`` 与「页面取到、但没有三星事件」是两件事：前者不知道那天有没有事件，
+    后者是确定的「没有」。以前两者都返回空串，早报日志就把「没取到」讲成「没有」。
+    """
     try:
-        return parse(await fetch_page(client), day, cutoff)
+        return await fetch_page(client)
     except Exception as exc:  # noqa: BLE001 - 少一份日历，不能拖垮早报
-        logger.warning("连板网日历取不到（%s）：%s", day, exc)
-        return []
+        logger.warning("连板网日历取不到：%s", exc)
+        return None
+
+
+def archive_exists(day: str, root: Path = CALENDAR_DIR) -> bool:
+    """那天有没有留过存档。
+
+    没有存档时，「无事件」只说明第二天没东西可读，不说明那天真的没有三星事件。
+    """
+    try:
+        return (Path(root) / f"{day}.json").is_file()
+    except OSError:
+        return False
+
+
+def calendar_note(day: str, page_ok: bool, archived: bool) -> Tuple[str, str]:
+    """日志该写哪一种「没有」——两种情形不许共用一句话。
+
+    * 页面取到了、或存档在：这时说「无事件」是确定的结论；
+    * 页面取不到、也没有存档：这次只是没取到，不能据此判断那天没有事件。
+
+    「有事件」那一态不在这里：它由注入处（``main.py``）逐条打「日历事件进检索」，
+    多给一个 ``count`` 参数只会得到一条产品里永远走不到的分支。两句话都用 ``day``，
+    不写死「昨日」——补跑旧日期时，「昨日」会说错日子。
+    """
+    if page_ok or archived:
+        return "dim", f"日历无 {day} 三星事件，跳过注入"
+    return (
+        "yellow",
+        f"日历页取不到、{day} 也没有存档：本次未注入，不能据此判断 {day} 无事件",
+    )
 
 
 def to_queries(
