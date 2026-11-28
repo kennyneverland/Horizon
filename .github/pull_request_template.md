@@ -22,3 +22,4 @@ Anything reviewers should pay attention to?
 - [ ] I explained the change clearly
 - [ ] I kept the PR focused and easy to review
 - [ ] I tested the change locally when applicable
+- [ ] 动了输出格式（H1 / 统计行 / 空摘要）→ 同步改 `tests/test_summarizer.py` 的断言
