@@ -194,7 +194,7 @@ def calendar_note(day: str, page_ok: bool, archived: bool) -> Tuple[str, str]:
         return "dim", f"日历无 {day} 三星事件，跳过注入"
     return (
         "yellow",
-        f"日历页取不到、{day} 也没有存档：本次未注入，不能据此判断 {day} 无事件",
+        f"{day} 没有日历存档，当天页面也取不到：本次未注入，不能据此判断 {day} 无事件",
     )
 
 

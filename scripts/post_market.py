@@ -319,7 +319,7 @@ def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
     ``reason`` 把「没取到」分成三类，因为三类处置完全不同：``net_error`` 是接口
     没连上，值得退避重试；``short_history`` 是上市不满 61 个交易日、本来就没有
     60 日口径，重试多少次都一样；``bad_code`` 是代码在源站查不到或价格字段异常，
-    属于数据问题，同样不该重试。三类混成一个 None 时，日志只剩一句「N 只未取到」，
+    属于数据问题，同样不该重试——它的入口有三处：空 K 线、HTTP 400/404、价格字段 ≤ 0。三类混成一个 None 时，日志只剩一句「N 只未取到」，
     每次都要人工翻接口日志才知道该不该重试。
     """
     query = urllib.parse.urlencode(
@@ -336,6 +336,12 @@ def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
         req = urllib.request.Request(f"{_EM_KLINE}?{query}", headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as exc:  # noqa: BLE001 - 少一只不影响别的
+        # 400/404 是「源站没有这个代码」：重试不会把退市股变出来。5xx / 403 / 429
+        # 才是网络或限流，那才值得再试两次。
+        reason = "bad_code" if exc.code in (400, 404) else "net_error"
+        print(f"kline({code}) failed: {exc}", file=sys.stderr)
+        return None, reason
     except Exception as exc:  # noqa: BLE001 - 少一只不影响别的
         print(f"kline({code}) failed: {exc}", file=sys.stderr)
         return None, "net_error"
@@ -348,6 +354,10 @@ def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
             closes.append(float(parts[1]))
         except ValueError:
             continue
+    if not closes:
+        # 一根 K 线都没有：这个代码在源站查不到（写错、退市、换了市场），不是次新股。
+        # 让 short_history 吞掉它，日志就会把「代码错了」讲成「上市不满 61 天」。
+        return None, "bad_code"
     if len(closes) < 61:
         return None, "short_history"
     last, base, high = closes[-1], closes[-61], max(closes[-60:])
