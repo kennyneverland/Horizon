@@ -87,7 +87,7 @@ def test_short_history_is_not_retried(monkeypatch, pm, slept):
     assert len(calls) == 1, "次新股重试多少次都是同一个结果，不该退避重试"
 
 
-def test_bad_code_is_not_retried(monkeypatch, pm, slept):
+def test_bad_code_is_not_retried(monkeypatch, pm, slept, capsys):
     calls: list[str] = []
 
     def fake(req, timeout=None):
@@ -100,6 +100,8 @@ def test_bad_code_is_not_retried(monkeypatch, pm, slept):
 
     assert (hit, reason) == (None, "bad_code")
     assert len(calls) == 1
+    # 明细要能查到：价格 ≤ 0 这条入口以前是静默的
+    assert "non-positive price" in capsys.readouterr().err
 
 
 def test_net_error_is_retried_with_backoff(monkeypatch, pm, slept):
@@ -188,7 +190,7 @@ def test_http_503_is_net_error_and_retried(monkeypatch, pm, slept):
     assert len(calls) == 1 + len(pm._KLINE_RETRY_DELAYS)
 
 
-def test_empty_klines_is_bad_code_not_short_history(monkeypatch, pm, slept):
+def test_empty_klines_is_bad_code_not_short_history(monkeypatch, pm, slept, capsys):
     calls: list[str] = []
 
     def fake(req, timeout=None):
@@ -201,3 +203,5 @@ def test_empty_klines_is_bad_code_not_short_history(monkeypatch, pm, slept):
 
     assert (hit, reason) == (None, "bad_code"), "空 K 线是代码的问题，不是次新股"
     assert len(calls) == 1
+    # 以前这条入口完全静默，日志只剩计数
+    assert "empty klines" in capsys.readouterr().err
