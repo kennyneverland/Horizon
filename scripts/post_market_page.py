@@ -546,6 +546,17 @@ def _lhb_map(payload: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
 _FOCUS_ORDER = ("主线", "活跃", "潜伏")
 
 
+def _risk_html(payload: Dict[str, Any]) -> str:
+    """明日风险：模型写的一段话，已在 post_market 侧过完数字校验。
+
+    空字符串表示今天没有可写的风险，或者校验没过——两种情况都不出这一节。
+    """
+    text = str(payload.get("risk_text") or "").strip()
+    if not text:
+        return ""
+    return "<h2>明日风险</h2><div class='read'><p>" + _esc(text) + "</p></div>"
+
+
 def _focus_html(
     focus: Dict[str, Any],
     meta: Dict[str, Dict[str, Any]],
@@ -1293,6 +1304,7 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
 {_lhb_html(payload)}
 {_regulatory_html(payload)}
 {focus_html}
+{_risk_html(payload)}
 {pick_section}
 {renqi_section}
 <footer>
