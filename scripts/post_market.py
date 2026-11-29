@@ -339,6 +339,8 @@ def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
     except urllib.error.HTTPError as exc:  # noqa: BLE001 - 少一只不影响别的
         # 400/404 是「源站没有这个代码」：重试不会把退市股变出来。5xx / 403 / 429
         # 才是网络或限流，那才值得再试两次。
+        # 429 是限流：0.3/0.9 秒之后再来几乎必然再被限，还会加重限流。现在沿用重试
+        # 只因没有任何 429 命中记录；等有了，改成秒级退避或不重试（见 A4b 复盘 P2.5）。
         reason = "bad_code" if exc.code in (400, 404) else "net_error"
         print(f"kline({code}) failed: {exc}", file=sys.stderr)
         return None, reason
@@ -357,12 +359,17 @@ def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
     if not closes:
         # 一根 K 线都没有：这个代码在源站查不到（写错、退市、换了市场），不是次新股。
         # 让 short_history 吞掉它，日志就会把「代码错了」讲成「上市不满 61 天」。
+        print(f"kline({code}) failed: empty klines", file=sys.stderr)
         return None, "bad_code"
     if len(closes) < 61:
         return None, "short_history"
     last, base, high = closes[-1], closes[-61], max(closes[-60:])
     prev = closes[-2]
     if base <= 0 or high <= 0 or prev <= 0:
+        print(
+            f"kline({code}) failed: non-positive price (base={base} high={high} prev={prev})",
+            file=sys.stderr,
+        )
         return None, "bad_code"
     return {
         "today": f"{(last / prev - 1) * 100:+.1f}%",
