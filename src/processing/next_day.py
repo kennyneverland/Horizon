@@ -2,7 +2,7 @@
 
 The evening brief answers "where is the money going tomorrow" with three named
 buckets — 主线 (running, with continuity), 活跃 (moved today, unproven) and
-蓄势 (not moved yet, structure ready). The morning digest answers "what
+潜伏 (not moved yet, structure ready; not a next-day candidate). The digest answers "what
 happened", and it answers it from headline wording alone. The two never met:
 on 2026-11-19 the brief named six themes and the 11-20 digest touched one of
 them, because a theme the brief called a 主线 only reaches the digest when that
@@ -16,7 +16,7 @@ as the theme index, and a missing page simply means the digest runs as before.
 
 Two things the block is *not* used for. It does not replace the digest's theme
 match — a name list from yesterday is not a match for today's headline. And it
-does not turn 蓄势 into recommendations: those are stocks that have not moved,
+does not turn 潜伏 into recommendations: those are stocks that have not moved,
 and presenting them as tomorrow's buys is the one reading the brief itself
 refuses to make.
 """
@@ -53,8 +53,12 @@ BLOCK_RE = re.compile(
 # render_matrix 已经把「据 X 月 X 日晚报」印在块头，读者自己看得见是哪一天的
 # 判断，不需要这里替它猜「多久以前还算数」。
 LOOKBACK_DAYS = 12
-BUCKET_ORDER = ("主线", "活跃", "蓄势")
-# 晚报「蓄势」用的是板块名，早报用的是连板网题材库的名字，两套口径字面不通。
+# 2026-11-29 晚报把「蓄势」改名「潜伏」：那一池本来就不是次日热点候选。
+# 早报要回看前几个交易日的页面，那些页面还是旧词，所以读取端两个词都认，
+# 统一归到「潜伏」，否则改名当天早报的潜伏类会整块消失。
+BUCKET_ALIAS = {"蓄势": "潜伏"}
+BUCKET_ORDER = ("主线", "活跃", "潜伏")
+# 晚报「潜伏」用的是板块名，早报用的是连板网题材库的名字，两套口径字面不通。
 # 这张表只收两类对应：晚报自己写明了的（「轻工制造（对应当日题材 家电）」），
 # 和一边确实包含另一边的（光刻机 ⊂ 半导体设备）。联想性的对应一律不收——
 # 把「通用设备」认成「机器人」会把「无新消息」误报成「有覆盖」，那是假证据。
@@ -205,7 +209,7 @@ def _related(late_theme: str, morning_theme: str) -> bool:
 
 
 _SECTION_RE = re.compile(
-    r"<h2>\s*明日关注\s*·\s*(蓄势|主线|活跃)\s*</h2>(.*?)(?=<h2>|<footer|</main>)",
+    r"<h2>\s*明日关注\s*·\s*(蓄势|潜伏|主线|活跃)\s*</h2>(.*?)(?=<h2>|<footer|</main>)",
     re.S,
 )
 _ITEM_RE = re.compile(r"<div class='wl'>(.*?)</div>\s*(?=<div class='wl'>|</div>|$)", re.S)
@@ -252,7 +256,7 @@ def _parse_page(page: str) -> Optional[Dict[str, Any]]:
                 }
             )
         if rows:
-            buckets[bucket] = rows
+            buckets[BUCKET_ALIAS.get(bucket, bucket)] = rows
     if not buckets:
         return None
     return {"version": 0, "buckets": buckets, "blocked": []}
@@ -301,25 +305,35 @@ def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     if not doc:
         return {}
     raw = doc.get("buckets") or {}
+    canon: Dict[str, List[Any]] = {}
+    for key, rows in raw.items():
+        canon.setdefault(BUCKET_ALIAS.get(str(key), str(key)), []).extend(rows or [])
     out: Dict[str, List[Dict[str, Any]]] = {}
     for bucket in BUCKET_ORDER:
         rows = []
-        for row in raw.get(bucket) or []:
+        for row in canon.get(bucket) or []:
             if not isinstance(row, dict):
                 continue
             theme = str(row.get("theme") or "").strip()
             if not theme:
                 continue
+            names: List[str] = []
+            roles: List[str] = []
+            for s in row.get("stocks") or []:
+                name = str(s.get("name") if isinstance(s, dict) else s).strip()
+                if not name:
+                    continue
+                names.append(name)
+                roles.append(str(s.get("role") or "").strip() if isinstance(s, dict) else "")
             rows.append(
                 {
                     "theme": theme,
                     "badge": str(row.get("badge") or "").strip(),
                     "signal": str(row.get("signal") or "").strip(),
-                    "stocks": [
-                        str(s.get("name") if isinstance(s, dict) else s).strip()
-                        for s in (row.get("stocks") or [])
-                        if str(s.get("name") if isinstance(s, dict) else s).strip()
-                    ],
+                    "stocks": names,
+                    # 主线内部的主攻／补涨，与 stocks 一一对齐。旧页面没有这一列，
+                    # 缺省补空串，渲染时按主攻处理。
+                    "roles": roles,
                 }
             )
         if rows:
@@ -352,6 +366,7 @@ def cross(
                     "theme": row["theme"],
                     "badge": row["badge"],
                     "stocks": row["stocks"],
+                    "roles": row.get("roles") or [],
                     "matched": hit,
                     "stories": len(hit),
                 }
@@ -379,7 +394,7 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
     reading 无新消息 is a call the reader would otherwise never hear about,
     because the digest only prints themes it has a headline for.
 
-    Three groups only: 主线 / 蓄势 / 活跃. ``cross`` still returns ``fresh``
+    Three groups only: 主线 / 活跃 / 潜伏. ``cross`` still returns ``fresh``
     (the digest's themes that no bucket named) because that is what tells a
     caller the buckets missed something, but it is not rendered here — the
     block had grown a fourth heading whose one line was a comma-joined list of
@@ -408,7 +423,7 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
         except ValueError:
             short = source
         lines.extend([f"*据 {short} 晚报，不是今日盘面*", ""])
-    order = ["主线", "蓄势", "活跃"]
+    order = ["主线", "活跃", "潜伏"]
     grouped: Dict[str, List[Dict[str, Any]]] = {name: [] for name in order}
     for row in rows:
         grouped.setdefault(str(row.get("bucket") or ""), []).append(row)
@@ -417,7 +432,9 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
         items = grouped.get(bucket) or []
         if not items:
             continue
-        lines.append(f"**{bucket}：**")
+        # 潜伏不是次日热点候选，这一行必须写明，否则读者会把它当成明天的题材。
+        suffix = "（潜伏池，非今日热点候选）" if bucket == "潜伏" else ""
+        lines.append(f"**{bucket}：**{suffix}")
         for row in items:
             theme = row["theme"]
             if row.get("badge"):
@@ -426,7 +443,12 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             news = "、".join(row.get("matched") or [])
             if news:
                 parts.append(_cell(news))
-            stocks = "、".join(row.get("stocks") or [])
+            names = row.get("stocks") or []
+            roles = row.get("roles") or []
+            roles = list(roles) + [""] * (len(names) - len(roles))
+            stocks = "、".join(
+                f"{n}（补涨）" if r == "补涨" else n for n, r in zip(names, roles)
+            )
             if stocks:
                 parts.append(_cell(stocks))
             lines.append("- " + " — ".join(parts))
