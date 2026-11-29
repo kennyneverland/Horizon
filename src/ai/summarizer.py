@@ -1,7 +1,10 @@
 """Daily summary generation — pure programmatic rendering."""
 
+import asyncio
 import html
+import logging
 import re
+from datetime import datetime
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 from urllib.parse import quote, urlsplit
@@ -10,13 +13,42 @@ from .localization import normalize_language
 from ..models import ContentItem
 from ..processing.ashare_themes import NEGATIVE, NEUTRAL, POSITIVE, source_footer
 from ..processing.conduction import direction_note
+from ..processing import market_calendar, next_day, session
+from ..processing.asia_open import OPEN_BELL as ASIA_OPEN_BELL, fetch_asia_open
 from ..processing.overnight import fetch_overnight
-from ..processing.premarket import fetch_premarket
-from ..processing.digest_rules import (
-    TECH_CHILD_IDS,
-    TECH_PARENT_TITLE,
-    nest_tech_sections,
+from ..processing.premarket import PAGE_READY as PREMARKET_READY, fetch_premarket
+from ..processing import opening
+
+logger = logging.getLogger(__name__)
+
+
+_WEEKDAYS_CN = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+_WEEKDAYS_CN_LONG = (
+    "星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日",
 )
+# 早间要闻补充挂在这个板块的新闻之后，作为它的子板块。
+CHINA_MARKET_PROFILE = "china-market"
+
+# 解禁规模印成「0.0亿元」等于没说：那天的金额小到四舍五入成零，读者拿不到任何
+# 信息，却要多读一对括号。只在金额确实为零时丢掉，别的数字照常保留。
+_ZERO_NOTE = re.compile(r"^0+(?:\.0+)?\s*亿元?$")
+
+
+def _weekday_cn(date: str, *, long: bool = False) -> str:
+    """``2026-11-23`` → ``周一``（``long=True`` 时 ``星期一``）；解析不了返回空串。"""
+    try:
+        day = datetime.strptime(str(date)[:10], "%Y-%m-%d")
+    except (TypeError, ValueError):
+        return ""
+    return (_WEEKDAYS_CN_LONG if long else _WEEKDAYS_CN)[day.weekday()]
+
+
+def _is_weekend(date: str) -> bool:
+    """周六、周日；解析不了按工作日处理（宁可多印一块，不要因为日期格式少印）。"""
+    try:
+        return datetime.strptime(str(date)[:10], "%Y-%m-%d").weekday() >= 5
+    except (TypeError, ValueError):
+        return False
 
 
 _CJK = r"[\u4e00-\u9fff\u3400-\u4dbf]"
@@ -31,6 +63,34 @@ def _escape_markdown(value: object) -> str:
     escaped = html.escape(str(value), quote=True)
     escaped = _MARKDOWN_SPECIAL.sub(r"\\\1", escaped)
     return _MARKDOWN_BLOCK_START.sub(r"\1\\\2", escaped)
+
+
+def _pct_value(raw: object) -> float:
+    """``"-16.1%"`` 与 ``-16.1`` 都读成 ``-16.1``：两个源一个给字符串一个给浮点。"""
+    try:
+        return float(str(raw).strip().rstrip("%"))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _title_grams(title: object) -> set[str]:
+    """标题去标点后取相邻两字，用来比「说的是不是同一件事」。"""
+    text = re.sub(r"[^\w\u4e00-\u9fff]+", "", str(title or "")).lower()
+    return {text[i : i + 2] for i in range(len(text) - 1)}
+
+
+def _same_topic(left: object, right: object) -> bool:
+    """短标题的措辞基本被长标题包住时，判为同题。
+
+    「沪深北交易所调整融资保证金比例」有 14 个二元组，其中 11 个出现在
+    「沪深北交易所降低融资保证金比例下限至80%…」里，重合 0.79；而
+    「沪深北交易所优化退市制度」与它只重合 0.45。阈值取 0.6。
+    """
+    first, second = _title_grams(left), _title_grams(right)
+    if len(first) < 4 or len(second) < 4:
+        return False
+    shared = len(first & second)
+    return shared >= 4 and shared / min(len(first), len(second)) >= 0.6
 
 
 def _quote_block(text: str) -> str:
@@ -78,7 +138,70 @@ def _member_label(member: object) -> str:
     return _escape_markdown(raw)
 
 
-def _render_theme_annotation(themes: list) -> str:
+def _board_rank(label: str) -> int:
+    """``3连板`` → 3，``首板`` → 1。只用来排序。"""
+    if label == "首板":
+        return 1
+    digits = re.sub(r"\D", "", label or "")
+    return int(digits) if digits else 0
+
+
+def _carrier_line(theme: dict, members: list, brief_doc: object) -> str:
+    """题材行下面那行「市场载体」：晚报说这条线今天真被买了哪些票。
+
+    只在「这些票还没出现在本行成员里」时出现——重复的不印，成员表长度与来源
+    一个字都不动。载体是证据，不是推荐：所以带上晚报的题材名与涨停家数，让
+    读者看得见这是盘面口径，不是本行标题的复述。
+    """
+    if not brief_doc:
+        return ""
+    name = str(theme.get("name") or "").strip()
+    if not name:
+        return ""
+    try:
+        carrier = next_day.carriers(brief_doc, name)
+    except Exception:  # noqa: BLE001 - 载体缺一行不影响正文
+        return ""
+    if not carrier:
+        return ""
+    # 成员是「旋极信息（300324）」这种带代码的字符串，movers 里只有名字。
+    # 直接比字符串永远对不上，去重会失效——先把括号和代码剥掉再比。
+    have = set()
+    for m in members or []:
+        raw = str(m.get("name") if isinstance(m, dict) else m).strip()
+        hit = _TICKER_RE.match(raw)
+        have.add((hit.group(1) if hit else raw).replace(" ", "").strip())
+    extra = [
+        m
+        for m in carrier.get("movers") or []
+        if str(m.get("name") or "").replace(" ", "") not in have
+    ]
+    if not extra:
+        return ""
+    leader = carrier.get("leader") or ""
+    extra.sort(
+        key=lambda m: (
+            0 if str(m.get("name") or "") == leader else 1,
+            -_board_rank(str(m.get("board") or "")),
+        )
+    )
+    label = f"市场载体（{carrier.get('theme') or ''}"
+    if carrier.get("count"):
+        label += f" {carrier['count']} 家涨停"
+    label += "）"
+    names = []
+    for m in extra[:4]:
+        bit = _escape_markdown(str(m.get("name") or ""))
+        board = str(m.get("board") or "")
+        if board:
+            bit += f" {board}"
+        if board and _board_rank(board) >= 3:
+            bit += " · 位置偏高"
+        names.append(bit)
+    return "  - " + label + "：" + "、".join(names)
+
+
+def _render_theme_annotation(themes: list, brief_doc: object = None) -> str:
     """One heading per direction, one line per theme, one disclaimer at the end.
 
     Before, three brackets shared a single paragraph — ticker, reason,
@@ -102,6 +225,9 @@ def _render_theme_annotation(themes: list) -> str:
             if members:
                 parts.append("、".join(_member_label(m) for m in members))
             lines.append("- " + " · ".join(parts))
+            carrier_line = _carrier_line(theme, members, brief_doc)
+            if carrier_line:
+                lines.append(carrier_line)
         blocks.append("\n".join(lines))
     pending = [
         theme
@@ -119,7 +245,6 @@ def _render_theme_annotation(themes: list) -> str:
         blocks.append("\n".join(lines))
     if not blocks:
         return ""
-    blocks.append("*题材为规则匹配、方向为模型推测，非投资建议*")
     return "\n\n".join(blocks)
 
 
@@ -157,9 +282,15 @@ LABELS = {
         "themes": "Themes",
         "premarket": "Overnight tape",
         "overnight_map": "US movers → A-share themes",
+        "morning_news": "Morning headlines we did not cover",
         "overnight_asof": "US close {date}",
         "calendar": "Today's calendar",
+        "asia_open": "Asia open",
+        "asia_closed": "Asia closed today",
+        "cn_closed": "China A-shares closed today ({reason}); opening moves and today's themes are not printed",
+        "cn_closed_noreason": "China A-shares closed today; opening moves and today's themes are not printed",
         "premarket_note": "Backdrop only; the map is not a recommendation",
+        "overnight_closed": "US market closed yesterday for {reason}",
         "selected_items": "From {total} items, {selected} important content pieces were selected",
         "empty_analyzed": "Analyzed {total} items, but none met the importance threshold.",
         "empty_body": (
@@ -174,7 +305,7 @@ LABELS = {
         ),
     },
     "zh": {
-        "header": "Kenny's Horizon 每日精选新闻速递",
+        "header": "Kenny's Horizon 新闻精选早报",
         "source": "来源",
         "background": "背景",
         "discussion": "社区讨论",
@@ -183,9 +314,16 @@ LABELS = {
         "themes": "A股题材",
         "premarket": "隔夜外围",
         "overnight_map": "关键个股 → A股映射",
+        "morning_news": "要闻补充",
         "overnight_asof": "美东 {date} 收盘",
         "calendar": "今日日历",
+        "asia_open": "亚太今日开盘",
+        "asia_closed": "亚太今日休市",
+        "cn_closed": "**今日 A 股休市（{reason}）**：开盘异动与今日关注题材不印",
+        "cn_closed_noreason": "**今日 A 股休市**：开盘异动与今日关注题材不印",
+        "opening_title": "开盘异动",
         "premarket_note": "隔夜情绪参考，非题材推荐",
+        "overnight_closed": "昨夜美股因{reason}休市",
         "selected_items": "从 {total} 条内容中筛选出 {selected} 条重要资讯。",
         "empty_analyzed": "已分析 {total} 条内容，但没有达到重要性阈值的条目。",
         "empty_body": (
@@ -324,6 +462,7 @@ class DailySummarizer:
         date: str,
         total_fetched: int,
         language: str = "en",
+        opening_snapshot: Optional[Dict] = None,
     ) -> str:
         """Generate daily summary in Markdown format.
 
@@ -341,22 +480,47 @@ class DailySummarizer:
         labels = LABELS.get(language, LABELS["en"])
 
         if not items:
-            return self._generate_empty_summary(date, total_fetched, labels)
+            return self._generate_empty_summary(date, total_fetched, labels, language)
 
-        header = (
-            f"# {labels['header']} - {date}\n\n"
-            f"> {labels['selected_items'].format(total=total_fetched, selected=len(items))}\n\n"
-            "---\n\n"
-        )
+        # 这一段的格式（H1 与统计行引用块）被 tests/test_summarizer.py 断言住：
+        # 改标题或统计行的写法，要在同一个 PR 里同步改那里的断言。
+        if language == "zh":
+            # 标题只写日期与星期：早报 09:02 起跑、数据到 09:40 才齐，
+            # 写任何固定时刻都会与正文对不上。
+            header = (
+                f"# 新闻早报 {date} {_weekday_cn(date, long=True)}\n\n"
+                f"> {labels['selected_items'].format(total=total_fetched, selected=len(items))}\n\n"
+                "---\n\n"
+            )
+        else:
+            header = (
+                f"# {labels['header']} - {date}\n\n"
+                f"> {labels['selected_items'].format(total=total_fetched, selected=len(items))}\n\n"
+                "---\n\n"
+            )
 
         toc_sections = []
         body_sections = []
         view = self.build_view(items, language)
+        # 早盘页一次请求就够：隔夜映射、今早要闻与今日日历共用同一份，重复请求
+        # 只会多撞一次 429。要闻要落进中国股市板块，所以取数得排在正文之前。
+        # 09:02 起跑，早盘页 09:25 才定稿：等到定稿再读，别拿半份快照。
+        brief = await fetch_premarket(at=PREMARKET_READY) if language == "zh" else None
+        morning_placed = False
         for group in view.groups:
             profile_name = _escape_markdown(group.name)
             if language == "zh":
                 profile_name = _pangu(profile_name)
-            toc_entries = [f"**{profile_name}**"]
+            # 板块名用 span 挂样式：字号要压过下面的数字列表，同时保持与正文
+            # 板块标题同色。profile_name 已经过 _escape_markdown，这里不能再转义，
+            # 否则 span 的尖括号会被写成 \<。
+            # 板块名之后必须空一行：列表紧贴段落时，渲染器会把「1. …」当成
+            # 正文而不是有序列表，几条标题就挤在同一行里。
+            toc_entries = [
+                f'<span class="toc-group">{profile_name}</span>'
+                "（标题汇总如下，详情下滑阅读）",
+                "",
+            ]
             for view_item in group.items:
                 title = _escape_markdown(view_item.title)
                 if language == "zh":
@@ -366,6 +530,14 @@ class DailySummarizer:
                     f"\u2b50\ufe0f {view_item.score}/10"
                 )
             toc_sections.append("\n".join(toc_entries))
+            # 要闻补充跟在「中国股市」这份标题汇总之后，属于汇总区，不进正文详情区。
+            if language == "zh" and group.profile_id == CHINA_MARKET_PROFILE:
+                entries = self._morning_news_entries(items, labels, brief)
+                if entries:
+                    toc_sections.append(
+                        "\n".join([f"**{labels['morning_news']}**", "", *entries])
+                    )
+                    morning_placed = True
             body_sections.append(f"## {profile_name}\n\n")
             body_sections.extend(
                 self._format_item(
@@ -380,34 +552,104 @@ class DailySummarizer:
                 )
                 for view_item in group.items
             )
+        # 中国股市当天没有达标新闻时，没有可挂的汇总段落，退到汇总末尾。
+        if language == "zh" and not morning_placed:
+            entries = self._morning_news_entries(items, labels, brief)
+            if entries:
+                toc_sections.append(
+                    "\n".join([f"**{labels['morning_news']}**", "", *entries])
+                )
 
         toc = "\n\n".join(toc_sections) + "\n\n---\n\n"
-        premarket = await self._overnight_block(labels) if language == "zh" else ""
-        calendar = await self._calendar_block(labels) if language == "zh" else ""
-        body = header + premarket + calendar + toc + "".join(body_sections)
-        # lianban's CC BY 4.0 licence requires attribution wherever its member
-        # lists are shown; it only appears when a theme line was actually rendered.
-        if language == "zh" and any(
-            (item.metadata or {}).get("ashare_themes") for item in items
-        ):
-            body = body.rstrip("\n") + f"\n\n{_escape_markdown(source_footer())}\n"
-        text = normalize_language(body, language)
-        # The three technology groups render as one section with sub-headings
-        # rather than as peers of 财经新闻 and 中国股市.
-        child_names = set()
-        for profile_id in TECH_CHILD_IDS:
-            name = _escape_markdown(self.profile_name(profile_id, language))
-            if language == "zh":
-                name = _pangu(name)
-            child_names.add(name)
-        parent_title = _escape_markdown(
-            TECH_PARENT_TITLE.get(language, TECH_PARENT_TITLE["en"])
+        # 今天开不开市，是这一屏最先要回答的问题：休市时开盘异动与题材判断都
+        # 没有内容可给，日历与隔夜外围照旧。判据只认报价日期——开盘块当天落了
+        # 快照就是开市，没落才问一次东财；问不到是 None，不是休市。
+        trading: Optional[bool] = None
+        if language == "zh":
+            trading = True if opening_snapshot else self._trading_day(date)
+            if trading is None:
+                # 判不出来时两块的处理不一样：开盘块自己有 qdate 校验，取不到
+                # 就当天空着，可以照试；题材块读的是昨晚晚报，没有第二道校验，
+                # 只能不印——把昨日判断印在今天的标题下，比少一块更糟。
+                logger.warning(
+                    "Session state for %s unknown; today's themes withheld", date
+                )
+        banner = self._closed_banner(labels, date, trading) if language == "zh" else ""
+        premarket = (
+            await self._overnight_block(labels, brief, date) if language == "zh" else ""
+        )
+        opening_block = (
+            await self._opening_block(labels, date, opening_snapshot)
+            if language == "zh" and trading is not False
+            else ""
+        )
+        calendar = self._calendar_block(labels, brief) if language == "zh" else ""
+        # 晚报只读一次：三类桶和「市场载体」都要用，分两处各拉一遍没必要。
+        # trading_day 在这里传进去，省掉 load 内部再问一次东财。
+        self._brief_doc = None
+        if language == "zh":
+            try:
+                self._brief_doc = await asyncio.to_thread(
+                    next_day.load, date, trading_day=bool(trading)
+                )
+            except Exception as exc:  # noqa: BLE001 - 拿不到晚报不该拖垮早报
+                logger.warning("Next-day brief unavailable: %s", exc)
+        nextday = await self._next_day_block(items, date) if language == "zh" else ""
+        # 前缀辅助内容（今日日历、开盘异动、今日建议关注题材）连续排在新闻正文
+        # 之前，与五个板块之间用一条分隔线断开：它们回答「今天要注意什么」，
+        # 板块回答「发生了什么」，读者先扫前者再进正文。
+        aux = "\n\n".join(
+            block.rstrip() for block in (calendar, opening_block, nextday) if block.strip()
+        )
+        body = (
+            header + banner + premarket
+            + (aux + "\n\n---\n\n" if aux else "")
+            + toc + "".join(body_sections)
         )
         if language == "zh":
-            parent_title = _pangu(parent_title)
-        return nest_tech_sections(text, child_names, parent_title)
+            body += "\n\n---\n\n*本报告由 Kenny’s Horizon 智能体基于市场信息自动生成，不构成任何投资建议。*\n"
+        # 读者不需要看数据来源署名：题材成员已经内嵌在「今日建议关注题材」里，
+        # 页脚再挂一行只会把正文挤长。
+        text = normalize_language(body, language)
+        # 五个板块平级。科技三组过去被折成「其他科技行业动态」下的三级标题，
+        # 于是同一层目录里出现了两种颜色和字号（二级蓝、三级绿）；现在都走
+        # 二级标题，板块名一致放大，板块之间靠样式拉开间距。
+        return text
 
-    async def _overnight_block(self, labels: dict) -> str:
+    async def _next_day_block(self, items: List[ContentItem], date: str) -> str:
+        """昨晚晚报的三类判断，与今早的新闻覆盖交叉成一张坐标。
+
+        晚报回答的是「钱明天往哪走」，早报回答的是「今天发生了什么」，而早报只从
+        标题措辞里找答案。两边过去没有接口：2026-11-19 晚报点了六条线，11-20 早报
+        只碰上一条，因为一条被晚报称作主线的题材，只有当天恰好有对应的新闻才会出现
+        在早报里。
+
+        这里把晚报读回来做交叉，得到四格：有判断且有新闻、有判断但今天没新闻、
+        有新闻但晚报没点名。第三格是早报自己长出来的新苗头，缺了它，早报就退化
+        成复述昨晚的结论。
+        """
+        themes: List[str] = []
+        for item in items:
+            for theme in (item.metadata or {}).get("ashare_themes") or []:
+                name = str(theme.get("name") or "").strip()
+                if name and name not in themes:
+                    themes.append(name)
+        if not themes:
+            return ""
+        doc = getattr(self, "_brief_doc", None)
+        if not doc:
+            return ""
+        result = next_day.cross(doc, themes)
+        if not result.get("rows"):
+            return ""
+        block = next_day.render_matrix(result)
+        if not block:
+            return ""
+        return "\n\n---\n\n" + block
+
+    async def _overnight_block(
+        self, labels: dict, brief: Optional[dict] = None, date: str = ""
+    ) -> str:
         """Overnight US tape as backdrop, printed above the table of contents.
 
         Never a pick: across the five sessions to 2026-11-20, none of the
@@ -415,48 +657,196 @@ class DailySummarizer:
         (median rank 575), so the block carries the move and the map and says
         in one line that it is not a recommendation.
 
-        The source answers on weekends as well, so a Saturday digest prints
-        Friday's close and a Monday digest prints that same close again — which
-        is why the line names the session instead of the run date.
+        映射只取早盘页：那张表是连板网按当天题材热度自己排的，还带「当日热度
+        第N」——题材当天有没有进热度榜，是它比固定票单多出来的东西。取不到就不
+        印这一行，不用固定票单顶替（2026-11-28 周六印的就是固定票单，看着像隔夜
+        在给 A 股指路，其实跟当天主线无关）。
+
+        新浪那份仍要拉：五个指数和「美东 X 收盘」这个日期只有它给，早盘页不带。
         """
-        brief = await fetch_overnight()
-        if not brief:
-            return ""
-        lines: list[str] = []
-        indices = brief.get("indices") or []
+        # 亚太开盘与新浪互不依赖：一边断了，另一边照常。
+        # 港股 09:30 开盘：早报 09:02 起跑，不等到这一刻就会印成「（未开盘）」。
+        asia, sina = await asyncio.gather(
+            fetch_asia_open(at=ASIA_OPEN_BELL), fetch_overnight(), return_exceptions=True
+        )
+        if isinstance(asia, BaseException):
+            logger.warning("Asia open tape failed: %s", asia)
+            asia = None
+        if isinstance(sina, BaseException):
+            logger.warning("Overnight tape failed: %s", sina)
+            sina = None
+
+        # 昨夜休市时，前一交易日的涨跌对今早没有任何增量信息：把它印出来再加
+        # 一句「美东 11-25 收盘」，读者要先做一次日期换算才知道这条已经隔了一天。
+        # 只报原因，不报数。
+        holiday = (sina or {}).get("holiday") or {}
+        if holiday:
+            indices: list = []
+            mapping: list = []
+            close = ""
+        else:
+            indices = (brief or {}).get("indices") or []
+            mapping = (brief or {}).get("mapping") or []
+            close = (sina or {}).get("close_date") or ""
+            if not indices and sina:
+                indices = sina.get("indices") or []
+            # 映射只认早盘页。那张表是连板网当天自己排的：票、题材、以及题材后面
+            # 的「当日热度第N」都是当天的。新浪那份是 17 只固定票单加一张写死的
+            # 题材表，只在早盘页取不到时兜底，印出来却像「隔夜在给 A 股指路」——
+            # 2026-11-28 周六就是这样：早盘页挂着周五快照被日期校验丢弃，于是轮到
+            # 了固定票单，同一只票永远挂同一组题材，跟当天 A 股主线没有关系。
+            # 没有早盘页，这一行就不印；周末更不印（那天没有「隔夜」可言）。
+            if _is_weekend(date):
+                mapping = []
+
+        indices_line = ""
         if indices:
             tape = " ｜ ".join(
-                f"{_escape_markdown(row['name'])} {row['pct']:+.2f}%" for row in indices
+                f"{_escape_markdown(row['name'])} {_pct_value(row['pct']):+.2f}%"
+                for row in indices
             )
-            lines.append(f"**「{labels['premarket']}」** {tape}")
-        movers = brief.get("movers") or []
-        if movers:
+            indices_line = f"{labels['premarket']}：{tape}"
+        movers_line = ""
+        if mapping:
             rows = []
-            for row in movers:
-                label = f"{_escape_markdown(row['ticker'])} {row['pct']:+.2f}%"
-                themes = "·".join(_escape_markdown(name) for name in row["themes"])
+            for row in mapping:
+                label = f"{_escape_markdown(row['us'])} {_pct_value(row['pct']):+.2f}%"
+                themes = "、".join(
+                    f"{_escape_markdown(theme['name'])}·热度{theme['rank']}"
+                    if theme.get("rank")
+                    else _escape_markdown(theme["name"])
+                    for theme in row["themes"]
+                )
                 rows.append(f"{label}（{themes}）" if themes else label)
-            lines.append(f"**{labels['overnight_map']}**：" + " ｜ ".join(rows))
-        if not lines:
+            movers_line = f"{labels['overnight_map']}：" + " ｜ ".join(rows)
+
+        # 顺序按时间走：隔夜美股 → 个股映射 → 美东收盘那句注 → 今早亚太开盘。
+        # 亚太压到最后，因为它是这一屏里唯一「正在发生」的数据，紧挨着正文更好找。
+        lines: list[str] = []
+        if holiday:
+            reason = holiday.get("zh") or holiday.get("en") or ""
+            if reason:
+                lines.append(labels["overnight_closed"].format(reason=reason))
+        if indices_line:
+            lines.append(indices_line)
+        if movers_line:
+            lines.append(movers_line)
+
+        asia_line = self._asia_line(asia, labels, date)
+        if not lines and not asia_line:
             return ""
-        close = brief.get("close_date") or ""
         note = labels["premarket_note"]
         if close:
             note = f"{labels['overnight_asof'].format(date=close)} · {note}"
-        lines.append(f"*{note}*")
-        return _quote_block("\n\n".join(lines)) + "\n\n---\n\n"
+        # 这句注解释的是上面那几行美股数据，所以只在有美股行的时候才挂。
+        if indices_line or movers_line:
+            lines.append(f"*{note}*")
+        # 到了 09:30 这一刻，东京与首尔已交易一个半小时、台北半小时、香港刚开盘，
+        # 所以这行给的是各市场今日的开盘价，是全天唯一当日的数据。
+        if asia_line:
+            lines.append(asia_line)
+        return "\n\n".join(lines) + "\n\n---\n\n"
 
-    async def _calendar_block(self, labels: dict) -> str:
+    @staticmethod
+    def _asia_line(asia: Optional[dict], labels: dict, date: str) -> str:
+        """亚太那一行：开市的给开盘价，休市的给原因。
+
+        休市的市场过去是直接从这一行里消失的——2026-11-23 日本勤劳感谢日，
+        日经那一格没有出现，读者分不清是休市还是取数断了。现在它留在原位，
+        写成「日经225 因勤劳感谢日休市」；查不到原因就写「今日休市」，不编。
+
+        整行标题跟着内容走：一个开盘价都没有时，标题不能再叫「今日开盘」。
+        """
+        if not asia:
+            return ""
+        rows = asia.get("rows") or []
+        closed = asia.get("closed") or []
+        bits = [
+            f"{_escape_markdown(row['name'])} {row['last']:,.2f} {row['pct']:+.2f}%"
+            for row in rows
+        ]
+        for item in closed:
+            name = str(item.get("name") or "").strip()
+            if name:
+                bits.append(
+                    _escape_markdown(market_calendar.closed_line(name, date))
+                )
+        if not bits:
+            return ""
+        head = labels["asia_open"] if rows else labels["asia_closed"]
+        return f"{head}：{' ｜ '.join(bits)}"
+
+    @staticmethod
+    def _trading_day(date: str) -> Optional[bool]:
+        """今天 A 股开不开市。``None`` 是判不出来，不是休市。
+
+        判据与开盘块同一条：东财涨停池当天落了快照就是开市；没落才问一次
+        池子的报价日期。问不到就是 ``None``——调用方按「不印」处理，因为把
+        昨日晚报的判断印在今天的标题下，比少印一块更糟。
+        """
+        try:
+            return session.opened(date)
+        except Exception as exc:  # noqa: BLE001 - 判不出来不等于休市
+            logger.warning("Session probe failed for %s: %s", date, exc)
+            return None
+
+    @staticmethod
+    def _closed_banner(labels: dict, date: str, trading: Optional[bool]) -> str:
+        """今天 A 股休市时的一行提示，开市或判不出来时为空。
+
+        这块解释的是「下面为什么少了两块」。没有它，读者看到的是早报突然
+        不印开盘异动和题材，分不清是休市还是任务失败。
+        """
+        if trading is not False:
+            return ""
+        # 周末本来就不开市，读者不会以为是任务失败——2026-11-28 那份周六早报
+        # 印的是「周末版」，不该多一行「今日休市」。提示只给工作日休市：那才是
+        # 「今天该开盘却没开」的那种意外。
+        if _is_weekend(date):
+            return ""
+        why = market_calendar.reason(date, "CN")
+        key = "cn_closed" if why else "cn_closed_noreason"
+        text = labels[key].format(reason=why) if why else labels[key]
+        return f"{text}\n\n---\n\n"
+
+    async def _opening_block(
+        self, labels: dict, date: str, snapshot: Optional[Dict] = None
+    ) -> str:
+        """开盘五分钟：封板、炸板，与上一交易日同口径对比。
+
+        早报 09:35 触发，晚到开盘已经有形状，早到形状还是新闻。块是可选的：
+        任何一个源不通就整块不印，日志留一行诊断，第二天能查是哪个源断的。
+
+        ``snapshot`` 是 orchestrator 在流程开头就抓好的那一份。不自己再抓一次：
+        炸板池会随盘中推移继续变长，晚抓的炸板数偏高。
+        """
+        if snapshot is not None:
+            block = opening.render_block(snapshot, labels)
+            return f"{block}\n" if block else ""
+        compact = str(date or "").replace("-", "")
+        if len(compact) != 8:
+            return ""
+        try:
+            # snapshot 缺席（任务创建失败）时才走这里，同样按 09:40 读。
+            data = await opening.fetch_opening(compact, at=(9, 40))
+        except Exception as exc:  # noqa: BLE001 - 少一块不该让早报失败
+            logger.warning("Opening block unavailable: %s", exc)
+            return ""
+        block = opening.render_block(data, labels)
+        return f"{block}\n" if block else ""
+
+    def _calendar_block(self, labels: dict, brief: Optional[dict] = None) -> str:
         """Today's scheduled events, printed under the overnight tape.
 
         A calendar belongs in the morning: by 19:10 the limit-up board has
         already answered what happened today, and what the reader needs then is
-        tomorrow's list, not today's. The page carries the day's macro prints,
-        unlocks and ex-rights dates from 06:00, so 08:00 sees the whole set. On
-        a weekend the page has no snapshot and the block is skipped, which is
-        right: there is no session to schedule.
+        tomorrow's list, not today's. The calendar page lists the whole day —
+        new listings, ex-rights dates and unlocks, with the amount or the plan
+        attached — and keeps today's group through the session, so the morning run
+        sees the full set. The morning page's own list is not read at all: it
+        carries unlocks only and no amounts.
         """
-        brief = await fetch_premarket()
+        brief = brief or {}
         if not brief:
             return ""
         events = (brief.get("events") or "").strip()
@@ -466,19 +856,65 @@ class DailySummarizer:
         # Full-width brackets keep the macro line out of the Markdown escaper.
         if events:
             events = events.replace("(", "（").replace(")", "）")
-        lines: list[str] = []
+        # 前缀辅助块，层级低于五个新闻板块：标题用三级，宏观另起一行。
+        # 那天没有三星宏观时，标题也要留下：否则下面三类股票就是没头没尾的一串代码。
+        lines: list[str] = [f"### {labels['calendar']}"]
         if events:
-            lines.append(f"**「{labels['calendar']}」** {_escape_markdown(events)}")
+            lines.append(_escape_markdown(events))
         grouped: dict[str, list] = {}
         for row in calendar:
             grouped.setdefault(str(row.get("tag") or ""), []).append(row)
-        for tag, rows in grouped.items():
-            names = "、".join(
-                f"{_escape_markdown(row.get('name') or '')} {row.get('code') or ''}".strip()
-                for row in rows
+        # 当天能不能动手，比谁压力更大更要紧：新股申购要决定打不打，除权除息
+        # 改的是持仓的价格基准，限售解禁只是往后的供给。
+        order = {"新股申购": 0, "除权除息": 1, "限售解禁": 2}
+        for tag in sorted(grouped, key=lambda name: (order.get(name, 9), name)):
+            cells = []
+            for row in grouped[tag]:
+                cell = f"{_escape_markdown(row.get('name') or '')} {row.get('code') or ''}".strip()
+                note = str(row.get("note") or "").strip()
+                if note and not _ZERO_NOTE.match(note):
+                    cell += f"（{_escape_markdown(note)}）"
+                cells.append(cell)
+            lines.append(f"**{_escape_markdown(tag)}**：{'、'.join(cells)}")
+        return "\n\n".join(lines) + "\n\n"
+
+    def _morning_news_entries(
+        self, items: List[ContentItem], labels: dict, brief: Optional[dict] = None
+    ) -> list[str]:
+        """The morning headlines the digest does not already carry, as list rows.
+
+        The 09:25 snapshot is newer than most of the digest's own sources, but
+        it overlaps both with our items and with itself: the site listed
+        「沪深北交易所降低融资保证金比例下限至80%」 next to 「沪深北交易所调整融资
+        保证金比例」 as two separate lines. A headline is kept only when no
+        selected item and no earlier kept headline says the same thing, compared
+        on two-character grams so a reworded version still matches.
+        """
+        news = (brief or {}).get("news") or []
+        if not news:
+            return []
+        existing = [getattr(item, "title", "") for item in items]
+        kept: list[dict] = []
+        for row in news:
+            title = str(row.get("title") or "").strip()
+            if not title:
+                continue
+            if any(_same_topic(title, other) for other in existing):
+                continue
+            if any(_same_topic(title, other["title"]) for other in kept):
+                continue
+            kept.append({**row, "title": title})
+        if not kept:
+            return []
+        rows = []
+        for row in kept:
+            stamp = " ".join(
+                part
+                for part in (_escape_markdown(row.get("time") or ""), _escape_markdown(row.get("tone") or ""))
+                if part
             )
-            lines.append(f"**{_escape_markdown(tag)}**：{names}")
-        return _quote_block("\n\n".join(lines)) + "\n\n---\n\n"
+            rows.append(f"- **{stamp}** {_escape_markdown(row['title'])}")
+        return rows
 
     def generate_webhook_overview(
         self,
@@ -490,11 +926,15 @@ class DailySummarizer:
         """Generate a compact overview for multi-message webhook delivery."""
         labels = LABELS.get(language, LABELS["en"])
         if not items:
-            return self._generate_empty_summary(date, total_fetched, labels)
+            return self._generate_empty_summary(date, total_fetched, labels, language)
 
+        # 推送正文的这一屏同样被 tests/test_summarizer.py 断言住：
+        # 改这里的标题或统计行，要在同一个 PR 里同步改那里的断言。
         if language == "zh":
+            # 推送正文的第一屏就是这个标题：品牌一行、刊期一行。
             header = (
-                f"# {labels['header']} - {date}\n\n"
+                "# Kenny's Horizon\n\n"
+                f"# 新闻早报 {date} {_weekday_cn(date, long=True)}\n\n"
                 f"> 从 {total_fetched} 条内容中筛选出 {len(items)} 条重要资讯。\n\n"
                 "下面会按内容逐条发送详情，你可以只看感兴趣的标题。\n\n"
             )
@@ -644,19 +1084,17 @@ class DailySummarizer:
                 if language == "zh":
                     block_title = _pangu(block_title)
                     block_content = _pangu(block_content)
-                lines.extend(
-                    ["", _quote_block(f"**「{block_title}」** {block_content}")]
-                )
+                lines.extend(["", f"「{block_title}」 {block_content}"])
 
         # A-share theme lookup: a plain rule match, so it is labelled as inferred
         # and never phrased as advice. Only the Chinese digest carries it.
         if language == "zh":
             themes = (item.metadata or {}).get("ashare_themes") or []
-            theme_block = _render_theme_annotation(themes)
+            theme_block = _render_theme_annotation(
+                themes, getattr(self, "_brief_doc", None)
+            )
             if theme_block:
-                lines.extend(
-                    ["", _quote_block(f"**「{labels['themes']}」**\n\n{theme_block}")]
-                )
+                lines.extend(["", f"「{labels['themes']}」\n\n{theme_block}"])
 
         sources = artifact.sources if artifact else []
         if sources:
@@ -675,19 +1113,33 @@ class DailySummarizer:
             ]
 
         if analysis and analysis.tags:
+            # 标签是英文 hashtag，30 条每条末尾挂一行，对中文读者是噪音：他要看的是
+            # 这条讲了什么，不是 #Federal Reserve policy。收进 <details>，跟参考链接
+            # 一个处理，需要时点开，不要它占正文。
             tags_str = ", ".join(_format_tags(analysis.tags))
-            lines.append("")
-            lines.append(f"**{labels['tags']}**: {tags_str}")
+            lines += [
+                "",
+                f'<details><summary>{labels["tags"]}</summary>\n\n{tags_str}\n\n</details>',
+            ]
 
         lines.append("")
         lines.append("---")
 
         return "\n".join(lines) + "\n\n"
 
-    def _generate_empty_summary(self, date: str, total_fetched: int, labels: dict) -> str:
+    def _generate_empty_summary(
+        self, date: str, total_fetched: int, labels: dict, language: str = "en"
+    ) -> str:
         """Generate summary when no high-scoring items were found."""
+        # 空摘要这一屏也有断言（tests/test_summarizer.py 的 empty 用例）：
+        # 改这里的 header 或统计行，要在同一个 PR 里同步改断言。
+        header = (
+            f"# 新闻早报 {date} {_weekday_cn(date, long=True)}"
+            if language == "zh"
+            else f"# {labels['header']} - {date}"
+        )
         return (
-            f"# {labels['header']} - {date}\n\n"
+            f"{header}\n\n"
             f"> {labels['empty_analyzed'].format(total=total_fetched)}\n\n"
             + labels["empty_body"]
         )

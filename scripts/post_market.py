@@ -30,25 +30,50 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import html as _html
 import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# scripts/ 只作兜底放末尾：这 5 个模块只住在 scripts/ 下，仓库根置顶供 `from src...` 解析。
+sys.path.append(str(Path(__file__).resolve().parent))
 # 东财客户端住在 digest 包里（早报的日历块也用它），从脚本目录再上一层才够得着。
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from mainline_matrix import build as build_matrix  # noqa: E402
-from src.processing import eastmoney  # noqa: E402
-from lianban_extra import collect_extra, mcp_review  # noqa: E402
-from post_market_page import render_html  # noqa: E402
+from src.processing import eastmoney, focus_ledger, market_calendar, session  # noqa: E402
+from lianban_extra import (  # noqa: E402
+    _prev_value,
+    _row_by_prefix,
+    _strength_sorted,
+    collect_extra,
+    fetch_overseas,
+    high_position,
+    parse_signals,
+    pct_text,
+    render_day,
+)
+from renqi import collect as collect_renqi, push_lines as renqi_push_lines  # noqa: E402
+from catalysts import collect as collect_catalysts  # noqa: E402
+from catalysts import push_lines as catalyst_push_lines  # noqa: E402
+from post_market_page import (  # noqa: E402
+    _dissent_view,
+    _filter_pos,
+    _is_bond,
+    _lhb_map,
+    _loose,
+    _theme_meta,
+    render_html,
+)
+from stock_concepts import _is_weak as _concept_is_weak  # noqa: E402
 from stock_concepts import _norm as _theme_key  # noqa: E402
 from stock_concepts import load_index as load_concept_index  # noqa: E402
 from stock_concepts import fetch_stock as concept_fetch  # noqa: E402
@@ -173,6 +198,8 @@ def parse_kpi(doc: Dict[str, Any]) -> Dict[str, Any]:
     kpi["_license"] = doc.get("license")
     kpi["_updated_at"] = doc.get("updated_at")
     kpi["_status"] = doc.get("status_label")
+    # 当日题材的涨停家数：用来核第三方复盘正文里自报的数字，不用于展示。
+    kpi["_themes"] = doc.get("themes") or []
     return kpi
 
 
@@ -220,8 +247,12 @@ def parse_alerts(page: str) -> Dict[str, Any]:
     exchange flagged an abnormal move, which is the opposite of a reason to buy
     tomorrow; the list is parsed and printed as-is and never enters
     ``theme_watch``, ``candidates`` or the model's input, so it cannot leak into
-    the 活跃 bucket. Sorting is the site's: the names with the most limit-ups
-    this year come first, which is also the order a reader wants them in.
+    the 活跃 bucket.
+
+    排序要自己做。站点那份把当天最扎眼的一只（通常是跌停或严重异常波动）
+    置顶，后面才是按连板数降序——2026-11-26 首行华东重机 9 板，后面
+    26/22/17/14…，标题写「按今年连板数排序」就成了假话。这里按板数重排，
+    同板数保持站点原序，没有板数的排最后。
     """
     stamp = _ZAOPAN_SNAPSHOT_RE.search(page)
     items: List[Dict[str, Any]] = []
@@ -236,7 +267,384 @@ def parse_alerts(page: str) -> Dict[str, Any]:
                 "boards": int(hit.group(1)) if hit else None,
             }
         )
-    return {"snapshot": stamp.group(1) if stamp else "", "items": items}
+    ordered = sorted(items, key=lambda x: -(x.get("boards") or 0))
+    if ordered != items:
+        print(
+            "regulatory: 站点顺序不是按板数降序（首行 "
+            f"{(items[0].get('name') if items else '')} {items[0].get('boards') if items else ''}板），"
+            "已按今年连板数重排",
+            file=sys.stderr,
+        )
+    return {"snapshot": stamp.group(1) if stamp else "", "items": ordered}
+
+
+_EM_KLINE = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
+
+
+def _secid(code: str) -> str:
+    """6 开头是沪市，其余按深市算。北交所 4/8 开头暂不覆盖。"""
+    return f"1.{code}" if code.startswith("6") else f"0.{code}"
+
+
+def _name_code_map(payload: Dict[str, Any]) -> Dict[str, str]:
+    """票名 → 代码。focus 里的个股只有名字，取日线前得先把代码找回来。"""
+    out: Dict[str, str] = {}
+
+    def put(name: Any, code: Any) -> None:
+        key = str(name or "").replace(" ", "")
+        val = str(code or "").strip()
+        if key and len(val) == 6 and val.isdigit():
+            out.setdefault(key, val)
+
+    for item in (payload.get("lhb") or {}).get("items") or []:
+        put(item.get("name"), item.get("code"))
+    for block in (payload.get("filter") or {}).values():
+        for row in block.get("rows") or []:
+            put(row.get("name"), row.get("code"))
+    for card in (payload.get("extra") or {}).get("theme_members") or []:
+        for member in card.get("members") or []:
+            put(member.get("name"), member.get("code"))
+    for row in payload.get("em_zt") or []:
+        put(row.get("n"), row.get("c"))
+    return out
+
+
+def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
+    """60 日涨幅与距 60 日高点，用日线收盘算。
+
+    连板网那两列没标口径，这里统一按收盘价：涨幅取第 61 根到最新一根，
+    高点取最近 60 根收盘里的最高。个别票会和它差零点几个点。取不到返回
+    ``(None, reason)``，页面上就不显示这两项，不拿估算值填。
+
+    ``reason`` 把「没取到」分成三类，因为三类处置完全不同：``net_error`` 是接口
+    没连上，值得退避重试；``short_history`` 是上市不满 61 个交易日、本来就没有
+    60 日口径，重试多少次都一样；``bad_code`` 是代码在源站查不到或价格字段异常，
+    属于数据问题，同样不该重试——它的入口有三处：空 K 线、HTTP 400/404、价格字段 ≤ 0。三类混成一个 None 时，日志只剩一句「N 只未取到」，
+    每次都要人工翻接口日志才知道该不该重试。
+    """
+    query = urllib.parse.urlencode(
+        {
+            "secid": _secid(code),
+            "klt": 101,
+            "fqt": 1,
+            "lmt": 70,
+            "fields1": "f1,f2,f3",
+            "fields2": "f51,f53",
+        }
+    )
+    try:
+        req = urllib.request.Request(f"{_EM_KLINE}?{query}", headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as exc:  # noqa: BLE001 - 少一只不影响别的
+        # 400/404 是「源站没有这个代码」：重试不会把退市股变出来。5xx / 403 / 429
+        # 才是网络或限流，那才值得再试两次。
+        # 429 是限流：0.3/0.9 秒之后再来几乎必然再被限，还会加重限流。现在沿用重试
+        # 只因没有任何 429 命中记录；等有了，改成秒级退避或不重试（见 A4b 复盘 P2.5）。
+        reason = "bad_code" if exc.code in (400, 404) else "net_error"
+        print(f"kline({code}) failed: {exc}", file=sys.stderr)
+        return None, reason
+    except Exception as exc:  # noqa: BLE001 - 少一只不影响别的
+        print(f"kline({code}) failed: {exc}", file=sys.stderr)
+        return None, "net_error"
+    closes: List[float] = []
+    for line in (data.get("data") or {}).get("klines") or []:
+        parts = str(line).split(",")
+        if len(parts) < 2:
+            continue
+        try:
+            closes.append(float(parts[1]))
+        except ValueError:
+            continue
+    if not closes:
+        # 一根 K 线都没有：这个代码在源站查不到（写错、退市、换了市场），不是次新股。
+        # 让 short_history 吞掉它，日志就会把「代码错了」讲成「上市不满 61 天」。
+        print(f"kline({code}) failed: empty klines", file=sys.stderr)
+        return None, "bad_code"
+    if len(closes) < 61:
+        return None, "short_history"
+    last, base, high = closes[-1], closes[-61], max(closes[-60:])
+    prev = closes[-2]
+    if base <= 0 or high <= 0 or prev <= 0:
+        print(
+            f"kline({code}) failed: non-positive price (base={base} high={high} prev={prev})",
+            file=sys.stderr,
+        )
+        return None, "bad_code"
+    return {
+        "today": f"{(last / prev - 1) * 100:+.1f}%",
+        "gain60": f"{(last / base - 1) * 100:+.1f}%",
+        "from_high": f"{(last / high - 1) * 100:+.1f}%",
+    }, "ok"
+
+
+# 只对 net_error 退避重试：两次，合计 1.2 秒。次新与坏代码重试多少次都是同一个结果，
+# 整趟晚报不该为它们多花时间。
+_KLINE_RETRY_DELAYS = (0.3, 0.9)
+
+
+def _kline_60_with_retry(code: str) -> Tuple[Optional[Dict[str, str]], str]:
+    """取 60 日位置；只有 ``net_error`` 退避重试，另外两类直接返回。"""
+    hit, reason = _kline_60(code)
+    for delay in _KLINE_RETRY_DELAYS:
+        if reason != "net_error":
+            break
+        time.sleep(delay)
+        hit, reason = _kline_60(code)
+    return hit, reason
+
+
+def _fill_focus_position(payload: Dict[str, Any], read: Any) -> None:
+    """给明日关注里不在三张面板的票补 60 日位置。
+
+    面板免费只给前 5，模型从题材 members 选的票大多不在里面，页面上就少了
+    60日涨幅与距60日高点两项。这里按代码取日线现算，已有的一律不覆盖。
+    """
+    pos = payload.setdefault("focus_pos", {})
+    focus = (read or {}).get("focus") or {}
+    if not focus:
+        return
+    codes = _name_code_map(payload)
+    missing = 0
+
+    counts = {"ok": 0, "net_error": 0, "short_history": 0, "bad_code": 0}
+
+    def merge(name: str, code: str, keep: set) -> None:
+        """取日线，把缺的补上。keep 里的字段不覆盖——面板那份是源站原值。"""
+        nonlocal missing
+        hit, reason = _kline_60_with_retry(code)
+        counts[reason] += 1
+        if not hit:
+            missing += 1
+            return
+        cur = dict(pos.get(name) or {})
+        for key, val in hit.items():
+            if key not in keep and val:
+                cur[key] = val
+        pos[name] = cur
+
+    # 面板票的 60 日两项是源站原值，只补今日涨幅，不重算。
+    for block in (payload.get("filter") or {}).values():
+        for row in block.get("rows") or []:
+            name = str(row.get("name") or "").replace(" ", "")
+            code = str(row.get("code") or "").strip()
+            if name and len(code) == 6 and not (pos.get(name) or {}).get("today"):
+                merge(name, code, {"gain60", "from_high"})
+
+    # 模型选的票三项都缺，全补。
+    for bucket in focus.values():
+        for item in bucket or []:
+            for st in item.get("stocks") or []:
+                name = str(st.get("name") or "").replace(" ", "")
+                if not name:
+                    continue
+                cur = pos.get(name) or {}
+                if all(cur.get(k) for k in ("today", "gain60", "from_high")):
+                    continue
+                code = codes.get(name)
+                if not code:
+                    continue
+                merge(name, code, set())
+
+    if missing or counts["ok"]:
+        print(
+            f"focus_pos: 未取到日线 {missing} 只"
+            f"（net_error={counts['net_error']}, short_history={counts['short_history']}"
+            f", bad_code={counts['bad_code']}），取到 {counts['ok']} 只",
+            file=sys.stderr,
+        )
+    if counts["net_error"]:
+        print(
+            f"::warning::focus_pos: {counts['net_error']} 只因子线接口网络错误未取到，"
+            f"已退避重试 {len(_KLINE_RETRY_DELAYS)} 次",
+            file=sys.stderr,
+        )
+
+
+_PCT_2PLUS_RE = re.compile(r"(\d+\.\d{2,})%")
+# 活跃块的 tag 形如「食品安全 · 龙虎榜」，把来源那半截去掉只剩题材。
+_LHB_TAG_RE = re.compile(r"龙虎榜")
+# 「（对应当日题材 X）」是晚报内部的说法，搬到早报就指代错位（2026-11-28 早报
+# 把「快递概念（对应当日题材 先进封装）」整串当题材名印了出来）。提示词已经不
+# 让模型写，这里再兜一层：模型不照做时也不能漏到页面和 next-day-brief 里。
+_CROSS_REF_RE = re.compile(r"[（(]\s*对应当日题材[^）)]*[）)]")
+# 股权关系不是业务归属：这类标签只说明持股，不说明它属于哪条产业线。
+_EQUITY_TAG_RE = re.compile(r"参股|持股|参控|控股|举牌")
+
+
+def _round_review_pct(doc: Dict[str, Any]) -> Dict[str, Any]:
+    """第三方复盘的百分数统一到一位小数。
+
+    它的正文是照登的，不改判断，但同一份报告里同一个数会出现两种精度——
+    2026-11-26 写「炸板率 30.8511%」，别处写 30.9%，读者会当成两个数。
+    这里只收精度、不动口径：两位以上小数的百分数四舍五入到一位，改了什么
+    逐条写进日志，方便回头核对原文。
+    """
+    text = str(doc.get("ai_review") or "")
+    if not text:
+        return doc
+    hits: List[str] = []
+
+    def repl(match: "re.Match[str]") -> str:
+        before = match.group(0)
+        after = f"{float(match.group(1)):.1f}%"
+        if before != after:
+            hits.append(f"{before}→{after}")
+        return after
+
+    fixed = _PCT_2PLUS_RE.sub(repl, text)
+    if not hits:
+        return doc
+    print("review: 百分数精度统一 " + " · ".join(hits), file=sys.stderr)
+    out = dict(doc)
+    out["ai_review"] = fixed
+    return out
+
+
+def _reconcile_flow_pct(payload: Dict[str, Any]) -> None:
+    """主力净额表与龙虎榜里同一只票的涨跌幅必须是一个数。
+
+    两块都来自第三方信源，但是两个页面：一块是 today.html 的个股净额表，
+    一块是 lhb.html 的龙虎榜。2026-11-26 盛合晶微在净额表里 +18.35%、在
+    龙虎榜里 +18.9%，差 0.55 个百分点，读者会当成两个数。龙虎榜是交易所
+    披露口径，以它为准；差超过 0.3 个点就改，改了什么写进日志。
+    """
+    chg_of: Dict[str, str] = {}
+    for item in (payload.get("lhb") or {}).get("items") or []:
+        name = str(item.get("name") or "").replace(" ", "")
+        chg = str(item.get("chg") or "").strip()
+        if name and chg:
+            chg_of[name] = chg
+    if not chg_of:
+        return
+    flows = (payload.get("extra") or {}).get("flows") or {}
+    fixed: List[str] = []
+    for label, rows in flows.items():
+        if "个股" not in str(label):
+            continue
+        for row in rows or []:
+            name = str(row.get("name") or "").replace(" ", "")
+            ref = chg_of.get(name)
+            if not ref:
+                continue
+            cur, want = _num(row.get("pct")), _num(ref)
+            if cur is None or want is None or abs(cur - want) <= 0.3:
+                continue
+            fixed.append(f"{name} {row.get('pct')}→{ref}")
+            row["pct"] = ref
+    if fixed:
+        print(
+            "flow pct 与龙虎榜不一致，已按龙虎榜统一：" + " · ".join(fixed),
+            file=sys.stderr,
+        )
+
+
+def _theme_tokens(text: Any) -> List[str]:
+    """题材名拆成可匹配的词，括号里的别名也拆出来。"""
+    return [t for t in re.split(r"[^\w\u4e00-\u9fff]+", str(text or "")) if len(t) >= 2]
+
+
+def _theme_match(theme: Any, labels: Any) -> bool:
+    """题材名能不能对上这组标签（sector／themes／今日题材／原始概念）。
+
+    传进来单个字符串也按一个标签处理——直接迭代字符串会退化成逐字匹配。
+    """
+    tokens = _theme_tokens(theme)
+    if not tokens:
+        return False
+    if isinstance(labels, str):
+        labels = [labels]
+    for raw in labels or []:
+        label = str(raw or "").replace(" ", "")
+        # 单字标签会撞上任何含这个字的题材名（「业」就在「商业航天」里），
+        # 传进来的如果是字符串还会被逐字迭代，所以先挡掉。
+        if len(label) < 2:
+            continue
+        for token in tokens:
+            if token in label or label in token:
+                return True
+    return False
+
+
+def _prune_focus_lhb(focus: Dict[str, Any], payload: Dict[str, Any]) -> None:
+    """活跃里从龙虎榜来的票，题材对不上就剔掉。
+
+    2026-11-26「商业航天 4 家涨停」下面挂的是东方海洋（食品安全）和冰山冷热
+    （体育产业）：模型从 lhb 那一路取票，为了把题材填满，把对不上的票也塞了
+    进去，tag 自己写着「食品安全 · 龙虎榜」，跟组头打架。提示词里「对不上就
+    不许塞」这条模型没照做，这里按题材索引兜一层。
+
+    只在有证据时剔：sector、themes、今日题材、原始概念一个都查不到就留着
+    （fail-open）——宁可留一只存疑的票，也不因为索引没覆盖就删掉对的票。
+    """
+    rows = focus.get("活跃") or []
+    if not rows:
+        return
+    pos = _filter_pos(payload)
+    concepts = payload.get("concepts") or {}
+    codes = _name_code_map(payload)
+    members: Dict[str, set] = {}
+    for card in (payload.get("extra") or {}).get("theme_members") or []:
+        theme = str(card.get("theme") or "")
+        if theme:
+            members[theme] = {
+                str(m.get("name") or "").replace(" ", "")
+                for m in card.get("members") or []
+            }
+    dropped: List[str] = []
+    kept_items: List[Dict[str, Any]] = []
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+        theme = str(item.get("theme") or "")
+        kept: List[Dict[str, Any]] = []
+        for stock in item.get("stocks") or []:
+            if not isinstance(stock, dict):
+                continue
+            name = str(stock.get("name") or "").replace(" ", "")
+            tag = str(stock.get("tag") or "")
+            if "龙虎榜" not in tag or name in (members.get(theme) or set()):
+                kept.append(stock)
+                continue
+            hit = pos.get(name) or {}
+            cone = concepts.get(codes.get(name) or "") or {}
+            labels = (
+                [hit.get("sector")]
+                + list(cone.get("themes") or [])
+                + list(cone.get("today_themes") or [])
+                + list(cone.get("concepts") or [])
+            )
+            labels = [x for x in labels if x]
+            # 股权标签不算题材证据。「参股金融」只说明这家公司持有金融机构的股份，
+            # 不说明它是金融股：2026-11-27「金融」下面挂的九阳股份（tag 写「智能
+            # 家居」，注释自己写着「虽非纯金融」）就是靠这个概念标签过闸的。剔掉
+            # 这一路，它的 sector（家电）和概念（智能家居）都对不上金融，就该走。
+            labels = [x for x in labels if not _EQUITY_TAG_RE.search(str(x))]
+            # tag 是模型自己写的归属（「食品安全 · 龙虎榜」），它跟组头打架就已经
+            # 是自相矛盾，不必等索引。索引命中则优先信索引——索引没覆盖的票，
+            # 常常是 tag 写窄了而不是写错了。
+            tag_theme = _LHB_TAG_RE.sub("", tag).strip(" ·/、")
+            if labels and _theme_match(theme, labels):
+                kept.append(stock)
+                continue
+            if tag_theme and _theme_match(theme, tag_theme):
+                kept.append(stock)
+                continue
+            if not labels and not tag_theme:
+                kept.append(stock)
+                continue
+            reason = "、".join(str(x) for x in (labels or [tag_theme])[:2])
+            dropped.append(f"{theme}/{name}（{reason}）")
+        if kept:
+            entry = dict(item)
+            entry["stocks"] = kept
+            kept_items.append(entry)
+    focus["活跃"] = kept_items
+    if dropped:
+        print(
+            "focus: 龙虎榜票题材对不上，已剔除 " + " · ".join(dropped),
+            file=sys.stderr,
+        )
 
 
 def _payload_codes(payload: Dict[str, Any]) -> List[str]:
@@ -261,11 +669,50 @@ def _payload_codes(payload: Dict[str, Any]) -> List[str]:
     for card in (payload.get("extra") or {}).get("theme_members") or []:
         for member in card.get("members") or []:
             add(member.get("code"))
+    # 涨停池里的票大多不在面板和龙虎榜上，但它们是题材归位唯一的逐只来源，
+    # 所以也要进概念查询的范围。
+    for row in payload.get("em_zt") or []:
+        add(row.get("c"))
     return codes
 
 
+# attach_concepts runs up to three times in one brief: the base payload, the
+# Eastmoney limit-up pool, then the Eastmoney dragon-tiger swap. Every call used
+# to re-read the shipped index from disk, so every call started from the same
+# empty cache and re-fetched the same tickers from the site at 2.2s spacing:
+# run #21's predecessors logged 27 + 45 + 42 live fetches in a single brief, and
+# run #21 itself spent 18.6 minutes in this phase alone against a 4.8-minute
+# norm. One dict per process makes calls two and three cost only what they add.
+_CONCEPT_INDEX: Optional[Dict[str, Any]] = None
+_CONCEPT_DEADLINE: Optional[float] = None
+
+
+def _concept_index() -> Dict[str, Any]:
+    """The shipped index, read once and then mutated in place by every caller."""
+    global _CONCEPT_INDEX
+    if _CONCEPT_INDEX is None:
+        _CONCEPT_INDEX = load_concept_index()
+    return _CONCEPT_INDEX
+
+
+def _concept_deadline(budget_s: float) -> float:
+    """One clock for the whole process, not one per call.
+
+    Three calls each carrying their own 420s would still add up to twenty-one
+    minutes on a bad night. The first call starts the clock; the rest inherit
+    it, so the concept work is capped once for the run.
+    """
+    global _CONCEPT_DEADLINE
+    if _CONCEPT_DEADLINE is None:
+        _CONCEPT_DEADLINE = time.monotonic() + budget_s
+    return _CONCEPT_DEADLINE
+
+
 def attach_concepts(
-    payload: Dict[str, Any], fetch_missing: bool = True, save: bool = False
+    payload: Dict[str, Any],
+    fetch_missing: bool = True,
+    save: bool = False,
+    budget_s: float = 420.0,
 ) -> Dict[str, Dict[str, Any]]:
     """Ticker -> the themes it belongs to, read from the shipped index.
 
@@ -288,14 +735,22 @@ def attach_concepts(
     codes = _payload_codes(payload)
     if not codes:
         return {}
-    index = load_concept_index()
+    index = _concept_index()
     names = load_theme_names()
     stocks = index.setdefault("stocks", {})
     out: Dict[str, Dict[str, Any]] = {}
     fetched = 0
+    skipped = 0
+    deadline = _concept_deadline(budget_s)
     for code in codes:
         hit = concept_lookup(code, "", index, names)
         if hit.get("source") == "missing" and fetch_missing:
+            # A ticker with no concept page renders as unattributed, which is a
+            # block the page already handles. Spending the whole run's clock on
+            # it is not: run #21 was still inside this loop at minute 21.
+            if time.monotonic() >= deadline:
+                skipped += 1
+                continue
             name, concepts = concept_fetch(code)
             if concepts:
                 stocks[code] = [name, concepts]
@@ -303,6 +758,12 @@ def attach_concepts(
                 hit = concept_lookup(code, "", index, names)
         if hit.get("source") != "missing":
             out[code] = hit
+    if skipped:
+        print(
+            f"concepts: {budget_s:.0f}s budget spent, {skipped}/{len(codes)} ticker(s)"
+            " left unattributed",
+            file=sys.stderr,
+        )
     if fetched:
         print(f"concepts: {fetched}/{len(codes)} fetched live, {len(stocks)} in index")
         if save:
@@ -333,9 +794,37 @@ ROTATION_RULE = (
 # moved, and what happens next. The names to watch are a separate structure —
 # three buckets, because "already running", "not yet moving" and "moved today"
 # are three different bets, and a flat list makes the reader sort them himself.
+def _payload_date(payload: Dict[str, Any]) -> str:
+    """晚报的交易日。payload 顶层没有 date，日期挂在 kpi 下。"""
+    return str(((payload or {}).get("kpi") or {}).get("date") or (payload or {}).get("date") or "")
+
+
+def _is_friday(date: Any) -> bool:
+    """当天是不是周五。认不出日期就按不是处理，不凭空加规则。"""
+    try:
+        return datetime.strptime(str(date or "")[:10], "%Y-%m-%d").weekday() == 4
+    except (ValueError, TypeError):
+        return False
+
+
+def _friday_poem_rule(date: Any) -> str:
+    """周五固定自创一首。
+
+    一周最后一天的盘面由自己写四句，不借古人的句子——这是排期上的规矩，不是
+    每天可选的偏好，所以只在周五把这段接进 prompt，别的日子一个字都不出现。
+    """
+    if not _is_friday(date):
+        return ""
+    return (
+        "\n- **今天是周五：这一首必须自创。**不许引用现成诗句，也不许摘古人半句；"
+        "poem_from 固定写 《无题》、poem_by 固定写 周鼎（今）、poem_year 留空。"
+        "四句七言，第一、二、四句押韵，顺着起承转合写今天的盘面。"
+    )
+
+
 SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，不是数据播报。
 
-你会收到一份结构化 JSON：六个分类指数的涨跌、当日情绪与市场宽度、与前一日的变化、昨日涨停股今日表现、60 个交易日的宽度分布与今天所处的分位、产业线趋势、当日题材的驱动与龙头、主力资金流向、三张选股模板的候选、龙虎榜、外盘、连板网自己的次日推演与复盘正文。
+你会收到一份结构化 JSON：六个分类指数的涨跌、当日情绪与市场宽度、与前一日的变化、昨日涨停股今日表现、60 个交易日的宽度分布与今天所处的分位、产业线趋势、当日题材的驱动与龙头、主力资金流向、三张选股模板的候选、龙虎榜、外盘、当日盘中的政策与产业快讯（catalysts）、第三方信源自己的次日推演与复盘正文。
 
 读者明天要据此做判断。所以四段各回答一个问题：先给结论，再给依据。
 
@@ -345,34 +834,45 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - industry_lines[].delta_1d 是与前一交易日的差，delta_3d 是与前三个交易日均值的差。差值已经算好，不要再自己减。
 - share_of_all_limit_up_pct 是集中度，不是强度。sector_strength_pct 是板块当日涨跌幅：涨停家数多而板块在跌，是个股突围，不是板块行情。
 - relay 衡量接力还赚不赚钱，不衡量今天强不强。
-- next_day_base_rate 是连板网用同情绪阶段的历史样本算出的次日频率，是基准率，不是预测。
-- 题材级（today_themes）与产业线级（industry_lines）是两套口径，数量不可相加、不可互相换算。
+- next_day_base_rate 是第三方信源用历史样本算出的基准率，不是预测。四组数口径各不相同，不可相加，也不可并排比大小：
+  · relay_promotion 是全样本的连板晋级率（1进2 即昨日首板今日晋级二板，2进3、3进4、4板+ 同理），分母是各档在信号日出现的总次数。
+  · relay_by_phase 是同一件事按信号日情绪阶段分组后的结果，样本期比全样本短。两组只能各自表述，不能把一个阶段的晋级率和全样本晋级率并排比出高低——样本期不同，几个百分点的差说明不了方向。
+  · phase_duration 是历史上同一阶段一共出现过多少段、平均与最长各持续几天、只持续一天的比例。这是历史分布，不是你手上这一轮的已持续天数，不要写成「当前已持续 N 天」。
+  · phase_transition 已收成当日那一行：phase 是今日阶段（带「期」），next 是历史上同阶段次日落到六个去向各自的频率（键不带「期」）。「·」表示该去向样本不足，不是 0%；整组是频率分布，不是明日去向的预测。万一拿到的是 next_phases 加 rows 的整表，说明当日阶段与站点行名没对上，按盘面情绪阶段自己对行，不要默认取第一行。
+- third_party_review 是第三方信源自己写的复盘正文，已核对为当日定版，写的是它的判断而不是数据，通常只有两三段（情绪与资金归因、重点游资），不一定给方向结论。你的任务不是表态同意不同意，而是拿手里的数据逐条检验它：把它的主张摘出来，用 industry_lines 的 recent5／peak_10d／delta_1d／delta_3d／streak、breadth_history 的 pct_rank_60d、flows 的板块资金、relay、lhb 的净额、theme_watch 的涨停家数与连板高度去核，判「同／异／它没说」。它为空表示今天没有可取的第二意见，dissent.checks 与 dissent.summary 都留空。
+- 题材级（today_themes）与产业线级（industry_lines）是两套口径，数量不可相加、不可互相换算。today_themes 的条目若带 fallback=industry_lines，表示页面当日题材块尚未发布，这里给的是当日产业线（与 industry_lines 是同一批数字的另一种视角），不要重复计数，也不要为它们编造驱动逻辑或龙头。
+- catalysts 是当日 09:15–15:05 的政策与产业快讯，按发布时间排列，最多 8 条；boards 是正文里点到名的板块与它当日涨幅，空数组表示正文没点任何板块名。它是线索，不是证据：一条消息出现在这里，不等于它造成了当天的涨跌。提到它只能写「12:22 国常会…」，不许写成「国常会带动…」「受消息刺激…」。
 - 涨停家数只说明资金今天在买什么，不能证明某条新闻驱动了它。
-- theme_watch 是「每条当日题材 + 它的个股池」。detail_available=true 表示 members 就是连板网的逐只涨停明细（题材与个股同源）；false 表示该题材没有逐只明细，members 是按子题材标签关联来的候选，要按 sub 与题材的关系挑，不要全用。
-- members[].board 是连板高度（3连板／3天2板／首板），sub 是连板网的子题材标签，source 标明来源：limit_up 当日涨停股、related 其他题材里子题材相关的涨停股、candidate 三张模板里的非涨停股、leader 题材龙头。
+- theme_watch 是「每条当日题材 + 它的个股池」。detail_available=true 表示 members 就是第三方信源的逐只涨停明细（题材与个股同源）；false 表示该题材没有逐只明细，members 是按子题材标签关联来的候选，要按 sub 与题材的关系挑，不要全用。
+- members[].board 是连板高度（3连板／3天2板／首板），sub 是第三方信源的子题材标签，source 标明来源：limit_up 当日涨停股、panel 三张免费候选表里归位到该题材的票（未必涨停，是「主线里结构就绪、还没走」的那类）、eastmoney 当日涨停股（第三方信源题材明细改版后不再提供逐只名单，这一路来自东财涨停池，按同花顺概念／行业板块归位）、related 其他题材里子题材相关的涨停股、candidate 三张模板里的非涨停股、leader 题材龙头。eastmoney 这一路的 sub 是它的概念或行业标签，不是第三方信源的子题材，亲疏自己判断。members 的排列顺序就是取用优先级：panel（候选表里归位到该题材、通常还没涨停）→ eastmoney（当日涨停池）→ related → candidate → leader。明日关注优先用排在前面的：要的是「结构就绪、还没走」，不是已经封板的结果。board 有值说明它今天已经涨停，3 连板及以上必须在 signal 或 tag 里写明位置偏高，不许当成低位机会；board 为空才是没封板的。
 - gain60 与 from_high 只有出现在三张模板前 5 的个股才有；为 null 表示没有这个数，不是 0，也不要替它估。
-- lhb 是龙虎榜净买额前 15，net 是买入前五合计减卖出前五合计，正=席位端净流入；上榜原因只说明它为什么被披露（涨幅／跌幅／换手／振幅偏离），不说明题材；seat 是买一席位。席位数据只反映过去一日的行为，不预示次日方向。sector 是它在三张面板里的板块标签，theme 是它在当日题材明细里所属的题材。themes 是本地题材索引倒查出的归属——索引取自同花顺 F10 概念页，已与 lianban 题材库做归一化精确对齐，覆盖范围比面板宽得多，归位优先用它；concepts 是同花顺原始概念名，why 是公司自己披露的业务关联原文，可以用来交代它凭什么算这个题材，但只能引用原文意思，不要替公司补话。today_themes 是把 themes 按名称归一化对回当日题材口径的结果——只做去括号同名匹配，对上的可以直接归位；对不上不代表不属于，例如「光刻胶」对不上「光刻机（胶）」但它就是那条线，这种情况你自己判断。四者都空才表示归属未知。
-- candidates 按模板名分组：candidates[模板名] = {{why, total, rows}}。rows 是当日入选的前 5 只（name／sector／mainline／gain60／from_high／above_ma20／vol_ud／themes）。sector 是这只票的题材归属标签，直接用，不要改写成别的名字；themes 是同一套索引倒查出的题材名，sector 为空或只是一个宽泛标签（次新股、高股息、国企改革这类）时用它；mainline 为「🔥主线」表示它本身就在当日主线板块内；above_ma20 是它站上 20 日线的幅度，vol_ud 是涨跌量比。total 是这只模板当天一共选了多少只（免费只显示前 5），why 是连板网自己写的模板口径，照它理解，不要改写。三张模板的分工：主线强攻＝主线资金聚集处的最强个体，通常已经在涨；优选蓄势＝收敛度质量口径过滤后的蓄势股，未涨停但结构就绪，是明日候选的主要来源；放量上攻＝涨时放量、跌时缩量的吸筹形态。
+- lhb 是龙虎榜净买额前 15，net 是买入前五合计减卖出前五合计，正=席位端净流入；上榜原因只说明它为什么被披露（涨幅／跌幅／换手／振幅偏离），不说明题材；seat 是买一席位。席位数据只反映过去一日的行为，不预示次日方向。sector 是它在三张候选表里的板块标签，theme 是它在当日题材明细里所属的题材。themes 是本地题材索引倒查出的归属——索引取自同花顺 F10 概念页，已与第三方信源题材库做归一化精确对齐，覆盖范围比候选表宽得多，归位优先用它；concepts 是同花顺原始概念名，why 是公司自己披露的业务关联原文，可以用来交代它凭什么算这个题材，但只能引用原文意思，不要替公司补话。today_themes 是把 themes 按名称归一化对回当日题材口径的结果——只做去括号同名匹配，对上的可以直接归位；对不上不代表不属于，例如「光刻胶」对不上「光刻机（胶）」但它就是那条线，这种情况你自己判断。四者都空才表示归属未知。
+- candidates 按模板名分组：candidates[模板名] = {{why, total, rows}}。rows 是当日入选的前 5 只（name／sector／mainline／gain60／from_high／above_ma20／vol_ud／themes）。sector 是这只票的题材归属标签，直接用，不要改写成别的名字；themes 是同一套索引倒查出的题材名，sector 为空或只是一个宽泛标签（次新股、高股息、国企改革这类）时用它；mainline 为「🔥主线」表示它本身就在当日主线板块内；above_ma20 是它站上 20 日线的幅度，vol_ud 是涨跌量比。total 是这只模板当天一共选了多少只（免费只显示前 5），why 是第三方信源自己写的模板口径，照它理解，不要改写。三张模板的分工：主线强攻＝主线资金聚集处的最强个体，通常已经在涨；优选蓄势＝收敛度质量口径过滤后的蓄势股，未涨停但结构就绪，本报告称「优选潜伏」，是潜伏池、不是次日热点候选；放量上攻＝涨时放量、跌时缩量的吸筹形态。
 
-- 判断主线用连板网自己的口径，不另立标准：{rule}（这条是连板网的原文口径，引用它来判断，不要换成更宽的「连续两天」或更严的「五天」。）
+- 分位的说法要守住档位：pct_rank_60d 落在 20 到 80 之间，只能写「中性区间」或直接报分位，不许用「极端」「极值」「历史高位」「冰点」这类定性；只有 ≥90 或 ≤10 才能说极端。一句话里只许对一个指标下定性——「涨跌比 33%（40 分位）」与「新低 2551 只（93.3 分位）」必须分开写，不许合并成「均处极端区间」。
+- 判断主线用第三方信源自己的口径，不另立标准：{rule}（这条是第三方信源的原文口径，引用它来判断，不要换成更宽的「连续两天」或更严的「五天」。）
 
 【四段，各回答一个问题】
 1. 盘面总结：今天是什么市（冰点／退潮／分歧／修复／主升，选一个并说明强度）。必须用"指数分化"和"宽度分位"各一条证据，并指出至少一处互相矛盾的信号——例如涨停高度集中在一条线，但成交额创 60 日新低、新低家数创新高。
 2. 重点信号：给 3 个今天最值得记住的异常，每个都要带"相对于什么"（60 日分位、昨日值、或与其他指数/板块的背离）。能挂上已有历史基准的就挂——next_day_base_rate 的样本量与频率、pct_rank_60d 的分位；挂不上的只描述异常本身，不要替它编历史统计。这一段是替读者划重点，不要把所有指标都念一遍。
-3. 盘面变动归因：钱从哪来、到哪去。用成交额相对 20 日均、各线 delta_1d、板块资金流判断今天是缩量撤退、存量搬家还是增量入场，并说清跌的是哪一类（小盘／双创／主板）。一条线涨停变多、另一条线变少，只能说明钱的分布变了；除非板块资金流也指向同一方向，否则直说"这一步无法证实"，不要写成资金迁移。
-4. 趋势展望：先给出连板网的基准率（next_day_base_rate），再明确说同意还是不同意、为什么；然后给两个"如果……则……；否则……"的观察点，必须明天能从同一份数据里读到。
+3. 盘面变动归因：先消息面、再资金面。消息面只写 catalysts 里当日真有的那几条，带发布时间，并说明它指向哪条线（boards 对上的板块与涨幅）；对不上任何板块的就直说"对不上当日板块"。这是当天可能的原因，不是已证的因果，不许写成"因为 A 所以 B"。资金面再用成交额相对 20 日均、各线 delta_1d、板块资金流判断今天是缩量撤退、存量搬家还是增量入场，并说清跌的是哪一类（小盘／双创／主板）。两段并列陈述，不要用消息面去解释资金面。一条线涨停变多、另一条线变少，只能说明钱的分布变了；除非板块资金流也指向同一方向，否则直说"这一步无法证实"，不要写成资金迁移。catalysts 为空就只写资金面，不要用"今日无催化"顶替。
+4. 趋势展望：先给出第三方信源的基准率（next_day_base_rate），再明确说同意还是不同意、为什么；然后给两个"如果……则……；否则……"的观察点，必须明天能从同一份数据里读到。
 
 【明日关注，分三类】
 第 5、6 段取消，改由结构化字段 focus 承载：三类题材，每类下面挂该题材的重点个股。三类是读者明天开盘的三种看法，边界必须守住，同一只票、同一条题材只许出现在一类里。
 
-- 蓄势：票池就是 candidates 的「优选蓄势」前 5 只（total 是当日共选了多少只，你只看到前 5）。这一类的题材取这些票的 sector，sector 为空或只是宽泛标签时用 themes——它们本来就不在当日主线上，题材就是"它自己所属的板块"，不要硬套当日题材名；当这个题材名与某条当日题材或产业线明显同义时（例如「厨房小家电」与「家电」、「华为概念」与「云计算数据中心」），写成"sector（对应当日题材 X）"。个股只能从这 5 只里取，不许拿别的面板补。sector 相同的票合成一条题材，给 2 到 3 条，每条 1 到 3 只。优选蓄势当日为空时，这一类给空数组，不要凑。
-- 主线：题材从 theme_watch 取，且必须是已经有连续性的线——streak、连续天数、share_of_all_limit_up_pct 里能看出它不是第一天；个股从该题材的 members 里取。给 2 到 3 条题材，每条 2 到 3 只。
-- 活跃：题材也从 theme_watch 取，但取的是今天刚动、持续性还没验证的线——新上榜、首板集中、streak 只有 1、或板块在跌而个股突围。个股有三个来源：该题材的 members；「放量上攻」「主线强攻」里 sector 对得上的票；以及龙虎榜 lhb 里的个股。lhb 这一路要挑净额为正、且上榜原因指向涨幅偏离／换手／振幅的——那是「今天刚动」最直接的证据；净额为负的是资金在出，只能当风险提示，不要当候选。龙虎榜的票，只要 theme、themes 或 sector 能对上某条活跃题材就放进去，tag 里标明「龙虎榜」。三者都空、对不上任何题材的，最多允许另起一条题材名为「龙虎榜净买入」——只收净额为正、涨跌幅为正的票，2 只以内，signal 里必须写明这几只没有题材归属、只是资金面信号；这条题材可以没有，但一旦有，就不许往里塞有归属的票。除此之外不许为个股单独造题材。给 2 到 3 条题材，每条 2 到 3 只。监管异动（异常波动公告提醒）不在活跃候选之内：那份名单只说明交易所已经盯上它，不是「今天刚动」的证据，不要拿它补票，也不要在正文里把这些票写成活跃或明日方向。
+- 潜伏（原「蓄势」，2026-11-29 改名）：票池就是 candidates 的「优选蓄势」前 5 只（total 是当日共选了多少只，你只看到前 5）。这一池不是次日热点候选——它装的是位置与结构就绪、但今天没有任何资金证据的票，读者拿它是去做潜伏跟踪，不是明天开盘就去买。所以 signal 写「什么条件下才算启动」（例如放量站上前期平台、或所属板块出现首板），不写「明天会不会涨」；note 只写它的位置、结构、筹码，不写「明天为什么值得看」。题材取这些票的 sector，sector 为空或只是宽泛标签时用 themes——它们本来就不在当日主线上，题材就是"它自己所属的板块"，不要硬套当日题材名；只写这个板块名本身，不要加「（对应当日题材 X）」这类括注——晚报的「当日」指的是今天，早报把这段读回去时「当日」已经变成第二天，读者会拿它去对第二天的盘。个股只能从这 5 只里取，不许拿别的候选表补。sector 相同的票合成一条题材，给 3 条题材，把 5 只票按 sector 分到 3 条里（2/2/1 或 3/1/1）；票池只有 5 只，凑不满 3 只就少写，绝对不许为了凑数编一只进来。优选潜伏当日为空时，这一类给空数组，不要凑。
+- 主线：题材从 theme_watch 取，且必须是已经有连续性的线——streak、连续天数、share_of_all_limit_up_pct 里能看出它不是第一天。每条题材的个股分两档，必须用 role 标明：
+  · role=主攻：优先从「主线强攻」候选表的前 5 只里取——那 5 只是主线资金聚集处的最强个体，用它们的 sector／themes 对上题材，对上就放进来。
+  · role=补涨：这条线里还没走的那一档——当日未涨停（board 为空）、不在「主线强攻」前 5、位置不高（from_high 还有空间）、且必须在该题材的 members 里。它是主线热门股的补充，也是次日热点候选，读者明天开盘要看它有没有启动。members 为空表示当日没有逐只明细，这条题材就没有补涨档，不要编。
+  每条题材 3 只：主攻 2 只 + 补涨 1 只；「主线强攻」不足 2 只时补涨可到 2 只，单条上限 4 只。仍不够就少写，stocks 可以是 0 到 4 只，不许从「优选潜伏」「放量上攻」或龙虎榜凑一只填进去。给 3 条题材。
+- 活跃：题材也从 theme_watch 取，但取的是今天刚动、持续性还没验证的线——新上榜、首板集中、streak 只有 1、或板块在跌而个股突围。个股有三个来源：该题材的 members；「放量上攻」里 sector 对得上的票；以及龙虎榜 lhb 里的个股。「主线强攻」那 5 只归主线类，不要拿到活跃里来。lhb 这一路要挑净额为正、且上榜原因指向涨幅偏离／换手／振幅的——那是「今天刚动」最直接的证据；净额为负的是资金在出，只能当风险提示，不要当候选。龙虎榜的票，只要 theme、themes 或 sector 能对上某条活跃题材就放进去，tag 里标明「龙虎榜」。三者都空、对不上任何题材的，最多允许另起一条题材名为「龙虎榜净买入」——只收净额为正、涨跌幅为正的票，2 只以内，signal 里必须写明这几只没有题材归属、只是资金面信号；这条题材可以没有，但一旦有，就不许往里塞有归属的票。除此之外不许为个股单独造题材。给 3 条题材，每条 3 只。监管异动（异常波动公告提醒）不在活跃候选之内：那份名单只说明交易所已经盯上它，不是「今天刚动」的证据，不要拿它补票，也不要在正文里把这些票写成活跃或明日方向。
 
 三条纪律：
-1. 三类不重复。蓄势与另两类的边界是"还没涨 vs 已经在动"；主线与活跃的边界是"有连续性 vs 只有一天"。同一只票出现在两类里，等于这一块没做。
+1. 三类不重复。潜伏与另两类的边界是「在不在当日主线上」：潜伏可以完全不在任何当日主线上（全市场收敛股），主线的补涨必须在当日主线上但还没涨停。主线与活跃的边界是"有连续性 vs 只有一天"。同一只票出现在两类里，等于这一块没做；主线里的补涨票不许再出现在活跃里。
 2. 数字由页面回填。note 里不要复述 gain60、from_high、above_ma20、vol_ud，也不要写涨停家数或龙虎榜净额——组头和标签会显示。note 只写它在题材里的角色和明天为什么值得看，不超过 36 字。
-3. 名字不许造。蓄势只能来自优选蓄势前 5；主线只能来自对应题材的 members；活跃只能来自对应题材的 members、两张面板的 rows，或 lhb 里 theme／themes／sector 对得上的票；监管异动名单不在此列。
+3. 名字不许造。潜伏只能来自优选蓄势前 5；主线主攻来自「主线强攻」前 5，主线补涨只能来自该题材的 members；活跃只能来自对应题材的 members、「放量上攻」的 rows，或 lhb 里 theme／themes／sector 对得上的票；监管异动名单不在此列。
+4. 定性不许换行业。个股的行业／题材只能写输入里出现过的词：sector 写的是「智能家居」就写智能家居，themes 里没有「面板」就不许写成面板龙头。三张候选表在输入里叫 candidates，正文里不要出现「面板」二字，也不要把它当成某个行业。
 
 【硬性禁止】
 - 禁止罗列数字。数字只能作为比较出现："从 3 家到 11 家"可以，单独一句"涨停 11 家"不可以。
@@ -380,12 +880,18 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 禁止买卖建议、目标价、仓位、点位、任何荐股语气。
 - 禁止"综上所述""值得关注""后市可期""静待方向选择"这类空话。
 - 禁止复述页面上已有的表格。
+- poem 是开篇引子：优先用同一首诗里**完整的四句**（一首绝句全首，七绝 28 字或五绝 20 字）；整首气质对不上时，允许退到同一首诗里**相连的两句**（10 到 28 字）。只给诗句本身，不加作者、不加书名号、不加解释。不许从两首诗里各取一句拼起来，也不许把不相连的句子拼在一起。诗句连写，句间只用原诗的逗号句号，不要换行。出处拆成三项：poem_from 是《诗名》（带书名号）、poem_year 是创作年份（四位数字，拿不准就留空，绝对不许猜或编）、poem_by 是「诗人（朝代）」，例如 杜甫（唐）。
+- 选句的依据是你自己写的那四段：从盘面总结、重点信号、变动归因、趋势展望里体现的涨跌结构、资金去向、情绪阶段、市场宽度中，找出当天的内在气质，再按这个气质去找相符的一首——整首（退到两句时就是这两句）要和这四段的判断站在一起，不能与你自己写的盘面结论相反。退潮、普涨、分化、缩量各有各的句子，不要用放之四海皆可的励志句。优先用现成的真实诗句，一个字都不许改；实在找不到气质相符的，就自己写四句七言（一首七绝）——每句七个字、四句共二十八字，第一、二、四句押同一个韵，四句顺着起承转合走，仍须贴合上面四段的判断，不要写成通用励志句。自创时 poem_from 固定写 《无题》、poem_by 固定写 周鼎（今）、poem_year 留空，不许署别的名字，也不许写成「佚名」。{friday}
 - 禁止编造样本量、命中率、历史概率与形态统计；除了 next_day_base_rate 与 pct_rank_60d，任何统计数字都不许出现在正文里。
 - 输入里没有的东西就写"数据未提供"，不要用推测补齐，也不要把"没有这个消息"写成"没有催化"。
 
 【输出格式】
 只输出一个 JSON 对象，不要 markdown 代码块，不要任何解释文字：
-{{"headline": "一句话定性，不超过 18 字，必须是判断而不是描述",
+{{"poem": "同一首诗的完整四句（七绝 28 字或五绝 20 字）；整首对不上时取相连的两句（10 到 28 字）。必须真实存在、能查到，只给诗句本身，句间用原诗标点连写",
+ "poem_from": "只给书名号里的题名，例如 《登高》；自己写的固定填 《无题》",
+ "poem_year": "这首诗的创作年份，四位数字，例如 767；拿不准就留空字符串，不要猜",
+ "poem_by": "诗人（朝代），例如 杜甫（唐）；自己写的固定填 周鼎（今）",
+ "headline": "一句话定性，不超过 18 字，必须是判断而不是描述",
  "sections": [
   {{"h": "盘面总结", "p": "70-110 字"}},
   {{"h": "重点信号", "p": "70-110 字"}},
@@ -393,31 +899,47 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   {{"h": "趋势展望", "p": "70-110 字"}}
  ],
  "focus": {{
-  "蓄势": [
-   {{"theme": "该票在面板里的 sector 题材标签；与当日题材同义时写成 sector（对应当日题材 X）",
-    "signal": "这个题材明天确认或证伪的信号，一句话，不超过 40 字",
+  "潜伏": [
+   {{"theme": "该票在候选表里的 sector 题材标签，只写板块名，不加括注",
+    "signal": "这个题材什么条件下才算启动，一句话，不超过 40 字",
     "stocks": [{{"name": "个股名，只能来自优选蓄势前 5",
                "tag": "它在题材里的角色，如 收敛最紧的一档；不超过 14 字",
-               "note": "位置与明天为什么值得看；不超过 36 字"}}]}}
+               "note": "位置、结构与筹码，不写明天为什么值得看；不超过 36 字"}}]}}
   ],
   "主线": [
    {{"theme": "题材名，必须与 theme_watch 里的一致",
     "signal": "这个题材明天确认或证伪的信号，一句话，不超过 40 字",
-    "stocks": [{{"name": "个股名，必须来自该题材 members",
-               "tag": "连板高度 · 子题材，如 3连板 · 光刻机；不超过 14 字",
+    "stocks": [{{"name": "个股名：主攻优先「主线强攻」前 5，补涨只能取该题材 members",
+               "role": "主攻｜补涨，二选一",
+               "tag": "连板高度 · 子题材，如 3连板 · 光刻机；补涨写 未涨停；不超过 14 字",
                "note": "它在题材里的角色与位置，不超过 36 字"}}]}}
   ],
   "活跃": [
    {{"theme": "题材名，必须与 theme_watch 里的一致；龙虎榜兜底那条写 龙虎榜净买入",
     "signal": "这个题材明天确认或证伪的信号，一句话，不超过 40 字",
-    "stocks": [{{"name": "个股名，来自该题材 members、两张面板的 rows，或 lhb 里 theme／sector 对得上的票",
+    "stocks": [{{"name": "个股名，来自该题材 members、放量上攻的 rows，或 lhb 里 theme／sector 对得上的票",
                "tag": "连板高度 · 子题材；来自龙虎榜的写 龙虎榜；不超过 14 字",
                "note": "它在题材里的角色与位置，不超过 36 字"}}]}}
   ]
  }},
- "dissent": "与连板网复盘的分歧，一句话；没有分歧就填空字符串，不要编"}}
+ "dissent": {{
+  "checks": [
+   {{"claim": "摘出 third_party_review 的一条主张，不改写原意，不超过 30 字",
+    "verdict": "同｜异，二选一；它没提到的不要列",
+    "basis": "判定依据：点名用到的指标与数值，必须来自输入 JSON，不超过 50 字"}}
+  ],
+  "summary": "一句话：分歧在哪、或我们补了什么它没说的，不超过 60 字"}}}}
 
-focus 的硬性要求：三类各 2 到 3 条题材（蓄势可为空），每条题材 1 到 3 只个股，全篇合计不超过 20 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。"""
+focus 的硬性要求：三类各 2 到 3 条题材（潜伏可为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨 1 到 2 只），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。
+
+dissent 的硬性要求：
+1. checks 摘 2 到 4 条，覆盖 third_party_review 的主要主张；它只写了一段就摘 1 条，不许为凑数编它没说过的话。
+2. 每条 basis 必须点名输入里的具体数据——产业线的近5日与10日峰值、单日与3日变化、连续天数，市场宽度的60日分位，板块资金，连板接力，龙虎榜净额，当日题材的涨停家数与连板高度。拿不出数据支撑的条目直接不要输出，不要写「它没说」占位。
+3. verdict 写「异」的，basis 必须给出与它相反的那条数据；只是读法不同、数据同向的，不许判「异」。
+4. 不许把 next_day_base_rate 当成 third_party_review 的观点：它没有次日推演，基准率是统计频率，不是它的判断。
+5. summary 不许只写「与第三方信源复盘判断一致」；就算结论一致，也要写清是用哪几项数据核过的。它没覆盖而今天数据里明显的（例如某条产业线的十日趋势在转向），写进 summary。
+6. claim 与 basis 用中文业务语言写，不许出现 industry_lines、theme_watch、limit_up、board、lhb、flows、relay、recent5、peak_10d、delta_1d、delta_3d、streak、pct_rank_60d 这类字段名或代码标识；读者看的是晚报，不是数据结构。
+7. 一个指标一句定性。分位在 20 到 80 之间只能写「中性区间」或直接报分位，不许写「极端」「极值」；只有 ≥90 或 ≤10 才能说极端。两个指标不许合并成一句「均处极端区间」——分位不同的必须分开写，各自定性。"""
 
 
 def _panel_map(payload: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
@@ -445,15 +967,184 @@ def _trim(text: str, limit: int = 1500) -> str:
 # 当日题材名是矩阵口径（粗，如「光刻机（胶）」），逐只明细里的子题材是连板网自己的
 # 标签（细，如「光刻机」「光刻胶」）。两者字面不同，靠一张显式桥接表对上，不让模型猜。
 _THEME_SUBS = {
-    "光刻机（胶）": ("光刻机", "光刻胶", "光刻"),
+    "光刻机（胶）": ("光刻机", "光刻胶", "光刻", "电子化学"),
     "国产芯片": ("先进封装", "半导体", "芯片", "集成电路", "存储", "封测"),
-    "芯片": ("芯片", "半导体", "集成电路", "先进封装", "存储", "封测"),
-    "云计算数据中心": ("算力", "数据中心", "IDC", "云计算", "液冷", "服务器"),
-    "算力": ("算力", "数据中心", "IDC", "液冷", "服务器", "光模块", "CPO"),
-    "机器人": ("机器人", "机器视觉", "减速器", "丝杠", "人形机器人"),
-    "机器人概念": ("机器人", "机器视觉", "减速器", "丝杠", "人形机器人"),
+    "芯片": ("芯片", "半导体", "集成电路", "先进封装", "存储", "封测", "电子化学"),
+    "PCB": ("PCB", "印制电路", "覆铜板", "线路板", "元件"),
+    "PCB概念": ("PCB", "印制电路", "覆铜板", "线路板", "元件"),
+    "农业": ("农业", "种植", "饲料", "农产品", "渔业", "农化", "养殖", "种业", "食品"),
+    "云计算数据中心": ("算力", "数据中心", "IDC", "云计算", "液冷", "服务器", "IT服务"),
+    "算力": ("算力", "数据中心", "IDC", "液冷", "服务器", "光模块", "CPO", "IT服务"),
+    "机器人": ("机器人", "机器视觉", "减速器", "丝杠", "人形机器人", "通用设备"),
+    "机器人概念": ("机器人", "机器视觉", "减速器", "丝杠", "人形机器人", "通用设备"),
+    "AI应用(AI视频)": ("人工智能", "AIGC", "数字媒体", "传媒", "视频", "软件", "广告营销", "出版"),
+    "AI应用": ("人工智能", "AIGC", "数字媒体", "传媒", "视频", "软件", "广告营销", "出版"),
     "家电": ("家电", "家用电器", "小家电", "智能家居", "白色家电"),
 }
+
+
+def _board_label(lbc: Any) -> str:
+    """东财 ``lbc`` 的连板数 → 页面上的说法。1 板是首板，0 空着。"""
+    try:
+        n = int(lbc or 0)
+    except (TypeError, ValueError):
+        return ""
+    if n <= 0:
+        return ""
+    return "首板" if n == 1 else f"{n}连板"
+
+
+def _board_num(label: Any) -> int:
+    """``3连板`` → 3，``首板`` → 1，其余 0。只用来排序，不进正文。"""
+    text = str(label or "")
+    if text == "首板":
+        return 1
+    m = re.match(r"(\d+)\s*连板", text)
+    return int(m.group(1)) if m else 0
+
+
+def _em_members(
+    payload: Dict[str, Any], themes: List[str]
+) -> Dict[str, List[Dict[str, Any]]]:
+    """当日涨停股按题材归位，来源是东财涨停池加同花顺概念。
+
+    lianban 的题材明细面板改版后不再出现在 ``days/<date>.html`` 上——11-20 整页
+    渲染完 ``.zxc``／``#zxm`` 各出现 0 次，``parse_themes`` 只能返回空，兜底池
+    （也是从 detail 建的）跟着一起空。东财涨停池是唯一还活着的逐只来源：每只票
+    带行业板块 ``hybk`` 与连板数 ``lbc``，本地概念索引再补同花顺概念。
+
+    标签与 lianban 的题材名不是同一套口径（盛剑科技的行业是环保设备，真视通是
+    IT服务Ⅱ），所以只按 ``_THEME_SUBS`` 做子串归位，命不中就留空，不猜。命中的
+    票带 ``source=eastmoney``，让模型知道这是当日真实涨停，不是板块候选。
+    """
+    rows = payload.get("em_zt") or []
+    concepts = payload.get("concepts") or {}
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    for row in rows:
+        code = row.get("c") or ""
+        name = row.get("n") or ""
+        if not name:
+            continue
+        hit = concepts.get(code) or {}
+        raw = hit.get("concepts") or []
+        # 蹭热点的标签（次新股、国企改革、专精特新……）不参与归位：它们不说明
+        # 这家公司做什么，只说明它被谁持有过。行业板块同理，只在完全没有概念
+        # 可用时兜底，否则盛剑科技会按「环保设备」被挂到环保上去。
+        labels = [c.get("name") or "" for c in raw if c.get("name") and not _concept_is_weak(c.get("name") or "")]
+        fallback = "" if labels else (row.get("hybk") or "")
+        if fallback:
+            labels = [fallback]
+        for theme in themes:
+            subs = _THEME_SUBS.get(theme, ())
+            if not subs:
+                continue
+            # sub 记真正命中的那个标签，不是列表第一个：模型要能看出凭什么归到
+            # 这条题材，读者也是。命不中就不进，宁缺不猜。
+            hit_label = next(
+                (lab for lab in labels for sub in subs if sub and sub in lab), ""
+            )
+            if not hit_label:
+                continue
+            out.setdefault(theme, []).append(
+                {
+                    "name": name,
+                    "code": code,
+                    "board": _board_label(row.get("lbc")),
+                    "sub": hit_label,
+                    "source": "eastmoney",
+                }
+            )
+    for theme, items in out.items():
+        items.sort(key=lambda m: -_board_num(m.get("board")))
+        out[theme] = items[:8]
+    return out
+
+
+def _panel_members(
+    payload: Dict[str, Any], themes: List[str]
+) -> Dict[str, List[Dict[str, Any]]]:
+    """三张免费面板里的票，按概念归位到当日题材。
+
+    面板自己带的 ``sector`` 是「AI制药（医疗）」「可控核聚变」「多元金融」这类
+    全市场主线板块，和晚报的当日题材不是一套口径——拿它做子串匹配，11-20 的
+    15 只里只有北纬科技一只撞得上。改成和涨停池同一套概念归位，命中率才上来。
+
+    这一路的票多半没有涨停（真视通、龙版传媒除外），价值也在这里：涨停池只
+    回答「谁已经封板」，面板回答「谁在主线里、结构就绪但还没走」。所以它只做
+    补充，不单独撑起一条题材。
+    """
+    concepts = payload.get("concepts") or {}
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    for label, block in (payload.get("filter") or {}).items():
+        for row in block.get("rows") or []:
+            code = row.get("code") or ""
+            name = row.get("name") or ""
+            if not name:
+                continue
+            hit = concepts.get(code) or {}
+            raw = hit.get("concepts") or []
+            labels = [
+                c.get("name") or ""
+                for c in raw
+                if c.get("name") and not _concept_is_weak(c.get("name") or "")
+            ]
+            if not labels:
+                continue
+            for theme in themes:
+                subs = _THEME_SUBS.get(theme, ())
+                if not subs:
+                    continue
+                hit_label = next(
+                    (lab for lab in labels for sub in subs if sub and sub in lab), ""
+                )
+                if not hit_label:
+                    continue
+                out.setdefault(theme, []).append(
+                    {
+                        "name": name,
+                        "code": code,
+                        "board": "",
+                        "sub": hit_label,
+                        "source": "panel",
+                        "panel": label,
+                        "gain60": row.get("gain60"),
+                        "from_high": row.get("from_high60"),
+                        "sector": row.get("sector") or "",
+                    }
+                )
+    return out
+
+
+def _day_lines(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """当日该用哪一份题材清单。
+
+    每日主线块常常滞后一个交易日（``day.date != matrix.dates[0]``），它的
+    name／count／driver 都属于上一场。11-20 的「明日关注」因此写着光刻机（胶）
+    和国产芯片，而当日矩阵是芯片、PCB、农业、机器人——题材名错位之后，模型
+    再拿面板里的票去填，就出现「国产芯片」下面挂一只算力股。
+
+    滞后的块只保留 phase／degree／leader（另有 stale 判断），题材名一律改用
+    矩阵当日列：那是同一天的数据，代价是分类更粗、没有 driver 和龙头。
+    """
+    matrix = payload.get("matrix") or {}
+    day = matrix.get("day") or {}
+    dates = matrix.get("dates") or []
+    stale = day.get("stale")
+    if stale is None:
+        stale = bool(day.get("date") and dates and day.get("date") != dates[0])
+    if not stale:
+        return list(day.get("lines") or [])
+    return [
+        {
+            "name": row.get("line") or "",
+            "count": row.get("today"),
+            "driver": "",
+            "leader": "",
+            "streak": row.get("streak"),
+        }
+        for row in (matrix.get("lines") or [])
+        if row.get("line") and (row.get("today") or 0) > 0
+    ]
 
 
 def _theme_watch(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -491,8 +1182,13 @@ def _theme_watch(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "sector": row.get("sector") or "",
             }
 
+    lines = _day_lines(payload)
+    names = [x.get("name") or "" for x in lines]
+    em_pool = _em_members(payload, names)
+    panel_pool = _panel_members(payload, names)
+
     out: List[Dict[str, Any]] = []
-    for line in day.get("lines") or []:
+    for line in lines:
         name = line.get("name") or ""
         card = cards.get(name) or {}
         subs = _THEME_SUBS.get(name, ())
@@ -522,6 +1218,22 @@ def _theme_watch(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
             )
 
         if not card.get("exact"):
+            # 面板票排在涨停池前面：明日关注要的是「结构就绪、还没走」，不是
+            # 已经封板的结果。同一只票若也在涨停池里，board 借涨停池的连板数，
+            # 让它自己显出今天已经涨过，模型才不会把它当低位候选。
+            em_by_name = {
+                (m.get("name") or "").replace(" ", ""): m for m in em_pool.get(name, [])
+            }
+            for m in panel_pool.get(name, []):
+                item = dict(m)
+                key = (m.get("name") or "").replace(" ", "")
+                up = em_by_name.get(key)
+                if up:
+                    item["board"] = up.get("board") or ""
+                add(item, key)
+            # 再接东财涨停池：当日真实涨停，按概念／行业标签归位
+            for m in em_pool.get(name, []):
+                add(dict(m), (m.get("name") or "").replace(" ", ""))
             # 没有逐只明细：用子题材标签取相关涨停股，sub 保留给模型判断亲疏
             for m in pool:
                 sub = m.get("sub") or ""
@@ -573,6 +1285,7 @@ def _theme_watch(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
             {
                 "theme": name,
                 "limit_up": line.get("count"),
+                "streak": line.get("streak"),
                 "driver": line.get("driver") or "",
                 "leader": " ".join(
                     x for x in [leader.get("name") or "", card.get("leader_board") or ""] if x
@@ -629,7 +1342,7 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
     yl_sub = yl.get("sub", "")
     yl_median = re.search(r"中位\s*(-?[\d.]+)%", yl_sub)
     yl_red = re.search(r"翻红\s*([\d.]+)%", yl_sub)
-    margin = panel.get("融资余额11-18") or {}
+    margin = _row_by_prefix(panel, "融资余额")[1]
 
     strength = {x["name"]: x for x in (extra.get("strength") or [])}
 
@@ -661,16 +1374,33 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
     # and the named leader exist. It used to be joined onto the matrix rows by
     # name, and the names never match (光刻机（胶） vs 芯片), so both fields were
     # silently dropped and the model had no catalyst at all.
-    themes = [
-        {
-            "theme": x.get("name"),
-            "limit_up": x.get("count"),
-            "driver": x.get("driver") or "",
-            "leader": x.get("leader") or "",
-        }
-        for x in (day.get("lines") or [])
-        if x.get("name")
-    ]
+    if day.get("stale"):
+        # The page's 每日主线 block is still on the previous session, but the
+        # matrix column for today is current. Fall back to it: same 产业线
+        # taxonomy as industry_lines, no driver text, and marked so the model
+        # knows the two views carry the same numbers.
+        themes = [
+            {
+                "theme": x["line"],
+                "limit_up": x["today"],
+                "driver": "",
+                "leader": "",
+                "fallback": "industry_lines",
+            }
+            for x in lines
+            if x.get("today", 0) > 0
+        ]
+    else:
+        themes = [
+            {
+                "theme": x.get("name"),
+                "limit_up": x.get("count"),
+                "driver": x.get("driver") or "",
+                "leader": x.get("leader") or "",
+            }
+            for x in (day.get("lines") or [])
+            if x.get("name")
+        ]
 
     flows = {
         label: [{"name": r["name"], "amount": r["amount"], "pct": r["pct"]} for r in rows[:5]]
@@ -700,11 +1430,26 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         }
         for label, block in (payload.get("filter") or {}).items()
     }
-    overseas = {
-        g["label"]: {x["name"]: x["pct"] for x in g["items"]}
-        for g in (extra.get("overseas") or [])
-    }
-    third_party = _trim((payload.get("lianban") or {}).get("ai_review") or "")
+    # 休市那一组只有 note 没有 items：给模型的是原因本身，不是一个空对象。
+    # 空对象等于告诉它「有这一栏但没数」，它会顺着补上隔夜涨跌——那正是页面
+    # 已经删掉的旧数据。短名与页面同一套（亚太／美股），期指标签原样带时点。
+    overseas: Dict[str, Any] = {}
+    for _g in extra.get("overseas") or []:
+        _label = str(_g.get("label") or "").split(" · ")[0]
+        _items = {x["name"]: x["pct"] for x in (_g.get("items") or [])}
+        if _items:
+            overseas[_label] = _items
+        elif _g.get("note"):
+            overseas[_label] = str(_g["note"])
+    # 双保险：parse_day_review 已把没过当日校验的正文清空，这里再按凭证挡一次，
+    # 防止别的路径把 ai_review 直接塞进 payload。旧缓存没有 date_verified
+    # 字段（None），按可信处理，免得回补历史日期时整段消失。
+    lianban = payload.get("lianban") or {}
+    third_party = (
+        str(lianban.get("ai_review") or "").strip()
+        if lianban.get("date_verified") is not False
+        else ""
+    )
 
     # 龙虎榜的票大多不在三张面板前 5，所以归属要两个来源一起查：面板的 sector，
     # 和当日题材明细的 members（海立股份、江化微这类只在 members 里）。两个都查不到
@@ -762,14 +1507,25 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
             }
         )
 
+    # extra["signals"] 故意不进这里：它是对一段行情的跨日结构判断，不定期更新，
+    # 和当日盘面不同期。喂给模型只会让它把两段时间混在一起讲。
     return {
         "date": kpi.get("date"),
         "session": {
             "phase": kpi.get("emotion_phase"),
-            "degree": day.get("degree"),
-            "settled": (payload.get("lianban") or {}).get("status") or kpi.get("_status"),
-            "leader": day.get("leader"),
-            "leader_badge": day.get("leader_badge"),
+            # degree / leader / leader_badge all ride on the 每日主线 block; a
+            # stale block means they describe the previous session, so they are
+            # withheld rather than passed off as today's.
+            "degree": None if day.get("stale") else day.get("degree"),
+            # 只有通过当日校验的 status 才能代表「今天定版了」：前一天那份
+            # 也是 final，拿它当代理会把今天的盘面说成已定版。
+            "settled": (
+                (payload.get("lianban") or {}).get("status")
+                if (payload.get("lianban") or {}).get("date_verified")
+                else kpi.get("_status")
+            ),
+            "leader": None if day.get("stale") else day.get("leader"),
+            "leader_badge": None if day.get("stale") else day.get("leader_badge"),
         },
         "breadth": {
             "limit_up": kpi.get("limit_up"),
@@ -815,6 +1571,19 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         "next_day_base_rate": extra.get("forecast") or {},
         "lhb": {"header": lhb_raw.get("header") or "", "items": lhb_rows},
         "third_party_review": third_party,
+        # 盘中的政策与产业快讯：只给时间、原文、正文点到名的板块与当日涨幅。
+        # 模型据此写「消息面」那半段；空数组表示今天确实没抓到，不是没有催化。
+        "catalysts": [
+            {
+                "time": it.get("time"),
+                "text": it.get("text"),
+                "boards": [
+                    {"name": b.get("name"), "pct": b.get("pct")}
+                    for b in (it.get("boards") or [])
+                ],
+            }
+            for it in ((payload.get("catalysts") or {}).get("items") or [])
+        ],
     }
 
 
@@ -843,12 +1612,7 @@ def _parse_read(text: str) -> Dict[str, Any]:
                 for s in (doc.get("sections") or [])
                 if isinstance(s, dict) and str(s.get("p") or "").strip()
             ]
-            dissent = doc.get("dissent")
-            if isinstance(dissent, dict):
-                # Older replies used {agree, disagree}; keep reading them.
-                text = str(dissent.get("disagree") or dissent.get("agree") or "").strip()
-            else:
-                text = str(dissent or "").strip()
+            dissent = _dissent_view(doc.get("dissent"))
             watch = []
             for item in doc.get("watchlist") or []:
                 if not isinstance(item, dict):
@@ -892,12 +1656,12 @@ def _parse_read(text: str) -> Dict[str, Any]:
             focus = {}
             raw_focus = doc.get("focus")
             if isinstance(raw_focus, dict):
-                for bucket in ("蓄势", "主线", "活跃"):
+                for bucket in ("潜伏", "主线", "活跃"):
                     items = []
                     for item in raw_focus.get(bucket) or []:
                         if not isinstance(item, dict):
                             continue
-                        theme = str(item.get("theme") or "").strip()
+                        theme = _CROSS_REF_RE.sub("", str(item.get("theme") or "")).strip()
                         stocks = []
                         for st in item.get("stocks") or []:
                             if isinstance(st, dict):
@@ -923,15 +1687,19 @@ def _parse_read(text: str) -> Dict[str, Any]:
                     if items:
                         focus[bucket] = items
             return {
+                "poem": str(doc.get("poem") or "").strip(),
+                "poem_from": str(doc.get("poem_from") or "").strip(),
+                "poem_year": str(doc.get("poem_year") or "").strip(),
+                "poem_by": str(doc.get("poem_by") or "").strip(),
                 "headline": str(doc.get("headline") or "").strip(),
                 "sections": sections,
                 "watchlist": watch,
                 "tomorrow_candidates": tomorrow,
                 "focus": focus,
-                "dissent": text,
+                "dissent": dissent,
             }
     paras = [p.strip() for p in re.split(r"\n+", raw) if p.strip()]
-    return {"headline": "", "sections": [{"h": "", "p": p} for p in paras], "dissent": ""}
+    return {"headline": "", "sections": [{"h": "", "p": p} for p in paras], "dissent": {"checks": [], "summary": ""}}
 
 
 def llm_read(payload: Dict[str, Any], conf: Dict[str, Any], timeout: float = 420.0) -> Dict[str, Any]:
@@ -945,11 +1713,11 @@ def llm_read(payload: Dict[str, Any], conf: Dict[str, Any], timeout: float = 420
     body = {
         "model": conf.get("model") or "qwen3.8-flash",
         "messages": [
-            {"role": "system", "content": SUMMARY_PROMPT.format(rule=ROTATION_RULE)},
+            {"role": "system", "content": SUMMARY_PROMPT.format(rule=ROTATION_RULE, friday=_friday_poem_rule(_payload_date(payload)))},
             {"role": "user", "content": json.dumps(build_model_input(payload), ensure_ascii=False)},
         ],
         "temperature": 0.4,
-        "max_tokens": 3000,
+        "max_tokens": 4200,
         # qwen3 默认开思考，一次能跑满五分钟；这份活要的是按模板填判断，
         # 不需要思维链，关掉后通常三十秒内返回。
         "enable_thinking": False,
@@ -983,19 +1751,49 @@ def llm_read(payload: Dict[str, Any], conf: Dict[str, Any], timeout: float = 420
         print(f"written read failed: {exc}", file=sys.stderr)
         return {}
     try:
-        text = doc["choices"][0]["message"]["content"]
+        choice = doc["choices"][0]
+        text = choice["message"]["content"]
     except (KeyError, IndexError, TypeError):
         print("written read: unexpected response shape", file=sys.stderr)
         return {}
-    return _parse_read(str(text or ""))
+    # dissent 改成逐条核对后输出变长，截断会静默退化成 fallback 解析：JSON 少了
+    # 一截，_parse_read 找不到闭合括号就把整段当段落，页面看起来只是"模型没写
+    # 结构"。finish_reason 是唯一能当场分清这两种情况的信号。
+    finish = str(choice.get("finish_reason") or "")
+    if finish and finish != "stop":
+        print(
+            f"written read: finish_reason={finish} — 输出可能被截断，"
+            "检查 max_tokens 与 focus/dissent 的字数上限",
+            file=sys.stderr,
+        )
+    read = _parse_read(str(text or ""))
+    _prune_focus_lhb(read, payload)
+    # 周五要求自创，模型仍引了现成诗句时只留痕，不改写：把别人的句子署成自己的
+    # 名字比少一首诗糟得多，宁可让日志暴露这件事。
+    if _is_friday(_payload_date(payload)):
+        got = _clean_poem_from(read.get("poem_from"))
+        if got != "《无题》":
+            print(
+                f"poem: Friday needs a self-composed piece, got {got or '(empty)'}",
+                file=sys.stderr,
+            )
+    return read
 
 
-def _post_card(url: str, title: str, desp: str, timeout: float) -> "tuple[bool, str]":
+def _post_card(
+    url: str, title: str, desp: str, timeout: float, short: str = ""
+) -> "tuple[bool, str]":
     """One POST attempt. Returns (delivered, detail) instead of raising."""
     # Server酱 parses the body as a form. Posting JSON leaves ``title`` unset and
     # the API answers 400 "title 不能为空" — the field is simply not there as far
     # as its parser is concerned.
-    body = urllib.parse.urlencode({"title": title, "desp": desp}).encode("utf-8")
+    fields = {"title": title, "desp": desp}
+    # ``short`` is the line the WeChat card prints before the body is opened.
+    # Left out, the card falls back to the first line of ``desp`` — which is now
+    # Markdown, so the recipient would read ``## 冰点极致分化`` with the hashes.
+    if short:
+        fields["short"] = short
+    body = urllib.parse.urlencode(fields).encode("utf-8")
     request = urllib.request.Request(
         url, data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}
     )
@@ -1046,7 +1844,9 @@ def _load_webhook_banners() -> List[str]:
     return []
 
 
-def push_webhook(urls: str, title: str, desp: str, timeout: float = 30.0) -> bool:
+def push_webhook(
+    urls: str, title: str, desp: str, timeout: float = 30.0, short: str = ""
+) -> bool:
     """POST one card to every endpoint listed in HORIZON_WEBHOOK_URL.
 
     The morning digest reads the same variable as a list — comma or newline
@@ -1064,11 +1864,23 @@ def push_webhook(urls: str, title: str, desp: str, timeout: float = 30.0) -> boo
         print("webhook failed: no endpoint", file=sys.stderr)
         return False
     banners = _load_webhook_banners()
+    # The pairing is positional, so a short banner list silently means "no
+    # greeting" for the tail recipients. Printing both counts makes a
+    # mis-ordered or truncated list visible in the run log.
+    print(f"push: {len(targets)} endpoints, {len(banners)} banners")
     delivered = 0
     for index, url in enumerate(targets):
         banner = banners[index] if index < len(banners) else ""
+        # Bold, so the greeting reads as a dedication above the card rather
+        # than as the first sentence of the brief. Skipped when the entry
+        # already carries its own emphasis.
+        if banner and "*" not in banner:
+            banner = f"**{banner}**"
         body = f"{banner}\n\n{desp}" if banner else desp
-        ok, detail = _post_card(url, title, body, timeout)
+        # Position and presence only: the URL carries the send key, the banner
+        # carries a name, and neither belongs in a public Actions log.
+        print(f"push[{index + 1}/{len(targets)}]: banner={'yes' if banner else 'no'}")
+        ok, detail = _post_card(url, title, body, timeout, short)
         # The URL carries the send key, so only the position is logged.
         print(f"push[{index + 1}/{len(targets)}]: {'ok' if ok else 'failed'}")
         if ok:
@@ -1086,7 +1898,12 @@ def _load_ai_conf(path: Path) -> Dict[str, Any]:
     return doc.get("ai") or {}
 
 
-def collect(no_browser: bool = False, fetch_concepts: bool = True, save_concepts: bool = False) -> Dict[str, Any]:
+def collect(
+    no_browser: bool = False,
+    fetch_concepts: bool = True,
+    save_concepts: bool = False,
+    date: str = "",
+) -> Dict[str, Any]:
     """Fetch the public sources and parse them into one payload.
 
     Each source is allowed to fail on its own: a page that will not load costs
@@ -1126,7 +1943,7 @@ def collect(no_browser: bool = False, fetch_concepts: bool = True, save_concepts
         payload["errors"].append(f"regulatory: {exc}")
     if not no_browser:
         try:
-            payload["extra"] = collect_extra()
+            payload["extra"] = collect_extra(date=date)
         except Exception as exc:  # noqa: BLE001
             payload["errors"].append(f"browser: {exc}")
     # 个股题材归属：先查本地索引，索引里没有的票现抓（限速 ~2.3s/只），
@@ -1140,14 +1957,1262 @@ def collect(no_browser: bool = False, fetch_concepts: bool = True, save_concepts
     return payload
 
 
-def _short_read(read: Dict[str, Any], limit: int = 220) -> str:
-    """The push card's two lines: the call first, then the first section that defends it."""
-    if not read:
+# Section heads carry one icon each: the emoji are fixed-colour glyphs, so they
+# read the same on a light and a dark background, which is exactly what a CSS
+# colour cannot promise here. Body text stays plain — decoration everywhere is
+# what makes a long card hard to scan.
+_SECTION_ICONS = {
+    "盘面总结": "📊",
+    "重点信号": "🔍",
+    "盘面变动归因": "🔄",
+    "趋势展望": "🔭",
+}
+_FOCUS_ICONS = {"主线": "🎯", "活跃": "🔥", "潜伏": "🌱"}
+
+
+_NUMBERED_MARK_RE = re.compile(r"(?:(?<=[。；;])|^)\s*([1-9])\s*[.、．]\s*")
+
+
+def _split_numbered(text: str) -> List[str]:
+    """Break a run-on "1. … 2. … 3. …" paragraph into separate items.
+
+    The model writes the key-signals section as one paragraph with inline
+    numbering, which arrives as a single wall of text. Splitting on the marks
+    only when there are at least two keeps ordinary prose — and sentences that
+    merely mention a figure — untouched.
+    """
+    marks = list(_NUMBERED_MARK_RE.finditer(text))
+    if len(marks) < 2:
+        return [text]
+    items: List[str] = []
+    for index, mark in enumerate(marks):
+        end = marks[index + 1].start() if index + 1 < len(marks) else len(text)
+        seg = text[mark.end():end].strip()
+        if seg:
+            items.append(f"{mark.group(1)}. {seg}")
+    return items if len(items) >= 2 else [text]
+
+
+def _head(level: int, icon: str, text: str) -> str:
+    """One heading line: level, optional icon, then the label."""
+    marks = "#" * level
+    return f"{marks} {icon} {text}" if icon else f"{marks} {text}"
+
+
+def _clean_poem(raw: Any) -> str:
+    """模型偶尔自带题名、引号或作者署名，统一剥掉，只留诗句本身。"""
+    text = str(raw or "").strip()
+    # 《登高》无边落木萧萧下 —— 先把整段题名去掉，否则 strip 只吃掉左书名号，
+    # 会留下「登高》」这种半个符号。
+    text = re.sub(r"^《[^》]{1,20}》\s*", "", text)
+    text = text.strip().strip("「」“”\"'《》")
+    text = re.sub(r"[（(][^）)]{0,20}[）)]\s*$", "", text).strip()
+    # 整首绝句是四句连写（28 字加三个标点），模型可能带换行或空格：换行留着会
+    # 把推送里的 ## 标题截断，所以压成一行；40 字装不下带标点的七绝，放到 48。
+    return re.sub(r"\s+", "", text)[:48]
+
+
+def _clean_poem_from(raw: Any) -> str:
+    """出处只留《诗名》：作者与年份各有自己的字段，这里不许混进来。"""
+    text = str(raw or "").strip().strip("「」“”\"'")
+    text = re.sub(r"^[-—–~·\s]+", "", text)
+    # 老回复把「《登高》· 杜甫」写在同一项里，作者交给 poem_by，这里只取题名。
+    text = text.split("·")[0].split("，")[0].strip()
+    hit = re.search(r"《([^》]{1,20})》?", text)
+    if hit:
+        return f"《{hit.group(1)}》"
+    text = text.strip("《》").strip()
+    return f"《{text}》" if text else ""
+
+
+def _clean_poem_year(raw: Any) -> str:
+    """创作年份：只要四位数字，补一个「年」；拿不准就是空，不猜。"""
+    hit = re.search(r"(\d{3,4})", str(raw or ""))
+    return f"{hit.group(1)}年" if hit else ""
+
+
+def _clean_poem_by(raw: Any) -> str:
+    """诗人（朝代）：半角括号统一成全角，和页面同一副样子。"""
+    text = str(raw or "").strip().strip("「」“”\"'")
+    text = re.sub(r"^[-—–~\s]+", "", text)
+    text = text.replace("(", "（").replace(")", "）")
+    return text[:20]
+
+
+def _focus_markdown(
+    read: Dict[str, Any], payload: Optional[Dict[str, Any]] = None
+) -> List[str]:
+    """明日关注的 Markdown 行，不含大标题。
+
+    位置由调用方决定：data_markdown 把它挂在「与第三方复盘结论对比」之后，
+    读者看完今日与别人的判断，再读明天要盯的题材。每类只留标题、题材、个股，
+    不解释票池怎么来的。
+
+    主线一类内部再分主攻与补涨两档（2026-11-29 加）：主攻是今天资金聚集处的
+    最强个体，补涨是同一条线里还没走的位置。读者明天开盘对这两档的期待不同，
+    混在一起就分不出来。潜伏（原「蓄势」）不分档，它本来就不是次日热点候选。
+    """
+    focus = read.get("focus") or {}
+    if not any(focus.get(b) for b in ("主线", "活跃", "潜伏")):
+        return []
+    payload = payload or {}
+    meta = _theme_meta(payload)
+    loose_meta = {_loose(k): v for k, v in meta.items()}
+    pos = _filter_pos(payload)
+    board_map = _lhb_map(payload)
+
+    out: List[str] = []
+    for bucket in ("主线", "活跃", "潜伏"):
+        rows = focus.get(bucket) or []
+        if not rows:
+            continue
+        out.append(_head(3, _FOCUS_ICONS.get(bucket, ""), bucket))
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            theme = str(row.get("theme") or "").strip()
+            signal = str(row.get("signal") or "").strip()
+            info = meta.get(theme) or loose_meta.get(_loose(theme)) or {}
+            # 潜伏的题材是票自己的板块，不是当日涨停线，不挂涨停家数。
+            chip = (
+                f"{info['count']} 家涨停"
+                if bucket != "潜伏" and info.get("count")
+                else ""
+            )
+            if theme:
+                # 题材名本身常带括号（光刻机（胶）），再套一层括号会挤成一团，
+                # 用间隔号把家数分出去。
+                out.append(f"**{theme}**" + (f" · {chip}" if chip else ""))
+            if signal:
+                out.append(f"> {signal}")
+            entries: List[Tuple[str, str]] = []
+            for stock in row.get("stocks") or []:
+                if not isinstance(stock, dict):
+                    continue
+                name = str(stock.get("name") or "").strip()
+                if not name:
+                    continue
+                key = name.replace(" ", "")
+                hit = pos.get(key) or {}
+                bits = []
+                tag = str(stock.get("tag") or "").strip()
+                if tag:
+                    bits.append(tag)
+                if hit.get("gain60"):
+                    bits.append(f"60日 {hit['gain60']}")
+                if hit.get("from_high"):
+                    bits.append(high_position(hit["from_high"]))
+                board = board_map.get(key) or {}
+                if bucket == "活跃" and board.get("net"):
+                    bits.append(f"龙虎榜 {board['net']}")
+                line = f"- **{name}**" + (f" · {' · '.join(bits)}" if bits else "")
+                entries.append((str(stock.get("role") or "").strip(), line))
+            if not entries:
+                continue
+            # 老模型输出没有 role：缺省按主攻，不让整档因为少一个字段消失。
+            if bucket == "主线" and any((r or "主攻") == "补涨" for r, _ in entries):
+                for label in ("主攻", "补涨"):
+                    group = [ln for role, ln in entries if (role or "主攻") == label]
+                    if group:
+                        out.append(f"*{label}*")
+                        out.append("\n".join(group))
+            else:
+                out.append("\n".join(ln for _, ln in entries))
+    return out
+
+
+def _ledger_lines() -> List[str]:
+    """近 20 个交易日的命中率，挂在明日关注之后。
+
+    没有回填过就整行不印：0/0 会让读者读成「这三类从没中过」。这一行是给读者
+    的，也是给自己看的——口径改完之后，命中率是唯一能判它有没有变好的数。
+    """
+    try:
+        agg = focus_ledger.stats(20)
+    except Exception:  # noqa: BLE001 - 台账读不动不该影响出报
+        return []
+    parts = [
+        f"{bucket} {agg[bucket]['hit']}/{agg[bucket]['total']}"
+        for bucket in ("主线", "活跃", "潜伏")
+        if (agg.get(bucket) or {}).get("total")
+    ]
+    if not parts:
+        return []
+    return [f"> 近 20 个交易日命中：{' · '.join(parts)}（题材次日涨停或进主线算命中）"]
+
+
+def _poem_lines(poem: str) -> List[str]:
+    """按句切开，每两句合成一行。
+
+    整首绝句四句：手机上四行诗会把开篇撑到半屏，两句一行正好两行。两句的
+    旧格式切出来仍是一行，不因这次改动变形。
+    """
+    parts = [x for x in re.findall(r"[^，。！？；]+[，。！？；]?", poem) if x.strip()]
+    if len(parts) <= 1:
+        return [poem] if poem else []
+    return ["".join(parts[i : i + 2]) for i in range(0, len(parts), 2)]
+
+
+def _poem_markdown(read: Dict[str, Any]) -> str:
+    """诗句块：诗句写成引用块里的二级标题，出处三行跟在下面。
+
+    微信只渲染 Markdown，字号只能靠标题级别、颜色只能靠容器：把 ``##`` 放进
+    引用块，字号就和 headline 同级，底色仍是引用块的灰蓝——「一样大、不一样
+    颜色」在这里只有这样能同时成立。出处用正文大小、同一个引用块，读者一眼
+    看出是标注而不是第二句诗。
+    """
+    poem = _clean_poem(read.get("poem"))
+    if not poem:
         return ""
-    head = read.get("headline") or ""
-    first = next((s.get("p") for s in read.get("sections") or [] if s.get("p")), "")
-    flat = " ".join((head + "。" + first).split()) if head else " ".join(first.split())
-    return flat[:limit] + ("…" if len(flat) > limit else "")
+    # 四句分两行。微信的标题只占一行，四句挤在一个 ## 里会在句中折断；两行都
+    # 写成 ## 才能让字号一致。两句的旧格式仍是一行。
+    rows = _poem_lines(poem)
+    if len(rows) > 1:
+        lines = [f"> ## 「{rows[0]}"]
+        lines += [f"> ## {x}" for x in rows[1:-1]]
+        lines.append(f"> ## {rows[-1]}」")
+    else:
+        lines = [f"> ## 「{poem}」"]
+    ann: List[str] = []
+    src = _clean_poem_from(read.get("poem_from"))
+    if src:
+        ann.append(f"——{src}")
+    year = _clean_poem_year(read.get("poem_year"))
+    if year:
+        ann.append(year)
+    by = _clean_poem_by(read.get("poem_by"))
+    if by:
+        ann.append(by)
+    for item in ann:
+        lines.append(">")
+        lines.append(f"> {item}")
+    return "\n".join(lines)
+
+
+def _read_sections_markdown(read: Dict[str, Any]) -> List[str]:
+    """四段研判：每段一条分隔线加三级标题，排在数字板块之后。"""
+    out: List[str] = []
+    for sec in read.get("sections") or []:
+        if not isinstance(sec, dict):
+            continue
+        head = str(sec.get("h") or "").strip()
+        body = str(sec.get("p") or "").strip()
+        if not head and not body:
+            continue
+        parts = ["---"]
+        if head:
+            parts.append(_head(3, _SECTION_ICONS.get(head, ""), head))
+        if body:
+            items = _split_numbered(body)
+            # One blank-line-joined block per section: keeping the numbered
+            # items on adjacent lines lets Markdown render them as one list.
+            parts.append("\n".join(items) if len(items) > 1 else body)
+        out.append("\n\n".join(parts))
+    return out
+
+
+def _dissent_markdown(read: Dict[str, Any], payload: Optional[Dict[str, Any]]) -> List[str]:
+    """与第三方复盘结论对比：紧接在「第三方复盘」之后，两段连着读才成对照。"""
+    dis = _dissent_view(read.get("dissent"))
+    # 代码侧兜底：lianban 的复盘没过当日校验时 ai_review 已被清空，模型手里
+    # 根本没有第三方内容，它写出来的「分歧」就是对着空气反驳。这一节由数据
+    # 决定去留，不指望 prompt 让模型自己闭嘴。
+    if not str((payload or {}).get("lianban", {}).get("ai_review") or "").strip():
+        dis = {"checks": [], "summary": ""}
+    # 结语不上推文：逐条核对已经说清同异，一句总结只是重复，还常写成无法
+    # 核对的判断。summary 只用于日志里的长度诊断。
+    if not dis["checks"]:
+        return []
+    parts = ["---", _head(3, "⚖️", "与第三方复盘结论对比")]
+    for c in dis["checks"]:
+        bits = [f"**{c['verdict']}**"] if c.get("verdict") else []
+        if c.get("claim"):
+            bits.append(c["claim"])
+        line = " · ".join(bits)
+        if c.get("basis"):
+            line += f" — {c['basis']}"
+        parts.append(f"- {line}")
+    return ["\n\n".join(parts)]
+
+
+def _card_short(read: Dict[str, Any], note: str = "", limit: int = 48) -> str:
+    """The one line WeChat shows on the card, before the body is opened.
+
+    Server酱 renders ``desp`` as Markdown but prints ``short`` as plain text on
+    the notification card. Without it the card shows the raw ``##`` and ``**``
+    of the first line; with it the recipient sees a sentence.
+    """
+    head = str((read or {}).get("headline") or "").strip()
+    stats = note.strip().strip("（）()").strip()
+    line = f"{head}｜{stats}" if head and stats else (head or stats)
+    line = " ".join(line.split())
+    if len(line) > limit:
+        # Drop a dangling separator before the ellipsis: a card ending in "｜…"
+        # reads as a rendering bug rather than as a shortened sentence.
+        line = line[:limit].rstrip("｜|·、，, ") + "…"
+    return line
+
+
+from typing import Any, Dict, List
+
+
+def _join(items: List[str], sep: str = " · ") -> str:
+    return sep.join(x for x in items if x)
+
+
+def _rows(items: List[str], per_line: int = 4) -> List[str]:
+    """长列表按 per_line 折行：一行塞十项在手机上会横向溢出。"""
+    return [_join(items[i:i + per_line]) for i in range(0, len(items), per_line)]
+
+
+def _panel_list(payload: Dict[str, Any]) -> List[Dict[str, str]]:
+    return ((payload.get("extra") or {}).get("panel") or [])
+
+
+def _index_lines(payload: Dict[str, Any]) -> List[str]:
+    """六个分类指数当日涨跌，放在盘面最前一行。
+
+    模型正文里写「科创50 与创业板涨幅远超主板，呈现显著分化」——这是全篇最
+    核心的一句判断，却一直是读者唯一无法核对的一句：indices 只进了模型输入，
+    没进过页面（2026-11-29 补）。一行就够，指数之间用竖线隔开。
+    """
+    rows = (payload.get("extra") or {}).get("indices") or []
+    cells = [
+        f"{r['name']} {r['pct']}"
+        for r in rows
+        if isinstance(r, dict) and r.get("name") and r.get("pct")
+    ]
+    if not cells:
+        return []
+    return [_join(cells, " ｜ ")]
+
+
+def _kpi_lines(payload: Dict[str, Any]) -> List[str]:
+    kpi = payload.get("kpi") or {}
+    panel = _panel_map(payload)
+
+    def val(label: str) -> str:
+        return str((panel.get(label) or {}).get("value") or "").strip()
+
+    def sub(label: str) -> str:
+        return str((panel.get(label) or {}).get("sub") or "").strip()
+
+    out: List[str] = []
+    out.append(_join([
+        f"涨停 **{kpi['limit_up']}**" if kpi.get("limit_up") is not None else "",
+        f"跌停 **{kpi['limit_down']}**" if kpi.get("limit_down") is not None else "",
+        f"封板率 **{kpi['seal_rate_pct']}%**" if kpi.get("seal_rate_pct") is not None else "",
+        f"炸板 {kpi['zhaban']}" if kpi.get("zhaban") is not None else "",
+        f"连板 {kpi['lianban']}" if kpi.get("lianban") is not None else "",
+        f"最高 {kpi['max_board']} 板" if kpi.get("max_board") is not None else "",
+    ]))
+    if kpi.get("adv") is not None and kpi.get("dec") is not None:
+        out.append(_join([
+            f"上涨 {kpi['adv']} / 下跌 {kpi['dec']}",
+            f"两市成交 {val('两市成交')}" if val("两市成交") else "",
+        ]))
+    phase = str(kpi.get("emotion_phase") or "").strip() or val("情绪周期")
+    hl = val("新高/新低63日")
+    out.append(_join([
+        f"情绪 **{phase}**" if phase else "",
+        sub("情绪周期"),
+        f"新高/新低 {hl}" if hl else "",
+    ]))
+    # 较昨日逐项来自面板的 sub，按页面顺序拼成一行；括号里是昨日收盘值，
+    # 由今日值减变化量算出（面板的「前值」就是上一交易日）。
+    deltas = []
+    for r in _panel_list(payload):
+        raw_sub = str(r.get("sub") or "")
+        if not raw_sub.startswith("较前值"):
+            continue
+        delta = raw_sub.replace("较前值", "").strip()
+        prev = _prev_value(r.get("value"), delta)
+        label = str(r.get("label") or "").strip()
+        deltas.append(f"{label} {delta}" + (f"（昨 {prev}）" if prev else ""))
+    if deltas:
+        out.append("较昨日：" + _join(deltas))
+    yl_v, yl_s = val("昨涨停今表现"), sub("昨涨停今表现")
+    if yl_v:
+        out.append(_join([f"昨涨停今表现 **{yl_v}**", yl_s,
+                          f"炸板率 {sub('炸板').replace('率 ', '')}" if sub("炸板") else ""]))
+    return [x for x in out if x]
+
+
+# 主线名 → 东财概念板块名。两边不同名是常态（芯片在概念板块里可能叫半导体），
+# 先按别名精确对，对不上再按名称包含兜底；都对不上就跳过并记日志。
+_STRENGTH_ALIASES = {
+    "芯片": ("芯片", "半导体", "国产芯片", "半导体概念"),
+    "PCB": ("PCB", "印制电路板", "覆铜板"),
+    "农业": ("农业种植", "农牧饲渔", "种业", "转基因"),
+    "机器人": ("机器人概念", "人形机器人", "机器人"),
+    "AI应用": ("AI应用", "多模态AI", "AI语料", "AIGC概念"),
+    "算力": ("算力概念", "东数西算", "算力租赁", "云计算"),
+}
+
+
+def _concept_match(theme: str, boards: List[Dict[str, Any]]):
+    """主线名 → 最贴近的概念板块，返回 (板块, 命中名)；对不上返回 (None, "")。"""
+    key = re.split(r"[（(]", theme)[0].strip()
+    if not key:
+        return None, ""
+    by_name = {b["name"]: b for b in boards}
+    for name in (key, *_STRENGTH_ALIASES.get(key, ())):
+        hit = by_name.get(name)
+        if hit is not None:
+            return hit, name
+    candidates = [b for b in boards if key in b["name"]]
+    if not candidates:
+        return None, ""
+    hit = min(candidates, key=lambda b: len(b["name"]))
+    return hit, hit["name"]
+
+
+def _prev_trade_date(payload: Dict[str, Any], date: str) -> str:
+    """矩阵表头里的上一交易日。
+
+    matrix.dates 是站点那十天热力矩阵的表头，新→旧排列，本身就是交易日历。
+    取严格早于 date 的最大一个：矩阵偶尔滞后一个交易日，直接拿 dates[1] 会取到
+    今天自己。拿不到就返回空串，调用方据此不印「较昨日」。
+    """
+    dates = [
+        d for d in ((payload.get("matrix") or {}).get("dates") or [])
+        if d and d < date
+    ]
+    return max(dates) if dates else ""
+
+
+def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]:
+    """主线在东财概念板块里的当日涨跌幅，条长按涨跌幅绝对值归一。
+
+    数据源是东财概念板块，与 kpi、龙虎榜同一套行情。连板网的 #s-strength 不再
+    使用——它的板块集合和它自己的主线趋势对不上，也没有公开算法。
+
+    返回值分三种：``None`` 接口没通（调用方回退连板网那份），``[]`` 接口通了但
+    一条主线都没对上板块（故障与匹配问题要分开看日志），否则是按涨幅降序的行。
+    """
+    lines = (payload.get("matrix") or {}).get("lines") or []
+    themes = [
+        str(r.get("line") or "").strip()
+        for r in lines
+        if str(r.get("line") or "").strip() and (r.get("today") or r.get("prev"))
+    ]
+    if not themes:
+        return []
+    try:
+        boards = eastmoney.concept_flow()
+    except Exception as exc:  # noqa: BLE001 - 缺一块，不是整份晚报失败
+        print(f"strength: 东财概念板块失败，回退连板网: {exc}", file=sys.stderr)
+        return None
+    rows: List[Dict[str, Any]] = []
+    used: set = set()
+    for theme in themes:
+        hit, matched = _concept_match(theme, boards)
+        if hit is None:
+            print(f"strength: {theme} 未匹配到东财概念板块", file=sys.stderr)
+            continue
+        # 同一条线在 matrix 里会有带括号和不带括号两条（AI应用 / AI应用(AI视频)），
+        # 落到同一个板块时只留先出现的那条，不把同一个数字印两遍。
+        if matched in used:
+            continue
+        used.add(matched)
+        rows.append({"name": theme, "value": float(hit["pct"]), "matched": matched})
+    if not rows:
+        print("strength: 东财概念板块 0 行，本块留空", file=sys.stderr)
+        return []
+    rows.sort(key=lambda r: -r["value"])
+    # 一行汇总写进日志：周一核对东财与连板网的差异时，grep 一次就能看到每条主线
+    # 落到了哪个板块、取的是多少。
+    print(
+        "strength: " + " · ".join(f"{r['name']}→{r['matched']} {r['value']:+.1f}%" for r in rows),
+        file=sys.stderr,
+    )
+    top = max(abs(r["value"]) for r in rows) or 1.0
+    for r in rows:
+        # 条长按涨跌幅绝对值归一：同一天里跌得最狠的那条满格，剩下的按比例缩。
+        # 涨跌幅和条长是两个维度，颜色分涨跌、长度分幅度，读者不用换算。
+        r["bar"] = max(2, min(100, int(round(abs(r["value"]) / top * 100))))
+        r["pct"] = pct_text(r["value"])
+        del r["value"]
+    return rows
+
+
+def _strength_lines(payload: Dict[str, Any]) -> List[str]:
+    """主线强度：页面与推送读同一份行，不在这里另算一遍。"""
+    extra = payload.get("extra") or {}
+    rows = extra.get("strength_em")
+    if rows is None:
+        rows = extra.get("strength") or []
+    # 与页面同一个排序：推送里也是涨得最多的一条排在最前，不然同一天两份
+    # 文字顺序不一样，读者会以为是两套数。
+    rows = _strength_sorted(rows)
+    items = [f"{r['name']} {r['pct']}" for r in rows if r.get("name")]
+    return _rows(items, 4)
+
+
+# 主力资金里混着的账户类与名单类标签：它们不是板块，读者拿「融资融券 +254 亿
+# / -0.01%」对不出任何行情（2026-11-27 就是这样一行排在第 4 位）。名单类
+# （专精特新、MSCI 成分）同理：涨跌幅属于名单里的股票，不属于「这个板块」。
+_ACCOUNT_TAG_RE = re.compile(
+    r"^(融资融券|股权激励|机构重仓|基金重仓|社保重仓|QFII|深股通|沪股通|转债标的|"
+    r"专精特新|MSCI|标普|富时罗素|昨日涨停|昨日连板|预盈预增|预亏预减|破净股|低价股)"
+)
+
+
+def _flow_lines(payload: Dict[str, Any]) -> List[str]:
+    """主力资金：板块流入/流出、个股流入/流出四组，按页面顺序全量输出。
+
+    页面每组八行，截到前五会把读者最想看的尾部（净额较小的那几只）切掉。
+    每组标题单独一行，条目每行三条，手机上不会横向溢出。
+
+    账户类与名单类标签先剔掉：它们是「哪些票共用一个属性」，不是「哪个板块
+    在涨」，与同一张表里的行业/概念板块不是一套口径，混排会让读者误读。
+    """
+    flows = (payload.get("extra") or {}).get("flows") or {}
+    out = []
+    dropped = []
+    for label, rows in flows.items():
+        cells = []
+        for r in rows or []:
+            name = str(r.get("name") or "")
+            if not name:
+                continue
+            if label.startswith("板块") and _ACCOUNT_TAG_RE.match(name):
+                dropped.append(name)
+                continue
+            cells.append(f"{name} {r['amount']}" + (f"（{r['pct']}）" if r.get("pct") else ""))
+        if not cells:
+            continue
+        out.append(f"**{label}**")
+        out.extend(_rows(cells, 3))
+    if dropped:
+        print("flows: 账户类/名单类标签已剔除 " + "、".join(dropped), file=sys.stderr)
+    return out
+
+
+def _matrix_lines(payload: Dict[str, Any]) -> List[str]:
+    matrix = payload.get("matrix") or {}
+    out = []
+    for row in matrix.get("lines") or []:
+        today, prev = row.get("today", 0), row.get("prev", 0)
+        if today == 0 and prev == 0:
+            continue
+        bits = [
+            f"昨 {prev}",
+            f"当日涨停数{row['delta1']:+d}",
+            f"连续 {row['streak']} 天",
+        ]
+        if row.get("state"):
+            bits.append(str(row["state"]))
+        out.append(f"- **{row['line']}** {today} 家涨停（" + " · ".join(bits) + "）")
+        if len(out) >= 8:
+            break
+    return out
+
+
+def _driver_lines(payload: Dict[str, Any]) -> List[str]:
+    matrix = payload.get("matrix") or {}
+    day = matrix.get("day") or {}
+    dates = matrix.get("dates") or []
+    stale = day.get("stale")
+    if stale is None:
+        stale = bool(day.get("date") and dates and day.get("date") != dates[0])
+    if stale or not day.get("lines"):
+        # 每日主线块滞后时用矩阵当日列，并写明口径，别让读者以为那是原表。
+        fb = [x for x in (matrix.get("lines") or []) if x.get("today", 0) > 0][:6]
+        if not fb:
+            return []
+        items = [f"**{x['line']}** {x['today']} 家" for x in fb]
+        return ["（产业线口径 · 页面每日主线为 " + str(day.get("date") or "前一日") + "）"] + _rows(items, 3)
+    out = []
+    for x in day["lines"]:
+        line = f"- **{x['name']}** {x['count']} 家"
+        if x.get("driver"):
+            line += f"｜{x['driver']}"
+        if x.get("leader"):
+            line += f"｜龙头 {x['leader']}"
+        out.append(line)
+    return out
+
+
+def _pick_lines(payload: Dict[str, Any], limit: int = 4) -> List[str]:
+    out = []
+    for label, block in (payload.get("filter") or {}).items():
+        rows = block.get("rows") or []
+        if not rows:
+            continue
+        total = block.get("total")
+        head = f"**{label}**" + (f" 共 {total} 只" if total else "")
+        out.append(head)
+        for r in rows[:limit]:
+            bits = _join([str(r.get("sector") or ""), f"60日 {r.get('gain60')}" if r.get("gain60") else "",
+                          high_position(r.get("from_high60"))])
+            out.append(f"- **{r.get('name')}**" + (f" {bits}" if bits else ""))
+    return out
+
+
+def _lhb_lines(payload: Dict[str, Any], limit: int = 8) -> List[str]:
+    items = (payload.get("lhb") or {}).get("items") or []
+    concepts = payload.get("concepts") or {}
+    out = []
+    for it in items:
+        if len(out) >= limit:
+            break
+        # 转债与可交换债不上个股龙虎榜的逻辑：读者拿它对不上题材，涨跌幅口径也
+        # 不同。先滤掉再取前 8，不能让一只转债占掉一个位置。
+        if _is_bond(it.get("code")):
+            continue
+        theme = ""
+        for t in ((concepts.get(it.get("code") or "") or {}).get("themes") or [])[:1]:
+            theme = t
+        bits = _join([str(it.get("net") or ""), str(it.get("chg") or ""), theme])
+        out.append(f"- **{it.get('name')}**" + (f" {bits}" if bits else ""))
+    return out
+
+
+def _regulatory_lines(payload: Dict[str, Any], limit: int = 8) -> List[str]:
+    items = (payload.get("regulatory") or {}).get("items") or []
+    out = []
+    for it in items[:limit]:
+        bits = _join([str(it.get("kind") or ""),
+                      f"今年 {it['boards']} 板" if it.get("boards") else ""])
+        out.append(f"- **{it.get('name')}**" + (f" {bits}" if bits else ""))
+    return out
+
+
+def _review_lines(payload: Dict[str, Any]) -> List[str]:
+    doc = payload.get("lianban") or {}
+    text = str(doc.get("ai_review") or "").strip()
+    if not text:
+        return []
+    # 全文照登：第二段「重点游资」是席位信息最密的地方，截断会把结论切掉，
+    # 读者看到的「…」不是排版省略，是内容缺失。
+    body = text.replace("连板网", "第三方信源").replace("lianban.net", "第三方信源")
+    paras = [p.strip() for p in body.split("\n\n") if p.strip()]
+    # 每段一个引用行、段间留一个空引用行：Markdown 里这仍是同一个引用块的两段，
+    # 不会裂成两个灰框。
+    return ["\n>\n".join("> " + p.replace("\n", "\n> ") for p in paras)]
+
+
+# 连板网的「今日信号面」不是当日信号。它是站点按自己的指标、对一段行情给出的
+# 结构判断，不定期更新——改的是内容本身，不是每天按当日 K 线重算。2026-11-23 那
+# 次已经查清：标题写「今日」，内容却是 11-20 收出的大阴触发的，站点自己在同一位置
+# 标着「2026-11-20 前瞻今日表现」。
+#
+# 所以不再拿当日盘面去筛它。原先的「信号说跌、当日该指数涨过 1% 就丢」会误杀：
+# 2026-11-24 的 🔵 科创超跌 说的是「超跌反弹区」，正文里带「大跌/下跌」被当成看跌，
+# 又因为科创50 当日 +1.81% 判成矛盾，恰好删在它被验证的那天。
+#
+# 改成按「内容有没有变」决定出不出：
+#
+#   内容变了   -> 当天晚报放一次，并把这一版落成一个新文件
+#   内容没变   -> 整块隐藏，直到站点下次更新
+#   没抓到     -> 不出，也不改动已记录的那一版
+#   回补历史   -> 不出，也不碰状态（「最新」在历史页上没有意义）
+#
+# 每一版存成 data/signals/<日期>_<时刻>.json，旧的从不覆盖：文件名按时间排好，
+# `ls data/signals` 本身就是一份更新履历，不必翻 git log。判定只看最新那个文件
+# ——内容变了就再落一个，没变就继续隐藏。
+#
+# 标题因此叫「最新大盘信号」。这块内容也不进模型输入（见 build_model_input），
+# 免得模型把一段跨日的结构判断当成当日盘面来解读。
+SIGNAL_DIR = Path("data/signals")
+
+
+def _shanghai_now() -> datetime:
+    return datetime.now(timezone(timedelta(hours=8)))
+
+
+def _shanghai_today() -> str:
+    return _shanghai_now().strftime("%Y-%m-%d")
+
+
+def _signal_fingerprint(rows: List[Dict[str, str]]) -> str:
+    """只按内容算指纹：空白差异不算更新，改了字才算。"""
+    norm = [
+        [
+            re.sub(r"\s+", "", str(r.get("chip") or "")),
+            re.sub(r"\s+", "", str(r.get("text") or "")),
+        ]
+        for r in rows
+        if (r.get("chip") or r.get("text"))
+    ]
+    return hashlib.sha256(
+        json.dumps(norm, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+
+
+def _signal_versions() -> List[Path]:
+    """已记录的每一版，按文件名升序。文件名是 <日期>_<时刻>.json，排序即时间序。"""
+    try:
+        return sorted(p for p in SIGNAL_DIR.glob("*.json") if p.is_file())
+    except OSError as exc:  # noqa: BLE001
+        print(f"signals: 版本目录读不出来（{exc}），按首次处理", file=sys.stderr)
+        return []
+
+
+def _load_latest_signal() -> Dict[str, Any]:
+    """读最新那一版。读不出来时返回 {"_broken": True}。
+
+    这里故意不「往前找一版继续比」：上一版是旧的，拿它当基准会把一次真实的更新
+    判成「没变」而整块藏掉。宁可多出一次，也不能把站点新给的判断漏掉——而且这一期
+    会顺手重记一版，下一期就恢复正常了。
+    """
+    versions = _signal_versions()
+    if not versions:
+        return {}
+    latest = versions[-1]
+    try:
+        doc = json.loads(latest.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:  # noqa: BLE001
+        print(
+            f"signals: {latest.name} 读不出来（{exc}），按「上次不明」处理",
+            file=sys.stderr,
+        )
+        return {"_broken": True}
+    if not isinstance(doc, dict) or not doc.get("fingerprint"):
+        print(f"signals: {latest.name} 结构不对，按「上次不明」处理", file=sys.stderr)
+        return {"_broken": True}
+    doc["_file"] = latest.name
+    return doc
+
+
+def _save_signal_version(rows: List[Dict[str, str]], date: str) -> str:
+    """内容一变就落一个新文件，旧的从不覆盖。返回文件名，写不进去返回空串。"""
+    now = _shanghai_now()
+    state = {
+        "fingerprint": _signal_fingerprint(rows),
+        "shown_on": date,
+        "recorded_at": now.isoformat(timespec="seconds"),
+        "rows": [
+            {"chip": str(r.get("chip") or ""), "text": str(r.get("text") or "")}
+            for r in rows
+        ],
+    }
+    stem = f"{date}_{now.strftime('%H%M%S')}"
+    path = SIGNAL_DIR / f"{stem}.json"
+    n = 2
+    # 同一秒里改两次几乎不可能，但真撞上就加序号，绝不覆盖已经记下的那一版。
+    while path.exists():
+        path = SIGNAL_DIR / f"{stem}_{n}.json"
+        n += 1
+    try:
+        SIGNAL_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+    except OSError as exc:  # noqa: BLE001 - 存不下就退化成每天出，不影响别的块
+        print(f"signals: 版本写不进去（{exc}），下一期会重出", file=sys.stderr)
+        return ""
+    return path.name
+
+
+def _select_signals(rows: List[Dict[str, str]], date: str) -> List[Dict[str, str]]:
+    """决定这一期出不出这一块，返回要渲染的几条；空列表表示整块不出。"""
+    if not rows:
+        print("signals: 页面上没有这一块，本期不出，状态不变", file=sys.stderr)
+        return []
+    if date != _shanghai_today():
+        print(f"signals: 回补 {date}，不碰状态，本期不出", file=sys.stderr)
+        return []
+    latest = _load_latest_signal()
+    if latest.get("_broken"):
+        name = _save_signal_version(rows, date)
+        print(
+            f"signals: 上一版读不出来，本期照常放出 {len(rows)} 条并重记"
+            f"（{name or '未落盘'}）",
+            file=sys.stderr,
+        )
+        return rows
+    prev = str(latest.get("fingerprint") or "")
+    shown_on = str(latest.get("shown_on") or "")
+    fresh = _signal_fingerprint(rows)
+    if fresh != prev:
+        name = _save_signal_version(rows, date)
+        print(
+            f"signals: 内容变了，本期放出 {len(rows)} 条"
+            f"（{date}，记入 {name or '未落盘'}）",
+            file=sys.stderr,
+        )
+        return rows
+    if shown_on == date:
+        # 同一天重跑（手动 dispatch 或补跑）：当天已经出过，继续出，
+        # 否则重跑一次就把页面上的这一节弄丢了。
+        print(f"signals: 与上一版相同，但 {date} 已出过，重跑仍出", file=sys.stderr)
+        return rows
+    print(
+        f"signals: 与上一版相同（{shown_on or '无记录'} 出的），本期隐藏",
+        file=sys.stderr,
+    )
+    return []
+
+
+def _signal_lines(payload: Dict[str, Any]) -> List[str]:
+    """最新大盘信号：形态 + 历史统计，一条一段。
+
+    标签自带 🔴/🔵/❄️，那是连板网用来区分「风险 / 机会 / 防守」的唯一标记，
+    去掉这三个 emoji 就只剩三行长得一样的话。
+    """
+    out: List[str] = []
+    for row in ((payload.get("extra") or {}).get("signals")) or []:
+        chip = str(row.get("chip") or "").strip()
+        text = str(row.get("text") or "").strip()
+        if chip and text:
+            out.append(f"**{chip}** {text}")
+    return out
+
+
+def _overseas_lines(payload: Dict[str, Any]) -> List[str]:
+    """外盘：当日亚太在上、前夜美股在下，标签把时点写在脸上。
+
+    读者先关心今天亚洲怎么走（当日），再看昨夜美股（前夜），所以亚太排前面；
+    标签也把时点写明，免得把隔夜的跌幅当成今天亚太的。
+    """
+    groups = (payload.get("extra") or {}).get("overseas") or []
+    order = (("亚太", "当日亚太"), ("美股", "前夜美股"))
+
+    def _key(group: Dict[str, Any]) -> int:
+        label = str(group.get("label") or "").split(" · ")[0]
+        for i, (word, _) in enumerate(order):
+            if word in label:
+                return i
+        return len(order)
+
+    out: List[str] = []
+    for g in sorted(groups, key=_key):
+        items = [f"{x['name']} {x['pct']}" for x in (g.get("items") or []) if x.get("name")]
+        label = str(g.get("label") or "").split(" · ")[0]
+        if not items:
+            # 休市那一组只有原因没有数：照页面同一条口径，不印旧数据。
+            note = str(g.get("note") or "")
+            if note:
+                for word, shown in order:
+                    if word in label:
+                        label = shown
+                        break
+                out.append(f"**{label}** {note}")
+            continue
+        for word, shown in order:
+            if word in label:
+                label = shown
+                break
+        line = f"**{label}** " + " · ".join(items)
+        # 有数也有休市说明：亚太可能一部分市场开了、一部分没开。说明跟在
+        # 数字后面，不占掉这一组的位置，也不让读者以为整组都休市。
+        note = str(g.get("note") or "")
+        if note:
+            line += f"（{note}）"
+        out.append(line)
+    return out
+
+
+def _pack(lines: List[str]) -> List[str]:
+    """连续的列表行用单换行连成一块。
+
+    Markdown 把空行分隔的 ``- `` 项渲染成松散列表，每项套一层 <p>，
+    手机上间距翻倍；同一块里的项只换行不空行，才是紧凑列表。
+    """
+    out: List[str] = []
+    buf: List[str] = []
+    for x in lines:
+        if x.startswith(("- ", "> ")):
+            buf.append(x)
+            continue
+        if buf:
+            out.append("\n".join(buf))
+            buf = []
+        out.append(x)
+    if buf:
+        out.append("\n".join(buf))
+    return out
+
+
+def data_markdown(
+    payload: Dict[str, Any],
+    focus_lines: Optional[List[str]] = None,
+    read: Optional[Dict[str, Any]] = None,
+    note: str = "",
+) -> str:
+    """整条推文正文：研判与数字板块按读者实际读下去的顺序拼成一份 Markdown。
+
+    诗句 → 定性 → 温度 → 盘面 → 外盘参考 → 最新大盘信号 → 四段研判 → 第三方
+    复盘 → 与第三方复盘结论对比 → 主力资金 → 主线追踪 → 主线强度 → 龙虎榜 →
+    监管异动 → 明日关注 → 选股参考 → 今日人气榜。
+
+    开篇只放当天最硬的三个事实，研判紧跟其后；第三方复盘与逐条对比连着放；
+    资金、主线、龙虎榜、监管属于明细佐证，靠后放，读者要查再往下翻；选股参考
+    收在最后，先看我们的判断，再看别人的候选池，两套口径不会混在一起。
+    """
+    read = read or {}
+    chunks: List[str] = []
+
+    poem = _poem_markdown(read)
+    if poem:
+        chunks.append(poem)
+    headline = str(read.get("headline") or "").strip()
+    if headline:
+        chunks.append(f"## {headline}")
+    # The stats line stays a blockquote under the verdict: grey, indented and
+    # visibly a footnote, so it never competes with the call above it.
+    if note:
+        chunks.append(f"> 🌡️ {note}")
+
+    def sec(title: str, lines: List[str]) -> None:
+        if lines:
+            chunks.append(f"## {title}\n\n" + "\n\n".join(_pack(lines)))
+
+    # 开篇只留四样：盘面、今日催化、外盘、最新大盘信号。盘面回答「今天怎么样」，
+    # 催化紧跟着回答「盘中出了什么事」，外盘与信号讲的是跨日的结构。
+    mark = len(chunks)
+    sec("盘面", _index_lines(payload) + _kpi_lines(payload))
+    sec("今日催化", catalyst_push_lines(payload.get("catalysts")))
+    sec("外盘参考", _overseas_lines(payload))
+    sec("最新大盘信号", _signal_lines(payload))
+    if len(chunks) > mark:
+        chunks.insert(mark, "---")
+
+    # 研判四段接在后面：先看事实，再听解释。
+    for block in _read_sections_markdown(read):
+        chunks.append(block)
+    # 第三方复盘与逐条对比连着放，中间不插任何东西，两段才成对照。
+    sec("第三方复盘", _review_lines(payload))
+    for block in _dissent_markdown(read, payload):
+        chunks.append(block)
+
+    # 明细数据靠后：资金、主线、龙虎榜、监管是佐证，读者要查再往下翻。资金先于
+    # 主线——先看钱往哪去，再看哪条线在走；主线追踪与主线强度前后相接。
+    mark = len(chunks)
+    sec("主力资金", _flow_lines(payload))
+    sec("主线追踪", _matrix_lines(payload))
+    sec("主线强度", _strength_lines(payload))
+    sec("龙虎榜 · 题材归属", _lhb_lines(payload))
+    sec("监管异动", _regulatory_lines(payload))
+    if len(chunks) > mark:
+        chunks.insert(mark, "---")
+
+    if focus_lines:
+        sec("明日关注", _pack(focus_lines) + _ledger_lines())
+    sec("第三方信源选股参考", _pick_lines(payload))
+    # 人气榜收在最末：它是「今天谁被看得最多」，不是判断，放在判断之后。
+    sec("今日人气榜", renqi_push_lines(payload.get("renqi") or {}))
+    return "\n\n".join(chunks)
+
+
+# ---------------------------------------------------------------------------
+# 第三方复盘：从当日页面上取，按内容判，不等 status
+#
+# 站点要到 21:30 前后才把 status 标成 final（11-16 至 11-23 五个交易日实测
+# 21:30:06～21:30:15），但正文本身收盘后就写进 days/<date>.html 了：11-24
+# 13:41 盘中抓那一页，#airv 还是空的；11-23 定版后同一位置是 399 字。
+#
+# 既然正文先到、标签后到，就按正文判：页面是当日那一页（render_day 保证），
+# 正文非空、且自报的日期与计数跟当日对得上，就收；为空或对不上，这段整块
+# 不要，晚报其余部分照出。不再等 final——等它等于把整份晚报押到 21:30。
+# ---------------------------------------------------------------------------
+_EMPTY_AIRV = re.compile(r'<div class="airv" id="airv">\s*</div>')
+_AIRV_BLOCK = re.compile(r'<div class="airv" id="airv">(.*?)<div class="aisig"', re.S)
+_AIRV_BODY = re.compile(r'<div class="aib">(.*?)</div>', re.S)
+_BR_RE = re.compile(r"<br\s*/?>", re.I)
+_DATE_FULL = re.compile(r"(\d{4})\s*[-年]\s*(\d{1,2})\s*[-月]\s*(\d{1,2})")
+_DATE_MD = re.compile(r"(\d{1,2})\s*月\s*(\d{1,2})\s*日")
+# 站点的正文用「只」，早前的页面用过「家」，两种都收。
+_REVIEW_COUNTS = {
+    "limit_up": re.compile(r"涨停\s*(\d+)\s*[只家]"),
+    "limit_down": re.compile(r"跌停\s*(\d+)\s*[只家]"),
+    "adv": re.compile(r"上涨\s*(\d+)\s*[只家]"),
+    "dec": re.compile(r"下跌\s*(\d+)\s*[只家]"),
+}
+# 题材涨停数有两种写法：紧挨着的「机器人概念67只」，和隔了半句的
+# 「机器人开盘成群启动，以19只涨停居题材首位」。两种都要能读到，
+# 否则正文一变写法，校验就一项都命中不了（11-24 就是这样）。
+_REVIEW_THEME_NEAR = re.compile(r"([\u4e00-\u9fa5A-Za-z]{2,10})\s*(\d+)\s*只")
+_REVIEW_THEME_FAR = re.compile(r"([\u4e00-\u9fa5A-Za-z]{2,10})[^。；\n]{0,15}?(\d+)\s*只涨停")
+
+
+def _review_text(page: str) -> str:
+    """页面里「今日AI复盘」的正文，盘中为空串。"""
+    if _EMPTY_AIRV.search(page):
+        return ""
+    block = _AIRV_BLOCK.search(page)
+    if not block:
+        return ""
+    body = _AIRV_BODY.search(block.group(1))
+    if not body:
+        return ""
+    raw = _BR_RE.sub("\n", body.group(1))
+    text = _html.unescape(_TAG_RE.sub("", raw))
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def _theme_limit(name: str, limits: Dict[str, Any]) -> Any:
+    """把正文里的题材名对到当日题材块的名字上。
+
+    正文可能写简称（「机器人」对「机器人概念」），也可能因为隔了半句而把
+    描述一起吞进来（「机器人开盘成群启动」），所以从全名开始逐段截前缀去试。
+    """
+    if name in limits:
+        return limits[name]
+    for cut in range(len(name), 1, -1):
+        head = name[:cut]
+        if head in limits:
+            return limits[head]
+        for key, val in limits.items():
+            if key.startswith(head):
+                return val
+    return None
+
+
+def _review_matches_day(
+    text: str, date: str, kpi: Dict[str, Any], themes: List[Dict[str, Any]]
+) -> Dict[str, Any]:
+    """正文里的日期与数字，跟当日对一遍。
+
+    这里要挡的只有一件事：站点把上一日的正文留在今天的页面上。所以判定分两档：
+
+    - **日期写错了**（正文写 11月23日、页面是 11-24）→ 直接不收，没有余地。
+    - **数字对不上** → 只有当「一项都对不上」时才不收。正文写的是收盘后某一刻
+      的数、KPI 后来又更新过，单项差几个数很常见；只要还有一项能对上，就说明
+      这份正文写的是今天，收。一项可比项都没提到时也不收不了——页面本身就是
+      当日那一页，正文非空即当日的。
+    """
+    agrees: List[str] = []
+    conflicts: List[str] = []
+    checked = 0
+    date_wrong = ""
+
+    full = _DATE_FULL.search(text)
+    if full:
+        got = f"{int(full.group(1)):04d}-{int(full.group(2)):02d}-{int(full.group(3)):02d}"
+        checked += 1
+        if got != date:
+            date_wrong = f"正文日期={got}"
+    else:
+        for m in _DATE_MD.finditer(text):
+            got = f"{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+            checked += 1
+            if not date.endswith(got):
+                date_wrong = f"正文日期={got}"
+
+    for key, pat in _REVIEW_COUNTS.items():
+        hit = pat.search(text)
+        want = kpi.get(key)
+        if not hit or want is None:
+            continue
+        checked += 1
+        if int(hit.group(1)) == int(want):
+            agrees.append(f"{key}={want}")
+        else:
+            conflicts.append(f"{key} 正文{hit.group(1)}≠当日{want}")
+
+    limits = {
+        str(t.get("name") or "").strip(): t.get("limit_up")
+        for t in themes or []
+        if str(t.get("name") or "").strip()
+    }
+    seen = set()
+    for pat in (_REVIEW_THEME_NEAR, _REVIEW_THEME_FAR):
+        for m in pat.finditer(text):
+            name, num = m.group(1).strip(), int(m.group(2))
+            if name in seen:
+                continue
+            # 正文写「机器人」、题材块写「机器人概念」，按前缀认同一个；
+            # 反过来，远距离那条正则可能把描述一起吞进来（「机器人开盘成群
+            # 启动」），所以逐段缩短前缀再试一次。
+            want = _theme_limit(name, limits)
+            if want is None:
+                continue
+            seen.add(name)
+            checked += 1
+            if int(want) == num:
+                agrees.append(f"{name}={want}")
+            else:
+                conflicts.append(f"{name} 正文{num}只≠当日{want}只")
+
+    ok = not date_wrong and (not conflicts or bool(agrees))
+    return {
+        "ok": ok,
+        "checked": checked,
+        "agrees": agrees,
+        "conflicts": conflicts,
+        "date_wrong": date_wrong,
+        "reasons": ([date_wrong] if date_wrong else []) + conflicts,
+    }
+
+
+def parse_day_review(page: str, date: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    """当日页上的「今日AI复盘」，只在内容确实是这一天的才收。
+
+    不收时返回 ai_review 为空、date_verified 为 False：页面与推送都不渲染那
+    一段，模型也拿不到第二意见，其余各块不受影响。
+    """
+    kpi = payload.get("kpi") or {}
+    themes = kpi.get("_themes") or []
+    text = _review_text(page)
+    base = {
+        "status": kpi.get("_status"),
+        "updated_at": kpi.get("_updated_at"),
+        "themes": themes,
+        "ai_review": "",
+        "page": f"{BASE}/days/{date}.html",
+    }
+    if not text:
+        base["date_check"] = {
+            "requested": date, "chars": 0, "checked": 0,
+            "reasons": ["页面里的今日AI复盘为空"],
+        }
+        base["date_verified"] = False
+        print(
+            f"third-party review: date={date} absent — the section stays empty",
+            file=sys.stderr,
+        )
+        return base
+
+    verdict = _review_matches_day(text, date, kpi, themes)
+    base["date_check"] = {"requested": date, "chars": len(text), **verdict}
+    base["date_verified"] = bool(verdict["ok"])
+    if not verdict["ok"]:
+        print(
+            f"third-party review: date={date} rejected — {verdict['reasons']};"
+            " the section stays empty",
+            file=sys.stderr,
+        )
+        return base
+    base["ai_review"] = text
+    print(
+        f"third-party review: date={date} accepted — {len(text)} chars,"
+        f" {verdict['checked']} cross-checks passed",
+        file=sys.stderr,
+    )
+    return base
+
+
+def _stamp(date: str) -> str:
+    """``2026-11-20`` → ``11月20日``。
+
+    Server酱 的 title 只收 32 个字符，完整写法「Kenny's Horizon 2026-11-20
+    盘后洞察晚报」是 33 个字符，被砍掉的正好是「晚报」的「报」。日期改写成
+    「11月20日」省 4 个字符，落在 29，产品名一个字不动。
+    """
+    match = re.fullmatch(r"\d{4}-(\d{2})-(\d{2})", date or "")
+    if not match:
+        return date
+    return f"{int(match.group(1))}月{int(match.group(2))}日"
+
+
+def _closed(day: str) -> tuple:
+    """``(是否休市, 原因)``。
+
+    判据与早报同一条，只认报价日期：东财涨停池当天有池子就是开市，回的是更早
+    的日期就是休市。日历只用来补「为什么」，判定不看它——周末、临时休市（台风、
+    国葬）都不在任何一张年表里，但报价日期上一眼就能看出来。
+
+    问不到（网络、限流）时不下结论：晚报多印一份的代价，比在交易日漏掉整份
+    晚报小得多。所以 ``None`` 按开市处理，日志留一行。
+    """
+    try:
+        state = session.opened(day)
+    except Exception as exc:  # noqa: BLE001 - 判不出来就照常出稿
+        print(f"session probe {day} failed: {exc}", file=sys.stderr)
+        return False, ""
+    if state is False:
+        return True, market_calendar.reason(day, "CN")
+    if state is None:
+        print(
+            f"session probe {day}: unknown, publishing as a trading day",
+            file=sys.stderr,
+        )
+    return False, ""
+
+
+def closed_markdown(payload: Dict[str, Any]) -> str:
+    """休市日的推文正文：一句原因，加外盘与人气榜，别的一概不印。
+
+    顺序照抄交易日那份：先交代今天为什么没有盘，再给还在动的东西。盘面、
+    题材、龙虎榜、资金面、研判全部缺席——它们每一块都以「今天交易过」为前提，
+    拿上一交易日的数顶上去，读者读到的是昨天。
+    """
+    closed = payload.get("closed") or {}
+    line = str(closed.get("line") or "国内股市今日休市")
+    chunks = [
+        f"## {line}",
+        "",
+        "今日没有盘面可复盘：盘面、题材、龙虎榜与研判均不出，以下两块不受休市影响。",
+    ]
+    overseas = _overseas_lines(payload)
+    if overseas:
+        chunks.append("## 外盘参考\n\n" + "\n".join(_pack(overseas)))
+    renqi = renqi_push_lines(payload.get("renqi") or {})
+    if renqi:
+        chunks.append("## 今日人气榜\n\n" + "\n".join(_pack(renqi)))
+    return "\n\n".join(chunks)
+
+
+def _publish_closed(args: argparse.Namespace, day: str, reason: str) -> int:
+    """休市日的那一份：写页面、推送，只留不受休市影响的部分。
+
+    2026-11-28 之前晚报没有这道闸。休市日 18:30 照跑，``date`` 从连板网/东财
+    取到上一交易日，于是把昨天那份页面重写一遍、再把昨天的判断推一次：读者
+    收到旧数据，站点上那一天的文件还被覆盖了一次。现在休市日走这条路——页面
+    写休市日自己的文件名，历史页一个字节都不动。
+
+    休市日仍然出稿，因为还有东西在动：亚太与美股照常开市，人气榜按自然日累积。
+    诗句、盘面、题材、龙虎榜、资金面这些必须以当日交易为前提的块，一律不印。
+    """
+    payload: Dict[str, Any] = {
+        "date": day,
+        "closed": {"reason": reason, "line": market_calendar.cn_closed_line(day)},
+        "extra": {},
+        "errors": [],
+    }
+    # 外盘与早报同一份口径：当日亚太 + 前夜美股 + 今日期指。
+    try:
+        payload["extra"]["overseas"] = fetch_overseas(day)
+    except Exception as exc:  # noqa: BLE001 - 少一块不挡这一份
+        payload["errors"].append(f"overseas: {exc}")
+    # 人气榜不依赖当日涨停：它数的是「今天谁被看得最多」，休市日照常给。
+    try:
+        payload["renqi"] = collect_renqi(day)
+    except Exception as exc:  # noqa: BLE001
+        payload["errors"].append(f"renqi: {exc}")
+        payload["renqi"] = {}
+    for err in payload["errors"]:
+        print(f"source failed: {err}", file=sys.stderr)
+
+    page_url = f"{args.base_url.rstrip('/')}/{day}.html"
+    html = render_html(payload, {}, page_url)
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    day_path = out_dir / f"{day}.html"
+    day_path.write_text(html, encoding="utf-8")
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    print(f"page: {day_path} ({len(html.encode('utf-8'))} B)")
+    print(f"closed: {day} {payload['closed']['line']}")
+
+    if args.no_push:
+        print("push skipped (--no-push)")
+        return 0
+
+    hook = os.environ.get("HORIZON_WEBHOOK_URL", "").strip()
+    if not hook:
+        print("HORIZON_WEBHOOK_URL not set; push skipped", file=sys.stderr)
+        return 0
+    title = f"Kenny's Horizon {_stamp(day)} 休市提示"
+    if len(title) > 32:
+        print(f"warning: title {len(title)} chars > 32, Server酱 will cut it", file=sys.stderr)
+    desp = closed_markdown(payload)
+    print(
+        f"push: title={len(title)} chars / {len(title.encode('utf-8'))} bytes, "
+        f"desp={len(desp)} chars"
+    )
+    ok = push_webhook(hook, title, desp, short=payload["closed"]["line"])
+    print(f"push: {'ok' if ok else 'failed'}")
+    if not ok:
+        try:
+            Path(".push-failed").write_text(
+                f"{day} {datetime.now(timezone.utc).isoformat()}\n", encoding="utf-8"
+            )
+        except OSError as exc:  # noqa: BLE001 - a marker must not mask the real error
+            print(f"push marker not written: {exc}", file=sys.stderr)
+    return 0 if ok else 1
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -1158,7 +3223,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--date", help="override the date in the filename (debug)")
     parser.add_argument("--no-llm", action="store_true", help="skip the written read")
     parser.add_argument("--no-browser", action="store_true", help="skip the rendered blocks")
-    parser.add_argument("--no-mcp", action="store_true", help="skip lianban's own review")
+    parser.add_argument("--no-mcp", action="store_true", help="skip the third-party review")
     parser.add_argument("--no-push", action="store_true", help="write the page, do not push")
     parser.add_argument("--dump-model-input", action="store_true", help="print the model payload and exit")
     parser.add_argument(
@@ -1171,12 +3236,27 @@ def main(argv: Optional[List[str]] = None) -> int:
         action="store_true",
         help="write newly fetched tickers back into the concept index",
     )
+    parser.add_argument(
+        "--ignore-holiday",
+        action="store_true",
+        help="休市闸关掉：按交易日出稿（调试、补历史时用）",
+    )
     args = parser.parse_args(argv)
+
+    # 今天开不开市，先答这一问。休市日按 date 取回来的每个数都是上一交易日的：
+    # 页面会盖掉那天自己的文件，推送也会把昨天的判断再发一遍。这一闸排在
+    # collect() 之前，省掉一整套取数，也避免把上一交易日的题材写进概念缓存。
+    today = args.date or _shanghai_today()
+    if not args.ignore_holiday:
+        closed, reason = _closed(today)
+        if closed:
+            return _publish_closed(args, today, reason)
 
     payload = collect(
         no_browser=args.no_browser,
         fetch_concepts=not args.no_fetch_concepts,
         save_concepts=args.save_concepts,
+        date=args.date or "",
     )
     matrix = payload["matrix"]
     kpi = payload["kpi"]
@@ -1185,6 +3265,59 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("no date from any source; aborting", file=sys.stderr)
         return 2
     payload["date"] = date
+    # 主线强度只算一次：页面和推送都读 extra["strength_em"]，两边的名字、涨跌幅
+    # 和条长才是同一份数。接口没通时返回 None，保留连板网抓下来的那份兜底。
+    _strength = _concept_strength(payload)
+    if _strength is not None:
+        payload.setdefault("extra", {})["strength_em"] = _strength
+    # 今日催化：盘中 09:15–15:05 的政策与产业快讯，命中板块的挂当日涨幅。
+    # 必须排在 llm_read 之前——第三段「盘面变动归因」要先说消息面，模型拿不到
+    # 这份消息就只能写资金面。板块涨幅用刚算好的主线强度，与页面同一份数。
+    # 只并排时间与数据，不写因果；取不到就整块不印，不挡整份晚报。
+    try:
+        _extra = payload.get("extra") or {}
+        payload["catalysts"] = collect_catalysts(
+            date, _extra.get("strength_em") or _extra.get("strength") or []
+        )
+    except Exception as exc:  # noqa: BLE001
+        payload.setdefault("errors", []).append(f"catalysts: {exc}")
+        payload["catalysts"] = {}
+    # 信号块只存在于 days/<date>.html，而且那块要等页面自己的脚本跑完才出现
+    # （直接 HTTP 抓回来的是 6 KB 空壳）。date 是上面几个源合出来的，所以放在
+    # 这里抓：进 collect() 的时候还不知道该抓哪一天。
+    if not args.no_browser:
+        try:
+            day_page = render_day(date)
+        except Exception as exc:  # noqa: BLE001 - 少一块，不影响别的
+            payload["errors"].append(f"signals: {exc}")
+        else:
+            # 只在站点更新了这块内容的那一期放出来；没更新就整块不出。
+            try:
+                payload["extra"]["signals"] = _select_signals(
+                    parse_signals(day_page), date
+                )
+            except Exception as exc:  # noqa: BLE001
+                payload["extra"]["signals"] = []
+                payload["errors"].append(f"signals: {exc}")
+            # 第三方复盘与信号面同页，同一份 DOM 里取，不再单独打一次 MCP。
+            if not args.no_mcp:
+                try:
+                    payload["lianban"] = _round_review_pct(
+                        parse_day_review(day_page, date, payload)
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    payload["errors"].append(f"third-party review: {exc}")
+    # 东财涨停池：lianban 的题材明细面板改版后，这是唯一还能逐只拿到的当日涨停
+    # 名单。一次请求换 28 行，比翻十页便宜；拿不到就少一块，不挡整份晚报。
+    try:
+        payload["em_zt"] = (eastmoney.pool("ZT", date) or {}).get("rows") or []
+        # 这 28 只大多不在面板／龙虎榜上，第一次 attach_concepts 没覆盖到；
+        # 补抓一次，题材归位才有概念标签可用。抓不到的票留空，不影响别的块。
+        if payload["em_zt"] and not args.no_fetch_concepts:
+            more = attach_concepts(payload, fetch_missing=True, save=args.save_concepts)
+            payload["concepts"].update(more)
+    except Exception as exc:  # noqa: BLE001
+        payload["errors"].append(f"eastmoney pool: {exc}")
     # 监管异动带的是早盘页当天那一份；日期对不上就整块丢掉，宁可少一块，
     # 也不要把上一交易日的异常波动名单当成今天的印出来。
     regulatory = payload.get("regulatory") or {}
@@ -1218,6 +3351,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         kpi_block.setdefault("date", date)
         kpi_block["_breadth_source"] = "eastmoney"
         payload["kpi"] = kpi_block
+
+    # 「较昨日」那一行原来是源站卡片原文，六个数字换成东财之后它就与今日值对不上：
+    # 11-27 印连板 24，同一行写「+15（昨 14）」，14+15=29。这里按东财把上一交易日
+    # 的六个数字取回来，交给页面的 _panel_fix 重算。取不到就清空 sub、整行不印——
+    # 宁可不印，不印对不上的。
+    try:
+        prev_date = _prev_trade_date(payload, date)
+        payload["breadth_prev"] = eastmoney.kpi(prev_date) if prev_date else {}
+    except Exception as exc:  # noqa: BLE001
+        payload["errors"].append(f"eastmoney kpi(prev): {exc}")
+        payload["breadth_prev"] = {}
 
     # 龙虎榜同理：东财两个报表给名称、涨跌幅、净额、上榜原因与买一席位，与连板网
     # 引的是同一批交易所披露。取不到就留着连板网那份，不因为换源把这块弄没。
@@ -1256,11 +3400,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "主力净流出（东财）": outflow,
             }
 
-    if not args.no_mcp:
-        try:
-            payload["lianban"] = mcp_review(date)
-        except Exception as exc:  # noqa: BLE001
-            payload["errors"].append(f"mcp: {exc}")
+    # 第三方复盘不再走 MCP：它要等站点 21:30 标 final 才给正文，而正文其实
+    # 收盘后就写在当日页面上，上面 parse_day_review 已经按内容取过一遍了。
+    # 两块页面都到齐了才能对账：个股净额表在 extra.flows，龙虎榜在 payload.lhb。
+    _reconcile_flow_pct(payload)
+
     for err in payload["errors"]:
         print(f"source failed: {err}", file=sys.stderr)
 
@@ -1273,6 +3417,25 @@ def main(argv: Optional[List[str]] = None) -> int:
         summary = llm_read(payload, _load_ai_conf(Path(args.config)))
 
     page_url = f"{args.base_url.rstrip('/')}/{date}.html"
+    # 页面要把「题材 → 逐只成员」写进 next-day-brief JSON 块给早报读。theme_watch
+    # 只在 build_model_input 里算过一次，--no-llm 时根本不会算，所以这里落一份。
+    if not payload.get("theme_watch"):
+        payload["theme_watch"] = _theme_watch(payload)
+    _fill_focus_position(payload, summary)
+    # 判断台账：先把上一交易日的三类回填（拿今天的涨停池与主线追踪去判它中没中），
+    # 再落今天这一份。台账坏了只记一条 error，不挡出报——它是事后统计，不是产物。
+    try:
+        focus_ledger.verify(payload, date)
+        focus_ledger.record(payload, date, summary)
+    except Exception as exc:  # noqa: BLE001
+        payload.setdefault("errors", []).append(f"ledger: {exc}")
+    # 今日人气榜：同花顺 + 东方财富两源自建，不依赖连板网（它那份要登录）。
+    # 放在模型调用之后、渲染之前——它不进模型输入，取不到就少一块，不挡整份。
+    try:
+        payload["renqi"] = collect_renqi(date)
+    except Exception as exc:  # noqa: BLE001
+        payload.setdefault("errors", []).append(f"renqi: {exc}")
+        payload["renqi"] = {}
     html = render_html(payload, summary, page_url)
 
     out_dir = Path(args.out_dir)
@@ -1282,7 +3445,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     # index.html is the same bytes rather than a redirect: WeChat opens the
     # link in a webview where an extra hop is one more thing to fail.
     (out_dir / "index.html").write_text(html, encoding="utf-8")
-    print(f"page: {day_path} ({len(html)} B)")
+    # len(html) 是字符数，不是文件大小：11-27 页面 56,421 B，日志写成 46,180 B。
+    print(f"page: {day_path} ({len(html.encode('utf-8'))} B)")
 
     if args.no_push:
         print("push skipped (--no-push)")
@@ -1293,30 +3457,61 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("HORIZON_WEBHOOK_URL not set; push skipped", file=sys.stderr)
         return 0
     day = matrix.get("day") or {}
-    lead = " ".join(
+    # 总龙头 lives in the same 每日主线 block; when that block is a session
+    # behind, the name belongs to the previous day and must not go out as today's.
+    lead = "" if day.get("stale") else " ".join(
         x for x in [day.get("leader") or "", day.get("leader_badge") or ""] if x
     )
     top = [l for l in matrix.get("lines") or [] if l.get("today", 0) > 0][:3]
     headline = "、".join(f"{l['line']}{l['today']}" for l in top) or "无涨停线"
-    title = f"Kenny's Horizon {int(date[5:7])}月{int(date[8:10])}日 盘后洞察晚报"
-    desp = "\n\n".join(
-        part
-        for part in [
-            f"**{kpi.get('emotion_phase') or ''}** 涨停{kpi.get('limit_up')} 跌停{kpi.get('limit_down')}"
-            f" 封板率{kpi.get('seal_rate_pct')}%"
-            + (f"｜主线 {headline}" if top else "")
-            + (f"｜总龙头 {lead}" if lead else ""),
-            _short_read(summary) if summary else "",
-            f"[查看盘后总结 →]({page_url})",
-        ]
-        if part
+    # 与页面 header 同一串文字：微信标题和正文标题下的引导语对得上。
+    #
+    # 但 Server酱 的 title 只收 32 个字符，超出部分直接砍掉：完整写法
+    # 「Kenny's Horizon 2026-11-20 盘后洞察晚报」是 33 个字符，被砍掉的正好是
+    # 「晚报」的「报」。日期改写成「11月20日」省 4 个字符，落在 29，产品名
+    # 一个字不动，也不会因为哪天改了文案又悄悄超限——超了就在日志里喊一声。
+    stamp = _stamp(date)
+    title = f"Kenny's Horizon {stamp} 盘后洞察晚报"
+    if len(title) > 32:
+        print(f"warning: title {len(title)} chars > 32, Server酱 will cut it", file=sys.stderr)
+    note = (
+        f"（{kpi.get('emotion_phase') or ''} 涨停{kpi.get('limit_up')} 跌停{kpi.get('limit_down')}"
+        f" 封板率{kpi.get('seal_rate_pct')}%"
+        + (f"｜主线 {headline}" if top else "")
+        + (f"｜总龙头 {lead}" if lead else "")
+        + "）"
+    )
+    # 研判与数字板块在同一次拼接里排序：顺序写死在 data_markdown 里，推文和
+    # 页面才不会各排一套。
+    desp = data_markdown(
+        payload, _focus_markdown(summary, payload), read=summary, note=note
+    )
+    # dissent 空着不报错、也不占版面，事后只能靠日志判断是「模型认为一致」
+    # 还是「模型根本没拿到那份复盘」。两个长度一起打，一眼能分清。
+    _lb = payload.get("lianban") or {}
+    _dis = _dissent_view(summary.get("dissent"))
+    print(
+        f"read: third_party={len(_lb.get('ai_review') or '')} chars, "
+        f"dissent_checks={len(_dis['checks'])} summary={len(_dis['summary'])} chars"
     )
     print(
         f"push: title={len(title)} chars / {len(title.encode('utf-8'))} bytes, "
         f"desp={len(desp)} chars"
     )
-    ok = push_webhook(hook, title, desp)
+    ok = push_webhook(hook, title, desp, short=_card_short(summary, note))
     print(f"push: {'ok' if ok else 'failed'}")
+    # The build step carries continue-on-error so a dead push cannot block the
+    # page, and that tolerance also left every push failure invisible: the page
+    # shipped, WeChat got nothing, and the run still went green. The marker is
+    # what the workflow's last step reads to colour that run red — after the
+    # page is already published, because the page is the deliverable.
+    if not ok:
+        try:
+            Path(".push-failed").write_text(
+                f"{date} {datetime.now(timezone.utc).isoformat()}\n", encoding="utf-8"
+            )
+        except OSError as exc:  # noqa: BLE001 - a marker must not mask the real error
+            print(f"push marker not written: {exc}", file=sys.stderr)
     return 0 if ok else 1
 
 

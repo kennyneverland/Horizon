@@ -19,11 +19,20 @@ import gzip
 import json
 import re
 import sys
+import time
 import urllib.request
-from typing import Any, Dict, List, Optional
+from datetime import date as _date, datetime, timedelta
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlencode
+
+try:  # httpx 由 workflow 装上；缺失时退回 urllib，不让整篇因为一个可选块崩掉
+    import httpx
+except ImportError:  # pragma: no cover - 只在依赖没装时走到
+    httpx = None
 
 TODAY_URL = "https://lianban.net/today.html"
 MARKET_URL = "https://lianban.net/market.html"
+QX_URL = "https://lianban.net/qingxu.html"
 MCP_URL = "https://lianban.net/mcp"
 UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -73,6 +82,17 @@ _MK_DATA_RE = re.compile(
     r'<script type="application/json" class="mk-data">(.*?)</script>', re.S
 )
 _ZH_RE = re.compile(r'<div class="zh">(.*?)</div>')
+# 情绪页的表格全部服务端渲染，一次 GET 拿全。表头是唯一稳定的定位依据：按序号
+# 取的话，站点往中间插一张表就整体错位，而且错得看不出来。
+_TABLE_RE = re.compile(r"<table[^>]*>(.*?)</table>", re.S)
+_TR_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.S)
+_CELL_RE = re.compile(r"<t([hd])[^>]*>(.*?)</t\1>", re.S)
+# 题材健康度：<h4>最健康题材（…）</h4><div class="items">
+#   <span class="item">银行 <b style="color:var(--up)">71.0%</b> <i>上升期 · 42只</i></span>…
+_H4_ITEMS_RE = re.compile(r'<h4>(.*?)</h4>\s*<div class="items">(.*?)</div>', re.S)
+_THEME_ITEM_RE = re.compile(
+    r'<span class="item">(.*?)<b[^>]*>(.*?)</b>\s*<i>(.*?)</i></span>', re.S
+)
 # 当日主线卡: <div class="zxc"><div class="r1"><b>光刻机（胶）</b>
 #   <span class="n mono zxn" data-m="zxm0" ...>涨停11家 ▾</span>
 #   <span class="ld" data-stk="603030" data-nm="全筑股份">龙头 全筑股份<i class="mono">3连板</i></span>
@@ -93,14 +113,66 @@ _ZMS_RE = re.compile(r'<div class="zms">(.*)', re.S)
 _WC_RE = re.compile(
     r'<span class="wc" data-stk="(\d{6})" data-nm="([^"]*)">(.*?)</span>', re.S
 )
+# 板块行是 <div class="zr">，个股行多两个属性：<div class="zr" data-stk="688981"
+# data-nm="中芯国际">。只匹配无属性写法会把个股流入/流出整块丢掉。
+# 块末行的 </div> 会被切块边界吞掉，所以结束标签写成可选。
 _ZR_RE = re.compile(
-    r'<div class="zr"><b>(.*?)</b><i class="[^"]*">(.*?)</i><em class="[^"]*">(.*?)</em></div>',
+    r'<div class="zr"[^>]*><b>(.*?)</b><i class="[^"]*">(.*?)</i><em class="[^"]*">(.*?)</em>(?:</div>)?',
     re.S,
 )
 
 
 def _clean(raw: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", raw)).strip()
+
+
+def _prev_value(value: str, delta: str) -> str:
+    """今日值 − 变化量 = 昨日值，单位只从今日值取。
+
+    面板的 value 是 "28"、"5板"、"80%"，delta 是 "+5"、"+1板"、"+31.1点"：
+    封板率的变化单位是「点」而今日值是「%」，所以单位不能跟着 delta 走。
+    """
+    vm = re.search(r"-?\d+(?:\.\d+)?", str(value or ""))
+    dm = re.search(r"[-+]?\d+(?:\.\d+)?", str(delta or ""))
+    if not vm or not dm:
+        return ""
+    prev = float(vm.group(0)) - float(dm.group(0))
+    unit = re.sub(r"[-+]?\d+(?:\.\d+)?", "", str(value)).strip()
+    # 浮点减法会把 69.1 - 6.1 算成 62.99999999999999，int() 截断就印成「昨 62%」。
+    # 整数档要四舍五入，不许截断。
+    num = str(round(prev)) if abs(prev - round(prev)) < 1e-9 else f"{prev:.1f}"
+    return f"{num}{unit}"
+
+
+def pct_text(value: Any) -> str:
+    """涨跌幅统一成一位小数；零附近不印「-0.0%」。
+
+    板块涨跌幅算出来常常是 -0.04 这种，按 :+.1f 印就是「-0.0%」，读者会当成
+    跌了。绝对值不到 0.05 一律写 0.0%，不带符号。
+    """
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return str(value or "")
+    if abs(num) < 0.05:
+        return "0.0%"
+    return f"{num:+.1f}%"
+
+
+def high_position(raw: Any, *, long: bool = True) -> str:
+    """60 日高点位置：正值是突破，负值是距离。
+
+    第三方信源那两列没标口径，正值其实是「高于 60 日高点」的突破幅度。
+    印成「距60日高点 +6.8%」读起来像还差 6.8% 才到高点，正好反了。正值
+    改说「新高」，负值仍说「距高点」。``long=False`` 给表格单元格用，列头
+    已经交代了口径，格子里只留「新高 +6.8%」或「-1.1%」。
+    """
+    text = str(raw if raw is not None else "").strip()
+    if not text:
+        return ""
+    if text.startswith("+"):
+        return f"新高 {text}"
+    return f"距高点 {text}" if long else text
 
 
 def render(timeout_ms: int = 60000) -> str:
@@ -133,6 +205,80 @@ def render(timeout_ms: int = 60000) -> str:
     return html
 
 
+DAY_URL = "https://lianban.net/days/{date}.html"
+
+# 连板网的「今日信号面」：一条一个 .sgr，左边是彩色标签，右边是说明。说明在
+# 页面里就已经被截断（以 … 结尾），抓下来就是读者看到的长度，没有更长的版本可取。
+# 这块不是当日信号——站点按自己的指标对一段行情给结构判断，不定期更新。抓取只
+# 负责取原文；哪天该不该出，由 post_market.py 的 _select_signals 决定。
+_SIG_RE = re.compile(
+    r'<div class="sgr">\s*<i class="wchip[^"]*">(.*?)</i>\s*<em>(.*?)</em>',
+    re.S,
+)
+
+# ``.sgr`` 的 <em> 是列表里的省略版（结尾固定带「…」），全文在同页折叠的
+# ``.topwarn`` 浮层里：<b> 是标题、<span> 是完整正文。默认 display:none，
+# 但 page.content() 照样带出来，正则能读到。
+_SIG_FULL_RE = re.compile(
+    r'<div[^>]*class="topwarn[^"]*"[^>]*>\s*<b>(.*?)</b>\s*<span>(.*?)</span>',
+    re.S,
+)
+
+
+def render_day(date: str, timeout_ms: int = 60000) -> str:
+    """Load ``/days/<date>.html`` and return the settled DOM.
+
+    The signals block (the site titles it 「今日信号面」) exists in no JSON feed
+    — not in opendata, not in the MCP payload — and the page builds it after its
+    fingerprint check, so a plain HTTP fetch returns the 6 KB shell with the
+    block absent. Chromium is the only route to it.
+    """
+    from playwright.sync_api import sync_playwright  # imported late: optional
+
+    url = DAY_URL.format(date=date)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--no-sandbox"])
+        context = browser.new_context(
+            viewport={"width": 1400, "height": 1200}, locale="zh-CN"
+        )
+        page = context.new_page()
+        page.route(
+            "**/*",
+            lambda route: route.abort()
+            if route.request.resource_type in ("image", "media", "font")
+            else route.continue_(),
+        )
+        page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+        # state="attached"：这一块在页面上是折叠的（元素存在但不可见），
+        # 等 visible 会一直等到超时。
+        page.wait_for_selector(".aisig .sgr", state="attached", timeout=timeout_ms)
+        html = page.content()
+        browser.close()
+    return html
+
+
+def parse_signals(page: str) -> List[Dict[str, str]]:
+    """``[{chip, text}]`` — the signal rows in the order the page prints them.
+
+    ``chip`` keeps its emoji: it is the colour coding the site uses (🔴 risk /
+    🔵 setup / ❄️ defence) and the only thing separating the three rows at a
+    glance.
+    """
+    out: List[Dict[str, str]] = []
+    # 先取折叠浮层里的全文；取不到再退回列表里的省略版，至少不丢这一块。
+    for chip, text in _SIG_FULL_RE.findall(page):
+        name, body = _clean(chip), _clean(text)
+        if name and body:
+            out.append({"chip": name, "text": body})
+    if out:
+        return out
+    for chip, text in _SIG_RE.findall(page):
+        name, body = _clean(chip), _clean(text)
+        if name and body:
+            out.append({"chip": name, "text": body})
+    return out
+
+
 def parse_strength(page: str) -> List[Dict[str, Any]]:
     """``[{name, pct, bar}]`` — bar is the relative width the site draws, 0-100."""
     out = []
@@ -142,36 +288,428 @@ def parse_strength(page: str) -> List[Dict[str, Any]]:
 
 
 def parse_flows(page: str) -> Dict[str, List[Dict[str, str]]]:
-    """``{"板块流入": [{name, pct, amount}], ...}`` in the order the page prints."""
+    """``{"板块流入": [{name, pct, amount}], ...}`` in the order the page prints.
+
+    页面 #zjf 下有四个块：板块流入、板块流出、个股流入、个股流出，每块八行。
+    四组都取，顺序照页面，不在这里截断。
+    """
     start = page.find('id="zjf"')
     if start < 0:
         return {}
     block = page[start : start + 12000]
+    # 按标题切段，而不是按 <div class="zc">…</div></div> 匹配：后者会把每块最后
+    # 一行的 </div> 当成块结束符，末行永远读不到（实测每组 8 行只出 7 行）。
+    heads = [
+        (m.start(), _clean(m.group(1)))
+        for m in re.finditer(r'<div class="zh">(.*?)</div>', block)
+    ]
     out: Dict[str, List[Dict[str, str]]] = {}
-    for chunk in _ZC_RE.findall(block):
-        head = _ZH_RE.search(chunk)
-        if not head:
-            continue
+    for idx, (pos, label) in enumerate(heads):
+        if idx + 1 < len(heads):
+            end = heads[idx + 1][0]
+        else:
+            tail = block[pos:]
+            m = re.search(r"</div></div>", tail)
+            end = pos + (m.end() if m else len(tail))
+        seg = block[pos:end]
         rows = [
             {"name": _clean(n), "pct": _clean(p), "amount": _clean(a)}
-            for n, p, a in _ZR_RE.findall(chunk)
+            for n, p, a in _ZR_RE.findall(seg)
         ]
-        if rows:
-            out[_clean(head.group(1))] = rows
+        if rows and label:
+            out[label] = rows
     return out
 
 
-def parse_overseas(page: str) -> List[Dict[str, Any]]:
-    """``[{label, items: [{name, pct, up}]}]`` — 隔夜美股与亚太，按页面分组。"""
-    out = []
-    for label, body in _OV_GROUP_RE.findall(page):
-        items = [
-            {"name": _clean(n), "pct": _clean(p), "up": cls == "up"}
-            for n, cls, p in _OV_ITEM_RE.findall(body)
-        ]
-        if items:
-            out.append({"label": _clean(label), "items": items})
-    return out
+_EM_ULIST = "https://push2.eastmoney.com/api/qt/ulist.np/get"
+_EM_KLINE = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
+# 东财 ulist：f3 是涨跌幅×100，f12 是代码（不含市场号）
+_EM_ASIA = (("恒指", "100.HSI"), ("恒科", "124.HSTECH"), ("日经", "100.N225"), ("韩国", "100.KS11"))
+# 重跑历史那天走 K 线，台湾也一起取；东财若没有 100.TWII 就只是少这一个指数，
+# 因为 K 线是逐个代码请求，不会连坐其他四个。
+_EM_ASIA_HIST = _EM_ASIA + (("台湾加权", "100.TWII"),)
+# 台交所周报端点：o 开盘、y 昨收、z 最新（收盘后即收盘价）。东财的实时端在部分
+# 网络环境取不到台湾，所以实时这条路以台交所为准。
+_TWSE = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp"
+_SINA_HQ = "https://hq.sinajs.cn/list="
+_SINA_US = (("道指", "gb_dji"), ("标普", "gb_inx"), ("纳综", "gb_ixic"))
+# hf_ 是外盘期货连续：0 最新、6 报价时间（北京时间）、7 昨收，涨跌幅自己算。
+# 道指期与另外两只同口径；2026-11-25 之前没接，外盘那一行因此缺了道指的期货面。
+_SINA_FUT = (("纳指期", "hf_NQ"), ("标普期", "hf_ES"), ("道指期", "hf_YM"))
+# 台交所那一路偶尔整段不回（2026-11-20、11-25 各掉过一次），多问一次比少一格便宜。
+TWSE_ATTEMPTS = 2
+TWSE_RETRY_SECONDS = 3.0
+
+
+def _overseas_get(url: str, headers: Optional[Dict[str, str]] = None, timeout: float = 20.0) -> str:
+    """东财会掐掉 urllib 的默认指纹（RemoteDisconnected），httpx 才放行。
+
+    workflow 里装了 httpx；万一环境里没有，退回 urllib 尽力取一次。取不到由
+    调用方按「宁缺不错」处理，不让整篇因为一个可选块崩掉。
+    """
+    hdrs = headers or {"User-Agent": UA}
+    if httpx is not None:
+        with httpx.Client(timeout=timeout, headers=hdrs) as client:
+            resp = client.get(url)
+            resp.raise_for_status()
+            return resp.text
+    request = urllib.request.Request(url, headers=hdrs)
+    with urllib.request.urlopen(request, timeout=timeout) as resp:
+        body = resp.read()
+        if resp.headers.get("Content-Encoding") == "gzip":
+            body = gzip.decompress(body)
+    return body.decode("utf-8", "replace")
+
+
+def _pct(value: float) -> str:
+    return f"{value:+.2f}%"
+
+
+def _twse_asia() -> Optional[Dict[str, Any]]:
+    """台湾加权当日的涨跌幅。
+
+    台交所只回裸 UA：请求带上别站的 Referer 会被判无效、返回空 body，所以这里
+    不能复用东财或新浪的请求头。盘中 z 是最新成交，收盘后就是收盘价；集合竞价
+    前 z 可能还是 ``-``，那就不给这一项，宁缺不错。
+
+    这个端点偶尔整段不回（2026-11-20、11-25 各掉过一次），取不到就再问一次：
+    它没有限流，多问一次的成本远低于整格消失。
+    """
+    for attempt in range(1, TWSE_ATTEMPTS + 1):
+        try:
+            raw = _overseas_get(
+                f"{_TWSE}?ex_ch=tse_t00.tw&json=1&delay=0",
+                headers={"User-Agent": UA},
+            )
+        except Exception as exc:  # noqa: BLE001 - 少一个指数不该拖垮整块
+            print(
+                f"overseas(twse) failed ({attempt}/{TWSE_ATTEMPTS}): {exc}",
+                file=sys.stderr,
+            )
+            if attempt < TWSE_ATTEMPTS:
+                time.sleep(TWSE_RETRY_SECONDS)
+            continue
+        try:
+            payload = json.loads(raw.strip())
+        except Exception as exc:  # noqa: BLE001 - 回了一坨非 JSON，值得再问一次
+            print(
+                f"overseas(twse) bad body ({attempt}/{TWSE_ATTEMPTS}): {exc}",
+                file=sys.stderr,
+            )
+            if attempt < TWSE_ATTEMPTS:
+                time.sleep(TWSE_RETRY_SECONDS)
+            continue
+        row = ((payload.get("msgArray") or [{}])[0]) or {}
+        try:
+            prev = float(str(row.get("y") or "").strip())
+            last = float(str(row.get("z") or "").strip())
+        except ValueError:
+            # 集合竞价前 z 是 "-"：那不是网络失败，再问也是空，直接放弃这一格。
+            return None
+        if prev <= 0 or last <= 0:
+            return None
+        value = (last / prev - 1) * 100
+        return {"name": "台湾加权", "pct": _pct(value), "up": value >= 0}
+    return None
+
+
+def _em_single_pct(secid: str) -> Optional[float]:
+    """单只指数的涨跌幅，批量接口少回一行时的补取。
+
+    走的是同一个 ulist 端点、同一个 ``f3`` 字段，只是把 ``secids`` 收成一个——
+    不换 ``stock/get``：那条路没在跑这套脚本的机器上验证过，换接口等于再引入一个
+    未知数，而 ulist 这一路 2026-11-25 是通的（批量回了恒指、恒科、日经三行）。
+    ``f3`` 是 "-" 就认这一格没有，不拿别的字段硬凑——宁缺不错。
+    """
+    try:
+        raw = _overseas_get(
+            f"{_EM_ULIST}?fields=f2,f3,f12,f13,f14&secids={secid}",
+            headers={"User-Agent": UA},
+        )
+        diff = (json.loads(raw).get("data") or {}).get("diff") or []
+        if not diff:
+            return None
+        value = diff[0].get("f3")
+        if value in (None, "-", ""):
+            return None
+        return float(value) / 100
+    except Exception as exc:  # noqa: BLE001 - 少一个指数不该拖垮整块
+        print(f"overseas({secid}) failed: {exc}", file=sys.stderr)
+        return None
+
+
+def _asia_on(date: str) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """按目标日期取亚太五个指数（含台湾加权）的收盘涨跌幅。
+
+    重跑历史日期时实时接口对不上：那天早收盘了，ulist 返回的 f3 是空的，整组
+    被过滤掉，页面上就只剩美股。这里改走 K 线，beg=end=当天，只取 f51（日期）
+    与 f59（涨跌幅）。拿不到那天的就跳过，宁缺不错。
+
+    返回 ``(items, missing)``：``missing`` 是当天没有 K 线的市场。这一格过去
+    是直接消失的——2026-11-23 日本勤劳感谢日，日经那一格没有了，读者分不清
+    是休市还是接口断了。名字交给调用方，它才知道该印「今日休市」还是「因某节
+    休市」，也才有资格判断这到底是休市还是整批取数失败。
+    """
+    day = date.replace("-", "")
+    items: List[Dict[str, Any]] = []
+    missing: List[str] = []
+    for name, secid in _EM_ASIA_HIST:
+        query = urlencode(
+            {
+                "secid": secid,
+                "klt": 101,
+                "fqt": 1,
+                "beg": day,
+                "end": day,
+                "fields1": "f1,f2,f3",
+                "fields2": "f51,f59",
+            }
+        )
+        try:
+            raw = _overseas_get(
+                f"{_EM_KLINE}?{query}",
+                headers={"User-Agent": UA, "Referer": "https://quote.eastmoney.com/"},
+            )
+            klines = (json.loads(raw).get("data") or {}).get("klines") or []
+        except Exception as exc:  # noqa: BLE001 - 少一个指数不该拖垮整块
+            print(f"overseas({name}@{date}) failed: {exc}", file=sys.stderr)
+            missing.append(name)
+            continue
+        if not klines:
+            missing.append(name)
+            continue
+        parts = str(klines[-1]).split(",")
+        if len(parts) < 2 or not parts[0].startswith(date):
+            missing.append(name)
+            continue
+        try:
+            value = float(parts[1])
+        except ValueError:
+            missing.append(name)
+            continue
+        items.append({"name": name, "pct": _pct(value), "up": value >= 0})
+    return items, missing
+
+
+def fetch_overseas(date: str = "") -> List[Dict[str, Any]]:
+    """外盘参考：亚太走东财（台湾走台交所），前夜美股与期指走新浪 hq。
+
+    原先是解析连板网当天页面的 DOM，但连板网报价更新滞后，
+    晚报 21:40 出稿时可能还是下午的旧值；页面一改版整块还会直接丢失。东财与新浪
+    都是稳定接口，也不占连板网的浏览配额。取不到就返回空，宁缺不错。
+
+    传了 date（重跑历史某天）就按那天的收盘取亚太——实时接口在休市日拿不到
+    数值；没传就取实时。美股与期指没有按日期的历史接口，始终是跑的时候的最新值。
+    """
+    groups: List[Dict[str, Any]] = []
+
+    if date:
+        try:
+            items, missing = _asia_on(date)
+            # 只有「至少一个市场取到了当天数据」时，缺的那些才判为休市：五个
+            # 全缺是接口断了，不是五个市场一起放假。这条规则不需要节假日表，
+            # 也照样能认出临时休市（台风、国葬），只是那种日子说「今日休市」
+            # 不给原因——查不到就说查不到。
+            note = ""
+            if items and missing:
+                note = "、".join(_asia_closed_line(name, date) for name in missing)
+            if items:
+                group: Dict[str, Any] = {"label": "亚太", "items": items}
+                if note:
+                    group["note"] = note
+                groups.append(group)
+            elif missing:
+                print(
+                    f"overseas(asia) {date}: every market missing ({'、'.join(missing)});"
+                    " treated as a failed call, not a holiday",
+                    file=sys.stderr,
+                )
+        except Exception as exc:  # noqa: BLE001 - 少一块也不该拖垮整篇
+            print(f"overseas(asia) failed: {exc}", file=sys.stderr)
+        return groups + _us_overseas(date)
+
+    items: List[Dict[str, Any]] = []
+    by_code: Dict[str, Dict[str, Any]] = {}
+    try:
+        secids = ",".join(code for _, code in _EM_ASIA)
+        raw = _overseas_get(f"{_EM_ULIST}?fields=f2,f3,f12,f13,f14&secids={secids}")
+        diff = (json.loads(raw).get("data") or {}).get("diff") or []
+        by_code = {str(row.get("f12")): row for row in diff}
+    except Exception as exc:  # noqa: BLE001 - 整批断了就逐只补，别让亚太整块消失
+        print(f"overseas(asia) failed: {exc}", file=sys.stderr)
+    for name, code in _EM_ASIA:
+        row = by_code.get(code.split(".", 1)[1])
+        value: Optional[float] = None
+        if row and row.get("f3") not in (None, "-", ""):
+            try:
+                value = float(row["f3"]) / 100
+            except (TypeError, ValueError):
+                value = None
+        if value is None:
+            # 批量偶尔少回一行：2026-11-25 韩国 KOSPI -6.16% 就这样整格丢掉了。
+            value = _em_single_pct(code)
+        if value is None:
+            continue
+        items.append({"name": name, "pct": _pct(value), "up": value >= 0})
+    # 台湾单独取：东财这一路断了，台交所那一路照样该给出这一格。
+    taiwan = _twse_asia()
+    if taiwan:
+        items.append(taiwan)
+    if items:
+        groups.append({"label": "亚太", "items": items})
+
+    return groups + _us_overseas(date)
+
+
+def _asia_closed_line(name: str, date: str) -> str:
+    """「日经 因勤劳感谢日休市」；查不到原因时「日经 今日休市」。
+
+    日历表与早报共用一份（``src.processing.market_calendar``），单独跑本模块
+    时没有 src 包，退回「今日休市」——不编一个节日名。
+    """
+    try:
+        from src.processing import market_calendar as cal
+    except Exception:  # noqa: BLE001 - 拿不到表就只说休市
+        return f"{name} 今日休市"
+    try:
+        return cal.closed_line(name, date)
+    except Exception:  # noqa: BLE001 - 表坏了也不该让外盘整块消失
+        return f"{name} 今日休市"
+
+
+# 昨夜美股休市时，前一交易日的涨跌对今晚的读者没有增量信息：那是隔了一个
+# 假期的旧值，印出来还得让读者自己换算日期。只报原因、不报数——与早报
+# overnight_closed 同一条口径。节假日表在早报那边按规则算，不维护年表。
+try:  # 单独跑本模块时没有 src 包，退回原行为（照常打印数据）
+    from src.processing.overnight import _us_holiday as _us_holiday_table
+except Exception as _exc:  # noqa: BLE001
+    # 不静默：拿不到节假日表就等于这条判断没生效，日志里要能看见。
+    print(f"overseas: holiday table unavailable: {_exc}", file=sys.stderr)
+    _us_holiday_table = None  # type: ignore[assignment]
+
+
+def _expected_us_close(today: str = "") -> str:
+    """晚报出稿时，最近一次美股收盘应落在哪个北京日期。
+
+    美东一个交易日收盘在次日凌晨 05:00（北京），所以周二到周六的晚报看到的
+    就是当天早上那次收盘；周一没有新的收盘，最近一次落在上周六早上。
+    """
+    try:
+        day = (
+            datetime.strptime(today[:10], "%Y-%m-%d").date()
+            if today
+            else datetime.now().date()
+        )
+    except (ValueError, TypeError):
+        return ""
+    weekday = day.weekday()  # 0=周一
+    back = 2 if weekday == 0 else (1 if weekday == 6 else 0)
+    return (day - timedelta(days=back)).strftime("%Y-%m-%d")
+
+
+def _us_holiday_note(
+    today: str = "", quote_date: str = "", now: Optional[_date] = None
+) -> str:
+    """昨夜美股没开市时返回一行原因，否则空串。
+
+    判据是**报价日期**，不是日历：新浪 gb_ 的 [3] 是报价时间（北京），正常
+    交易日里它应当等于 _expected_us_close()。对不上就说明前一交易日没有收盘。
+    这样两种情形都不会误判——晚报在美股开盘后（22:30 之后）跑时报价就是当天
+    实时值，日期对得上，照常打印；而临时休市（国葬、飓风）不在节假日表里，
+    也照样能判出来，只是说「休市」不给原因，不编一个。
+    """
+    expected = _expected_us_close(today)
+    if not expected or not quote_date or quote_date == expected:
+        return ""
+    # 重跑历史某天时，报价仍是跑的那一刻的值，日期必然对不上——那不是休市，
+    # 只是新浪没有按日期的历史接口。只有「就是今天」才下休市结论。
+    try:
+        day = (
+            datetime.strptime(today[:10], "%Y-%m-%d").date()
+            if today
+            else datetime.now().date()
+        )
+    except (ValueError, TypeError):
+        return ""
+    if day != (now or datetime.now().date()):
+        return ""
+    # 措辞跟着「该看哪一天」走：周二到周六看昨夜，周一看上一交易日（上周五）——
+    # 周日的夜里本来就不开市，说「昨夜休市」是句废话。
+    weekday = day.weekday()
+    ref = day - timedelta(days=3 if weekday == 0 else 1)
+    prefix = "美股上一交易日" if weekday == 0 else "昨夜美股"
+    reason = ""
+    if _us_holiday_table is not None:
+        try:
+            reason = str((_us_holiday_table(ref) or {}).get("zh") or "").strip()
+        except Exception:  # noqa: BLE001 - 查表失败就只说休市
+            reason = ""
+    return f"{prefix}因{reason}休市" if reason else f"{prefix}休市"
+
+
+def _us_overseas(today: str = "") -> List[Dict[str, Any]]:
+    """前夜美股与今日期指：新浪 hq 的实时值。
+
+    昨夜休市（感恩节这类）时不印那三个旧数，只给一行原因：隔了一个假期的
+    涨跌对今晚没有增量信息，读者也不该自己去做日期换算。
+
+    这两组时点差一整个交易日：道指／标普／纳综是上一交易日的收盘，期指是出稿
+    那一刻的实时盘。所以拆成两组返回，期指那组连报价时间一起写进标签
+    （「今日期指目前涨跌（18:30）」）——混在一行，读者会把今天的期指跌幅当成
+    隔夜美股。新浪没有按日期查历史的接口，重跑历史某天时这两组仍是当下值。
+    """
+    try:
+        codes = [c for _, c in _SINA_US] + [c for _, c in _SINA_FUT]
+        raw = _overseas_get(
+            _SINA_HQ + ",".join(codes),
+            headers={"Referer": "https://finance.sina.com.cn", "User-Agent": UA},
+        )
+        rows = dict(re.findall(r'var hq_str_(\w+)="([^"]*)";', raw))
+        cash: List[Dict[str, Any]] = []
+        # [3] 是报价时间（北京时间）；取最新那一只的日期，用来判断昨夜有没有收盘。
+        quote_date = ""
+        for name, code in _SINA_US:
+            parts = (rows.get(code) or "").split(",")
+            if len(parts) < 3 or not parts[2]:
+                continue
+            value = float(parts[2])
+            cash.append({"name": name, "pct": _pct(value), "up": value >= 0})
+            when = parts[3] if len(parts) > 3 else ""
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", when or ""):
+                quote_date = max(quote_date, when[:10])
+        fut: List[Dict[str, Any]] = []
+        stamp = ""
+        for name, code in _SINA_FUT:
+            parts = (rows.get(code) or "").split(",")
+            if len(parts) < 8:
+                continue
+            try:
+                last, prev = float(parts[0]), float(parts[7])
+            except ValueError:
+                continue
+            if prev <= 0:
+                continue
+            value = (last / prev - 1) * 100
+            fut.append({"name": name, "pct": _pct(value), "up": value >= 0})
+            # 6 是报价时间（北京时间 HH:MM:SS）；三只取最新的那一只写进标签。
+            shown = parts[6] if len(parts) > 6 else ""
+            if re.fullmatch(r"\d{2}:\d{2}:\d{2}", shown or ""):
+                stamp = max(stamp, shown)
+        groups: List[Dict[str, Any]] = []
+        note = _us_holiday_note(today, quote_date)
+        if note:
+            groups.append({"label": "美股", "items": [], "note": note})
+        elif cash:
+            groups.append({"label": "美股", "items": cash})
+        if fut:
+            # 标签直接写成最终显示名并带上报价时间：post_market 那边的推送渲染只
+            # 认得「亚太／美股」两个短名，其余原样输出，所以时点必须在这里写死。
+            shown = f"今日期指目前涨跌（{stamp[:5]}）" if stamp else "今日期指目前涨跌"
+            groups.append({"label": shown, "items": fut})
+        return groups
+    except Exception as exc:  # noqa: BLE001
+        print(f"overseas(us) failed: {exc}", file=sys.stderr)
+    return []
 
 
 def parse_panel(page: str) -> List[Dict[str, str]]:
@@ -307,6 +845,139 @@ def parse_themes(page: str) -> List[Dict[str, Any]]:
     return out
 
 
+def _tables(page: str) -> List[List[List[str]]]:
+    """把页面里的每张表拆成「行 × 单元格」，第一行是表头。"""
+    out: List[List[List[str]]] = []
+    for body in _TABLE_RE.findall(page):
+        rows: List[List[str]] = []
+        for tr in _TR_RE.findall(body):
+            cells = [_clean(m.group(2)) for m in _CELL_RE.finditer(tr)]
+            if cells:
+                rows.append(cells)
+        if len(rows) >= 2:
+            out.append(rows)
+    return out
+
+
+def parse_emotion(page: str) -> Dict[str, Any]:
+    """情绪页的三张历史表：连板晋级率、阶段持续天数、阶段转移矩阵。
+
+    这三块都是站点按固定样本期算好的基准率（晋级率 2020-01-03 起 1663 个交易日，
+    情绪库 2022-08-26 起 1018 个），不随当日行情变，所以只解析、不加工、不推算。
+
+    同景矩阵故意不取：它的档位取决于「连续第几天」，而那个数字站点是按渲染出来
+    的柱数算的——2026-11-25 报「连续第 6 天」，可 11-23 是高潮期 100°（自家晚报
+    存档可查），真实是第 1 天。档位一错，结论会从「大概率修复」翻成「大概率继续
+    冰点」，所以这一整块不进晚报，等连续天数能自己算准了再说。
+    """
+    out: Dict[str, Any] = {}
+    for rows in _tables(page):
+        head = rows[0]
+        first = head[0]
+        if first.startswith("晋级路径"):
+            out["relay_promotion"] = [
+                {"path": r[0], "samples": r[1], "rate": r[2]}
+                for r in rows[1:]
+                if len(r) >= 3
+            ]
+        elif first.startswith("信号日阶段"):
+            out["relay_by_phase"] = [
+                {"phase": r[0], "next_1to2": r[1], "next_2to3": r[2]}
+                for r in rows[1:]
+                if len(r) >= 3
+            ]
+        elif "平均持续" in head:
+            out["phase_duration"] = [
+                {"phase": r[0], "spells": r[1], "mean": r[2], "longest": r[3], "share": r[4]}
+                for r in rows[1:]
+                if len(r) >= 5
+            ]
+        elif first.startswith("今日"):
+            out["phase_transition"] = {
+                "next_phases": head[1:],
+                "rows": [
+                    {"from": r[0], "freq": r[1:]} for r in rows[1:] if len(r) >= 2
+                ],
+            }
+    return out
+
+
+def _narrow_transition(transition: Dict[str, Any], phase: str) -> Dict[str, Any]:
+    """把 6×6 的转移矩阵收成当日那一行。
+
+    整张表进提示词，模型得自己从六行里挑一行；挑错的代价是整段趋势展望的基准率
+    全错，而它本来就有当日阶段，没必要留这个口子。``phase`` 取自当日 KPI 的
+    「情绪周期」格，与矩阵行名同为「冰点期」这种写法。
+
+    对不上（阶段为空、或站点改了行名）就原样返回整张表：宁可多给六行，也不能
+    因为一次改名就把这块整个丢掉。
+    """
+    rows = transition.get("rows") or []
+    phases = transition.get("next_phases") or []
+    if not phase or not rows or not phases:
+        return transition
+    hit = next((r for r in rows if str(r.get("from") or "").strip() == phase), None)
+    if not hit:
+        return transition
+    return {
+        "phase": phase,
+        "next": dict(zip(phases, hit.get("freq") or [])),
+    }
+
+
+def emotion_stats(timeout: float = 30.0) -> Dict[str, Any]:
+    """情绪页的基准率。取不到就抛，由 collect_extra 单独降级——不影响当日数据。"""
+    request = urllib.request.Request(
+        QX_URL, headers={"User-Agent": UA, "Accept-Encoding": "gzip"}
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        body = response.read()
+        if response.headers.get("Content-Encoding") == "gzip":
+            body = gzip.decompress(body)
+    return parse_emotion(body.decode("utf-8", "replace"))
+
+
+def _theme_health(page: str) -> Dict[str, Any]:
+    """题材级的上升期占比：最健康与最弱各六条。
+
+    这是「趋势底座」，不是「当日脉冲」——主线强度看的是板块今天涨多少，这里看
+    的是板块成员还有多少站在长期均线上方。两套分类体系不同（这里用申万三级），
+    不能和主线强度并排排名，只作独立佐证。
+
+    字段写成 ``uptrend_share`` 而不是 ``pct``：``71.0%`` 放在 ``pct`` 里会被模型
+    读成涨跌幅，而它是「成员中处于上升期的比例」。同一块里再放一句 ``_what``，
+    是因为提示词里没有这段说明（那段在 post_market.py，太大不适合频繁覆盖），
+    数据自己带着口径，模型才不会拿它跟主线强度比大小。
+    """
+    out: Dict[str, Any] = {
+        "_what": (
+            "题材级趋势底座：该题材成员中处于上升期（价格在长期均线上方且均线上行）"
+            "的比例，只收成员≥8 的题材。这是趋势结构，不是涨跌幅——与「主线强度」"
+            "（板块当日涨跌幅）不是同一套口径，两者不可并排排名，只能互为佐证。"
+            "分类用申万三级，与本站题材索引不同源。"
+        )
+    }
+    for title, body in _H4_ITEMS_RE.findall(page):
+        title = _clean(title)
+        key = "strong" if "最健康" in title else ("weak" if "最弱" in title else "")
+        if not key:
+            continue
+        rows = []
+        for n, pct, note in _THEME_ITEM_RE.findall(body):
+            note = _clean(note)
+            # 原注是「上升期 · 42只」，成员数单独成字段，别和比例挤在一个串里。
+            members = note.split("·")[-1].strip() if "·" in note else ""
+            rows.append(
+                {
+                    "name": _clean(n),
+                    "uptrend_share": _clean(pct),
+                    "members": members,
+                }
+            )
+        out[key] = rows
+    return out
+
+
 def market_breadth(timeout: float = 30.0) -> Dict[str, Any]:
     """Sixty sessions of breadth, so today's numbers arrive with a distribution.
 
@@ -371,10 +1042,11 @@ def market_breadth(timeout: float = 30.0) -> Dict[str, Any]:
             "stage4": _pct_rank(series("stage4"), today.get("stage4")),
         },
         "recent5": recent,
+        "themes_health": _theme_health(page),
     }
 
 
-def collect_extra(timeout_ms: int = 60000) -> Dict[str, Any]:
+def collect_extra(timeout_ms: int = 60000, date: str = "") -> Dict[str, Any]:
     """Everything the pages carry that is not in a JSON feed.
 
     Two independent halves: market.html is static and parsed over plain HTTP;
@@ -394,10 +1066,27 @@ def collect_extra(timeout_ms: int = 60000) -> Dict[str, Any]:
     strength = parse_strength(page)
     flows = parse_flows(page)
     panel = parse_panel(page)
-    overseas = parse_overseas(page)
+    overseas = fetch_overseas(date)
     if not strength and not flows:
         out["error"] = "rendered page had neither block"
         return out
+    forecast = parse_forecast(page)
+    # 当日阶段就在盘面那格里，取出来给转移矩阵选行用；取不到就传空，函数会保留整表。
+    phase = next(
+        (x["value"] for x in panel if x["label"].replace(" ", "") == "情绪周期"), ""
+    )
+    try:
+        # 晋级率、阶段持续、阶段转移与「次日推演」同属一类：都是站点按历史样本
+        # 算好的基准率。并进同一块，post_market 那边 next_day_base_rate 原样透传，
+        # 不必为多三个键去改那个 139KB 的文件。
+        emotion = emotion_stats()
+        if emotion.get("phase_transition"):
+            emotion["phase_transition"] = _narrow_transition(
+                emotion["phase_transition"], phase
+            )
+        forecast.update(emotion)
+    except Exception as exc:  # noqa: BLE001 - 少一块基准率，当日数据照出
+        out["emotion_error"] = f"{type(exc).__name__}: {exc}"
     out.update(
         {
             "strength": strength,
@@ -405,7 +1094,7 @@ def collect_extra(timeout_ms: int = 60000) -> Dict[str, Any]:
             "panel": panel,
             "overseas": overseas,
             "indices": parse_indices(page),
-            "forecast": parse_forecast(page),
+            "forecast": forecast,
             "theme_members": parse_themes(page),
         }
     )
@@ -433,6 +1122,82 @@ def _rpc(payload: Dict[str, Any], session: Optional[str] = None, timeout: float 
                 raw = line[5:].strip()
                 break
     return json.loads(raw), sid
+
+
+# 判断「这份复盘是不是这一天的」，四层证据缺一不可。写在这里而不是调用处，
+# 是因为 mcp_review 是唯一入口：页面、推送、模型输入三条路都从它拿数据。
+_DAY_PAT = re.compile(r"/days/(\d{4}-\d{2}-\d{2})\.html")
+_COUNT_PAT = {
+    "adv": re.compile(r"上涨\s*(\d+)\s*家"),
+    "dec": re.compile(r"下跌\s*(\d+)\s*家"),
+    "limit_down": re.compile(r"跌停\s*(\d+)\s*家"),
+}
+
+
+def _check_day(body: Dict[str, Any], date: str) -> Dict[str, Any]:
+    """Verify that this review really belongs to ``date``.
+
+    The date cannot be taken from the request: the endpoint answers with the
+    latest session when ``date`` is omitted, and a date outside the anonymous
+    window comes back as an empty object rather than an error. Either path can
+    hand yesterday's write-up to a model that is asked to disagree with it, so
+    every layer below has to agree with the requested day on its own.
+
+    L1 ``kpi.date``      the session the server itself labels the numbers with
+    L2 ``page``/``source``  the ``/days/YYYY-MM-DD.html`` the text came from
+    L3 ``updated_at``    the write-up must have been produced that same day
+    L4 ``status``        only ``final`` is settled; anything else may still move
+    L5 the counts in the text against the same response's ``kpi``
+    """
+    kpi = body.get("kpi") or {}
+    text = str(body.get("ai_review") or "")
+    kpi_date = str(kpi.get("date") or "").strip()
+    page = str(body.get("page") or "") or str(body.get("source") or "")
+    updated = str(body.get("updated_at") or "").strip()
+    status = str(body.get("status") or "").strip()
+    link = _DAY_PAT.search(page)
+    page_date = link.group(1) if link else ""
+
+    reasons: List[str] = []
+    if not kpi_date:
+        reasons.append("kpi.date 为空")
+    elif kpi_date != date:
+        reasons.append(f"kpi.date={kpi_date}")
+    if not page_date:
+        reasons.append("page 无日期")
+    elif page_date != date:
+        reasons.append(f"page={page_date}")
+    if not updated:
+        reasons.append("updated_at 为空")
+    elif not updated.startswith(date):
+        reasons.append(f"updated_at={updated}")
+    if status != "final":
+        reasons.append(f"status={status or '空'}")
+
+    # 前四层看的是元数据，这一层看正文本身：把正文里自报的涨跌家数跟同一份
+    # 响应的 kpi 对一遍。元数据被改成今天、正文却还是昨天的，只有这里能抓到。
+    matched, conflicts = 0, []
+    for key, pat in _COUNT_PAT.items():
+        hit = pat.search(text)
+        want = kpi.get(key)
+        if not hit or want is None:
+            continue
+        matched += 1
+        if int(hit.group(1)) != int(want):
+            conflicts.append(f"{key} 正文{hit.group(1)}≠kpi{want}")
+    reasons.extend(conflicts)
+
+    return {
+        "requested": date,
+        "kpi_date": kpi_date,
+        "page_date": page_date,
+        "updated_at": updated,
+        "status": status,
+        "text_counts_matched": matched,
+        "text_counts_conflict": bool(conflicts),
+        "ok": not reasons,
+        "reasons": reasons,
+    }
 
 
 def mcp_review(date: str, timeout: float = 45.0) -> Dict[str, Any]:
@@ -480,7 +1245,7 @@ def mcp_review(date: str, timeout: float = 45.0) -> Dict[str, Any]:
         body = json.loads(content[0].get("text") or "{}")
     except ValueError:
         return {"error": "MCP returned non-JSON text"}
-    return {
+    review = {
         "status": body.get("status"),
         "status_label": body.get("status_label"),
         "updated_at": body.get("updated_at"),
@@ -488,6 +1253,20 @@ def mcp_review(date: str, timeout: float = 45.0) -> Dict[str, Any]:
         "ai_review": body.get("ai_review") or "",
         "page": body.get("page") or "",
     }
+    check = _check_day(body, date)
+    review["date_check"] = check
+    review["date_verified"] = check["ok"]
+    if not check["ok"]:
+        # 校验不过就整块丢掉：模型拿不到这一天的复盘，就不会去跟错的日子对比；
+        # 页面和推送也因为这个字段为空而不渲染那一段。原始长度留在 date_check 里，
+        # 跑完看日志就知道是「没取到」还是「取到了但不是当天」。
+        review["rejected"] = {
+            "ai_review_chars": len(review["ai_review"]),
+            "themes": len(review["themes"]),
+        }
+        review["ai_review"] = ""
+        review["themes"] = []
+    return review
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -508,12 +1287,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 # it asks for two blocks of HTML and places them.
 
 EXTRA_CSS = """
-.stg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 16px}
+.stg{display:grid;grid-template-columns:repeat(2,1fr);gap:9px 16px}
 .st-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
 .st-h span{color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-h b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.st-bar{height:4px;background:#eff0f1;border-radius:2px;margin-top:5px;overflow:hidden}
-.st-bar i{display:block;height:100%;background:#159957;border-radius:2px}
 .zjg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px}
 .zc .zh{font-size:12px;color:#8a94a6;margin-bottom:2px}
 .zr{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-bottom:1px solid #f4f6f8;font-size:13px}
@@ -521,6 +1298,10 @@ EXTRA_CSS = """
 .zr b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .zp{width:46px;text-align:right;font-size:11px;color:#98a2b3;font-variant-numeric:tabular-nums}
 .quote{border-left:3px solid #d9dee7;padding:2px 0 2px 14px;color:#4c5866;font-size:15px}
+.sgs{display:flex;flex-direction:column;gap:8px;margin:0 0 6px}
+.sg{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:10px 12px;background:#f7f8fa;border-radius:8px}
+.sgc{flex:0 0 auto;font-size:12.5px;line-height:1.6;padding:1px 8px;border-radius:10px;background:#eceff3;color:#2b3440;white-space:nowrap}
+.sgt{width:100%;font-size:13.5px;line-height:1.7;color:#4c5866}
 .chg{font-size:12.5px;color:#8a94a6;margin:0 0 12px;line-height:1.9}
 .chg b{font-weight:600}
 .det{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 16px}
@@ -533,6 +1314,7 @@ EXTRA_CSS = """
 .chip{display:inline-flex;align-items:baseline;gap:4px;padding:3px 8px;border:1px solid #e9ebec;border-radius:6px;font-size:12.5px}
 .chip i{font-style:normal;color:#4c5866}
 .chip b{font-weight:600;font-variant-numeric:tabular-nums}
+.ovn{font-size:12.5px;color:#8a94a6}
 @media (max-width:360px){.zjg{grid-template-columns:1fr}}
 """
 
@@ -546,6 +1328,21 @@ def _esc(value: Any) -> str:
 def _pct_class(raw: str) -> str:
     text = str(raw or "").strip()
     return "up" if text.startswith("+") else ("down" if text.startswith("-") else "")
+
+
+def _row_by_prefix(panel: Dict[str, Dict[str, Any]], prefix: str) -> Tuple[str, Dict[str, Any]]:
+    """The row whose label starts with prefix, together with the label itself.
+
+    The source site stamps the as-of date into the label (融资余额11-18). Matching
+    the full label loses the row the day the date rolls over; matching the prefix
+    keeps it, and returning the source label keeps the as-of date on the page.
+    """
+    if prefix in panel:
+        return prefix, panel[prefix]
+    for key, row in panel.items():
+        if key.startswith(prefix):
+            return key, row
+    return "", {}
 
 
 def _panel_html(payload: Dict[str, Any]) -> str:
@@ -563,14 +1360,16 @@ def _panel_html(payload: Dict[str, Any]) -> str:
         if not row or not row["sub"].startswith("较前值"):
             continue
         delta = row["sub"].replace("较前值", "").strip()
-        changes.append(f"{label} <b class='{_pct_class(delta)}'>{_esc(delta)}</b>")
+        prev = _prev_value(row["value"], delta)
+        tail = f"（昨 {_esc(prev)}）" if prev else ""
+        changes.append(f"{label} <b class='{_pct_class(delta)}'>{_esc(delta)}</b>{tail}")
     zb = panel.get("炸板")
     if zb and zb["sub"]:
         changes.append(f"炸板{_esc(zb['sub'])}")
 
     rows = []
-    for label in ("昨涨停今表现", "情绪周期", "新高/新低63日", "两市成交", "融资余额11-18"):
-        row = panel.get(label)
+    for prefix in ("昨涨停今表现", "情绪周期", "新高/新低63日", "两市成交", "融资余额"):
+        label, row = _row_by_prefix(panel, prefix)
         if not row:
             continue
         rows.append(
@@ -593,10 +1392,84 @@ def _panel_html(payload: Dict[str, Any]) -> str:
 
     html = ""
     if changes:
-        html += f"<p class='chg'>较前值：{' · '.join(changes)}</p>"
+        html += f"<p class='chg'>较昨日：{' · '.join(changes)}</p>"
     if rows:
         html += f"<div class='det'>{''.join(rows)}</div>"
     return html
+
+
+def _strength_sorted(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """主线强度：按涨跌幅从高到低排。
+
+    这块有两条数据源：东财概念板块（strength_em）和连板网强度榜（strength），
+    各自的原始顺序不同，统一在这里按涨跌幅重排，页面与推送才读同一份次序。
+    不再画条长：排序已经表达了强弱，数字已经表达了幅度，条长只是把同一件事
+    再编码一遍，读者还得先学一遍刻度才能读。
+    """
+    parsed: List[tuple] = []
+    for r in rows or []:
+        raw = str(r.get("pct") or "")
+        raw = raw.replace("%", "").replace("+", "").replace("−", "-").strip()
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            continue
+        parsed.append((value, r))
+    if not parsed:
+        return []
+    parsed.sort(key=lambda p: -p[0])
+    out: List[Dict[str, Any]] = []
+    for value, row in parsed:
+        item = dict(row)
+        # 两条数据源的原始写法不同（-0.0% / -0.04%），统一在这里格式化一次，
+        # 页面与推送读同一份字符串。
+        item["pct"] = pct_text(value)
+        out.append(item)
+    return out
+
+
+def _strength_html(payload: Dict[str, Any]) -> str:
+    """主线强度：单独成块，跟在「主线追踪」后面，不掺进资金面板。"""
+    # 东财那份由 post_market 算好后挂在 strength_em 上，页面与推送共用；没跑到
+    # 那一步（单测、或接口没通）才回退连板网抓下来的强度榜。
+    extra = payload.get("extra") or {}
+    strength = extra.get("strength_em")
+    if strength is None:
+        strength = extra.get("strength") or []
+    strength = _strength_sorted(strength)
+    if not strength:
+        return ""
+    chips = "".join(
+        "<div class='st'>"
+        f"<div class='st-h'><span>{_esc(x['name'])}</span>"
+        f"<b class='{_pct_class(x['pct'])}'>{_esc(x['pct'])}</b></div>"
+        "</div>"
+        for x in strength
+    )
+    return (
+        "<h2>主线强度</h2><p class='hint'>板块今日涨跌幅，从上到下由强到弱</p>"
+        f"<div class='stg'>{chips}</div>"
+    )
+
+
+def _flows_html(payload: Dict[str, Any]) -> str:
+    """主力资金：四组板块与个股净额，收盘定格。"""
+    flows = (payload.get("extra") or {}).get("flows") or {}
+    if not flows:
+        return ""
+    cols = []
+    for label, rows in flows.items():
+        body = "".join(
+            f"<div class='zr'><span class='zn'>{_esc(r['name'])}</span>"
+            f"<b class='{_pct_class(r['amount'])}'>{_esc(r['amount'])}</b>"
+            f"<span class='zp'>{_esc(r['pct'])}</span></div>"
+            for r in rows
+        )
+        cols.append(f"<div class='zc'><div class='zh'>{_esc(label)}</div>{body}</div>")
+    return (
+        "<h2>主力资金动向</h2><p class='hint'>板块与个股主力净额 · 收盘定格</p>"
+        f"<div class='zjg'>{''.join(cols)}</div>"
+    )
 
 
 def _funds_html(payload: Dict[str, Any]) -> str:
@@ -605,17 +1478,17 @@ def _funds_html(payload: Dict[str, Any]) -> str:
     flows = extra.get("flows") or {}
     out = [_panel_html(payload)]
 
+    strength = _strength_sorted(strength)
     if strength:
         chips = "".join(
             "<div class='st'>"
             f"<div class='st-h'><span>{_esc(x['name'])}</span>"
             f"<b class='{_pct_class(x['pct'])}'>{_esc(x['pct'])}</b></div>"
-            f"<div class='st-bar'><i style='width:{max(2, min(100, int(x['bar'])))}%'></i></div>"
             "</div>"
             for x in strength
         )
         out.append(
-            "<h2>主线强度</h2><p class='hint'>资金强度排名 · 条长=相对强度</p>"
+            "<h2>主线强度</h2><p class='hint'>板块今日涨跌幅，从上到下由强到弱</p>"
             f"<div class='stg'>{chips}</div>"
         )
 
@@ -626,7 +1499,7 @@ def _funds_html(payload: Dict[str, Any]) -> str:
                 f"<div class='zr'><span class='zn'>{_esc(r['name'])}</span>"
                 f"<b class='{_pct_class(r['amount'])}'>{_esc(r['amount'])}</b>"
                 f"<span class='zp'>{_esc(r['pct'])}</span></div>"
-                for r in rows[:5]
+                for r in rows
             )
             cols.append(f"<div class='zc'><div class='zh'>{_esc(label)}</div>{body}</div>")
         out.append(
@@ -636,22 +1509,92 @@ def _funds_html(payload: Dict[str, Any]) -> str:
     return "".join(out)
 
 
+_BRAND_RE = re.compile(r"连板网|lianban\.net", re.IGNORECASE)
+
+
+def _scrub(text: Any) -> str:
+    """页面上不出现来源站名：抓来的正文与标签统一换成「第三方信源」。"""
+    return _BRAND_RE.sub("第三方信源", str(text if text is not None else ""))
+
+
+def _signals_html(payload: Dict[str, Any]) -> str:
+    """最新大盘信号：连板网按自己的指标对一段行情给出的结构判断。
+
+    它不是当日信号——站点不定期更新这块内容，改的是内容本身，不是每天按当日
+    K 线重算。所以标题不写「今日」。哪天该不该出由 post_market.py 的
+    _select_signals 决定：没更新的日子 payload 里这一项是空列表，这里返回空串。
+    """
+    rows = ((payload.get("extra") or {}).get("signals")) or []
+    if not rows:
+        return ""
+    items = "".join(
+        f"<div class='sg'><span class='sgc'>{_esc(_scrub(r.get('chip')))}</span>"
+        f"<span class='sgt'>{_esc(_scrub(r.get('text')))}</span></div>"
+        for r in rows
+        if r.get("chip") and r.get("text")
+    )
+    if not items:
+        return ""
+    return (
+        "<h2>最新大盘信号</h2>"
+        f"<div class='sgs'>{items}</div>"
+    )
+
+
 def _review_html(payload: Dict[str, Any]) -> str:
+    """复盘正文一块，信号面与外盘由 render_sections 单独给出。
+
+    页面顺序是盘面 → 外盘 → 信号面 → 研判 → 第三方复盘 → 对比 → 明细数据，
+    几块来自不同抓取，拼在一起就再也拆不开，所以这里只出正文，位置交给页面
+    决定。标题与推文的「第三方复盘」统一叫法，不在这里另起一个名字。
+    """
     doc = payload.get("lianban") or {}
     text = (doc.get("ai_review") or "").strip()
     if not text:
         return ""
-    first = text.split("\n\n")[0].strip()
-    if len(first) > 280:
-        first = first[:280].rstrip() + "…"
-    page = doc.get("page") or ""
-    link = f"<a href='{_esc(page)}'>查看原文</a>" if page else ""
+    # 全文照登：复盘固定两段，砍掉第二段「重点游资」等于把席位分析整段丢掉。
+    # 600 字上限只是防哪天原文突然变长，目前最长 520 字，等于不截。
+    body = text.strip()
+    if len(body) > 600:
+        body = body[:600].rstrip() + "…"
+    # .quote 没有 white-space，段落间的空行会被 HTML 折成空格，两段会连成一坨，
+    # 所以换行要显式转成 <br>。
+    body_html = _esc(body).replace("\n\n", "<br><br>").replace("\n", "<br>")
     return (
-        "<h2>连板网复盘</h2>"
-        f"<div class='quote'>{_esc(first)}</div>"
-        f"<p class='hint'>连板网原文摘录，非本页判断{' · ' + link if link else ''}</p>"
-        + _overseas_html(payload)
+        "<h2>第三方复盘</h2>"
+        f"<div class='quote'>{body_html}</div>"
     )
+
+
+# 外盘三组的显示名与顺序。期指是出稿那一刻的实时盘，和「前夜美股」差一整个
+# 交易日，所以单独一行放在最后，标签里必须带报价时间。
+_OVERSEAS_ORDER = (
+    ("亚太", "当日亚太"),
+    ("美股", "前夜美股"),
+    ("期指", "今日期指目前涨跌"),
+)
+
+
+def overseas_order(group: Dict[str, Any]) -> int:
+    """排序用：亚太 → 前夜美股 → 今日期指，认不出的排最后。"""
+    label = str(group.get("label") or "").split(" · ")[0]
+    for i, (word, _) in enumerate(_OVERSEAS_ORDER):
+        if word in label:
+            return i
+    return len(_OVERSEAS_ORDER)
+
+
+def overseas_label(group: Dict[str, Any]) -> str:
+    """显示名：只有「亚太／美股」两个短名需要翻成带时点的说法，其余原样返回。
+
+    期指那组的标签在 _us_overseas 里就写成了「今日期指目前涨跌（18:30）」，
+    这里不能再套一层，否则时间会被吃掉。
+    """
+    label = str(group.get("label") or "").split(" · ")[0]
+    for word, shown in _OVERSEAS_ORDER:
+        if label == word:
+            return shown
+    return label
 
 
 def _overseas_html(payload: Dict[str, Any]) -> str:
@@ -659,33 +1602,76 @@ def _overseas_html(payload: Dict[str, Any]) -> str:
     groups = (payload.get("extra") or {}).get("overseas") or []
     if not groups:
         return ""
+    # 读者先关心今天亚洲怎么走（当日），再看昨夜美股（前夜），最后才是此刻的期指；
+    # 标签把时点写在脸上，免得把隔夜的跌幅当成今天亚太的。
     rows = []
-    for group in groups:
+    for group in sorted(groups, key=overseas_order):
+        note = str(group.get("note") or "")
+        if note and not group.get("items"):
+            # 休市：只报原因，不印隔了一个假期的旧数。
+            rows.append(
+                f"<div class='ovr'><span class='ovl'>{_esc(overseas_label(group))}</span>"
+                f"<span class='ovn'>{_esc(note)}</span></div>"
+            )
+            continue
         chips = "".join(
             f"<span class='chip'><i>{_esc(x['name'])}</i>"
             f"<b class='{'up' if x['up'] else 'down'}'>{_esc(x['pct'])}</b></span>"
             for x in group["items"]
         )
-        rows.append(f"<div class='ovr'><span class='ovl'>{_esc(group['label'])}</span>{chips}</div>")
+        # 有数也有休市说明：2026-11-28 起，亚太那一组可能一部分市场开了、
+        # 一部分没开。说明跟在数字后面，不占掉这一组的位置。
+        if note:
+            chips += f"<span class='ovn'>{_esc(note)}</span>"
+        rows.append(
+            f"<div class='ovr'><span class='ovl'>{_esc(overseas_label(group))}</span>{chips}</div>"
+        )
     return (
-        "<h2>外盘参考</h2><p class='hint'>隔夜美股与亚太收盘 · 报价时间见连板网明细</p>"
+        "<h2>外盘参考</h2><p class='hint'>当日亚太 · 前夜美股 · 今日期指</p>"
         f"<div class='ovg'>{''.join(rows)}</div>"
     )
 
 
 def render_sections(payload: Dict[str, Any]) -> Dict[str, str]:
-    """``{"funds": ..., "review": ...}`` — empty strings when a source is missing."""
+    """``{"funds", "review", "signals", "overseas"}`` — empty when a source is missing."""
     try:
-        funds = _funds_html(payload)
+        panel = _panel_html(payload)
     except Exception as exc:  # noqa: BLE001
-        print(f"funds render failed: {exc}", file=sys.stderr)
-        funds = ""
+        print(f"panel render failed: {exc}", file=sys.stderr)
+        panel = ""
+    try:
+        strength = _strength_html(payload)
+    except Exception as exc:  # noqa: BLE001
+        print(f"strength render failed: {exc}", file=sys.stderr)
+        strength = ""
+    try:
+        flows = _flows_html(payload)
+    except Exception as exc:  # noqa: BLE001
+        print(f"flows render failed: {exc}", file=sys.stderr)
+        flows = ""
     try:
         review = _review_html(payload)
     except Exception as exc:  # noqa: BLE001
         print(f"review render failed: {exc}", file=sys.stderr)
         review = ""
-    return {"funds": funds, "review": review}
+    try:
+        signals = _signals_html(payload)
+    except Exception as exc:  # noqa: BLE001
+        print(f"signals render failed: {exc}", file=sys.stderr)
+        signals = ""
+    try:
+        overseas = _overseas_html(payload)
+    except Exception as exc:  # noqa: BLE001
+        print(f"overseas render failed: {exc}", file=sys.stderr)
+        overseas = ""
+    return {
+        "panel": panel,
+        "strength": strength,
+        "flows": flows,
+        "review": review,
+        "signals": signals,
+        "overseas": overseas,
+    }
 
 
 if __name__ == "__main__":

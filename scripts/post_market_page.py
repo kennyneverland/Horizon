@@ -12,14 +12,303 @@ which is text the model wrote — it is rendered as written, never recomputed.
 from __future__ import annotations
 
 import html as _html
+import json
 import re
-from typing import Any, Dict, List
+import sys
+from typing import Any, Dict, List, Tuple
 
-from lianban_extra import EXTRA_CSS, render_sections
+import catalysts
+from lianban_extra import EXTRA_CSS, high_position, render_sections
 
 
 def _esc(value: Any) -> str:
     return _html.escape(str(value if value is not None else ""))
+
+
+_FIELD_WORDS = [
+    ("third_party_review", "第三方复盘"),
+    ("next_day_base_rate", "次日基准率"),
+    ("breadth_history", "市场宽度历史"),
+    ("industry_lines", "产业线数据"),
+    ("theme_watch", "题材监控"),
+    ("pct_rank_60d", "60日分位"),
+    ("peak_10d", "10日峰值"),
+    ("delta_1d", "单日变化"),
+    ("delta_3d", "3日变化"),
+    ("recent5", "近5日"),
+    ("limit_up", "涨停家数"),
+    ("above_ma20", "站上20日线"),
+    ("from_high", "60日高点"),
+    ("gain60", "60日涨幅"),
+    ("vol_ud", "量比"),
+    ("streak", "连续天数"),
+    ("relay", "连板接力"),
+    ("flows", "板块资金"),
+    ("lhb", "龙虎榜"),
+    ("members", "成分股"),
+    ("candidates", "候选股"),
+    ("lianban.net", "第三方信源"),
+    ("连板网", "第三方信源"),
+]
+
+
+def _plain(text: Any) -> str:
+    """把模型爱写的字段名翻成读者能懂的业务词。
+
+    模型照着输入 JSON 的键名复述（``industry_lines``、``limit_up=6``），
+    读者看到的是代码而不是判断。prompt 已要求它说人话，这里再做一层兜底：
+    它不听话时，渲染层不能把字段名原样端上去。
+    """
+    s = str(text if text is not None else "")
+    if not s:
+        return ""
+    for key, word in _FIELD_WORDS:
+        s = re.sub(r"(?<![A-Za-z_])" + re.escape(key) + r"(?![A-Za-z_])", word, s)
+    s = re.sub(r"(?<![A-Za-z_])board(?=\s*=)", "连板高度", s)
+    s = re.sub(r"(?<=[\u4e00-\u9fff])\s*=\s*", "为", s)
+    s = re.sub(r"连板高度为(\d+)连板", r"\1连板", s)
+    return s
+
+
+def _poem_text(raw: Any) -> str:
+    """诗句只留本体：去掉《题名》、引号与作者署名，其余原样。"""
+    text = str(raw or "").strip()
+    text = re.sub(r"^《[^》]{1,20}》\s*", "", text)
+    text = text.strip().strip("「」“”\"'《》")
+    text = re.sub(r"[（(][^）)]{0,20}[）)]\s*$", "", text).strip()
+    # 整首绝句四句连写，模型可能带换行或空格；页面按句自己断行，这里先压平。
+    return re.sub(r"\s+", "", text)[:48]
+
+
+def _poem_lines(poem: str) -> List[str]:
+    """按句切开，每两句一行：四句诗排四行会把开篇撑到半屏。"""
+    parts = [x for x in re.findall(r"[^，。！？；]+[，。！？；]?", poem) if x.strip()]
+    if len(parts) <= 1:
+        return [poem] if poem else []
+    return ["".join(parts[i : i + 2]) for i in range(0, len(parts), 2)]
+
+
+def _poem_from(raw: Any) -> str:
+    """出处只留《诗名》：作者与年份各有自己的字段，这里不许混进来。"""
+    text = str(raw or "").strip().strip("「」“”\"'")
+    text = re.sub(r"^[-—–~·\s]+", "", text)
+    # 老回复把「《登高》· 杜甫」写在同一项里，作者交给 _poem_by，这里只取题名。
+    text = text.split("·")[0].split("，")[0].strip()
+    hit = re.search(r"《([^》]{1,20})》?", text)
+    if hit:
+        return f"《{hit.group(1)}》"
+    text = text.strip("《》").strip()
+    return f"《{text}》" if text else ""
+
+
+def _poem_year(raw: Any) -> str:
+    """创作年份：只要四位数字，补一个「年」；拿不准就是空，不猜。"""
+    hit = re.search(r"(\d{3,4})", str(raw or ""))
+    return f"{hit.group(1)}年" if hit else ""
+
+
+def _poem_by(raw: Any) -> str:
+    """诗人（朝代）：半角括号统一成全角。"""
+    text = str(raw or "").strip().strip("「」“”\"'")
+    text = re.sub(r"^[-—–~\s]+", "", text)
+    text = text.replace("(", "（").replace(")", "）")
+    return text[:20]
+
+
+def _dissent_view(dis: Any) -> Dict[str, Any]:
+    """把模型的 dissent 归一成 {checks, summary}，渲染层只面对一种形状。
+
+    新契约是对象；老回复是字符串或 {agree, disagree}，三种都要能读。字符串
+    一律当 summary、checks 留空，页面据此回落到单段——不因为模型没按结构
+    输出就整节消失。
+    """
+    if isinstance(dis, dict):
+        checks = []
+        for c in dis.get("checks") or []:
+            if not isinstance(c, dict):
+                continue
+            claim = str(c.get("claim") or "").strip()
+            if not claim:
+                continue
+            verdict = str(c.get("verdict") or "").strip()
+            # 「它没说」对读者没有信息量：这一条不渲染，也不占一行位置。
+            if any(k in verdict for k in ("没说", "没提", "未提", "未覆盖", "未涉及", "未说明", "未给出")):
+                continue
+            checks.append(
+                {
+                    "claim": _plain(claim),
+                    "verdict": _plain(verdict),
+                    "basis": _plain(c.get("basis")),
+                }
+            )
+        summary = _plain(
+            dis.get("summary") or dis.get("disagree") or dis.get("agree") or ""
+        ).strip()
+        return {"checks": checks, "summary": summary}
+    return {"checks": [], "summary": str(dis or "").strip()}
+
+
+def _dissent_html(dis: Dict[str, Any]) -> str:
+    """逐条核对按「异 / 同」分组，每条上面是它说的、下面是我们查到的。
+
+    原先是三列并排：标记、它说、我们查到，后两列各分到一半宽度，长句子在
+    窄栏里读一半就断。分组之后每条独占整行宽度，先看它说了什么、再看数据
+    怎么说，同与异的对照反而更清楚。
+    """
+    groups: Dict[str, list] = {"diff": [], "same": []}
+    for c in dis.get("checks") or []:
+        verdict = c.get("verdict") or ""
+        # 契约写的是「同／异／它没说」，但模型会写「不同」「未覆盖」这类变体；
+        # 按关键词判而不是按首字，避免「不同」被归到「同」。
+        if "异" in verdict or "不同" in verdict:
+            groups["diff"].append(c)
+        else:
+            groups["same"].append(c)
+    blocks = []
+    for key, label in (("diff", "异"), ("same", "同")):
+        rows = groups[key]
+        if not rows:
+            continue
+        items = "".join(
+            f"<div class='ditem'><p class='dc'>{_esc(c.get('claim') or '')}</p>"
+            f"<p class='db'>{_esc(c.get('basis') or '')}</p></div>"
+            for c in rows
+        )
+        blocks.append(
+            f"<div class='dgroup'><p class='dgh dgh-{key}'>{label}</p>{items}</div>"
+        )
+    # 结语不再渲染：读者要的是逐条核对，一句总结只是把清单又概括一遍，
+    # 而且容易写成「它缺乏数据支撑」这类无法核对的话。summary 仍留在
+    # _dissent_view 的返回里，只给日志看长度，不上页面。
+    if not blocks:
+        return ""
+    return f"<h3>与第三方复盘结论对比</h3><div class='dissent'>{''.join(blocks)}</div>"
+
+
+# 可转债与可交换债的代码段：沪市 11x / 132，深市 12x。龙虎榜「净买额前 15」
+# 里混进转债，读者没法跟个股比涨跌幅，也看不出它属于哪条线。
+_BOND_PREFIX = ("110", "111", "113", "118", "132", "123", "127", "128")
+
+
+def _is_bond(code: Any) -> bool:
+    return str(code or "").strip().startswith(_BOND_PREFIX)
+
+
+def _num(value: Any) -> str:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return ""
+    return str(int(number)) if number == int(number) else f"{number:.1f}"
+
+
+# 面板标签 → kpi 字段 → 今日值单位 → 变化量单位
+_PANEL_FIELDS = (
+    ("涨停", "limit_up", "", ""),
+    ("跌停", "limit_down", "", ""),
+    ("连板", "lianban", "", ""),
+    ("最高板", "max_board", "板", "板"),
+    ("封板率", "seal_rate_pct", "%", "点"),
+)
+
+
+def _panel_fix(payload: Dict[str, Any]) -> None:
+    """把盘面条的「较昨日」改成东财口径重算。
+
+    六个数字已经换成东财，而这一行仍是源站卡片的原文：11-27 卡片印连板 24，
+    同一行写「+15（昨 14）」——14+15=29，读者怎么算都不平。这里按东财今日值与
+    东财上一交易日重写 value/sub，_panel_html 据此反算昨值，两套数不再并排。
+    拿不到上一交易日就清空 sub，整行不印：宁可不印，不印对不上的。
+    """
+    rows = (payload.get("extra") or {}).get("panel") or []
+    if not rows:
+        return
+    kpi = payload.get("kpi") or {}
+    prev = payload.get("breadth_prev") or {}
+    for row in rows:
+        name = str(row.get("label") or "").replace(" ", "")
+        if name == "新高/新低63日":
+            # 源站的 63/2 没单位，读者不知道哪个是新高的家数。
+            hit = re.match(r"^\s*(\d+)\s*/\s*(\d+)\s*$", str(row.get("value") or ""))
+            if hit:
+                row["value"] = f"{hit.group(1)} 家 / {hit.group(2)} 家"
+            continue
+        if name == "炸板":
+            today, before = kpi.get("zhaban"), prev.get("zhaban")
+            up_t, up_p = kpi.get("limit_up"), prev.get("limit_up")
+            if None in (today, before, up_t, up_p) or not (up_t + today) or not (up_p + before):
+                row["sub"] = ""
+                continue
+            row["value"] = _num(today)
+            row["sub"] = (
+                f"率 {today / (up_t + today) * 100:.1f}% · "
+                f"昨 {before / (up_p + before) * 100:.1f}%"
+            )
+            continue
+        for label, field, unit, delta_unit in _PANEL_FIELDS:
+            if name != label:
+                continue
+            today, before = kpi.get(field), prev.get(field)
+            if today is None or before is None:
+                row["sub"] = ""
+                break
+            delta = float(today) - float(before)
+            row["value"] = f"{_num(today)}{unit}"
+            # 变化为 0 时印「较前值 +0板」是噪音，直接写持平。
+            row["sub"] = "较前值 " + ("持平" if not delta else f"{delta:+g}{delta_unit}")
+            break
+
+
+_BADGE = re.compile(r"^(?P<base>[^（(]+)[（(]对应当日题材\s*(?P<ref>[^）)]+)[）)]\s*$")
+
+
+def _strip_badge(theme: str) -> str:
+    """蓄势题材后面那句「（对应当日题材 X）」只在真同义时保留。
+
+    11-27 出现「快递概念（对应当日题材 先进封装）」，两个词一个字都不重，
+    是模型硬套的；这种括号只会误导，去掉。
+    """
+    text = str(theme or "").strip()
+    hit = _BADGE.match(text)
+    if not hit:
+        return text
+    base, ref = hit.group("base").strip(), hit.group("ref").strip()
+    if base and ref and (base in ref or ref in base or len(set(base) & set(ref)) >= 2):
+        return text
+    return base
+
+
+def _theme_members(payload: Dict[str, Any]) -> Dict[str, set]:
+    """题材 → 当日逐只成员。用来挡「活跃」里硬凑进来的票。"""
+    out: Dict[str, set] = {}
+    for card in payload.get("theme_watch") or []:
+        theme = str(card.get("theme") or "")
+        names = {
+            _loose(m.get("name"))
+            for m in (card.get("members") or [])
+            if str(m.get("name") or "").strip()
+        }
+        if theme and names:
+            out[_loose(theme)] = names
+    return out
+
+
+def _catalyst_html(payload: Dict[str, Any]) -> str:
+    """今日催化：盘中的政策与产业消息，命中题材的挂当日涨幅。"""
+    doc = payload.get("catalysts")
+    if not doc:
+        # post_market 还没把这一步接进来时（或单测里），页面自己取一次；
+        # 取不到就整块不印，不影响其余内容。
+        extra = payload.get("extra") or {}
+        try:
+            doc = catalysts.collect(
+                str((payload.get("kpi") or {}).get("date") or ""),
+                extra.get("strength_em") or extra.get("strength") or [],
+            )
+        except Exception as exc:  # noqa: BLE001 - 少一块不该让页面失败
+            print(f"catalysts unavailable: {exc}", file=sys.stderr)
+            return ""
+    return catalysts.render_html(doc)
 
 
 def _pct_class(raw: str) -> str:
@@ -60,9 +349,25 @@ a{color:#a1521a;text-decoration:none}
 .read{border-left:3px solid #c97a33;padding:2px 0 2px 14px}
 .read p:last-child{margin-bottom:0}
 .read .verdict{font-size:19px;line-height:1.5;font-weight:600;color:#22313f;margin:0 0 14px}
+.read.poem-block{margin:0 0 18px;border-left:0;padding-left:0}
+.read.verdict-block{margin:0 0 20px}
+.read .poem{text-align:center;font-size:19px;line-height:1.6;letter-spacing:.1em;color:#a8663a;font-weight:600;margin:0 0 8px}
+.read .poem-from{text-align:center;font-size:13px;line-height:1.75;letter-spacing:.04em;color:#a8663a;margin:0 0 2px}
 .read h3{margin:16px 0 6px;font-size:15px;font-weight:600;color:#a1521a;letter-spacing:.2px}
 .read h3:first-of-type{margin-top:0}
 .read .tag{margin-right:6px}
+.read .dissent{margin:6px 0 0}
+.read .dgroup{margin:0 0 10px}
+.read .dgroup:last-child{margin-bottom:0}
+.read .dgh{font-size:12px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:6px}
+.read .dgh::before{content:"";width:3px;height:11px;border-radius:2px;background:currentColor}
+.read .dgh-diff{color:#b3402c}
+.read .dgh-same{color:#2f6b3f}
+.read .ditem{padding:7px 0;border-bottom:1px solid #f0f2f4}
+.read .ditem:last-child{border-bottom:0}
+.read .dc{font-size:13px;line-height:1.65;color:#4c5866;margin:0}
+.read .db{font-size:13px;line-height:1.65;color:#22313f;margin:3px 0 0}
+.read .dsum{margin:8px 0 0;font-size:13.5px;color:#4c5866}
 .wl{margin:0 0 18px}
 .wl-h{display:flex;align-items:baseline;gap:8px;margin:16px 0 4px}
 .wl-h:first-child{margin-top:2px}
@@ -77,9 +382,14 @@ a{color:#a1521a;text-decoration:none}
 .wl-n{display:block;margin-top:3px;font-size:13.5px;color:#8a94a6;line-height:1.65}
 .tc{margin:0 0 4px}
 .tc .wl-u li{padding:10px 0}
-.focus h3{margin:14px 0 3px;font-size:16px;font-weight:600;color:#22313f;line-height:1.4}
-.focus h3 .tag{margin-left:8px;vertical-align:1px}
-.focus .wl{margin:0 0 12px}
+.focus h3{margin:16px 0 4px;font-size:17px;font-weight:700;color:#22313f;line-height:1.35;
+  padding-left:9px;border-left:3px solid #f37021}
+.focus h3 .tag{margin-left:8px;vertical-align:1px;font-weight:500}
+.focus .wl{margin:0 0 14px}
+.focus .wl-g{padding-left:12px}
+.focus .wl-u{padding-left:12px}
+.focus .wl-u li{padding:8px 0}
+.focus .wl-u .nm{font-size:14.5px;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#e9ebec;
   border:1px solid #e9ebec;border-radius:8px;overflow:hidden}
 .stat{background:#fff;padding:12px 4px;text-align:center}
@@ -128,11 +438,8 @@ td.nm .sub{display:block;font-size:11px;color:#8a94a6;white-space:nowrap;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reg .sub{display:block;font-size:11px;color:#8a94a6;
   font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-footer{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
-  font-size:12px;line-height:1.8;color:#98a2b3}
-footer a{color:#98a2b3;text-decoration:underline}
 @media (max-width:360px){body{font-size:16px}.project-name{font-size:22px}.stat b{font-size:18px}.reg{grid-template-columns:1fr}}
-@media (prefers-color-scheme:dark){main h2,.read h3{color:#e8a765}.read .verdict{color:#f2e6d8}a{color:#e8a765}
+@media (prefers-color-scheme:dark){main h2,.read h3{color:#e8a765}.read .verdict{color:#f2e6d8}.read .poem{color:#e0a878}.read .poem-from{color:#e0a878}a{color:#e8a765}
   body{background:#14171c;color:#c3cad6}
   .stat{background:#14171c}.stat b,.line-h b,td.nm b,.drv b,.line-n b{color:#e6ebf2}
   th{background:#1a1f26;color:#8a94a6}
@@ -155,9 +462,29 @@ def _theme_meta(payload: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     The model names the theme; the count and the leader are the page's own
     numbers, so they are attached here rather than asked for in the prompt —
     a model that paraphrases them is a model that can get them wrong.
+
+    When the 每日主线 block is a session behind, its counts belong to the
+    previous day and must not be hung on today's themes — that is how the page
+    came to print "光刻机（胶）11 家涨停" on a day whose own count was unknown.
+    The matrix column for today is current, but it is the coarser 产业线
+    taxonomy, so a theme with no line of its own goes without a count rather
+    than borrowing a neighbour's.
     """
-    out = {}
-    for line in ((payload.get("matrix") or {}).get("day") or {}).get("lines") or []:
+    matrix = payload.get("matrix") or {}
+    day = matrix.get("day") or {}
+    dates = matrix.get("dates") or []
+    stale = day.get("stale")
+    if stale is None:
+        stale = bool(day.get("date") and dates and day.get("date") != dates[0])
+
+    out: Dict[str, Dict[str, Any]] = {}
+    if stale:
+        for row in matrix.get("lines") or []:
+            name = row.get("line") or ""
+            if name and row.get("today"):
+                out[name] = {"count": row.get("today"), "leader": ""}
+        return out
+    for line in day.get("lines") or []:
         name = line.get("name") or ""
         if name:
             out[name] = {"count": line.get("count"), "leader": line.get("leader") or ""}
@@ -214,16 +541,9 @@ def _lhb_map(payload: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
     return out
 
 
-_FOCUS_ORDER = ("蓄势", "主线", "活跃")
-
-# Each bucket answers a different question, so each gets its own one-line frame
-# rather than a shared caption: 蓄势 is about position, 主线 about continuity,
-# 活跃 about whether one day becomes two.
-_FOCUS_DESC = {
-    "蓄势": "还没动、结构就绪：票池是连板网「优选蓄势」，题材取该票所属板块，位置由面板回填",
-    "主线": "已经在走、且有连续性：题材与个股来自当日题材明细，看的是明日能否延续",
-    "活跃": "今天刚动、持续性未验证：新上榜或单日放量，看的是明日能否接力",
-}
+# 2026-11-29：蓄势改名潜伏。潜伏不是次日热点候选，排在主线与活跃之后——
+# 读者按「明天买什么」的顺序读，潜伏是留给愿意等结构的人。
+_FOCUS_ORDER = ("主线", "活跃", "潜伏")
 
 
 def _focus_html(
@@ -231,17 +551,19 @@ def _focus_html(
     meta: Dict[str, Dict[str, Any]],
     pos: Dict[str, Dict[str, Any]],
     lhb: Dict[str, Dict[str, str]],
+    members: Dict[str, set] | None = None,
 ) -> str:
     """明日关注分三类，每类是一组「题材 → 该题材的重点个股」。
 
     The old page answered "what to watch tomorrow" with one flat list plus a
     separate candidate block, which forced the reader to work out which names
     were already moving and which were not. Splitting by bucket does that work
-    once, on the page: 蓄势 names have no limit-up behind them yet, 主线 names
+    once, on the page: 潜伏 names have no limit-up behind them yet, 主线 names
     are riding a line that has already run, 活跃 names moved today and have to
     prove it again tomorrow.
     """
     loose_meta = {_loose(k): v for k, v in meta.items()}
+    members = members or {}
     blocks = []
     for bucket in _FOCUS_ORDER:
         items = focus.get(bucket) or []
@@ -249,23 +571,30 @@ def _focus_html(
             continue
         groups = []
         for item in items:
-            theme = str(item.get("theme") or "")
+            theme = _strip_badge(str(item.get("theme") or ""))
             info = meta.get(theme) or loose_meta.get(_loose(theme)) or {}
+            # 主线与活跃的票必须真属于这条题材：11-27「金融 11 家涨停」下面挂了
+            # 九阳股份（净水概念）和兴欣新材（光刻胶），是模型拿龙虎榜凑的。
+            allowed = members.get(_loose(theme))
             # 蓄势的题材是票自己的板块，不是当日涨停线，不挂涨停家数
             chip = (
                 f"<span class='tag'>{info['count']} 家涨停</span>"
-                if bucket != "蓄势" and info.get("count")
+                if bucket != "潜伏" and info.get("count")
                 else ""
             )
-            rows = []
+            rows: List[Tuple[str, str]] = []
             for st in item.get("stocks") or []:
                 key = (st.get("name") or "").replace(" ", "")
+                if bucket != "潜伏" and allowed is not None and _loose(key) not in allowed:
+                    continue
                 hit = pos.get(key) or {}
                 bits = []
+                if hit.get("today"):
+                    bits.append(f"今日 {hit['today']}")
                 if hit.get("gain60"):
                     bits.append(f"60日 {hit['gain60']}")
                 if hit.get("from_high"):
-                    bits.append(f"距高点 {hit['from_high']}")
+                    bits.append(high_position(hit["from_high"]))
                 if st.get("note"):
                     bits.append(st["note"])
                 tag = f"<span class='tag'>{_esc(st['tag'])}</span>" if st.get("tag") else ""
@@ -280,20 +609,37 @@ def _focus_html(
                     else:
                         tag += f"<span class='tag lhb'>龙虎榜 {_esc(board['net'])}</span>"
                 note = f"<span class='wl-n'>{_esc(' · '.join(bits))}</span>" if bits else ""
-                rows.append(f"<li><span class='nm'>{_esc(st['name'])}</span>{tag}{note}</li>")
+                rows.append(
+                    (
+                        str(st.get("role") or "").strip(),
+                        f"<li><span class='nm'>{_esc(st['name'])}</span>{tag}{note}</li>",
+                    )
+                )
             if not rows:
                 continue
             signal = item.get("signal") or ""
             sig = f"<div class='wl-g'>{_esc(signal)}</div>" if signal else ""
+            # 主线分主攻／补涨两档：补涨是同一条线里还没走的位置，读者明天
+            # 开盘对它的期待与主攻不同，混在一张单子里就分不出来。老模型输出
+            # 没有 role 时按主攻处理，不让整档因为少一个字段消失。
+            if bucket == "主线" and any((r or "主攻") == "补涨" for r, _ in rows):
+                inner = ""
+                for label in ("主攻", "补涨"):
+                    group = [li for role, li in rows if (role or "主攻") == label]
+                    if group:
+                        inner += (
+                            f"<div class='wl-g'><b>{label}</b></div>"
+                            f"<ul class='wl-u'>{''.join(group)}</ul>"
+                        )
+            else:
+                inner = f"<ul class='wl-u'>{''.join(li for _, li in rows)}</ul>"
             groups.append(
-                f"<div class='wl'><h3>{_esc(theme)}{chip}</h3>{sig}"
-                f"<ul class='wl-u'>{''.join(rows)}</ul></div>"
+                f"<div class='wl'><h3>{_esc(theme)}{chip}</h3>{sig}{inner}</div>"
             )
         if not groups:
             continue
         blocks.append(
             f"<h2>明日关注 · {bucket}</h2>"
-            f"<div class='wl-g'>{_FOCUS_DESC[bucket]}</div>"
             f"<div class='focus'>{''.join(groups)}</div>"
         )
     return "".join(blocks)
@@ -315,7 +661,11 @@ def _lhb_html(payload: Dict[str, Any]) -> str:
         return ""
     concepts = payload.get("concepts") or {}
     rows = []
-    for x in items[:15]:
+    for x in items:
+        if len(rows) >= 15:
+            break
+        if _is_bond(x.get("code")):
+            continue
         hit = concepts.get(x.get("code") or "") or {}
         themes = list(hit.get("themes") or [])
         labels = [t for t in themes[:3]]
@@ -334,8 +684,7 @@ def _lhb_html(payload: Dict[str, Any]) -> str:
         )
     return (
         "<h2>龙虎榜 · 题材归属</h2>"
-        "<p class='hint'>净买额前 15；题材由本地题材索引倒查，"
-        "与当日题材同名即归位，未收录的票照实标出</p>"
+        "<p class='hint'>净买额前 15</p>"
         "<table><colgroup><col><col style='width:66px'><col style='width:78px'></colgroup>"
         "<thead><tr><th>个股 / 所属题材</th><th>涨跌</th><th>净额</th></tr></thead>"
         "<tbody>" + "".join(rows) + "</tbody></table>"
@@ -366,11 +715,60 @@ def _regulatory_html(payload: Dict[str, Any]) -> str:
         )
     return (
         "<h2>监管异动 · 异常波动提醒</h2>"
-        f"<p class='hint'>共 {len(items)} 只，按今年连板数排序；"
-        "仅作风险提示，不进入明日候选，也不参与「活跃」判定</p>"
+        f"<p class='hint'>共 {len(items)} 只，按今年连板数排序</p>"
         "<ul class='reg'>" + "".join(chips) + "</ul>"
     )
 
+
+
+def _renqi_html(payload: Dict[str, Any]) -> str:
+    """今日人气榜：两源自建，排在页面最末。
+
+    与「主线追踪」共用同一套 ul.lines / li.line 样式，标题也是同一个 h2，
+    所以它看起来就是原有板块之一，不需要新增 CSS。
+    """
+    doc = payload.get("renqi") or {}
+    rows = doc.get("rows") or []
+    if not rows:
+        return ""
+    # 历史只有一两天时，连续上榜／近30日／近1年恒等于 1，印出来是废话。
+    enough = int(doc.get("history_days") or 0) >= 5
+    items = []
+    for r in rows:
+        concepts = [str(x) for x in (r.get("concepts") or []) if x]
+        sub_bits = [str(r.get("code") or "")] + concepts
+        if r.get("tag"):
+            sub_bits.append(str(r["tag"]))
+        src = " / ".join(
+            x for x in [
+                f"同花顺{r['ths']}" if r.get("ths") else "",
+                f"东财{r['em']}" if r.get("em") else "",
+            ] if x
+        )
+        if src:
+            sub_bits.append(src)
+        sub = " · ".join(x for x in sub_bits if x)
+        items.append(
+            "<li class='line'>"
+            f"<div class='line-h'><b>{_esc(r.get('rank'))} {_esc(r.get('name'))}</b>"
+            f"<span class='{_pct_class(r.get('pct') or '')}'>{_esc(r.get('pct') or '')}</span></div>"
+            f"<div class='line-n'>{_esc(sub)}</div>"
+            + (
+                f"<div class='line-n'>连续上榜 <b>{r.get('streak', 1)}</b> 天 · "
+                f"近30日 <b>{r.get('d30', 1)}</b> 次 · 近1年 <b>{r.get('d365', 1)}</b> 次</div>"
+                if enough
+                else ""
+            )
+            + "</li>"
+        )
+    hint = (
+        "自建榜单，来源：同花顺人气日榜、东方财富人气榜；先按同时上榜的来源数排序，"
+        "来源数相同时按平均名次。"
+    )
+    return (
+        f"<h2>今日人气榜</h2><p class='hint'>{_esc(hint)}</p>"
+        f"<ul class='lines'>{''.join(items)}</ul>"
+    )
 
 def _filter_pos(payload: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     """个股 → 它出现在哪张筛选面板、位置多少。
@@ -391,6 +789,16 @@ def _filter_pos(payload: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 "gain60": row.get("gain60"),
                 "from_high": row.get("from_high60"),
             }
+    # 模型选的票不在三张面板里，位置由 post_market 按日线补过一份，只补缺。
+    for name, hit in (payload.get("focus_pos") or {}).items():
+        cur = out.get(name)
+        if cur is None:
+            out[name] = dict(hit)
+        else:
+            # 面板那份 60 日两项是源站原值，只补它没有的（今日涨幅）。
+            for key, val in hit.items():
+                if val and not cur.get(key):
+                    cur[key] = val
     return out
 
 
@@ -421,19 +829,208 @@ def _tomorrow_html(items: List[Dict[str, Any]], pos: Dict[str, Dict[str, Any]]) 
         if hit.get("panel") and hit["panel"] != "优选蓄势":
             tags += f"<span class='tag'>{_esc(hit['panel'])}</span>"
         bits = []
+        if hit.get("today"):
+            bits.append(f"今日 {hit['today']}")
         if hit.get("gain60"):
             bits.append(f"60日 {hit['gain60']}")
         if hit.get("from_high"):
-            bits.append(f"距高点 {hit['from_high']}")
+            bits.append(high_position(hit["from_high"]))
         if item.get("note"):
             bits.append(item["note"])
         note = f"<span class='wl-n'>{_esc(' · '.join(bits))}</span>" if bits else ""
         rows.append(f"<li><span class='nm'>{_esc(item.get('name'))}</span>{tags}{note}</li>")
     return (
         "<h3>明日候选（优选蓄势）</h3>"
-        "<div class='wl-g'>取自连板网「优选蓄势」：当日未涨停、结构就绪；标签是该票的题材归属，位置由页面数据回填</div>"
+        "<div class='wl-g'>取自第三方信源「优选蓄势」：当日未涨停、结构就绪；标签是该票的题材归属，位置由页面数据回填</div>"
         f"<div class='tc'><ul class='wl-u'>{''.join(rows)}</ul></div>"
     )
+
+
+def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
+    """写给明早早报读的 ``next-day-brief`` JSON 块。
+
+    ``src/processing/next_day.py`` 一直在找这个 id 的块，但晚报从没写过它——
+    早报至今走的是「按标题结构兜底解析」那条路。块里除了早报已经在用的三类桶
+    （主线／活跃／潜伏），再补两块它现在拿不到的市场事实：
+
+    - ``leaders``：题材 → 当日涨停家数 → 龙头，口径与页面「当日主线」一致；
+    - ``movers``：逐只成员，带连板高度与来源（panel／eastmoney），早报据此在
+      题材行尾追加「市场载体」，让「新闻挂的票」和「市场真买的票」同屏。
+
+    只写事实，不写判断：早报怎么用是它的事，这里不做筛选。
+    """
+    if not isinstance(read, dict):
+        return ""
+    focus = read.get("focus") or {}
+    members = _theme_members(payload)
+    buckets: Dict[str, List[Dict[str, Any]]] = {}
+    for bucket in ("主线", "活跃", "潜伏"):
+        rows = []
+        for item in focus.get(bucket) or []:
+            if not isinstance(item, dict):
+                continue
+            # 与页面同一条规则：假括号去掉，非本题材成员的票不写进这份 JSON——
+            # 明早早报读的就是它，错的名字会顺着传下去。
+            theme = _strip_badge(str(item.get("theme") or "").strip())
+            if not theme:
+                continue
+            allowed = members.get(_loose(theme))
+            stocks = []
+            for s in (item.get("stocks") or []):
+                if not isinstance(s, dict):
+                    continue
+                name = str(s.get("name") or "").strip()
+                if not name:
+                    continue
+                if bucket != "潜伏" and allowed is not None and _loose(name) not in allowed:
+                    continue
+                stocks.append(
+                    {
+                        "name": name,
+                        "tag": str(s.get("tag") or "").strip(),
+                        # 主线内部的主攻／补涨要传到早报：补涨票是次日热点
+                        # 候选，早报的开盘验证要盯它有没有启动。
+                        "role": str(s.get("role") or "").strip(),
+                    }
+                )
+            if not stocks and bucket != "潜伏":
+                continue
+            rows.append(
+                {
+                    "theme": theme,
+                    "badge": str(item.get("badge") or "").strip(),
+                    "signal": str(item.get("signal") or "").strip(),
+                    "stocks": stocks,
+                }
+            )
+        if rows:
+            buckets[bucket] = rows
+    if not buckets:
+        return ""
+
+    meta = _theme_meta(payload)
+    day = (payload.get("matrix") or {}).get("day") or {}
+    drivers = {
+        str(line.get("name") or ""): str(line.get("driver") or "")
+        for line in (day.get("lines") or [])
+    }
+    movers: List[Dict[str, Any]] = []
+    seen = set()
+    for card in payload.get("theme_watch") or []:
+        theme = str(card.get("theme") or "")
+        for m in card.get("members") or []:
+            name = str(m.get("name") or "").strip()
+            key = (theme, name.replace(" ", ""))
+            if not name or key in seen:
+                continue
+            seen.add(key)
+            movers.append(
+                {
+                    "name": name,
+                    "code": str(m.get("code") or "").strip(),
+                    "board": str(m.get("board") or "").strip(),
+                    "theme": theme,
+                    "source": str(m.get("source") or "").strip(),
+                }
+            )
+
+    # 滞后时 _theme_meta 只给家数不给龙头（它不肯把上一场的龙头挂到今天的题材
+    # 上）。但早报的「市场载体」那一行最需要龙头，所以从当日成员里按连板高度补
+    # 一个——那是今天的票，不是借来的。
+    by_theme: Dict[str, List[Dict[str, Any]]] = {}
+    for m in movers:
+        by_theme.setdefault(m["theme"], []).append(m)
+
+    def _boards(label: str) -> int:
+        if label == "首板":
+            return 1
+        digits = re.sub(r"\D", "", label or "")
+        return int(digits) if digits else 0
+
+    leaders = []
+    for name, info in meta.items():
+        leader = str(info.get("leader") or "")
+        board = ""
+        if not leader:
+            pool = [m for m in by_theme.get(name, []) if m.get("board")]
+            if pool:
+                best = max(pool, key=lambda m: _boards(m.get("board") or ""))
+                leader = best.get("name") or ""
+                board = best.get("board") or ""
+        leaders.append(
+            {
+                "theme": name,
+                "count": info.get("count"),
+                "leader": leader,
+                "board": board,
+                "driver": drivers.get(name) or "",
+            }
+        )
+
+    doc = {
+        "version": 1,
+        "date": str((payload.get("kpi") or {}).get("date") or ""),
+        "buckets": buckets,
+        "leaders": leaders,
+        "movers": movers,
+        "blocked": [],
+    }
+    payload_json = json.dumps(doc, ensure_ascii=False).replace("</", "<\\/")
+    return (
+        f'<script type="application/json" id="next-day-brief">{payload_json}</script>\n'
+    )
+
+
+def _closed_html(payload: Dict[str, Any], page_url: str, closed: Dict[str, Any]) -> str:
+    """休市日的一页：交代原因，只留外盘参考与今日人气榜。
+
+    版式与交易日的页面同一套 CSS，读者从微信点进来不会觉得换了个站。诗句原来
+    的位置留给休市那一句——那一天没有盘可复，写诗是硬凑，但那个位置不能空：
+    读者翻到那里，要的正是「今天为什么没有盘」。
+
+    盘面、今日催化、信号、四段研判、第三方复盘、资金、主线、龙虎榜、监管、
+    明日关注、选股参考一律不印。它们每一块都以「今天交易过」为前提。
+    """
+    date = str(payload.get("date") or "")
+    line = str(closed.get("line") or "国内股市今日休市")
+    overseas = render_sections(payload).get("overseas") or ""
+    renqi = _renqi_html(payload)
+    desc = f"{date} {line}：盘面、题材与研判不出，外盘参考与今日人气榜照常。"
+    cover_url = (
+        page_url.split("/post-market/")[0] + "/assets/cover.png"
+        if "/post-market/" in page_url
+        else ""
+    )
+    return f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kenny's Horizon {_esc(date)} 休市提示 | Kenny's Horizon</title>
+<meta name="description" content="{_esc(desc)}">
+<meta property="og:title" content="Horizon 休市提示：{_esc(date)}">
+<meta property="og:description" content="{_esc(desc)}">
+<meta property="og:url" content="{_esc(page_url)}">
+<meta property="og:image" content="{_esc(cover_url)}">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#7a3b1e">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>{_PAGE_CSS}{EXTRA_CSS}{_THEME_OVERRIDE}
+footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
+  font-size:12px;line-height:1.8;color:#98a2b3}}
+</style></head><body>
+<header class="page-header">
+<h1 class="project-name">Kenny's Horizon {_esc(date)} 休市提示</h1>
+</header>
+<main>
+<div class='read poem-block'><p class='poem'>「{_esc(line)}」</p></div>
+<div class='read verdict-block'><p class='verdict'>今日没有盘面可复盘：盘面、题材、龙虎榜与研判均不出。下面只保留不受休市影响的两块。</p></div>
+{overseas}
+{renqi}
+<footer>
+本报告由 Kenny’s Horizon 智能体基于市场信息自动生成，不构成任何投资建议。
+</footer>
+</main></body></html>"""
 
 
 def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
@@ -445,13 +1042,29 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
     table, because at 430pt a table either shrinks the type or scrolls sideways,
     and both lose the comparison it exists to make.
     """
+    closed = payload.get("closed") or {}
+    if closed:
+        return _closed_html(payload, page_url, closed)
     kpi = payload.get("kpi") or {}
     matrix = payload.get("matrix") or {}
     day = matrix.get("day") or {}
     lines = matrix.get("lines") or []
+    # 每日主线块常滞后一个交易日，而且 payload 里不一定带 stale 这个键：
+    # 11-20 的 day 只有 date/phase/degree/leader/lines，`day.get("stale")` 取到
+    # None 就直接落到 elif，把 11-19 的光刻机（胶）11 家印在当日标题下。这里按
+    # 日期自己判一次，和 _theme_meta 用的是同一条规则。
+    dates = matrix.get("dates") or []
+    stale = day.get("stale")
+    if stale is None:
+        stale = bool(day.get("date") and dates and day.get("date") != dates[0])
     picks = payload.get("filter") or {}
     concepts = payload.get("concepts") or {}
+    # 盘面重算必须排在 render_sections 之前：那一块直接读 payload 里的卡片数据。
+    _panel_fix(payload)
     extra = render_sections(payload)
+    # 卡片名是源站字段直出，换成读者看得懂的写法（值已带「家」）。
+    extra["panel"] = extra.get("panel", "").replace(">新高/新低63日<", ">63日新高 / 新低<")
+    catalyst_html = _catalyst_html(payload)
     date = kpi.get("date") or ""
 
     line_rows = []
@@ -465,9 +1078,9 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(l['line'])}</b>"
             f"<span class='tag {_state_class(l['state'])}'>{_esc(l['state'])}</span></div>"
-            f"<div class='line-n'>今日 <b>{l['today']}</b> 家 · 昨日 {l['prev']} 家 · "
-            f"日Δ <span class='{_pct_class(str(l['delta1']))}'>{l['delta1']:+d}</span> · "
-            f"3日Δ <span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "
+            f"<div class='line-n'>今日 <b>{l['today']}</b> 家涨停 · 昨日 {l['prev']} 家 · "
+            f"当日涨停数<span class='{_pct_class(str(l['delta1']))}'>{l['delta1']:+d}</span> · "
+            f"3日涨停数<span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "
             f"连续 {l['streak']} 天</div></li>"
         )
 
@@ -504,30 +1117,34 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
                 f"<td class='nm'><b>{_esc(r['name'])}</b>"
                 f"<span class='sub'>{_esc(sub)}</span></td>"
                 f"<td class='num {_pct_class(r['gain60'])}'>{_esc(r['gain60'])}</td>"
-                f"<td class='num {_pct_class(r['from_high60'])}'>{_esc(r['from_high60'])}</td>"
+                f"<td class='num {_pct_class(r['from_high60'])}'>{_esc(high_position(r['from_high60'], long=False))}</td>"
                 "</tr>"
             )
-        total = block.get("total")
-        hint = f"共 {total} 只，免费可见前 5" if total else "前 5 只"
+        # 副标题只留筛选口径：总只数和「免费可见前 5」都是数据源的取数边界，
+        # 不是读者要判断的东西，去掉之后标题下面直接接这一档怎么筛的。
         why = block.get("why") or ""
         pick_blocks.append(
             f"<h2>{_esc(label)}</h2>"
-            f"<p class='hint'>{_esc(hint)}{('｜' + _esc(why)) if why else ''}</p>"
-            "<table><colgroup><col style='width:26px'><col>"
-            "<col style='width:74px'><col style='width:64px'></colgroup>"
-            "<thead><tr><th>#</th><th>个股 / 题材</th><th>60日涨幅</th><th>距高点</th></tr></thead>"
+            + (f"<p class='hint'>{_esc(why)}</p>" if why else "")
+            + "<table><colgroup><col style='width:26px'><col>"
+            "<col style='width:82px'><col style='width:88px'></colgroup>"
+            "<thead><tr><th>#</th><th>个股 / 题材</th><th>60日涨幅</th><th>60日高点</th></tr></thead>"
             "<tbody>" + "".join(body) + "</tbody></table>"
         )
 
-    drivers = ""
-    if day.get("lines"):
-        items = "".join(
-            f"<li><b>{_esc(x['name'])}</b><span class='cnt'>{x['count']} 家</span>"
-            f"<span class='why'>{_esc(x['driver'])}</span>"
-            f"<span class='ld'>龙头 {_esc(x['leader'])}</span></li>"
-            for x in day["lines"]
-        )
-        drivers = f"<h2>当日主线与驱动</h2><ul class='drv'>{items}</ul>"
+    pick_section = (
+        f"<h2>第三方信源选股参考</h2>{''.join(pick_blocks)}" if pick_blocks else ""
+    )
+
+    renqi_section = _renqi_html(payload)
+
+    # 当日主线与主线追踪读的是同一份产业线数据，只保留主线追踪；没有主线时
+    # 连标题一起省掉，不留一个空段落。
+    lines_section = (
+        f"<h2>主线追踪</h2><ul class=\"lines\">{''.join(line_rows)}</ul>"
+        if line_rows
+        else ""
+    )
 
     # The model returns verdicts, not prose blocks: a headline that states the
     # call, four sections that each defend one, three buckets of names to watch,
@@ -535,11 +1152,42 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
     if isinstance(read, str):
         read = {"headline": "", "sections": [{"h": "", "p": p} for p in read.split("\n") if p.strip()]}
     read = read or {}
-    summary_html = ""
+    next_day = _next_day_block(payload, read)
+    # 开篇诗句与定性各自成块，才能插到「盘面」之前：诗句字号与定性同级、只靠
+    # 颜色区分；出处三行是小字同色，读者一眼看出是标注而不是第二句诗。
+    poem_html = ""
+    poem = _poem_text(read.get("poem"))
+    if poem:
+        src = _poem_from(read.get("poem_from"))
+        ann = [
+            f"——{src}" if src else "",
+            _poem_year(read.get("poem_year")),
+            _poem_by(read.get("poem_by")),
+        ]
+        ann = [x for x in ann if x]
+        from_html = (
+            "<p class='poem-from'>" + "<br>".join(_esc(x) for x in ann) + "</p>"
+            if ann
+            else ""
+        )
+        # 四句分两行，两句的旧格式仍是一行。
+        rows = "<br>".join(_esc(x) for x in _poem_lines(poem))
+        poem_html = (
+            "<div class='read poem-block'>"
+            f"<p class='poem'>「{rows}」</p>{from_html}</div>"
+        )
+    verdict_html = ""
+    if read.get("headline"):
+        verdict_html = (
+            f"<div class='read verdict-block'><p class='verdict'>"
+            f"{_esc(read['headline'])}</p></div>"
+        )
+
+    insight_html = ""
+    dissent_html = ""
+    focus_html = ""
     if read.get("sections"):
         parts = []
-        if read.get("headline"):
-            parts.append(f"<p class='verdict'>{_esc(read['headline'])}</p>")
         sections = list(read["sections"])
         watch = read.get("watchlist") or []
         # 模型偶尔仍按老契约把「重点关注个股」写成第六段；有结构化名单时以名单为准
@@ -549,28 +1197,29 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
             if sec.get("h"):
                 parts.append(f"<h3>{_esc(sec['h'])}</h3>")
             parts.append(f"<p>{_esc(sec['p'])}</p>")
+        insight_html = f"<h2>盘后洞察</h2><div class='read'>{''.join(parts)}</div>"
         focus = read.get("focus") or {}
         if focus:
-            parts.append(
-                _focus_html(
-                    focus, _theme_meta(payload), _filter_pos(payload), _lhb_map(payload)
-                )
+            focus_html = _focus_html(
+                focus,
+                _theme_meta(payload),
+                _filter_pos(payload),
+                _lhb_map(payload),
+                _theme_members(payload),
             )
         elif watch:
             # Replies written before the three-bucket contract still render.
-            parts.append(_watch_html(watch, _theme_meta(payload)))
+            focus_html = _watch_html(watch, _theme_meta(payload))
             if read.get("tomorrow_candidates"):
-                parts.append(
-                    _tomorrow_html(read["tomorrow_candidates"], _filter_pos(payload))
+                focus_html += _tomorrow_html(
+                    read["tomorrow_candidates"], _filter_pos(payload)
                 )
-        dis = read.get("dissent")
-        if isinstance(dis, dict):
-            text = str(dis.get("disagree") or dis.get("agree") or "").strip()
-        else:
-            text = str(dis or "").strip()
-        if text:
-            parts.append(f"<h3>与连板网复盘的分歧</h3><p>{_esc(text)}</p>")
-        summary_html = f"<h2>盘后洞察</h2><div class='read'>{''.join(parts)}</div>"
+        dis = _dissent_view(read.get("dissent"))
+        if dis["checks"] or dis["summary"]:
+            block = _dissent_html(dis)
+            if block:
+                # 对比块从盘后洞察里拆出来，紧跟「第三方复盘」之后单独成段。
+                dissent_html = f"<div class='read'>{block}</div>"
 
     top = [l for l in lines if l.get("today", 0) > 0]
     if top:
@@ -586,46 +1235,68 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
 
     # The model's headline already states the call; printing the script's lede
     # above it would say the same thing twice in the first screenful.
-    lede_html = "" if summary_html else f'<p class="lede">{_esc(lede)}</p>'
+    lede_html = "" if read.get("headline") else f'<p class="lede">{_esc(lede)}</p>'
 
     mood = kpi.get("emotion_phase") or ""
     degree = day.get("degree")
     mood_text = f"{mood} {degree}°" if degree is not None else mood
 
+    # 微信转发卡片只展示描述的前一小段，所以把当天的定性放到最前面，
+    # 后面接一句数据；没有 headline 时退回 lede，不留空描述。
+    card_head = str((read or {}).get("headline") or "").strip() if isinstance(read, dict) else ""
+    card_desc = "｜".join([x for x in (card_head, lede) if x]).strip()[:110]
+    # 封面图放在站点公共的 assets/ 下，和早报封面同目录：post-market/ 这个
+    # 目录是运行时才生成的，main 分支上并不存在，放那里要先手工建目录。
+    cover_url = (
+        page_url.split("/post-market/")[0] + "/assets/cover.png"
+        if "/post-market/" in page_url
+        else ""
+    )
+
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kenny's Horizon {_esc(date)} 盘后洞察晚报 | Kenny's Horizon</title>
-<meta name="description" content="{_esc(lede)}">
+<meta name="description" content="{_esc(card_desc)}">
 <meta property="og:title" content="Horizon 盘后洞察晚报：{_esc(date)}">
-<meta property="og:description" content="{_esc(lede)}">
+<meta property="og:description" content="{_esc(card_desc)}">
 <meta property="og:url" content="{_esc(page_url)}">
+<meta property="og:image" content="{_esc(cover_url)}">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
+<meta property="og:type" content="article">
 <meta name="theme-color" content="#7a3b1e">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style>{_PAGE_CSS}{EXTRA_CSS}{_THEME_OVERRIDE}</style></head><body>
+<style>{_PAGE_CSS}{EXTRA_CSS}{_THEME_OVERRIDE}
+footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
+  font-size:12px;line-height:1.8;color:#98a2b3}}
+</style></head><body>
 <header class="page-header">
 <h1 class="project-name">Kenny's Horizon {_esc(date)} 盘后洞察晚报</h1>
-<h2 class="project-tagline">盘面总结 · 重点信号 · 变动归因 · 趋势展望 · 蓄势 / 主线 / 活跃</h2>
 </header>
 <main>
+{poem_html}
+{verdict_html}
 {lede_html}
-{summary_html}
 <h2>盘面</h2>
 <div class="stats">{stat_html}</div>
-{extra['funds']}
-<h2>主线矩阵</h2>
-<ul class="lines">{''.join(line_rows)}</ul>
-{drivers}
-{''.join(pick_blocks)}
+{extra['panel']}
+{catalyst_html}
+{extra['overseas']}
+{extra['signals']}
+{insight_html}
+{extra['review']}
+{dissent_html}
+{extra['flows']}
+{lines_section}
+{extra['strength']}
 {_lhb_html(payload)}
 {_regulatory_html(payload)}
-{extra['review']}
+{focus_html}
+{pick_section}
+{renqi_section}
 <footer>
-数据来源：<a href="https://lianban.net/mainline.html">连板网 · 主线追踪</a>、
-<a href="https://lianban.net/filter.html">一键筛选</a>、
-<a href="https://lianban.net/today.html">当日复盘</a>、
-<a href="https://lianban.net/lhb.html">龙虎榜</a>。
-行情与题材数据版权归连板网，依 CC BY 4.0 署名引用。<br>
-本页由 Horizon 自动生成，涨停家数只说明资金当天在买什么，不构成任何投资建议。
+本报告由 Kenny’s Horizon 智能体基于市场信息自动生成，不构成任何投资建议。
 </footer>
-</main></body></html>"""
+</main>
+{next_day}</body></html>"""
