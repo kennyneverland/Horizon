@@ -27,4 +27,4 @@
 | `.github/workflows/post-market.yml` | 12,133 | `843b6369` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
-| `.github/workflows/deploy-github-pages.yml` | 1,086 | `fd79bce5` |
+| `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |
