@@ -75,3 +75,37 @@ def test_missing_margin_row_is_none_not_crash(post_market):
     )
     assert out["breadth"]["margin_balance"] is None
     assert out["breadth"]["margin_change"] is None
+
+
+# ---------------------------------------------------------------------------
+# 明日风险：模型写的那一段要先过数字校验，宁可整节不印，也不印输入里没有的数字。
+# ---------------------------------------------------------------------------
+
+
+def test_risk_text_keeps_numbers_that_exist_in_the_input(post_market):
+    """正文数字都能在当日输入里找到时，原文照出。"""
+    payload = {"kpi": {"limit_up": 352, "lianban": 15}}
+    text = "今日涨停 352 家、连板 15 家；明日若连板回不到 15 家，情绪就转弱。"
+    assert post_market._risk_text(payload, {"risk": text}) == text
+
+
+def test_risk_text_drops_the_section_on_an_invented_number(post_market):
+    """18 不在输入里——整节丢掉，不留给读者一个查不到的数。"""
+    payload = {"kpi": {"limit_up": 352}}
+    text = "今日涨停 352 家；明日若连板回不到 18 家，情绪就会转弱。"
+    assert post_market._risk_text(payload, {"risk": text}) == ""
+
+
+def test_risk_text_is_empty_without_model_output(post_market):
+    """没有这一段、或只有空白，都不出这一节。"""
+    assert post_market._risk_text({"kpi": {}}, {}) == ""
+    assert post_market._risk_text({"kpi": {}}, {"risk": "   "}) == ""
+
+
+def test_risk_text_truncates_on_a_sentence_boundary(post_market):
+    """超长截断要落在句号上，不能把一句话切成半截。"""
+    payload = {"kpi": {"limit_up": 352}}
+    text = "今日涨停 352 家。" + "这句用来撑长度。" * 40
+    out = post_market._risk_text(payload, {"risk": text})
+    assert 0 < len(out) <= 220
+    assert out.endswith("。")
