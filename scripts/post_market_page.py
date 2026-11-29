@@ -15,7 +15,7 @@ import html as _html
 import json
 import re
 import sys
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 import catalysts
 from lianban_extra import EXTRA_CSS, high_position, render_sections
@@ -541,7 +541,9 @@ def _lhb_map(payload: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
     return out
 
 
-_FOCUS_ORDER = ("蓄势", "主线", "活跃")
+# 2026-11-29：蓄势改名潜伏。潜伏不是次日热点候选，排在主线与活跃之后——
+# 读者按「明天买什么」的顺序读，潜伏是留给愿意等结构的人。
+_FOCUS_ORDER = ("主线", "活跃", "潜伏")
 
 
 def _focus_html(
@@ -556,7 +558,7 @@ def _focus_html(
     The old page answered "what to watch tomorrow" with one flat list plus a
     separate candidate block, which forced the reader to work out which names
     were already moving and which were not. Splitting by bucket does that work
-    once, on the page: 蓄势 names have no limit-up behind them yet, 主线 names
+    once, on the page: 潜伏 names have no limit-up behind them yet, 主线 names
     are riding a line that has already run, 活跃 names moved today and have to
     prove it again tomorrow.
     """
@@ -577,13 +579,13 @@ def _focus_html(
             # 蓄势的题材是票自己的板块，不是当日涨停线，不挂涨停家数
             chip = (
                 f"<span class='tag'>{info['count']} 家涨停</span>"
-                if bucket != "蓄势" and info.get("count")
+                if bucket != "潜伏" and info.get("count")
                 else ""
             )
-            rows = []
+            rows: List[Tuple[str, str]] = []
             for st in item.get("stocks") or []:
                 key = (st.get("name") or "").replace(" ", "")
-                if bucket != "蓄势" and allowed is not None and _loose(key) not in allowed:
+                if bucket != "潜伏" and allowed is not None and _loose(key) not in allowed:
                     continue
                 hit = pos.get(key) or {}
                 bits = []
@@ -607,14 +609,32 @@ def _focus_html(
                     else:
                         tag += f"<span class='tag lhb'>龙虎榜 {_esc(board['net'])}</span>"
                 note = f"<span class='wl-n'>{_esc(' · '.join(bits))}</span>" if bits else ""
-                rows.append(f"<li><span class='nm'>{_esc(st['name'])}</span>{tag}{note}</li>")
+                rows.append(
+                    (
+                        str(st.get("role") or "").strip(),
+                        f"<li><span class='nm'>{_esc(st['name'])}</span>{tag}{note}</li>",
+                    )
+                )
             if not rows:
                 continue
             signal = item.get("signal") or ""
             sig = f"<div class='wl-g'>{_esc(signal)}</div>" if signal else ""
+            # 主线分主攻／补涨两档：补涨是同一条线里还没走的位置，读者明天
+            # 开盘对它的期待与主攻不同，混在一张单子里就分不出来。老模型输出
+            # 没有 role 时按主攻处理，不让整档因为少一个字段消失。
+            if bucket == "主线" and any((r or "主攻") == "补涨" for r, _ in rows):
+                inner = ""
+                for label in ("主攻", "补涨"):
+                    group = [li for role, li in rows if (role or "主攻") == label]
+                    if group:
+                        inner += (
+                            f"<div class='wl-g'><b>{label}</b></div>"
+                            f"<ul class='wl-u'>{''.join(group)}</ul>"
+                        )
+            else:
+                inner = f"<ul class='wl-u'>{''.join(li for _, li in rows)}</ul>"
             groups.append(
-                f"<div class='wl'><h3>{_esc(theme)}{chip}</h3>{sig}"
-                f"<ul class='wl-u'>{''.join(rows)}</ul></div>"
+                f"<div class='wl'><h3>{_esc(theme)}{chip}</h3>{sig}{inner}</div>"
             )
         if not groups:
             continue
@@ -831,7 +851,7 @@ def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
 
     ``src/processing/next_day.py`` 一直在找这个 id 的块，但晚报从没写过它——
     早报至今走的是「按标题结构兜底解析」那条路。块里除了早报已经在用的三类桶
-    （主线／活跃／蓄势），再补两块它现在拿不到的市场事实：
+    （主线／活跃／潜伏），再补两块它现在拿不到的市场事实：
 
     - ``leaders``：题材 → 当日涨停家数 → 龙头，口径与页面「当日主线」一致；
     - ``movers``：逐只成员，带连板高度与来源（panel／eastmoney），早报据此在
@@ -844,7 +864,7 @@ def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
     focus = read.get("focus") or {}
     members = _theme_members(payload)
     buckets: Dict[str, List[Dict[str, Any]]] = {}
-    for bucket in ("主线", "活跃", "蓄势"):
+    for bucket in ("主线", "活跃", "潜伏"):
         rows = []
         for item in focus.get(bucket) or []:
             if not isinstance(item, dict):
@@ -862,10 +882,18 @@ def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
                 name = str(s.get("name") or "").strip()
                 if not name:
                     continue
-                if bucket != "蓄势" and allowed is not None and _loose(name) not in allowed:
+                if bucket != "潜伏" and allowed is not None and _loose(name) not in allowed:
                     continue
-                stocks.append({"name": name, "tag": str(s.get("tag") or "").strip()})
-            if not stocks and bucket != "蓄势":
+                stocks.append(
+                    {
+                        "name": name,
+                        "tag": str(s.get("tag") or "").strip(),
+                        # 主线内部的主攻／补涨要传到早报：补涨票是次日热点
+                        # 候选，早报的开盘验证要盯它有没有启动。
+                        "role": str(s.get("role") or "").strip(),
+                    }
+                )
+            if not stocks and bucket != "潜伏":
                 continue
             rows.append(
                 {

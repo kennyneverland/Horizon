@@ -49,7 +49,7 @@ sys.path.append(str(Path(__file__).resolve().parent))
 # 东财客户端住在 digest 包里（早报的日历块也用它），从脚本目录再上一层才够得着。
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from mainline_matrix import build as build_matrix  # noqa: E402
-from src.processing import eastmoney, market_calendar, session  # noqa: E402
+from src.processing import eastmoney, focus_ledger, market_calendar, session  # noqa: E402
 from lianban_extra import (  # noqa: E402
     _prev_value,
     _row_by_prefix,
@@ -847,7 +847,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - members[].board 是连板高度（3连板／3天2板／首板），sub 是第三方信源的子题材标签，source 标明来源：limit_up 当日涨停股、panel 三张免费候选表里归位到该题材的票（未必涨停，是「主线里结构就绪、还没走」的那类）、eastmoney 当日涨停股（第三方信源题材明细改版后不再提供逐只名单，这一路来自东财涨停池，按同花顺概念／行业板块归位）、related 其他题材里子题材相关的涨停股、candidate 三张模板里的非涨停股、leader 题材龙头。eastmoney 这一路的 sub 是它的概念或行业标签，不是第三方信源的子题材，亲疏自己判断。members 的排列顺序就是取用优先级：panel（候选表里归位到该题材、通常还没涨停）→ eastmoney（当日涨停池）→ related → candidate → leader。明日关注优先用排在前面的：要的是「结构就绪、还没走」，不是已经封板的结果。board 有值说明它今天已经涨停，3 连板及以上必须在 signal 或 tag 里写明位置偏高，不许当成低位机会；board 为空才是没封板的。
 - gain60 与 from_high 只有出现在三张模板前 5 的个股才有；为 null 表示没有这个数，不是 0，也不要替它估。
 - lhb 是龙虎榜净买额前 15，net 是买入前五合计减卖出前五合计，正=席位端净流入；上榜原因只说明它为什么被披露（涨幅／跌幅／换手／振幅偏离），不说明题材；seat 是买一席位。席位数据只反映过去一日的行为，不预示次日方向。sector 是它在三张候选表里的板块标签，theme 是它在当日题材明细里所属的题材。themes 是本地题材索引倒查出的归属——索引取自同花顺 F10 概念页，已与第三方信源题材库做归一化精确对齐，覆盖范围比候选表宽得多，归位优先用它；concepts 是同花顺原始概念名，why 是公司自己披露的业务关联原文，可以用来交代它凭什么算这个题材，但只能引用原文意思，不要替公司补话。today_themes 是把 themes 按名称归一化对回当日题材口径的结果——只做去括号同名匹配，对上的可以直接归位；对不上不代表不属于，例如「光刻胶」对不上「光刻机（胶）」但它就是那条线，这种情况你自己判断。四者都空才表示归属未知。
-- candidates 按模板名分组：candidates[模板名] = {{why, total, rows}}。rows 是当日入选的前 5 只（name／sector／mainline／gain60／from_high／above_ma20／vol_ud／themes）。sector 是这只票的题材归属标签，直接用，不要改写成别的名字；themes 是同一套索引倒查出的题材名，sector 为空或只是一个宽泛标签（次新股、高股息、国企改革这类）时用它；mainline 为「🔥主线」表示它本身就在当日主线板块内；above_ma20 是它站上 20 日线的幅度，vol_ud 是涨跌量比。total 是这只模板当天一共选了多少只（免费只显示前 5），why 是第三方信源自己写的模板口径，照它理解，不要改写。三张模板的分工：主线强攻＝主线资金聚集处的最强个体，通常已经在涨；优选蓄势＝收敛度质量口径过滤后的蓄势股，未涨停但结构就绪，是明日候选的主要来源；放量上攻＝涨时放量、跌时缩量的吸筹形态。
+- candidates 按模板名分组：candidates[模板名] = {{why, total, rows}}。rows 是当日入选的前 5 只（name／sector／mainline／gain60／from_high／above_ma20／vol_ud／themes）。sector 是这只票的题材归属标签，直接用，不要改写成别的名字；themes 是同一套索引倒查出的题材名，sector 为空或只是一个宽泛标签（次新股、高股息、国企改革这类）时用它；mainline 为「🔥主线」表示它本身就在当日主线板块内；above_ma20 是它站上 20 日线的幅度，vol_ud 是涨跌量比。total 是这只模板当天一共选了多少只（免费只显示前 5），why 是第三方信源自己写的模板口径，照它理解，不要改写。三张模板的分工：主线强攻＝主线资金聚集处的最强个体，通常已经在涨；优选蓄势＝收敛度质量口径过滤后的蓄势股，未涨停但结构就绪，本报告称「优选潜伏」，是潜伏池、不是次日热点候选；放量上攻＝涨时放量、跌时缩量的吸筹形态。
 
 - 分位的说法要守住档位：pct_rank_60d 落在 20 到 80 之间，只能写「中性区间」或直接报分位，不许用「极端」「极值」「历史高位」「冰点」这类定性；只有 ≥90 或 ≤10 才能说极端。一句话里只许对一个指标下定性——「涨跌比 33%（40 分位）」与「新低 2551 只（93.3 分位）」必须分开写，不许合并成「均处极端区间」。
 - 判断主线用第三方信源自己的口径，不另立标准：{rule}（这条是第三方信源的原文口径，引用它来判断，不要换成更宽的「连续两天」或更严的「五天」。）
@@ -861,14 +861,17 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 【明日关注，分三类】
 第 5、6 段取消，改由结构化字段 focus 承载：三类题材，每类下面挂该题材的重点个股。三类是读者明天开盘的三种看法，边界必须守住，同一只票、同一条题材只许出现在一类里。
 
-- 蓄势：票池就是 candidates 的「优选蓄势」前 5 只（total 是当日共选了多少只，你只看到前 5）。这一类的题材取这些票的 sector，sector 为空或只是宽泛标签时用 themes——它们本来就不在当日主线上，题材就是"它自己所属的板块"，不要硬套当日题材名；只写这个板块名本身，不要加「（对应当日题材 X）」这类括注——晚报的「当日」指的是今天，早报把这段读回去时「当日」已经变成第二天，读者会拿它去对第二天的盘。个股只能从这 5 只里取，不许拿别的候选表补。sector 相同的票合成一条题材，给 3 条题材，把 5 只票按 sector 分到 3 条里（2/2/1 或 3/1/1）；票池只有 5 只，凑不满 3 只就少写，绝对不许为了凑数编一只进来。优选蓄势当日为空时，这一类给空数组，不要凑。
-- 主线：题材从 theme_watch 取，且必须是已经有连续性的线——streak、连续天数、share_of_all_limit_up_pct 里能看出它不是第一天；个股优先从「主线强攻」候选表的前 5 只里取——那 5 只是主线资金聚集处的最强个体，用它们的 sector／themes 对上题材，对上就放进来；5 只不够填满 3 只时，再从该题材的 members 里补；仍不够就少写，stocks 可以是 0 到 3 只，不许从「优选蓄势」「放量上攻」或龙虎榜凑一只填进去。members 为空表示当日没有逐只明细，这条题材就只写 signal。给 3 条题材，每条 3 只。
+- 潜伏（原「蓄势」，2026-11-29 改名）：票池就是 candidates 的「优选蓄势」前 5 只（total 是当日共选了多少只，你只看到前 5）。这一池不是次日热点候选——它装的是位置与结构就绪、但今天没有任何资金证据的票，读者拿它是去做潜伏跟踪，不是明天开盘就去买。所以 signal 写「什么条件下才算启动」（例如放量站上前期平台、或所属板块出现首板），不写「明天会不会涨」；note 只写它的位置、结构、筹码，不写「明天为什么值得看」。题材取这些票的 sector，sector 为空或只是宽泛标签时用 themes——它们本来就不在当日主线上，题材就是"它自己所属的板块"，不要硬套当日题材名；只写这个板块名本身，不要加「（对应当日题材 X）」这类括注——晚报的「当日」指的是今天，早报把这段读回去时「当日」已经变成第二天，读者会拿它去对第二天的盘。个股只能从这 5 只里取，不许拿别的候选表补。sector 相同的票合成一条题材，给 3 条题材，把 5 只票按 sector 分到 3 条里（2/2/1 或 3/1/1）；票池只有 5 只，凑不满 3 只就少写，绝对不许为了凑数编一只进来。优选潜伏当日为空时，这一类给空数组，不要凑。
+- 主线：题材从 theme_watch 取，且必须是已经有连续性的线——streak、连续天数、share_of_all_limit_up_pct 里能看出它不是第一天。每条题材的个股分两档，必须用 role 标明：
+  · role=主攻：优先从「主线强攻」候选表的前 5 只里取——那 5 只是主线资金聚集处的最强个体，用它们的 sector／themes 对上题材，对上就放进来。
+  · role=补涨：这条线里还没走的那一档——当日未涨停（board 为空）、不在「主线强攻」前 5、位置不高（from_high 还有空间）、且必须在该题材的 members 里。它是主线热门股的补充，也是次日热点候选，读者明天开盘要看它有没有启动。members 为空表示当日没有逐只明细，这条题材就没有补涨档，不要编。
+  每条题材 3 只：主攻 2 只 + 补涨 1 只；「主线强攻」不足 2 只时补涨可到 2 只，单条上限 4 只。仍不够就少写，stocks 可以是 0 到 4 只，不许从「优选潜伏」「放量上攻」或龙虎榜凑一只填进去。给 3 条题材。
 - 活跃：题材也从 theme_watch 取，但取的是今天刚动、持续性还没验证的线——新上榜、首板集中、streak 只有 1、或板块在跌而个股突围。个股有三个来源：该题材的 members；「放量上攻」里 sector 对得上的票；以及龙虎榜 lhb 里的个股。「主线强攻」那 5 只归主线类，不要拿到活跃里来。lhb 这一路要挑净额为正、且上榜原因指向涨幅偏离／换手／振幅的——那是「今天刚动」最直接的证据；净额为负的是资金在出，只能当风险提示，不要当候选。龙虎榜的票，只要 theme、themes 或 sector 能对上某条活跃题材就放进去，tag 里标明「龙虎榜」。三者都空、对不上任何题材的，最多允许另起一条题材名为「龙虎榜净买入」——只收净额为正、涨跌幅为正的票，2 只以内，signal 里必须写明这几只没有题材归属、只是资金面信号；这条题材可以没有，但一旦有，就不许往里塞有归属的票。除此之外不许为个股单独造题材。给 3 条题材，每条 3 只。监管异动（异常波动公告提醒）不在活跃候选之内：那份名单只说明交易所已经盯上它，不是「今天刚动」的证据，不要拿它补票，也不要在正文里把这些票写成活跃或明日方向。
 
 三条纪律：
-1. 三类不重复。蓄势与另两类的边界是"还没涨 vs 已经在动"；主线与活跃的边界是"有连续性 vs 只有一天"。同一只票出现在两类里，等于这一块没做。
+1. 三类不重复。潜伏与另两类的边界是「在不在当日主线上」：潜伏可以完全不在任何当日主线上（全市场收敛股），主线的补涨必须在当日主线上但还没涨停。主线与活跃的边界是"有连续性 vs 只有一天"。同一只票出现在两类里，等于这一块没做；主线里的补涨票不许再出现在活跃里。
 2. 数字由页面回填。note 里不要复述 gain60、from_high、above_ma20、vol_ud，也不要写涨停家数或龙虎榜净额——组头和标签会显示。note 只写它在题材里的角色和明天为什么值得看，不超过 36 字。
-3. 名字不许造。蓄势只能来自优选蓄势前 5；主线来自「主线强攻」前 5 加对应题材的 members；活跃只能来自对应题材的 members、「放量上攻」的 rows，或 lhb 里 theme／themes／sector 对得上的票；监管异动名单不在此列。
+3. 名字不许造。潜伏只能来自优选蓄势前 5；主线主攻来自「主线强攻」前 5，主线补涨只能来自该题材的 members；活跃只能来自对应题材的 members、「放量上攻」的 rows，或 lhb 里 theme／themes／sector 对得上的票；监管异动名单不在此列。
 4. 定性不许换行业。个股的行业／题材只能写输入里出现过的词：sector 写的是「智能家居」就写智能家居，themes 里没有「面板」就不许写成面板龙头。三张候选表在输入里叫 candidates，正文里不要出现「面板」二字，也不要把它当成某个行业。
 
 【硬性禁止】
@@ -896,18 +899,19 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   {{"h": "趋势展望", "p": "70-110 字"}}
  ],
  "focus": {{
-  "蓄势": [
+  "潜伏": [
    {{"theme": "该票在候选表里的 sector 题材标签，只写板块名，不加括注",
-    "signal": "这个题材明天确认或证伪的信号，一句话，不超过 40 字",
+    "signal": "这个题材什么条件下才算启动，一句话，不超过 40 字",
     "stocks": [{{"name": "个股名，只能来自优选蓄势前 5",
                "tag": "它在题材里的角色，如 收敛最紧的一档；不超过 14 字",
-               "note": "位置与明天为什么值得看；不超过 36 字"}}]}}
+               "note": "位置、结构与筹码，不写明天为什么值得看；不超过 36 字"}}]}}
   ],
   "主线": [
    {{"theme": "题材名，必须与 theme_watch 里的一致",
     "signal": "这个题材明天确认或证伪的信号，一句话，不超过 40 字",
-    "stocks": [{{"name": "个股名，优先「主线强攻」前 5，不够再取该题材 members",
-               "tag": "连板高度 · 子题材，如 3连板 · 光刻机；不超过 14 字",
+    "stocks": [{{"name": "个股名：主攻优先「主线强攻」前 5，补涨只能取该题材 members",
+               "role": "主攻｜补涨，二选一",
+               "tag": "连板高度 · 子题材，如 3连板 · 光刻机；补涨写 未涨停；不超过 14 字",
                "note": "它在题材里的角色与位置，不超过 36 字"}}]}}
   ],
   "活跃": [
@@ -926,7 +930,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   ],
   "summary": "一句话：分歧在哪、或我们补了什么它没说的，不超过 60 字"}}}}
 
-focus 的硬性要求：三类各 2 到 3 条题材（蓄势可为空），每条题材 1 到 3 只个股，全篇合计不超过 20 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。
+focus 的硬性要求：三类各 2 到 3 条题材（潜伏可为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨 1 到 2 只），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。
 
 dissent 的硬性要求：
 1. checks 摘 2 到 4 条，覆盖 third_party_review 的主要主张；它只写了一段就摘 1 条，不许为凑数编它没说过的话。
@@ -1652,7 +1656,7 @@ def _parse_read(text: str) -> Dict[str, Any]:
             focus = {}
             raw_focus = doc.get("focus")
             if isinstance(raw_focus, dict):
-                for bucket in ("蓄势", "主线", "活跃"):
+                for bucket in ("潜伏", "主线", "活跃"):
                     items = []
                     for item in raw_focus.get(bucket) or []:
                         if not isinstance(item, dict):
@@ -1963,7 +1967,7 @@ _SECTION_ICONS = {
     "盘面变动归因": "🔄",
     "趋势展望": "🔭",
 }
-_FOCUS_ICONS = {"主线": "🎯", "活跃": "🔥", "蓄势": "🌱"}
+_FOCUS_ICONS = {"主线": "🎯", "活跃": "🔥", "潜伏": "🌱"}
 
 
 _NUMBERED_MARK_RE = re.compile(r"(?:(?<=[。；;])|^)\s*([1-9])\s*[.、．]\s*")
@@ -2043,9 +2047,13 @@ def _focus_markdown(
     位置由调用方决定：data_markdown 把它挂在「与第三方复盘结论对比」之后，
     读者看完今日与别人的判断，再读明天要盯的题材。每类只留标题、题材、个股，
     不解释票池怎么来的。
+
+    主线一类内部再分主攻与补涨两档（2026-11-29 加）：主攻是今天资金聚集处的
+    最强个体，补涨是同一条线里还没走的位置。读者明天开盘对这两档的期待不同，
+    混在一起就分不出来。潜伏（原「蓄势」）不分档，它本来就不是次日热点候选。
     """
     focus = read.get("focus") or {}
-    if not any(focus.get(b) for b in ("主线", "活跃", "蓄势")):
+    if not any(focus.get(b) for b in ("主线", "活跃", "潜伏")):
         return []
     payload = payload or {}
     meta = _theme_meta(payload)
@@ -2054,7 +2062,7 @@ def _focus_markdown(
     board_map = _lhb_map(payload)
 
     out: List[str] = []
-    for bucket in ("主线", "活跃", "蓄势"):
+    for bucket in ("主线", "活跃", "潜伏"):
         rows = focus.get(bucket) or []
         if not rows:
             continue
@@ -2065,10 +2073,10 @@ def _focus_markdown(
             theme = str(row.get("theme") or "").strip()
             signal = str(row.get("signal") or "").strip()
             info = meta.get(theme) or loose_meta.get(_loose(theme)) or {}
-            # 蓄势的题材是票自己的板块，不是当日涨停线，不挂涨停家数。
+            # 潜伏的题材是票自己的板块，不是当日涨停线，不挂涨停家数。
             chip = (
                 f"{info['count']} 家涨停"
-                if bucket != "蓄势" and info.get("count")
+                if bucket != "潜伏" and info.get("count")
                 else ""
             )
             if theme:
@@ -2077,7 +2085,7 @@ def _focus_markdown(
                 out.append(f"**{theme}**" + (f" · {chip}" if chip else ""))
             if signal:
                 out.append(f"> {signal}")
-            stocks_md = []
+            entries: List[Tuple[str, str]] = []
             for stock in row.get("stocks") or []:
                 if not isinstance(stock, dict):
                     continue
@@ -2098,10 +2106,39 @@ def _focus_markdown(
                 if bucket == "活跃" and board.get("net"):
                     bits.append(f"龙虎榜 {board['net']}")
                 line = f"- **{name}**" + (f" · {' · '.join(bits)}" if bits else "")
-                stocks_md.append(line)
-            if stocks_md:
-                out.append("\n".join(stocks_md))
+                entries.append((str(stock.get("role") or "").strip(), line))
+            if not entries:
+                continue
+            # 老模型输出没有 role：缺省按主攻，不让整档因为少一个字段消失。
+            if bucket == "主线" and any((r or "主攻") == "补涨" for r, _ in entries):
+                for label in ("主攻", "补涨"):
+                    group = [ln for role, ln in entries if (role or "主攻") == label]
+                    if group:
+                        out.append(f"*{label}*")
+                        out.append("\n".join(group))
+            else:
+                out.append("\n".join(ln for _, ln in entries))
     return out
+
+
+def _ledger_lines() -> List[str]:
+    """近 20 个交易日的命中率，挂在明日关注之后。
+
+    没有回填过就整行不印：0/0 会让读者读成「这三类从没中过」。这一行是给读者
+    的，也是给自己看的——口径改完之后，命中率是唯一能判它有没有变好的数。
+    """
+    try:
+        agg = focus_ledger.stats(20)
+    except Exception:  # noqa: BLE001 - 台账读不动不该影响出报
+        return []
+    parts = [
+        f"{bucket} {agg[bucket]['hit']}/{agg[bucket]['total']}"
+        for bucket in ("主线", "活跃", "潜伏")
+        if (agg.get(bucket) or {}).get("total")
+    ]
+    if not parts:
+        return []
+    return [f"> 近 20 个交易日命中：{' · '.join(parts)}（题材次日涨停或进主线算命中）"]
 
 
 def _poem_lines(poem: str) -> List[str]:
@@ -2230,6 +2267,24 @@ def _rows(items: List[str], per_line: int = 4) -> List[str]:
 
 def _panel_list(payload: Dict[str, Any]) -> List[Dict[str, str]]:
     return ((payload.get("extra") or {}).get("panel") or [])
+
+
+def _index_lines(payload: Dict[str, Any]) -> List[str]:
+    """六个分类指数当日涨跌，放在盘面最前一行。
+
+    模型正文里写「科创50 与创业板涨幅远超主板，呈现显著分化」——这是全篇最
+    核心的一句判断，却一直是读者唯一无法核对的一句：indices 只进了模型输入，
+    没进过页面（2026-11-29 补）。一行就够，指数之间用竖线隔开。
+    """
+    rows = (payload.get("extra") or {}).get("indices") or []
+    cells = [
+        f"{r['name']} {r['pct']}"
+        for r in rows
+        if isinstance(r, dict) and r.get("name") and r.get("pct")
+    ]
+    if not cells:
+        return []
+    return [_join(cells, " ｜ ")]
 
 
 def _kpi_lines(payload: Dict[str, Any]) -> List[str]:
@@ -2394,23 +2449,43 @@ def _strength_lines(payload: Dict[str, Any]) -> List[str]:
     return _rows(items, 4)
 
 
+# 主力资金里混着的账户类与名单类标签：它们不是板块，读者拿「融资融券 +254 亿
+# / -0.01%」对不出任何行情（2026-11-27 就是这样一行排在第 4 位）。名单类
+# （专精特新、MSCI 成分）同理：涨跌幅属于名单里的股票，不属于「这个板块」。
+_ACCOUNT_TAG_RE = re.compile(
+    r"^(融资融券|股权激励|机构重仓|基金重仓|社保重仓|QFII|深股通|沪股通|转债标的|"
+    r"专精特新|MSCI|标普|富时罗素|昨日涨停|昨日连板|预盈预增|预亏预减|破净股|低价股)"
+)
+
+
 def _flow_lines(payload: Dict[str, Any]) -> List[str]:
     """主力资金：板块流入/流出、个股流入/流出四组，按页面顺序全量输出。
 
     页面每组八行，截到前五会把读者最想看的尾部（净额较小的那几只）切掉。
     每组标题单独一行，条目每行三条，手机上不会横向溢出。
+
+    账户类与名单类标签先剔掉：它们是「哪些票共用一个属性」，不是「哪个板块
+    在涨」，与同一张表里的行业/概念板块不是一套口径，混排会让读者误读。
     """
     flows = (payload.get("extra") or {}).get("flows") or {}
     out = []
+    dropped = []
     for label, rows in flows.items():
-        cells = [
-            f"{r['name']} {r['amount']}" + (f"（{r['pct']}）" if r.get("pct") else "")
-            for r in (rows or []) if r.get("name")
-        ]
+        cells = []
+        for r in rows or []:
+            name = str(r.get("name") or "")
+            if not name:
+                continue
+            if label.startswith("板块") and _ACCOUNT_TAG_RE.match(name):
+                dropped.append(name)
+                continue
+            cells.append(f"{name} {r['amount']}" + (f"（{r['pct']}）" if r.get("pct") else ""))
         if not cells:
             continue
         out.append(f"**{label}**")
         out.extend(_rows(cells, 3))
+    if dropped:
+        print("flows: 账户类/名单类标签已剔除 " + "、".join(dropped), file=sys.stderr)
     return out
 
 
@@ -2788,7 +2863,7 @@ def data_markdown(
     # 开篇只留四样：盘面、今日催化、外盘、最新大盘信号。盘面回答「今天怎么样」，
     # 催化紧跟着回答「盘中出了什么事」，外盘与信号讲的是跨日的结构。
     mark = len(chunks)
-    sec("盘面", _kpi_lines(payload))
+    sec("盘面", _index_lines(payload) + _kpi_lines(payload))
     sec("今日催化", catalyst_push_lines(payload.get("catalysts")))
     sec("外盘参考", _overseas_lines(payload))
     sec("最新大盘信号", _signal_lines(payload))
@@ -2815,7 +2890,7 @@ def data_markdown(
         chunks.insert(mark, "---")
 
     if focus_lines:
-        sec("明日关注", _pack(focus_lines))
+        sec("明日关注", _pack(focus_lines) + _ledger_lines())
     sec("第三方信源选股参考", _pick_lines(payload))
     # 人气榜收在最末：它是「今天谁被看得最多」，不是判断，放在判断之后。
     sec("今日人气榜", renqi_push_lines(payload.get("renqi") or {}))
@@ -3347,6 +3422,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not payload.get("theme_watch"):
         payload["theme_watch"] = _theme_watch(payload)
     _fill_focus_position(payload, summary)
+    # 判断台账：先把上一交易日的三类回填（拿今天的涨停池与主线追踪去判它中没中），
+    # 再落今天这一份。台账坏了只记一条 error，不挡出报——它是事后统计，不是产物。
+    try:
+        focus_ledger.verify(payload, date)
+        focus_ledger.record(payload, date, summary)
+    except Exception as exc:  # noqa: BLE001
+        payload.setdefault("errors", []).append(f"ledger: {exc}")
     # 今日人气榜：同花顺 + 东方财富两源自建，不依赖连板网（它那份要登录）。
     # 放在模型调用之后、渲染之前——它不进模型输入，取不到就少一块，不挡整份。
     try:

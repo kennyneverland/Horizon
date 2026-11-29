@@ -182,6 +182,46 @@ jobs:
         if: steps.fresh.outputs.ok == 'true'
         run: echo "DATE=$TARGET" >> $GITHUB_ENV
 
+      # 判断台账跟着代码走，不跟着 gh-pages 走：早报要读它，读的是仓库里这份。
+      # runner 每次都是全新的，不提交就等于没落盘——缓存会过期，也会被淘汰。
+      # 每天约 6.7 KB，250 个交易日约 1.7 MB，按月分片，暂不做滚动清理。
+      # 失败只告警不红：台账是事后统计，不能因为它挡住已经写好的页面。
+      - name: Commit the focus ledger
+        if: steps.fresh.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if [ ! -d data/focus_ledger ]; then
+            echo "ledger: 没有台账目录，跳过"
+            exit 0
+          fi
+          if [ -z "$(git status --porcelain data/focus_ledger 2>/dev/null)" ]; then
+            echo "ledger: 今天没有新记录"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            # 与早报同一个写法：浅克隆 rebase 找不到共同祖先，先对齐远端索引，
+            # 再只暂存 data/focus_ledger，别人这期间推的改动一个不碰。
+            git fetch -q --depth=1 origin main
+            git reset -q --mixed FETCH_HEAD
+            git add data/focus_ledger
+            if git diff --cached --quiet; then
+              echo "ledger: 远端已包含今天的记录"
+              exit 0
+            fi
+            git commit -q -m "chore(ledger): 落盘 $(TZ=Asia/Shanghai date +%F) 三类判断与回填"
+            if git push -q origin HEAD:main; then
+              echo "ledger: 已提交 $(git rev-parse --short HEAD)"
+              exit 0
+            fi
+            echo "ledger: 第 ${attempt} 次推送被拒，重试" >&2
+            sleep 3
+          done
+          echo "::warning::台账没能提交，明天会再写一份"
+          exit 0
+
       # Only deploy when the page actually exists: if the build died before
       # writing HTML, publishing an empty docs/ would be worse than a 404.
       - name: Deploy to GitHub Pages

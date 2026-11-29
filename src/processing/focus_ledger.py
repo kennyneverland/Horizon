@@ -1,0 +1,235 @@
+"""判断台账：每晚把三类判断落盘，次日回填，用来算命中率。
+
+为什么要有：口径改一条、prompt 改一句，没有回填就无法归因。2026-11-26 晚报的
+三类对 11-27 实际盘面是 主线 3/3、活跃 2/3、潜伏 0/3——这个数当时是手工对出来
+的，现在每天自动生成。
+
+存什么：连板网三张候选表（它给了什么）+ 我们模型的三类（我们判断了什么）+ 次日
+回填（谁对了）。不存原始 payload：原始数据在源站，重放没有意义。
+
+多大：11-26 那份三类 JSON 实测 1,405 B；模型三类按同样 9 条题材 19 只票约 4 KB；
+回填约 1 KB。合计约 6.7 KB/日，250 个交易日约 1.7 MB/年。按月分片，一个月
+140 KB 上下，grep 得动，不必上 gzip。
+
+命中怎么算：一条题材的票里，次日有任意一只涨停，或该题材本身进了次日的主线追踪
+（当日涨停 ≥2 的那张表），记为命中。两档都算，是因为读者按题材看——涨停在题材里
+还是在题材外，对他是一件事。
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from datetime import date as _date
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+# 测试与回放时可以指到别处；CI 里就是仓库下的 data/focus_ledger。
+_DIR = Path(os.environ.get("HORIZON_LEDGER_DIR") or "data/focus_ledger")
+
+BUCKETS = ("主线", "活跃", "潜伏")
+
+
+def _norm(text: Any) -> str:
+    """去括号内容与空白：光刻机（胶）与 光刻机 是同一件事。"""
+    raw = re.sub(r"[（(][^）)]*[）)]", "", str(text or ""))
+    return re.sub(r"\s+", "", raw)
+
+
+def _path(day: str) -> Path:
+    return _DIR / f"{day[:7]}.jsonl"
+
+
+def _read_month(month: str) -> List[Dict[str, Any]]:
+    path = _DIR / f"{month}.jsonl"
+    if not path.is_file():
+        return []
+    out: List[Dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and row.get("date"):
+            out.append(row)
+    return out
+
+
+def _write_month(month: str, rows: List[Dict[str, Any]]) -> None:
+    _DIR.mkdir(parents=True, exist_ok=True)
+    body = "\n".join(json.dumps(r, ensure_ascii=False, sort_keys=False) for r in rows)
+    (_DIR / f"{month}.jsonl").write_text(body + ("\n" if body else ""), encoding="utf-8")
+
+
+def _upsert(entry: Dict[str, Any]) -> Path:
+    """同一天重跑时覆盖那一行，不追加第二条。"""
+    month = str(entry["date"])[:7]
+    rows = [r for r in _read_month(month) if r.get("date") != entry["date"]]
+    rows.append(entry)
+    rows.sort(key=lambda r: str(r.get("date") or ""))
+    _write_month(month, rows)
+    return _path(str(entry["date"]))
+
+
+def _months_back(day: str, count: int = 2) -> List[str]:
+    year, month = int(day[:4]), int(day[5:7])
+    out = []
+    for _ in range(count):
+        out.append(f"{year:04d}-{month:02d}")
+        month -= 1
+        if month == 0:
+            year, month = year - 1, 12
+    return out
+
+
+def latest_before(day: str) -> Optional[Dict[str, Any]]:
+    """最近一条早于 ``day`` 的记录。跨月时回看上一个月。"""
+    best: Optional[Dict[str, Any]] = None
+    for month in _months_back(day):
+        for row in _read_month(month):
+            if str(row.get("date") or "") < day and (
+                best is None or str(row["date"]) > str(best["date"])
+            ):
+                best = row
+    return best
+
+
+def recent(days: int = 20) -> List[Dict[str, Any]]:
+    """最近 ``days`` 条已回填的记录，按日期升序。"""
+    months = _months_back(_date.today().isoformat(), 4)
+    rows: List[Dict[str, Any]] = []
+    for month in months:
+        rows.extend(r for r in _read_month(month) if r.get("verify"))
+    rows.sort(key=lambda r: str(r.get("date") or ""))
+    return rows[-days:]
+
+
+def _theme_hit(
+    theme: Any,
+    lines: List[Dict[str, Any]],
+    zt_names: set,
+    members: List[Dict[str, Any]],
+) -> str:
+    """这条题材次日算不算命中，返回依据；不命中返回空串。"""
+    key = _norm(theme)
+    if not key:
+        return ""
+    for line in lines:
+        name = _norm(line.get("line"))
+        if name and (key in name or name in key):
+            return f"进主线追踪（{line.get('today')} 家涨停）"
+    for card in members:
+        card_theme = _norm(card.get("theme"))
+        if not card_theme or not (key in card_theme or card_theme in key):
+            continue
+        ups = [
+            str(m.get("name") or "").strip()
+            for m in card.get("members") or []
+            if str(m.get("name") or "").strip() in zt_names
+        ]
+        if ups:
+            return "题材内涨停 " + "、".join(ups[:3])
+    return ""
+
+
+def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) -> Optional[Path]:
+    """落当天这一份：连板网三张表 + 模型三类。读不到模型输出也照落，留空即可。"""
+    focus = (read or {}).get("focus") or {}
+    model: Dict[str, List[Dict[str, Any]]] = {}
+    for bucket in BUCKETS:
+        rows = []
+        for item in focus.get(bucket) or []:
+            if not isinstance(item, dict):
+                continue
+            theme = str(item.get("theme") or "").strip()
+            if not theme:
+                continue
+            stocks = [
+                {"name": str(s.get("name") or "").strip(), "role": str(s.get("role") or "").strip()}
+                for s in item.get("stocks") or []
+                if isinstance(s, dict) and str(s.get("name") or "").strip()
+            ]
+            rows.append(
+                {
+                    "theme": theme,
+                    "signal": str(item.get("signal") or "").strip(),
+                    "stocks": stocks,
+                }
+            )
+        if rows:
+            model[bucket] = rows
+
+    lianban: Dict[str, List[Dict[str, Any]]] = {}
+    for label, block in (payload.get("filter") or {}).items():
+        rows = [
+            {
+                "name": str(r.get("name") or "").strip(),
+                "code": str(r.get("code") or "").strip(),
+                "sector": str(r.get("sector") or "").strip(),
+                "gain60": str(r.get("gain60") or "").strip(),
+                "from_high60": str(r.get("from_high60") or "").strip(),
+            }
+            for r in (block or {}).get("rows") or []
+            if str(r.get("name") or "").strip()
+        ]
+        if rows:
+            lianban[label] = rows
+
+    if not lianban and not model:
+        return None
+    return _upsert({"date": day, "lianban": lianban, "model": model, "verify": None})
+
+
+def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
+    """把上一条记录回填：拿今天的涨停池与主线追踪，判它昨天说的中没中。"""
+    prev = latest_before(day)
+    if not prev or prev.get("verify"):
+        return None
+    lines = (payload.get("matrix") or {}).get("lines") or []
+    zt_names = {
+        str(r.get("name") or "").strip()
+        for r in payload.get("em_zt") or []
+        if str(r.get("name") or "").strip()
+    }
+    members = (payload.get("extra") or {}).get("theme_members") or []
+    verdicts = []
+    for bucket, rows in (prev.get("model") or {}).items():
+        for row in rows:
+            why = _theme_hit(row.get("theme"), lines, zt_names, members)
+            if not why:
+                ups = [
+                    s.get("name")
+                    for s in row.get("stocks") or []
+                    if s.get("name") in zt_names
+                ]
+                if ups:
+                    why = "题材内涨停 " + "、".join(ups[:3])
+            verdicts.append(
+                {
+                    "bucket": bucket,
+                    "theme": row.get("theme"),
+                    "hit": bool(why),
+                    "why": why,
+                }
+            )
+    prev["verify"] = {"checked_on": day, "verdicts": verdicts}
+    return _upsert(prev)
+
+
+def stats(days: int = 20) -> Dict[str, Dict[str, int]]:
+    """``{bucket: {hit, total}}``，只统计已经回填过的记录。"""
+    agg: Dict[str, Dict[str, int]] = {}
+    for entry in recent(days):
+        for row in (entry.get("verify") or {}).get("verdicts") or []:
+            bucket = str(row.get("bucket") or "")
+            if bucket not in BUCKETS:
+                continue
+            cell = agg.setdefault(bucket, {"hit": 0, "total": 0})
+            cell["total"] += 1
+            if row.get("hit"):
+                cell["hit"] += 1
+    return agg
