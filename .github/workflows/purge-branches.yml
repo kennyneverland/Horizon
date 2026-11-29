@@ -1,0 +1,94 @@
+name: Purge merged branches
+
+# 一次性工具：删掉 2026-11-29 收尾后不再需要的分支。
+# 手动触发（Actions → Purge merged branches → Run workflow），跑完这个文件会自己删掉。
+# 名单里不含 main 与 gh-pages；两个还开着的 PR 分支（feat/market-prior、
+# feat/rank-every-line）也不在名单里，保留。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  purge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Delete the branches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          # 只建一个空仓库当 remote，不需要 clone 内容：push --delete 直接对远端发删除请求。
+          git init -q repo
+          cd repo
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          deleted=0
+          failed=0
+          for b in \
+            chore/a1-a2-cleanup \
+            chore/a6-version-table \
+            chore/a7-asof-title \
+            chore/attic-next-day \
+            chore/perf-2026-11-17 \
+            chore/purge-branches \
+            chore/q3-pr-template \
+            chore/test-contract-guidance \
+            chore/version-table-self-note \
+            copilot/fix-deploy-github-actions-job \
+            docs/attic-readme \
+            feat/ai-app-sources-and-themes \
+            feat/eastmoney-second-source \
+            feat/next-day-matrix \
+            feat/theme-direction-two-way \
+            fix/a3-calendar-three-states \
+            fix/a4-classification-and-note \
+            fix/a4-kline-categories \
+            fix/a4c-kline-detail \
+            fix/daily-summary-sunday-gate \
+            fix/digest-resilience \
+            fix/evidence-rules \
+            fix/focus-theme-guard \
+            fix/next-day-non-trading \
+            fix/opening-3-paragraphs \
+            fix/opening-qdate \
+            fix/overnight-map-lianban-only \
+            probe/a6-byte \
+            test/post-market-margin \
+            test/render-offline \
+            test/summarizer-follow-current
+          do
+            if git push origin --delete "$b"; then
+              echo "deleted: $b"
+              deleted=$((deleted + 1))
+            else
+              echo "::warning::没删掉: $b"
+              failed=$((failed + 1))
+            fi
+          done
+          echo "::notice::已删 ${deleted} 个，失败 ${failed} 个"
+          if [ "$failed" -gt 0 ]; then
+            exit 1
+          fi
+
+      - name: List what is left
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/branches?per_page=100" --jq '.[].name' | sort
+
+      # 只有前面全部成功才执行：失败了就留着文件，方便重跑。
+      - name: Remove this workflow file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          path=".github/workflows/purge-branches.yml"
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/${path}?ref=main" --jq .sha) \
+            || { echo "::warning::取不到 sha，这个文件留在仓库里，请手动删"; exit 0; }
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/contents/${path}" \
+            -f message="chore: 删掉一次性的 purge-branches workflow" \
+            -f sha="$sha" \
+            -f branch="main" && echo "::notice::已删除 ${path}"
