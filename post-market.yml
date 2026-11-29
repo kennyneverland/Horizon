@@ -1,0 +1,284 @@
+name: Post Market Brief
+
+# The matrix job records the close; this one reads it. 10:30 UTC is 18:30
+# Asia/Shanghai. The data is on the site by then — the close is in, the
+# limit-up list, the dragon-tiger board and the three screens are all up — and
+# only the "final" stamp lags, to 21:30:0x (11-16 21:30:07, 11-18 21:30:06,
+# 11-19 21:30:15, 11-20 21:30:14, 11-23 21:30:09). So the brief no longer waits
+# for that stamp: post_market.py reads the third-party review straight off the
+# day's own page and keeps it only when the text is there and its own dates and
+# counts agree with today; otherwise that one section is dropped and the rest of
+# the brief ships as usual. 18:30 + 8h never crosses a date boundary, so UTC 1-5
+# is exactly Monday-Friday in Shanghai: no brief on Saturday or Sunday, which
+# have no session to report on anyway.
+on:
+  schedule:
+    - cron: '30 10 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '回补日期 YYYY-MM-DD（留空＝今天；只在该日 lianban 仍为 final 时有效）'
+        required: false
+        default: ''
+
+# All three publishing jobs push the gh-pages branch, so they share one queue:
+# a second run waits instead of overwriting the first one's output.
+concurrency:
+  group: gh-pages-publish
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    runs-on: ubuntu-24.04
+    # The step below carries its own 18-minute ceiling; this one only has to be
+    # large enough that the step is always the thing that gives up first. The
+    # build starts at 18:30 and has nothing left to wait for, so the margin is
+    # for runner queueing, not for the site.
+    timeout-minutes: 60
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The concept index ships in the repo but nothing ever wrote it back, so
+      # every run began from the same cold cache and re-fetched the same hundred
+      # odd tickers from the site. That is why run #22 had to give up on 82 of
+      # 156: the list is rebuilt from zero every night. The cache carries what
+      # --save-concepts wrote last time, so from the second night on the fetch
+      # list holds only the tickers that are genuinely new. Keyed by run id,
+      # restored by prefix: each run saves its own state and inherits the newest.
+      - name: Restore the concept index
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/stock_concepts.json.gz.b64
+            data/stock_concepts.json.gz.b64.p2
+            data/stock_concepts.json.gz.b64.p3
+            data/stock_concepts.json.gz.b64.p4
+          key: stock-concepts-${{ github.run_id }}
+          restore-keys: |
+            stock-concepts-
+
+      # 晚报要判两次开市：gate 一次、post_market.py 一次。判据是「当天有没有
+      # 开盘快照」，而快照由早报 09:40 写进 data/opening，随 opening-<run_id>
+      # 缓存保存。这里只恢复、不保存：晚报从不写这个目录，存一份一模一样的副本
+      # 只会白占缓存条目。恢复到了，session.opened() 当天直接返回 True，不再
+      # 问一次东财（pagesize=1，很轻，但每天两次没必要）。
+      # 回补旧日期时缓存里没有那天，opened() 照旧问东财，判据不变。
+      - name: Restore the opening snapshot
+        uses: actions/cache/restore@v4
+        with:
+          path: data/opening
+          key: opening-${{ github.run_id }}
+          restore-keys: |
+            opening-
+
+      # 主线强度 and 主力资金动向 have no JSON endpoint: the only way to read them
+      # is to let the page's own script run. Everything else in the brief is
+      # stdlib except the overseas tape, which needs httpx — Eastmoney drops
+      # urllib's TLS fingerprint, so the fallback source has to come from a
+      # client that gets through. A browser that fails to install costs those
+      # two blocks only.
+      # Chromium 每次 run 都要重下一遍（约 120 MB），playwright 又没锁版本，
+      # 上游一升级就可能换浏览器内核。版本写死在这里，缓存 key 跟着版本走：
+      # 版本不动直接命中，换版本时旧条目自然失效，不会拿到不匹配的内核。
+      - name: Cache the browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-1.65.2
+      - name: Install the browser
+        run: |
+          pip install --disable-pip-version-check "playwright==1.65.2" pydantic httpx
+          python -m playwright install --with-deps chromium
+
+      # This gate asks only whether the site has a page for TARGET. It must not
+      # require "final": at 18:30 the site is still mid-session (status=active,
+      # the review body possibly not written yet), and requiring the stamp is
+      # exactly what kept the brief at 21:40. What it still catches is the
+      # dangerous case: a day the pipeline slips would publish yesterday's
+      # numbers under today's name and push them to WeChat. A weekend dispatch
+      # fails it on its own — there is no Saturday or Sunday session.
+      #
+      # 休市日是个例外，2026-11-28 加：这一天站点不会出新页，旧逻辑于是把整份
+      # 晚报跳过，读者连「今天为什么没有盘」都收不到。现在先问一次东财涨停池的
+      # 报价日期（与 scripts/post_market.py 同一判据），是休市就放行，由 Python
+      # 出休市版——只留外盘参考与今日人气榜，诗句位置写休市原因。真正决定出
+      # 交易日版还是休市版的仍然是 Python 那一闸，这里只是别让 workflow 提前
+      # 把整个 job 掐掉。
+      #
+      # TARGET is what the page will be filed under: today by default, or the
+      # date passed to a manual dispatch so a missed evening can be backfilled.
+      - name: Check lianban has a page for the target close
+        id: fresh
+        shell: bash
+        run: |
+          set -euo pipefail
+          TODAY=$(TZ=Asia/Shanghai date +%F)
+          TARGET="${{ github.event.inputs.date }}"
+          TARGET="${TARGET:-$TODAY}"
+          echo "TARGET=$TARGET" >> "$GITHUB_ENV"
+          curl -sf -A 'Mozilla/5.0' https://lianban.net/opendata/latest.json -o latest.json
+          STATE=$(python -c "import json;d=json.load(open('latest.json'));k=d.get('kpi') or {};print(k.get('date'),d.get('status'))")
+          echo "lianban date/status=$STATE target=$TARGET today=$TODAY"
+          DATE_PART=${STATE%% *}
+          if [ "$DATE_PART" = "$TARGET" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            # 站点没有这一天的页：要么是流水线滑了一天（该跳过），要么是那天
+            # 休市（该出休市版）。判据只认报价日期，不认日历。
+            CLOSED=$(python -c "import sys;sys.path.insert(0,'.');from src.processing import session;print('yes' if session.opened('$TARGET') is False else 'no')" 2>/dev/null || echo no)
+            if [ "$CLOSED" = "yes" ]; then
+              echo "ok=true" >> "$GITHUB_OUTPUT"
+              echo "closed=true" >> "$GITHUB_OUTPUT"
+              echo "::notice::$TARGET 休市：出休市版，不印盘面与题材"
+            else
+              echo "ok=false" >> "$GITHUB_OUTPUT"
+              echo "::warning::lianban's latest page is '$DATE_PART', not '$TARGET' — the brief is skipped"
+            fi
+          fi
+
+      # continue-on-error: a failed WeChat push used to return 1 here, which
+      # skipped the deploy step below and left the page unpublished (run 4,
+      # 2026-11-19). The page is the deliverable; the push is a convenience.
+      # 18 minutes is this step's own ceiling, not the job's. Run #21 sat inside
+      # it for 21.5 minutes; the 25-minute job cap would have killed the run two
+      # minutes later, deploy included, and nothing would have been published.
+      # With the ceiling here the step dies alone, continue-on-error lets the
+      # deploy below run, and a page that was already written still goes out.
+      - name: Build the brief
+        if: steps.fresh.outputs.ok == 'true'
+        continue-on-error: true
+        timeout-minutes: 18
+        env:
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
+          # Without this, python block-buffers stdout under the runner's capture,
+          # so every progress line (concepts, page, read, push) lands with one
+          # exit timestamp. That is why run #21's log is 21 minutes of silence
+          # instead of a record of where the time went.
+          PYTHONUNBUFFERED: "1"
+        # --save-concepts writes what this run fetched back into the index the
+        # cache step above restored, so tomorrow's list is shorter by exactly
+        # what today learned.
+        run: |
+          python scripts/post_market.py --out-dir docs/post-market --date "$TARGET" --save-concepts
+        # continue-on-error above keeps a dead build from blocking the deploy of a
+      # page that does exist — but it also reports green when no page was written
+      # at all: run #9 showed every step success while the deploy was skipped for
+      # want of an HTML file. Checking the exact file the deploy needs turns that
+      # silent miss into a red run.
+      - name: Check the brief was written
+        if: steps.fresh.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          TARGET_FILE="docs/post-market/${TARGET}.html"
+          if [ ! -s "$TARGET_FILE" ]; then
+            echo "::error::no brief at $TARGET_FILE — the build failed silently"
+            exit 1
+          fi
+          echo "brief written: $TARGET_FILE ($(wc -c < "$TARGET_FILE") B)"
+
+      - name: Set the brief date
+        if: steps.fresh.outputs.ok == 'true'
+        run: echo "DATE=$TARGET" >> $GITHUB_ENV
+
+      # 判断台账跟着代码走，不跟着 gh-pages 走：早报要读它，读的是仓库里这份。
+      # runner 每次都是全新的，不提交就等于没落盘——缓存会过期，也会被淘汰。
+      # 每天约 6.7 KB，250 个交易日约 1.7 MB，按月分片，暂不做滚动清理。
+      # 失败只告警不红：台账是事后统计，不能因为它挡住已经写好的页面。
+      - name: Commit the focus ledger
+        if: steps.fresh.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if [ ! -d data/focus_ledger ]; then
+            echo "ledger: 没有台账目录，跳过"
+            exit 0
+          fi
+          if [ -z "$(git status --porcelain data/focus_ledger 2>/dev/null)" ]; then
+            echo "ledger: 今天没有新记录"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            # 与早报同一个写法：浅克隆 rebase 找不到共同祖先，先对齐远端索引，
+            # 再只暂存 data/focus_ledger，别人这期间推的改动一个不碰。
+            git fetch -q --depth=1 origin main
+            git reset -q --mixed FETCH_HEAD
+            git add data/focus_ledger
+            if git diff --cached --quiet; then
+              echo "ledger: 远端已包含今天的记录"
+              exit 0
+            fi
+            git commit -q -m "chore(ledger): 落盘 $(TZ=Asia/Shanghai date +%F) 三类判断与回填"
+            if git push -q origin HEAD:main; then
+              echo "ledger: 已提交 $(git rev-parse --short HEAD)"
+              exit 0
+            fi
+            echo "ledger: 第 ${attempt} 次推送被拒，重试" >&2
+            sleep 3
+          done
+          echo "::warning::台账没能提交，明天会再写一份"
+          exit 0
+
+      # Only deploy when the page actually exists: if the build died before
+      # writing HTML, publishing an empty docs/ would be worse than a 404.
+      - name: Deploy to GitHub Pages
+        if: steps.fresh.outputs.ok == 'true' && hashFiles('docs/post-market/*.html') != ''
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          keep_files: true
+          commit_message: "📊 Post-market brief: ${{ env.DATE }}"
+          publish_branch: gh-pages
+          enable_jekyll: true
+
+      # 长图版：页面已经部署完再拍，拍到的就是这一期；文字版推送在 Python 里，
+      # 这里只多发一条纯图消息。浏览器上一步已装好，不再重复下载。
+      - name: Push long image
+        # 休市版只有一段说明、外盘与榜单，拍成长图没有可看的东西，跳过。
+        if: steps.fresh.outputs.ok == 'true' && steps.fresh.outputs.closed != 'true'
+        env:
+          HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
+          OSS_ENDPOINT: ${{ secrets.OSS_ENDPOINT }}
+          OSS_BUCKET: ${{ secrets.OSS_BUCKET }}
+          OSS_AK_ID: ${{ secrets.OSS_AK_ID }}
+          OSS_AK_SECRET: ${{ secrets.OSS_AK_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${OSS_ENDPOINT:-}" ] || [ -z "${HORIZON_WEBHOOK_URL:-}" ]; then
+            echo "OSS 或 HORIZON_WEBHOOK_URL 未配置，跳过长图推送"
+            exit 0
+          fi
+          python scripts/long_image.py \
+            --url "https://kennyneverland.github.io/Horizon/post-market/${TARGET}.html" \
+            --title "${TARGET} 晚报长图" \
+            --marker "${TARGET}" \
+            --key-prefix "horizon/evening/" \
+            --banners data/webhook_banners.json
+
+      # The build step tolerates a dead push so it cannot block the page, and
+      # that tolerance also made every push failure invisible: page shipped,
+      # WeChat silent, run green. post_market.py drops .push-failed on a failed
+      # push; this step is what turns it into a red run — deliberately last, so
+      # the page and the long image are already out by the time it fails.
+      - name: Check the WeChat push landed
+        if: steps.fresh.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          if [ -f .push-failed ]; then
+            echo "::error::WeChat push failed — the page is published, nobody was notified"
+            cat .push-failed
+            exit 1
+          fi
+          echo "push: delivered"
