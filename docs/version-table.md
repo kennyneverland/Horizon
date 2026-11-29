@@ -23,7 +23,7 @@
 | `src/processing/eastmoney.py` | 13,442 | `6b77f650` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 20,862 | `1a0b45e1` |
-| `.github/workflows/daily-summary.yml` | 11,854 | `0086c9a5` |
+| `.github/workflows/daily-summary.yml` | 14,077 | `25825271` |
 | `.github/workflows/post-market.yml` | 12,133 | `843b6369` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |

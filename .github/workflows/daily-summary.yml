@@ -194,15 +194,37 @@ jobs:
       # 给这一期的 front matter 打一个只属于本次运行的 build 标记，长图用它当
       # marker：旧页面不含这串，等不到就不拍，宁可这一步红，也不推旧图。
       - name: Stamp summary build marker
+        # 2026-11-29 修：#52（周日）在这里红过，根因是判据取错了。
+        # 判据是「今天该不该出报」，不是「今天的文件在不在」：
+        #   周日不出报            → notice + SUMMARY_SKIPPED=1，后续 deploy/长图跳过（绿）；
+        #   该出报却没生成文件     → 红（早报没出来，读者收不到，不能绿）；
+        #   文件在但一个都没打上   → 红（front matter 不是 ---\n 开头，产物坏了）。
+        # 放在 step 级而不是 job 级：guard 的设计是「手动 dispatch 一律放行」，
+        # 周日挡在 job 上会连回补与重跑一起挡掉。
+        # 周日按 Asia/Shanghai 的 weekday 判；market_calendar 的表只收落在
+        # 周一到周五的休市日，周末不进表，所以那里给不出「今天是周日」这个答案。
         run: |
           set -euo pipefail
           BUILD="$(date -u +%Y%m%dT%H%M%SZ)"
           echo "BUILD=$BUILD" >> "$GITHUB_ENV"
-          python3 - "$BUILD" <<'PY'
-          import pathlib, sys
-          build = sys.argv[1]
+          python3 - "$BUILD" "$GITHUB_ENV" <<'PY'
+          import datetime, pathlib, sys
+          build, env_path = sys.argv[1], sys.argv[2]
+          cst = datetime.timezone(datetime.timedelta(hours=8))
+          today = datetime.datetime.now(cst).strftime("%Y-%m-%d")
+          posts = sorted(pathlib.Path("docs/_posts").glob("*-summary-zh.md"))
+          if datetime.date.fromisoformat(today).isoweekday() == 7:
+              print(f"::notice::{today} 是周日，不出报：跳过 build 标记、部署与长图")
+              with open(env_path, "a", encoding="utf-8") as fh:
+                  fh.write("SUMMARY_SKIPPED=1\n")
+              raise SystemExit(0)
+          today_posts = [path for path in posts if today in path.name]
+          if not today_posts:
+              raise SystemExit(
+                  f"::error::{today} 该出报，但 docs/_posts 下没有 {today}-summary-*.md：早报没生成"
+              )
           stamped = 0
-          for path in sorted(pathlib.Path("docs/_posts").glob("*-summary-zh.md")):
+          for path in posts:
               text = path.read_text(encoding="utf-8")
               if not text.startswith("---\n"):
                   continue
@@ -213,10 +235,22 @@ jobs:
               stamped += 1
           print(f"build marker {build} stamped on {stamped} summary file(s)")
           if stamped == 0:
-              raise SystemExit("no summary markdown found under docs/_posts")
+              stale = [
+                  path.name
+                  for path in today_posts
+                  if "build:" not in path.read_text(encoding="utf-8").split("\n---", 1)[0]
+              ]
+              if stale:
+                  raise SystemExit(
+                      f"::error::{today} 的 {len(stale)} 个 summary 没打上 build 标记"
+                      f"（front matter 不是以 --- 开头）：{', '.join(stale)}"
+                  )
+              print(f"::notice::{today} 的 summary 已带 build 标记（重跑），不重复打标")
+
           PY
 
       - name: Deploy to GitHub Pages
+        if: env.SUMMARY_SKIPPED != '1'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -229,6 +263,7 @@ jobs:
       # 长图版：必须在部署之后拍，拍的是已经上线的那一版；文字版推送在 Python 里，
       # 这一步只多发一条纯图消息，两条都落在微信里，可分别转发。
       - name: Push long image
+        if: env.SUMMARY_SKIPPED != '1'
         env:
           HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
           OSS_ENDPOINT: ${{ secrets.OSS_ENDPOINT }}
