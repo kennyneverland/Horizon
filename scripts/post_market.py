@@ -892,6 +892,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
  "poem_year": "这首诗的创作年份，四位数字，例如 767；拿不准就留空字符串，不要猜",
  "poem_by": "诗人（朝代），例如 杜甫（唐）；自己写的固定填 周鼎（今）",
  "headline": "一句话定性，不超过 18 字，必须是判断而不是描述",
+ "risk": "明日风险，2 到 3 句、不超过 120 字；每个数字都必须来自输入 JSON，写不出带数的事实就留空字符串",
  "sections": [
   {{"h": "盘面总结", "p": "70-110 字"}},
   {{"h": "重点信号", "p": "70-110 字"}},
@@ -939,7 +940,14 @@ dissent 的硬性要求：
 4. 不许把 next_day_base_rate 当成 third_party_review 的观点：它没有次日推演，基准率是统计频率，不是它的判断。
 5. summary 不许只写「与第三方信源复盘判断一致」；就算结论一致，也要写清是用哪几项数据核过的。它没覆盖而今天数据里明显的（例如某条产业线的十日趋势在转向），写进 summary。
 6. claim 与 basis 用中文业务语言写，不许出现 industry_lines、theme_watch、limit_up、board、lhb、flows、relay、recent5、peak_10d、delta_1d、delta_3d、streak、pct_rank_60d 这类字段名或代码标识；读者看的是晚报，不是数据结构。
-7. 一个指标一句定性。分位在 20 到 80 之间只能写「中性区间」或直接报分位，不许写「极端」「极值」；只有 ≥90 或 ≤10 才能说极端。两个指标不许合并成一句「均处极端区间」——分位不同的必须分开写，各自定性。"""
+7. 一个指标一句定性。分位在 20 到 80 之间只能写「中性区间」或直接报分位，不许写「极端」「极值」；只有 ≥90 或 ≤10 才能说极端。两个指标不许合并成一句「均处极端区间」——分位不同的必须分开写，各自定性。
+
+risk 的硬性要求：
+1. 只写明天可能伤到人的事：高位断板、资金在出、监管已点名、封板质量转弱。今天已经发生了什么不归这一节管，那是四段的活。
+2. 每个数字都必须能在输入 JSON 里找到；找不到就换个说法或者不写，不许凑。
+3. 不许写「明天会跌」「必将补跌」这类确定结论，只能写「若……则……」的条件句；不许新造样本量、概率与历史统计。
+4. 与「明日关注」不重复：那边说买什么，这边说防什么。
+"""
 
 
 def _panel_map(payload: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
@@ -1692,6 +1700,7 @@ def _parse_read(text: str) -> Dict[str, Any]:
                 "poem_year": str(doc.get("poem_year") or "").strip(),
                 "poem_by": str(doc.get("poem_by") or "").strip(),
                 "headline": str(doc.get("headline") or "").strip(),
+                "risk": str(doc.get("risk") or "").strip(),
                 "sections": sections,
                 "watchlist": watch,
                 "tomorrow_candidates": tomorrow,
@@ -2187,6 +2196,37 @@ def _poem_markdown(read: Dict[str, Any]) -> str:
         lines.append(">")
         lines.append(f"> {item}")
     return "\n".join(lines)
+
+
+_RISK_NUM_RE = re.compile(r"\d+(?:\.\d+)?")
+
+
+def _risk_text(payload: Dict[str, Any], read: Optional[Dict[str, Any]]) -> str:
+    """明日风险：模型写的那一段，先过数字校验再交给渲染。
+
+    读者拿这一节防明天，所以宁可整节不印，也不能印一个输入里没有的数字。
+    校验用子串比对：正文里出现的每个数字，都得能在当日输入 JSON 里找到；
+    找不到就整节丢掉，只在日志里点名是哪几个数——校验失败不该悄悄放过。
+    """
+    text = str((read or {}).get("risk") or "").strip()
+    if not text:
+        return ""
+    if len(text) > 220:
+        cut = text.rfind("。", 0, 220)
+        text = text[: cut + 1] if cut > 0 else text[:220].rstrip() + "。"
+    nums = _RISK_NUM_RE.findall(text)
+    if nums:
+        haystack = json.dumps(payload, ensure_ascii=False, default=str)
+        missing = sorted({n for n in nums if n not in haystack})
+        if missing:
+            print(
+                "::warning::明日风险：正文数字不在当日输入里（"
+                + "、".join(missing)
+                + "），整节不印",
+                file=sys.stderr,
+            )
+            return ""
+    return text
 
 
 def _read_sections_markdown(read: Dict[str, Any]) -> List[str]:
@@ -2891,6 +2931,8 @@ def data_markdown(
 
     if focus_lines:
         sec("明日关注", _pack(focus_lines) + _ledger_lines())
+    if payload.get("risk_text"):
+        sec("明日风险", [str(payload["risk_text"])])
     sec("第三方信源选股参考", _pick_lines(payload))
     # 人气榜收在最末：它是「今天谁被看得最多」，不是判断，放在判断之后。
     sec("今日人气榜", renqi_push_lines(payload.get("renqi") or {}))
@@ -3436,6 +3478,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     except Exception as exc:  # noqa: BLE001
         payload.setdefault("errors", []).append(f"renqi: {exc}")
         payload["renqi"] = {}
+    # 明日风险要在页面渲染之前定稿：页面比 Markdown 先渲染，两个产物读同一份
+    # 校验过的文本，才不会一个印了、一个没印。
+    payload["risk_text"] = _risk_text(payload, summary)
     html = render_html(payload, summary, page_url)
 
     out_dir = Path(args.out_dir)
