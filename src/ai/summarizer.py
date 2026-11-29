@@ -635,16 +635,41 @@ class DailySummarizer:
                 if name and name not in themes:
                     themes.append(name)
         if not themes:
+            logger.info("Cross matrix: 早报无题材，跳过")
             return ""
         doc = getattr(self, "_brief_doc", None)
         if not doc:
+            logger.info("Cross matrix: 未读到 %s 晚报，跳过（早报题材 %d 个）", date, len(themes))
             return ""
         result = next_day.cross(doc, themes)
-        if not result.get("rows"):
+        rows = result.get("rows") or []
+        if not rows:
+            logger.info("Cross matrix: 晚报三类桶为空，跳过（早报题材 %d 个）", len(themes))
             return ""
         block = next_day.render_matrix(result)
         if not block:
+            logger.info("Cross matrix: 渲染结果为空，跳过（晚报行 %d 条）", len(rows))
             return ""
+        # 一行日志回答「这期坐标印了什么」：每档多少行、其中几行今天有新闻，
+        # 以及晚报没点名、由早报自己长出来的题材有几个。缺了它，出了空块只能
+        # 靠猜是没数据还是被闸挡了。
+        per_bucket: dict = {}
+        for row in rows:
+            stat = per_bucket.setdefault(str(row.get("bucket") or ""), [0, 0])
+            stat[0] += 1
+            if row.get("stories"):
+                stat[1] += 1
+        detail = "，".join(f"{b} {c}行/{h}行有新闻" for b, (c, h) in per_bucket.items())
+        gap = int(result.get("gap_days") or 0)
+        logger.info(
+            "Cross matrix: 早报题材 %d 个，晚报行 %d 条（%s），无新消息 %d 行，晚报未点名 %d 个%s",
+            len(themes),
+            len(rows),
+            detail,
+            sum(1 for row in rows if not row.get("stories")),
+            len(result.get("fresh") or []),
+            f"，晚报日期 {result.get('source_date')}（落后 {gap} 天）" if gap else "",
+        )
         return "\n\n---\n\n" + block
 
     async def _overnight_block(
