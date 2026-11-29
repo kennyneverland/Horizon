@@ -262,6 +262,14 @@ jobs:
 
       # 长图版：必须在部署之后拍，拍的是已经上线的那一版；文字版推送在 Python 里，
       # 这一步只多发一条纯图消息，两条都落在微信里，可分别转发。
+      # Chromium 每次 run 都要重下一遍（约 120 MB），playwright 又没锁版本，
+      # 上游一升级就可能换浏览器内核。版本写死在这里，缓存 key 跟着版本走：
+      # 版本不动直接命中，换版本时旧条目自然失效，不会拿到不匹配的内核。
+      - name: Cache the browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-1.65.2
       - name: Push long image
         if: env.SUMMARY_SKIPPED != '1'
         env:
@@ -276,7 +284,7 @@ jobs:
             echo "OSS 或 HORIZON_WEBHOOK_URL 未配置，跳过长图推送"
             exit 0
           fi
-          pip install --disable-pip-version-check -q playwright
+          pip install --disable-pip-version-check -q "playwright==1.65.2"
           python -m playwright install --with-deps chromium
           Y=$(date +%Y); M=$(date +%m); D=$(date +%d)
           # 通知标题里的星期跟着当天走：1=周一 … 7=周日。

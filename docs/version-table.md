@@ -10,7 +10,7 @@
 | `scripts/long_image.py` | 22,126 | `f2f3e147` |
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
-| `src/ai/summarizer.py` | 50,207 | `ee8f11b7` |
+| `src/ai/summarizer.py` | 51,687 | `ce10ec2f` |
 | `src/processing/market_calendar.py` | 7,027 | `64da4d95` |
 | `src/processing/next_day.py` | 20,156 | `736ed0be` |
 | `src/processing/asia_open.py` | 18,086 | `52d812e9` |
@@ -23,8 +23,8 @@
 | `src/processing/eastmoney.py` | 13,442 | `6b77f650` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 20,862 | `1a0b45e1` |
-| `.github/workflows/daily-summary.yml` | 14,077 | `25825271` |
-| `.github/workflows/post-market.yml` | 14,104 | `8a570c6f` |
+| `.github/workflows/daily-summary.yml` | 14,560 | `0cfc542e` |
+| `.github/workflows/post-market.yml` | 14,587 | `6f2d6376` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
 | `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |

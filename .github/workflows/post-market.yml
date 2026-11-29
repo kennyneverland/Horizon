@@ -86,9 +86,17 @@ jobs:
       # urllib's TLS fingerprint, so the fallback source has to come from a
       # client that gets through. A browser that fails to install costs those
       # two blocks only.
+      # Chromium 每次 run 都要重下一遍（约 120 MB），playwright 又没锁版本，
+      # 上游一升级就可能换浏览器内核。版本写死在这里，缓存 key 跟着版本走：
+      # 版本不动直接命中，换版本时旧条目自然失效，不会拿到不匹配的内核。
+      - name: Cache the browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-1.65.2
       - name: Install the browser
         run: |
-          pip install --disable-pip-version-check playwright pydantic httpx
+          pip install --disable-pip-version-check "playwright==1.65.2" pydantic httpx
           python -m playwright install --with-deps chromium
 
       # This gate asks only whether the site has a page for TARGET. It must not
