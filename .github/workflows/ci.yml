@@ -23,9 +23,11 @@ jobs:
       - name: Version table (blocking)
         run: python scripts/version_table.py --check
 
+      # 生产三个 workflow 都跑 3.12，CI 却跑 3.11——测试从没在真正出报的解释器上
+      # 跑过。统一到 3.12，缺什么依赖当场红，而不是等第二天出报才发现。
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
 
       - name: Install
@@ -48,6 +50,7 @@ jobs:
             tests/test_post_market_metrics.py
             tests/test_lianban_calendar_states.py
             tests/test_kline_categories.py
+            tests/test_render_snapshots.py
           )
           for f in "${required[@]}"; do
             if [ ! -f "$f" ]; then
