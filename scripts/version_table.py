@@ -18,6 +18,10 @@ import argparse
 import hashlib
 from pathlib import Path
 
+# 这份清单本身不受校验（自指没有意义）：CI 只按它逐行比对，不会反过来看它。
+# 两个方向的后果得说清，别记反了：
+#   * 加进清单但忘了重跑 --write → 表里缺行，--check 报「版本表缺行」，红；
+#   * 该锁的文件却忘了往这里加 → 没有任何提示。这一条才是真空白，不靠 CI 提醒。
 FILES = (
     "scripts/post_market.py",
     "scripts/post_market_page.py",
