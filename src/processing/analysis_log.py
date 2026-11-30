@@ -28,6 +28,9 @@ from typing import Any, Dict, Iterable, List, Optional
 
 logger = logging.getLogger(__name__)
 
+# 北京时间。这个文件按「哪一天的早报」命名，不是按 UTC 日期。
+CST = timezone(timedelta(hours=8))
+
 _DAY_FILE_RE = re.compile(r"^(\d{8})\.jsonl$")
 
 
@@ -158,7 +161,10 @@ def write_analysis_log(
     items = list(items)
     if not items:
         return None
-    day = today or datetime.now(timezone.utc).strftime("%Y%m%d")
+    # 北京日期，不是 UTC。早报 01:00 起跑时 UTC 还停在前一天 17:00，按 UTC
+    # 取名会把 12-01 那份写成 20261130.jsonl，跨日核对时对不上，评估窗口
+    # 也会整体错一天。
+    day = today or datetime.now(CST).strftime("%Y%m%d")
     lookup = _theme_matcher()
 
     lines: List[str] = []
