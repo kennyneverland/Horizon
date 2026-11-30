@@ -405,6 +405,17 @@ def _split_targets(targets: str) -> list:
     return [t.strip() for t in re.split(r"[,\n]+", targets or "") if t.strip()]
 
 
+def _quota_exhausted(detail: str) -> bool:
+    """Server酱 的每日额度拒绝：code 40001，文案「超过当天的发送次数限制」。
+
+    识别它只为一件事：把「今天推得太多」和「接口真的坏了」分开。前者重跑只会
+    继续被拒、次日 0 点自愈；后者重跑可能就好。两种都让 run 变红——把额度问题
+    伪装成绿才是更坏的结果（2026-11-30 晚报跑了三遍，第 2 个 endpoint 的文字版
+    和长图都没送到，日志里只留一行 HTTP 400）。
+    """
+    return "40001" in detail
+
+
 def push_image(targets: str, title: str, image_urls, link: str = "", banners_path=None) -> bool:
     """Server酱 只认 Markdown：正文一行一张图，微信里点开就是长图。
 
@@ -444,6 +455,12 @@ def push_image(targets: str, title: str, image_urls, link: str = "", banners_pat
             except Exception:  # noqa: BLE001
                 pass
             print(f"push[{index + 1}/{len(ends)}]: failed HTTP {exc.code} {detail}", file=sys.stderr)
+            if _quota_exhausted(detail):
+                print(
+                    f"push[{index + 1}/{len(ends)}]: 当日额度已耗尽——Server酱 每个 key"
+                    f"每天 5 条，这一条没送达；重跑无效，需等次日 0 点或换通道",
+                    file=sys.stderr,
+                )
             continue
         ok = doc.get("code") == 0
         print(f"push[{index + 1}/{len(ends)}]: {'ok' if ok else 'failed'} {doc.get('message', '')}")
