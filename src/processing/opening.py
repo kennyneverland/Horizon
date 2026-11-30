@@ -66,6 +66,18 @@ THS_URL = "https://q.10jqka.com.cn/thshy/"
 EM_ZT_URL = "https://push2ex.eastmoney.com/getTopicZTPool"
 EM_ZB_URL = "https://push2ex.eastmoney.com/getTopicZBPool"
 EM_UT = "7eea3edcaed734bea9cbfc24409ed989"
+# 同花顺的涨停池与炸板池，按日期取，历史日真的回历史。东财那个接口的 date
+# 参数已经失效（2026-11-30 实测：请求 11-27／11-28／11-30，qdate 全返回 11-30），
+# 所以归档缺某一天时，能补的只剩这一条路。
+THS_ZT_URL = "https://data.10jqka.com.cn/dataapi/limit_up/limit_up_pool"
+THS_ZB_URL = "https://data.10jqka.com.cn/dataapi/limit_up/open_limit_pool"
+THS_FIELDS = (
+    "199112,10,9001,330323,330324,330325,9002,330329,"
+    "133971,133970,1968584,3475914,9003,9004"
+)
+# 这个接口单页上限 200，多一页都不收（"limitmust be less than or equal to 200"）。
+THS_PAGE_SIZE = 200
+THS_MAX_PAGES = 10
 
 CST = timezone(timedelta(hours=8))
 # The cut, in HHMMSS. The digest now fires at 09:02 and this block reads 09:40,
@@ -78,6 +90,10 @@ CUT_LABEL = "09:40"
 AUCTION = 93000
 # A long weekend is the widest gap worth comparing across.
 LOOKBACK_DAYS = 5
+# 日历回看要跨得过最长的一段休市。春节 2026-02-15（周日）到 02-23（周一）
+# 连休 9 天，加上前面的 02-14 周六是 10 天，5 天回看会直接落进假期里，
+# 把 02-23 当成上一交易日。15 天覆盖春节、国庆两段长假并留出余量。
+PREV_LOOKBACK_DAYS = 15
 TOP_BOARDS = 5
 POOL_PAGE = 400
 # Where each run leaves its snapshot for the next one. Restored by the workflow's
@@ -138,7 +154,7 @@ async def _wait_until(hour: int, minute: int) -> float:
     return -wait
 
 
-def _prev_trading_day(date: str, lookback: int = LOOKBACK_DAYS) -> Optional[str]:
+def _prev_trading_day(date: str, lookback: int = PREV_LOOKBACK_DAYS) -> Optional[str]:
     """上一个交易日，按日历算，不问任何接口。
 
     东财的 dated pool 曾经是这条比较的地基，但它的 ``date`` 参数已经失效：
@@ -371,6 +387,114 @@ def _counts(sealed: List[Dict[str, Any]], broken: List[Dict[str, Any]]) -> Dict[
     }
 
 
+def _ths_fbt(row: Dict[str, Any]) -> Optional[int]:
+    """同花顺的 ``first_limit_up_time`` 是秒级时间戳，换成 HHMMSS 再比。"""
+    raw = row.get("first_limit_up_time")
+    if not raw:
+        return None
+    try:
+        moment = datetime.fromtimestamp(int(raw), CST)
+    except (TypeError, ValueError, OSError):
+        return None
+    return int(moment.strftime("%H%M%S"))
+
+
+def _ths_board(row: Dict[str, Any]) -> Optional[int]:
+    """``high_days`` 写成「4天3板」或「首板」，取最后那个数。"""
+    text = str(row.get("high_days") or "")
+    if "首板" in text:
+        return 1
+    match = re.search(r"(\d+)板", text)
+    return int(match.group(1)) if match else None
+
+
+async def _ths_pool(
+    client: httpx.AsyncClient, url: str, date: str
+) -> Optional[List[Dict[str, Any]]]:
+    """One day's pool from 同花顺; ``None`` means the source did not answer.
+
+    ``date`` is honoured here, unlike 东财's — that is the whole reason this
+    exists. Rows are returned as-is; the field names differ from 东财's and are
+    translated by the caller.
+    """
+    rows: List[Dict[str, Any]] = []
+    page = 1
+    while page <= THS_MAX_PAGES:
+        params = {
+            "page": str(page),
+            "limit": str(THS_PAGE_SIZE),
+            "field": THS_FIELDS,
+            "filter": "HS,GEM2STAR",
+            "order_field": "330324",
+            "order_type": "0",
+            "date": date,
+        }
+        response = await _get(client, url, params, HEADERS)
+        if response is None:
+            return None
+        try:
+            payload = response.json()
+        except Exception:  # noqa: BLE001 - a garbled body is a failed read
+            return None
+        if payload.get("status_code") != 0:
+            logger.warning(
+                "Opening block 同花顺 returned %s for %s: %s",
+                payload.get("status_code"), date, payload.get("status_msg"),
+            )
+            return None
+        data = payload.get("data") or {}
+        info = data.get("info") or []
+        total = int((data.get("page") or {}).get("total") or 0)
+        rows.extend(info)
+        if not info or len(rows) >= total:
+            break
+        page += 1
+    return rows
+
+
+async def _ths_previous(
+    client: httpx.AsyncClient, date: str
+) -> Optional[Dict[str, Any]]:
+    """上一交易日的数，从同花顺按日期回填。
+
+    口径与 09:40 的实时快照**不完全相同**，这一条必须写在返回里：同花顺按
+    「首次封板时间」回填全天，09:40 前封过又打开的票也在里面；09:40 那一刻
+    的实时池子里，它们已经打开、不在池中。2026-11-30 实测差 7 只（回填 55，
+    实时 48），11-27 差 6 只（35 对 29）。竞价段两边完全一致（19 对 19、
+    9 对 9），说明差的不是时区也不是竞价口径，就是「封了又开」这一层。
+
+    所以返回值带 ``backfilled``，渲染时把这三个字印在数字后面，让读者知道
+    这个基线是回填的，不是那天的 09:40 快照。
+    """
+    sealed = await _ths_pool(client, THS_ZT_URL, date)
+    if not sealed:
+        return None
+    broken = await _ths_pool(client, THS_ZB_URL, date) or []
+    sealed_rows = [
+        {
+            "n": row.get("name"),
+            "c": row.get("code"),
+            "fbt": _ths_fbt(row),
+            "lbc": _ths_board(row),
+        }
+        for row in sealed
+    ]
+    broken_rows = [
+        {"n": row.get("name"), "c": row.get("code"), "fbt": _ths_fbt(row)}
+        for row in broken
+    ]
+    logger.warning(
+        "Opening block 同花顺 backfill %s: sealed %d, broken %d",
+        date, len(sealed_rows), len(broken_rows),
+    )
+    return {
+        "date": date,
+        **_counts(sealed_rows, broken_rows),
+        "from_archive": False,
+        "backfilled": True,
+    }
+
+
 async def _previous_day(client: httpx.AsyncClient, date: str) -> Optional[Dict[str, Any]]:
     """Walk back to the last day with a pool; the gap can be a weekend or longer."""
     try:
@@ -423,6 +547,13 @@ async def _verified_previous(
     truth = await _previous_day(client, date)
     if truth is not None and truth.get("date") == expected:
         return truth
+
+    # 归档缺那一天、东财又拿不到历史，就只剩同花顺能按日期回填。它给的是
+    # 全天回填口径，比 09:40 实时快照高几口（实测 6–7 只），所以带着
+    # backfilled 标记回去，渲染时明写「回填」，不冒充实时。
+    backfill = await _ths_previous(client, expected)
+    if backfill is not None:
+        return backfill
 
     logger.warning(
         "Opening block baseline unavailable: last trading day is %s, archive has %s, "
@@ -564,7 +695,8 @@ def render_block(data: Optional[Dict[str, Any]], labels: Optional[Dict[str, str]
         text += f"（其中竞价段 {today['auction']} 只）"
     if prev_sealed is not None:
         d = _delta(sealed, prev_sealed)
-        text += f"，上一交易日同期 {prev_sealed} 只" + (f"，{d}" if d else "")
+        mark = "（回填）" if prev.get("backfilled") else ""
+        text += f"，上一交易日同期 {prev_sealed} 只{mark}" + (f"，{d}" if d else "")
     lines.append(text)
     # 三段各占一段。Markdown 里没有空行就是同一段的软换行，封板、炸板、连板
     # 会糊成一整句（「…，+5 炸板 7 只…」），读的人分不清哪个数属于哪件事。
@@ -577,7 +709,8 @@ def render_block(data: Optional[Dict[str, Any]], labels: Optional[Dict[str, str]
         text = f"**炸板** {broken} 只"
         if prev_broken is not None:
             d = _delta(broken, prev_broken)
-            text += f"，上一交易日同期 {prev_broken} 只" + (f"，{d}" if d else "")
+            mark = "（回填）" if prev.get("backfilled") else ""
+            text += f"，上一交易日同期 {prev_broken} 只{mark}" + (f"，{d}" if d else "")
         lines.append(text)
         lines.append("")
 
