@@ -412,6 +412,9 @@ def _quota_exhausted(detail: str) -> bool:
     继续被拒、次日 0 点自愈；后者重跑可能就好。两种都让 run 变红——把额度问题
     伪装成绿才是更坏的结果（2026-11-30 晚报跑了三遍，第 2 个 endpoint 的文字版
     和长图都没送到，日志里只留一行 HTTP 400）。
+
+    额度跟账号套餐走：免费版 5 条/天，订阅版 1000 条/天，所以提示里不写死条数，
+    只让读者去查那个地址所属的账号。
     """
     return "40001" in detail
 
@@ -457,8 +460,9 @@ def push_image(targets: str, title: str, image_urls, link: str = "", banners_pat
             print(f"push[{index + 1}/{len(ends)}]: failed HTTP {exc.code} {detail}", file=sys.stderr)
             if _quota_exhausted(detail):
                 print(
-                    f"push[{index + 1}/{len(ends)}]: 当日额度已耗尽——Server酱 每个 key"
-                    f"每天 5 条，这一条没送达；重跑无效，需等次日 0 点或换通道",
+                    f"push[{index + 1}/{len(ends)}]: 该推送地址当日额度已用尽"
+                    f"（免费版 5 条/天，订阅版 1000 条/天）——这一条没送达；"
+                    f"重跑无效，需等次日 0 点或升级该地址所属账号",
                     file=sys.stderr,
                 )
             continue
