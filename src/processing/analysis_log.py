@@ -1,0 +1,195 @@
+"""Per-item scoring trace: what the threshold saw, and what it dropped.
+
+The digest keeps only the items that clear their profile's score threshold; the
+rest are discarded without a record. A run that selects 25 of 392 therefore
+leaves no evidence about the 367 that did not, and every later question about
+the scorer — is the line too high, was this one killed by mistake — has to be
+answered from memory or not at all.
+
+This module writes that evidence once per run to ``data/analysis/YYYYMMDD.jsonl``:
+one JSON object per analysed item, carrying the score the threshold actually
+compared, the threshold itself, whether the item cleared it, and the A-share
+themes the item maps to. The theme field is the second opinion that makes the
+file useful — an item scoring under the line that still lands on a theme has the
+shape of a wrongful drop, and that shape is invisible in a score alone.
+
+Nothing here feeds back into selection. The file is written after the scores are
+final and is never read by the run.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional
+
+logger = logging.getLogger(__name__)
+
+_DAY_FILE_RE = re.compile(r"^(\d{8})\.jsonl$")
+
+
+def _threshold_of(settings: Any) -> Optional[float]:
+    """The configured cutoff for one profile, from a model or a plain dict."""
+    if settings is None:
+        return None
+    value = getattr(settings, "threshold", None)
+    if value is None and isinstance(settings, dict):
+        value = settings.get("threshold")
+    return value
+
+
+def _profile_of(item: Any, default: str) -> str:
+    """The profile this item was classified into."""
+    processing = getattr(item, "processing", None)
+    classification = getattr(processing, "classification", None) if processing else None
+    profile = getattr(classification, "profile", None) if classification else None
+    if profile:
+        return str(profile)
+    raw = getattr(item, "profile", None)
+    return str(raw) if isinstance(raw, str) and raw else default
+
+
+def _score_of(item: Any) -> Optional[float]:
+    """The final score, after any theme weighting or unmatched penalty."""
+    processing = getattr(item, "processing", None)
+    analysis = getattr(processing, "analysis", None) if processing else None
+    return getattr(analysis, "score", None) if analysis else None
+
+
+def _source_label(item: Any) -> str:
+    """``source_type/sub-source``, matching the digest's own breakdown labels."""
+    source_type = getattr(item, "source_type", "")
+    source_type = getattr(source_type, "value", source_type)
+    metadata = getattr(item, "metadata", None) or {}
+    sub = ""
+    if isinstance(metadata, dict):
+        sub = str(metadata.get("source_name") or metadata.get("gn_query") or "")
+    return f"{source_type}/{sub}" if sub else str(source_type)
+
+
+def _theme_matcher():
+    """A callable returning the A-share themes one item can be mapped to.
+
+    Returns ``None`` when the theme index is unavailable, so a missing index
+    degrades the record rather than the run. The lookup mirrors what the digest
+    already does for china-market: match the text, then put the matches through
+    the conduction gate so a theme survives only when it reaches an A-share leg.
+    """
+    try:
+        from .ashare_themes import ThemeIndex, matching_text
+        from .conduction import conduction_filter
+    except Exception as exc:  # noqa: BLE001 - optional diagnostics
+        logger.warning("Analysis log: theme modules unavailable (%s)", exc)
+        return None
+    try:
+        index = ThemeIndex()
+    except Exception as exc:  # noqa: BLE001 - optional diagnostics
+        logger.warning("Analysis log: theme index failed (%s)", exc)
+        return None
+    if not getattr(index, "available", False):
+        logger.warning("Analysis log: theme index not available")
+        return None
+
+    def lookup(item: Any) -> List[str]:
+        try:
+            text = matching_text(item)
+            themes = index.match(text)
+            if not themes:
+                return []
+            gated = conduction_filter(
+                [dict(theme) for theme in themes], text, str(getattr(item, "id", ""))
+            )
+            return [str(theme["name"]) for theme in gated]
+        except Exception:  # noqa: BLE001 - one bad item must not stop the file
+            return []
+
+    return lookup
+
+
+def _prune(out_dir: Path, keep_days: Optional[int], today: str) -> None:
+    """Drop trace files older than ``keep_days``, leaving anything unrecognised."""
+    if not keep_days or keep_days <= 0:
+        return
+    try:
+        cutoff = datetime.strptime(today, "%Y%m%d") - timedelta(days=keep_days)
+    except ValueError:
+        return
+    for path in out_dir.iterdir():
+        match = _DAY_FILE_RE.match(path.name)
+        if not match:
+            continue
+        try:
+            if datetime.strptime(match.group(1), "%Y%m%d") < cutoff:
+                path.unlink()
+        except (ValueError, OSError):
+            continue
+
+
+def write_analysis_log(
+    items: Iterable[Any],
+    profile_settings: Dict[str, Any],
+    out_dir: Path,
+    *,
+    default_profile: str = "unclassified",
+    today: Optional[str] = None,
+    keep_days: Optional[int] = 30,
+    console: Any = None,
+) -> Optional[Path]:
+    """Write one JSON line per analysed item, and return the file's path.
+
+    ``passed`` repeats the threshold comparison the digest makes, so the file can
+    be read without re-deriving it; ``themes`` is the independent signal that
+    separates a genuinely weak item from one the score cut by mistake.
+    """
+    items = list(items)
+    if not items:
+        return None
+    day = today or datetime.now(timezone.utc).strftime("%Y%m%d")
+    lookup = _theme_matcher()
+
+    lines: List[str] = []
+    passed = 0
+    themed = 0
+    for item in items:
+        profile = _profile_of(item, default_profile)
+        threshold = _threshold_of(profile_settings.get(profile))
+        score = _score_of(item)
+        cleared = score is not None and (threshold is None or score >= threshold)
+        themes = lookup(item) if lookup else []
+        if cleared:
+            passed += 1
+        if themes:
+            themed += 1
+        lines.append(
+            json.dumps(
+                {
+                    "date": day,
+                    "id": str(getattr(item, "id", "")),
+                    "title": str(getattr(item, "title", "") or ""),
+                    "url": str(getattr(item, "url", "") or ""),
+                    "source": _source_label(item),
+                    "profile": profile,
+                    "score": score,
+                    "threshold": threshold,
+                    "passed": cleared,
+                    "themes": themes,
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{day}.jsonl"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _prune(out_dir, keep_days, day)
+
+    if console is not None:
+        console.print(
+            f"      评分埋点：{len(items)} 条 → {path.name}"
+            f"（过线 {passed}，落题材 {themed}）\n"
+        )
+    return path
