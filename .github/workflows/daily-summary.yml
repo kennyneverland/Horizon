@@ -149,7 +149,7 @@ jobs:
         run: |
           set -euo pipefail
           paths=""
-          for p in data/calendar data/opening data/mainline_snapshot.json; do
+          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ]; then
