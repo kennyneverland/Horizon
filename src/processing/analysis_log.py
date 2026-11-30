@@ -59,6 +59,17 @@ def _score_of(item: Any) -> Optional[float]:
     return getattr(analysis, "score", None) if analysis else None
 
 
+def _penalty_of(item: Any) -> float:
+    """落标扣掉的分数。阈值判定要把它加回去，否则统计的是被扣过的分。"""
+    processing = getattr(item, "processing", None)
+    analysis = getattr(processing, "analysis", None) if processing else None
+    value = getattr(analysis, "landing_penalty", 0.0) if analysis else 0.0
+    try:
+        return float(value or 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def _source_label(item: Any) -> str:
     """``source_type/sub-source``, matching the digest's own breakdown labels."""
     source_type = getattr(item, "source_type", "")
@@ -157,7 +168,10 @@ def write_analysis_log(
         profile = _profile_of(item, default_profile)
         threshold = _threshold_of(profile_settings.get(profile))
         score = _score_of(item)
-        cleared = score is not None and (threshold is None or score >= threshold)
+        penalty = _penalty_of(item)
+        # 与 passes_profile_filter 同一个口径：扣分只排序，不决定去留。
+        restored = None if score is None else score + penalty
+        cleared = restored is not None and (threshold is None or restored >= threshold)
         themes = lookup(item) if lookup else []
         if cleared:
             passed += 1
@@ -173,6 +187,7 @@ def write_analysis_log(
                     "source": _source_label(item),
                     "profile": profile,
                     "score": score,
+                    "penalty": penalty,
                     "threshold": threshold,
                     "passed": cleared,
                     "themes": themes,
