@@ -23,6 +23,12 @@ jobs:
       - name: Version table (blocking)
         run: python scripts/version_table.py --check
 
+      # 版本表只比对字节：文件被重新上传、字节对得上、却少了 guard job，
+      # 版本表跟着重算一起放过。11-28 删掉去年底 cron 的去重闸就是这条路。
+      # 这一步只看结构：job 清单、guard 依赖、cron 表达式、关键步骤。
+      - name: Workflow contract (blocking)
+        run: python scripts/workflow_contract.py --check
+
       # 生产三个 workflow 都跑 3.12，CI 却跑 3.11——测试从没在真正出报的解释器上
       # 跑过。统一到 3.12，缺什么依赖当场红，而不是等第二天出报才发现。
       - uses: actions/setup-python@v5
@@ -51,6 +57,7 @@ jobs:
             tests/test_lianban_calendar_states.py
             tests/test_kline_categories.py
             tests/test_render_snapshots.py
+            tests/test_workflow_contract.py
           )
           for f in "${required[@]}"; do
             if [ ! -f "$f" ]; then
