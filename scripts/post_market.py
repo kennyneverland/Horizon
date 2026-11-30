@@ -1909,8 +1909,9 @@ def push_webhook(
             print(f"webhook failed: {detail}", file=sys.stderr)
             if _quota_exhausted(detail):
                 print(
-                    f"push[{index + 1}/{len(targets)}]: 当日额度已耗尽——Server酱 每个 key"
-                    f"每天 5 条，这一条没送达；重跑无效，需等次日 0 点或换通道",
+                    f"push[{index + 1}/{len(targets)}]: 该推送地址当日额度已用尽"
+                    f"（免费版 5 条/天，订阅版 1000 条/天）——这一条没送达；"
+                    f"重跑无效，需等次日 0 点或升级该地址所属账号",
                     file=sys.stderr,
                 )
     return delivered == len(targets)
