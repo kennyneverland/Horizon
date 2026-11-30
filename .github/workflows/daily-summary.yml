@@ -153,18 +153,18 @@ jobs:
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ]; then
-            echo "archives: 三个路径都不存在，跳过"
+            echo "archives: 四个路径都不存在，跳过"
             exit 0
           fi
           if [ -z "$(git status --porcelain $paths 2>/dev/null)" ]; then
-            echo "archives: 今天没有新的日历/开盘/主线快照"
+            echo "archives: 今天没有新的日历/开盘/埋点/主线快照"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
             # runner 是浅克隆，rebase 找不到共同祖先；--mixed 让索引对齐远端，
-            # 再只暂存这三个路径，别人在这期间推的改动一个不碰。
+            # 再只暂存这四个路径，别人在这期间推的改动一个不碰。
             git fetch -q --depth=1 origin main
             git reset -q --mixed FETCH_HEAD
             git add $paths
@@ -172,7 +172,7 @@ jobs:
               echo "archives: 远端已包含今天这几份，无需再提交"
               exit 0
             fi
-            git commit -q -m "chore(archives): 落盘 $(TZ=Asia/Shanghai date +%F) 日历/开盘快照与主线基线"
+            git commit -q -m "chore(archives): 落盘 $(TZ=Asia/Shanghai date +%F) 日历/开盘快照/评分埋点与主线基线"
             if git push -q origin HEAD:main; then
               echo "archives: 已提交 $(git rev-parse --short HEAD)"
               exit 0
