@@ -1,0 +1,116 @@
+"""workflow_contract 的守卫测试。
+
+每一条都对应一次真实事故或一个真会被写出来的错误：11-28 删掉整个 guard
+job、去掉 brief 的 needs、把 cron 改到和主路径撞车、删掉 signals 记账步骤。
+这些在版本表里全都看不出来——字节变了版本表跟着变，闸就一起放过。
+"""
+from __future__ import annotations
+
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import workflow_contract as wc  # noqa: E402
+
+
+def _stage(tmp_path: Path, mutate=None) -> Path:
+    """把契约涉及的 workflow 复制到临时根，按需改写，返回临时根。"""
+    for rel in wc.CONTRACTS:
+        dst = tmp_path / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        dst.write_text(mutate(rel, text) if mutate else text, encoding="utf-8")
+    return tmp_path
+
+
+def test_repo_satisfies_contract():
+    assert wc.check(ROOT) == []
+
+
+def test_scan_does_not_treat_on_block_as_jobs():
+    """on: 下的 schedule:/workflow_dispatch: 同样缩进 2，不能算成 job。"""
+    text = (
+        "on:\n"
+        "  schedule:\n"
+        "    - cron: '0 12 * * 1-5'\n"
+        "  workflow_dispatch:\n"
+        "jobs:\n"
+        "  guard:\n"
+        "    runs-on: ubuntu-24.04\n"
+        "  brief:\n"
+        "    needs: guard\n"
+        "    if: needs.guard.outputs.skip != 'true'\n"
+    )
+    cron, jobs = wc.scan(text)
+    assert cron == ["0 12 * * 1-5"]
+    assert set(jobs) == {"guard", "brief"}
+    assert jobs["brief"]["needs"] == "guard"
+    assert jobs["brief"]["if"].startswith("needs.guard.outputs.skip")
+
+
+def test_scan_collects_step_names():
+    text = (
+        "jobs:\n"
+        "  brief:\n"
+        "    steps:\n"
+        "      - uses: actions/checkout@v6\n"
+        "      - name: Build the brief\n"
+        "        run: echo hi\n"
+    )
+    _, jobs = wc.scan(text)
+    assert jobs["brief"]["steps"] == ["Build the brief"]
+
+
+def test_dropping_guard_job_is_caught(tmp_path):
+    """11-28 a9dde740 的原样事故：整个 guard job 被删。"""
+    def mutate(rel, text):
+        if not rel.endswith("post-market.yml"):
+            return text
+        start = text.index("  guard:\n")
+        end = text.index("  brief:\n")
+        return text[:start] + text[end:]
+    problems = wc.check(_stage(tmp_path, mutate))
+    assert any("缺少 job: guard" in p for p in problems)
+
+
+def test_dropping_needs_is_caught(tmp_path):
+    def mutate(rel, text):
+        if not rel.endswith("post-market.yml"):
+            return text
+        return text.replace("  brief:\n    needs: guard\n", "  brief:\n", 1)
+    problems = wc.check(_stage(tmp_path, mutate))
+    assert any("brief.needs 应为 guard" in p for p in problems)
+
+
+def test_cron_colliding_with_worker_is_caught(tmp_path):
+    """把兜底 cron 改到 18:30，会和 Cloudflare Worker 的主路径撞在同一分钟。"""
+    def mutate(rel, text):
+        if not rel.endswith("post-market.yml"):
+            return text
+        return text.replace("cron: '0 12 * * 1-5'", "cron: '30 10 * * 1-5'", 1)
+    problems = wc.check(_stage(tmp_path, mutate))
+    assert any("cron 不含 '0 12 * * 1-5'" in p for p in problems)
+
+
+def test_dropping_signal_step_is_caught(tmp_path):
+    """11-28 同一次提交还删了 Record the signal version。"""
+    def mutate(rel, text):
+        if not rel.endswith("post-market.yml"):
+            return text
+        return text.replace("      - name: Record the signal version\n", "", 1)
+    problems = wc.check(_stage(tmp_path, mutate))
+    assert any("缺少步骤: Record the signal version" in p for p in problems)
+
+
+def test_dropping_daily_summary_gate_is_caught(tmp_path):
+    def mutate(rel, text):
+        if not rel.endswith("daily-summary.yml"):
+            return text
+        return text.replace("    needs: guard\n", "", 1)
+    problems = wc.check(_stage(tmp_path, mutate))
+    assert any("daily-summary.needs 应为 guard" in p for p in problems)
