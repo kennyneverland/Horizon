@@ -114,3 +114,19 @@ def test_dropping_daily_summary_gate_is_caught(tmp_path):
         return text.replace("    needs: guard\n", "", 1)
     problems = wc.check(_stage(tmp_path, mutate))
     assert any("daily-summary.needs 应为 guard" in p for p in problems)
+
+
+def test_ci_still_runs_the_contract_check():
+    """闸本身不能被静默拆除。
+
+    11-28 的事故是「加功能时顺手删了闸」。同一只手也能顺手删掉 ci.yml 里调用
+    workflow_contract.py 的那一步——那时脚本再也不会跑，版本表看不出来，没有任何
+    东西会红。所以这里反过来断言：调用必须还在，本测试也必须在 required 数组里。
+    """
+    text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "scripts/workflow_contract.py --check" in text, (
+        "ci.yml 少了 Workflow contract 步骤：结构契约不再被调用"
+    )
+    assert "tests/test_workflow_contract.py" in text, (
+        "ci.yml 的 required 数组少了本测试：删掉上面的断言就没人管"
+    )
