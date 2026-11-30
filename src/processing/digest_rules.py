@@ -57,6 +57,20 @@ def _score_of(item) -> float:
     return float(analysis.score)
 
 
+def _restored_score(item) -> float:
+    """阈值判定用的分：落标扣分加回去。
+
+    扣分只该影响排序（「让能落标的排在前面」），不该把 6.2 压成 5.9 再淘汰。
+    这里与 ``HorizonOrchestrator.passes_profile_filter`` 用同一个口径，否则
+    「过线的条目」和「补位候选」会按两套分算，补位补进来的是判定认为没过的。
+    """
+    analysis = item.processing.analysis if item.processing else None
+    if analysis is None or analysis.score is None:
+        return -1.0
+    penalty = getattr(analysis, "landing_penalty", 0.0) or 0.0
+    return float(analysis.score) + float(penalty)
+
+
 def _profile_of(item, default: str) -> str:
     """Resolved profile id for an item, falling back to the configured default."""
     classification = item.processing.classification if item.processing else None
@@ -229,9 +243,9 @@ async def filter_items_with_cross_group_dedup(
         threshold = _threshold_of(orchestrator, item)
         if threshold is None:
             continue
-        if _score_of(item) >= threshold - SPARE_MARGIN:
+        if _restored_score(item) >= threshold - SPARE_MARGIN:
             below.append(item)
-    below.sort(key=_score_of, reverse=True)
+    below.sort(key=_restored_score, reverse=True)
 
     balanced = (
         orchestrator.apply_balanced_digest(deduped, log=log)

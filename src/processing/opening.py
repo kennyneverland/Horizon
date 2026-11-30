@@ -50,6 +50,8 @@ from typing import Any, Dict, List, Optional
 
 import httpx
 
+from .market_calendar import known as _calendar_closed
+
 logger = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 20.0
@@ -136,6 +138,33 @@ async def _wait_until(hour: int, minute: int) -> float:
     return -wait
 
 
+def _prev_trading_day(date: str, lookback: int = LOOKBACK_DAYS) -> Optional[str]:
+    """上一个交易日，按日历算，不问任何接口。
+
+    东财的 dated pool 曾经是这条比较的地基，但它的 ``date`` 参数已经失效：
+    2026-11-30 实测请求 11-27／11-28／11-30 三天，返回的 ``qdate`` 全是 11-30。
+    靠它回看历史必然拿到今天的数据，``_pool`` 的 qdate 校验又会把每一天都判成
+    「不是这天」——2026-11-30 早报的五天回看全部落空，比较被丢掉就是这个原因。
+
+    周末靠 ``weekday()``，节假日靠 ``data/calendar`` 那张表。两者都不需要联网，
+    所以这条路径不会因为一个接口挂了就消失。表里没有的年份只会漏掉临时休市，
+    把休市日当成交易日算进来——这种错误只会让基线日期偏一天，不会凭空造数。
+    """
+    try:
+        anchor_day = datetime.strptime(date, "%Y%m%d")
+    except ValueError:
+        return None
+    for step in range(1, lookback + 1):
+        cand = anchor_day - timedelta(days=step)
+        if cand.weekday() >= 5:
+            continue
+        stamp = cand.strftime("%Y%m%d")
+        if _calendar_closed(stamp):
+            continue
+        return stamp
+    return None
+
+
 def _store_path(store: Path, date: str) -> Path:
     return Path(store) / f"{date}.json"
 
@@ -166,6 +195,30 @@ def load_previous(date: str, store: Path) -> Optional[Dict[str, Any]]:
     if not isinstance(today, dict):
         return None
     return {"date": best, **today, "from_archive": True}
+
+
+def load_archived(store: Path, day: str) -> Optional[Dict[str, Any]]:
+    """那一份归档，按日历点名的日期取，不取「最新的那份」。
+
+    ``load_previous`` 取的是「比今天新的最新文件」，这正是 2026-11-30 那次
+    比较失效的一半原因：11-28 是周六，却留下了一份带完整涨停池的快照，
+    「最新」就指向了它，而真正的上一交易日 11-27 明明也在目录里。
+    日历既然已经说出要哪一天，就直接开那一份。
+    """
+    if not day:
+        return None
+    path = _store_path(store, day)
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001 - a corrupt file is the same as no file
+        logger.warning("Opening archive unreadable (%s): %s", day, exc)
+        return None
+    today = payload.get("today")
+    if not isinstance(today, dict):
+        return None
+    return {"date": day, **today, "from_archive": True}
 
 
 def save_snapshot(date: str, today: Dict[str, Any], store: Path) -> None:
@@ -341,35 +394,44 @@ async def _verified_previous(
 ) -> Optional[Dict[str, Any]]:
     """The previous trading day's counts, or ``None`` when that cannot be pinned.
 
-    The archive only holds days whose pool came back, so a failed morning leaves a
-    hole: the newest file older than today can be two trading days back, and its
-    numbers would print under 「上一交易日同期」 as if they were yesterday's. The
-    dated pools say which day was really the last trading day, so they are asked
-    every run and the archive is checked against them.
+    基线有两条来源，顺序不能反：
 
-    A mismatch is not repaired by printing the older file, and not repaired by
-    switching to the newer one either: both would be a number the reader cannot
-    trace. The comparison is dropped and the counts print alone.
+    1. 归档。每次运行自己写 ``data/opening/YYYYMMDD.json``，两边出自同一份代码、
+       同一个时刻、同一个 ``fbt <= 09:40`` 口径。只要那天的文件在，它就是最可信
+       的基线，不需要向任何第三方确认。
+    2. 东财的 dated pool。它的 ``date`` 参数已失效（2026-11-30 实测：请求
+       11-27／11-28／11-30，``qdate`` 全部返回 11-30），所以这条只在归档缺那
+       一天时试一次，且必须与日历算出的上一交易日对得上才用。
+
+    「上一交易日」由 ``_prev_trading_day`` 按日历给出，不看归档里最新的是哪天。
+    2026-11-28 是周六，却写了一份带完整涨停池的快照；旧逻辑取「比今天新的最新
+    文件」，就会把周六那份当成上一交易日，日期一对不上又把比较丢掉。按日历点名
+    之后，周六那份文件既不会被选中，也不会再挡住 11-27 的正确基线。
     """
+    expected = _prev_trading_day(date)
+    if expected is None:
+        logger.warning(
+            "Opening block: no trading day found within %d days of %s; "
+            "comparison dropped",
+            LOOKBACK_DAYS, date,
+        )
+        return None
+
+    if archived is not None and archived.get("date") == expected:
+        return archived
+
     truth = await _previous_day(client, date)
-    if archived is None:
-        # 首次运行或存档损坏：dated pool 就是基线，这是原来就有的兜底。
+    if truth is not None and truth.get("date") == expected:
         return truth
-    if truth is None:
-        logger.warning(
-            "Opening block baseline unverified (archive %s, dated pool unavailable); "
-            "comparison dropped",
-            archived.get("date"),
-        )
-        return None
-    if archived.get("date") != truth["date"]:
-        logger.warning(
-            "Opening block baseline gap: archive has %s, last trading day is %s; "
-            "comparison dropped",
-            archived.get("date"), truth["date"],
-        )
-        return None
-    return archived
+
+    logger.warning(
+        "Opening block baseline unavailable: last trading day is %s, archive has %s, "
+        "dated pool gave %s; comparison dropped",
+        expected,
+        (archived or {}).get("date") or "nothing",
+        (truth or {}).get("date") or "nothing",
+    )
+    return None
 
 
 async def fetch_opening(
@@ -402,8 +464,11 @@ async def fetch_opening(
         # 这种假话。把未知写成 None，让 render_block 整行不印。
         if today is not None and broken is None:
             today["broken_open"] = None
+        expected = _prev_trading_day(date)
         prev = await _verified_previous(
-            client, date, load_previous(date, store) if store else None
+            client,
+            date,
+            load_archived(store, expected) if (store and expected) else None,
         )
 
     boards = parse_boards(boards_resp.content) if boards_resp is not None else []

@@ -456,6 +456,12 @@ class HorizonOrchestrator:
                                 continue
                             analysis = item.processing.analysis
                             if analysis.score is not None:
+                                # 扣分是为了排序，不是判死刑：score 里减掉（正文
+                                # 印的分要对得上名次），扣掉的量记在 landing_penalty
+                                # 里，阈值判定再用 score + landing_penalty 还原。
+                                # 不记这一笔，6.2 扣成 5.9 就永远过不了 6.0，
+                                # 「不剔除、只扣 0.3」这句话就是假的。
+                                analysis.landing_penalty = UNMATCHED_PENALTY
                                 analysis.score = max(0.0, analysis.score - UNMATCHED_PENALTY)
                         self.console.print(
                             f"      低于 {LANDING_FLOOR:.0%}，未落标条目扣 "
@@ -495,6 +501,20 @@ class HorizonOrchestrator:
                 persistent = describe(weights)
                 if persistent:
                     self.console.print(f"      10 日持续主线：{persistent}")
+
+            # 4.6 评分埋点：把每条分析结果落盘，供事后评估筛选器。
+            # 只写文件，不参与判定；写失败也不能拖垮出报。
+            try:
+                from .processing.analysis_log import write_analysis_log
+                write_analysis_log(
+                    analyzed_items,
+                    self.config.processing.profile_settings,
+                    _REPO_ROOT / "data" / "analysis",
+                    default_profile=self.config.processing.default_profile,
+                    console=self.console,
+                )
+            except Exception as exc:  # noqa: BLE001 - 埋点失败不影响出报
+                self.console.print(f"[yellow]Analysis log skipped: {exc}[/yellow]")
 
             # 5. Filter, deduplicate, and balance the digest
             filtering_result = await self.select_digest_items(
@@ -1175,8 +1195,14 @@ class HorizonOrchestrator:
             effective_threshold = settings.threshold
         if effective_threshold is None:
             return True
-        score = item.processing.analysis.score
-        return score is not None and score >= effective_threshold
+        analysis = item.processing.analysis
+        score = analysis.score
+        if score is None:
+            return False
+        # 落标扣分只参与排序。判定用还原后的分，否则「不剔除、只扣 0.3」
+        # 会在阈值这一步变成剔除，中国股市板块因此常年填不满配额。
+        penalty = getattr(analysis, "landing_penalty", 0.0) or 0.0
+        return score + penalty >= effective_threshold
 
     def apply_balanced_digest(
         self,

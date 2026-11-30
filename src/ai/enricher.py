@@ -62,6 +62,11 @@ logger = logging.getLogger(__name__)
 # a failed rank call.
 MEMBER_LIMIT = 5
 MEMBER_FLOOR = 3
+# 同一只票在一份早报里最多出现在几条新闻的成员行里。每条新闻的成员是各自独立
+# 排出来的，谁也不看别人已经点过谁：2026-11-30 早报里 工业富联、浪潮信息、
+# 中电港 各出现 3 次，读者看到的是「怎么又是它」。超过这个数的换同题材里还没
+# 上过场的名字，行数不变。
+REPEAT_CAP = 2
 MEMBER_RANK_PROMPT = """你是 A 股分析师。给定一条新闻、一个题材和该题材的成分股名单，选出与这条新闻关系最直接的 3–5 只股票。
 
 规则：
@@ -245,6 +250,9 @@ class ContentEnricher:
         # name cannot tell 景观设计 from 算力租赁, which is why the page order
         # kept putting unrelated companies at the front of a theme.
         self._member_profiles = MemberProfiles()
+        # 本 run 已经上过场的票：{名字: 出现次数}。跨条目、跨题材都要算，
+        # 否则同一只票会在三条新闻里各点一次。
+        self._used_tickers: dict[str, int] = {}
         self._theme_picker = ThemePicker(ai_client, mainline=self._mainline)
         self._validate_profile_tools()
 
@@ -730,6 +738,41 @@ class ContentEnricher:
                 item, str(theme.get("name") or ""), members
             )
 
+    @staticmethod
+    def _ticker_key(name: str) -> str:
+        """「工业富联（601138）」→「工业富联」。代码会变，名字不会。"""
+        return str(name or "").split("（")[0].split("(")[0].strip()
+
+    def _cap_repeats(self, names: list[str], pool: list[str]) -> list[str]:
+        """把本 run 已经点过 REPEAT_CAP 次的票换成本题材的替补。
+
+        ``pool`` 是这个题材的短名单（主营强的在前），替补只从没上过场的人里
+        挑，挑不到就保留原样：宁可重复一次，也不要空一行。
+        """
+        out: list[str] = []
+        for name in names:
+            key = self._ticker_key(name)
+            if self._used_tickers.get(key, 0) >= REPEAT_CAP:
+                replacement = next(
+                    (
+                        cand
+                        for cand in pool
+                        # 替补不能是这一行里已经在的名字：否则换进来的就是
+                        # 原列表里的另一只，行内立刻出现两只一样的。
+                        if self._ticker_key(cand) not in self._used_tickers
+                        and cand not in out
+                        and cand not in names
+                    ),
+                    None,
+                )
+                if replacement is not None:
+                    out.append(replacement)
+                    self._used_tickers[self._ticker_key(replacement)] = 1
+                    continue
+            out.append(name)
+            self._used_tickers[key] = self._used_tickers.get(key, 0) + 1
+        return out
+
     async def _rank_members(
         self, item: ContentItem, theme_name: str, members: list[str]
     ) -> list[str]:
@@ -743,7 +786,7 @@ class ContentEnricher:
         MEMBER_FLOOR.
         """
         if len(members) <= MEMBER_LIMIT:
-            return list(members)
+            return self._cap_repeats(list(members), list(members))
         excerpt = " ".join(matching_text(item).split())[:800]
         profiles = await self._member_profiles.annotate(members)
         # A member whose main business is a hotel or a textile mill cannot be
@@ -804,6 +847,10 @@ class ContentEnricher:
         picks = picked[:MEMBER_LIMIT]
         # Keep the model's length: the cap swaps, it never pads.
         final = diversify(picks, profiles, len(picks))
+        # 业务相关不等于全报只点一次：同一只票连着出现在三条新闻里，读者会
+        # 以为题材就这几家公司。换人时只从本题材的短名单里挑没上过场的，
+        # 行数保持不变——短一行比重复一次更糟。
+        final = self._cap_repeats(final, shortlist)
         # Where the model's picks sit in lianban's own order. If they cluster in
         # the first thirty, the 120-name window is mostly dead weight and can be
         # tightened without losing anything.

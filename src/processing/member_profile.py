@@ -450,6 +450,10 @@ MAX_PER_SEGMENT = 2
 _RATIO_RE = re.compile(r"(\d+(?:\.\d+)?)%")
 
 
+# 主营画像只有「其他XX%」时的强度。必须低于任何具名业务：0.10 是「说不清
+# 做什么」的标记，不是一家公司的营收占比。
+RESIDUAL_ONLY_STRENGTH = 0.10
+
 def business_strength(profile: str) -> float:
     """Largest revenue share of a *named* business, or 0.5 for prose ones.
 
@@ -474,12 +478,12 @@ def business_strength(profile: str) -> float:
         ratios.append(float(match.group(1)))
     if ratios:
         return max(ratios) / 100.0
-    # Nothing but residual lines: fall back to the largest share on record
-    # rather than pretending the company has no business at all.
-    ratios = [float(value) for value in _RATIO_RE.findall(profile)]
-    if ratios:
-        return max(ratios) / 100.0
-    return 0.5
+    # 只剩「其他」的画像：主营里没有任何一项能说出是什么生意。旧代码在这里
+    # 回退到「账上最大的那个比例」，于是「其他90.0%」拿到 0.90，排到了
+    # 「芯片设计61.0%」前面——2026-11-30 早报「金融」题材里出现九阳股份、
+    # 欣兴新材这种与题材无关的票，一半原因在这。残差不是业务，给它一个
+    # 低于任何具名业务的下限分，让它留在候补尾部，而不是被当成主营最纯的一家。
+    return RESIDUAL_ONLY_STRENGTH
 
 
 def segment_of(profile: str) -> str:
@@ -550,19 +554,27 @@ def diversify(
     kept: List[str] = []
     counts: Dict[str, int] = {}
     deferred: List[str] = []
+    # 主营读不出环节的名字不先占位。它们进 kept 的话会立刻把 5 个名额填满，
+    # ``ordered`` 里那些带环节的候补一个都补不进来——2026-11-30 的
+    # 「Rank diversity: none | 替换 0 只 | 主营min 0.39」就是这么来的：
+    # 模型挑的 5 只主营画像全是空的或对不上环节，diversity 整段等于没跑。
+    # 先挂起，等带环节的候补排完再回填，行数不变，只是顺序换了人。
+    unknown: List[str] = []
     for pick in picks:
         segment = segment_by_name.get(pick, "")
-        if segment and counts.get(segment, 0) >= max_per_segment:
+        if not segment:
+            unknown.append(pick)
+            continue
+        if counts.get(segment, 0) >= max_per_segment:
             deferred.append(pick)
             continue
         kept.append(pick)
-        if segment:
-            counts[segment] = counts.get(segment, 0) + 1
+        counts[segment] = counts.get(segment, 0) + 1
     # Alternates with a known segment first: a name whose business line could
     # not be read cannot be shown to help the mix, so it only fills after them.
     ordered = [name for name in alternates if segment_by_name.get(name)]
     ordered += [name for name in alternates if not segment_by_name.get(name)]
-    for pick in ordered + deferred:
+    for pick in ordered + deferred + unknown:
         if len(kept) >= limit:
             break
         if pick in kept:
@@ -575,7 +587,7 @@ def diversify(
             counts[segment] = counts.get(segment, 0) + 1
     # A short line is worse than a repeated segment: fill from whatever is
     # left rather than returning four names.
-    for pick in list(picks) + ordered + deferred:
+    for pick in list(picks) + ordered + deferred + unknown:
         if len(kept) >= limit:
             break
         if pick not in kept:

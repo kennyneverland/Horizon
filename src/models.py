@@ -67,6 +67,11 @@ class ContentAnalysis(BaseModel):
     # lianban 题材名，由 theme_match 在打分后写入。模型自己写的 tags 不动，
     # 这两个字段并存：tags 是它读到的关键词，theme_names 是能对上题材表的那几个。
     theme_names: List[str] = Field(default_factory=list)
+    # 落标扣分的独立记账。score 里已经减掉了它（正文印的分要能对上排序），
+    # 但阈值判定必须用 score + landing_penalty 还原后的分：扣分本意是排序，
+    # 不是淘汰。2026-11-30 早报中国股市 79 条里 48 条被扣 0.3，6.2 掉到 5.9
+    # 就再也过不了 6.0，板块只填到 6/10，这是原因之一。
+    landing_penalty: float = Field(default=0.0, ge=0, le=10)
 
 
 class ArtifactSource(BaseModel):
