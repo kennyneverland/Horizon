@@ -130,3 +130,20 @@ def test_ci_still_runs_the_contract_check():
     assert "tests/test_workflow_contract.py" in text, (
         "ci.yml 的 required 数组少了本测试：删掉上面的断言就没人管"
     )
+
+def test_dispatch_keeps_a_push_off_switch():
+    """重跑必须能关掉推送。
+
+    2026-11-30 晚报为查双跑问题跑了三遍，每遍都推 4 条；第 2 个地址是免费版
+    5 条/天，第 5 次起 40001 拒收，朋友那天后半程什么都没收到。验证渲染不需要
+    推送，所以 dispatch 必须留一个「只出页面、不烧额度」的开关——而且它得同时
+    接到两个脚本上，只关文字版、长图照样烧额度等于没关。
+    """
+    text = (ROOT / ".github/workflows/post-market.yml").read_text(encoding="utf-8")
+    assert "      no_push:\n" in text, "dispatch 少了 no_push 输入"
+    assert text.count("github.event.inputs.no_push") == 3, (
+        "no_push 没有同时接到 Build the brief、Push long image 与推送校验三步"
+    )
+    assert text.count('EXTRA="--no-push"') == 2, (
+        "两个脚本的 --no-push 没有都接上：文字版与长图必须一起关"
+    )
