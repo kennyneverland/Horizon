@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""版本表：把交接文档 7.1 那 26 个文件的字节数与 blob sha 锁成一张表。
+"""版本表：把交接文档 7.1 那 28 个文件的字节数与 blob sha 锁成一张表。
 
 这张表只做一件事：其中任何一个文件被人改了，表里的 sha 就对不上，接手的人不必
 再逐个抓远端比对，CI 直接点名是哪一行漂了。（7.1 是 2026-11-28 12:33 人工核的，
@@ -31,6 +31,7 @@ FILES = (
     "scripts/long_image.py",
     "scripts/dispatch_guard.py",
     "scripts/audit_llm_usage.py",
+    "src/ai/enricher.py",
     "src/ai/summarizer.py",
     "src/processing/market_calendar.py",
     "src/processing/next_day.py",
@@ -44,6 +45,7 @@ FILES = (
     "src/processing/eastmoney.py",
     "src/processing/lianban_calendar.py",
     "src/processing/digest_rules.py",
+    "src/processing/focus_history.py",
     ".github/workflows/daily-summary.yml",
     ".github/workflows/post-market.yml",
     ".github/workflows/mainline-matrix.yml",
