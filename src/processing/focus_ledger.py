@@ -139,6 +139,11 @@ def _theme_hit(
 def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) -> Optional[Path]:
     """落当天这一份：连板网三张表 + 模型三类。读不到模型输出也照落，留空即可。"""
     focus = (read or {}).get("focus") or {}
+    # 每只票的 60 日位置在晚报里已经算好：面板票用源站原值，其余按日线现算，
+    # 落在 payload["focus_pos"]。此前 model 三档只落名字，早报拿到的是一张没有
+    # 位置的名单，分不出「还在低位」与「已经涨到高位」。这里补两列；取不到的
+    # 留空串，与 lianban 三档的写法一致——空表示没有这个数，不是 0。
+    pos = payload.get("focus_pos") or {}
     model: Dict[str, List[Dict[str, Any]]] = {}
     for bucket in BUCKETS:
         rows = []
@@ -148,11 +153,22 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
             theme = str(item.get("theme") or "").strip()
             if not theme:
                 continue
-            stocks = [
-                {"name": str(s.get("name") or "").strip(), "role": str(s.get("role") or "").strip()}
-                for s in item.get("stocks") or []
-                if isinstance(s, dict) and str(s.get("name") or "").strip()
-            ]
+            stocks = []
+            for s in item.get("stocks") or []:
+                if not isinstance(s, dict):
+                    continue
+                name = str(s.get("name") or "").strip()
+                if not name:
+                    continue
+                hit = pos.get(name.replace(" ", "")) or {}
+                stocks.append(
+                    {
+                        "name": name,
+                        "role": str(s.get("role") or "").strip(),
+                        "gain60": str(hit.get("gain60") or "").strip(),
+                        "from_high60": str(hit.get("from_high") or "").strip(),
+                    }
+                )
             rows.append(
                 {
                     "theme": theme,
