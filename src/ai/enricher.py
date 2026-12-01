@@ -35,6 +35,7 @@ from .prompting.enrichment import (
 )
 from .utils import gather_ai_tasks, parse_json_response
 from ..models import ArtifactSource, ContentArtifact, ContentBlock, ContentItem
+from ..processing.focus_history import FocusWindow
 from ..processing.ashare_themes import (
     NEGATIVE,
     NEUTRAL,
@@ -246,6 +247,9 @@ class ContentEnricher:
         # mainline matrix rides along with it: which industry line each theme
         # belongs to, and how many limit-ups that line had at the last close.
         self._mainline = load_mainline_state()
+        # 最近十个交易日晚报点过名的题材与个股。早报在开盘前跑，自己没有
+        # 盘面；这条窗口回答的是「哪条线还在发酵」，而不是「哪条新闻最响」。
+        self._focus = FocusWindow()
         # Main-business strings for the names the re-rank pass sees. A bare
         # name cannot tell 景观设计 from 算力租赁, which is why the page order
         # kept putting unrelated companies at the front of a theme.
@@ -704,6 +708,7 @@ class ContentEnricher:
             item, self._theme_index, MemberFetcher(), picker=self._theme_picker
         )
         self._annotate_mainline(item)
+        self._focus.annotate_all(item)
         await self._direction_judge.judge(item)
         await self._attach_members(item)
         self._log_decision(item)
@@ -735,7 +740,10 @@ class ContentEnricher:
             )
             theme["member_total"] = len(members)
             theme["members"] = await self._rank_members(
-                item, str(theme.get("name") or ""), members
+                item,
+                str(theme.get("name") or ""),
+                members,
+                focus_stocks=theme.get("focus_stocks") or [],
             )
 
     @staticmethod
@@ -773,8 +781,50 @@ class ContentEnricher:
             self._used_tickers[key] = self._used_tickers.get(key, 0) + 1
         return out
 
+    def _prefer_focus(
+        self,
+        names: list[str],
+        focus_stocks: list[dict],
+        members: list[str],
+    ) -> list[str]:
+        """把晚报窗口里点过名的票排到这一行前面。
+
+        早报的票池原本只看「这条新闻与主营是否相关」，于是一条连续七日在
+        主线的线，和一条昨天才上榜的线，写出来是一样的。窗口里点过名的票
+        说明资金已经认过它，新闻落到同一条线上时，它比一只业务相关却一直
+        没动过的票更值得写。
+
+        只做排序：名字必须还在本题材的成分股里，不新造；超出 ``MEMBER_LIMIT``
+        的部分照旧截掉，重复由 ``_cap_repeats`` 统一记账。
+        """
+        if not focus_stocks:
+            return names
+        # 按「名字」比较，不按字符串：members 里是「旋极信息（300324）」，
+        # 窗口里存的是「旋极信息」，直接比会当成两只票排进同一行。
+        by_key = {self._ticker_key(member): member for member in members}
+        seen = {self._ticker_key(name) for name in names}
+        head: list[str] = []
+        for stock in focus_stocks:
+            if not isinstance(stock, dict):
+                continue
+            key = self._ticker_key(str(stock.get("name") or ""))
+            real = by_key.get(key)
+            if not real or key in seen:
+                continue
+            head.append(real)
+            seen.add(key)
+            if len(head) >= MEMBER_LIMIT:
+                break
+        if not head:
+            return names
+        return (head + names)[:MEMBER_LIMIT]
+
     async def _rank_members(
-        self, item: ContentItem, theme_name: str, members: list[str]
+        self,
+        item: ContentItem,
+        theme_name: str,
+        members: list[str],
+        focus_stocks: Optional[list[dict]] = None,
     ) -> list[str]:
         """Rank a theme's members against this story.
 
@@ -786,7 +836,10 @@ class ContentEnricher:
         MEMBER_FLOOR.
         """
         if len(members) <= MEMBER_LIMIT:
-            return self._cap_repeats(list(members), list(members))
+            return self._cap_repeats(
+                self._prefer_focus(list(members), focus_stocks or [], members),
+                list(members),
+            )
         excerpt = " ".join(matching_text(item).split())[:800]
         profiles = await self._member_profiles.annotate(members)
         # A member whose main business is a hotel or a textile mill cannot be
@@ -850,6 +903,9 @@ class ContentEnricher:
         # 业务相关不等于全报只点一次：同一只票连着出现在三条新闻里，读者会
         # 以为题材就这几家公司。换人时只从本题材的短名单里挑没上过场的，
         # 行数保持不变——短一行比重复一次更糟。
+        # 盘面优先：窗口里点过名、今天又落在同一条线上的票排在前面。
+        # 只做排序与合并，不新增成分股之外的名字。
+        final = self._prefer_focus(final, focus_stocks or [], members)
         final = self._cap_repeats(final, shortlist)
         # Where the model's picks sit in lianban's own order. If they cluster in
         # the first thirty, the 120-name window is mostly dead weight and can be

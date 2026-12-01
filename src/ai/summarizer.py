@@ -146,6 +146,36 @@ def _board_rank(label: str) -> int:
     return int(digits) if digits else 0
 
 
+def _focus_line(theme: dict) -> str:
+    """这一行题材在晚报窗口里发酵到什么程度。
+
+    早报没有自己的盘面，用的是最近十个交易日晚报点名的结果：连续在主线
+    说明资金一直在里面，刚上榜说明才动一天，两者写出来不该一样。只在窗口
+    里出现过才印，没出现就是没在发酵，不占一行。
+    """
+    try:
+        score = float(theme.get("focus_score") or 0)
+    except (TypeError, ValueError):
+        return ""
+    if score <= 0:
+        return ""
+    role = str(theme.get("focus_role") or "").strip()
+    try:
+        streak = int(theme.get("focus_streak") or 0)
+        days = int(theme.get("focus_days") or 0)
+    except (TypeError, ValueError):
+        streak = days = 0
+    bits: list[str] = []
+    if streak >= 2 and role:
+        bits.append(f"连续 {streak} 日在{role}")
+    elif role:
+        bits.append(f"上一交易日在{role}")
+    if days:
+        bits.append(f"10 个交易日出现 {days} 次")
+    bits.append(f"强度 {score:.2f}")
+    return "  - 盘面发酵：" + " · ".join(bits)
+
+
 def _carrier_line(theme: dict, members: list, brief_doc: object) -> str:
     """题材行下面那行「市场载体」：晚报说这条线今天真被买了哪些票。
 
@@ -228,6 +258,9 @@ def _render_theme_annotation(themes: list, brief_doc: object = None) -> str:
             carrier_line = _carrier_line(theme, members, brief_doc)
             if carrier_line:
                 lines.append(carrier_line)
+            focus_line = _focus_line(theme)
+            if focus_line:
+                lines.append(focus_line)
         blocks.append("\n".join(lines))
     pending = [
         theme
@@ -242,6 +275,9 @@ def _render_theme_annotation(themes: list, brief_doc: object = None) -> str:
             if members:
                 row += " · " + "、".join(_member_label(m) for m in members)
             lines.append(row)
+            focus_line = _focus_line(theme)
+            if focus_line:
+                lines.append(focus_line)
         blocks.append("\n".join(lines))
     if not blocks:
         return ""
