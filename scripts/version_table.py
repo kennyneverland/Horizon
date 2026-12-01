@@ -47,6 +47,7 @@ FILES = (
     "src/processing/digest_rules.py",
     "src/processing/focus_ledger.py",
     "src/processing/focus_history.py",
+    "src/processing/price_stage.py",
     ".github/workflows/daily-summary.yml",
     ".github/workflows/post-market.yml",
     ".github/workflows/mainline-matrix.yml",
