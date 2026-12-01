@@ -2,7 +2,7 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 178,497 | `92dac353` |
+| `scripts/post_market.py` | 182,673 | `aecf0bb4` |
 | `scripts/post_market_page.py` | 58,186 | `c2bbaf01` |
 | `scripts/lianban_extra.py` | 72,922 | `8233ee4c` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
@@ -24,7 +24,8 @@
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 21,539 | `d6f7f2d5` |
 | `.github/workflows/daily-summary.yml` | 14,594 | `6d316133` |
-| `.github/workflows/post-market.yml` | 18,479 | `9a24fdb3` |
+| `.github/workflows/post-market.yml` | 19,707 | `8b2fce3e` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
 | `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |
+<!-- AIGC: {"Label":"1","ContentProducer":"001191110000802100433B10002","ProduceID":"369716489411119_1796095332_1ffad41435465db071ae4236b8f9b6fe","ReservedCode1":"3258cf4c5b0be5af1e844923815e3d9fccebdd57d49e20fc0996c76f83cefa37","ContentPropagator":"001191110000802100433B10002","PropagateID":"369716489411119_1796095332_1ffad41435465db071ae4236b8f9b6fe","ReservedCode2":"3258cf4c5b0be5af1e844923815e3d9fccebdd57d49e20fc0996c76f83cefa37"} -->
