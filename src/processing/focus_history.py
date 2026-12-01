@@ -2,24 +2,31 @@
 
 The morning digest runs before the open and has no tape of its own. The evening
 brief has already judged the previous session and filed its four buckets to
-``data/focus_ledger``; this module reads that window back, so the morning can
-ask "which of these lines is still building" instead of "which story is
-loudest".
+``data/focus_ledger``; this module reads that window back and turns it into a
+**stock pool**: names the brief has called 主攻 / 主线低位补涨 / 蓄势 / 活跃,
+with how often and how recently.
 
-The score is a decayed sum::
+Two things happen to that pool before the morning can use it.
 
-    score = sum(0.8 ** days_ago * weight[bucket])
+**Ranking.** Base weight follows the bucket (主攻 1.2, 补涨 and 蓄势 1.0, 活跃
+0.4). A name that showed up twice or more gets a repeat multiplier — 补涨 ×2.2 >
+主攻 ×1.6 > 蓄势 ×1.3 — because being called the same thing on several days is
+the strongest evidence the brief has. Sorting is lexicographic on tier first, so
+a 补涨×2 from five days ago still outranks today's single 主攻: a single score
+with decay would quietly invert the order the tier is meant to guarantee.
 
-Days are **trading days**. The ledger holds one row per session, so the window
-is the last N rows, never a calendar span — a ten-calendar-day window would
-hold six or seven sessions and quietly shrink after every holiday.
+**Filtering.** Each bucket carries its own risk filter, and the evening brief
+uses the *same* thresholds on its own close (see ``docs/risk-filters.md``):
 
-Weights follow what a news catalyst can actually move. 主攻 is already running,
-补涨 is the same line's untouched position, 潜伏 is structure-ready-and-waiting:
-all three are one news item away from moving, so all three score 1.0. 活跃 is
-half first-board and half 龙虎榜 — measured over 2026-11-19..11-30, 34.5% of its
-names were 首板 and 23.6% came off the 龙虎榜, while only 14.6% were two boards
-or more — so it scores 0.5.
+    主攻    不筛
+    补涨    未涨停 + from_high60 ≤ −5% + gain60 ≤ +100%
+    蓄势    未涨停 + gain60 ≤ +30%
+    活跃    不筛
+    监管名单 硬删除，四档全删
+
+The morning runs at 09:40 and may only use the **previous close**, so it asks
+``price_stage`` for each pool name and applies the same numbers to that close.
+A name that fails is dropped from the pool — not demoted.
 """
 
 from __future__ import annotations
@@ -29,7 +36,7 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -37,22 +44,22 @@ logger = logging.getLogger(__name__)
 WINDOW_DAYS = 10
 # 三天前的权重 0.51，一周前 0.21，十天前 0.13：一周没再出现的线自然沉底。
 DECAY = 0.8
-# 主攻与补涨同属主线，同权；潜伏等的是催化，与主线同权；活跃是脉冲，半权。
-WEIGHTS = {"主线": 1.0, "活跃": 0.5, "潜伏": 1.0}
+# 基础权重：主攻加权，补涨与蓄势平权，活跃降权。
+BASE_WEIGHT = {"主攻": 1.2, "补涨": 1.0, "蓄势": 1.0, "活跃": 0.4}
+# 题材强度按档位算一次：主线与潜伏同权，活跃半权（与个股权重的口径分开）。
+THEME_WEIGHT = {"主线": 1.0, "潜伏": 1.0, "蓄势": 1.0, "活跃": 0.4}
+# 重复出现加成，只取命中的最高一档，不叠乘：补涨×2 > 主攻×2 > 蓄势×2。
+REPEAT_COEF = {"补涨": 2.2, "主攻": 1.6, "蓄势": 1.3}
+# 出现两次及以上才进入高层级，数字越大排序越前。活跃不参与。
+TIER = {"补涨": 4, "主攻": 3, "蓄势": 2}
+REPEAT_MIN = 2
+# 风险筛子：晚报与早报共用这一组数，改这里就是两边一起改。
+BUCHANG_HIGH = -5.0
+BUCHANG_GAIN = 100.0
+XUSHI_GAIN = 30.0
 # 短于两个字的名字不做包含匹配，「芯片」会命中「芯片设计」是想要的，
 # 但「AI」会命中一切，所以设下限。
 MIN_KEY = 2
-
-# 降权只压排序，不剔除：0.7 是「温和」——把该压的票从第一梯队挪到第二梯队，
-# 同题材还有别的票时它自然掉出前 5，没有别的票时它照旧上。
-# 监管异动名单不走这条：它是剔除，系数 0，那只票整份早报都不出现。
-DEMOTE = 0.7
-# 两条降权规则可能同时命中，叠乘后设下限，避免一只票被连乘到近乎消失。
-DEMOTE_FLOOR = 0.4
-# 补涨的前提是「还没动」：距 60 日高点不到 10%，已经不是补涨的位置了。
-HIGH_POS = -10.0
-# 潜伏的前提是「结构就绪、等催化」：60 日涨过 30%，说明催化已经来过一轮。
-BIG_GAIN = 30.0
 
 
 def _norm(text: Any) -> str:
@@ -76,6 +83,15 @@ def _pct(value: Any) -> Optional[float]:
 def _ticker_key(name: Any) -> str:
     """去掉全部空白：台账里的「苏 泊 尔」与名单里的「苏泊尔」是同一只。"""
     return re.sub(r"\s+", "", str(name or ""))
+
+
+def _category(bucket: str, role: str) -> str:
+    """台账的档位与 role 映射到四类之一。老行 role 为空，按主攻记。"""
+    if bucket == "主线":
+        return "补涨" if role == "补涨" else "主攻"
+    if bucket in ("潜伏", "蓄势"):
+        return "蓄势"
+    return "活跃"
 
 
 def _ledger_dir() -> Path:
@@ -109,7 +125,7 @@ def load_window(days: int = WINDOW_DAYS) -> List[Dict[str, Any]]:
 
 
 class FocusWindow:
-    """Ten trading days of 主线／活跃／潜伏, scored and indexed by theme."""
+    """Ten trading days of the evening brief, read back as a ranked stock pool."""
 
     def __init__(self, days: int = WINDOW_DAYS) -> None:
         self.rows = load_window(days)
@@ -125,16 +141,21 @@ class FocusWindow:
         self._dates: Dict[str, List[str]] = {}
         # theme key -> 最近一次的 signal
         self._signal: Dict[str, str] = {}
-        # 个股名 -> 累积分
+        # 个股名 -> 窗口累积分
         self._ticker_score: Dict[str, float] = {}
         # 个股名 -> 出现过的题材
         self._ticker_theme: Dict[str, set] = {}
-        # 个股名 -> 最近一次被点名时的档位／role／前收位置：降权看「现在在哪」，
-        # 不看它曾经在哪。
-        self._ticker_state: Dict[str, Dict[str, str]] = {}
-        # 窗口内出现过的监管异动名单（交易所已点名）
+        # 个股名 -> 四类各出现几次
+        self._count: Dict[str, Dict[str, int]] = {}
+        # 个股名 -> 最近一次出现时的档位／role／位置／日期
+        self._last: Dict[str, Dict[str, Any]] = {}
+        # 个股名 -> price_stage 返回的前收位置（早报侧刷新后才有）
+        self._stage: Dict[str, Dict[str, Any]] = {}
+        # 窗口内出现过的监管异动名单（交易所已点名）：硬删除
         self._risk: set = set()
         self._build()
+
+    # ---------- 建池 ----------
 
     def _build(self) -> None:
         last = len(self.rows) - 1
@@ -148,8 +169,8 @@ class FocusWindow:
                     if risk_key:
                         self._risk.add(risk_key)
             for bucket, items in (row.get("model") or {}).items():
-                weight = WEIGHTS.get(bucket)
-                if weight is None:
+                # 台账档位是「主线／活跃／潜伏」，个股按四类算权重，题材按档位算一次。
+                if bucket not in THEME_WEIGHT:
                     continue
                 for item in items or []:
                     if not isinstance(item, dict):
@@ -159,7 +180,9 @@ class FocusWindow:
                     if not key:
                         continue
                     self._label.setdefault(key, name)
-                    self._score[key] = self._score.get(key, 0.0) + decay * weight
+                    self._score[key] = (
+                        self._score.get(key, 0.0) + decay * THEME_WEIGHT[bucket]
+                    )
                     self._buckets.setdefault(key, []).append(bucket)
                     self._dates.setdefault(key, []).append(day)
                     signal = str(item.get("signal") or "").strip()
@@ -171,25 +194,206 @@ class FocusWindow:
                         ticker = str(stock.get("name") or "").strip()
                         if not ticker:
                             continue
+                        role = str(stock.get("role") or "").strip()
+                        cat = _category(bucket, role)
+                        weight = BASE_WEIGHT.get(cat, 1.0)
                         self._ticker_score[ticker] = (
                             self._ticker_score.get(ticker, 0.0) + decay * weight
                         )
                         self._ticker_theme.setdefault(ticker, set()).add(key)
-                        self._ticker_state[ticker] = {
+                        counts = self._count.setdefault(ticker, {})
+                        counts[cat] = counts.get(cat, 0) + 1
+                        self._last[ticker] = {
                             "bucket": bucket,
-                            "role": str(stock.get("role") or "").strip(),
+                            "role": role,
+                            "category": cat,
                             "gain60": str(stock.get("gain60") or ""),
                             "from_high60": str(stock.get("from_high60") or ""),
                             "date": day,
                         }
         logger.warning(
-            "Focus window: %d 个交易日（%s..%s），%d 个题材，%d 只个股",
+            "Focus window: %d 个交易日（%s..%s），%d 个题材，%d 只个股，名单 %d 只",
             len(self.rows),
             self.days[0] if self.days else "-",
             self.days[-1] if self.days else "-",
             len(self._score),
-            len(self._ticker_score),
+            len(self._count),
+            len(self._risk),
         )
+
+    # ---------- 排序 ----------
+
+    def _primary(self, name: str) -> tuple:
+        """主类别与层级：层级最高者优先，同层级看次数，再看最近日期。"""
+        counts = self._count.get(name) or {}
+        last = self._last.get(name) or {}
+        best = ("活跃", 0, 0, "")
+        for cat, count in counts.items():
+            tier = TIER.get(cat, 0) if count >= REPEAT_MIN else 0
+            candidate = (cat, tier, count, str(last.get("date") or ""))
+            if (candidate[1], candidate[2], candidate[3]) > (best[1], best[2], best[3]):
+                best = candidate
+        return best[0], best[1], best[2]
+
+    def weight(self, name: str) -> float:
+        """加权分 = 基础权重 × 重复加成。只用于展示强度，排序不靠它。"""
+        cat, _, count = self._primary(name)
+        base = BASE_WEIGHT.get(cat, 0.4)
+        coef = REPEAT_COEF.get(cat, 1.0) if count >= REPEAT_MIN else 1.0
+        return round(base * coef, 3)
+
+    def _sort_key(self, name: str) -> tuple:
+        cat, tier, count = self._primary(name)
+        last = self._last.get(name) or {}
+        return (
+            -tier,
+            -count,
+            "".join(chr(0x10FFFF - ord(c)) for c in str(last.get("date") or "")),
+            -self._ticker_score.get(name, 0.0),
+            name,
+        )
+
+    # ---------- 风险筛子 ----------
+
+    def stage_of(self, name: str) -> Dict[str, Any]:
+        """这只票的前收位置：优先用早报刷新过的，没有就退回台账记的值。"""
+        hit = self._stage.get(name)
+        if hit:
+            return hit
+        last = self._last.get(name) or {}
+        return {
+            "gain60_num": _pct(last.get("gain60")),
+            "from_high_num": _pct(last.get("from_high60")),
+            "limit_up": None,
+        }
+
+    def drop_reason(self, name: str) -> Optional[str]:
+        """返回剔除原因；空表示留下。监管名单先于一切。"""
+        if _ticker_key(name) in self._risk:
+            return "在监管异动名单"
+        cat, _, _ = self._primary(name)
+        if cat in ("主攻", "活跃"):
+            return None
+        st = self.stage_of(name)
+        gain = st.get("gain60_num")
+        high = st.get("from_high_num")
+        limit_up = st.get("limit_up")
+        if cat == "补涨":
+            if limit_up:
+                return "补涨但前一日已涨停"
+            if high is not None and high > BUCHANG_HIGH:
+                return "补涨但已贴高"
+            if gain is not None and gain > BUCHANG_GAIN:
+                return "补涨但60日涨幅过大"
+            return None
+        if limit_up:
+            return "蓄势但前一日已涨停"
+        if gain is not None and gain > XUSHI_GAIN:
+            return "蓄势但涨幅已大"
+        return None
+
+    def apply_stage(self, fetch: Callable[[str], Optional[Dict[str, Any]]]) -> Dict[str, int]:
+        """早报侧：给池内每只票取前收位置，返回（取到、未取到）计数。
+
+        ``fetch`` 收名字、返回 ``price_stage.stage()`` 的第一个返回值；取不到返回
+        None，此时该票保留台账里的旧值，不因为取数失败就被误删。
+        """
+        ok = miss = 0
+        for name in self._count:
+            hit = fetch(name)
+            if hit:
+                self._stage[name] = hit
+                ok += 1
+            else:
+                miss += 1
+        if miss:
+            logger.warning("Focus stage: %d 只取到前收位置，%d 只沿用台账旧值", ok, miss)
+        return {"ok": ok, "miss": miss}
+
+    # ---------- 对外 ----------
+
+    @property
+    def pool(self) -> List[Dict[str, Any]]:
+        """排序后的个股池。被筛掉的票也在里面，带 ``drop`` 原因。"""
+        out = []
+        for name in self._count:
+            cat, tier, count = self._primary(name)
+            last = self._last.get(name) or {}
+            st = self.stage_of(name)
+            out.append(
+                {
+                    "name": name,
+                    "category": cat,
+                    "tier": tier,
+                    "count": count,
+                    "counts": dict(self._count.get(name) or {}),
+                    "weight": self.weight(name),
+                    "score": round(self._ticker_score.get(name, 0.0), 3),
+                    "last_date": last.get("date") or "",
+                    "gain60": last.get("gain60") or "",
+                    "from_high60": last.get("from_high60") or "",
+                    "limit_up": st.get("limit_up"),
+                    "drop": self.drop_reason(name),
+                }
+            )
+        out.sort(key=lambda s: self._sort_key(s["name"]))
+        return out
+
+    def annotate(self, theme: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """把窗口里的强度、档位轨迹与该题材点过名的票挂上去。"""
+        if not self.available:
+            return None
+        mainline = theme.get("mainline") or {}
+        line = mainline.get("line") if isinstance(mainline, dict) else ""
+        key = self._lookup(theme.get("name"), line)
+        if key is None:
+            theme["focus_score"] = 0.0
+            return None
+        buckets = self._buckets.get(key) or []
+        dates = self._dates.get(key) or []
+        streak = 0
+        for bucket in reversed(buckets):
+            if bucket in BASE_WEIGHT or bucket == "潜伏":
+                streak += 1
+            else:
+                break
+        theme["focus_score"] = round(self._score.get(key, 0.0), 3)
+        theme["focus_role"] = buckets[-1] if buckets else ""
+        theme["focus_streak"] = streak
+        theme["focus_days"] = len(dates)
+        theme["focus_last"] = dates[-1] if dates else ""
+        theme["focus_signal"] = self._signal.get(key, "")
+        theme["focus_key"] = self._label.get(key, "")
+        stocks = []
+        dropped = []
+        for name in [n for n in self._count if key in self._ticker_theme.get(n, set())]:
+            why = self.drop_reason(name)
+            if why:
+                dropped.append({"name": name, "why": why})
+                continue
+            cat, tier, count = self._primary(name)
+            last = self._last.get(name) or {}
+            stocks.append(
+                {
+                    "name": name,
+                    "category": cat,
+                    "tier": tier,
+                    "count": count,
+                    "weight": self.weight(name),
+                    "score": round(self._ticker_score.get(name, 0.0), 3),
+                    "rank_score": self.weight(name),
+                    "bucket": last.get("bucket") or "",
+                    "role": last.get("role") or "",
+                    "gain60": last.get("gain60") or "",
+                    "from_high60": last.get("from_high60") or "",
+                    "why": "",
+                }
+            )
+        stocks.sort(key=lambda s: self._sort_key(s["name"]))
+        theme["focus_stocks"] = stocks
+        theme["focus_excluded"] = len(dropped)
+        theme["focus_dropped"] = dropped
+        return theme
 
     def _lookup(self, *names: Any) -> Optional[str]:
         """先精确命中，再双向包含；返回 window 里的 key。"""
@@ -207,92 +411,6 @@ class FocusWindow:
                 if key in candidate or candidate in key:
                     return candidate
         return None
-
-    def _demote(self, state: Dict[str, Any], name: str) -> tuple:
-        """返回（系数，命中的规则）；系数 0 表示剔除，这只票不进早报。
-
-        两条降权都不是「位置高就压」：主线主攻本来就在高位，压它等于把主攻档丢掉。
-        压的是「标签与实际不符」，命中几条乘几次，有下限。
-        监管异动名单另算：过去十个交易日里被交易所点过名，就直接剔除，不降权。
-        """
-        if _ticker_key(name) in self._risk:
-            return 0.0, "在监管异动名单"
-        factor = 1.0
-        why: List[str] = []
-        bucket = str(state.get("bucket") or "")
-        role = str(state.get("role") or "")
-        gain60 = _pct(state.get("gain60"))
-        from_high = _pct(state.get("from_high60"))
-        if (
-            bucket == "主线"
-            and role == "补涨"
-            and from_high is not None
-            and from_high >= HIGH_POS
-        ):
-            factor *= DEMOTE
-            why.append("补涨但已贴高")
-        if bucket in ("潜伏", "蓄势") and gain60 is not None and gain60 >= BIG_GAIN:
-            factor *= DEMOTE
-            why.append("潜伏但涨幅已大")
-        return max(factor, DEMOTE_FLOOR), "、".join(why)
-
-    def annotate(self, theme: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        """把窗口里的强度、档位轨迹与历史点名的票挂到一条题材上。"""
-        if not self.available:
-            return None
-        mainline = theme.get("mainline") or {}
-        line = mainline.get("line") if isinstance(mainline, dict) else ""
-        key = self._lookup(theme.get("name"), line)
-        if key is None:
-            theme["focus_score"] = 0.0
-            return None
-        buckets = self._buckets.get(key) or []
-        dates = self._dates.get(key) or []
-        # 连续天数：从最近一天往前数，档位未断。
-        streak = 0
-        for bucket in reversed(buckets):
-            if bucket in WEIGHTS:
-                streak += 1
-            else:
-                break
-        theme["focus_score"] = round(self._score.get(key, 0.0), 3)
-        theme["focus_role"] = buckets[-1] if buckets else ""
-        theme["focus_streak"] = streak
-        theme["focus_days"] = len(dates)
-        theme["focus_last"] = dates[-1] if dates else ""
-        theme["focus_signal"] = self._signal.get(key, "")
-        theme["focus_key"] = self._label.get(key, "")
-        # 这条线历史点过名的票：先按窗口累积分，再按前收位置与风险降权。
-        # rank_score 才是排序依据；score 原样留着，方便对比「压了多少」。
-        stocks = []
-        excluded = 0
-        for name, score in self._ticker_score.items():
-            if key not in self._ticker_theme.get(name, set()):
-                continue
-            state = self._ticker_state.get(name) or {}
-            factor, why = self._demote(state, name)
-            if factor <= 0.0:
-                # 监管名单是剔除：这只票不进早报，题材本身照旧保留。
-                excluded += 1
-                logger.info("Focus stock excluded by regulatory list: %s", name)
-                continue
-            stocks.append(
-                {
-                    "name": name,
-                    "score": round(score, 3),
-                    "rank_score": round(score * factor, 3),
-                    "bucket": state.get("bucket") or "",
-                    "role": state.get("role") or "",
-                    "gain60": state.get("gain60") or "",
-                    "from_high60": state.get("from_high60") or "",
-                    "demoted": factor < 1.0,
-                    "why": why,
-                }
-            )
-        stocks.sort(key=lambda s: (-s["rank_score"], -s["score"], s["name"]))
-        theme["focus_stocks"] = stocks
-        theme["focus_excluded"] = excluded
-        return theme
 
     def annotate_all(self, item: Any) -> None:
         """给一条新闻下的所有题材挂窗口数据。"""
