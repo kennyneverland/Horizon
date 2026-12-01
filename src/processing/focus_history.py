@@ -45,8 +45,9 @@ MIN_KEY = 2
 
 # 降权只压排序，不剔除：0.7 是「温和」——把该压的票从第一梯队挪到第二梯队，
 # 同题材还有别的票时它自然掉出前 5，没有别的票时它照旧上。
+# 监管异动名单不走这条：它是剔除，系数 0，那只票整份早报都不出现。
 DEMOTE = 0.7
-# 三条规则可能同时命中，叠乘后设下限，避免一只票被连乘到近乎消失。
+# 两条降权规则可能同时命中，叠乘后设下限，避免一只票被连乘到近乎消失。
 DEMOTE_FLOOR = 0.4
 # 补涨的前提是「还没动」：距 60 日高点不到 10%，已经不是补涨的位置了。
 HIGH_POS = -10.0
@@ -70,6 +71,11 @@ def _pct(value: Any) -> Optional[float]:
         return float(text)
     except ValueError:
         return None
+
+
+def _ticker_key(name: Any) -> str:
+    """去掉全部空白：台账里的「苏 泊 尔」与名单里的「苏泊尔」是同一只。"""
+    return re.sub(r"\s+", "", str(name or ""))
 
 
 def _ledger_dir() -> Path:
@@ -138,9 +144,9 @@ class FocusWindow:
             day = str(row.get("date") or "")
             for item in row.get("risk") or []:
                 if isinstance(item, dict):
-                    risk_name = str(item.get("name") or "").strip()
-                    if risk_name:
-                        self._risk.add(risk_name)
+                    risk_key = _ticker_key(item.get("name"))
+                    if risk_key:
+                        self._risk.add(risk_key)
             for bucket, items in (row.get("model") or {}).items():
                 weight = WEIGHTS.get(bucket)
                 if weight is None:
@@ -203,11 +209,14 @@ class FocusWindow:
         return None
 
     def _demote(self, state: Dict[str, Any], name: str) -> tuple:
-        """按三条规则降权，返回（系数，命中的规则）。
+        """返回（系数，命中的规则）；系数 0 表示剔除，这只票不进早报。
 
-        三条都不是「位置高就压」：主线主攻本来就在高位，压它等于把主攻档丢掉。
-        压的是「标签与实际不符」和「交易所已经点名」。命中几条乘几次，有下限。
+        两条降权都不是「位置高就压」：主线主攻本来就在高位，压它等于把主攻档丢掉。
+        压的是「标签与实际不符」，命中几条乘几次，有下限。
+        监管异动名单另算：过去十个交易日里被交易所点过名，就直接剔除，不降权。
         """
+        if _ticker_key(name) in self._risk:
+            return 0.0, "在监管异动名单"
         factor = 1.0
         why: List[str] = []
         bucket = str(state.get("bucket") or "")
@@ -225,9 +234,6 @@ class FocusWindow:
         if bucket in ("潜伏", "蓄势") and gain60 is not None and gain60 >= BIG_GAIN:
             factor *= DEMOTE
             why.append("潜伏但涨幅已大")
-        if name in self._risk:
-            factor *= DEMOTE
-            why.append("在监管异动名单")
         return max(factor, DEMOTE_FLOOR), "、".join(why)
 
     def annotate(self, theme: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -259,11 +265,17 @@ class FocusWindow:
         # 这条线历史点过名的票：先按窗口累积分，再按前收位置与风险降权。
         # rank_score 才是排序依据；score 原样留着，方便对比「压了多少」。
         stocks = []
+        excluded = 0
         for name, score in self._ticker_score.items():
             if key not in self._ticker_theme.get(name, set()):
                 continue
             state = self._ticker_state.get(name) or {}
             factor, why = self._demote(state, name)
+            if factor <= 0.0:
+                # 监管名单是剔除：这只票不进早报，题材本身照旧保留。
+                excluded += 1
+                logger.info("Focus stock excluded by regulatory list: %s", name)
+                continue
             stocks.append(
                 {
                     "name": name,
@@ -279,6 +291,7 @@ class FocusWindow:
             )
         stocks.sort(key=lambda s: (-s["rank_score"], -s["score"], s["name"]))
         theme["focus_stocks"] = stocks
+        theme["focus_excluded"] = excluded
         return theme
 
     def annotate_all(self, item: Any) -> None:
