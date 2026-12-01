@@ -10,6 +10,7 @@
 | `scripts/long_image.py` | 23,271 | `572977b4` |
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
+| `src/ai/enricher.py` | 50,832 | `2a734c89` |
 | `src/ai/summarizer.py` | 53,019 | `10c645a7` |
 | `src/processing/market_calendar.py` | 8,965 | `3762d7b2` |
 | `src/processing/next_day.py` | 20,156 | `736ed0be` |
@@ -23,6 +24,7 @@
 | `src/processing/eastmoney.py` | 13,442 | `6b77f650` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 21,539 | `d6f7f2d5` |
+| `src/processing/focus_history.py` | 8,897 | `66bde098` |
 | `.github/workflows/daily-summary.yml` | 14,594 | `6d316133` |
 | `.github/workflows/post-market.yml` | 19,707 | `8b2fce3e` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
