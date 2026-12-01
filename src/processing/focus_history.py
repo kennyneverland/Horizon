@@ -43,12 +43,33 @@ WEIGHTS = {"主线": 1.0, "活跃": 0.5, "潜伏": 1.0}
 # 但「AI」会命中一切，所以设下限。
 MIN_KEY = 2
 
+# 降权只压排序，不剔除：0.7 是「温和」——把该压的票从第一梯队挪到第二梯队，
+# 同题材还有别的票时它自然掉出前 5，没有别的票时它照旧上。
+DEMOTE = 0.7
+# 三条规则可能同时命中，叠乘后设下限，避免一只票被连乘到近乎消失。
+DEMOTE_FLOOR = 0.4
+# 补涨的前提是「还没动」：距 60 日高点不到 10%，已经不是补涨的位置了。
+HIGH_POS = -10.0
+# 潜伏的前提是「结构就绪、等催化」：60 日涨过 30%，说明催化已经来过一轮。
+BIG_GAIN = 30.0
+
 
 def _norm(text: Any) -> str:
     """去括号内容、空白与「概念／板块」后缀：机器人概念与机器人是同一件事。"""
     raw = re.sub(r"[（(][^）)]*[）)]", "", str(text or ""))
     raw = re.sub(r"\s+", "", raw)
     return re.sub(r"(概念|板块|指数)$", "", raw)
+
+
+def _pct(value: Any) -> Optional[float]:
+    """``"+85.0%"`` → ``85.0``；空串或解析不了返回 None（未知，不是 0）。"""
+    text = str(value or "").strip().rstrip("%")
+    if not text:
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        return None
 
 
 def _ledger_dir() -> Path:
@@ -102,6 +123,11 @@ class FocusWindow:
         self._ticker_score: Dict[str, float] = {}
         # 个股名 -> 出现过的题材
         self._ticker_theme: Dict[str, set] = {}
+        # 个股名 -> 最近一次被点名时的档位／role／前收位置：降权看「现在在哪」，
+        # 不看它曾经在哪。
+        self._ticker_state: Dict[str, Dict[str, str]] = {}
+        # 窗口内出现过的监管异动名单（交易所已点名）
+        self._risk: set = set()
         self._build()
 
     def _build(self) -> None:
@@ -110,6 +136,11 @@ class FocusWindow:
             ago = last - index
             decay = DECAY**ago
             day = str(row.get("date") or "")
+            for item in row.get("risk") or []:
+                if isinstance(item, dict):
+                    risk_name = str(item.get("name") or "").strip()
+                    if risk_name:
+                        self._risk.add(risk_name)
             for bucket, items in (row.get("model") or {}).items():
                 weight = WEIGHTS.get(bucket)
                 if weight is None:
@@ -138,6 +169,13 @@ class FocusWindow:
                             self._ticker_score.get(ticker, 0.0) + decay * weight
                         )
                         self._ticker_theme.setdefault(ticker, set()).add(key)
+                        self._ticker_state[ticker] = {
+                            "bucket": bucket,
+                            "role": str(stock.get("role") or "").strip(),
+                            "gain60": str(stock.get("gain60") or ""),
+                            "from_high60": str(stock.get("from_high60") or ""),
+                            "date": day,
+                        }
         logger.warning(
             "Focus window: %d 个交易日（%s..%s），%d 个题材，%d 只个股",
             len(self.rows),
@@ -163,6 +201,34 @@ class FocusWindow:
                 if key in candidate or candidate in key:
                     return candidate
         return None
+
+    def _demote(self, state: Dict[str, Any], name: str) -> tuple:
+        """按三条规则降权，返回（系数，命中的规则）。
+
+        三条都不是「位置高就压」：主线主攻本来就在高位，压它等于把主攻档丢掉。
+        压的是「标签与实际不符」和「交易所已经点名」。命中几条乘几次，有下限。
+        """
+        factor = 1.0
+        why: List[str] = []
+        bucket = str(state.get("bucket") or "")
+        role = str(state.get("role") or "")
+        gain60 = _pct(state.get("gain60"))
+        from_high = _pct(state.get("from_high60"))
+        if (
+            bucket == "主线"
+            and role == "补涨"
+            and from_high is not None
+            and from_high >= HIGH_POS
+        ):
+            factor *= DEMOTE
+            why.append("补涨但已贴高")
+        if bucket in ("潜伏", "蓄势") and gain60 is not None and gain60 >= BIG_GAIN:
+            factor *= DEMOTE
+            why.append("潜伏但涨幅已大")
+        if name in self._risk:
+            factor *= DEMOTE
+            why.append("在监管异动名单")
+        return max(factor, DEMOTE_FLOOR), "、".join(why)
 
     def annotate(self, theme: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """把窗口里的强度、档位轨迹与历史点名的票挂到一条题材上。"""
@@ -190,13 +256,28 @@ class FocusWindow:
         theme["focus_last"] = dates[-1] if dates else ""
         theme["focus_signal"] = self._signal.get(key, "")
         theme["focus_key"] = self._label.get(key, "")
-        # 这条线历史点过名的票，按各自分数降序。
-        stocks = [
-            {"name": name, "score": round(score, 3)}
-            for name, score in self._ticker_score.items()
-            if key in self._ticker_theme.get(name, set())
-        ]
-        stocks.sort(key=lambda s: -s["score"])
+        # 这条线历史点过名的票：先按窗口累积分，再按前收位置与风险降权。
+        # rank_score 才是排序依据；score 原样留着，方便对比「压了多少」。
+        stocks = []
+        for name, score in self._ticker_score.items():
+            if key not in self._ticker_theme.get(name, set()):
+                continue
+            state = self._ticker_state.get(name) or {}
+            factor, why = self._demote(state, name)
+            stocks.append(
+                {
+                    "name": name,
+                    "score": round(score, 3),
+                    "rank_score": round(score * factor, 3),
+                    "bucket": state.get("bucket") or "",
+                    "role": state.get("role") or "",
+                    "gain60": state.get("gain60") or "",
+                    "from_high60": state.get("from_high60") or "",
+                    "demoted": factor < 1.0,
+                    "why": why,
+                }
+            )
+        stocks.sort(key=lambda s: (-s["rank_score"], -s["score"], s["name"]))
         theme["focus_stocks"] = stocks
         return theme
 

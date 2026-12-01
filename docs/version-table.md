@@ -24,8 +24,8 @@
 | `src/processing/eastmoney.py` | 13,442 | `6b77f650` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 21,539 | `d6f7f2d5` |
-| `src/processing/focus_ledger.py` | 9,547 | `17860fb6` |
-| `src/processing/focus_history.py` | 8,897 | `66bde098` |
+| `src/processing/focus_ledger.py` | 10,518 | `a57e3053` |
+| `src/processing/focus_history.py` | 12,669 | `4892e23c` |
 | `.github/workflows/daily-summary.yml` | 14,594 | `6d316133` |
 | `.github/workflows/post-market.yml` | 19,707 | `8b2fce3e` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
