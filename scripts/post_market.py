@@ -1118,6 +1118,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   · phase_duration 是历史上同一阶段一共出现过多少段、平均与最长各持续几天、只持续一天的比例。这是历史分布，不是你手上这一轮的已持续天数，不要写成「当前已持续 N 天」。
   · phase_transition 已收成当日那一行：phase 是今日阶段（带「期」），next 是历史上同阶段次日落到六个去向各自的频率（键不带「期」）。「·」表示该去向样本不足，不是 0%；整组是频率分布，不是明日去向的预测。万一拿到的是 next_phases 加 rows 的整表，说明当日阶段与站点行名没对上，按盘面情绪阶段自己对行，不要默认取第一行。
 - third_party_review 是第三方信源自己写的复盘正文，已核对为当日定版，写的是它的判断而不是数据，通常只有两三段（情绪与资金归因、重点游资），不一定给方向结论。你的任务不是表态同意不同意，而是拿手里的数据逐条检验它：把它的主张摘出来，用 industry_lines 的 recent5／peak_10d／delta_1d／delta_3d／streak、breadth_history 的 pct_rank_60d、money_flow 的板块主力净额、relay、lhb 的净额、theme_watch 的涨停家数与连板高度去核，判「同／异／它没说」。它为空表示今天没有可取的第二意见，dissent.checks 与 dissent.summary 都留空。
+- strength_trend 是概念板块连续走强／走弱，只给两端各 8 个：strengthening 是连续收正且今天高于区间均值的板块，weakening 相反；run 是连续同向天数（正为涨、负为跌），gap 是今天涨幅减区间均值，net 是今天的主力净额（亿元，流入减流出），days 是实际有落盘的天数。days 少于 3 时不要写「连续几天」，只描述今天。判板块是走强还是走弱用它，它覆盖 387 个概念板块，比 money_flow 的 5+5 全。
 - mainline_10d 是每条产业线过去 10 个交易日的涨停家数：dates 与每条 counts 一一对应、最新在前，overheat_at 是连板网自己标的过热线（当日家数达到这个数就算过热），hot_days 是这 10 天里过热几天。给的是全量线，不只今天前八——一条线今天掉出前八，不代表它昨天没在主线上。判「主线是延续还是退潮」用它，别只看 industry_lines 那 8 条。
 - flow_history 是最近几个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。判「连续几天净流出」「流出是不是越流越多」用它。缺某一天就是那天没跑到，不许补、不许当成 0。
 - money_flow 是资金面面板，按标签分组，每组最多 5 条。标签通常有四组「板块流入／板块流出／个股流入／个股流出」（连板网原样），东财兜底时只有两组「主力净流入（东财）／主力净流出（东财）」。每行是 name（板块或个股名）、amount（净额，单位亿、带正负号，流入为正）、pct（当日涨跌幅）。判断赛道切换只用板块的两组；个股两组是个股层面的钱，不能当板块资金证据，也不许把个股净额加总冒充板块净额。这是行业板块口径，与 industry_lines（连板网题材线）、today_themes（题材）不是同一套分类，名字常对不上（半导体对芯片），只能按名字对上才可并列，不许相加或换算。
@@ -1794,13 +1795,58 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
         return
     matrix = payload.get("matrix") or {}
     lines = matrix.get("lines") or []
-    if not lines:
+    strength_all = (payload.get("extra") or {}).get("strength_all") or []
+    # 主线矩阵抓失败不该连带丢掉板块强度：强度是独立数据源，只要有一份能写就写。
+    if not lines and not strength_all:
         return
     groups = _board_flow_groups((payload.get("extra") or {}).get("flows") or {})
+    lhb_rows = []
+    for r in (payload.get("lhb") or {}).get("items") or []:
+        if isinstance(r, dict) and r.get("name"):
+            lhb_rows.append(
+                {
+                    "name": r.get("name"),
+                    "net": r.get("net"),
+                    "chg": r.get("chg"),
+                    "reason": r.get("reason"),
+                    "seat": r.get("seat"),
+                    "sector": r.get("sector"),
+                    "theme": r.get("theme"),
+                }
+            )
+    screeners = {}
+    for label, block in (payload.get("filter") or {}).items():
+        rows = []
+        for r in (block or {}).get("rows") or []:
+            if isinstance(r, dict) and r.get("name"):
+                rows.append(
+                    {
+                        "name": r.get("name"),
+                        "sector": r.get("sector"),
+                        "gain60": r.get("gain60"),
+                        "from_high": r.get("from_high"),
+                    }
+                )
+        if rows:
+            screeners[label] = rows
+    regulatory = [
+        {"name": r.get("name"), "code": r.get("code"), "boards": r.get("boards")}
+        for r in (payload.get("regulatory") or {}).get("items") or []
+        if isinstance(r, dict) and r.get("name")
+    ]
     rec = {
         "date": date,
         "dates": matrix.get("dates") or [],
         "totals": matrix.get("totals") or {},
+        # 情绪指标与每日主线块：matrix 只有家数，没有阶段、总龙头和驱动逻辑。
+        "kpi": payload.get("kpi") or {},
+        "day": matrix.get("day") or {},
+        # 龙虎榜、三张模板、监管异动：都是当日快照，不留就永远判不了「连续」。
+        "lhb": lhb_rows,
+        "filter": screeners,
+        "regulatory": regulatory,
+        # 387 个概念板块的当日涨跌幅，判板块走强走弱用。
+        "strength_all": strength_all,
         "lines": [
             {
                 "line": r.get("line"),
@@ -1823,6 +1869,102 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
         )
     except OSError as exc:
         print(f"market history: 写不进去（{exc}），今天这一天缺档", file=sys.stderr)
+
+
+ZT_DIR = Path("data/zt_pool")
+
+
+def _save_zt_pool(payload: Dict[str, Any], date: str) -> None:
+    """东财涨停池逐只落盘。
+
+    矩阵只给每条线的涨停家数，判不了「昨天涨停的那几只今天怎么样了」——那要看
+    逐只名单。一天一个文件，重跑覆盖。
+    """
+    rows = payload.get("em_zt") or []
+    if not date or not rows:
+        return
+    slim = []
+    for r in rows:
+        if not isinstance(r, dict) or not r.get("name"):
+            continue
+        slim.append(
+            {
+                k: r.get(k)
+                for k in ("code", "name", "pct", "amount", "float_mv", "turnover",
+                          "seal_amount", "first_seal", "last_seal", "open_times",
+                          "boards", "reason", "sector")
+                if r.get(k) not in (None, "")
+            }
+        )
+    try:
+        ZT_DIR.mkdir(parents=True, exist_ok=True)
+        (ZT_DIR / f"{date}.json").write_text(
+            json.dumps({"date": date, "rows": slim}, ensure_ascii=False, indent=1),
+            encoding="utf-8",
+        )
+    except OSError as exc:
+        print(f"zt pool: 写不进去（{exc}），今天这一天缺档", file=sys.stderr)
+
+
+def _strength_trend(date: str, days: int = 5) -> Dict[str, Any]:
+    """概念板块连续走强／走弱：读已落盘的全量涨跌幅自己算。
+
+    模型拿到的是「连续几天同向、今天比区间均值高多少」，不是让它对着几百个
+    板块自己数。只给两端各 8 个，中间的不进 prompt。
+    """
+    files = sorted(HISTORY_DIR.glob("*.json"))
+    seq: List[tuple] = []
+    nets: Dict[str, Any] = {}
+    for path in reversed(files):
+        if str(date or "") and path.stem > str(date):
+            continue
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        rows = rec.get("strength_all") or []
+        if not rows:
+            continue
+        if not nets:
+            # 最新一天的主力净额（亿元，流入减流出），跟涨跌幅一起给模型。
+            nets = {str(r.get("name")): r.get("net") for r in rows if r.get("name")}
+        seq.append((path.stem, {str(r.get("name")): r.get("pct") for r in rows if r.get("name")}))
+        if len(seq) >= days:
+            break
+    if len(seq) < 2:
+        return {}
+    names = set()
+    for _, m in seq:
+        names |= set(m)
+    scored = []
+    for name in names:
+        vals = [m.get(name) for _, m in seq]
+        vals = [float(v) for v in vals if isinstance(v, (int, float))]
+        if len(vals) < 2:
+            continue
+        run = 0
+        for v in vals:
+            if v > 0 and run >= 0:
+                run += 1
+            elif v < 0 and run <= 0:
+                run -= 1
+            else:
+                break
+        avg = sum(vals) / len(vals)
+        scored.append(
+            {
+                "name": name,
+                "pct": round(vals[0], 2),
+                "days": len(vals),
+                "run": run,
+                "avg": round(avg, 2),
+                "gap": round(vals[0] - avg, 2),
+                "net": nets.get(name),
+            }
+        )
+    strong = sorted((x for x in scored if x["run"] >= 2), key=lambda x: (-x["run"], -x["gap"]))[:8]
+    weak = sorted((x for x in scored if x["run"] <= -2), key=lambda x: (x["run"], x["gap"]))[:8]
+    return {"dates": [d for d, _ in seq], "strengthening": strong, "weakening": weak}
 
 
 def _load_flow_history(date: str, days: int = 5) -> List[Dict[str, Any]]:
@@ -2142,6 +2284,7 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         "industry_lines": lines,
         "mainline_10d": _mainline_10d(matrix),
         "flow_history": _load_flow_history(_payload_date(payload), days=5),
+        "strength_trend": _strength_trend(_payload_date(payload), days=5),
         "today_themes": themes,
         "theme_watch": theme_watch,
         "mainline_pullback": _pullback_candidates(payload),
@@ -3219,7 +3362,7 @@ _THS_BLOCK_ALL_PAGES = 9
 def _parse_ths_block_rows(html: str) -> List[Dict[str, Any]]:
     """从概念资金流页的表格里取「板块名 + 涨跌幅」。
 
-    页面是服务端渲染的固定表格：第 2 列板块名、第 4 列涨跌幅。不引 HTML 解析
+    页面是服务端渲染的固定表格：第 2 列板块名、第 4 列涨跌幅、第 7 列净额(亿)。不引 HTML 解析
     依赖，正则切行就够；解析不出来的行直接跳过，不猜。
     """
     out: List[Dict[str, Any]] = []
@@ -3237,7 +3380,13 @@ def _parse_ths_block_rows(html: str) -> List[Dict[str, Any]]:
             pct = float(pct_raw.rstrip("%"))
         except ValueError:
             continue
-        out.append({"name": name, "pct": pct})
+        net = None
+        if len(cells) > 6:
+            try:
+                net = float(cells[6].replace(",", ""))
+            except ValueError:
+                net = None
+        out.append({"name": name, "pct": pct, "net": net})
     return out
 
 
@@ -3334,6 +3483,13 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     # 整块换」才设的，同口径的全量不存在混排，门槛不适用。
     all_boards = _ths_block_all()
     if all_boards:
+        # 387 个板块的全量截面留一份：页面只用命中主线的那几行，落盘要全量，
+        # 明天算「这个板块连续几天走强」才有得比。
+        payload.setdefault("extra", {})["strength_all"] = [
+            {"name": r.get("name"), "pct": r.get("pct"), "net": r.get("net")}
+            for r in all_boards
+            if r.get("name")
+        ]
         got_source = True
         rows = _rows_for(all_boards)
         src = "同花顺全量"
@@ -4469,6 +4625,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 当日主线矩阵与板块资金落盘：明天判「连续几天净流出」「这条线是延续还是退潮」
     # 全靠它，缺一天就断一天，所以排在所有资金源补齐之后、出报之前。
     _save_market_history(payload, date)
+    _save_zt_pool(payload, date)
     _drop_account_tags(payload)
 
     for err in payload["errors"]:
