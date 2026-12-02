@@ -54,7 +54,9 @@ FILES = (
     ".github/workflows/push-longimage.yml",
     ".github/workflows/deploy-docs.yml",
     "scripts/data_size.py",
+    "scripts/morning_eval.py",
     ".github/workflows/data-size.yml",
+    "src/processing/morning_history.py",
 )
 
 HEADER = (

@@ -342,7 +342,10 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain data/market_history data/zt_pool 2>/dev/null)" ]; then
+          # 先回填早报命中率：读的是刚写好的 data/market_history，写的是
+          # data/morning_history 里昨天那份的 eval 字段。失败只告警，不影响晚报。
+          python3 scripts/morning_eval.py || echo "::warning::早报命中率回填失败"
+          if [ -z "$(git status --porcelain data/market_history data/zt_pool data/morning_history data/stock_codes.json 2>/dev/null)" ]; then
             echo "market history: 今天这份已在仓库里"
             exit 0
           fi
@@ -354,12 +357,12 @@ jobs:
             # 改动一个不碰。
             git fetch -q --depth=1 origin main
             git reset -q --mixed FETCH_HEAD
-            git add data/market_history data/zt_pool
+            git add data/market_history data/zt_pool data/morning_history data/stock_codes.json
             if git diff --cached --quiet; then
               echo "market history: 远端已包含这一份"
               exit 0
             fi
-            git commit -q -m "chore(history): 落盘 ${TARGET} 主线矩阵、板块强度与涨停池"
+            git commit -q -m "chore(history): 落盘 ${TARGET} 主线矩阵、板块强度、涨停池与早报命中率"
             if git push -q origin HEAD:main; then
               echo "market history: 已提交 $(git rev-parse --short HEAD)"
               exit 0

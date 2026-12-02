@@ -555,6 +555,21 @@ class HorizonOrchestrator:
                     opening_snapshot = await self._opening_task
                 except Exception:  # noqa: BLE001 - 少一块不该让早报失败
                     opening_snapshot = None
+            # 4.7 早报落盘：入报条目连同题材与个股名单写一份结构化档案。
+            # 页面渲染完条目就没了（items are never serialised），第二天没法回头核
+            # 「这条新闻的题材、题材的个股，市场认不认」。只写不读，失败不拖垮出报。
+            try:
+                from .processing.morning_history import write_morning_history
+                write_morning_history(
+                    important_items,
+                    _REPO_ROOT / "data" / "morning_history",
+                    today=today,
+                    analyzed=len(analyzed_items),
+                    console=self.console,
+                )
+            except Exception as exc:  # noqa: BLE001 - 落盘失败不影响出报
+                self.console.print(f"[yellow]Morning history skipped: {exc}[/yellow]")
+
             for lang in self.config.ai.languages:
                 language_items = [
                     item for item in important_items
