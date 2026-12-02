@@ -1118,6 +1118,8 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   · phase_duration 是历史上同一阶段一共出现过多少段、平均与最长各持续几天、只持续一天的比例。这是历史分布，不是你手上这一轮的已持续天数，不要写成「当前已持续 N 天」。
   · phase_transition 已收成当日那一行：phase 是今日阶段（带「期」），next 是历史上同阶段次日落到六个去向各自的频率（键不带「期」）。「·」表示该去向样本不足，不是 0%；整组是频率分布，不是明日去向的预测。万一拿到的是 next_phases 加 rows 的整表，说明当日阶段与站点行名没对上，按盘面情绪阶段自己对行，不要默认取第一行。
 - third_party_review 是第三方信源自己写的复盘正文，已核对为当日定版，写的是它的判断而不是数据，通常只有两三段（情绪与资金归因、重点游资），不一定给方向结论。你的任务不是表态同意不同意，而是拿手里的数据逐条检验它：把它的主张摘出来，用 industry_lines 的 recent5／peak_10d／delta_1d／delta_3d／streak、breadth_history 的 pct_rank_60d、money_flow 的板块主力净额、relay、lhb 的净额、theme_watch 的涨停家数与连板高度去核，判「同／异／它没说」。它为空表示今天没有可取的第二意见，dissent.checks 与 dissent.summary 都留空。
+- mainline_10d 是每条产业线过去 10 个交易日的涨停家数：dates 与每条 counts 一一对应、最新在前，overheat_at 是连板网自己标的过热线（当日家数达到这个数就算过热），hot_days 是这 10 天里过热几天。给的是全量线，不只今天前八——一条线今天掉出前八，不代表它昨天没在主线上。判「主线是延续还是退潮」用它，别只看 industry_lines 那 8 条。
+- flow_history 是最近几个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。判「连续几天净流出」「流出是不是越流越多」用它。缺某一天就是那天没跑到，不许补、不许当成 0。
 - money_flow 是资金面面板，按标签分组，每组最多 5 条。标签通常有四组「板块流入／板块流出／个股流入／个股流出」（连板网原样），东财兜底时只有两组「主力净流入（东财）／主力净流出（东财）」。每行是 name（板块或个股名）、amount（净额，单位亿、带正负号，流入为正）、pct（当日涨跌幅）。判断赛道切换只用板块的两组；个股两组是个股层面的钱，不能当板块资金证据，也不许把个股净额加总冒充板块净额。这是行业板块口径，与 industry_lines（连板网题材线）、today_themes（题材）不是同一套分类，名字常对不上（半导体对芯片），只能按名字对上才可并列，不许相加或换算。
 - 题材级（today_themes）与产业线级（industry_lines）是两套口径，数量不可相加、不可互相换算。today_themes 的条目若带 fallback=industry_lines，表示页面当日题材块尚未发布，这里给的是当日产业线（与 industry_lines 是同一批数字的另一种视角），不要重复计数，也不要为它们编造驱动逻辑或龙头。
 - catalysts 是当日 09:15–15:05 的政策与产业快讯，按发布时间排列，最多 8 条；boards 是正文里点到名的板块与它当日涨幅，空数组表示正文没点任何板块名。它是线索，不是证据：一条消息出现在这里，不等于它造成了当天的涨跌。提到它只能写「12:22 国常会…」，不许写成「国常会带动…」「受消息刺激…」。
@@ -1757,6 +1759,121 @@ def _pullback_candidates(payload: Dict[str, Any]) -> Dict[str, List[Dict[str, An
     return out
 
 
+HISTORY_DIR = Path("data/market_history")
+# 连板网自己在矩阵里标「过热」的门槛：一条线当日涨停家数达到这个数就算。
+OVERHEAT_LIMIT = 20
+
+
+def _board_flow_groups(flows: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
+    """从资金面板里挑出板块的两组，个股两组不要。
+
+    连板网给四组（板块流入／板块流出／个股流入／个股流出），东财兜底只给两组。
+    判赛道切换只用板块：个股净额混进来，会把「个股被买」读成「板块被买」。
+    """
+    out: Dict[str, List[Dict[str, Any]]] = {"in": [], "out": []}
+    for label, rows in (flows or {}).items():
+        text = str(label or "")
+        if "个股" in text:
+            continue
+        bucket = "in" if "流入" in text else ("out" if "流出" in text else "")
+        if not bucket:
+            continue
+        for r in rows or []:
+            if isinstance(r, dict) and r.get("name"):
+                out[bucket].append({"name": r.get("name"), "amount": r.get("amount")})
+    return out
+
+
+def _save_market_history(payload: Dict[str, Any], date: str) -> None:
+    """把当日主线矩阵与板块资金落盘，供后面几天判「连续」。
+
+    矩阵自带 10 日，但它会随站点滚动丢掉更早的；资金面板只有当日快照，不落盘
+    就永远判不出「连续三天净流出」。一天一个文件，同一天重跑覆盖。
+    """
+    if not date:
+        return
+    matrix = payload.get("matrix") or {}
+    lines = matrix.get("lines") or []
+    if not lines:
+        return
+    groups = _board_flow_groups((payload.get("extra") or {}).get("flows") or {})
+    rec = {
+        "date": date,
+        "dates": matrix.get("dates") or [],
+        "totals": matrix.get("totals") or {},
+        "lines": [
+            {
+                "line": r.get("line"),
+                "today": r.get("today"),
+                "prev": r.get("prev"),
+                "streak": r.get("streak"),
+                "state": r.get("state"),
+                "series": r.get("series") or {},
+            }
+            for r in lines
+            if r.get("line")
+        ],
+        "board_in": groups["in"],
+        "board_out": groups["out"],
+    }
+    try:
+        HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+        (HISTORY_DIR / f"{date}.json").write_text(
+            json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8"
+        )
+    except OSError as exc:
+        print(f"market history: 写不进去（{exc}），今天这一天缺档", file=sys.stderr)
+
+
+def _load_flow_history(date: str, days: int = 5) -> List[Dict[str, Any]]:
+    """最近几个交易日的板块资金方向，新到旧。只读已落盘的档，缺的日子不补。"""
+    files = sorted(HISTORY_DIR.glob("*.json"))
+    out: List[Dict[str, Any]] = []
+    for path in reversed(files):
+        if str(date or "") and path.stem > str(date):
+            continue
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        out.append(
+            {
+                "date": rec.get("date") or path.stem,
+                "board_in": rec.get("board_in") or [],
+                "board_out": rec.get("board_out") or [],
+            }
+        )
+        if len(out) >= days:
+            break
+    return out
+
+
+def _mainline_10d(matrix: Dict[str, Any]) -> Dict[str, Any]:
+    """每条线的 10 日涨停家数，按日期对齐成数组，全量给。
+
+    原本只给涨停家数前 8 条、且只给近 5 天。一条线昨天 12 家、今天 2 家，如果
+    今天掉出前八，模型就看不到它退潮。过热按连板网自己的门槛标出来，不让模型
+    自己猜哪条算过热。
+    """
+    dates = list(matrix.get("dates") or [])
+    rows = []
+    for r in matrix.get("lines") or []:
+        series = r.get("series") or {}
+        counts = [int(series.get(d) or 0) for d in dates]
+        rows.append(
+            {
+                "line": r.get("line"),
+                "counts": counts,
+                "today": r.get("today"),
+                "state": r.get("state"),
+                "streak": r.get("streak"),
+                "hot_days": sum(1 for c in counts if c >= OVERHEAT_LIMIT),
+            }
+        )
+    rows.sort(key=lambda x: (-(x.get("today") or 0), -(x.get("hot_days") or 0)))
+    return {"dates": dates, "overheat_at": OVERHEAT_LIMIT, "lines": rows}
+
+
 def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
     """The day's numbers arranged as relations, not as a list of facts.
 
@@ -2023,6 +2140,8 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         "indices": extra.get("indices") or [],
         "breadth_history": extra.get("breadth") or {},
         "industry_lines": lines,
+        "mainline_10d": _mainline_10d(matrix),
+        "flow_history": _load_flow_history(_payload_date(payload), days=5),
         "today_themes": themes,
         "theme_watch": theme_watch,
         "mainline_pullback": _pullback_candidates(payload),
@@ -4347,6 +4466,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 收盘后就写在当日页面上，上面 parse_day_review 已经按内容取过一遍了。
     # 两块页面都到齐了才能对账：个股净额表在 extra.flows，龙虎榜在 payload.lhb。
     _reconcile_flow_pct(payload)
+    # 当日主线矩阵与板块资金落盘：明天判「连续几天净流出」「这条线是延续还是退潮」
+    # 全靠它，缺一天就断一天，所以排在所有资金源补齐之后、出报之前。
+    _save_market_history(payload, date)
     _drop_account_tags(payload)
 
     for err in payload["errors"]:
