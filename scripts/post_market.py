@@ -50,7 +50,13 @@ sys.path.append(str(Path(__file__).resolve().parent))
 # 东财客户端住在 digest 包里（早报的日历块也用它），从脚本目录再上一层才够得着。
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from mainline_matrix import build as build_matrix  # noqa: E402
-from src.processing import eastmoney, focus_ledger, market_calendar, session  # noqa: E402
+from src.processing import (  # noqa: E402
+    eastmoney,
+    focus_ledger,
+    market_calendar,
+    price_stage,
+    session,
+)
 from lianban_extra import (  # noqa: E402
     _prev_value,
     _row_by_prefix,
@@ -97,6 +103,23 @@ ZAOPAN_URL = f"{BASE}/zaopan.html"
 # Only these three panels are wanted; the page renders ten, each showing its
 # top five for free. The map is data-p -> label as the page spells it.
 FILTER_PANES = {"0": "主线强攻", "1": "优选蓄势", "3": "放量上攻"}
+
+# 优选蓄势是潜伏池，装的是「位置与结构就绪、今天还没有资金证据」的票。
+# 60 日涨幅已经超过这个数的，属于「涨过一段」，不是蓄势；留在池子里会让
+# 早报的潜伏候选变成追高名单。补涨档另有一个 PULLBACK_GAIN60，两者口径
+# 相同但用途不同，各留各的常量，免得改一个动到另一个。
+PREFILTER_GAIN60_MAX = 30.0
+
+
+def _pct_value(raw: Any) -> Optional[float]:
+    """把 ``+45.6%`` / ``45.6%`` / ``—`` 转成数字；认不出返回 None。"""
+    m = re.search(r"[-+]?\d+(?:\.\d+)?", str(raw or ""))
+    if not m:
+        return None
+    try:
+        return float(m.group(0))
+    except ValueError:
+        return None
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _PANE_RE = re.compile(
@@ -178,6 +201,23 @@ def parse_filter(page: str) -> Dict[str, Dict[str, Any]]:
                     "vol_ud": cells[9] if len(cells) > 9 else "",
                 }
             )
+        if label == "优选蓄势":
+            kept = []
+            dropped = []
+            for row in rows:
+                value = _pct_value(row.get("gain60"))
+                if value is not None and value > PREFILTER_GAIN60_MAX:
+                    dropped.append(f"{row['name']} {row['gain60']}")
+                    continue
+                kept.append(row)
+            if dropped:
+                print(
+                    f"filter: 优选蓄势剔除 60 日涨幅 > {PREFILTER_GAIN60_MAX:.0f}% 的 "
+                    f"{len(dropped)} 只：" + "、".join(dropped),
+                    file=sys.stderr,
+                )
+            rows = kept
+
         # The page states how many names the template picked; the free view
         # shows five. Keeping the total keeps the page from implying five is all.
         total = None
@@ -279,9 +319,6 @@ def parse_alerts(page: str) -> Dict[str, Any]:
     return {"snapshot": stamp.group(1) if stamp else "", "items": ordered}
 
 
-_EM_KLINE = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
-
-
 def _secid(code: str) -> str:
     """6 开头是沪市，其余按深市算。北交所 4/8 开头暂不覆盖。"""
     return f"1.{code}" if code.startswith("6") else f"0.{code}"
@@ -351,43 +388,6 @@ def _stage_from_closes(
     }, "ok"
 
 
-def _kline_60_em(code: str) -> Tuple[Optional[Dict[str, str]], str]:
-    """东财日线（前复权）。2026-12-01 在 Actions 上整段失败：502、TLS 握手超时、
-    连接被断开，26 只一只没取到，所以它不再是唯一来源，见 ``_kline_60_sina``。"""
-    query = urllib.parse.urlencode(
-        {
-            "secid": _secid(code),
-            "klt": 101,
-            "fqt": 1,
-            "lmt": 70,
-            "fields1": "f1,f2,f3",
-            "fields2": "f51,f53",
-        }
-    )
-    try:
-        req = urllib.request.Request(f"{_EM_KLINE}?{query}", headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            data = json.loads(resp.read().decode("utf-8", "replace"))
-    except urllib.error.HTTPError as exc:  # noqa: BLE001 - 少一只不影响别的
-        # 400/404 是「源站没有这个代码」：重试不会把退市股变出来。
-        reason = "bad_code" if exc.code in (400, 404) else "net_error"
-        print(f"kline({code}) em failed: {exc}", file=sys.stderr)
-        return None, reason
-    except Exception as exc:  # noqa: BLE001 - 少一只不影响别的
-        print(f"kline({code}) em failed: {exc}", file=sys.stderr)
-        return None, "net_error"
-    closes: List[float] = []
-    for line in (data.get("data") or {}).get("klines") or []:
-        parts = str(line).split(",")
-        if len(parts) < 2:
-            continue
-        try:
-            closes.append(float(parts[1]))
-        except ValueError:
-            continue
-    return _stage_from_closes(closes, code, "em")
-
-
 def _kline_60_sina(code: str) -> Tuple[Optional[Dict[str, str]], str]:
     """新浪日线兜底，与东财同一套 60 日收盘口径。
 
@@ -419,15 +419,25 @@ def _kline_60_sina(code: str) -> Tuple[Optional[Dict[str, str]], str]:
 
 
 def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
-    """60 日位置：东财优先，失败立刻换新浪。
+    """60 日位置：走早报同一份实现，东财拿不到时换新浪。
+
+    口径由 ``src/processing/price_stage.stage()`` 单点定义——晚报用当日收盘、
+    早报用前一交易日收盘，对同一根 K 线两边看到的是同一个收盘价，阈值才能共用。
+    两套代码各写一遍迟早漂移成两个标准，所以这里不再自己算一遍。
 
     东财整段不可用时不能对它重试——2026-12-01 26 只票各试 3 次，白等 78 次
-    TLS 超时。两个源都拿不到才返回失败，``short_history`` 不换源（东财已经
-    拿到数据，只是不够 61 根，换源也是同一个结果）。
+    TLS 超时。东财拿不到就换新浪；两个源都失败才返回失败，``short_history``
+    不换源（东财已经拿到数据，只是不够 61 根，换源也是同一个结果）。
     """
-    hit, reason = _kline_60_em(code)
+    hit, reason = price_stage.stage(code)
     if hit:
-        return hit, "ok"
+        # price_stage 还给了 gain60_num／from_high_num／close／limit_up，
+        # 晚报这一块只用这三项。
+        return {
+            "today": hit["today"],
+            "gain60": hit["gain60"],
+            "from_high": hit["from_high"],
+        }, "ok"
     if reason == "short_history":
         return None, reason
     alt, alt_reason = _kline_60_sina(code)
@@ -449,6 +459,44 @@ def _kline_60_with_retry(code: str) -> Tuple[Optional[Dict[str, str]], str]:
         time.sleep(delay)
         hit, reason = _kline_60(code)
     return hit, reason
+
+
+def _drop_regulatory_focus(payload: Dict[str, Any], read: Dict[str, Any]) -> None:
+    """明日关注里剔掉监管异动名单上的票。
+
+    监管异动是「异常波动公告提醒」，是风险提示不是候选。一只票今天刚被点名，
+    第二天还写进「明日关注」，等于把风险标的当机会推给读者。题材下所有票都
+    被剔掉时，这条题材没有内容可看，整条去掉，不留空壳。
+    """
+    items = (payload.get("regulatory") or {}).get("items") or []
+    if not items:
+        return
+    blocked = {
+        str(it.get("name") or "").strip() for it in items if it.get("name")
+    }
+    blocked.discard("")
+    if not blocked:
+        return
+    focus = (read or {}).get("focus") or {}
+    dropped: List[str] = []
+    for bucket in ("主线", "活跃", "潜伏"):
+        for row in focus.get(bucket) or []:
+            if not isinstance(row, dict):
+                continue
+            kept = []
+            for st in row.get("stocks") or []:
+                name = str((st or {}).get("name") or "").strip()
+                if name in blocked:
+                    dropped.append(f"{bucket}/{name}")
+                    continue
+                kept.append(st)
+            row["stocks"] = kept
+        focus[bucket] = [r for r in (focus.get(bucket) or []) if r.get("stocks")]
+    if dropped:
+        print(
+            f"focus: 监管异动名单剔票 {len(dropped)} 只 " + "、".join(dropped),
+            file=sys.stderr,
+        )
 
 
 def _fill_focus_position(payload: Dict[str, Any], read: Any) -> None:
@@ -3958,6 +4006,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 只在 build_model_input 里算过一次，--no-llm 时根本不会算，所以这里落一份。
     if not payload.get("theme_watch"):
         payload["theme_watch"] = _theme_watch(payload)
+    _drop_regulatory_focus(payload, summary)
     _fill_focus_position(payload, summary)
     # 判断台账：先把上一交易日的三类回填（拿今天的涨停池与主线追踪去判它中没中），
     # 再落今天这一份。台账坏了只记一条 error，不挡出报——它是事后统计，不是产物。
