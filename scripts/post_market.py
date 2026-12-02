@@ -2738,12 +2738,22 @@ def _kpi_lines(payload: Dict[str, Any]) -> List[str]:
 # 主线名 → 东财概念板块名。两边不同名是常态（芯片在概念板块里可能叫半导体），
 # 先按别名精确对，对不上再按名称包含兜底；都对不上就跳过并记日志。
 _STRENGTH_ALIASES = {
-    "芯片": ("芯片", "半导体", "国产芯片", "半导体概念"),
-    "PCB": ("PCB", "印制电路板", "覆铜板"),
+    "芯片": ("芯片概念", "芯片", "半导体", "国产芯片", "半导体概念"),
+    "PCB": ("PCB概念", "PCB", "印制电路板", "覆铜板"),
     "农业": ("农业种植", "农牧饲渔", "种业", "转基因"),
     "机器人": ("机器人概念", "人形机器人", "机器人"),
     "AI应用": ("AI应用", "多模态AI", "AI语料", "AIGC概念"),
     "算力": ("算力概念", "东数西算(算力)", "东数西算", "算力租赁", "云计算"),
+    # 同花顺没有裸「华为」，只有华为概念与华为昇腾/鲲鹏/欧拉等细分。主线「华为」
+    # 指的是那个 42 家涨停的总板块，不是某个细分，必须精确对到「华为概念」。
+    "华为": ("华为概念", "华为"),
+    "家电": ("家用电器", "家电"),
+    # 光通信在同花顺没有同名板块，炒作主体就是共封装光学(CPO)，按等价处理。
+    "光通信": ("共封装光学(CPO)", "CPO", "光通信", "光模块"),
+    "商业航天": ("商业航天", "航天概念"),
+    "智能电网": ("智能电网", "特高压"),
+    # 食品饮料/医药/零售在同花顺只有白酒、创新药、无人零售这类子类，涨幅口径
+    # 与主线不是一回事，故意不配别名——宁可不出数字，也不给读者一个对不上的涨幅。
 }
 
 
@@ -2757,10 +2767,16 @@ def _concept_match(theme: str, boards: List[Dict[str, Any]]):
         hit = by_name.get(name)
         if hit is not None:
             return hit, name
-    candidates = [b for b in boards if key in b["name"]]
+    # 板块池是全量 387 个时，子串兜底会把「零售」配到「无人零售」、「医药」配到
+    # 「医药电商」，前缀兜底也躲不掉（医药电商同样以「医药」开头），涨幅与主线
+    # 都不是一回事。只认「主线名 + 概念/板块/指数」这种同义改名（「芯片」→
+    # 「芯片概念」），其余宁可不显示数字，也不给读者一个对不上的涨幅。
+    candidates = [
+        b for b in boards if b["name"] in (key + "概念", key + "板块", key + "指数")
+    ]
     if not candidates:
         return None, ""
-    hit = min(candidates, key=lambda b: len(b["name"]))
+    hit = candidates[0]
     return hit, hit["name"]
 
 
@@ -2856,16 +2872,92 @@ def _ths_block_top(date: str) -> Optional[List[Dict[str, Any]]]:
     return boards
 
 
+# 同花顺概念资金流页：服务端渲染的 GBK 表格，每页 50 个概念板块，翻 8 页就是
+# 全量 387 个。同域的 ajax 接口有 chameleon 签名墙（401），这个页面没有。
+# 与 block_top 是同一套同花顺概念指数——12-02 实测前 20 个板块涨跌幅逐条相同
+# （20/20，差 0.00），区别只在这里没有涨停家数。
+_THS_BLOCK_ALL_URL = (
+    "https://data.10jqka.com.cn/funds/gnzjl/field/tradezdf/order/desc/page/{page}/"
+)
+_THS_BLOCK_ALL_REFERER = "https://data.10jqka.com.cn/funds/gnzjl/"
+# 387 个板块按 50 一页是 8 页，第 9 页是空页收尾；板块数将来变多也能兜住。
+_THS_BLOCK_ALL_PAGES = 9
+
+
+def _parse_ths_block_rows(html: str) -> List[Dict[str, Any]]:
+    """从概念资金流页的表格里取「板块名 + 涨跌幅」。
+
+    页面是服务端渲染的固定表格：第 2 列板块名、第 4 列涨跌幅。不引 HTML 解析
+    依赖，正则切行就够；解析不出来的行直接跳过，不猜。
+    """
+    out: List[Dict[str, Any]] = []
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
+        cells = [
+            re.sub(r"<[^>]+>", "", c).strip()
+            for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+        ]
+        if len(cells) < 4:
+            continue
+        name, pct_raw = cells[1], cells[3]
+        if not name or not pct_raw.endswith("%"):
+            continue
+        try:
+            pct = float(pct_raw.rstrip("%"))
+        except ValueError:
+            continue
+        out.append({"name": name, "pct": pct})
+    return out
+
+
+def _ths_block_all() -> Optional[List[Dict[str, Any]]]:
+    """同花顺全量概念板块的当日涨跌幅（387 个），按涨幅降序。
+
+    block_top 只给当日涨停家数前 20，主线里「昨天有、今天没涨停」的那几条不在
+    其中；这个页面给全部概念板块，用来补齐。返回值语义与 _ths_block_top 一致：
+    ``None`` 一页都没通，``[]`` 通了但没数据；中间某页失败就停，已拿到的照用。
+    """
+    boards: List[Dict[str, Any]] = []
+    started = time.time()
+    ok_pages = 0
+    for page in range(1, _THS_BLOCK_ALL_PAGES + 1):
+        req = urllib.request.Request(
+            _THS_BLOCK_ALL_URL.format(page=page),
+            headers={"User-Agent": UA, "Referer": _THS_BLOCK_ALL_REFERER},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                raw = resp.read()
+        except Exception as exc:  # noqa: BLE001 - 缺一页，不是整份晚报失败
+            print(f"strength: 同花顺全量第 {page} 页失败: {exc}", file=sys.stderr)
+            break
+        rows = _parse_ths_block_rows(raw.decode("gbk", "replace"))
+        if not rows:
+            break
+        boards.extend(rows)
+        ok_pages += 1
+    if not boards:
+        print("strength: 同花顺全量 0 个板块", file=sys.stderr)
+        return [] if ok_pages else None
+    print(
+        f"strength: 同花顺全量 {len(boards)} 个板块 {ok_pages} 页 "
+        f"{time.time() - started:.1f}s",
+        file=sys.stderr,
+    )
+    return boards
+
+
 def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]:
     """主线在概念板块里的当日涨跌幅，条长按涨跌幅绝对值归一。
 
-    板块涨幅按「同花顺 → 东财 → 连板网」三级降级取：
+    板块涨幅按「同花顺 block_top → 同花顺全量 → 东财 → 连板网」四级降级取：
 
     1. 同花顺 ``block_top``：免签名公开 JSON，带涨停家数，但只覆盖当日涨停家数
        前 20 的板块。
-    2. 东财 ``concept_flow``：全市场概念板块，覆盖最全，但 12-01 起频繁 502 与
-       连接重置。
-    3. 连板网 ``#s-strength``：前两级都拿不到时回退，由调用方保留原值。
+    2. 同花顺全量 ``gnzjl``：概念资金流页的 387 个板块，与 block_top 同一套指数、
+       涨跌幅逐条一致，用来补 block_top 覆盖不到的主线。
+    3. 东财 ``concept_flow``：全市场概念板块，覆盖最全，但 12-01 起对 GitHub
+       Actions 的出口频繁 502（国内直连正常，海外出口被 push2 的 CDN 断开）。
+    4. 连板网 ``#s-strength``：前三级都拿不到时回退，由调用方保留原值。
 
     同花顺命中不到一半主线时整块改用东财，不把两家的数字混在同一张表里——
     同花顺与东财各编各的板块指数，同一行混两种口径，读者无从核对。
@@ -2910,11 +3002,26 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         rows = _rows_for(ths_boards)
         src = "同花顺"
 
-    # 同花顺只覆盖涨停家数前 20，主线里「昨天有、今天没涨停」的那几条不在其中。
-    # 命中不到一半就整块换东财全量板块，避免半张表没有数字。
+    # 同花顺 block_top 只覆盖涨停家数前 20，主线里「昨天有、今天没涨停」的那几条
+    # 不在其中。命中不到一半时，先用同花顺自己的全量板块补齐（387 个，与 block_top
+    # 同一套概念指数、涨跌幅逐条一致），补不齐再换东财。
+    if len(rows) * 2 < len(themes):
+        all_boards = _ths_block_all()
+        if all_boards:
+            got_source = True
+            all_rows = _rows_for(all_boards)
+            print(
+                f"strength: 同花顺全量命中 {len(all_rows)}/{len(themes)}",
+                file=sys.stderr,
+            )
+            if len(all_rows) > len(rows):
+                rows, src = all_rows, "同花顺全量"
+
+    # 全量板块仍不到半数才换东财（全市场概念板块，覆盖最全，但 12-01 起对
+    # GitHub Actions 的出口频繁 502，见 _concept_strength 的说明）。
     if len(rows) * 2 < len(themes):
         print(
-            f"strength: 同花顺命中 {len(rows)}/{len(themes)} 不足半数，降级东财",
+            f"strength: 命中 {len(rows)}/{len(themes)} 不足半数，降级东财",
             file=sys.stderr,
         )
         try:
@@ -2960,6 +3067,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
 
 _STRENGTH_SOURCE_NOTE = {
     "同花顺": "口径：同花顺概念板块指数，只覆盖当日涨停家数前 20 的板块；未进前 20 的主线不显示涨幅。",
+    "同花顺全量": "口径：同花顺概念板块指数（全量 387 个板块），与「涨停家数前 20」是同一套指数、同一口径。",
     "东财": "口径：东方财富概念板块指数，全市场概念板块。",
 }
 
