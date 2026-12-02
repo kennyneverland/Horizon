@@ -332,6 +332,43 @@ jobs:
           echo "::warning::信号版本没能提交，下一期会重出一次"
           exit 0
 
+      # 主线 10 日矩阵与板块资金每天落一份到 data/market_history：第二天判「这条线
+      # 是延续还是退潮」「资金连续几天净流出」全靠它。runner 是一次性的，不提交回
+      # 仓库，昨天那份就跟着容器一起没了，所以这一步和 signals 一样必须做。
+      # 不挂 deploy 条件：数据是数据，页面发布失败也不该让这一天缺档。
+      - name: Record the market history
+        if: steps.fresh.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain data/market_history 2>/dev/null)" ]; then
+            echo "market history: 今天这份已在仓库里"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            # 与 signals 同样的做法：runner 是浅克隆，rebase 找不到共同祖先，直接把
+            # HEAD 挪到远端最新提交，再只暂存 data/market_history，别人这期间推的
+            # 改动一个不碰。
+            git fetch -q --depth=1 origin main
+            git reset -q --mixed FETCH_HEAD
+            git add data/market_history
+            if git diff --cached --quiet; then
+              echo "market history: 远端已包含这一份"
+              exit 0
+            fi
+            git commit -q -m "chore(history): 落盘 ${TARGET} 主线矩阵与板块资金"
+            if git push -q origin HEAD:main; then
+              echo "market history: 已提交 $(git rev-parse --short HEAD)"
+              exit 0
+            fi
+            echo "market history: 第 ${attempt} 次推送被拒，重试" >&2
+            sleep 3
+          done
+          echo "::warning::主线历史没能提交，明天判连续时会缺这一天"
+          exit 0
+
       # 长图版：页面已经部署完再拍，拍到的就是这一期；文字版推送在 Python 里，
       # 这里只多发一条纯图消息。浏览器上一步已装好，不再重复下载。
       - name: Push long image
