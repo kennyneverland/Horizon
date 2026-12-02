@@ -2,8 +2,8 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 202,395 | `2e2336ce` |
-| `scripts/post_market_page.py` | 58,186 | `c2bbaf01` |
+| `scripts/post_market.py` | 202,921 | `a5c53b3c` |
+| `scripts/post_market_page.py` | 59,193 | `c2025975` |
 | `scripts/lianban_extra.py` | 73,406 | `2edadd78` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
@@ -32,4 +32,3 @@
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
 | `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |
-<!-- AIGC: {"Label":"1","ContentProducer":"001191110000802100433B10002","ProduceID":"369716489411119_1796207665_8afe21b9f2e2803840b1fcc309ce7c4a","ReservedCode1":"58e7dfded9538a2db53666014585186989394e3e4e14cb82dac88fbf55568263","ContentPropagator":"001191110000802100433B10002","PropagateID":"369716489411119_1796207665_8afe21b9f2e2803840b1fcc309ce7c4a","ReservedCode2":"58e7dfded9538a2db53666014585186989394e3e4e14cb82dac88fbf55568263"} -->
