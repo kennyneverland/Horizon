@@ -32,3 +32,5 @@
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
 | `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |
+| `scripts/data_size.py` | 11,618 | `caed18f7` |
+| `.github/workflows/data-size.yml` | 2,961 | `c2bb54b9` |
