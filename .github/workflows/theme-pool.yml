@@ -1,10 +1,13 @@
 name: Theme Pool
 
-# 每周日 08:00（北京时间）重建题材成员池。主线补涨的候选只认这份池子，
-# 所以它必须比晚报先跑；抓取失败时脚本保留上一版已抓到的题材，不会清空。
+# 每晚 00:00（北京时间）抓 110 个题材，一周轮完 lianban 全部 759 个。
+# 排序依据是 pool.json 里每个题材的 fetched_at：最久没更新的先抓，抓失败的
+# 不会更新、明晚自动还排最前，所以漏掉的一天下一晚就补上，不需要人盯着。
+# 主线补涨的候选只认这份池子，所以它必须比晚报先跑。
 on:
   schedule:
-    - cron: "0 0 * * 0"
+    # UTC 16:00 = 北京 00:00。早报 09:40、晚报 18:30，互不冲突。
+    - cron: "0 16 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -17,7 +20,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -25,17 +28,39 @@ jobs:
         with:
           python-version: "3.12"
 
+      # 110 个 × 2.0–2.8 秒 ≈ 5 分钟。lianban 的配额实测在 120 个请求上下，
+      # 110 个留出余量；连续 8 次 429 脚本会自己熔断，抓到的部分照样提交。
+      # 每 60 个中间提交一次，被取消也不丢。
       - name: Build theme pool
-        run: python scripts/build_theme_pool.py
+        run: python scripts/build_theme_pool.py --batch 110 --commit-every 60
 
+      # checkout@v4 是 detached HEAD，裸 `git push` 没有上游分支会直接失败。
+      # 与 post-market.yml 的台账/信号版本同一写法：先对齐远端索引，再只暂存
+      # data/theme_pool，别人这期间推的改动一个不碰。
       - name: Commit pool
         run: |
+          set -euo pipefail
+          if [ ! -f data/theme_pool/pool.json ]; then
+            echo "pool.json 不存在，跳过"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/theme_pool/pool.json
-          if git diff --cached --quiet; then
-            echo "pool unchanged"
-          else
-            git commit -m "chore(theme-pool): 周日更新题材成员池"
-            git push
-          fi
+          for attempt in 1 2 3; do
+            git fetch -q --depth=1 origin main
+            git reset -q --mixed FETCH_HEAD
+            git add data/theme_pool/pool.json
+            if git diff --cached --quiet; then
+              echo "pool unchanged"
+              exit 0
+            fi
+            git commit -q -m "chore(theme-pool): 每日轮转更新题材成员池"
+            if git push -q origin HEAD:main; then
+              echo "pool: 已提交 $(git rev-parse --short HEAD)"
+              exit 0
+            fi
+            echo "pool: 第 ${attempt} 次推送被拒，重试" >&2
+            sleep 3
+          done
+          echo "::error::题材池没能提交"
+          exit 1
