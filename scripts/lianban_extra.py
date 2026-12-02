@@ -733,6 +733,45 @@ def parse_panel(page: str) -> List[Dict[str, str]]:
     return out
 
 
+_TENCENT_INDEX_URL = (
+    "https://qt.gtimg.cn/q=sh000001,sz399001,sz399006,sh000688,sh000016,bj899050"
+)
+
+
+def fetch_indices_fallback() -> List[Dict[str, Any]]:
+    """六个分类指数的当日涨跌，直接问腾讯行情。
+
+    源站 today.html 的 ``.idxc`` 格子偶尔整块缺失（2026-12-02 一个都没解析到），
+    盘面块就只剩涨停家数——正文那句「指数全面普涨」读者无法核对，还可能和自己
+    写的「上证50 微跌」打架。这里按代码逐个取收盘涨跌，返回与 ``parse_indices``
+    同一结构；哪只取不到就少哪只，不拿别的指数顶替。
+    """
+    try:
+        req = urllib.request.Request(_TENCENT_INDEX_URL, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            raw = resp.read().decode("gbk", "replace")
+    except Exception as exc:  # noqa: BLE001 - 缺一块，不是整份晚报失败
+        print(f"indices: 行情接口失败: {exc}", file=sys.stderr)
+        return []
+    out: List[Dict[str, Any]] = []
+    for line in raw.split(";"):
+        if "=" not in line:
+            continue
+        parts = line.split("=", 1)[1].strip().strip('"').split("~")
+        # [1] 名称 [3] 现价 [32] 涨跌幅（百分数，不带 %）
+        if len(parts) < 33:
+            continue
+        name, pct = parts[1].strip(), parts[32].strip()
+        if not name or not pct:
+            continue
+        try:
+            value = float(pct)
+        except ValueError:
+            continue
+        out.append({"name": name, "pct": f"{value:+.2f}%", "up": value >= 0})
+    return out
+
+
 def parse_indices(page: str) -> List[Dict[str, Any]]:
     """``[{name, pct, up}]`` — the six index chips in the header.
 
@@ -1087,13 +1126,24 @@ def collect_extra(timeout_ms: int = 60000, date: str = "") -> Dict[str, Any]:
         forecast.update(emotion)
     except Exception as exc:  # noqa: BLE001 - 少一块基准率，当日数据照出
         out["emotion_error"] = f"{type(exc).__name__}: {exc}"
+    # 源站的指数格子整块缺失时换行情接口：盘面块第一行就是指数，缺了它，
+    # 正文里「普涨」「微跌」这类判断全成了无法核对的一句话。
+    indices = parse_indices(page)
+    if len(indices) < 3:
+        fallback = fetch_indices_fallback()
+        if fallback:
+            print(
+                f"indices: 源站只解析到 {len(indices)} 个，改用行情接口 {len(fallback)} 个",
+                file=sys.stderr,
+            )
+            indices = fallback
     out.update(
         {
             "strength": strength,
             "flows": flows,
             "panel": panel,
             "overseas": overseas,
-            "indices": parse_indices(page),
+            "indices": indices,
             "forecast": forecast,
             "theme_members": parse_themes(page),
         }
@@ -1428,6 +1478,31 @@ def _strength_sorted(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
+def _strength_hint(payload: Dict[str, Any], rows: List[Dict[str, Any]]) -> str:
+    """主线强度表头：哪家的板块指数、覆盖多大、命中几条主线。
+
+    同花顺全量与 block_top 是同一套概念指数，但覆盖范围差很多（全量 387 个
+    vs 当日涨停家数前 20）。表头写死「前 20」会让读者以为表里只有前 20 个
+    板块的数据；2026-12-02 换成全量后页面仍印旧文案，就是这一处没跟上。
+    """
+    meta = ((payload or {}).get("extra") or {}).get("strength_meta") or {}
+    src = str(meta.get("src") or next((r.get("src") for r in rows if r.get("src")), ""))
+    pool, total, hit = meta.get("pool"), meta.get("total"), meta.get("hit")
+    if src == "同花顺全量":
+        head = "同花顺概念板块指数" + (f"（全量 {pool} 个板块）" if pool else "（全量）")
+    elif src == "同花顺":
+        head = "同花顺概念板块指数（当日涨停家数前 20）"
+    elif src == "东财":
+        head = "东方财富概念板块指数（全市场概念板块）"
+    else:
+        head = "板块今日涨跌幅"
+    bits = [head]
+    if total and hit is not None:
+        bits.append(f"{total} 条主线命中 {hit} 条")
+    bits.append("从上到下由强到弱")
+    return " · ".join(bits)
+
+
 def _strength_html(payload: Dict[str, Any]) -> str:
     """主线强度：单独成块，跟在「主线追踪」后面，不掺进资金面板。"""
     # 东财那份由 post_market 算好后挂在 strength_em 上，页面与推送共用；没跑到
@@ -1447,13 +1522,7 @@ def _strength_html(payload: Dict[str, Any]) -> str:
         for x in strength
     )
     # 板块指数有两家编制方，数字不可互换，表头得让读者知道看的是哪一家。
-    src = next((x.get("src") for x in strength if x.get("src")), "")
-    if src == "同花顺":
-        hint = "同花顺概念板块指数 · 只覆盖当日涨停家数前 20 的板块 · 从上到下由强到弱"
-    elif src == "东财":
-        hint = "东方财富概念板块指数 · 全市场概念板块 · 从上到下由强到弱"
-    else:
-        hint = "板块今日涨跌幅，从上到下由强到弱"
+    hint = _strength_hint(payload, strength)
     return (
         f"<h2>主线强度</h2><p class='hint'>{hint}</p>"
         f"<div class='stg'>{chips}</div>"
@@ -1496,7 +1565,7 @@ def _funds_html(payload: Dict[str, Any]) -> str:
             for x in strength
         )
         out.append(
-            "<h2>主线强度</h2><p class='hint'>板块今日涨跌幅，从上到下由强到弱</p>"
+            f"<h2>主线强度</h2><p class='hint'>{_strength_hint(payload, strength)}</p>"
             f"<div class='stg'>{chips}</div>"
         )
 

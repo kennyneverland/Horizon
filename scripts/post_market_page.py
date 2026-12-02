@@ -1044,6 +1044,28 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
 </main></body></html>"""
 
 
+def _mainline_keys(payload: Dict[str, Any]) -> List[str]:
+    """当日真正有涨停的主线名。零涨停、也没前值的线不算。"""
+    lines = (payload.get("matrix") or {}).get("lines") or []
+    return [
+        str(r.get("line") or "").strip()
+        for r in lines
+        if str(r.get("line") or "").strip() and (r.get("today") or r.get("prev"))
+    ]
+
+
+def _on_mainline(row: Dict[str, Any], idx_themes: List[str], keys: List[str]) -> bool:
+    """这只票的题材能不能对上当日主线：sector 与索引题材任一对上即可。"""
+    tags = [str(row.get("sector") or "").strip()] + [str(t).strip() for t in idx_themes]
+    for tag in tags:
+        if not tag:
+            continue
+        for key in keys:
+            if key and (key in tag or tag in key):
+                return True
+    return False
+
+
 def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
     """One self-contained page wearing the daily digest's clothes.
 
@@ -1124,14 +1146,23 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
         f"<div class='stat'><b>{_esc(v)}</b><span>{_esc(k)}</span></div>" for v, k in stats
     )
 
+    # 「主线强攻」是第三方模板名，装的是它自己口径下的强势股，不一定在当日主线上：
+    # 2026-12-02 九阳股份（智能家居·净水概念）排在第 5，而当日 13 条主线里没有它，
+    # 挂在「主线强攻」下面等于告诉读者这是今天资金聚集的方向。题材对不上就剔掉，
+    # 剔完为空则整块不印，不拿别的票补。
+    mainline_keys = _mainline_keys(payload)
     pick_blocks = []
     for label, block in picks.items():
         body = []
+        dropped = 0
         for r in block.get("rows", []):
             # 面板的 sector 是连板网口径，索引的 themes 是同花顺口径；两个都印，
             # 因为它们经常不是同一个名字（厨房小家电 / 家用电器），读者要的是覆盖面。
             idx = (concepts.get(r.get("code") or "") or {}).get("themes") or []
             idx_themes = [t for t in idx[:2] if t != (r.get("sector") or "")]
+            if label == "主线强攻" and mainline_keys and not _on_mainline(r, idx_themes, mainline_keys):
+                dropped += 1
+                continue
             sub = " · ".join(
                 x
                 for x in [r.get("code") or "", r.get("sector") or "", "/".join(idx_themes)]
@@ -1139,7 +1170,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
             )
             body.append(
                 "<tr>"
-                f"<td class='rk'>{_esc(r['rank'])}</td>"
+                f"<td class='rk'>{_esc(str(len(body) + 1))}</td>"
                 f"<td class='nm'><b>{_esc(r['name'])}</b>"
                 f"<span class='sub'>{_esc(sub)}</span></td>"
                 f"<td class='num {_pct_class(r['gain60'])}'>{_esc(r['gain60'])}</td>"
@@ -1149,6 +1180,10 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
         # 副标题只留筛选口径：总只数和「免费可见前 5」都是数据源的取数边界，
         # 不是读者要判断的东西，去掉之后标题下面直接接这一档怎么筛的。
         why = block.get("why") or ""
+        if dropped:
+            why = (why + " " if why else "") + f"已剔除 {dropped} 只题材不在当日主线的票。"
+        if not body:
+            continue
         pick_blocks.append(
             f"<h2>{_esc(label)}</h2>"
             + (f"<p class='hint'>{_esc(why)}</p>" if why else "")

@@ -929,21 +929,21 @@ def _friday_poem_rule(date: Any) -> str:
 _POEM_FROM_RE = re.compile(r"——\s*《([^》]+)》")
 
 
-def _recent_poem_rule(date: Any, page_base: str, days: int = 7) -> str:
-    """最近几天晚报引过的诗，写进 prompt 让模型避开。
+def _recent_poems(date: Any, page_base: str, days: int = 7) -> List[str]:
+    """最近几天晚报引过的诗题（不带书名号）。
 
     模型每次只看得到当天的输入，不知道前一天用了哪一首；11-30 与 12-01 的盘面
     气质接近（高潮期极致分化 / 高潮后急退），两天都挑了李贺《雁门太守行》。
     页面发布在 gh-pages，工作区里没有历史页，所以直接读已发布站点；取不到就返回
-    空串，不让一首诗的重复挡掉整份晚报。
+    空列表，不让一首诗的重复挡掉整份晚报。
     """
     base = str(page_base or "").rstrip("/")
     if not base:
-        return ""
+        return []
     try:
         today = datetime.strptime(str(date or "")[:10], "%Y-%m-%d").date()
     except (ValueError, TypeError):
-        return ""
+        return []
     used: List[str] = []
     for back in range(1, days + 1):
         day = (today - timedelta(days=back)).isoformat()
@@ -963,11 +963,21 @@ def _recent_poem_rule(date: Any, page_base: str, days: int = 7) -> str:
             used.append(title)
     if not used:
         print("poem: 取不到历史页面，本次不做跨日去重", file=sys.stderr)
+    else:
+        print("poem: 最近用过 " + "、".join(f"《{t}》" for t in used), file=sys.stderr)
+    return used
+
+
+def _recent_poem_rule(
+    date: Any, page_base: str, days: int = 7, used: Optional[List[str]] = None
+) -> str:
+    """把最近用过的诗写成 prompt 里的一条禁令；列表已取过就传 ``used`` 不重取。"""
+    titles = _recent_poems(date, page_base, days) if used is None else used
+    if not titles:
         return ""
-    print("poem: 最近用过 " + "、".join(f"《{t}》" for t in used), file=sys.stderr)
     return (
         "- **最近几天已经用过这些诗，今天不许重复**："
-        + "、".join(f"《{t}》" for t in used)
+        + "、".join(f"《{t}》" for t in titles)
         + "。必须换一首；若当天气质与其中某一首确实相近，宁可换同气质另一首，"
         "也不要重复。重复比选得不够贴更糟。"
     )
@@ -2049,13 +2059,15 @@ def llm_read(
         print(f"no {key_env}; skipping the written read", file=sys.stderr)
         return {}
     url = str(conf.get("base_url") or "").rstrip("/") + "/chat/completions"
+    # 取一次，禁令文本与后面的命中校验共用同一份名单；否则重试时会对不上。
+    recent_titles = _recent_poems(_payload_date(payload), page_base)
     body = {
         "model": conf.get("model") or "qwen3.8-flash",
         "messages": [
             {"role": "system", "content": SUMMARY_PROMPT.format(
                     rule=ROTATION_RULE,
                     friday=_friday_poem_rule(_payload_date(payload)),
-                    recent=_recent_poem_rule(_payload_date(payload), page_base),
+                    recent=_recent_poem_rule(_payload_date(payload), page_base, used=recent_titles),
                 )},
             {"role": "user", "content": json.dumps(build_model_input(payload), ensure_ascii=False)},
         ],
@@ -2110,6 +2122,35 @@ def llm_read(
             file=sys.stderr,
         )
     read = _parse_read(str(text or ""))
+    # 禁令写在 prompt 里，但模型不一定听：2026-12-02 的《次北固山下》就在当日禁用
+    # 清单上。命中就重试一次（只多一次调用），第二次仍重复则保留首次结果并留痕——
+    # 宁可重复一首诗，也不能把页面卡在这一步。
+    banned = {f"《{t}》" for t in recent_titles}
+    if banned:
+        got = _clean_poem_from(read.get("poem_from"))
+        if got in banned:
+            print(f"poem: 复用了最近用过的 {got}，重试一次", file=sys.stderr)
+            retry_body = json.loads(json.dumps(body, ensure_ascii=False))
+            retry_body["messages"][0]["content"] += (
+                f"\n\n- **上一次输出用了 {got}，这首在最近几天的禁用清单里。**"
+                "必须换一首没出现过的，宁可换同气质的另一首。"
+            )
+            try:
+                doc2 = _post(retry_body)
+                text2 = doc2["choices"][0]["message"]["content"]
+            except Exception as exc:  # noqa: BLE001 - 重试失败就保留首次结果
+                print(f"poem: 重试失败: {exc}", file=sys.stderr)
+            else:
+                read2 = _parse_read(str(text2 or ""))
+                got2 = _clean_poem_from(read2.get("poem_from"))
+                if got2 and got2 not in banned:
+                    read = read2
+                    print(f"poem: 重试改用 {got2}", file=sys.stderr)
+                else:
+                    print(
+                        f"poem: 重试仍是 {got2 or '(empty)'}，保留首次结果",
+                        file=sys.stderr,
+                    )
     _prune_focus_lhb(read, payload)
     # 周五要求自创，模型仍引了现成诗句时只留痕，不改写：把别人的句子署成自己的
     # 名字比少一首诗糟得多，宁可让日志暴露这件事。
@@ -2684,6 +2725,40 @@ def _index_lines(payload: Dict[str, Any]) -> List[str]:
     return [_join(cells, " ｜ ")]
 
 
+_MONEY_SCALE = {"万亿": 1e12, "亿": 1e8, "万": 1e4}
+
+
+def _money_parts(text: str) -> "tuple[float, str]":
+    """从「1.82万亿」「-813亿」里取出数值与量级单位。"""
+    m = re.search(r"[-+]?\d+(?:\.\d+)?", str(text or ""))
+    if not m:
+        return 0.0, ""
+    tail = str(text)[m.end():]
+    for unit in ("万亿", "亿", "万"):
+        if tail.startswith(unit):
+            return float(m.group(0)), unit
+    return float(m.group(0)), ""
+
+
+def _prev_money_value(value: str, delta: str) -> str:
+    """今日值 − 变化量 = 昨日值，万亿与亿先换算再相减。
+
+    面板写的是「两市成交 1.82万亿 / 较前日 -813亿」，两个数单位不同，直接用
+    ``_prev_value`` 相减会得出 814.82万亿。小数位跟着今日值走，不多印一位。
+    """
+    vnum, vunit = _money_parts(value)
+    dnum, dunit = _money_parts(delta)
+    if not vunit or not vnum:
+        return ""
+    vscale, dscale = _MONEY_SCALE.get(vunit), _MONEY_SCALE.get(dunit)
+    if vscale is None or dscale is None:
+        return ""
+    prev = (vnum * vscale - dnum * dscale) / vscale
+    raw = re.search(r"[-+]?\d+(?:\.\d+)?", str(value or ""))
+    decimals = len(raw.group(0).split(".")[1]) if raw and "." in raw.group(0) else 0
+    return f"{prev:.{decimals}f}{vunit}"
+
+
 def _kpi_lines(payload: Dict[str, Any]) -> List[str]:
     kpi = payload.get("kpi") or {}
     panel = _panel_map(payload)
@@ -2703,10 +2778,30 @@ def _kpi_lines(payload: Dict[str, Any]) -> List[str]:
         f"连板 {kpi['lianban']}" if kpi.get("lianban") is not None else "",
         f"最高 {kpi['max_board']} 板" if kpi.get("max_board") is not None else "",
     ]))
+    # 成交额与融资余额要带前值：只写「1.82 万亿」读者分不出放量还是缩量。
+    # 面板这两行的 sub 是「较前日 -813亿」，与涨停那几行的「较前值 +20」不是
+    # 同一套写法，所以单独算一次昨日值，单位不同时先换算。
+    turnover = val("两市成交")
+    turnover_prev = _prev_money_value(turnover, sub("两市成交"))
     if kpi.get("adv") is not None and kpi.get("dec") is not None:
         out.append(_join([
             f"上涨 {kpi['adv']} / 下跌 {kpi['dec']}",
-            f"两市成交 {val('两市成交')}" if val("两市成交") else "",
+            (f"两市成交 {turnover}" + (f"（昨 {turnover_prev}）" if turnover_prev else ""))
+            if turnover
+            else "",
+        ]))
+    margin = next(
+        (r for r in _panel_list(payload) if str(r.get("label") or "").startswith("融资余额")),
+        {},
+    )
+    if margin.get("value"):
+        mlabel = str(margin.get("label") or "")
+        masof = mlabel[len("融资余额"):].strip()
+        mprev = _prev_money_value(str(margin.get("value")), str(margin.get("sub") or ""))
+        out.append(_join([
+            f"融资余额{'（' + masof + '）' if masof else ''} {margin['value']}"
+            + (f"（昨 {mprev}）" if mprev else ""),
+            str(margin.get("sub") or "").replace("较前日", "较昨日"),
         ]))
     phase = str(kpi.get("emotion_phase") or "").strip() or val("情绪周期")
     hl = val("新高/新低63日")
@@ -2994,6 +3089,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     got_source = False
     rows: List[Dict[str, Any]] = []
     src = ""
+    pool = 0
 
     # 第一级：同花顺全量（387 个板块）。与 block_top 是同一套概念指数、涨跌幅逐条
     # 一致，覆盖全部概念，所以每次都拉，不按命中率决定要不要拉——目标是 13 条能对
@@ -3004,6 +3100,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         got_source = True
         rows = _rows_for(all_boards)
         src = "同花顺全量"
+        pool = len(all_boards)
         print(
             f"strength: 同花顺全量命中 {len(rows)}/{len(themes)}",
             file=sys.stderr,
@@ -3016,6 +3113,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
             got_source = True
             rows = _rows_for(ths_boards)
             src = "同花顺"
+            pool = len(ths_boards)
 
     # 同花顺全量仍不到半数才整块换东财。这条门槛保留：东财与同花顺各编各的板块
     # 指数，不能混排，只有同花顺明显覆盖不足时才值得整块换源（12-01 起 Actions
@@ -3039,6 +3137,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
             )
             if len(em_rows) >= len(rows):
                 rows, src = em_rows, "东财"
+                pool = len(em_boards)
 
     if not rows:
         if got_source:
@@ -3047,6 +3146,14 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         print("strength: 同花顺与东财都没通，回退连板网", file=sys.stderr)
         return None
 
+    # 表头要能说清这一块覆盖多大、命中几条主线：同花顺全量与 block_top 是同一套
+    # 指数但覆盖 387 个 vs 前 20 个，写死一句话就变成另一种口径误导。
+    payload.setdefault("extra", {})["strength_meta"] = {
+        "src": src,
+        "pool": pool,
+        "total": len(themes),
+        "hit": len(rows),
+    }
     rows.sort(key=lambda r: -r["value"])
     # 一行汇总写进日志：核对同花顺与东财的差异时，grep 一次就能看到每条主线
     # 落到了哪个板块、取的是多少、用的哪家口径。
@@ -3074,15 +3181,29 @@ _STRENGTH_SOURCE_NOTE = {
 
 
 def _strength_note(payload: Dict[str, Any]) -> List[str]:
-    """主线强度用的是哪家板块指数，在表头交代一次。
+    """主线强度用的是哪家板块指数、覆盖多大、命中几条主线，在表头交代一次。
 
     同花顺与东财各编各的板块指数，数字不可互换；读者要拿这个涨幅去页面上对，
-    得先知道看的是哪一家。
+    得先知道看的是哪一家。覆盖数与命中数随当日实际取值变，不能写死。
     """
-    rows = (payload.get("extra") or {}).get("strength_em") or []
-    src = next((r.get("src") for r in rows if r.get("src")), "")
-    note = _STRENGTH_SOURCE_NOTE.get(src)
-    return [note] if note else []
+    extra = payload.get("extra") or {}
+    rows = extra.get("strength_em") or []
+    meta = extra.get("strength_meta") or {}
+    src = str(meta.get("src") or next((r.get("src") for r in rows if r.get("src")), ""))
+    pool, total, hit = meta.get("pool"), meta.get("total"), meta.get("hit")
+    if src == "同花顺全量":
+        head = (
+            f"口径：同花顺概念板块指数（全量 {pool} 个板块），"
+            if pool
+            else "口径：同花顺概念板块指数（全量），"
+        ) + "与「涨停家数前 20」是同一套指数、同一口径。"
+    else:
+        head = _STRENGTH_SOURCE_NOTE.get(src)
+    if not head:
+        return []
+    if total and hit is not None:
+        head += f"当日 {total} 条主线命中 {hit} 条。"
+    return [head]
 
 def _strength_lines(payload: Dict[str, Any]) -> List[str]:
     """主线强度：页面与推送读同一份行，不在这里另算一遍。"""
