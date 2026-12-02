@@ -2639,7 +2639,7 @@ _STRENGTH_ALIASES = {
     "农业": ("农业种植", "农牧饲渔", "种业", "转基因"),
     "机器人": ("机器人概念", "人形机器人", "机器人"),
     "AI应用": ("AI应用", "多模态AI", "AI语料", "AIGC概念"),
-    "算力": ("算力概念", "东数西算", "算力租赁", "云计算"),
+    "算力": ("算力概念", "东数西算(算力)", "东数西算", "算力租赁", "云计算"),
 }
 
 
@@ -2674,14 +2674,101 @@ def _prev_trade_date(payload: Dict[str, Any], date: str) -> str:
     return max(dates) if dates else ""
 
 
+# 同花顺概念板块指数：data.10jqka 的公开 JSON，不需要 hexin-v 签名、不需要 cookie。
+# 行情中心的 /gn/detail/ 列表页有 chameleon 签名墙（401），这条接口没有。
+_THS_BLOCK_TOP_URL = (
+    "https://data.10jqka.com.cn/dataapi/limit_up/block_top"
+    "?filter=HS,GEM2STAR&date={date}"
+)
+_THS_BLOCK_TOP_REFERER = (
+    "https://data.10jqka.com.cn/datacenterph/limitup/limtupInfo.html"
+)
+
+
+def _ths_block_top(date: str) -> Optional[List[Dict[str, Any]]]:
+    """同花顺概念板块指数当日涨幅，按涨停家数排的前 20 个板块。
+
+    字段 ``change`` 是同花顺自编板块指数的涨跌幅，与东财 ``concept_flow`` 是
+    同一类东西——第三方编制的板块指数，不是交易所发布的官方指数（交易所不发
+    "华为昇腾""算力租赁"这种概念指数）。两家编制方不同，数字不可互换。
+
+    覆盖范围只有当日涨停家数前 20，不是全市场 390 个概念，调用方要按命中率
+    决定是否降级到东财全量。返回 ``None`` 表示接口没通，``[]`` 表示通了但没数据。
+    """
+    ymd = str(date or "").replace("-", "").strip()
+    if len(ymd) != 8 or not ymd.isdigit():
+        print(f"strength: 同花顺 block_top 日期非法 {date!r}", file=sys.stderr)
+        return None
+    req = urllib.request.Request(
+        _THS_BLOCK_TOP_URL.format(date=ymd),
+        headers={
+            "User-Agent": UA,
+            "Referer": _THS_BLOCK_TOP_REFERER,
+            "Accept": "application/json, text/plain, */*",
+        },
+    )
+    started = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            raw = resp.read()
+    except Exception as exc:  # noqa: BLE001 - 缺一块，不是整份晚报失败
+        print(f"strength: 同花顺 block_top 请求失败: {exc}", file=sys.stderr)
+        return None
+    try:
+        data = json.loads(raw.decode("utf-8", "replace"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"strength: 同花顺 block_top 解析失败: {exc}", file=sys.stderr)
+        return None
+    # status_code=0 是成功；不能写成 `or -1`，0 会被当成假值，成功反被判成失败。
+    try:
+        status = int(data.get("status_code"))
+    except (TypeError, ValueError):
+        status = -1
+    if status != 0:
+        print(f"strength: 同花顺 block_top status_code={status}", file=sys.stderr)
+        return None
+    boards: List[Dict[str, Any]] = []
+    for b in data.get("data") or []:
+        name = str(b.get("name") or "").strip()
+        if not name:
+            continue
+        try:
+            pct = float(b.get("change"))
+        except (TypeError, ValueError):
+            continue
+        boards.append(
+            {
+                "name": name,
+                "pct": pct,
+                "limit_up": int(b.get("limit_up_num") or 0),
+                "continuous": int(b.get("continuous_plate_num") or 0),
+            }
+        )
+    print(
+        f"strength: 同花顺 block_top {len(boards)} 个板块 "
+        f"{len(raw) // 1024}KB {time.time() - started:.1f}s",
+        file=sys.stderr,
+    )
+    return boards
+
+
 def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]:
-    """主线在东财概念板块里的当日涨跌幅，条长按涨跌幅绝对值归一。
+    """主线在概念板块里的当日涨跌幅，条长按涨跌幅绝对值归一。
 
-    数据源是东财概念板块，与 kpi、龙虎榜同一套行情。连板网的 #s-strength 不再
-    使用——它的板块集合和它自己的主线趋势对不上，也没有公开算法。
+    板块涨幅按「同花顺 → 东财 → 连板网」三级降级取：
 
-    返回值分三种：``None`` 接口没通（调用方回退连板网那份），``[]`` 接口通了但
-    一条主线都没对上板块（故障与匹配问题要分开看日志），否则是按涨幅降序的行。
+    1. 同花顺 ``block_top``：免签名公开 JSON，带涨停家数，但只覆盖当日涨停家数
+       前 20 的板块。
+    2. 东财 ``concept_flow``：全市场概念板块，覆盖最全，但 12-01 起频繁 502 与
+       连接重置。
+    3. 连板网 ``#s-strength``：前两级都拿不到时回退，由调用方保留原值。
+
+    同花顺命中不到一半主线时整块改用东财，不把两家的数字混在同一张表里——
+    同花顺与东财各编各的板块指数，同一行混两种口径，读者无从核对。
+
+    返回值分三种：``None`` 两级接口都没通（调用方回退连板网那份），``[]`` 接口
+    通了但一条主线都没对上板块（故障与匹配问题要分开看日志），否则是按涨幅
+    降序的行，每行带 ``src`` 标明这一块用的是哪家口径。
     """
     lines = (payload.get("matrix") or {}).get("lines") or []
     themes = [
@@ -2691,32 +2778,69 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     ]
     if not themes:
         return []
-    try:
-        boards = eastmoney.concept_flow()
-    except Exception as exc:  # noqa: BLE001 - 缺一块，不是整份晚报失败
-        print(f"strength: 东财概念板块失败，回退连板网: {exc}", file=sys.stderr)
-        return None
+
+    def _rows_for(boards: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        used: set = set()
+        for theme in themes:
+            hit, matched = _concept_match(theme, boards)
+            if hit is None:
+                print(f"strength: {theme} 未匹配到板块", file=sys.stderr)
+                continue
+            # 同一条线在 matrix 里会有带括号和不带括号两条（AI应用 / AI应用(AI视频)），
+            # 落到同一个板块时只留先出现的那条，不把同一个数字印两遍。
+            if matched in used:
+                continue
+            used.add(matched)
+            out.append({"name": theme, "value": float(hit["pct"]), "matched": matched})
+        return out
+
+    got_source = False
     rows: List[Dict[str, Any]] = []
-    used: set = set()
-    for theme in themes:
-        hit, matched = _concept_match(theme, boards)
-        if hit is None:
-            print(f"strength: {theme} 未匹配到东财概念板块", file=sys.stderr)
-            continue
-        # 同一条线在 matrix 里会有带括号和不带括号两条（AI应用 / AI应用(AI视频)），
-        # 落到同一个板块时只留先出现的那条，不把同一个数字印两遍。
-        if matched in used:
-            continue
-        used.add(matched)
-        rows.append({"name": theme, "value": float(hit["pct"]), "matched": matched})
+    src = ""
+
+    # 第一级：同花顺
+    ths_boards = _ths_block_top(str(payload.get("date") or ""))
+    if ths_boards is not None:
+        got_source = True
+        rows = _rows_for(ths_boards)
+        src = "同花顺"
+
+    # 同花顺只覆盖涨停家数前 20，主线里「昨天有、今天没涨停」的那几条不在其中。
+    # 命中不到一半就整块换东财全量板块，避免半张表没有数字。
+    if len(rows) * 2 < len(themes):
+        print(
+            f"strength: 同花顺命中 {len(rows)}/{len(themes)} 不足半数，降级东财",
+            file=sys.stderr,
+        )
+        try:
+            em_boards = eastmoney.concept_flow()
+        except Exception as exc:  # noqa: BLE001 - 缺一块，不是整份晚报失败
+            print(f"strength: 东财概念板块失败: {exc}", file=sys.stderr)
+            em_boards = None
+        if em_boards:
+            got_source = True
+            em_rows = _rows_for(em_boards)
+            print(
+                f"strength: 东财命中 {len(em_rows)}/{len(themes)}",
+                file=sys.stderr,
+            )
+            if len(em_rows) >= len(rows):
+                rows, src = em_rows, "东财"
+
     if not rows:
-        print("strength: 东财概念板块 0 行，本块留空", file=sys.stderr)
-        return []
+        if got_source:
+            print(f"strength: {src or '板块源'} 0 行，本块留空", file=sys.stderr)
+            return []
+        print("strength: 同花顺与东财都没通，回退连板网", file=sys.stderr)
+        return None
+
     rows.sort(key=lambda r: -r["value"])
-    # 一行汇总写进日志：周一核对东财与连板网的差异时，grep 一次就能看到每条主线
-    # 落到了哪个板块、取的是多少。
+    # 一行汇总写进日志：核对同花顺与东财的差异时，grep 一次就能看到每条主线
+    # 落到了哪个板块、取的是多少、用的哪家口径。
     print(
-        "strength: " + " · ".join(f"{r['name']}→{r['matched']} {r['value']:+.1f}%" for r in rows),
+        f"strength[{src}]: "
+        + " · ".join(f"{r['name']}→{r['matched']} {r['value']:+.1f}%" for r in rows),
         file=sys.stderr,
     )
     top = max(abs(r["value"]) for r in rows) or 1.0
@@ -2725,9 +2849,27 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         # 涨跌幅和条长是两个维度，颜色分涨跌、长度分幅度，读者不用换算。
         r["bar"] = max(2, min(100, int(round(abs(r["value"]) / top * 100))))
         r["pct"] = pct_text(r["value"])
+        r["src"] = src
         del r["value"]
     return rows
 
+
+_STRENGTH_SOURCE_NOTE = {
+    "同花顺": "口径：同花顺概念板块指数，只覆盖当日涨停家数前 20 的板块；未进前 20 的主线不显示涨幅。",
+    "东财": "口径：东方财富概念板块指数，全市场概念板块。",
+}
+
+
+def _strength_note(payload: Dict[str, Any]) -> List[str]:
+    """主线强度用的是哪家板块指数，在表头交代一次。
+
+    同花顺与东财各编各的板块指数，数字不可互换；读者要拿这个涨幅去页面上对，
+    得先知道看的是哪一家。
+    """
+    rows = (payload.get("extra") or {}).get("strength_em") or []
+    src = next((r.get("src") for r in rows if r.get("src")), "")
+    note = _STRENGTH_SOURCE_NOTE.get(src)
+    return [note] if note else []
 
 def _strength_lines(payload: Dict[str, Any]) -> List[str]:
     """主线强度：页面与推送读同一份行，不在这里另算一遍。"""
@@ -3217,7 +3359,7 @@ def data_markdown(
     mark = len(chunks)
     sec("主力资金", _flow_lines(payload))
     sec("主线追踪", _matrix_lines(payload))
-    sec("主线强度", _strength_lines(payload))
+    sec("主线强度", _strength_note(payload) + _strength_lines(payload))
     sec("龙虎榜 · 题材归属", _lhb_lines(payload))
     sec("监管异动", _regulatory_lines(payload))
     if len(chunks) > mark:

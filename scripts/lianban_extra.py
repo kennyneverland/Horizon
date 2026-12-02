@@ -1446,8 +1446,16 @@ def _strength_html(payload: Dict[str, Any]) -> str:
         "</div>"
         for x in strength
     )
+    # 板块指数有两家编制方，数字不可互换，表头得让读者知道看的是哪一家。
+    src = next((x.get("src") for x in strength if x.get("src")), "")
+    if src == "同花顺":
+        hint = "同花顺概念板块指数 · 只覆盖当日涨停家数前 20 的板块 · 从上到下由强到弱"
+    elif src == "东财":
+        hint = "东方财富概念板块指数 · 全市场概念板块 · 从上到下由强到弱"
+    else:
+        hint = "板块今日涨跌幅，从上到下由强到弱"
     return (
-        "<h2>主线强度</h2><p class='hint'>板块今日涨跌幅，从上到下由强到弱</p>"
+        f"<h2>主线强度</h2><p class='hint'>{hint}</p>"
         f"<div class='stg'>{chips}</div>"
     )
 
