@@ -1,13 +1,15 @@
 name: Data size
 
-# 每月 1 号 09:00（北京）量一次落盘体积。GitHub 对仓库的建议上限是 1 GB、单文件
-# 50 MB 起警告 100 MB 拒收，而晚报每天往 data/market_history 与 data/zt_pool 各写
-# 一份，不看着就会慢慢长。这一步只做一件事：把当月体积、较上月的增量、增长最快
-# 的目录、最大的单文件写进 summary 并推一张卡片；越线则让 job 变红，GitHub 会发信。
+# 每月最后一个周日 20:00（北京）量一次落盘体积。GitHub 对仓库的建议上限是 1 GB、
+# 单文件 50 MB 起警告 100 MB 拒收，而早报每天写 data/analysis、晚报每天写
+# data/market_history 与 data/zt_pool，不看着就会慢慢长。
+#
+# cron 表达不了「每月最后一个周日」，只能每周日都起来，由第一步按日期自己判：
+# 今天 +7 天已经跨月，今天就是这个月最后一个周日。
 on:
   schedule:
-    # UTC 01:00 = 北京 09:00。与早报 09:40、晚报 18:30、题材池 00:00 都不撞。
-    - cron: "0 1 1 * *"
+    # UTC 12:00 = 北京 20:00。晚报兜底 cron 是 UTC 12:00 的周一到周五，周日不撞。
+    - cron: "0 12 * * 0"
   workflow_dispatch:
 
 concurrency:
@@ -28,9 +30,32 @@ jobs:
         with:
           python-version: "3.12"
 
+      # 手动 dispatch 一律放行：回补与重跑不该被自己的闸挡住。
+      - name: Decide whether this is the last Sunday
+        id: gate
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+            echo "手动触发，跳过最后一个周日的判定"
+            exit 0
+          fi
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime, sys
+          cst = datetime.timezone(datetime.timedelta(hours=8))
+          today = datetime.datetime.now(cst).date()
+          last = (today + datetime.timedelta(days=7)).month != today.month
+          print("run=" + ("yes" if last else "no"))
+          print(
+              f"{today}: {'last Sunday of the month' if last else 'not the last Sunday'}",
+              file=sys.stderr,
+          )
+          PY
+
       # 报告同时进 run 日志和 step summary：前者随手能翻，后者在 Actions 首页
       # 直接展开就能看，不必点进某一次 run。
       - name: Measure the data folder
+        if: steps.gate.outputs.run == 'yes'
         env:
           HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
         run: |
@@ -41,6 +66,7 @@ jobs:
       # 体积记录要跨月可比，就必须留在仓库里：runner 是一次性的，不提交回 main，
       # 下个月就没有「较上月」这个参照。
       - name: Commit the size log
+        if: steps.gate.outputs.run == 'yes'
         run: |
           set -euo pipefail
           if [ -z "$(git status --porcelain data/size_log.jsonl 2>/dev/null)" ]; then
@@ -72,4 +98,5 @@ jobs:
 
       # 放在最后：先让体积记录落库，再因为越线把 job 标红。
       - name: Fail when a limit is crossed
+        if: steps.gate.outputs.run == 'yes'
         run: python3 scripts/data_size.py --check

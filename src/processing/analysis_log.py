@@ -149,7 +149,10 @@ def write_analysis_log(
     *,
     default_profile: str = "unclassified",
     today: Optional[str] = None,
-    keep_days: Optional[int] = 30,
+    # 原先 30 天：一个月够看「阈值是不是定高了」。但新闻质量要等市场走完
+    # D+1/D+3 才核得动，一条新闻的题材判断对不对往往一个季度才看得出，30 天
+    # 连一次完整复盘都不够。改成一年：按 591 条/天、约 290 KB/天算，约 70 MB/年。
+    keep_days: Optional[int] = 365,
     console: Any = None,
 ) -> Optional[Path]:
     """Write one JSON line per analysed item, and return the file's path.

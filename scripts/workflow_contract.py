@@ -59,12 +59,14 @@ CONTRACTS: Dict[str, Dict] = {
         "steps": {},
     },
     ".github/workflows/data-size.yml": {
-        # 每月 1 号 09:00 Asia/Shanghai。只量体积，不与任何日报争时间。
-        "cron": ["0 1 1 * *"],
+        # 每周日 20:00 Asia/Shanghai 起来，由 gate 步判「今天是不是本月最后一个
+        # 周日」；cron 表达不了「最后一个周日」，所以契约锁的是这个每周日表达式。
+        "cron": ["0 12 * * 0"],
         "jobs": ["size"],
         "gated": {},
         "steps": {
             "size": [
+                "Decide whether this is the last Sunday",
                 "Measure the data folder",
                 "Commit the size log",
                 "Fail when a limit is crossed",
