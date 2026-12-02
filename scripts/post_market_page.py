@@ -1079,11 +1079,26 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
     date = kpi.get("date") or ""
 
     line_rows = []
+    faded_rows = []
     for l in lines:
         # Two shapes matter after the close: lines that drew limit-ups today,
         # and lines that had them yesterday and lost them. A line dark for two
         # sessions is history, and the page is about tomorrow.
         if l["today"] == 0 and l["prev"] == 0:
+            continue
+        if l["today"] == 0:
+            # 昨日有、今日归零：不是今天的主线，单独放「今日 0 涨停」，
+            # 不让 0 家涨停的行混进主线表被读成今日主线。
+            faded_rows.append(
+                "<li class='line faded'>"
+                f"<div class='line-h'><b>{_esc(l['line'])}</b>"
+                "<span class='tag mute'>今日 0 涨停</span></div>"
+                f"<div class='line-n'>昨日 {l['prev']} 家 → 今日 <b>0</b> 家"
+                f"{' · 显著降温' if l['prev'] >= 5 else ''} · "
+                f"当日涨停数<span class='down'>{l['delta1']:+d}</span> · "
+                f"3日涨停数<span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "
+                f"连续 {l['streak']} 天</div></li>"
+            )
             continue
         line_rows.append(
             "<li class='line'>"
@@ -1156,6 +1171,11 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
         if line_rows
         else ""
     )
+
+    if faded_rows:
+        lines_section += (
+            f"<h2>今日 0 涨停</h2><ul class=\"lines\">{''.join(faded_rows)}</ul>"
+        )
 
     # The model returns verdicts, not prose blocks: a headline that states the
     # call, four sections that each defend one, three buckets of names to watch,

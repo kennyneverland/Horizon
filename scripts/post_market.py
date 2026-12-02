@@ -3064,9 +3064,18 @@ def _matrix_lines(payload: Dict[str, Any]) -> List[str]:
     if target and dates and dates[0] != target:
         return [f"（矩阵最新为 {dates[0]}，{target} 当日未定版，本节暂缺）"]
     out = []
+    faded = []
     for row in matrix.get("lines") or []:
         today, prev = row.get("today", 0), row.get("prev", 0)
         if today == 0 and prev == 0:
+            continue
+        if today == 0:
+            # 昨日有、今日归零：单独归到「今日 0 涨停」，不混进主线表。
+            faded.append(
+                f"- **{row['line']}** 昨日 {prev} 家 → 今日 0 家"
+                f"{' · 显著降温' if prev >= 5 else ''}"
+                f"（当日涨停数{row['delta1']:+d} · 连续 {row['streak']} 天）"
+            )
             continue
         bits = [
             f"昨 {prev}",
@@ -3078,6 +3087,10 @@ def _matrix_lines(payload: Dict[str, Any]) -> List[str]:
         out.append(f"- **{row['line']}** {today} 家涨停（" + " · ".join(bits) + "）")
         if len(out) >= 8:
             break
+    if faded:
+        out.append("")
+        out.append("今日 0 涨停：")
+        out.extend(faded)
     return out
 
 
