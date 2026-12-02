@@ -64,4 +64,3 @@ PULLBACK_GAIN60    = 30.0
 
 早报的「优选蓄势」另有一道 `PREFILTER_GAIN60_MAX = 30.0`（`post_market.py`），
 在解析第三方模板时就剔掉 60 日涨幅超过 30% 的票——那不是蓄势，是已经涨过一段。
-<!-- AIGC: {"Label":"1","ContentProducer":"001191110000802100433B10002","ProduceID":"369716489411119_1796207186_b66c9a4f8a8b89fcf79e14f4dfe45f58","ReservedCode1":"c125ec60101563f6b5bae3b3792a8905f937d3f76eecfbb42cecc13376087437","ContentPropagator":"001191110000802100433B10002","PropagateID":"369716489411119_1796207186_b66c9a4f8a8b89fcf79e14f4dfe45f58","ReservedCode2":"c125ec60101563f6b5bae3b3792a8905f937d3f76eecfbb42cecc13376087437"} -->
