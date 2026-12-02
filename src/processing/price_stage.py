@@ -21,6 +21,10 @@ from typing import Any, Dict, Optional, Tuple
 logger = logging.getLogger(__name__)
 
 KLINE_URL = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
+SINA_KLINE = (
+    "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php"
+    "/CN_MarketData.getKLineData"
+)
 UA = "Mozilla/5.0 (compatible; Horizon/1.0)"
 # 只对网络错误退避重试：次新股与坏代码重试多少次都是同一个结果。
 RETRY_DELAYS = (0.3, 0.9)
@@ -45,7 +49,7 @@ def limit_up_pct(code: str) -> float:
     return 10.0
 
 
-def _fetch_closes(code: str) -> Tuple[list, str]:
+def _fetch_closes_em(code: str) -> Tuple[list, str]:
     """取最近若干根日线收盘。返回（收盘序列，原因）。"""
     query = urllib.parse.urlencode(
         {
@@ -82,6 +86,62 @@ def _fetch_closes(code: str) -> Tuple[list, str]:
         logger.warning("kline(%s) failed: empty klines", code)
         return [], "bad_code"
     return closes, "ok"
+
+
+def _sina_symbol(code: str) -> str:
+    """6 位代码 → 新浪的 sh／sz／bj 前缀。北交所 92 开头要先于沪市 9 判断。"""
+    code = str(code or "").strip()
+    if code.startswith("92") or code.startswith(("4", "8")):
+        return "bj" + code
+    if code.startswith(("6", "9")):
+        return "sh" + code
+    return "sz" + code
+
+
+def _fetch_closes_sina(code: str) -> Tuple[list, str]:
+    """新浪日线兜底。这个接口不返回复权价：窗口内没有除权日时与前复权一致，
+    跨到 5–7 月除权季时，除权当天的跳空会让 gain60／from_high 偏一点。
+    东财连得上时优先走东财，就是为了拿到复权价。"""
+    url = (
+        f"{SINA_KLINE}?symbol={_sina_symbol(code)}"
+        f"&scale=240&ma=no&datalen={FETCH_BARS}"
+    )
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            rows = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception as exc:  # noqa: BLE001 - 少一只不影响别的
+        logger.warning("kline(%s) sina failed: %s", code, exc)
+        return [], "net_error"
+    if not isinstance(rows, list):
+        return [], "bad_code"
+    closes = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        try:
+            closes.append(float(row.get("close")))
+        except (TypeError, ValueError):
+            continue
+    if not closes:
+        return [], "bad_code"
+    return closes, "ok"
+
+
+def _fetch_closes(code: str) -> Tuple[list, str]:
+    """东财优先，失败立刻换新浪。
+
+    2026-12-01 晚报 26 只票在东财上 0 只取到（502 与连接重置），12-02 沙箱复现
+    同一个错。东财整段不可用时不能对它重试，换源比退避有用。两个源都拿不到
+    才返回失败，``bad_code`` 也照样试一次新浪——两家收录口径不完全一致。
+    """
+    closes, reason = _fetch_closes_em(code)
+    if closes:
+        return closes, "ok"
+    alt, alt_reason = _fetch_closes_sina(code)
+    if alt:
+        return alt, "ok"
+    return [], reason if reason == "net_error" else alt_reason
 
 
 def stage(code: str) -> Tuple[Optional[Dict[str, Any]], str]:

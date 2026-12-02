@@ -267,6 +267,23 @@ class FocusWindow:
             "limit_up": None,
         }
 
+    def is_risky(self, name: str) -> bool:
+        """是否在监管异动名单里（交易所已点名）。
+
+        早报的题材成分股也要走这一道：名单上的票刚被点名，第二天还挂进某个
+        题材的成员列表，等于把风险标的当机会。四档筛子用的是同一个名单。
+        """
+        return _ticker_key(name) in self._risk
+
+    def needs_stage(self, name: str) -> bool:
+        """这只票的位置数据会不会被用到：只有补涨与蓄势看位置。
+
+        主攻与活跃不筛位置，取来也是白花一次 HTTP——池子里一百多只票，早报
+        本来就要跑四十多分钟，不能在这里再添两分钟。
+        """
+        cat, _, _ = self._primary(name)
+        return cat in ("补涨", "蓄势")
+
     def drop_reason(self, name: str) -> Optional[str]:
         """返回剔除原因；空表示留下。监管名单先于一切。"""
         if _ticker_key(name) in self._risk:
@@ -298,8 +315,11 @@ class FocusWindow:
         ``fetch`` 收名字、返回 ``price_stage.stage()`` 的第一个返回值；取不到返回
         None，此时该票保留台账里的旧值，不因为取数失败就被误删。
         """
-        ok = miss = 0
+        ok = miss = skipped = 0
         for name in self._count:
+            if not self.needs_stage(name):
+                skipped += 1
+                continue
             hit = fetch(name)
             if hit:
                 self._stage[name] = hit
@@ -308,7 +328,9 @@ class FocusWindow:
                 miss += 1
         if miss:
             logger.warning("Focus stage: %d 只取到前收位置，%d 只沿用台账旧值", ok, miss)
-        return {"ok": ok, "miss": miss}
+        if skipped:
+            logger.warning("Focus stage: 跳过 %d 只不筛位置的票（主攻／活跃）", skipped)
+        return {"ok": ok, "miss": miss, "skipped": skipped}
 
     # ---------- 对外 ----------
 
