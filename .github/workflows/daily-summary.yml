@@ -285,7 +285,16 @@ jobs:
             exit 0
           fi
           pip install --disable-pip-version-check -q "playwright==1.65.2"
-          python -m playwright install --with-deps chromium
+          # --with-deps 每次要 apt 装一批系统库，12-02 实测 3 分 58 秒
+          # （01:40:26 → 01:44:24），而浏览器本体是缓存命中的。ubuntu-24.04
+          # runner 镜像通常已带 chromium 需要的库，先只装本体省这四分钟；
+          # 起一次空浏览器验证，起不来再补 --with-deps 重装一次——宁可多花
+          # 四分钟，也不能因为缺一个 so 把长图整个丢掉。
+          python -m playwright install chromium
+          if ! python -c "from playwright.sync_api import sync_playwright as s; p=s().start(); b=p.chromium.launch(); b.close(); p.stop()" 2>/dev/null; then
+            echo "chromium 起不来，补装系统依赖"
+            python -m playwright install --with-deps chromium
+          fi
           Y=$(date +%Y); M=$(date +%m); D=$(date +%d)
           # 通知标题里的星期跟着当天走：1=周一 … 7=周日。
           case $(date +%u) in
