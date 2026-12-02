@@ -58,6 +58,19 @@ CONTRACTS: Dict[str, Dict] = {
         "gated": {"matrix": "guard"},
         "steps": {},
     },
+    ".github/workflows/data-size.yml": {
+        # 每月 1 号 09:00 Asia/Shanghai。只量体积，不与任何日报争时间。
+        "cron": ["0 1 1 * *"],
+        "jobs": ["size"],
+        "gated": {},
+        "steps": {
+            "size": [
+                "Measure the data folder",
+                "Commit the size log",
+                "Fail when a limit is crossed",
+            ],
+        },
+    },
 }
 
 

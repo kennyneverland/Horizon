@@ -53,6 +53,8 @@ FILES = (
     ".github/workflows/mainline-matrix.yml",
     ".github/workflows/push-longimage.yml",
     ".github/workflows/deploy-docs.yml",
+    "scripts/data_size.py",
+    ".github/workflows/data-size.yml",
 )
 
 HEADER = (
