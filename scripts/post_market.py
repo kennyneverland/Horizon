@@ -2949,12 +2949,12 @@ def _ths_block_all() -> Optional[List[Dict[str, Any]]]:
 def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]:
     """主线在概念板块里的当日涨跌幅，条长按涨跌幅绝对值归一。
 
-    板块涨幅按「同花顺 block_top → 同花顺全量 → 东财 → 连板网」四级降级取：
+    板块涨幅按「同花顺全量 → 同花顺 block_top → 东财 → 连板网」四级降级取：
 
-    1. 同花顺 ``block_top``：免签名公开 JSON，带涨停家数，但只覆盖当日涨停家数
-       前 20 的板块。
-    2. 同花顺全量 ``gnzjl``：概念资金流页的 387 个板块，与 block_top 同一套指数、
-       涨跌幅逐条一致，用来补 block_top 覆盖不到的主线。
+    1. 同花顺全量 ``gnzjl``：概念资金流页的 387 个板块，与 block_top 同一套指数、
+       涨跌幅逐条一致，覆盖全部概念板块，每次晚报都拉。
+    2. 同花顺 ``block_top``：免签名公开 JSON，带涨停家数，但只覆盖当日涨停家数
+       前 20 的板块；全量一页都没通时兜底。
     3. 东财 ``concept_flow``：全市场概念板块，覆盖最全，但 12-01 起对 GitHub
        Actions 的出口频繁 502（国内直连正常，海外出口被 push2 的 CDN 断开）。
     4. 连板网 ``#s-strength``：前三级都拿不到时回退，由调用方保留原值。
@@ -2995,30 +2995,31 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     rows: List[Dict[str, Any]] = []
     src = ""
 
-    # 第一级：同花顺
-    ths_boards = _ths_block_top(str(payload.get("date") or ""))
-    if ths_boards is not None:
+    # 第一级：同花顺全量（387 个板块）。与 block_top 是同一套概念指数、涨跌幅逐条
+    # 一致，覆盖全部概念，所以每次都拉，不按命中率决定要不要拉——目标是 13 条能对
+    # 上几条就显示几条，不是「至少一半」。block_top 时代的半数门槛是为了「换源要
+    # 整块换」才设的，同口径的全量不存在混排，门槛不适用。
+    all_boards = _ths_block_all()
+    if all_boards:
         got_source = True
-        rows = _rows_for(ths_boards)
-        src = "同花顺"
+        rows = _rows_for(all_boards)
+        src = "同花顺全量"
+        print(
+            f"strength: 同花顺全量命中 {len(rows)}/{len(themes)}",
+            file=sys.stderr,
+        )
 
-    # 同花顺 block_top 只覆盖涨停家数前 20，主线里「昨天有、今天没涨停」的那几条
-    # 不在其中。命中不到一半时，先用同花顺自己的全量板块补齐（387 个，与 block_top
-    # 同一套概念指数、涨跌幅逐条一致），补不齐再换东财。
-    if len(rows) * 2 < len(themes):
-        all_boards = _ths_block_all()
-        if all_boards:
+    # 全量一页都没通时才退回 block_top（1 次请求，只覆盖涨停家数前 20）。
+    if not rows:
+        ths_boards = _ths_block_top(str(payload.get("date") or ""))
+        if ths_boards is not None:
             got_source = True
-            all_rows = _rows_for(all_boards)
-            print(
-                f"strength: 同花顺全量命中 {len(all_rows)}/{len(themes)}",
-                file=sys.stderr,
-            )
-            if len(all_rows) > len(rows):
-                rows, src = all_rows, "同花顺全量"
+            rows = _rows_for(ths_boards)
+            src = "同花顺"
 
-    # 全量板块仍不到半数才换东财（全市场概念板块，覆盖最全，但 12-01 起对
-    # GitHub Actions 的出口频繁 502，见 _concept_strength 的说明）。
+    # 同花顺全量仍不到半数才整块换东财。这条门槛保留：东财与同花顺各编各的板块
+    # 指数，不能混排，只有同花顺明显覆盖不足时才值得整块换源（12-01 起 Actions
+    # 出口访问东财 push2 频繁 502，实际多半换不过去）。
     if len(rows) * 2 < len(themes):
         print(
             f"strength: 命中 {len(rows)}/{len(themes)} 不足半数，降级东财",
