@@ -1,0 +1,2 @@
+# 题材成员池目录。pool.json 由 scripts/build_theme_pool.py 每周日生成；
+# 这里留一个占位文件，好让 GitHub 的上传页面能定位到 data/theme_pool/。
