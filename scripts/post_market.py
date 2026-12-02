@@ -878,6 +878,52 @@ def _friday_poem_rule(date: Any) -> str:
         "四句七言，第一、二、四句押韵，顺着起承转合写今天的盘面。"
     )
 
+_POEM_FROM_RE = re.compile(r"——\s*《([^》]+)》")
+
+
+def _recent_poem_rule(date: Any, page_base: str, days: int = 7) -> str:
+    """最近几天晚报引过的诗，写进 prompt 让模型避开。
+
+    模型每次只看得到当天的输入，不知道前一天用了哪一首；11-30 与 12-01 的盘面
+    气质接近（高潮期极致分化 / 高潮后急退），两天都挑了李贺《雁门太守行》。
+    页面发布在 gh-pages，工作区里没有历史页，所以直接读已发布站点；取不到就返回
+    空串，不让一首诗的重复挡掉整份晚报。
+    """
+    base = str(page_base or "").rstrip("/")
+    if not base:
+        return ""
+    try:
+        today = datetime.strptime(str(date or "")[:10], "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return ""
+    used: List[str] = []
+    for back in range(1, days + 1):
+        day = (today - timedelta(days=back)).isoformat()
+        try:
+            req = urllib.request.Request(
+                f"{base}/{day}.html", headers={"User-Agent": UA}
+            )
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                html = resp.read().decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001 - 少一天不影响判断
+            continue
+        m = _POEM_FROM_RE.search(html)
+        if not m:
+            continue
+        title = m.group(1).strip()
+        if title and title not in used:
+            used.append(title)
+    if not used:
+        print("poem: 取不到历史页面，本次不做跨日去重", file=sys.stderr)
+        return ""
+    print("poem: 最近用过 " + "、".join(f"《{t}》" for t in used), file=sys.stderr)
+    return (
+        "- **最近几天已经用过这些诗，今天不许重复**："
+        + "、".join(f"《{t}》" for t in used)
+        + "。必须换一首；若当天气质与其中某一首确实相近，宁可换同气质另一首，"
+        "也不要重复。重复比选得不够贴更糟。"
+    )
+
 
 SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，不是数据播报。
 
@@ -940,6 +986,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 禁止复述页面上已有的表格。
 - poem 是开篇引子：优先用同一首诗里**完整的四句**（一首绝句全首，七绝 28 字或五绝 20 字）；整首气质对不上时，允许退到同一首诗里**相连的两句**（10 到 28 字）。只给诗句本身，不加作者、不加书名号、不加解释。不许从两首诗里各取一句拼起来，也不许把不相连的句子拼在一起。诗句连写，句间只用原诗的逗号句号，不要换行。出处拆成三项：poem_from 是《诗名》（带书名号）、poem_year 是创作年份（四位数字，拿不准就留空，绝对不许猜或编）、poem_by 是「诗人（朝代）」，例如 杜甫（唐）。
 - 选句的依据是你自己写的那四段：从盘面总结、重点信号、变动归因、趋势展望里体现的涨跌结构、资金去向、情绪阶段、市场宽度中，找出当天的内在气质，再按这个气质去找相符的一首——整首（退到两句时就是这两句）要和这四段的判断站在一起，不能与你自己写的盘面结论相反。退潮、普涨、分化、缩量各有各的句子，不要用放之四海皆可的励志句。优先用现成的真实诗句，一个字都不许改；实在找不到气质相符的，就自己写四句七言（一首七绝）——每句七个字、四句共二十八字，第一、二、四句押同一个韵，四句顺着起承转合走，仍须贴合上面四段的判断，不要写成通用励志句。自创时 poem_from 固定写 《无题》、poem_by 固定写 周鼎（今）、poem_year 留空，不许署别的名字，也不许写成「佚名」。{friday}
+{recent}
 - 禁止编造样本量、命中率、历史概率与形态统计；除了 next_day_base_rate 与 pct_rank_60d，任何统计数字都不许出现在正文里。
 - 输入里没有的东西就写"数据未提供"，不要用推测补齐，也不要把"没有这个消息"写成"没有催化"。
 
@@ -1941,7 +1988,12 @@ def _parse_read(text: str) -> Dict[str, Any]:
     return {"headline": "", "sections": [{"h": "", "p": p} for p in paras], "dissent": {"checks": [], "summary": ""}}
 
 
-def llm_read(payload: Dict[str, Any], conf: Dict[str, Any], timeout: float = 420.0) -> Dict[str, Any]:
+def llm_read(
+    payload: Dict[str, Any],
+    conf: Dict[str, Any],
+    timeout: float = 420.0,
+    page_base: str = "",
+) -> Dict[str, Any]:
     """Ask the model for the written read. A failure costs the page only that block."""
     key_env = conf.get("api_key_env") or "DASHSCOPE_API_KEY"
     api_key = os.environ.get(key_env, "").strip()
@@ -1952,7 +2004,11 @@ def llm_read(payload: Dict[str, Any], conf: Dict[str, Any], timeout: float = 420
     body = {
         "model": conf.get("model") or "qwen3.8-flash",
         "messages": [
-            {"role": "system", "content": SUMMARY_PROMPT.format(rule=ROTATION_RULE, friday=_friday_poem_rule(_payload_date(payload)))},
+            {"role": "system", "content": SUMMARY_PROMPT.format(
+                    rule=ROTATION_RULE,
+                    friday=_friday_poem_rule(_payload_date(payload)),
+                    recent=_recent_poem_rule(_payload_date(payload), page_base),
+                )},
             {"role": "user", "content": json.dumps(build_model_input(payload), ensure_ascii=False)},
         ],
         "temperature": 0.4,
@@ -3893,7 +3949,9 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     summary: Dict[str, Any] = {}
     if not args.no_llm:
-        summary = llm_read(payload, _load_ai_conf(Path(args.config)))
+        summary = llm_read(
+            payload, _load_ai_conf(Path(args.config)), page_base=args.base_url
+        )
 
     page_url = f"{args.base_url.rstrip('/')}/{date}.html"
     # 页面要把「题材 → 逐只成员」写进 next-day-brief JSON 块给早报读。theme_watch
