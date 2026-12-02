@@ -41,6 +41,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -309,19 +310,50 @@ def _name_code_map(payload: Dict[str, Any]) -> Dict[str, str]:
     return out
 
 
-def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
-    """60 日涨幅与距 60 日高点，用日线收盘算。
+_SINA_KLINE = (
+    "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php"
+    "/CN_MarketData.getKLineData"
+)
 
-    连板网那两列没标口径，这里统一按收盘价：涨幅取第 61 根到最新一根，
-    高点取最近 60 根收盘里的最高。个别票会和它差零点几个点。取不到返回
-    ``(None, reason)``，页面上就不显示这两项，不拿估算值填。
 
-    ``reason`` 把「没取到」分成三类，因为三类处置完全不同：``net_error`` 是接口
-    没连上，值得退避重试；``short_history`` 是上市不满 61 个交易日、本来就没有
-    60 日口径，重试多少次都一样；``bad_code`` 是代码在源站查不到或价格字段异常，
-    属于数据问题，同样不该重试——它的入口有三处：空 K 线、HTTP 400/404、价格字段 ≤ 0。三类混成一个 None 时，日志只剩一句「N 只未取到」，
-    每次都要人工翻接口日志才知道该不该重试。
-    """
+def _sina_symbol(code: str) -> str:
+    """6 位代码 → 新浪的 sh／sz／bj 前缀。北交所 92 开头要先于沪市 9 判断。"""
+    code = str(code or "").strip()
+    if code.startswith("92") or code.startswith(("4", "8")):
+        return "bj" + code
+    if code.startswith(("6", "9")):
+        return "sh" + code
+    return "sz" + code
+
+
+def _stage_from_closes(
+    closes: List[float], code: str, source: str
+) -> Tuple[Optional[Dict[str, str]], str]:
+    """收盘序列 → 今日／60 日涨幅／距 60 日高点。两个源共用这一套口径。"""
+    if not closes:
+        # 一根 K 线都没有：这个代码在源站查不到（写错、退市、换了市场），不是次新股。
+        print(f"kline({code}) {source}: empty klines", file=sys.stderr)
+        return None, "bad_code"
+    if len(closes) < 61:
+        return None, "short_history"
+    last, base, high = closes[-1], closes[-61], max(closes[-60:])
+    prev = closes[-2]
+    if base <= 0 or high <= 0 or prev <= 0:
+        print(
+            f"kline({code}) {source}: non-positive price (base={base} high={high} prev={prev})",
+            file=sys.stderr,
+        )
+        return None, "bad_code"
+    return {
+        "today": f"{(last / prev - 1) * 100:+.1f}%",
+        "gain60": f"{(last / base - 1) * 100:+.1f}%",
+        "from_high": f"{(last / high - 1) * 100:+.1f}%",
+    }, "ok"
+
+
+def _kline_60_em(code: str) -> Tuple[Optional[Dict[str, str]], str]:
+    """东财日线（前复权）。2026-12-01 在 Actions 上整段失败：502、TLS 握手超时、
+    连接被断开，26 只一只没取到，所以它不再是唯一来源，见 ``_kline_60_sina``。"""
     query = urllib.parse.urlencode(
         {
             "secid": _secid(code),
@@ -337,15 +369,12 @@ def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
         with urllib.request.urlopen(req, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8", "replace"))
     except urllib.error.HTTPError as exc:  # noqa: BLE001 - 少一只不影响别的
-        # 400/404 是「源站没有这个代码」：重试不会把退市股变出来。5xx / 403 / 429
-        # 才是网络或限流，那才值得再试两次。
-        # 429 是限流：0.3/0.9 秒之后再来几乎必然再被限，还会加重限流。现在沿用重试
-        # 只因没有任何 429 命中记录；等有了，改成秒级退避或不重试（见 A4b 复盘 P2.5）。
+        # 400/404 是「源站没有这个代码」：重试不会把退市股变出来。
         reason = "bad_code" if exc.code in (400, 404) else "net_error"
-        print(f"kline({code}) failed: {exc}", file=sys.stderr)
+        print(f"kline({code}) em failed: {exc}", file=sys.stderr)
         return None, reason
     except Exception as exc:  # noqa: BLE001 - 少一只不影响别的
-        print(f"kline({code}) failed: {exc}", file=sys.stderr)
+        print(f"kline({code}) em failed: {exc}", file=sys.stderr)
         return None, "net_error"
     closes: List[float] = []
     for line in (data.get("data") or {}).get("klines") or []:
@@ -356,31 +385,59 @@ def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
             closes.append(float(parts[1]))
         except ValueError:
             continue
-    if not closes:
-        # 一根 K 线都没有：这个代码在源站查不到（写错、退市、换了市场），不是次新股。
-        # 让 short_history 吞掉它，日志就会把「代码错了」讲成「上市不满 61 天」。
-        print(f"kline({code}) failed: empty klines", file=sys.stderr)
-        return None, "bad_code"
-    if len(closes) < 61:
-        return None, "short_history"
-    last, base, high = closes[-1], closes[-61], max(closes[-60:])
-    prev = closes[-2]
-    if base <= 0 or high <= 0 or prev <= 0:
-        print(
-            f"kline({code}) failed: non-positive price (base={base} high={high} prev={prev})",
-            file=sys.stderr,
-        )
-        return None, "bad_code"
-    return {
-        "today": f"{(last / prev - 1) * 100:+.1f}%",
-        "gain60": f"{(last / base - 1) * 100:+.1f}%",
-        "from_high": f"{(last / high - 1) * 100:+.1f}%",
-    }, "ok"
+    return _stage_from_closes(closes, code, "em")
 
 
-# 只对 net_error 退避重试：两次，合计 1.2 秒。次新与坏代码重试多少次都是同一个结果，
-# 整趟晚报不该为它们多花时间。
-_KLINE_RETRY_DELAYS = (0.3, 0.9)
+def _kline_60_sina(code: str) -> Tuple[Optional[Dict[str, str]], str]:
+    """新浪日线兜底，与东财同一套 60 日收盘口径。
+
+    这个接口不返回复权价：60 日窗口内没有除权日时与前复权一致；窗口跨到
+    5–7 月除权季时，除权当天的跳空会让 gain60／from_high 偏一点。东财连得上
+    时优先走东财，就是为了拿到复权价。
+    """
+    sym = _sina_symbol(code)
+    url = f"{_SINA_KLINE}?symbol={sym}&scale=240&ma=no&datalen=70"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            rows = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"kline({code}) sina failed: {exc}", file=sys.stderr)
+        return None, "net_error"
+    if not isinstance(rows, list):
+        print(f"kline({code}) sina failed: unexpected payload", file=sys.stderr)
+        return None, "bad_code"
+    closes: List[float] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        try:
+            closes.append(float(row.get("close")))
+        except (TypeError, ValueError):
+            continue
+    return _stage_from_closes(closes, code, "sina")
+
+
+def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
+    """60 日位置：东财优先，失败立刻换新浪。
+
+    东财整段不可用时不能对它重试——2026-12-01 26 只票各试 3 次，白等 78 次
+    TLS 超时。两个源都拿不到才返回失败，``short_history`` 不换源（东财已经
+    拿到数据，只是不够 61 根，换源也是同一个结果）。
+    """
+    hit, reason = _kline_60_em(code)
+    if hit:
+        return hit, "ok"
+    if reason == "short_history":
+        return None, reason
+    alt, alt_reason = _kline_60_sina(code)
+    if alt:
+        return alt, "ok"
+    return None, reason if reason == "net_error" else alt_reason
+
+
+# 两个源都失败才重试一次：单源时代要 3 次，双源之后重试一次就够。
+_KLINE_RETRY_DELAYS = (0.5,)
 
 
 def _kline_60_with_retry(code: str) -> Tuple[Optional[Dict[str, str]], str]:
@@ -843,7 +900,8 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 题材级（today_themes）与产业线级（industry_lines）是两套口径，数量不可相加、不可互相换算。today_themes 的条目若带 fallback=industry_lines，表示页面当日题材块尚未发布，这里给的是当日产业线（与 industry_lines 是同一批数字的另一种视角），不要重复计数，也不要为它们编造驱动逻辑或龙头。
 - catalysts 是当日 09:15–15:05 的政策与产业快讯，按发布时间排列，最多 8 条；boards 是正文里点到名的板块与它当日涨幅，空数组表示正文没点任何板块名。它是线索，不是证据：一条消息出现在这里，不等于它造成了当天的涨跌。提到它只能写「12:22 国常会…」，不许写成「国常会带动…」「受消息刺激…」。
 - 涨停家数只说明资金今天在买什么，不能证明某条新闻驱动了它。
-- theme_watch 是「每条当日题材 + 它的个股池」。detail_available=true 表示 members 就是第三方信源的逐只涨停明细（题材与个股同源）；false 表示该题材没有逐只明细，members 是按子题材标签关联来的候选，要按 sub 与题材的关系挑，不要全用。
+- theme_watch 是「每条当日题材 + 它的个股池」。detail_available=true 表示 members 就是第三方信源的逐只涨停明细（题材与个股同源）；false 表示该题材没有逐只明细，members 是按子题材标签关联来的候选，要按 sub 与题材的关系挑，不要全用。members 只服务活跃档，不要拿它挑主线补涨。
+- mainline_pullback 是主线补涨的专用候选表：键是当日题材名，值是该题材完整成员里已经过筛的票——当日不在涨停池、距 60 日高点还有 5% 以上空间（from_high ≤ -5%）、60 日涨幅不超过 30%。它来自每周更新的题材成员池，不是当日 members。补涨只能从这张表取；表里没有的题材，补涨档留空。
 - members[].board 是连板高度（3连板／3天2板／首板），sub 是第三方信源的子题材标签，source 标明来源：limit_up 当日涨停股、panel 三张免费候选表里归位到该题材的票（未必涨停，是「主线里结构就绪、还没走」的那类）、eastmoney 当日涨停股（第三方信源题材明细改版后不再提供逐只名单，这一路来自东财涨停池，按同花顺概念／行业板块归位）、related 其他题材里子题材相关的涨停股、candidate 三张模板里的非涨停股、leader 题材龙头。eastmoney 这一路的 sub 是它的概念或行业标签，不是第三方信源的子题材，亲疏自己判断。members 的排列顺序就是取用优先级：panel（候选表里归位到该题材、通常还没涨停）→ eastmoney（当日涨停池）→ related → candidate → leader。明日关注优先用排在前面的：要的是「结构就绪、还没走」，不是已经封板的结果。board 有值说明它今天已经涨停，3 连板及以上必须在 signal 或 tag 里写明位置偏高，不许当成低位机会；board 为空只能说「未在涨停池」，不许写「未涨停」——数据源只收录部分标的，board 为空不代表收盘没封板：2026-11-30 九阳股份、盛合晶微 board 为空，收盘分别 +10.01%、+20.00% 封板，写成「未涨停」等于告诉读者还有空间。
 - gain60 与 from_high 只有出现在三张模板前 5 的个股才有；为 null 表示没有这个数，不是 0，也不要替它估。
 - lhb 是龙虎榜净买额前 15，net 是买入前五合计减卖出前五合计，正=席位端净流入；上榜原因只说明它为什么被披露（涨幅／跌幅／换手／振幅偏离），不说明题材；seat 是买一席位。席位数据只反映过去一日的行为，不预示次日方向。sector 是它在三张候选表里的板块标签，theme 是它在当日题材明细里所属的题材。themes 是本地题材索引倒查出的归属——索引取自同花顺 F10 概念页，已与第三方信源题材库做归一化精确对齐，覆盖范围比候选表宽得多，归位优先用它；concepts 是同花顺原始概念名，why 是公司自己披露的业务关联原文，可以用来交代它凭什么算这个题材，但只能引用原文意思，不要替公司补话。today_themes 是把 themes 按名称归一化对回当日题材口径的结果——只做去括号同名匹配，对上的可以直接归位；对不上不代表不属于，例如「光刻胶」对不上「光刻机（胶）」但它就是那条线，这种情况你自己判断。四者都空才表示归属未知。
@@ -864,14 +922,14 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 潜伏（原「蓄势」，2026-11-29 改名）：票池就是 candidates 的「优选蓄势」前 5 只（total 是当日共选了多少只，你只看到前 5）。这一池不是次日热点候选——它装的是位置与结构就绪、但今天没有任何资金证据的票，读者拿它是去做潜伏跟踪，不是明天开盘就去买。所以 signal 写「什么条件下才算启动」（例如放量站上前期平台、或所属板块出现首板），不写「明天会不会涨」；note 只写它的位置、结构、筹码，不写「明天为什么值得看」。题材取这些票的 sector，sector 为空或只是宽泛标签时用 themes——它们本来就不在当日主线上，题材就是"它自己所属的板块"，不要硬套当日题材名；只写这个板块名本身，不要加「（对应当日题材 X）」这类括注——晚报的「当日」指的是今天，早报把这段读回去时「当日」已经变成第二天，读者会拿它去对第二天的盘。个股只能从这 5 只里取，不许拿别的候选表补。sector 相同的票合成一条题材，给 3 条题材，把 5 只票按 sector 分到 3 条里（2/2/1 或 3/1/1）；票池只有 5 只，凑不满 3 只就少写，绝对不许为了凑数编一只进来。优选潜伏当日为空时，这一类给空数组，不要凑。
 - 主线：题材从 theme_watch 取，且必须是已经有连续性的线——streak、连续天数、share_of_all_limit_up_pct 里能看出它不是第一天。每条题材的个股分两档，必须用 role 标明：
   · role=主攻：优先从「主线强攻」候选表的前 5 只里取——那 5 只是主线资金聚集处的最强个体，用它们的 sector／themes 对上题材，对上就放进来。
-  · role=补涨：这条线里还没走的那一档——当日未在涨停池（board 为空）、在该题材 members 里、且位置不高：from_high 至少还有 5% 空间（距高点 -5% 或更远）、60 日涨幅不超过 100%。它可以在「主线强攻」前 5 里——前 5 是当日最强个体，其中没封板的那只往往正是这条线明天要看的补涨；把前 5 排除掉会让补涨档永远空着，2026-11-30 捷众科技就排在第 5 位被挡掉，三条主线一只补涨都没有。已经翻倍（60 日涨幅 >100%）或已创新高（from_high ≥0）的不算低位，不许拿来凑数。members 为空或确实找不到符合条件的票时，这条题材不列补涨档，不要编。
+  · role=补涨：这条线里还没走的那一档。只能从 mainline_pullback[该题材] 里取——那张表已经是筛过的结果：该题材完整成员里，当日不在涨停池、距 60 日高点还有 5% 以上空间（from_high ≤ -5%）、60 日涨幅不超过 30% 的票，按题材池的强度顺序排好。不要用 members 挑补涨：members 是当日涨停拼出来的，只有今天动过的票，不是这条线的完整成员。mainline_pullback 里没有该题材、或该题材为空，就不列补涨档，不要从 members 或「主线强攻」里凑。
   每条题材 3 只：主攻 2 只 + 补涨 1 只；「主线强攻」不足 2 只时补涨可到 2 只，单条上限 4 只。仍不够就少写，stocks 可以是 0 到 4 只，不许从「优选潜伏」「放量上攻」或龙虎榜凑一只填进去。给 3 条题材。
 - 活跃：题材也从 theme_watch 取，但取的是今天刚动、持续性还没验证的线——新上榜、首板集中、streak 只有 1、或板块在跌而个股突围。个股有三个来源：该题材的 members；「放量上攻」里 sector 对得上的票；以及龙虎榜 lhb 里的个股。「主线强攻」那 5 只归主线类，不要拿到活跃里来。lhb 这一路要挑净额为正、且上榜原因指向涨幅偏离／换手／振幅的——那是「今天刚动」最直接的证据；净额为负的是资金在出，只能当风险提示，不要当候选。龙虎榜的票，只要 theme、themes 或 sector 能对上某条活跃题材就放进去，tag 里标明「龙虎榜」。三者都空、对不上任何题材的，最多允许另起一条题材名为「龙虎榜净买入」——只收净额为正、涨跌幅为正的票，2 只以内，signal 里必须写明这几只没有题材归属、只是资金面信号；这条题材可以没有，但一旦有，就不许往里塞有归属的票。除此之外不许为个股单独造题材。给 3 条题材，每条 3 只。监管异动（异常波动公告提醒）不在活跃候选之内：那份名单只说明交易所已经盯上它，不是「今天刚动」的证据，不要拿它补票，也不要在正文里把这些票写成活跃或明日方向。
 
 三条纪律：
 1. 三类不重复。潜伏与另两类的边界是「在不在当日主线上」：潜伏可以完全不在任何当日主线上（全市场收敛股），主线的补涨必须在当日主线上但还没涨停。主线与活跃的边界是"有连续性 vs 只有一天"。同一只票出现在两类里，等于这一块没做；主线里的补涨票不许再出现在活跃里。
 2. 数字由页面回填。note 里不要复述 gain60、from_high、above_ma20、vol_ud，也不要写涨停家数或龙虎榜净额——组头和标签会显示。note 只写它在题材里的角色和明天为什么值得看，不超过 36 字。
-3. 名字不许造。潜伏只能来自优选蓄势前 5；主线主攻来自「主线强攻」前 5，主线补涨只能来自该题材的 members；活跃只能来自对应题材的 members、「放量上攻」的 rows，或 lhb 里 theme／themes／sector 对得上的票；监管异动名单不在此列。
+3. 名字不许造。潜伏只能来自优选蓄势前 5；主线主攻来自「主线强攻」前 5，主线补涨只能来自 mainline_pullback[该题材]；活跃只能来自对应题材的 members、「放量上攻」的 rows，或 lhb 里 theme／themes／sector 对得上的票；监管异动名单不在此列。
 4. 定性不许换行业。个股的行业／题材只能写输入里出现过的词：sector 写的是「智能家居」就写智能家居，themes 里没有「面板」就不许写成面板龙头。三张候选表在输入里叫 candidates，正文里不要出现「面板」二字，也不要把它当成某个行业。
 
 【硬性禁止】
@@ -910,7 +968,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   "主线": [
    {{"theme": "题材名，必须与 theme_watch 里的一致",
     "signal": "这个题材明天确认或证伪的信号，一句话，不超过 40 字",
-    "stocks": [{{"name": "个股名：主攻优先「主线强攻」前 5，补涨只能取该题材 members",
+    "stocks": [{{"name": "个股名：主攻优先「主线强攻」前 5，补涨只能取 mainline_pullback[该题材]",
                "role": "主攻｜补涨，二选一",
                "tag": "连板高度 · 子题材，如 3连板 · 光刻机；board 为空写 未在涨停池；不超过 14 字",
                "note": "它在题材里的角色与位置，不超过 36 字"}}]}}
@@ -931,7 +989,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   ],
   "summary": "一句话：分歧在哪、或我们补了什么它没说的，不超过 60 字"}}}}
 
-focus 的硬性要求：三类各 2 到 3 条题材（潜伏可为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨必须 1 只——只有 members 为空或确实找不到 board 为空且 from_high ≤ -5 的票时才允许空着），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。
+focus 的硬性要求：三类各 2 到 3 条题材（潜伏可为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨必须 1 只——只有 mainline_pullback 里该题材为空时才允许空着），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。
 
 dissent 的硬性要求：
 1. checks 摘 2 到 4 条，覆盖 third_party_review 的主要主张；它只写了一段就摘 1 条，不许为凑数编它没说过的话。
@@ -1062,9 +1120,19 @@ def _em_members(
                     "source": "eastmoney",
                 }
             )
+    # 活跃档要的是「今天刚动」：首板排最前，连板越高越接近高位、越往后放。
+    # board 为空（lbc 缺失）不知道板位，排最后，不占首板的位置。
+    def _first_board_first(m: Dict[str, Any]) -> Tuple[int, int]:
+        n = _board_num(m.get("board"))
+        if n <= 0:
+            return (2, 0)
+        if n == 1:
+            return (0, 0)
+        return (1, n)
+
     for theme, items in out.items():
-        items.sort(key=lambda m: -_board_num(m.get("board")))
-        out[theme] = items[:8]
+        items.sort(key=_first_board_first)
+        out[theme] = items[:15]
     return out
 
 
@@ -1299,9 +1367,170 @@ def _theme_watch(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
                     x for x in [leader.get("name") or "", card.get("leader_board") or ""] if x
                 ),
                 "detail_available": bool(card.get("exact")),
-                "members": members[:12],
+                # 20 而不是 12：当日最热的主线涨停家数常超过 12 家，截在 12 会把
+                # 尾部涨停股挡在模型视野外，活跃档就挑不到线内其他票。只放宽
+                # 候选宽度，输出仍受「每条题材 1–3 只、全篇 ≤22 只」约束。
+                "members": members[:20],
             }
         )
+    return out
+
+
+
+# ── 主线补涨候选：来自周更题材池 ────────────────────────────────────────
+# theme_watch 的 members 是按当日涨停拼出来的，只有今天动过的票；补涨要的是
+# 「在这条线上、今天没动、位置还不高」的票，那只能来自题材的完整成员名单。
+# 名单每周日由 scripts/build_theme_pool.py 抓取落盘。
+THEME_POOL_PATH = Path("data/theme_pool/pool.json")
+# 单条题材最多算多少只位置：PCB 这种 179 只的题材全算会把晚报拖到十几分钟。
+# 按池子顺序取前 N（强度序在前），覆盖「这条线里最强、但还没走」的那批。
+PULLBACK_SCAN_LIMIT = 80
+# 补涨的位置口径：距 60 日高点至少 -5%，60 日涨幅不超过 +30%。
+PULLBACK_FROM_HIGH = -5.0
+PULLBACK_GAIN60 = 30.0
+# 矩阵题材名与题材池口径不同的，显式给候选，按序试。没列到的走同名与包含匹配。
+_THEME_ALIAS = {
+    "光刻机（胶）": ("光刻机", "光刻胶", "光刻"),
+    "国产芯片": ("芯片", "半导体", "集成电路制造"),
+    "芯片": ("芯片", "半导体", "集成电路制造"),
+    "PCB": ("PCB", "印制电路板", "元件"),
+    "PCB概念": ("PCB", "印制电路板", "元件"),
+    "云计算数据中心": ("算力", "数据中心", "云计算"),
+    "算力": ("算力", "数据中心", "CPO概念"),
+    "AI应用": ("人工智能", "AI应用", "软件开发"),
+    "AI应用(AI视频)": ("人工智能", "AI应用", "软件开发"),
+    "机器人": ("机器人", "人形机器人", "通用设备"),
+    "机器人概念": ("机器人", "人形机器人", "通用设备"),
+    "家电": ("家电", "白色家电", "小家电"),
+}
+_THEME_NOISE_RE = re.compile(r"[（(][^）)]*[）)]|概念|板块|指数")
+
+
+def _norm_theme(name: str) -> str:
+    return _THEME_NOISE_RE.sub("", str(name or "")).replace(" ", "").strip()
+
+
+def _load_theme_pool() -> Dict[str, Dict[str, Any]]:
+    """周更题材池。没建过或读坏了都返回空——补涨档留空，不挡出报。"""
+    try:
+        doc = json.loads(THEME_POOL_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        print(f"theme_pool: {THEME_POOL_PATH} 不存在，补涨候选为空", file=sys.stderr)
+        return {}
+    except Exception as exc:  # noqa: BLE001
+        print(f"theme_pool: 读取失败 {exc}", file=sys.stderr)
+        return {}
+    themes = doc.get("themes") if isinstance(doc, dict) else None
+    if not isinstance(themes, dict) or not themes:
+        return {}
+    print(
+        f"theme_pool: {len(themes)} 个题材，built_at={doc.get('built_at') or '?'}",
+        file=sys.stderr,
+    )
+    return themes
+
+
+def _match_pool_theme(name: str, pool: Dict[str, Dict[str, Any]]) -> Optional[str]:
+    """矩阵题材名 → 题材池的键。只做名称对齐，不做业务同义推断。"""
+    if not name or not pool:
+        return None
+    if name in pool:
+        return name
+    key = _norm_theme(name)
+    if not key:
+        return None
+    for cand in pool:
+        if _norm_theme(cand) == key:
+            return cand
+    for cand in _THEME_ALIAS.get(name, ()):
+        if cand in pool:
+            return cand
+        for real in pool:
+            if _norm_theme(real) == _norm_theme(cand):
+                return real
+    # 包含关系：取最短的那个池子名，避免「元件」被「光学元件」抢走。
+    hits = [c for c in pool if key and (key in _norm_theme(c) or _norm_theme(c) in key)]
+    return min(hits, key=len) if hits else None
+
+
+def _pct_num(text: Any) -> Optional[float]:
+    hit = re.search(r"-?\d+(?:\.\d+)?", str(text or ""))
+    return float(hit.group(0)) if hit else None
+
+
+def _pullback_candidates(payload: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
+    """当日主线题材 → 题材池完整成员里过筛的补涨候选。
+
+    筛子三条，缺一不可：当日不在涨停池（board 为空）、距 60 日高点还有 5%
+    以上空间（from_high ≤ -5%）、60 日涨幅不超过 +30%。位置现算，不用三张
+    面板那份（面板只覆盖前 5，且口径是页面自己的）。
+    """
+    pool = _load_theme_pool()
+    if not pool:
+        return {}
+    lines = _day_lines(payload)
+    zt = payload.get("em_zt") or []
+    zt_codes = {str(r.get("c") or "").strip() for r in zt if r.get("c")}
+    zt_names = {str(r.get("n") or "").replace(" ", "") for r in zt if r.get("n")}
+
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    for line in lines:
+        theme = str(line.get("name") or "").strip()
+        if not theme:
+            continue
+        key = _match_pool_theme(theme, pool)
+        if not key:
+            print(f"pullback: 「{theme}」在题材池里找不到对应题材", file=sys.stderr)
+            continue
+        members = (pool.get(key) or {}).get("members") or []
+        pairs: List[Tuple[str, str]] = []
+        for m in members[:PULLBACK_SCAN_LIMIT]:
+            code = str(m.get("code") or "").strip()
+            name = str(m.get("name") or "").replace(" ", "")
+            if not code or not name or len(code) != 6:
+                continue
+            if code in zt_codes or name in zt_names:
+                continue
+            pairs.append((name, code))
+        if not pairs:
+            print(f"pullback: 「{theme}」→「{key}」池内全在涨停池", file=sys.stderr)
+            continue
+        rows: List[Dict[str, Any]] = []
+        counts = {"ok": 0, "net_error": 0, "short_history": 0, "bad_code": 0}
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            results = list(ex.map(lambda pr: (_kline_60_with_retry(pr[1]), pr), pairs))
+        for (hit, reason), (name, code) in results:
+            counts[reason] = counts.get(reason, 0) + 1
+            if not hit:
+                continue
+            fh = _pct_num(hit.get("from_high"))
+            g60 = _pct_num(hit.get("gain60"))
+            if fh is None or g60 is None:
+                continue
+            if fh <= PULLBACK_FROM_HIGH and g60 <= PULLBACK_GAIN60:
+                rows.append(
+                    {
+                        "name": name,
+                        "code": code,
+                        "from_high": hit.get("from_high"),
+                        "gain60": hit.get("gain60"),
+                    }
+                )
+        print(
+            f"pullback: 「{theme}」→「{key}」池 {len(members)} 只，"
+            f"非涨停 {len(pairs)} 只，过筛 {len(rows)} 只"
+            f"（ok={counts['ok']}, net_error={counts['net_error']}, "
+            f"short_history={counts['short_history']}, bad_code={counts['bad_code']}）",
+            file=sys.stderr,
+        )
+        if counts["net_error"]:
+            print(
+                f"::warning::pullback: 「{theme}」{counts['net_error']} 只因子线接口网络错误"
+                f"未取到位置，已退避重试 {len(_KLINE_RETRY_DELAYS)} 次",
+                file=sys.stderr,
+            )
+        if rows:
+            out[theme] = rows
     return out
 
 
@@ -1573,6 +1802,7 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         "industry_lines": lines,
         "today_themes": themes,
         "theme_watch": theme_watch,
+        "mainline_pullback": _pullback_candidates(payload),
         "money_flow": flows,
         "candidates": screeners,
         "overseas": overseas,
