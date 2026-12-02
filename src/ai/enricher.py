@@ -6,6 +6,7 @@ import logging
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Callable, Optional, TypeVar
 
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
@@ -36,6 +37,7 @@ from .prompting.enrichment import (
 from .utils import gather_ai_tasks, parse_json_response
 from ..models import ArtifactSource, ContentArtifact, ContentBlock, ContentItem
 from ..processing.focus_history import FocusWindow
+from ..processing import price_stage
 from ..processing.ashare_themes import (
     NEGATIVE,
     NEUTRAL,
@@ -260,6 +262,63 @@ class ContentEnricher:
         self._theme_picker = ThemePicker(ai_client, mainline=self._mainline)
         self._validate_profile_tools()
 
+    def _load_name_codes(self) -> dict:
+        """名字 → 6 位代码。
+
+        台账只记名字，不记代码；`data/theme_pool/pool.json` 里每个题材都带
+        ``members[{name, code}]``，一周轮转下来能覆盖大部分 A 股，直接拿来当
+        字典。找不到文件就返回空表——没有代码的票会被 ``apply_stage`` 记为
+        miss、沿用台账旧值，不会因为缺一张表把票误删。
+        """
+        path = Path("data/theme_pool/pool.json")
+        if not path.exists():
+            logger.warning("Focus stage: 找不到 %s，只给名字里自带代码的票取数", path)
+            return {}
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 缺一张表不该挡早报
+            logger.warning("Focus stage: 题材池读取失败 %s", exc)
+            return {}
+        out: dict = {}
+        for theme in (doc.get("themes") or {}).values():
+            for member in theme.get("members") or []:
+                name = str(member.get("name") or "").strip()
+                code = str(member.get("code") or "").strip()
+                if name and code:
+                    out.setdefault(name, code)
+                    out.setdefault(self._ticker_key(name), code)
+        logger.warning("Focus stage: 题材池映射 %d 条", len(out))
+        return out
+
+    def _refresh_focus_stage(self) -> None:
+        """早报侧：用前一交易日收盘刷新池内票的 60 日位置。
+
+        晚报用当日收盘、早报用前一交易日收盘，两边都走 ``price_stage.stage()``，
+        对同一根 K 线看到同一个收盘价，阈值才能共用。只给补涨／蓄势取数，
+        主攻与活跃不筛位置（见 ``FocusWindow.needs_stage``）。
+
+        取不到就沿用台账里的旧值，不因为一次网络失败把票误删。
+        """
+
+        codes = self._load_name_codes()
+
+        def fetch(name: str) -> Optional[dict]:
+            text = str(name or "")
+            m = re.search(r"(\d{6})", text)
+            code = m.group(1) if m else codes.get(self._ticker_key(text))
+            if not code:
+                return None
+            hit, _reason = price_stage.stage(code)
+            return hit
+
+        counts = self._focus.apply_stage(fetch)
+        logger.warning(
+            "Focus stage: 刷新 %d 只，未取到 %d 只，跳过 %d 只",
+            counts.get("ok", 0),
+            counts.get("miss", 0),
+            counts.get("skipped", 0),
+        )
+
     def _validate_profile_tools(self) -> None:
         for profile_id in self.profiles.ids:
             profile = self.profiles.get(profile_id)
@@ -311,6 +370,12 @@ class ContentEnricher:
         raise ValueError(f"{error_message}: {detail}") from validation_error
 
     async def enrich_batch(self, items: list[ContentItem]) -> EnrichmentBatchResult:
+        # 开盘前先刷新一遍池内票的位置：后面每个题材的成员筛选都要读它。
+        # 走线程池，别让这一百多次 HTTP 把事件循环堵住。
+        try:
+            await asyncio.to_thread(self._refresh_focus_stage)
+        except Exception as exc:  # noqa: BLE001 - 刷新失败不该挡整份早报
+            logger.warning("Focus stage refresh failed: %s", exc)
         semaphore = asyncio.Semaphore(self.concurrency)
 
         async def process(
@@ -738,6 +803,17 @@ class ContentEnricher:
             members = await fetcher.get(
                 theme["slug"], theme.get("members_count"), theme.get("name")
             )
+            # 监管异动名单上的票不进任何题材的成员列表：它刚被交易所点名，
+            # 第二天还摆在「这条线今天看谁」里，等于把风险当机会。
+            risky = [m for m in members if self._focus.is_risky(m)]
+            if risky:
+                members = [m for m in members if not self._focus.is_risky(m)]
+                logger.warning(
+                    "Members %s: 监管异动名单剔除 %d 只（%s）",
+                    theme.get("name"),
+                    len(risky),
+                    "、".join(risky[:5]),
+                )
             theme["member_total"] = len(members)
             theme["members"] = await self._rank_members(
                 item,
