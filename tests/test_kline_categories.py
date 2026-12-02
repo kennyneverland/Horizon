@@ -8,6 +8,13 @@
 
 这里锁四件事：三类各自的 reason；只有 ``net_error`` 走退避重试（其余调用次数必须是
 1）；三类计数都落到 stderr 那一行；取到的那只仍照旧补进 ``focus_pos``。
+
+2026-12-02 起 ``_kline_60`` 改走 ``price_stage.stage()``（东财失败自动换新浪），HTTP
+不再由 post_market 直接发起，所以 mock 分两层：
+
+* 重试与分类语义 → mock ``price_stage.stage`` 与 ``_kline_60_sina``，数调用次数；
+* 404／503／空 K 线／非正价格归到哪一类 → 直接测 ``price_stage._fetch_closes_em``
+  与 ``_kline_60_sina`` 的解析，日志断言也在这一层。
 """
 
 from __future__ import annotations
@@ -49,9 +56,19 @@ class _Resp:
         return False
 
 
-def _klines(n: int, close: float = 10.0) -> bytes:
+def _em_klines(n: int, close: float = 10.0) -> bytes:
+    """东财日线格式：{"data": {"klines": ["日期,收盘,..."]}}。"""
     rows = [f"2026-01-01,{close},{close}" for _ in range(n)]
     return json.dumps({"data": {"klines": rows}}).encode()
+
+
+def _sina_rows(n: int, close: float = 10.0) -> bytes:
+    """新浪日线格式：[{"close": "10.0"}, ...]。"""
+    return json.dumps([{"close": str(close)} for _ in range(n)]).encode()
+
+
+def _ok_stage():
+    return {"today": "+1.0%", "gain60": "+2.0%", "from_high": "-3.0%"}, "ok"
 
 
 @pytest.fixture()
@@ -62,9 +79,7 @@ def slept(monkeypatch, pm):
 
 
 def test_ok_returns_the_three_numbers(monkeypatch, pm, slept):
-    monkeypatch.setattr(
-        pm.urllib.request, "urlopen", lambda req, timeout=None: _Resp(_klines(70))
-    )
+    monkeypatch.setattr(pm.price_stage, "stage", lambda code: _ok_stage())
 
     hit, reason = pm._kline_60_with_retry("000001")
 
@@ -75,11 +90,15 @@ def test_ok_returns_the_three_numbers(monkeypatch, pm, slept):
 def test_short_history_is_not_retried(monkeypatch, pm, slept):
     calls: list[str] = []
 
-    def fake(req, timeout=None):
-        calls.append(req.full_url)
-        return _Resp(_klines(30))
+    def fake(code):
+        calls.append(code)
+        return None, "short_history"
 
-    monkeypatch.setattr(pm.urllib.request, "urlopen", fake)
+    def no_sina(code):
+        raise AssertionError("次新股不该换源：东财已拿到数据，只是不够 61 根")
+
+    monkeypatch.setattr(pm.price_stage, "stage", fake)
+    monkeypatch.setattr(pm, "_kline_60_sina", no_sina)
 
     hit, reason = pm._kline_60_with_retry("000001")
 
@@ -90,28 +109,34 @@ def test_short_history_is_not_retried(monkeypatch, pm, slept):
 def test_bad_code_is_not_retried(monkeypatch, pm, slept, capsys):
     calls: list[str] = []
 
-    def fake(req, timeout=None):
-        calls.append(req.full_url)
-        return _Resp(_klines(70, close=0.0))
+    def fake(code):
+        calls.append(code)
+        return None, "bad_code"
 
-    monkeypatch.setattr(pm.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(pm.price_stage, "stage", fake)
+    # 新浪兜底照跑，价格 ≤ 0 的明细要能从 stderr 里查到
+    monkeypatch.setattr(
+        pm.urllib.request,
+        "urlopen",
+        lambda req, timeout=None: _Resp(_sina_rows(70, close=0.0)),
+    )
 
     hit, reason = pm._kline_60_with_retry("000001")
 
     assert (hit, reason) == (None, "bad_code")
     assert len(calls) == 1
-    # 明细要能查到：价格 ≤ 0 这条入口以前是静默的
     assert "non-positive price" in capsys.readouterr().err
 
 
 def test_net_error_is_retried_with_backoff(monkeypatch, pm, slept):
     calls: list[str] = []
 
-    def boom(req, timeout=None):
-        calls.append(req.full_url)
-        raise OSError("connection reset by peer")
+    def fake(code):
+        calls.append(code)
+        return None, "net_error"
 
-    monkeypatch.setattr(pm.urllib.request, "urlopen", boom)
+    monkeypatch.setattr(pm.price_stage, "stage", fake)
+    monkeypatch.setattr(pm, "_kline_60_sina", lambda code: (None, "net_error"))
 
     hit, reason = pm._kline_60_with_retry("000001")
 
@@ -121,17 +146,17 @@ def test_net_error_is_retried_with_backoff(monkeypatch, pm, slept):
 
 
 def test_counts_line_lists_all_three_categories(monkeypatch, pm, slept, capsys):
-    def fake(req, timeout=None):
-        url = req.full_url
-        if "0.000001" in url:
-            return _Resp(_klines(70))  # 取到
-        if "0.000002" in url:
-            return _Resp(_klines(30))  # 次新
-        if "0.000003" in url:
-            return _Resp(_klines(70, close=0.0))  # 坏代码
-        raise AssertionError(f"unexpected url: {url}")
+    def fake(code):
+        if code == "000001":
+            return _ok_stage()  # 取到
+        if code == "000002":
+            return None, "short_history"  # 次新
+        if code == "000003":
+            return None, "bad_code"  # 坏代码
+        raise AssertionError(f"unexpected code: {code}")
 
-    monkeypatch.setattr(pm.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(pm.price_stage, "stage", fake)
+    monkeypatch.setattr(pm, "_kline_60_sina", lambda code: (None, "bad_code"))
 
     payload = {
         "kpi": {"date": "2026-11-28", "_status": "final"},
@@ -160,29 +185,35 @@ def test_counts_line_lists_all_three_categories(monkeypatch, pm, slept, capsys):
     assert payload["focus_pos"]["网络票"]["gain60"].startswith("+")
 
 
-def test_http_404_is_bad_code_and_not_retried(monkeypatch, pm, slept):
-    calls: list[str] = []
+def test_http_404_is_bad_code(monkeypatch, pm, slept):
+    """404 的归类在 price_stage：源站没有这个代码，重试变不出数据。"""
 
-    def fake(req, timeout=None):
-        calls.append(req.full_url)
+    def boom(req, timeout=None):
         raise urllib.error.HTTPError(req.full_url, 404, "Not Found", None, None)
 
-    monkeypatch.setattr(pm.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(pm.price_stage.urllib.request, "urlopen", boom)
 
-    hit, reason = pm._kline_60_with_retry("000001")
+    closes, reason = pm.price_stage._fetch_closes_em("000001")
 
-    assert (hit, reason) == (None, "bad_code")
-    assert len(calls) == 1, "源站没有这个代码，重试变不出数据"
+    assert (closes, reason) == ([], "bad_code")
 
 
 def test_http_503_is_net_error_and_retried(monkeypatch, pm, slept):
-    calls: list[str] = []
-
-    def fake(req, timeout=None):
-        calls.append(req.full_url)
+    def boom(req, timeout=None):
         raise urllib.error.HTTPError(req.full_url, 503, "Service Unavailable", None, None)
 
-    monkeypatch.setattr(pm.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(pm.price_stage.urllib.request, "urlopen", boom)
+    closes, reason = pm.price_stage._fetch_closes_em("000001")
+    assert (closes, reason) == ([], "net_error")
+
+    calls: list[str] = []
+
+    def fake(code):
+        calls.append(code)
+        return None, "net_error"
+
+    monkeypatch.setattr(pm.price_stage, "stage", fake)
+    monkeypatch.setattr(pm, "_kline_60_sina", lambda code: (None, "net_error"))
 
     hit, reason = pm._kline_60_with_retry("000001")
 
@@ -193,15 +224,16 @@ def test_http_503_is_net_error_and_retried(monkeypatch, pm, slept):
 def test_empty_klines_is_bad_code_not_short_history(monkeypatch, pm, slept, capsys):
     calls: list[str] = []
 
-    def fake(req, timeout=None):
-        calls.append(req.full_url)
-        return _Resp(json.dumps({"data": {"klines": []}}).encode())
+    def fake(code):
+        calls.append(code)
+        return None, "bad_code"
 
-    monkeypatch.setattr(pm.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(pm.price_stage, "stage", fake)
+    # 新浪兜底返回空数组：closes 为空，不是「不够 61 根」
+    monkeypatch.setattr(pm.urllib.request, "urlopen", lambda req, timeout=None: _Resp(b"[]"))
 
     hit, reason = pm._kline_60_with_retry("000001")
 
     assert (hit, reason) == (None, "bad_code"), "空 K 线是代码的问题，不是次新股"
-    assert len(calls) == 1
-    # 以前这条入口完全静默，日志只剩计数
+    assert len(calls) == 1, "空 K 线不该退避重试"
     assert "empty klines" in capsys.readouterr().err
