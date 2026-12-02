@@ -23,7 +23,9 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import random
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -38,7 +40,9 @@ OUT_DEFAULT = Path("data/theme_pool/pool.json")
 UA = "Mozilla/5.0 (compatible; HorizonDigest/1.0; +https://github.com/kennyneverland/Horizon)"
 
 # 串行抓取。lianban 按客户端地址限流，并发只会更快撞 429。
-SPACING = 1.0
+# 2.0 秒是 2026-12-02 沙箱实测值：1.5 秒间隔时第 27 个起连吃 6 个 429，
+# 2.0 秒能连抓 114 个不断（令牌桶约每秒补 1 个，留出余量才不会被抽干）。
+SPACING = 2.0
 # 429 之后整段暂停，不是只跳过这一页。
 COOLDOWN = 12.0
 # 单页最多试 2 次：lianban 限流时会返回没有成员名单的 stub 页。
@@ -188,13 +192,150 @@ def save(path: Path, doc: Dict[str, Any]) -> None:
     tmp.replace(path)
 
 
+# 连续这么多次 429 就停本轮：限流窗口内继续跑，后面每个题材都只会再吃一次 429，
+# 2026-12-02 实测从第 156 个开始整段 429，旧逻辑白等 603 × 18 秒。
+BREAKER = 8
+# 请求间隔加 0–0.8 秒抖动，固定 1 秒的节奏更容易被识别成爬虫。
+JITTER = 0.8
+# 少于这个题材数说明限流吃掉太多，不提交残缺池子：补涨候选会大面积缺题材，
+# 比不更新更糟——上一版至少是完整的，晚报能继续用。
+MIN_THEMES = 600
+
+
+def _git_commit(out: Path, msg: str) -> None:
+    """每抓一批提交一次：Actions 被取消或超时，已抓到的部分也留在仓库里。
+
+    本地跑没有 git 仓库或没配用户时，只记一行日志，不挡抓取。
+    """
+    try:
+        subprocess.run(["git", "add", str(out)], check=False, capture_output=True)
+        staged = subprocess.run(["git", "diff", "--cached", "--quiet"], check=False)
+        if staged.returncode == 0:
+            return
+        subprocess.run(["git", "commit", "-q", "-m", msg], check=False, capture_output=True)
+        # checkout@v4 拉下来是 detached HEAD，裸 `git push` 没有上游分支，
+        # 必然 fatal: You are not currently on a branch —— 而且原先吞掉了返回码，
+        # 日志照样打「committed」，看起来成功其实一个字节都没推上去。
+        # 显式 HEAD:main 才推得动；被拒（远端这期间前进）就回滚这次 commit，
+        # 让下一批把更多题材一起提交，不能留一个永远推不出去的本地提交。
+        pushed = subprocess.run(
+            ["git", "push", "-q", "origin", "HEAD:main"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if pushed.returncode == 0:
+            print(f"pool: committed — {msg}", file=sys.stderr)
+        else:
+            subprocess.run(
+                ["git", "reset", "-q", "--soft", "HEAD~1"], check=False, capture_output=True
+            )
+            detail = (pushed.stderr or "").strip().replace("\n", " ")[:200]
+            print(f"pool: push rejected ({detail}) — 已回滚，下一批一起提交", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001 - 提交失败不该中断抓取
+        print(f"pool: commit skipped ({exc})", file=sys.stderr)
+
+
+def crawl(
+    rows: List[Dict[str, Any]],
+    themes: Dict[str, Any],
+    spacing: float,
+    flush: Any = None,
+    commit_every: int = 0,
+    out: Optional[Path] = None,
+) -> Tuple[int, List[Dict[str, Any]], bool]:
+    """抓一轮，返回 (成功数, 失败行, 是否因连续 429 提前停)。"""
+    done = 0
+    failed_rows: List[Dict[str, Any]] = []
+    cooldown_until = 0.0
+    consecutive_429 = 0
+    total = len(rows)
+    for i, row in enumerate(rows, start=1):
+        name, slug = row["name"], row["slug"]
+        if cooldown_until > time.monotonic():
+            time.sleep(cooldown_until - time.monotonic())
+
+        html = ""
+        for attempt in range(1, ATTEMPTS + 1):
+            try:
+                html = fetch(BASE + slug)
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code == 429:
+                    # 429 不重试：冷却期内再打只会加深限流，交给补抓轮。
+                    consecutive_429 += 1
+                    cooldown_until = time.monotonic() + COOLDOWN
+                    print(f"[{i}/{total}] {name}: 429, cooling {COOLDOWN}s", file=sys.stderr)
+                    if consecutive_429 >= BREAKER:
+                        print(
+                            f"::warning::pool: 连续 {consecutive_429} 次 429，停止本轮"
+                            f"（本轮已抓 {done} 个），交给下一轮",
+                            file=sys.stderr,
+                        )
+                        return done, failed_rows, True
+                    break
+                print(f"[{i}/{total}] {name}: HTTP {exc.code}", file=sys.stderr)
+            except Exception as exc:  # noqa: BLE001 - 单页失败不挡整趟
+                print(f"[{i}/{total}] {name}: {exc}", file=sys.stderr)
+            if attempt < ATTEMPTS:
+                time.sleep(RETRY_WAIT)
+
+        if not html:
+            failed_rows.append(row)
+            time.sleep(spacing)
+            continue
+
+        ranked, listed, found = parse_theme(html)
+        members = merge(ranked, listed)
+        if not members:
+            # 限流时 lianban 会返回没有名单的 stub 页，不当成空题材。
+            print(f"[{i}/{total}] {name}: no members", file=sys.stderr)
+            failed_rows.append(row)
+            time.sleep(spacing)
+            continue
+
+        themes[name] = {
+            "slug": slug,
+            "heat": row["heat"],
+            "total": found or len(members),
+            "ranked": len(ranked),
+            "members": members,
+            # 每晚按这个时间排队：抓失败的不会更新，明晚自动还排最前。
+            "fetched_at": datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
+        }
+        consecutive_429 = 0
+        done += 1
+        if (done + len(failed_rows)) % 20 == 0:
+            print(
+                f"[{i}/{total}] {name}: {len(members)} members "
+                f"(done={done}, failed={len(failed_rows)})",
+                file=sys.stderr,
+            )
+            if flush:
+                flush()
+        if commit_every and out and done % commit_every == 0:
+            if flush:
+                flush()
+            _git_commit(out, f"chore(theme-pool): 中间提交 {done} 个题材")
+        time.sleep(spacing + random.uniform(0, JITTER))
+    return done, failed_rows, False
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT_DEFAULT))
     ap.add_argument("--limit", type=int, default=0, help="只抓前 N 个题材，0=全部")
     ap.add_argument("--spacing", type=float, default=SPACING)
     ap.add_argument("--refresh", action="store_true", help="忽略已有池子，全部重抓")
+    ap.add_argument("--top", type=int, default=0, help="只抓热度前 N 个题材，0=全部")
+    ap.add_argument("--commit-every", type=int, default=0, help="每抓 N 个提交一次，Actions 用")
     ap.add_argument("--only", default="", help="只抓这些题材名，逗号分隔")
+    ap.add_argument(
+        "--batch",
+        type=int,
+        default=0,
+        help="本次只抓最久没更新的 N 个题材，0=不限（每晚 110 个，一周轮完 759 个）",
+    )
     args = ap.parse_args()
 
     out = Path(args.out)
@@ -214,71 +355,58 @@ def main() -> int:
         rows = [r for r in rows if r["name"] in only]
     if args.limit:
         rows = rows[: args.limit]
+    if args.top:
+        rows = rows[: args.top]
 
-    done = skipped = failed = 0
-    cooldown_until = 0.0
-    for i, row in enumerate(rows, start=1):
-        name, slug = row["name"], row["slug"]
-        if not args.refresh and name in themes and themes[name].get("members"):
-            skipped += 1
-            continue
-        if cooldown_until > time.monotonic():
-            time.sleep(cooldown_until - time.monotonic())
+    # 排序决定「今晚抓谁」：没有 fetched_at 的（新题材、旧版池子）排最前，
+    # 其次是抓取时间最早的。抓失败的 fetched_at 不更新，明晚自动还排最前——
+    # 这就是每晚跑能自愈的原因，不需要额外的重试队列。
+    # --refresh 时 themes 已被清空，排序 key 全为空串，稳定排序保持热度序。
+    todo = sorted(rows, key=lambda r: (themes.get(r["name"]) or {}).get("fetched_at") or "")
+    backlog = max(0, len(todo) - args.batch) if args.batch else 0
+    if args.batch:
+        todo = todo[: args.batch]
 
-        html = ""
-        for attempt in range(1, ATTEMPTS + 1):
-            try:
-                html = fetch(BASE + slug)
-                break
-            except urllib.error.HTTPError as exc:
-                if exc.code == 429:
-                    cooldown_until = time.monotonic() + COOLDOWN
-                    print(f"[{i}/{len(rows)}] {name}: 429, cooling {COOLDOWN}s", file=sys.stderr)
-                else:
-                    print(f"[{i}/{len(rows)}] {name}: HTTP {exc.code}", file=sys.stderr)
-            except Exception as exc:  # noqa: BLE001 - 单页失败不挡整趟
-                print(f"[{i}/{len(rows)}] {name}: {exc}", file=sys.stderr)
-            if attempt < ATTEMPTS:
-                time.sleep(RETRY_WAIT)
+    def flush() -> None:
+        doc["built_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
+        save(out, doc)
 
-        if not html:
-            failed += 1
-            time.sleep(args.spacing)
-            continue
-
-        ranked, listed, total = parse_theme(html)
-        members = merge(ranked, listed)
-        if not members:
-            # 限流时 lianban 会返回没有名单的 stub 页，不当成空题材。
-            failed += 1
-            print(f"[{i}/{len(rows)}] {name}: no members, retry next run", file=sys.stderr)
-            time.sleep(args.spacing)
-            continue
-
-        themes[name] = {
-            "slug": slug,
-            "heat": row["heat"],
-            "total": total or len(members),
-            "ranked": len(ranked),
-            "members": members,
-        }
-        done += 1
-        if done % 10 == 0:
-            print(f"[{i}/{len(rows)}] {name}: {len(members)} members (done={done})", file=sys.stderr)
-        if done % FLUSH_EVERY == 0:
-            doc["built_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
-            save(out, doc)
-        time.sleep(args.spacing)
+    done, failed_rows, tripped = crawl(todo, themes, args.spacing, flush, args.commit_every, out)
+    flush()
+    if tripped:
+        print("pool: 本轮被限流打断，已抓部分已提交，下次续抓", file=sys.stderr)
+    if failed_rows and not tripped and not args.batch:
+        # 429 或 stub 页丢掉的那批，冷却一轮后统一补抓。周日只跑一次，
+        # 留给下周等于这个题材整整七天没有池子。
+        print(f"pool: 补抓 {len(failed_rows)} 个失败题材（冷却 {COOLDOWN}s）", file=sys.stderr)
+        time.sleep(COOLDOWN)
+        again, failed_rows, _ = crawl(failed_rows, themes, args.spacing, flush, args.commit_every, out)
+        done += again
+        flush()
+    failed = len(failed_rows)
 
     doc["built_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     doc["theme_count"] = len(themes)
     doc["source"] = LISTING
     save(out, doc)
     print(
-        f"pool: {len(themes)} themes, built={done} skipped={skipped} failed={failed} -> {out}",
+        f"pool: {len(themes)} themes, built={done} backlog={backlog} failed={failed} -> {out}",
         file=sys.stderr,
     )
-    return 0 if done or skipped else 1
+    if (
+        args.refresh
+        and not args.limit
+        and not args.top
+        and not only
+        and not tripped
+        and len(themes) < MIN_THEMES
+    ):
+        print(
+            f"::error::pool: 只拿到 {len(themes)} 个题材（低于 {MIN_THEMES}），不提交残缺池子",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
