@@ -499,6 +499,113 @@ def _drop_regulatory_focus(payload: Dict[str, Any], read: Dict[str, Any]) -> Non
         )
 
 
+def _known_stock_names(payload: Dict[str, Any], read: Any) -> List[str]:
+    """全篇出现过的股票名，用来认出 signal 里点到的票。
+
+    signal 是一句中文，没有字段标明哪几个字是股票名，只能拿本篇已有的名字去
+    比对。名字来源限定在结构化字段：三类 focus 的票、题材成员、三张候选表、
+    龙虎榜、监管异动。不扫正文——正文里的公司名常是行业代称，扫进来会把
+    「光通信」当成票名从标题里剔掉。
+    """
+    if not isinstance(read, dict):
+        return []
+    names = set()
+
+    def add(raw: Any) -> None:
+        text = str(raw or "").replace(" ", "").strip()
+        # 两个字以下不当股名：单字会把普通词当票名剔掉。
+        if len(text) >= 2:
+            names.add(text)
+
+    for rows in (read.get("focus") or {}).values():
+        for item in rows or []:
+            if not isinstance(item, dict):
+                continue
+            for st in item.get("stocks") or []:
+                if isinstance(st, dict):
+                    add(st.get("name"))
+    for card in payload.get("theme_watch") or []:
+        if not isinstance(card, dict):
+            continue
+        for m in card.get("members") or []:
+            if isinstance(m, dict):
+                add(m.get("name"))
+    for block in (payload.get("filter") or {}).values():
+        if not isinstance(block, dict):
+            continue
+        for r in block.get("rows") or []:
+            if isinstance(r, dict):
+                add(r.get("name"))
+    for r in (payload.get("lhb") or {}).get("items") or []:
+        if isinstance(r, dict):
+            add(r.get("name"))
+    for r in (payload.get("regulatory") or {}).get("items") or []:
+        if isinstance(r, dict):
+            add(r.get("name"))
+    # 长名在前：先剔「东方财富」，短名「东方」才不会误伤。
+    return sorted(names, key=len, reverse=True)
+
+
+def _tidy_signal(text: str) -> str:
+    """剔名之后收拾句子：悬空的「等」「和」、重复与首尾的标点。"""
+    out = re.sub(r"\s{2,}", " ", str(text or "")).strip()
+    out = re.sub(r"^[，、,；;：:\s]+", "", out)
+    out = re.sub(r"^(等|以及|和|与)", "", out)
+    out = re.sub(r"[，、,；;：:\s]+$", "", out)
+    out = re.sub(r"[，、,；;：:]{2,}", "，", out)
+    out = out.strip()
+    # 剔完只剩「机构票走强」这类四字以下的残句，不如不印。
+    return out if len(out) >= 4 else ""
+
+
+def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
+    """signal 里点到的票，必须是这一条下面挂着的票。
+
+    2026-12-02 的「光通信/芯片」写的是「光迅科技等机构票能否延续强势」，下面
+    挂的却是华工科技（龙虎榜净买 +2.47 亿）——标题的票和票池的票不是同一只，
+    读者会照着标题去买另一只。signal 同时进页面、进 Markdown、还进早报的
+    next-day-brief JSON，错一次就顺三条链路传下去。
+
+    处理只动 signal：对不上的名字剔掉，留下剩下的条件句；剔完不足 4 个字就
+    整条不印。stocks 不碰——票池是别处的复核结果，不在这里改。
+    """
+    if not isinstance(read, dict):
+        return
+    focus = read.get("focus") or {}
+    if not focus:
+        return
+    known = _known_stock_names(payload, read)
+    if not known:
+        return
+    dropped: List[str] = []
+    for bucket, rows in focus.items():
+        for item in rows or []:
+            if not isinstance(item, dict):
+                continue
+            signal = str(item.get("signal") or "").strip()
+            if not signal:
+                continue
+            own = {
+                str(st.get("name") or "").replace(" ", "").strip()
+                for st in item.get("stocks") or []
+                if isinstance(st, dict)
+            }
+            hits = [n for n in known if n in signal and n not in own]
+            if not hits:
+                continue
+            for name in hits:
+                signal = signal.replace(name, "")
+            item["signal"] = _tidy_signal(signal)
+            theme = str(item.get("theme") or "").strip() or bucket
+            dropped.append(f"{theme}→{'/'.join(hits)}")
+    if dropped:
+        print(
+            f"focus: signal 点到的票不在本条票池，已剔名 {len(dropped)} 处 "
+            + "、".join(dropped),
+            file=sys.stderr,
+        )
+
+
 def _fill_focus_position(payload: Dict[str, Any], read: Any) -> None:
     """给明日关注里不在三张面板的票补 60 日位置。
 
@@ -4260,6 +4367,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         payload["theme_watch"] = _theme_watch(payload)
     _drop_regulatory_focus(payload, summary)
     _fill_focus_position(payload, summary)
+    # signal 点到的票必须在本条票池里（12-02「光迅科技」写进了「光通信/芯片」的
+    # 标题，下面挂的却是华工科技）。校验排在票池定稿之后、台账记录之前。
+    _prune_focus_signal_names(payload, summary)
     # 判断台账：先把上一交易日的三类回填（拿今天的涨停池与主线追踪去判它中没中），
     # 再落今天这一份。台账坏了只记一条 error，不挡出报——它是事后统计，不是产物。
     try:

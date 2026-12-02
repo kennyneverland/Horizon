@@ -1199,10 +1199,19 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
 
     renqi_section = _renqi_html(payload)
 
-    # 当日主线与主线追踪读的是同一份产业线数据，只保留主线追踪；没有主线时
-    # 连标题一起省掉，不留一个空段落。
+    # 标题下面必须交代口径：读者看到「13 家涨停」会默认这是这条线的全部涨停，
+    # 实际是连板网按题材归位后的当日涨停股数——一只票只归一条线，未归类与事件
+    # 驱动两行不算产业线、都被剔掉，所以各行相加小于全市场涨停总数。「3日涨停数」
+    # 是较前三个交易日均值的差，不是较昨日，不写清楚会被读成「比昨天多了几家」。
+    lines_hint = (
+        "涨停家数按连板网题材归位统计，一只票只算一条线，未归类与事件驱动不列，"
+        "各行相加小于全市场涨停总数；「3日涨停数」是较前三个交易日均值的差。"
+    )
+    if faded_rows:
+        lines_hint += "今日归零的线移到下方「今日 0 涨停」，不算今日主线。"
     lines_section = (
-        f"<h2>主线追踪</h2><ul class=\"lines\">{''.join(line_rows)}</ul>"
+        f"<h2>主线追踪</h2><p class='hint'>{_esc(lines_hint)}</p>"
+        f"<ul class=\"lines\">{''.join(line_rows)}</ul>"
         if line_rows
         else ""
     )
