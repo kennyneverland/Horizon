@@ -1,0 +1,44 @@
+{
+ "date": "20261202",
+ "fetched_at": "2026-12-02T09:40:01+08:00",
+ "today": {
+  "sealed_open": 31,
+  "broken_open": 7,
+  "auction": 8,
+  "total_sealed": 31,
+  "total_broken": 7,
+  "heights": {
+   "5": 1,
+   "1": 27,
+   "4": 1,
+   "2": 2
+  },
+  "max_board": 5,
+  "top_boards": [
+   {
+    "name": "常山北明",
+    "code": "000158",
+    "lbc": 5,
+    "hybk": "IT服务Ⅱ"
+   },
+   {
+    "name": "天创股份",
+    "code": "603608",
+    "lbc": 4,
+    "hybk": "服装家纺"
+   },
+   {
+    "name": "北矿科技",
+    "code": "600980",
+    "lbc": 2,
+    "hybk": "专用设备"
+   },
+   {
+    "name": "中原环保",
+    "code": "000544",
+    "lbc": 2,
+    "hybk": "环境治理"
+   }
+  ]
+ }
+}
