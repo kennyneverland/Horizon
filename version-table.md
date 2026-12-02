@@ -28,9 +28,11 @@
 | `src/processing/focus_history.py` | 19,004 | `3980c664` |
 | `src/processing/price_stage.py` | 7,079 | `5b0c716a` |
 | `.github/workflows/daily-summary.yml` | 15,326 | `36e2dc95` |
-| `.github/workflows/post-market.yml` | 21,767 | `eb48fb3b` |
+| `.github/workflows/post-market.yml` | 22,158 | `6684c1b9` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
 | `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |
 | `scripts/data_size.py` | 11,618 | `caed18f7` |
+| `scripts/morning_eval.py` | 15,277 | `1c6c8a54` |
 | `.github/workflows/data-size.yml` | 4,030 | `50980e82` |
+| `src/processing/morning_history.py` | 4,075 | `27469082` |
