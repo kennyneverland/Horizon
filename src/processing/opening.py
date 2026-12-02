@@ -100,6 +100,12 @@ POOL_PAGE = 400
 # cache step; absent on the first run, which is why the archive is not the only
 # way to a baseline.
 STORE = Path("data/opening")
+# 同花顺回填的落盘缓存，放在存档目录下的子目录里：`load_previous` 只扫存档
+# 目录这一层的 `*.json`，子目录不会被当成快照读进来；而 workflow 恢复、
+# `git add` 的都是 `data/opening` 整个目录，子目录自然跟着走。
+# 一个缺失日期每重跑一次就要多 2 次请求（涨停池 + 炸板池，分页时更多），
+# 历史日的池子不会变，所以缓存不设过期。
+BACKFILL_DIR = "backfill"
 # A wait longer than this means the clock is not where it should be; take the
 # reading rather than stall the run. The trigger is 09:02 and this block reads
 # 09:40, so the cap has to cover 38 minutes of waiting — 1800s was sized for the
@@ -452,8 +458,44 @@ async def _ths_pool(
     return rows
 
 
+def _backfill_path(store: Optional[Path], date: str) -> Optional[Path]:
+    """回填结果的落盘位置；``store`` 为 None（单次调用、测试）时不落盘。"""
+    if store is None:
+        return None
+    return Path(store) / BACKFILL_DIR / f"{date}.json"
+
+
+def _load_backfill(path: Optional[Path], date: str) -> Optional[Dict[str, Any]]:
+    """读回填缓存；日期对不上、或不是回填口径的一律当没有。
+
+    必须校验 ``backfilled``：存档目录里那份是 09:40 的实时快照，两者口径差
+    6–7 只（见 ``_ths_previous``）。拿错了就会把回填的数当成实时快照印出去。
+    """
+    if path is None or not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(payload, dict) or payload.get("date") != date:
+        return None
+    if not payload.get("backfilled"):
+        return None
+    return payload
+
+
+def _save_backfill(path: Optional[Path], payload: Dict[str, Any]) -> None:
+    if path is None:
+        return
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    except OSError as exc:  # noqa: BLE001 - 写不进去只是多花两次请求
+        logger.warning("Opening block backfill cache not written (%s)", exc)
+
+
 async def _ths_previous(
-    client: httpx.AsyncClient, date: str
+    client: httpx.AsyncClient, date: str, cache: Optional[Path] = None
 ) -> Optional[Dict[str, Any]]:
     """上一交易日的数，从同花顺按日期回填。
 
@@ -465,7 +507,18 @@ async def _ths_previous(
 
     所以返回值带 ``backfilled``，渲染时把这三个字印在数字后面，让读者知道
     这个基线是回填的，不是那天的 09:40 快照。
+
+    ``cache`` 给了路径就先读它：同一个缺失日期会在早报、晚报、重跑里被反复
+    问到，每次都现抓就是每次都多两次请求，而那一天已经收盘，池子不会再变。
+    命中缓存时返回的就是当初那份，``backfilled`` 照样带着，不会冒充快照。
     """
+    cached = _load_backfill(cache, date)
+    if cached is not None:
+        logger.warning(
+            "Opening block 同花顺 backfill %s: 命中缓存（sealed_open %s, broken_open %s）",
+            date, cached.get("sealed_open"), cached.get("broken_open"),
+        )
+        return cached
     sealed = await _ths_pool(client, THS_ZT_URL, date)
     if not sealed:
         return None
@@ -487,12 +540,14 @@ async def _ths_previous(
         "Opening block 同花顺 backfill %s: sealed %d, broken %d",
         date, len(sealed_rows), len(broken_rows),
     )
-    return {
+    payload = {
         "date": date,
         **_counts(sealed_rows, broken_rows),
         "from_archive": False,
         "backfilled": True,
     }
+    _save_backfill(cache, payload)
+    return payload
 
 
 async def _previous_day(client: httpx.AsyncClient, date: str) -> Optional[Dict[str, Any]]:
@@ -515,6 +570,7 @@ async def _verified_previous(
     client: httpx.AsyncClient,
     date: str,
     archived: Optional[Dict[str, Any]],
+    store: Optional[Path] = None,
 ) -> Optional[Dict[str, Any]]:
     """The previous trading day's counts, or ``None`` when that cannot be pinned.
 
@@ -551,7 +607,9 @@ async def _verified_previous(
     # 归档缺那一天、东财又拿不到历史，就只剩同花顺能按日期回填。它给的是
     # 全天回填口径，比 09:40 实时快照高几口（实测 6–7 只），所以带着
     # backfilled 标记回去，渲染时明写「回填」，不冒充实时。
-    backfill = await _ths_previous(client, expected)
+    backfill = await _ths_previous(
+        client, expected, cache=_backfill_path(store, expected)
+    )
     if backfill is not None:
         return backfill
 
@@ -600,6 +658,7 @@ async def fetch_opening(
             client,
             date,
             load_archived(store, expected) if (store and expected) else None,
+            store=store,
         )
 
     boards = parse_boards(boards_resp.content) if boards_resp is not None else []
