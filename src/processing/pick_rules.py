@@ -76,34 +76,21 @@ def _tagged(name: str, tag: str) -> str:
     return f"{name}{tag}"
 
 
-def order(names: List[str], stages: Dict[str, Optional[dict]]) -> List[str]:
-    """按 gain10 降序重排一行，前一日涨停的排末尾。
-
-    ``stages``：名字 → ``price_stage.stage()`` 的返回（含 ``gain10_num``、
-    ``gain10_ok``、``limit_up``），取不到就是 ``None``。
-
-    顺序：
-      1. 有 gain10 的按降序排，涨得多且没涨过头的在前；
-      2. 没数据的（次新、取数失败）保持原序接在后面；
-      3. 前一日已涨停的排最后，组内保持原序。
-    """
-    scored: List[Tuple[float, int, str, float]] = []
-    unscored: List[Tuple[int, str]] = []
-    limit_up: List[Tuple[int, str]] = []
-
+def _sort_group(
+    names: list[str], stages: dict[str, Optional[dict]]
+) -> list[str]:
+    """一组内部按 gain10 降序；没数据的保持原序接在后面。"""
+    scored: list[tuple[float, int, str, float]] = []
+    unscored: list[tuple[int, str]] = []
     for index, name in enumerate(names):
         stage = stages.get(name) or {}
-        if stage.get("limit_up"):
-            limit_up.append((index, name))
-            continue
         gain = stage.get("gain10_num")
         if stage.get("gain10_ok") and isinstance(gain, (int, float)):
             scored.append((-float(gain), index, name, float(gain)))
         else:
             unscored.append((index, name))
-
     scored.sort(key=lambda row: (row[0], row[1]))
-    out: List[str] = []
+    out: list[str] = []
     for _neg, _index, name, gain in scored:
         if gain <= 0:
             out.append(_tagged(name, WEAK_TAG))
@@ -112,5 +99,41 @@ def order(names: List[str], stages: Dict[str, Optional[dict]]) -> List[str]:
         else:
             out.append(name)
     out.extend(_tagged(name, SHORT_TAG) for _index, name in unscored)
-    out.extend(_tagged(name, LIMIT_UP_TAG) for _index, name in limit_up)
     return out
+
+
+def order(
+    names: list[str],
+    stages: dict[str, Optional[dict]],
+    head_keys: frozenset = frozenset(),
+) -> list[str]:
+    """按 gain10 降序重排一行，前一日涨停的排末尾。
+
+    ``stages``：名字 → ``price_stage.stage()`` 的返回（含 ``gain10_num``、
+    ``gain10_ok``、``limit_up``），取不到就是 ``None``。
+
+    ``head_keys``：台账票的名字集合。取股第 3 条要求台账票在前、池子补位票
+    在后，第 5 条只在这两组内部各自排序——如果不分组，gain10 会把台账票
+    重新打散，前一步白做。
+
+    顺序：台账组 → 补位组，组内各自按 gain10 降序（没数据的保持原序接在
+    组内后面），前一日已涨停的最后统一排到整行末尾。
+    """
+    head: list[str] = []
+    tail: list[str] = []
+    limit_up: list[str] = []
+    for name in names:
+        stage = stages.get(name) or {}
+        if stage.get("limit_up"):
+            limit_up.append(name)
+        elif _key(name) in head_keys:
+            head.append(name)
+        else:
+            tail.append(name)
+    out = _sort_group(head, stages) + _sort_group(tail, stages)
+    out.extend(_tagged(name, LIMIT_UP_TAG) for name in limit_up)
+    return out
+
+
+# 台账分组用同一个切名口径，不另写一份。
+_key = base_name

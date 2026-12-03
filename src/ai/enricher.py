@@ -912,9 +912,11 @@ class ContentEnricher:
         line = await self._rank_members_raw(
             item, theme_name, members, focus_stocks
         )
-        return self._finalize_line(line)
+        return self._finalize_line(line, focus_stocks)
 
-    def _finalize_line(self, names: list[str]) -> list[str]:
+    def _finalize_line(
+        self, names: list[str], focus_stocks: Optional[list[dict]] = None
+    ) -> list[str]:
         """护栏硬剔，再按 gain10 降序；前一日涨停的排末尾。
 
         取数函数未注入（测试、无行情的环境）时只过护栏、不排序：宁可保
@@ -935,7 +937,14 @@ class ContentEnricher:
                     logger.warning("gain10 取数失败 %s: %s", name, exc)
                     self._stage_cache[key] = None
             stages[name] = self._stage_cache[key]
-        return pick_rules.order(kept, stages)
+        # 台账票先排序、补位票后排序，两组各自按 gain10 排；不分组的话
+        # 前一步的 _prefer_focus 会被整个抹平。
+        head_keys = frozenset(
+            self._ticker_key(str(stock.get("name") or ""))
+            for stock in (focus_stocks or [])
+            if isinstance(stock, dict)
+        )
+        return pick_rules.order(kept, stages, head_keys)
 
     async def _rank_members_raw(
         self,
