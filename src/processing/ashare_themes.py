@@ -70,7 +70,7 @@ RELATIVE_CUTOFF = 0.72
 MAX_THEMES_PER_ITEM = 3
 # Three names keeps a line readable now that it can carry three themes; the
 # reader asked for at most three themes x three names per story.
-MAX_MEMBERS = 3
+MAX_MEMBERS = 5
 # Requests are cheap but lianban rate-limits aggressively, so the run is capped.
 # Fetches are serialised and cached per theme, so a repeated theme costs nothing.
 # The lookup runs once per item now, in the enrichment pass, and only the items

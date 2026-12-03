@@ -256,7 +256,13 @@ def _render_theme_annotation(themes: list, brief_doc: object = None) -> str:
     """
     blocks: list[str] = []
     for direction, heading in ((POSITIVE, "积极影响"), (NEGATIVE, "负面影响")):
-        rows = [theme for theme in themes if theme.get("direction") == direction]
+        # 没有成员股的题材不挂：一行只剩题材名和理由，读者会以为那是可以
+        # 直接买的标的池，而实际上池子里一个名字都没取到。
+        rows = [
+            theme
+            for theme in themes
+            if theme.get("direction") == direction and (theme.get("members") or [])
+        ]
         if not rows:
             continue
         lines = [f"**{heading}**", ""]
@@ -280,6 +286,7 @@ def _render_theme_annotation(themes: list, brief_doc: object = None) -> str:
         theme
         for theme in themes
         if theme.get("direction") not in (POSITIVE, NEGATIVE, NEUTRAL)
+        and (theme.get("members") or [])
     ]
     if pending:
         lines = ["**方向待定**", ""]
