@@ -161,8 +161,14 @@ def stage(code: str) -> Tuple[Optional[Dict[str, Any]], str]:
         return None, "bad_code"
     pct = limit_up_pct(code)
     change = (last / prev - 1) * 100
+    gain10_num = None
+    if len(closes) >= 11 and closes[-11] > 0:
+        gain10_num = round((last / closes[-11] - 1) * 100, 1)
     return (
         {
+            "gain10": (f"{gain10_num:+.1f}%" if gain10_num is not None else ""),
+            "gain10_num": gain10_num,
+            "gain10_ok": gain10_num is not None,
             "today": f"{change:+.1f}%",
             "gain60": f"{(last / base - 1) * 100:+.1f}%",
             "from_high": f"{(last / high - 1) * 100:+.1f}%",
