@@ -169,16 +169,24 @@ _SEG_NOISE = {"按代码排序", "概念股完整名单", "完整名单", "点�
 
 
 def _seg_text_names(html: str) -> List[str]:
-    """完整名单区块的纯文本按行切开，兜住没有 /gu/ 链接的成员。"""
+    """完整名单区块里夹在 /gu/ 链接之间、没有链接的成员名字。
+
+    只在区块边界可靠时启用：切片长度正常才扫（退化成 40 万字符说明没找到结束锚点），
+    否则说明切片退化了（会扫进图例、大事记和问答正文），直接返回空。
+    名字限定 3~6 个汉字，把「红色」这类两字图例词挡在外面。
+    """
     seg = _seg_block(html)
-    if not seg:
+    if not seg or len(seg) > 200000:
+        return []
+    i = seg.find("/gu/")
+    if i < 0:
         return []
     out: List[str] = []
-    for raw in _TAG_RE.sub("\n", seg).split("\n"):
+    for raw in _TAG_RE.sub("\n", seg[i:]).split("\n"):
         name = _clean(raw)
-        if not (2 <= len(name) <= 8):
+        if not (3 <= len(name) <= 6):
             continue
-        if re.search(r"[0-9A-Za-z\uff08\uff09()\u00b7\u3001,\uff0c\u3002:\uff1a/%-]", name):
+        if re.search(r"[0-9A-Za-z\u00b7\u3001,\uff0c\u3002:\uff1a/%-]", name):
             continue
         if name in _SEG_NOISE or name in out:
             continue
