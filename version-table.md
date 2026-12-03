@@ -2,7 +2,7 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 235,968 | `2323b3ed` |
+| `scripts/post_market.py` | 236,351 | `3bcbbc8e` |
 | `scripts/post_market_page.py` | 61,564 | `e6207612` |
 | `scripts/lianban_extra.py` | 76,462 | `e4624c6b` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
@@ -10,8 +10,8 @@
 | `scripts/long_image.py` | 23,271 | `572977b4` |
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
-| `src/ai/enricher.py` | 54,467 | `13681142` |
-| `src/ai/summarizer.py` | 54,087 | `99363239` |
+| `src/ai/enricher.py` | 57,501 | `20373943` |
+| `src/ai/summarizer.py` | 55,027 | `ef4e72a9` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 20,178 | `6143fa5a` |
 | `src/processing/asia_open.py` | 18,086 | `52d812e9` |
@@ -24,10 +24,10 @@
 | `src/processing/eastmoney.py` | 13,442 | `6b77f650` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 21,539 | `d6f7f2d5` |
-| `src/processing/focus_ledger.py` | 10,518 | `a57e3053` |
-| `src/processing/focus_history.py` | 19,004 | `3980c664` |
-| `src/processing/price_stage.py` | 7,079 | `5b0c716a` |
-| `.github/workflows/daily-summary.yml` | 16,430 | `a209a4a4` |
+| `src/processing/focus_ledger.py` | 11,390 | `80b87b95` |
+| `src/processing/focus_history.py` | 20,152 | `0e65918e` |
+| `src/processing/price_stage.py` | 7,377 | `197f66a2` |
+| `.github/workflows/daily-summary.yml` | 16,674 | `0f4e0f69` |
 | `.github/workflows/post-market.yml` | 22,158 | `6684c1b9` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
