@@ -2354,7 +2354,7 @@ def _parse_read(text: str) -> Dict[str, Any]:
                                 }
                             )
                     elif isinstance(st, str) and st.strip():
-                        stocks.append({"name": st.strip(), "tag": "", "note": ""})
+                        stocks.append({"name": st.strip(), "role": "", "tag": "", "note": ""})
                 if theme and stocks:
                     watch.append(
                         {
@@ -2393,12 +2393,16 @@ def _parse_read(text: str) -> Dict[str, Any]:
                                     stocks.append(
                                         {
                                             "name": name,
+                                            # 主线内部分主攻与补涨，模型写在
+                                            # role 里；早报台账的补涨档全靠
+                                            # 这一列，丢了这个字段整档就空。
+                                            "role": str(st.get("role") or "").strip(),
                                             "tag": str(st.get("tag") or "").strip(),
                                             "note": str(st.get("note") or "").strip(),
                                         }
                                     )
                             elif isinstance(st, str) and st.strip():
-                                stocks.append({"name": st.strip(), "tag": "", "note": ""})
+                                stocks.append({"name": st.strip(), "role": "", "tag": "", "note": ""})
                         if theme and stocks:
                             items.append(
                                 {
