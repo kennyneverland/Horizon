@@ -1,0 +1,5 @@
+测试中文
+每晚 22:00（北京时间）抓 38 个题材
+$(git rev-parse --short HEAD)
+${attempt}
+::error::题材池没能提交
