@@ -179,6 +179,23 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
         if rows:
             model[bucket] = rows
 
+    # 台账的档位全靠晚报 payload 里的 role 字段，缺了就落空串，早报那边只能
+    # 当成非补涨。补涨是四档里权重最高的一档（重复×2.2），空了就等于这一档
+    # 静默消失，而日志里看不出来。这里每次落盘都打一行分布，便于区分「本周
+    # 真没有补涨」和「晚报没打标」。
+    role_counts: Dict[str, int] = {}
+    for rows in model.values():
+        for row in rows:
+            for stock in row["stocks"]:
+                label = stock["role"] or "未标"
+                role_counts[label] = role_counts.get(label, 0) + 1
+    if role_counts:
+        logger.warning("Focus roles: %s", role_counts)
+        if not role_counts.get("补涨"):
+            logger.warning(
+                "Focus roles: 本次晚报一只补涨都没标，台账补涨档为空"
+            )
+
     lianban: Dict[str, List[Dict[str, Any]]] = {}
     for label, block in (payload.get("filter") or {}).items():
         rows = [
