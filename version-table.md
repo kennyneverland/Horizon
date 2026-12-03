@@ -4,14 +4,14 @@
 |---|---|---|
 | `scripts/post_market.py` | 238,466 | `54fbd7ed` |
 | `scripts/post_market_page.py` | 61,564 | `e6207612` |
-| `scripts/lianban_extra.py` | 76,953 | `418e0a17` |
+| `scripts/lianban_extra.py` | 79,704 | `97a470e7` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
 | `scripts/long_image.py` | 23,271 | `572977b4` |
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 57,501 | `20373943` |
-| `src/ai/summarizer.py` | 55,027 | `ef4e72a9` |
+| `src/ai/summarizer.py` | 57,329 | `4af44f50` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 20,178 | `6143fa5a` |
 | `src/processing/asia_open.py` | 18,086 | `52d812e9` |
