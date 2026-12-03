@@ -291,8 +291,11 @@ jobs:
           # libnss3 这类系统库，不含中文字体，所以要单独装。
           # 装完打一行 fc-list：下次日志里能直接看到 CJK 字体在不在，
           # 不用再靠长图反推。
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk
+          # 装不上就只丢中文、不丢图：set -e 下 apt 失败会中断整步，
+          # 那比方框更糟——宁可中文还乱，也要把图发出去。
+          if ! (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk); then
+            echo "字体安装失败：长图中文可能仍是方框，但长图照常生成"
+          fi
           fc-cache -f >/dev/null 2>&1 || true
           echo "CJK 字体: $(fc-list :lang=zh family | sort -u | head -3 | paste -sd " / " -)"
           pip install --disable-pip-version-check -q "playwright==1.65.2"
