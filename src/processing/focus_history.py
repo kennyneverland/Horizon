@@ -36,7 +36,7 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -369,14 +369,18 @@ class FocusWindow:
         return out
 
     def annotate(self, theme: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        """把窗口里的强度、档位轨迹与该题材点过名的票挂上去。"""
+        """把窗口里的强度、档位轨迹与该题材点过名的票挂上去。
+
+        题材名没进窗口时会用主线名兜底命中，``focus_via`` 记下来源供渲染区分。
+        """
         if not self.available:
             return None
         mainline = theme.get("mainline") or {}
         line = mainline.get("line") if isinstance(mainline, dict) else ""
-        key = self._lookup(theme.get("name"), line)
+        key, via = self._lookup_sourced(theme.get("name"), line)
         if key is None:
             theme["focus_score"] = 0.0
+            theme["focus_via"] = ""
             return None
         buckets = self._buckets.get(key) or []
         dates = self._dates.get(key) or []
@@ -393,6 +397,7 @@ class FocusWindow:
         theme["focus_last"] = dates[-1] if dates else ""
         theme["focus_signal"] = self._signal.get(key, "")
         theme["focus_key"] = self._label.get(key, "")
+        theme["focus_via"] = via
         stocks = []
         dropped = []
         for name in [n for n in self._count if key in self._ticker_theme.get(n, set())]:
@@ -424,13 +429,19 @@ class FocusWindow:
         theme["focus_dropped"] = dropped
         return theme
 
-    def _lookup(self, *names: Any) -> Optional[str]:
-        """先精确命中，再双向包含；返回 window 里的 key。"""
-        for name in names:
+    def _lookup_sourced(self, *names: Any) -> Tuple[Optional[str], str]:
+        """先精确命中，再双向包含；返回 window 里的 key 与命中来源。
+
+        ``via`` 标记这组数字是题材名自己命中（``"theme"``）还是主线名兜底
+        命中（``"line"``）。兜底是台账票（``focus_stocks``）的来源通道，
+        不能删；挂同一条主线的多个题材会拿到同一组强度，渲染层靠 ``via``
+        把它标成主线口径，免得几个题材各自「发酵」出同一组数字。
+        """
+        for index, name in enumerate(names):
             key = _norm(name)
             if key and key in self._score:
-                return key
-        for name in names:
+                return key, "theme" if index == 0 else "line"
+        for index, name in enumerate(names):
             key = _norm(name)
             if len(key) < MIN_KEY:
                 continue
@@ -438,8 +449,8 @@ class FocusWindow:
                 if len(candidate) < MIN_KEY:
                     continue
                 if key in candidate or candidate in key:
-                    return candidate
-        return None
+                    return candidate, "theme" if index == 0 else "line"
+        return None, ""
 
     def annotate_all(self, item: Any) -> None:
         """给一条新闻下的所有题材挂窗口数据。"""

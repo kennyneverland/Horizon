@@ -152,6 +152,10 @@ def _focus_line(theme: dict) -> str:
     早报没有自己的盘面，用的是最近十个交易日晚报点名的结果：连续在主线
     说明资金一直在里面，刚上榜说明才动一天，两者写出来不该一样。只在窗口
     里出现过才印，没出现就是没在发酵，不占一行。
+
+    题材名与窗口对不上时 ``annotate()`` 拿主线名兜底命中：那组数字属于
+    主线，不是题材自己的。挂同一条主线的几个题材会拿到同一组数字，
+    ``focus_via == "line"`` 时把主线名写进标签，别让读者当成各自发酵。
     """
     try:
         score = float(theme.get("focus_score") or 0)
@@ -173,6 +177,9 @@ def _focus_line(theme: dict) -> str:
     if days:
         bits.append(f"10 个交易日出现 {days} 次")
     bits.append(f"强度 {score:.2f}")
+    key = str(theme.get("focus_key") or "").strip()
+    if str(theme.get("focus_via") or "") == "line" and key:
+        return f"  - 盘面发酵（主线「{key}」）：" + " · ".join(bits)
     return "  - 盘面发酵：" + " · ".join(bits)
 
 
@@ -326,6 +333,16 @@ def _pangu(text: str) -> str:
     text = re.sub(rf"({_CJK})({_ASCII})", r"\1 \2", text)
     text = re.sub(rf"({_ASCII})({_CJK})", r"\1 \2", text)
     return text
+
+
+def _calendar_text(value: object) -> str:
+    """日历行的统一出口：先转义再盘古空格，「·」两侧各铺一个空格。
+
+    事件与备注是抓来的整句：中英文之间没有空格、分隔点两侧宽窄不一。
+    题材与个股行走的是 ``_pangu(_escape_markdown(...))``，日历行原来只
+    转义不排版，这里补进同一条流水线。
+    """
+    return re.sub(r"\s*·\s*", " · ", _pangu(_escape_markdown(value)))
 
 
 LABELS = {
@@ -945,7 +962,7 @@ class DailySummarizer:
         # 那天没有三星宏观时，标题也要留下：否则下面三类股票就是没头没尾的一串代码。
         lines: list[str] = [f"### {labels['calendar']}"]
         if events:
-            lines.append(_escape_markdown(events))
+            lines.append(_calendar_text(events))
         grouped: dict[str, list] = {}
         for row in calendar:
             grouped.setdefault(str(row.get("tag") or ""), []).append(row)
@@ -955,10 +972,10 @@ class DailySummarizer:
         for tag in sorted(grouped, key=lambda name: (order.get(name, 9), name)):
             cells = []
             for row in grouped[tag]:
-                cell = f"{_escape_markdown(row.get('name') or '')} {row.get('code') or ''}".strip()
+                cell = f"{_calendar_text(row.get('name') or '')} {row.get('code') or ''}".strip()
                 note = str(row.get("note") or "").strip()
                 if note and not _ZERO_NOTE.match(note):
-                    cell += f"（{_escape_markdown(note)}）"
+                    cell += f"（{_calendar_text(note)}）"
                 cells.append(cell)
             lines.append(f"**{_escape_markdown(tag)}**：{'、'.join(cells)}")
         return "\n\n".join(lines) + "\n\n"
