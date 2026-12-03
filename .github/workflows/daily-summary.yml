@@ -284,6 +284,17 @@ jobs:
             echo "OSS 或 HORIZON_WEBHOOK_URL 未配置，跳过长图推送"
             exit 0
           fi
+          # runner 镜像不带 CJK 字形：Chromium 的默认 sans-serif 只有拉丁，
+          # 中文全部落成空心方框而英文数字正常。2026-12-03 早报长图就是这样
+          # 发的（4 张 PNG、2201 KB 全部生成并上传成功，只是字是空的），
+          # 而整条 workflow 从没装过字体。playwright 的 --with-deps 只补
+          # libnss3 这类系统库，不含中文字体，所以要单独装。
+          # 装完打一行 fc-list：下次日志里能直接看到 CJK 字体在不在，
+          # 不用再靠长图反推。
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          fc-cache -f >/dev/null 2>&1 || true
+          echo "CJK 字体: $(fc-list :lang=zh family | sort -u | head -3 | paste -sd " / " -)"
           pip install --disable-pip-version-check -q "playwright==1.65.2"
           # --with-deps 每次要 apt 装一批系统库，12-02 实测 3 分 58 秒
           # （01:40:26 → 01:44:24），而浏览器本体是缓存命中的。ubuntu-24.04
