@@ -195,6 +195,12 @@ def save(path: Path, doc: Dict[str, Any]) -> None:
 # 连续这么多次 429 就停本轮：限流窗口内继续跑，后面每个题材都只会再吃一次 429，
 # 2026-12-02 实测从第 156 个开始整段 429，旧逻辑白等 603 × 18 秒。
 BREAKER = 8
+# 熔断后整段暂停这么久再续抓剩余题材。lianban 的 429 是按出口地址的窗口封禁，
+# 2026-12-03 实测封禁持续 >12 分钟；Actions 出口被限流时一晚只拿到 25 个，
+# 冷却后续抓能把同一晚的配额用满。最坏情况只是白等，已抓到的部分照样提交。
+COOL_WAIT = 900.0
+# 最多续抓几次。job 超时 60 分钟，一轮约 5 分钟 + 15 分钟冷却，2 次足够。
+COOL_ROUNDS = 2
 # 请求间隔加 0–0.8 秒抖动，固定 1 秒的节奏更容易被识别成爬虫。
 JITTER = 0.8
 # 少于这个题材数说明限流吃掉太多，不提交残缺池子：补涨候选会大面积缺题材，
@@ -371,10 +377,35 @@ def main() -> int:
         doc["built_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
         save(out, doc)
 
+    started = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     done, failed_rows, tripped = crawl(todo, themes, args.spacing, flush, args.commit_every, out)
     flush()
     if tripped:
         print("pool: 本轮被限流打断，已抓部分已提交，下次续抓", file=sys.stderr)
+
+    # 熔断后不立刻收工：限流是按时长滚动的窗口，睡一段再续抓剩余，
+    # 能把同一晚的配额用满。抓成功过的题材 fetched_at 已更新到本轮之后，
+    # 用 started 做分界就能算出还剩哪些没抓。
+    rounds = 0
+    while tripped and rounds < COOL_ROUNDS:
+        rest = [
+            r
+            for r in todo
+            if ((themes.get(r["name"]) or {}).get("fetched_at") or "") < started
+        ]
+        if not rest:
+            break
+        rounds += 1
+        print(
+            f"pool: 冷却 {COOL_WAIT:.0f}s 后第 {rounds} 次续抓，剩余 {len(rest)} 个",
+            file=sys.stderr,
+        )
+        time.sleep(COOL_WAIT)
+        again, failed_rows, tripped = crawl(
+            rest, themes, args.spacing, flush, args.commit_every, out
+        )
+        done += again
+        flush()
     if failed_rows and not tripped and not args.batch:
         # 429 或 stub 页丢掉的那批，冷却一轮后统一补抓。周日只跑一次，
         # 留给下周等于这个题材整整七天没有池子。
