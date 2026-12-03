@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-03T01:46:46+08:00",
+ "built_at": "2026-12-03T11:42:13+08:00",
  "source": "https://lianban.net/ticai/",
  "themes": {
   "集成电路制造": {
@@ -33102,7 +33102,319 @@
     }
    ],
    "fetched_at": "2026-12-03T01:45:15+08:00"
+  },
+  "其他通信设备": {
+   "slug": "/ticai/qttxsb-e3ce.html",
+   "heat": 94,
+   "total": 5,
+   "ranked": 5,
+   "members": [
+    {
+     "name": "云里物里",
+     "code": "920374",
+     "rank": 1
+    },
+    {
+     "name": "东方通信",
+     "code": "600776",
+     "rank": 2
+    },
+    {
+     "name": "朗威股份",
+     "code": "301202",
+     "rank": 3
+    },
+    {
+     "name": "长江通信",
+     "code": "600345",
+     "rank": 4
+    },
+    {
+     "name": "坤恒顺维",
+     "code": "688283",
+     "rank": 5
+    }
+   ],
+   "fetched_at": "2026-12-03T11:28:36+08:00"
+  },
+  "消费电子": {
+   "slug": "/ticai/xfdz-598d.html",
+   "heat": 101,
+   "total": 38,
+   "ranked": 12,
+   "members": [
+    {
+     "name": "海能实业",
+     "code": "300787",
+     "rank": 1
+    },
+    {
+     "name": "绿联科技",
+     "code": "301606",
+     "rank": 2
+    },
+    {
+     "name": "东尼电子",
+     "code": "603595",
+     "rank": 3
+    },
+    {
+     "name": "影石创新",
+     "code": "688775",
+     "rank": 4
+    },
+    {
+     "name": "慧为智能",
+     "code": "920876",
+     "rank": 5
+    },
+    {
+     "name": "波导股份",
+     "code": "600130",
+     "rank": 6
+    },
+    {
+     "name": "传音控股",
+     "code": "688036",
+     "rank": 7
+    },
+    {
+     "name": "致尚科技",
+     "code": "301486",
+     "rank": 8
+    },
+    {
+     "name": "金龙机电",
+     "code": "300032",
+     "rank": 9
+    },
+    {
+     "name": "显盈科技",
+     "code": "301067",
+     "rank": 10
+    },
+    {
+     "name": "海菲曼",
+     "code": "920183",
+     "rank": 11
+    },
+    {
+     "name": "鼎佳精密",
+     "code": "920005",
+     "rank": 12
+    },
+    {
+     "name": "捷荣技术",
+     "code": "002855",
+     "rank": null
+    },
+    {
+     "name": "传艺科技",
+     "code": "002866",
+     "rank": null
+    },
+    {
+     "name": "惠威科技",
+     "code": "002888",
+     "rank": null
+    },
+    {
+     "name": "利安科技",
+     "code": "300784",
+     "rank": null
+    },
+    {
+     "name": "贝仕达克",
+     "code": "300822",
+     "rank": null
+    },
+    {
+     "name": "博硕科技",
+     "code": "300951",
+     "rank": null
+    },
+    {
+     "name": "英力股份",
+     "code": "300956",
+     "rank": null
+    },
+    {
+     "name": "信濠光电",
+     "code": "301051",
+     "rank": null
+    },
+    {
+     "name": "万祥科技",
+     "code": "301180",
+     "rank": null
+    },
+    {
+     "name": "奥尼电子",
+     "code": "301189",
+     "rank": null
+    },
+    {
+     "name": "信音电子",
+     "code": "301329",
+     "rank": null
+    },
+    {
+     "name": "光大同创",
+     "code": "301387",
+     "rank": null
+    },
+    {
+     "name": "隆扬电子",
+     "code": "301389",
+     "rank": null
+    },
+    {
+     "name": "汉桑科技",
+     "code": "301491",
+     "rank": null
+    },
+    {
+     "name": "贝隆精密",
+     "code": "301567",
+     "rank": null
+    },
+    {
+     "name": "苏州天脉",
+     "code": "301626",
+     "rank": null
+    },
+    {
+     "name": "易德龙",
+     "code": "603380",
+     "rank": null
+    },
+    {
+     "name": "利通电子",
+     "code": "603629",
+     "rank": null
+    },
+    {
+     "name": "光峰科技",
+     "code": "688007",
+     "rank": null
+    },
+    {
+     "name": "昀冢科技",
+     "code": "688260",
+     "rank": null
+    },
+    {
+     "name": "福立旺",
+     "code": "688678",
+     "rank": null
+    },
+    {
+     "name": "智新电子",
+     "code": "920212",
+     "rank": null
+    },
+    {
+     "name": "鑫汇科",
+     "code": "920267",
+     "rank": null
+    },
+    {
+     "name": "雅葆轩",
+     "code": "920357",
+     "rank": null
+    },
+    {
+     "name": "豪声电子",
+     "code": "920701",
+     "rank": null
+    },
+    {
+     "name": "泓禧科技",
+     "code": "920857",
+     "rank": null
+    }
+   ],
+   "fetched_at": "2026-12-03T11:28:50+08:00"
+  },
+  "非金属材料": {
+   "slug": "/ticai/fjscl-56c7.html",
+   "heat": 131,
+   "total": 14,
+   "ranked": 12,
+   "members": [
+    {
+     "name": "宁新新材",
+     "code": "920719",
+     "rank": 1
+    },
+    {
+     "name": "联瑞新材",
+     "code": "688300",
+     "rank": 2
+    },
+    {
+     "name": "齐鲁华信",
+     "code": "920832",
+     "rank": 3
+    },
+    {
+     "name": "力量钻石",
+     "code": "301071",
+     "rank": 4
+    },
+    {
+     "name": "秉扬科技",
+     "code": "920675",
+     "rank": 5
+    },
+    {
+     "name": "东方碳素",
+     "code": "920175",
+     "rank": 6
+    },
+    {
+     "name": "索通发展",
+     "code": "603612",
+     "rank": 7
+    },
+    {
+     "name": "长江材料",
+     "code": "001296",
+     "rank": 8
+    },
+    {
+     "name": "石英股份",
+     "code": "603688",
+     "rank": 9
+    },
+    {
+     "name": "天马新材",
+     "code": "920971",
+     "rank": 10
+    },
+    {
+     "name": "坤彩科技",
+     "code": "603826",
+     "rank": 11
+    },
+    {
+     "name": "龙高股份",
+     "code": "605086",
+     "rank": 12
+    },
+    {
+     "name": "鸿富诚",
+     "code": "301716",
+     "rank": null
+    },
+    {
+     "name": "金戈新材",
+     "code": "920083",
+     "rank": null
+    }
+   ],
+   "fetched_at": "2026-12-03T11:29:41+08:00"
   }
  },
- "theme_count": 144
+ "theme_count": 147
 }
