@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""每周日抓取 lianban 全部题材的完整成员名单，落盘一份题材池。
+"""每晚按配额抓取 lianban 题材的完整成员名单，落盘一份题材池。
 
 用途：主线补涨的候选来源。当日矩阵给出主线题材（如「元件」），补涨要从该题材
 的完整成员里筛，而不是从晚报那份按当日涨停拼出来的 members 里筛。
@@ -14,6 +14,7 @@
   python scripts/build_theme_pool.py                    # 全量抓，断点续抓
   python scripts/build_theme_pool.py --limit 5          # 只抓前 5 个题材，试跑
   python scripts/build_theme_pool.py --resume           # 续抓（默认行为）
+  python scripts/build_theme_pool.py --incomplete --batch 0  # 只补成员数不足的题材
 
 落盘：data/theme_pool/pool.json
 """
@@ -114,22 +115,8 @@ def parse_listing(html: str) -> List[Dict[str, Any]]:
     return rows
 
 
-def parse_theme(html: str) -> Tuple[List[str], List[Tuple[str, str]], Optional[int]]:
-    """题材页 → (强度序名字, [(code, name)] 完整名单, 页面声明的总数)。"""
-    text = _WS_RE.sub(" ", _TAG_RE.sub(" ", html))
-    ranked: List[str] = []
-    total: Optional[int] = None
-    hit = _RANKED_RE.search(text)
-    if hit:
-        total = int(hit.group(1))
-        for raw in hit.group(2).split("、"):
-            name = re.sub(r"等$", "", raw.strip()).strip()
-            if name:
-                ranked.append(name)
-
-    # 完整名单：优先从「概念股完整名单」区块取 /gu/ 链接（该区块即全部成员、按代码序）。
-    # JSON-LD ItemList 只有前 100 条，会截断大题材，仅作兜底。
-    listed: List[Tuple[str, str]] = []
+def _seg_listed(html: str) -> List[Tuple[str, str]]:
+    """「概念股完整名单」区块里的 /gu/ 链接：全部成员、按代码序、没有 100 条上限。"""
     seg = ""
     for anchor in ("按代码排序", "概念股完整名单", "完整名单"):
         i1 = html.find(anchor)
@@ -142,33 +129,67 @@ def parse_theme(html: str) -> Tuple[List[str], List[Tuple[str, str]], Optional[i
             i2 = min(len(html), i1 + 400000)
         seg = html[i1:i2]
         break
-    if seg:
-        seen_codes: set[str] = set()
-        for code, name in _GU_RE.findall(seg):
-            if code in seen_codes:
-                continue
-            seen_codes.add(code)
-            listed.append((code, _clean(name)))
-        if total is not None and len(listed) != total:
-            listed = []
+    if not seg:
+        return []
+    rows: List[Tuple[str, str]] = []
+    seen_codes: set[str] = set()
+    for code, name in _GU_RE.findall(seg):
+        if code in seen_codes:
+            continue
+        seen_codes.add(code)
+        rows.append((code, _clean(name)))
+    return rows
+
+
+def _jsonld_listed(html: str) -> List[Tuple[str, str]]:
+    """JSON-LD ItemList 兜底：只有前 100 条，大题材会被截断。"""
+    for block in re.findall(r'application/ld\+json">(.*?)</script>', html, re.S):
+        try:
+            doc = json.loads(block)
+        except Exception:  # noqa: BLE001 - 坏块跳过，别的块还能用
+            continue
+        if not isinstance(doc, dict) or doc.get("@type") != "ItemList":
+            continue
+        rows: List[Tuple[str, str]] = []
+        for item in doc.get("itemListElement") or []:
+            entry = str((item or {}).get("name") or "").strip()
+            m = _LISTED_RE.match(entry)
+            if m:
+                rows.append((m.group(2), m.group(1).strip()))
+        if rows:
+            return rows
+    return []
+
+
+def parse_theme(html: str) -> Tuple[List[str], List[Tuple[str, str]], Optional[int], str]:
+    """题材页 → (强度序名字, [(code, name)] 完整名单, 页面声明的总数, 名单来源)。
+
+    两个来源取更长的一份：完整名单区块（代码序、全量）优先，JSON-LD（前 100 条）
+    只在区块缺失或更短时兜底。旧版只要两边条数不等就整体退回 JSON-LD，大题材
+    因此永久卡在 100 只——池子里 61 个题材就是这么来的。
+    """
+    text = _WS_RE.sub(" ", _TAG_RE.sub(" ", html))
+    ranked: List[str] = []
+    total: Optional[int] = None
+    hit = _RANKED_RE.search(text)
+    if hit:
+        total = int(hit.group(1))
+        for raw in hit.group(2).split("、"):
+            name = re.sub(r"等$", "", raw.strip()).strip()
+            if name:
+                ranked.append(name)
+
+    seg = _seg_listed(html)
+    ld = _jsonld_listed(html)
+    if len(seg) >= len(ld):
+        listed, src = seg, "seg"
+    else:
+        listed, src = ld, "jsonld"
     if not listed:
-        for block in re.findall(r'application/ld\+json">(.*?)</script>', html, re.S):
-            try:
-                doc = json.loads(block)
-            except Exception:  # noqa: BLE001 - 坏块跳过，别的块还能用
-                continue
-            if not isinstance(doc, dict) or doc.get("@type") != "ItemList":
-                continue
-            for item in doc.get("itemListElement") or []:
-                entry = str((item or {}).get("name") or "").strip()
-                m = _LISTED_RE.match(entry)
-                if m:
-                    listed.append((m.group(2), m.group(1).strip()))
-            if listed:
-                break
+        src = ""
     if total is None and listed:
         total = len(listed)
-    return ranked, listed, total
+    return ranked, listed, total, src
 
 
 def merge(ranked: Sequence[str], listed: Sequence[Tuple[str, str]]) -> List[Dict[str, Any]]:
@@ -223,6 +244,18 @@ JITTER = 0.8
 # 少于这个题材数说明限流吃掉太多，不提交残缺池子：补涨候选会大面积缺题材，
 # 比不更新更糟——上一版至少是完整的，晚报能继续用。
 MIN_THEMES = 600
+
+
+def is_incomplete(entry: Optional[Dict[str, Any]]) -> bool:
+    """成员数没到页面声明总数的题材：截断名单，或当次只拿到 stub 页。
+
+    旧池子没有 complete 字段，按 total > len(members) 现算，不用等重抓一轮才生效。
+    """
+    if not entry:
+        return False
+    if isinstance(entry.get("complete"), bool):
+        return not entry["complete"]
+    return (entry.get("total") or 0) > len(entry.get("members") or [])
 
 
 def _git_commit(out: Path, msg: str) -> None:
@@ -311,7 +344,7 @@ def crawl(
             time.sleep(spacing)
             continue
 
-        ranked, listed, found = parse_theme(html)
+        ranked, listed, found, src = parse_theme(html)
         members = merge(ranked, listed)
         if not members:
             # 限流时 lianban 会返回没有名单的 stub 页，不当成空题材。
@@ -320,15 +353,24 @@ def crawl(
             time.sleep(spacing)
             continue
 
+        declared = found or len(members)
         themes[name] = {
             "slug": slug,
             "heat": row["heat"],
-            "total": found or len(members),
+            "total": declared,
             "ranked": len(ranked),
+            # 名单来源与是否拿全：pool.json 里直接可查，不用再拿 total 和 len 现算。
+            "src": src,
+            "complete": len(members) >= declared,
             "members": members,
             # 每晚按这个时间排队：抓失败的不会更新，明晚自动还排最前。
             "fetched_at": datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
         }
+        if len(members) < declared:
+            print(
+                f"[{i}/{total}] {name}: 只拿到 {len(members)}/{declared} 只（src={src}），明晚重抓",
+                file=sys.stderr,
+            )
         consecutive_429 = 0
         done += 1
         if (done + len(failed_rows)) % 20 == 0:
@@ -357,6 +399,11 @@ def main() -> int:
     ap.add_argument("--commit-every", type=int, default=0, help="每抓 N 个提交一次，Actions 用")
     ap.add_argument("--only", default="", help="只抓这些题材名，逗号分隔")
     ap.add_argument(
+        "--incomplete",
+        action="store_true",
+        help="只重抓成员数不足的题材（截断名单）；配额够时配合 --batch 0 一次补齐",
+    )
+    ap.add_argument(
         "--batch",
         type=int,
         default=BATCH_DEFAULT,
@@ -383,12 +430,24 @@ def main() -> int:
         rows = rows[: args.limit]
     if args.top:
         rows = rows[: args.top]
+    if args.incomplete:
+        rows = [r for r in rows if is_incomplete(themes.get(r["name"]))]
+        print(f"incomplete: {len(rows)} themes", file=sys.stderr)
 
-    # 排序决定「今晚抓谁」：没有 fetched_at 的（新题材、旧版池子）排最前，
-    # 其次是抓取时间最早的。抓失败的 fetched_at 不更新，明晚自动还排最前——
-    # 这就是每晚跑能自愈的原因，不需要额外的重试队列。
+    # 排序决定「今晚抓谁」，三级优先：
+    # 1. 成员数不足的最前——这类题材的补涨候选是错的，比没抓到更糟，
+    #    不能让它按 fetched_at 慢慢轮回来（大题材每次重抓都可能再截断）；
+    # 2. 没有 fetched_at 的（新题材、旧版池子）；
+    # 3. 抓取时间最早的。
+    # 抓失败的 fetched_at 不更新，明晚自动还排最前——这就是每晚跑能自愈的原因。
     # --refresh 时 themes 已被清空，排序 key 全为空串，稳定排序保持热度序。
-    todo = sorted(rows, key=lambda r: (themes.get(r["name"]) or {}).get("fetched_at") or "")
+    todo = sorted(
+        rows,
+        key=lambda r: (
+            0 if is_incomplete(themes.get(r["name"])) else 1,
+            (themes.get(r["name"]) or {}).get("fetched_at") or "",
+        ),
+    )
     backlog = max(0, len(todo) - args.batch) if args.batch else 0
     if args.batch:
         todo = todo[: args.batch]
@@ -410,8 +469,10 @@ def main() -> int:
     doc["theme_count"] = len(themes)
     doc["source"] = LISTING
     save(out, doc)
+    still = sum(1 for n in themes if is_incomplete(themes[n]))
     print(
-        f"pool: {len(themes)} themes, built={done} backlog={backlog} failed={failed} -> {out}",
+        f"pool: {len(themes)} themes, incomplete={still}, built={done} "
+        f"backlog={backlog} failed={failed} -> {out}",
         file=sys.stderr,
     )
     if (
