@@ -776,7 +776,7 @@ def render_block(data: Optional[Dict[str, Any]], labels: Optional[Dict[str, str]
     heights = today.get("heights") or {}
     top = today.get("top_boards") or []
     if top:
-        head = "、".join(f"{x['name']}{x['lbc']}板" for x in top if x.get("lbc"))
+        head = "、".join(f"{x['name']} {x['lbc']} 板" for x in top if x.get("lbc"))
         if head:
             lines.append(f"**连板** 最高 {today.get('max_board')} 板 — {head}")
     elif heights:

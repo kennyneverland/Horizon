@@ -439,10 +439,10 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             theme = row["theme"]
             if row.get("badge"):
                 theme = f"{theme}（{row['badge']}）"
-            parts = [_cell(theme)]
-            news = "、".join(row.get("matched") or [])
+            parts = [f"**{_cell(theme)}**"]
+            news = "/".join(row.get("matched") or [])
             if news:
-                parts.append(_cell(news))
+                parts.append("（" + _cell(news) + "）")
             names = row.get("stocks") or []
             roles = row.get("roles") or []
             roles = list(roles) + [""] * (len(names) - len(roles))
@@ -451,6 +451,6 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             )
             if stocks:
                 parts.append(_cell(stocks))
-            lines.append("- " + " — ".join(parts))
+            lines.append("- " + " · ".join(parts))
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"

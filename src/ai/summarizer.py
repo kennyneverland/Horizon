@@ -158,7 +158,7 @@ def _focus_line(theme: dict) -> str:
     except (TypeError, ValueError):
         return ""
     if score <= 0:
-        return ""
+        return "  - 盘面发酵：无近期数据"
     role = str(theme.get("focus_role") or "").strip()
     try:
         streak = int(theme.get("focus_streak") or 0)
@@ -174,6 +174,20 @@ def _focus_line(theme: dict) -> str:
         bits.append(f"10 个交易日出现 {days} 次")
     bits.append(f"强度 {score:.2f}")
     return "  - 盘面发酵：" + " · ".join(bits)
+
+
+def _chunked_line(head: str, bits: list, per: int = 3) -> str:
+    """标题独占一行，明细每 per 项一行。
+
+    Server酱的 markdown 不认 <br>，长图那边也按段落排版，两边能共同兑现的只有
+    「空行分段」。一行塞六个指数在手机上会折成三行且对不齐，拆开后每行都不满。
+    """
+    if not bits:
+        return ""
+    lines = [f"**{head}**"]
+    for i in range(0, len(bits), per):
+        lines.append(" ｜ ".join(bits[i:i + per]))
+    return "\n\n".join(lines)
 
 
 def _carrier_line(theme: dict, members: list, brief_doc: object) -> str:
@@ -563,7 +577,7 @@ class DailySummarizer:
                     title = _pangu(title)
                 toc_entries.append(
                     f"{view_item.index}. [{title}](#{view_item.anchor_id}) "
-                    f"\u2b50\ufe0f {view_item.score}/10"
+                    f"\u2b50\ufe0f {view_item.score}"
                 )
             toc_sections.append("\n".join(toc_entries))
             # 要闻补充跟在「中国股市」这份标题汇总之后，属于汇总区，不进正文详情区。
@@ -647,6 +661,9 @@ class DailySummarizer:
         # 读者不需要看数据来源署名：题材成员已经内嵌在「今日建议关注题材」里，
         # 页脚再挂一行只会把正文挤长。
         text = normalize_language(body, language)
+        # 三行以上连续空行压成一个：块间只要一个空行，长图不会被无意义的空白
+        # 拉高，Server酱 那边本来也只认段落。
+        text = re.sub(r"\n{3,}", "\n\n", text)
         # 五个板块平级。科技三组过去被折成「其他科技行业动态」下的三级标题，
         # 于是同一层目录里出现了两种颜色和字号（二级蓝、三级绿）；现在都走
         # 二级标题，板块名一致放大，板块之间靠样式拉开间距。
@@ -762,11 +779,11 @@ class DailySummarizer:
 
         indices_line = ""
         if indices:
-            tape = " ｜ ".join(
+            bits = [
                 f"{_escape_markdown(row['name'])} {_pct_value(row['pct']):+.2f}%"
                 for row in indices
-            )
-            indices_line = f"{labels['premarket']}：{tape}"
+            ]
+            indices_line = _chunked_line(labels["premarket"], bits)
         movers_line = ""
         if mapping:
             rows = []
@@ -779,7 +796,7 @@ class DailySummarizer:
                     for theme in row["themes"]
                 )
                 rows.append(f"{label}（{themes}）" if themes else label)
-            movers_line = f"{labels['overnight_map']}：" + " ｜ ".join(rows)
+            movers_line = _chunked_line(labels["overnight_map"], rows)
 
         # 顺序按时间走：隔夜美股 → 个股映射 → 美东收盘那句注 → 今早亚太开盘。
         # 亚太压到最后，因为它是这一屏里唯一「正在发生」的数据，紧挨着正文更好找。
@@ -835,7 +852,7 @@ class DailySummarizer:
         if not bits:
             return ""
         head = labels["asia_open"] if rows else labels["asia_closed"]
-        return f"{head}：{' ｜ '.join(bits)}"
+        return _chunked_line(head, bits)
 
     @staticmethod
     def _trading_day(date: str) -> Optional[bool]:
