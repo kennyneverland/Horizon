@@ -79,6 +79,15 @@ def _strip_prefix(name: str) -> str:
     return _NAME_PREFIX_RE.sub("", name).strip()
 
 
+def _key(name: str) -> str:
+    """比对用的键：去掉所有空白与 XD/ST 前缀。
+
+    页面会把某些名字渲染成「远 望 谷」，而强度序那一段可能写「远望谷」，
+    不去空白就会当成两只股，强度序里的那只拿不到名次、掉到代码序里去。
+    """
+    return _strip_prefix(_WS_RE.sub("", str(name or "")))
+
+
 def fetch(url: str) -> str:
     request = urllib.request.Request(
         url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"}
@@ -195,18 +204,22 @@ def parse_theme(html: str) -> Tuple[List[str], List[Tuple[str, str]], Optional[i
 def merge(ranked: Sequence[str], listed: Sequence[Tuple[str, str]]) -> List[Dict[str, Any]]:
     """强度序前 12 个在前，其余按完整名单（代码序）追加。"""
     code_of: Dict[str, str] = {}
+    name_of: Dict[str, str] = {}
     for code, name in listed:
-        code_of.setdefault(name, code)
-        code_of.setdefault(_strip_prefix(name), code)
+        name_of.setdefault(code, name)
+        for key in (name, _strip_prefix(name), _key(name)):
+            if key:
+                code_of.setdefault(key, code)
 
     members: List[Dict[str, Any]] = []
     used: set[str] = set()
     for rank, name in enumerate(ranked, start=1):
-        code = code_of.get(name) or code_of.get(_strip_prefix(name))
+        code = code_of.get(name) or code_of.get(_strip_prefix(name)) or code_of.get(_key(name))
         if not code or code in used:
             continue
         used.add(code)
-        members.append({"name": name, "code": code, "rank": rank})
+        # 显示名用完整名单里的写法（页面上「远 望 谷」保持带空格），不用强度序那段的简写。
+        members.append({"name": name_of.get(code) or name, "code": code, "rank": rank})
     for code, name in listed:
         if code in used:
             continue
@@ -354,6 +367,20 @@ def crawl(
             continue
 
         declared = found or len(members)
+        # 强度序那一段是最容易静默丢掉的信息：抽不到就整份名单退化成代码序，
+        # 抽到了但名字对不上就会掉到后面。两种都得当晚就能在日志里看到。
+        hit_rank = sum(1 for m in members if m.get("rank"))
+        if not ranked:
+            print(
+                f"[{i}/{total}] {name}: 没定位到强度序那一段，总名单按代码序",
+                file=sys.stderr,
+            )
+        elif hit_rank < len(ranked):
+            print(
+                f"[{i}/{total}] {name}: 强度序 {len(ranked)} 只只对上 {hit_rank} 只，"
+                "未对上的掉到代码序",
+                file=sys.stderr,
+            )
         themes[name] = {
             "slug": slug,
             "heat": row["heat"],
