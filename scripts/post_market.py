@@ -2507,8 +2507,9 @@ def llm_read(
         )
     read = _parse_read(str(text or ""))
     # 禁令写在 prompt 里，但模型不一定听：2026-12-02 的《次北固山下》就在当日禁用
-    # 清单上。命中就重试一次（只多一次调用），第二次仍重复则保留首次结果并留痕——
-    # 宁可重复一首诗，也不能把页面卡在这一步。
+    # 清单上。命中就重试一次（只多一次调用）；第二次仍重复就整首留空并留痕——
+    # 12-03 复用了《酬乐天扬州初逢席上见赠》，重复用诗本身就是硬凑，宁可这一期
+    # 没有引子。留空不影响页面，卡不住流程。
     banned = {f"《{t}》" for t in recent_titles}
     if banned:
         got = _clean_poem_from(read.get("poem_from"))
@@ -2531,8 +2532,15 @@ def llm_read(
                     read = read2
                     print(f"poem: 重试改用 {got2}", file=sys.stderr)
                 else:
+                    # 两次都落在 30 天禁用清单里：按「宁可留空不硬凑」处理，
+                    # 清掉整首引子，页面照常出。
+                    read = dict(read)
+                    read["poem"] = ""
+                    read["poem_from"] = ""
+                    read["poem_year"] = ""
+                    read["poem_by"] = ""
                     print(
-                        f"poem: 重试仍是 {got2 or '(empty)'}，保留首次结果",
+                        f"poem: 重试仍是 {got2 or '(empty)'}，本期留空",
                         file=sys.stderr,
                     )
     _prune_focus_lhb(read, payload)

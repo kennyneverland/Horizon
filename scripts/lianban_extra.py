@@ -1652,6 +1652,15 @@ _OVERSEAS_ORDER = (
 )
 
 
+# 提示行只列真的印得出来的时点：2026-12-03 亚太五个市场全断，标题还写着
+# 「当日亚太」，下面一片空白。
+_OVERSEAS_HINT = (
+    ("亚太", "当日亚太"),
+    ("美股", "前夜美股"),
+    ("期指", "今日期指"),
+)
+
+
 def overseas_order(group: Dict[str, Any]) -> int:
     """排序用：亚太 → 前夜美股 → 今日期指，认不出的排最后。"""
     label = str(group.get("label") or "").split(" · ")[0]
@@ -1682,6 +1691,7 @@ def _overseas_html(payload: Dict[str, Any]) -> str:
     # 读者先关心今天亚洲怎么走（当日），再看昨夜美股（前夜），最后才是此刻的期指；
     # 标签把时点写在脸上，免得把隔夜的跌幅当成今天亚太的。
     rows = []
+    present: set = set()
     for group in sorted(groups, key=overseas_order):
         note = str(group.get("note") or "")
         if note and not group.get("items"):
@@ -1690,6 +1700,7 @@ def _overseas_html(payload: Dict[str, Any]) -> str:
                 f"<div class='ovr'><span class='ovl'>{_esc(overseas_label(group))}</span>"
                 f"<span class='ovn'>{_esc(note)}</span></div>"
             )
+            present.add(overseas_order(group))
             continue
         chips = "".join(
             f"<span class='chip'><i>{_esc(x['name'])}</i>"
@@ -1703,8 +1714,14 @@ def _overseas_html(payload: Dict[str, Any]) -> str:
         rows.append(
             f"<div class='ovr'><span class='ovl'>{_esc(overseas_label(group))}</span>{chips}</div>"
         )
+        present.add(overseas_order(group))
+    if not rows:
+        return ""
+    hint = " · ".join(
+        shown for i, (_, shown) in enumerate(_OVERSEAS_HINT) if i in present
+    )
     return (
-        "<h2>外盘参考</h2><p class='hint'>当日亚太 · 前夜美股 · 今日期指</p>"
+        f"<h2>外盘参考</h2><p class='hint'>{_esc(hint)}</p>"
         f"<div class='ovg'>{''.join(rows)}</div>"
     )
 

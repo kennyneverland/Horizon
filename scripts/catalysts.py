@@ -69,6 +69,13 @@ ROUTINE = re.compile(
     r"公开市场.{0,12}(?:净投放|净回笼|逆回购)|"
     r"开展\s*[\d,.]+\s*亿元.{0,8}(?:逆回购|中期借贷便利|MLF)"
 )
+# 基金公司的营销稿不是催化：2026-12-03 的两条 ETF 软文（「迎布局良机」「交投活跃」）
+# 顶进了当日 8 条催化，还各自挂了板块涨幅。只挡「ETF/基金 + 营销词」同时出现的，
+# 监管层批 ETF 这类真政策不受影响。
+FUND = re.compile(r"ETF|交易型开放式指数|LOF|基金")
+FUND_PUFF = re.compile(
+    r"布局良机|交投活跃|配置窗口|认购期|费率优惠|正在发行|吸金|逢低布局|发售"
+)
 # 这几条是当天最硬的定调，排最前。
 TOP = re.compile(r"国常会|国务院常务会议|政治局会议|中央经济工作会议")
 OFFICIAL = re.compile(
@@ -146,6 +153,8 @@ def _keep(text: str) -> bool:
     if TOP.search(text):
         return True
     if ROUTINE.search(text):
+        return False
+    if FUND.search(text) and FUND_PUFF.search(text):
         return False
     if NOISE.search(text) or COMPANY.search(text) or FOREIGN.search(text):
         return False
