@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-03T17:50:38+08:00",
+ "built_at": "2026-12-03T17:58:01+08:00",
  "source": "https://lianban.net/ticai/",
  "themes": {
   "集成电路制造": {
@@ -45505,68 +45505,71 @@
   },
   "新型工业化": {
    "slug": "/ticai/xxgyh-faa0.html",
-   "heat": 167,
+   "heat": 209,
    "total": 109,
    "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg+ld",
+   "complete": false,
    "members": [
+    {
+     "name": "波长光电",
+     "code": "301421",
+     "rank": 1
+    },
     {
      "name": "华胜天成",
      "code": "600410",
-     "rank": 1
+     "rank": 2
     },
     {
      "name": "汇洲智能",
      "code": "002122",
-     "rank": 2
-    },
-    {
-     "name": "波长光电",
-     "code": "301421",
      "rank": 3
-    },
-    {
-     "name": "阿尔特",
-     "code": "300825",
-     "rank": 4
-    },
-    {
-     "name": "华孚时尚",
-     "code": "002042",
-     "rank": 5
-    },
-    {
-     "name": "瑞晨环保",
-     "code": "301273",
-     "rank": 6
-    },
-    {
-     "name": "拓普集团",
-     "code": "601689",
-     "rank": 7
     },
     {
      "name": "建设工业",
      "code": "002265",
+     "rank": 4
+    },
+    {
+     "name": "阿尔特",
+     "code": "300825",
+     "rank": 5
+    },
+    {
+     "name": "蓝英装备",
+     "code": "300293",
+     "rank": 6
+    },
+    {
+     "name": "瑞晨环保",
+     "code": "301273",
+     "rank": 7
+    },
+    {
+     "name": "华孚时尚",
+     "code": "002042",
      "rank": 8
     },
     {
-     "name": "儒竞科技",
-     "code": "301525",
+     "name": "拓普集团",
+     "code": "601689",
      "rank": 9
-    },
-    {
-     "name": "瑞迪智驱",
-     "code": "301596",
-     "rank": 10
-    },
-    {
-     "name": "澳弘电子",
-     "code": "605058",
-     "rank": 11
     },
     {
      "name": "恒为科技",
      "code": "603496",
+     "rank": 10
+    },
+    {
+     "name": "华东数控",
+     "code": "002248",
+     "rank": 11
+    },
+    {
+     "name": "儒竞科技",
+     "code": "301525",
      "rank": 12
     },
     {
@@ -45617,11 +45620,6 @@
     {
      "name": "海得控制",
      "code": "002184",
-     "rank": null
-    },
-    {
-     "name": "华东数控",
-     "code": "002248",
      "rank": null
     },
     {
@@ -45732,11 +45730,6 @@
     {
      "name": "华昌达",
      "code": "300278",
-     "rank": null
-    },
-    {
-     "name": "蓝英装备",
-     "code": "300293",
      "rank": null
     },
     {
@@ -45855,18 +45848,13 @@
      "rank": null
     },
     {
+     "name": "瑞迪智驱",
+     "code": "301596",
+     "rank": null
+    },
+    {
      "name": "乔锋智能",
      "code": "301603",
-     "rank": null
-    },
-    {
-     "name": "港迪技术",
-     "code": "301633",
-     "rank": null
-    },
-    {
-     "name": "欣兴工具",
-     "code": "301677",
      "rank": null
     },
     {
@@ -45882,11 +45870,6 @@
     {
      "name": "卓郎智能",
      "code": "600545",
-     "rank": null
-    },
-    {
-     "name": "金自天正",
-     "code": "600560",
      "rank": null
     },
     {
@@ -45975,6 +45958,11 @@
      "rank": null
     },
     {
+     "name": "澳弘电子",
+     "code": "605058",
+     "rank": null
+    },
+    {
      "name": "云涌科技",
      "code": "688060",
      "rank": null
@@ -46005,12 +45993,62 @@
      "rank": null
     },
     {
+     "name": "三旺通信",
+     "code": "688618",
+     "rank": null
+    },
+    {
+     "name": "容知日新",
+     "code": "688768",
+     "rank": null
+    },
+    {
+     "name": "美德乐",
+     "code": "920119",
+     "rank": null
+    },
+    {
+     "name": "利尔达",
+     "code": "920249",
+     "rank": null
+    },
+    {
+     "name": "丰光精密",
+     "code": "920510",
+     "rank": null
+    },
+    {
+     "name": "坤博精工",
+     "code": "920570",
+     "rank": null
+    },
+    {
+     "name": "机科股份",
+     "code": "920579",
+     "rank": null
+    },
+    {
+     "name": "港迪技术",
+     "code": "301633",
+     "rank": null
+    },
+    {
+     "name": "欣兴工具",
+     "code": "301677",
+     "rank": null
+    },
+    {
+     "name": "金自天正",
+     "code": "600560",
+     "rank": null
+    },
+    {
      "name": "高华科技",
      "code": "688539",
      "rank": null
     }
    ],
-   "fetched_at": "2026-12-03T14:30:04+08:00"
+   "fetched_at": "2026-12-03T17:57:46+08:00"
   },
   "数字经济": {
    "slug": "/ticai/szjj-1c92.html",
