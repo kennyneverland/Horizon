@@ -150,6 +150,42 @@ def _seg_listed(html: str) -> List[Tuple[str, str]]:
     return rows
 
 
+def _seg_block(html: str) -> str:
+    """「概念股完整名单」区块的原始 HTML 片段。"""
+    for anchor in ("按代码排序", "概念股完整名单", "完整名单"):
+        i1 = html.find(anchor)
+        if i1 < 0:
+            continue
+        i2 = html.find("名单每交易日收盘后重算", i1)
+        if i2 < 0:
+            i2 = html.find("近30日大事记", i1)
+        if i2 <= i1:
+            i2 = min(len(html), i1 + 400000)
+        return html[i1:i2]
+    return ""
+
+
+_SEG_NOISE = {"按代码排序", "概念股完整名单", "完整名单", "点名字看个股档案", "名单每交易日收盘后重算"}
+
+
+def _seg_text_names(html: str) -> List[str]:
+    """完整名单区块的纯文本按行切开，兜住没有 /gu/ 链接的成员。"""
+    seg = _seg_block(html)
+    if not seg:
+        return []
+    out: List[str] = []
+    for raw in _TAG_RE.sub("\n", seg).split("\n"):
+        name = _clean(raw)
+        if not (2 <= len(name) <= 8):
+            continue
+        if re.search(r"[0-9A-Za-z\uff08\uff09()\u00b7\u3001,\uff0c\u3002:\uff1a/%-]", name):
+            continue
+        if name in _SEG_NOISE or name in out:
+            continue
+        out.append(name)
+    return out
+
+
 def _jsonld_listed(html: str) -> List[Tuple[str, str]]:
     """JSON-LD ItemList 兜底：只有前 100 条，大题材会被截断。"""
     for block in re.findall(r'application/ld\+json">(.*?)</script>', html, re.S):
@@ -198,6 +234,31 @@ def parse_theme(html: str) -> Tuple[List[str], List[Tuple[str, str]], Optional[i
         src = ""
     if total is None and listed:
         total = len(listed)
+    # 两层兜底：完整名单区块里少数成员没有 /gu/ 链接（先进封装的华测检测、展芯股份
+    # 就是这样漏掉的，还连带强度序那一只掉了名次）。先用 JSON-LD 的代码补，
+    # 再用区块纯文本补名字，最后仍查不到代码的只告警不硬塞。
+    if total and len(listed) < total:
+        have_codes = {c for c, _ in listed}
+        have_keys = {_key(n) for _, n in listed}
+        added = 0
+        for code, name in ld:
+            if code not in have_codes and _key(name) not in have_keys:
+                listed.append((code, name))
+                have_codes.add(code)
+                have_keys.add(_key(name))
+                added += 1
+        code_by_key = {_key(n): c for c, n in ld}
+        code_by_key.update({_key(n): c for c, n in listed})
+        for name in _seg_text_names(html):
+            if _key(name) in code_by_key:
+                continue
+            print(
+                f"::warning::pool: 名单里有「{name}」但查不到代码，先跳过",
+                file=sys.stderr,
+            )
+            code_by_key[_key(name)] = ""
+        if added:
+            src = f"{src}+ld" if src else "ld"
     return ranked, listed, total, src
 
 
@@ -377,6 +438,8 @@ def crawl(
             time.sleep(spacing)
             continue
 
+        hit_ranks = {m["rank"] for m in members if m.get("rank")}
+        ranked_miss = [n for i, n in enumerate(ranked, start=1) if i not in hit_ranks]
         declared = found or len(members)
         # 强度序那一段是最容易静默丢掉的信息：抽不到就整份名单退化成代码序，
         # 抽到了但名字对不上就会掉到后面。两种都得当晚就能在日志里看到。
@@ -397,6 +460,7 @@ def crawl(
             "heat": row["heat"],
             "total": declared,
             "ranked": len(ranked),
+            "ranked_miss": ranked_miss,
             # 名单来源与是否拿全：pool.json 里直接可查，不用再拿 total 和 len 现算。
             "src": src,
             "complete": len(members) >= declared,
