@@ -37,6 +37,7 @@ from .prompting.enrichment import (
 from .utils import gather_ai_tasks, parse_json_response
 from ..models import ArtifactSource, ContentArtifact, ContentBlock, ContentItem
 from ..processing.focus_history import FocusWindow
+from ..processing import pick_rules
 from ..processing import price_stage
 from ..processing.ashare_themes import (
     NEGATIVE,
@@ -252,6 +253,10 @@ class ContentEnricher:
         # 最近十个交易日晚报点过名的题材与个股。早报在开盘前跑，自己没有
         # 盘面；这条窗口回答的是「哪条线还在发酵」，而不是「哪条新闻最响」。
         self._focus = FocusWindow()
+        # 早报取股第 4、5 步要看前一日收盘：由 _refresh_focus_stage 注入取数函数，
+        # 测试里保持 None，整段排序与标注直接跳过。
+        self._stage_lookup: Optional[Callable[[str], Optional[dict]]] = None
+        self._stage_cache: dict[str, Optional[dict]] = {}
         # Main-business strings for the names the re-rank pass sees. A bare
         # name cannot tell 景观设计 from 算力租赁, which is why the page order
         # kept putting unrelated companies at the front of a theme.
@@ -311,6 +316,7 @@ class ContentEnricher:
             hit, _reason = price_stage.stage(code)
             return hit
 
+        self._stage_lookup = fetch
         counts = self._focus.apply_stage(fetch)
         logger.warning(
             "Focus stage: 刷新 %d 只，未取到 %d 只，跳过 %d 只",
@@ -896,6 +902,42 @@ class ContentEnricher:
         return (head + names)[:MEMBER_LIMIT]
 
     async def _rank_members(
+        self,
+        item: ContentItem,
+        theme_name: str,
+        members: list[str],
+        focus_stocks: Optional[list[dict]] = None,
+    ) -> list[str]:
+        """取股第 4、5 步：先按新闻选出这一行，再过护栏、按 gain10 重排。"""
+        line = await self._rank_members_raw(
+            item, theme_name, members, focus_stocks
+        )
+        return self._finalize_line(line)
+
+    def _finalize_line(self, names: list[str]) -> list[str]:
+        """护栏硬剔，再按 gain10 降序；前一日涨停的排末尾。
+
+        取数函数未注入（测试、无行情的环境）时只过护栏、不排序：宁可保
+        持上游顺序，也不拿默认值冒充行情。
+        """
+        kept, dropped = pick_rules.guard_names(names)
+        if dropped:
+            logger.warning("护栏剔除 %s", "、".join(dropped))
+        if not kept or self._stage_lookup is None:
+            return kept
+        stages: dict[str, Optional[dict]] = {}
+        for name in kept:
+            key = self._ticker_key(name)
+            if key not in self._stage_cache:
+                try:
+                    self._stage_cache[key] = self._stage_lookup(name)
+                except Exception as exc:  # noqa: BLE001 - 取不到就保持原序
+                    logger.warning("gain10 取数失败 %s: %s", name, exc)
+                    self._stage_cache[key] = None
+            stages[name] = self._stage_cache[key]
+        return pick_rules.order(kept, stages)
+
+    async def _rank_members_raw(
         self,
         item: ContentItem,
         theme_name: str,
