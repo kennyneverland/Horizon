@@ -566,6 +566,7 @@ def main() -> int:
         doc["built_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
         save(out, doc)
 
+    before = sum(1 for n in themes if is_incomplete(themes[n]))
     done, failed_rows, tripped = crawl(todo, themes, args.spacing, flush, args.commit_every, out)
     flush()
     if tripped:
@@ -580,9 +581,10 @@ def main() -> int:
     doc["source"] = LISTING
     save(out, doc)
     still = sum(1 for n in themes if is_incomplete(themes[n]))
+    gained = max(0, before - still)
     print(
-        f"pool: {len(themes)} themes, incomplete={still}, built={done} "
-        f"backlog={backlog} failed={failed} -> {out}",
+        f"pool: {len(themes)} themes, incomplete={still}（本轮前 {before}，"
+        f"补全 {gained} 个）, built={done} backlog={backlog} failed={failed} -> {out}",
         file=sys.stderr,
     )
     if (
