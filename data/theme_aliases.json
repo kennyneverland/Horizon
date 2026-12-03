@@ -122,6 +122,14 @@
     {"w": 0.85, "themes": ["光通信模块", "CPO概念"], "terms": ["光模块", "硅光"]},
     {"w": 0.9, "themes": ["PCB", "印制电路板"], "terms": ["高多层板"]},
     {"w": 1.0, "themes": ["证券", "券商概念"], "terms": ["融资保证金", "两融", "融资融券", "融资余额", "两融余额", "做市商", "证券经纪", "投行业务", "承销保荐", "转融通", "融资买入额"]},
-    {"w": 1.0, "themes": ["银行"], "terms": ["净息差", "息差", "存款利率", "不良贷款率", "信贷投放", "拨备覆盖率"]}
+    {"w": 1.0, "themes": ["银行"], "terms": ["净息差", "息差", "存款利率", "不良贷款率", "信贷投放", "拨备覆盖率"]},
+    {"w": 1.0, "themes": ["英伟达概念"], "terms": ["nvidia corp", "nvidia geforce", "nvidia rtx"]},
+    {"w": 0.9, "themes": ["半导体", "芯片概念"], "terms": ["semiconductor industry", "semiconductor market"]},
+    {"w": 0.9, "themes": ["集成电路制造"], "terms": ["foundries", "semiconductor foundry"]},
+    {"w": 0.85, "themes": ["半导体", "芯片概念"], "terms": ["chip", "chips"]},
+    {"w": 0.85, "themes": ["AI智能体"], "terms": ["anthropic", "claude", "claude code", "anthropic api"]},
+    {"w": 0.85, "themes": ["创新药"], "terms": ["fda", "fda approval", "fda clears", "fda clearance", "phase 3 trial", "phase iii trial"]},
+    {"w": 0.85, "themes": ["消费电子"], "terms": ["smartphone", "smartphones", "samsung", "galaxy s"]},
+    {"w": 0.8, "themes": ["液冷服务器"], "terms": ["server", "servers", "server rack", "server racks"]}
   ]
 }

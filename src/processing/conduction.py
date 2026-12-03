@@ -80,7 +80,20 @@ _SEGMENT = re.compile(
     # 了 A 股有的题材（脑机接口、医疗器械都在 797 个题材目录里）也一律被判成
     # 落不到 A 股。2026-11-27 Neuralink 获 FDA 批准那条就是这样丢的标的。
     # 只补这四个词，不放开「临床」「药」这类泛词。
-    r"脑机接口|医疗器械|创新药|生物医药"
+    r"脑机接口|医疗器械|创新药|生物医药|"
+    # 上面整条都是中文，英文标题一个都命中不了，于是 google_news 的稿子在
+    # 2026-12-03 被这道闸门整批拦下：HPE/Dell 的 AI server、Micron 的 NAND、
+    # 先进封装的扩产全被判成「落不到 A 股」。这里只补与中文同粒度的环节名，
+    # 不补 chip/semiconductor 这类大类词——中文侧也没有「半导体」，放宽到
+    # 大类会让「环节 + 桥」两条件退化成见半导体就放行。
+    r"\bservers?\b|\badvanced packaging\b|\bfoundr(?:y|ies)\b|\bwafer\b|"
+    r"\boptical modules?\b|\boptical transceivers?\b|\bHBM\b|\bDRAM\b|\bNAND\b|"
+    r"\bmemory chips?\b|\bPCBs?\b|\bCCL\b|\bliquid cooling\b|\bdata cent(?:er|re)s?\b|"
+    r"\bconnectors?\b|\bsubstrates?\b|\bprobe cards?\b|\bsilicon wafers?\b|"
+    r"\bpower devices?\b|\banalog chips?\b|\bbattery cells?\b|\benergy storage\b|"
+    r"\binverters?\b|\bsolar\b|\bmedical devices?\b|\bbrain-computer interface\b|"
+    r"\bMLCC\b|\bCoWoS\b",
+    re.IGNORECASE,
 )
 
 # The hop that turns a foreign event into an A-share order: capacity, supply,
@@ -93,7 +106,16 @@ _BRIDGE = re.compile(
     r"限制|管制|禁令|制裁|关税|封锁|挤压|"
     # 医药的两跳桥不是产能与订单，是审批节点：获批、进入临床、拿到注册证，
     # 才是海外进展能落到国内同环节公司的那个动作。
-    r"获批|批准|临床|上市许可|注册证|适应症"
+    r"获批|批准|临床|上市许可|注册证|适应症|"
+    # 英文桥与中文同义，同样只收「产能/供应/价格/订单/扩产/管制/审批」这几类
+    # 能变成 A 股订单的动作。capacity 这类泛词只有在 _SEGMENT 同时命中时
+    # 才起作用，单独出现不会放行。
+    r"\bcapacity\b|\bsuppl(?:y|ies)\b|\bshortages?\b|\bprice (?:increase|hike|rise)s?\b|"
+    r"\borders?\b|\bbacklog\b|\bexpand(?:s|ed|ing|ion)?\b|\bramp(?:s|ed|ing)?\b|"
+    r"\bproduction\b|\bmanufactur(?:e|es|ed|ing)\b|\bexport controls?\b|\bexport bans?\b|"
+    r"\bsanctions?\b|\brestrictions?\b|\btariffs?\b|"
+    r"\bapprov(?:al|als|e|ed)\b|\bclearance\b|\bclinical\b|\btrials?\b",
+    re.IGNORECASE,
 )
 
 
