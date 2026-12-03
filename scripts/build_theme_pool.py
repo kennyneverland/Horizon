@@ -366,6 +366,17 @@ def crawl(
             time.sleep(spacing)
             continue
 
+        # 同一题材换 IP 重抓时页面偶尔少给几只（PCB 179→175、光通信 122→121），
+        # 不能拿更短的名单覆盖更长的旧名单，否则每轮都在往回退。
+        old_members = (themes.get(name) or {}).get("members") or []
+        if len(old_members) > len(members):
+            print(
+                f"[{i}/{total}] {name}: 新名单 {len(members)} 只短于已有 {len(old_members)} 只，保留旧名单",
+                file=sys.stderr,
+            )
+            time.sleep(spacing)
+            continue
+
         declared = found or len(members)
         # 强度序那一段是最容易静默丢掉的信息：抽不到就整份名单退化成代码序，
         # 抽到了但名字对不上就会掉到后面。两种都得当晚就能在日志里看到。
