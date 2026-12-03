@@ -821,11 +821,16 @@ class ContentEnricher:
                     "、".join(risky[:5]),
                 )
             theme["member_total"] = len(members)
+            # 台账优先只对命中 10 日主线矩阵的题材生效：题材本身没进矩阵，
+            # 说明这条线没在发酵，拿窗口里的票去顶上等于用旧名单回答新新闻。
+            # 没命中时整行走业务闸门加模型取股。
+            on_mainline = bool(theme.get("mainline"))
+            theme["focus_applied"] = on_mainline
             theme["members"] = await self._rank_members(
                 item,
                 str(theme.get("name") or ""),
                 members,
-                focus_stocks=theme.get("focus_stocks") or [],
+                focus_stocks=(theme.get("focus_stocks") or []) if on_mainline else [],
             )
 
     @staticmethod

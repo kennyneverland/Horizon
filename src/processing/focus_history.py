@@ -236,16 +236,23 @@ class FocusWindow:
         return best[0], best[1], best[2]
 
     def weight(self, name: str) -> float:
-        """加权分 = 基础权重 × 重复加成。只用于展示强度，排序不靠它。"""
+        """加权分 = 基础权重 × 重复加成。台账票的排序主键就是它。"""
         cat, _, count = self._primary(name)
         base = BASE_WEIGHT.get(cat, 0.4)
         coef = REPEAT_COEF.get(cat, 1.0) if count >= REPEAT_MIN else 1.0
         return round(base * coef, 3)
 
     def _sort_key(self, name: str) -> tuple:
+        """四档权重优先，其余字段只做同权重内的次序。
+
+        权重 = 基础权重（主攻 1.2／补涨 1.0／蓄势 1.0／活跃 0.4）× 重复加成，
+        所以补涨×2.2 会压过主攻×1.6。早报要求「台账票按四档权重排序」，
+        以前这里按 -tier 排，权重只进展示列，排序跟权重无关。
+        """
         cat, tier, count = self._primary(name)
         last = self._last.get(name) or {}
         return (
+            -self.weight(name),
             -tier,
             -count,
             "".join(chr(0x10FFFF - ord(c)) for c in str(last.get("date") or "")),
