@@ -1,0 +1,55 @@
+{
+ "date": "20261203",
+ "fetched_at": "2026-12-03T09:40:01+08:00",
+ "today": {
+  "sealed_open": 26,
+  "broken_open": 8,
+  "auction": 7,
+  "total_sealed": 26,
+  "total_broken": 8,
+  "heights": {
+   "6": 1,
+   "1": 19,
+   "2": 6
+  },
+  "max_board": 6,
+  "top_boards": [
+   {
+    "name": "常山北明",
+    "code": "000158",
+    "lbc": 6,
+    "hybk": "IT服务Ⅱ"
+   },
+   {
+    "name": "嘉环科技",
+    "code": "603206",
+    "lbc": 2,
+    "hybk": "通信服务"
+   },
+   {
+    "name": "华映科技",
+    "code": "000536",
+    "lbc": 2,
+    "hybk": "光学光电"
+   },
+   {
+    "name": "格尔软件",
+    "code": "603232",
+    "lbc": 2,
+    "hybk": "软件开发"
+   },
+   {
+    "name": "东华软件",
+    "code": "002065",
+    "lbc": 2,
+    "hybk": "IT服务Ⅱ"
+   },
+   {
+    "name": "先锋电子",
+    "code": "002767",
+    "lbc": 2,
+    "hybk": "通用设备"
+   }
+  ]
+ }
+}
