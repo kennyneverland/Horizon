@@ -824,7 +824,10 @@ class ContentEnricher:
             # 台账优先只对命中 10 日主线矩阵的题材生效：题材本身没进矩阵，
             # 说明这条线没在发酵，拿窗口里的票去顶上等于用旧名单回答新新闻。
             # 没命中时整行走业务闸门加模型取股。
-            on_mainline = bool(theme.get("mainline"))
+            # 命中口径是「过去 10 日至少上过一次榜」，不是「表里有这条线」：
+            # 某条线当天涨停数为 0 也可能留在表里，那样会把没发酵的线当成主线。
+            state = theme.get("mainline") or {}
+            on_mainline = bool(state) and int(state.get("sum10") or 0) > 0
             theme["focus_applied"] = on_mainline
             theme["members"] = await self._rank_members(
                 item,
