@@ -127,30 +127,45 @@ def parse_theme(html: str) -> Tuple[List[str], List[Tuple[str, str]], Optional[i
             if name:
                 ranked.append(name)
 
-    # 完整名单：优先 JSON-LD ItemList（带代码、按代码序），
-    # 页面没有 JSON-LD 时退回 /gu/ 链接（同样是代码序）。
+    # 完整名单：优先从「概念股完整名单」区块取 /gu/ 链接（该区块即全部成员、按代码序）。
+    # JSON-LD ItemList 只有前 100 条，会截断大题材，仅作兜底。
     listed: List[Tuple[str, str]] = []
-    for block in re.findall(r'application/ld\+json">(.*?)</script>', html, re.S):
-        try:
-            doc = json.loads(block)
-        except Exception:  # noqa: BLE001 - 坏块跳过，别的块还能用
+    seg = ""
+    for anchor in ("按代码排序", "概念股完整名单", "完整名单"):
+        i1 = html.find(anchor)
+        if i1 < 0:
             continue
-        if not isinstance(doc, dict) or doc.get("@type") != "ItemList":
-            continue
-        for item in doc.get("itemListElement") or []:
-            entry = str((item or {}).get("name") or "").strip()
-            m = _LISTED_RE.match(entry)
-            if m:
-                listed.append((m.group(2), m.group(1).strip()))
-        if listed:
-            break
-    if not listed:
+        i2 = html.find("名单每交易日收盘后重算", i1)
+        if i2 < 0:
+            i2 = html.find("近30日大事记", i1)
+        if i2 <= i1:
+            i2 = min(len(html), i1 + 400000)
+        seg = html[i1:i2]
+        break
+    if seg:
         seen_codes: set[str] = set()
-        for code, name in _GU_RE.findall(html):
+        for code, name in _GU_RE.findall(seg):
             if code in seen_codes:
                 continue
             seen_codes.add(code)
             listed.append((code, _clean(name)))
+        if total is not None and len(listed) != total:
+            listed = []
+    if not listed:
+        for block in re.findall(r'application/ld\+json">(.*?)</script>', html, re.S):
+            try:
+                doc = json.loads(block)
+            except Exception:  # noqa: BLE001 - 坏块跳过，别的块还能用
+                continue
+            if not isinstance(doc, dict) or doc.get("@type") != "ItemList":
+                continue
+            for item in doc.get("itemListElement") or []:
+                entry = str((item or {}).get("name") or "").strip()
+                m = _LISTED_RE.match(entry)
+                if m:
+                    listed.append((m.group(2), m.group(1).strip()))
+            if listed:
+                break
     if total is None and listed:
         total = len(listed)
     return ranked, listed, total
