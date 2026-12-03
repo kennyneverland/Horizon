@@ -491,6 +491,68 @@ def _asia_on(date: str) -> Tuple[List[Dict[str, Any]], List[str]]:
     return items, missing
 
 
+# 雅虎财经的亚太指数代码：东财整条断掉时的第三级兜底。GitHub Actions 是海外
+# 出口，东财与新浪的 CDN 会断（2026-12-03 五个市场全断），雅虎通常能通。
+_YAHOO_ASIA = {
+    "恒指": "^HSI",
+    # 恒科没有可用的雅虎代码（^HSTECH 返回 404），不配——宁可缺一格。
+    "日经": "^N225",
+    "韩国": "^KS11",
+    "台湾加权": "^TWII",
+}
+
+
+def _yahoo_pct(symbol: str) -> Optional[float]:
+    """雅虎 chart 接口：用现价与前收算涨跌幅，与东财的指数涨跌幅同口径。"""
+    url = (
+        "https://query1.finance.yahoo.com/v8/finance/chart/"
+        + symbol
+        + "?interval=1d&range=5d"
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        doc = json.loads(resp.read().decode("utf-8", "replace"))
+    result = ((doc.get("chart") or {}).get("result") or [{}])[0] or {}
+    meta = result.get("meta") or {}
+    # chartPreviousClose 在 range=5d 里是窗口前一天的收盘（韩国算出来 +17%），
+    # 只能拿序列里最后两根收盘价算当日涨跌。
+    quote_row = ((result.get("indicators") or {}).get("quote") or [{}])[0] or {}
+    closes = [c for c in (quote_row.get("close") or []) if c is not None]
+    if len(closes) >= 2 and closes[-2]:
+        return (float(closes[-1]) / float(closes[-2]) - 1.0) * 100.0
+    price = meta.get("regularMarketPrice")
+    prev = meta.get("previousClose")
+    if price is None or not prev:
+        return None
+    return (float(price) / float(prev) - 1.0) * 100.0
+
+
+def _asia_yahoo(missing: List[str]) -> List[Dict[str, Any]]:
+    """东财取不到的亚太市场改用雅虎补；补不到的仍旧缺失。"""
+    items: List[Dict[str, Any]] = []
+    for name in missing:
+        symbol = _YAHOO_ASIA.get(name)
+        if not symbol:
+            continue
+        try:
+            pct = _yahoo_pct(symbol)
+        except Exception as exc:  # noqa: BLE001 - 补不上就少一格
+            print(f"overseas(yahoo {symbol}) failed: {exc}", file=sys.stderr)
+            continue
+        if pct is None:
+            continue
+        items.append({"name": name, "pct": _pct(pct), "up": pct >= 0})
+    if items:
+        print(
+            "overseas(asia): 东财缺 "
+            + "、".join(missing)
+            + "，雅虎补上 "
+            + "、".join(x["name"] for x in items),
+            file=sys.stderr,
+        )
+    return items
+
+
 def fetch_overseas(date: str = "") -> List[Dict[str, Any]]:
     """外盘参考：亚太走东财（台湾走台交所），前夜美股与期指走新浪 hq。
 
@@ -511,6 +573,12 @@ def fetch_overseas(date: str = "") -> List[Dict[str, Any]]:
             # 也照样能认出临时休市（台风、国葬），只是那种日子说「今日休市」
             # 不给原因——查不到就说查不到。
             note = ""
+            if missing:
+                filled = _asia_yahoo(missing)
+                if filled:
+                    items = items + filled
+                    got = {x["name"] for x in filled}
+                    missing = [n for n in missing if n not in got]
             if items and missing:
                 note = "、".join(_asia_closed_line(name, date) for name in missing)
             if items:

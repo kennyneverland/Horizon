@@ -252,7 +252,54 @@ def _carrier_line(theme: dict, members: list, brief_doc: object) -> str:
     return "  - " + label + "：" + "、".join(names)
 
 
-def _render_theme_annotation(themes: list, brief_doc: object = None) -> str:
+def _theme_key(theme: dict) -> str:
+    """题材去重键：去括号、去「概念/板块/指数」后缀，与台账口径一致。"""
+    name = re.sub(r"[（(][^）)]*[）)]", "", str(theme.get("name") or ""))
+    return re.sub(r"(概念|板块|指数)$", "", re.sub(r"\s+", "", name))
+
+
+def _member_name(member: object) -> str:
+    if isinstance(member, dict):
+        return str(member.get("name") or "").strip()
+    return str(member or "").strip()
+
+
+def _dedupe_line(theme: dict, seen: dict, index: int) -> str:
+    """同一题材第二次出现时只留一行索引，不重印成员表。
+
+    早报里同一题材常被几条新闻各打一块，名单一字不差，既占版面又像重复
+    推荐。主块给关联度最高的那条（首次出现），其余只留索引；成员有新增
+    就把差异票列出来，没有就只留索引。
+    """
+    key = _theme_key(theme)
+    if not key:
+        return ""
+    slot = seen.get(key)
+    names = {_member_name(m) for m in (theme.get("members") or [])}
+    names.discard("")
+    if not slot or slot.get("index") == index:
+        return ""
+    fresh = sorted(names - (slot.get("members") or set()))
+    slot["members"] = (slot.get("members") or set()) | names
+    line = (
+        f"- **{_escape_markdown(theme.get('name') or '')}**"
+        f" · 同题材：见第 {slot['index']} 条"
+    )
+    if fresh:
+        line += " · 新增：" + "、".join(fresh)
+    return line
+
+
+def _remember_theme(theme: dict, seen: dict, index: int) -> None:
+    key = _theme_key(theme)
+    if not key:
+        return
+    names = {_member_name(m) for m in (theme.get("members") or [])}
+    names.discard("")
+    seen.setdefault(key, {"index": index, "members": set()})["members"] |= names
+
+
+def _render_theme_annotation(themes: list, brief_doc: object = None, seen: dict = None, index: int = 0) -> str:
     """One heading per direction, one line per theme, one disclaimer at the end.
 
     Before, three brackets shared a single paragraph — ticker, reason,
@@ -261,6 +308,7 @@ def _render_theme_annotation(themes: list, brief_doc: object = None) -> str:
     reason now sits beside the theme name it belongs to, codes lose their
     brackets, and the disclaimer stands on its own line.
     """
+    seen = {} if seen is None else seen
     blocks: list[str] = []
     for direction, heading in ((POSITIVE, "积极影响"), (NEGATIVE, "负面影响")):
         # 没有成员股的题材不挂：一行只剩题材名和理由，读者会以为那是可以
@@ -274,6 +322,10 @@ def _render_theme_annotation(themes: list, brief_doc: object = None) -> str:
             continue
         lines = [f"**{heading}**", ""]
         for theme in rows:
+            skip = _dedupe_line(theme, seen, index)
+            if skip:
+                lines.append(skip)
+                continue
             parts = [f"**{_escape_markdown(theme.get('name') or '')}**"]
             reason = _escape_markdown(direction_note(theme))
             if reason:
@@ -282,6 +334,7 @@ def _render_theme_annotation(themes: list, brief_doc: object = None) -> str:
             if members:
                 parts.append("、".join(_member_label(m) for m in members))
             lines.append("- " + " · ".join(parts))
+            _remember_theme(theme, seen, index)
             carrier_line = _carrier_line(theme, members, brief_doc)
             if carrier_line:
                 lines.append(carrier_line)
@@ -298,11 +351,16 @@ def _render_theme_annotation(themes: list, brief_doc: object = None) -> str:
     if pending:
         lines = ["**方向待定**", ""]
         for theme in pending:
+            skip = _dedupe_line(theme, seen, index)
+            if skip:
+                lines.append(skip)
+                continue
             row = f"- **{_escape_markdown(theme.get('name') or '')}**"
             members = theme.get("members") or []
             if members:
                 row += " · " + "、".join(_member_label(m) for m in members)
             lines.append(row)
+            _remember_theme(theme, seen, index)
             focus_line = _focus_line(theme)
             if focus_line:
                 lines.append(focus_line)
@@ -1193,7 +1251,10 @@ class DailySummarizer:
         if language == "zh":
             themes = (item.metadata or {}).get("ashare_themes") or []
             theme_block = _render_theme_annotation(
-                themes, getattr(self, "_brief_doc", None)
+                themes,
+                getattr(self, "_brief_doc", None),
+                seen=self.__dict__.setdefault("_theme_seen", {}),
+                index=index,
             )
             if theme_block:
                 lines.extend(["", f"「{labels['themes']}」\n\n{theme_block}"])
