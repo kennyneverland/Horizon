@@ -1,6 +1,7 @@
 name: Theme Pool
 
-# 每晚 22:00（北京时间）抓 110 个题材，一周轮完 lianban 全部 759 个。
+# 每晚 22:00（北京时间）抓 38 个题材。lianban 每个出口 IP 每天只给 40 个题材页，
+# 扣掉列表页和确认余量后一晚 38 个，759 个题材约 20 天轮完一轮。
 # 排序依据是 pool.json 里每个题材的 fetched_at：最久没更新的先抓，抓失败的
 # 不会更新、明晚自动还排最前，所以漏掉的一天下一晚就补上，不需要人盯着。
 # 主线补涨的候选只认这份池子，所以它必须比晚报先跑。
@@ -21,7 +22,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -29,11 +30,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      # 110 个 × 2.0–2.8 秒 ≈ 5 分钟。lianban 的配额实测在 120 个请求上下，
-      # 110 个留出余量；连续 8 次 429 脚本会自己熔断，抓到的部分照样提交。
-      # 每 60 个中间提交一次，被取消也不丢。
+      # 2026-12-03 确认：lianban 是每出口 IP 每天 40 个题材页的日配额，不是频率限制。
+      # 38 个题材 + 1 个列表页 = 39 个请求，留 1 个余量；38 × 2.8 秒 ≈ 2 分钟。
+      # 撞到 429 说明当天配额已用完，脚本连续 2 次即熔断，抓到的部分照样提交。
+      # 每 20 个中间提交一次，被取消也不丢。
       - name: Build theme pool
-        run: python scripts/build_theme_pool.py --batch 110 --commit-every 60
+        run: python scripts/build_theme_pool.py --batch 38 --commit-every 20
 
       # checkout@v4 是 detached HEAD，裸 `git push` 没有上游分支会直接失败。
       # 与 post-market.yml 的台账/信号版本同一写法：先对齐远端索引，再只暂存

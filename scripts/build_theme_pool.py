@@ -39,18 +39,24 @@ LISTING = BASE + "/ticai/"
 OUT_DEFAULT = Path("data/theme_pool/pool.json")
 UA = "Mozilla/5.0 (compatible; HorizonDigest/1.0; +https://github.com/kennyneverland/Horizon)"
 
-# 串行抓取。lianban 按客户端地址限流，并发只会更快撞 429。
-# 2.0 秒是 2026-12-02 沙箱实测值：1.5 秒间隔时第 27 个起连吃 6 个 429，
-# 2.0 秒能连抓 114 个不断（令牌桶约每秒补 1 个，留出余量才不会被抽干）。
+# 串行抓取。lianban 按出口 IP 限流，并发只会更快撞 429。
+# 2026-12-03 确认的规则：每个出口 IP 每天只能浏览 40 个题材页，这是「日配额」，
+# 不是频率限制——撞到 429 说明当天配额已经用完，冷却多久都不会恢复。
+# 所以节奏不是关键，把 40 个配额尽量用在没抓过的题材上才是关键。
 SPACING = 2.0
-# 429 之后整段暂停，不是只跳过这一页。
+# 429 后短暂停顿再确认一次，避免偶发的单次 429 把整晚误停。
 COOLDOWN = 12.0
-# 单页最多试 2 次：lianban 限流时会返回没有成员名单的 stub 页。
-ATTEMPTS = 2
+# 单页只打一次：日配额下重试等于白白吃掉另一个题材的额度，
+# 失败的题材 fetched_at 不更新，明晚自动排最前，交给明天更划算。
+ATTEMPTS = 1
 RETRY_WAIT = 6.0
 TIMEOUT = 30.0
 # 每抓多少个题材落一次盘，进程被杀也能续。
-FLUSH_EVERY = 20
+FLUSH_EVERY = 10
+# 每个出口 IP 每天的题材页配额。列表页占 1 个请求，再留 1 个余量给确认重试。
+DAILY_QUOTA = 40
+# 单轮默认抓多少个：配额减列表页、减 1 个余量。
+BATCH_DEFAULT = DAILY_QUOTA - 2
 
 _THEME_LINK_RE = re.compile(r'href="(/ticai/[a-z0-9]+-[0-9a-f]{4}\.html)"[^>]*>(.*?)</a>', re.S)
 _LINK_LABEL_RE = re.compile(r"^(.*?)热度第(\d+)\s*·\s*(\d+)只")
@@ -192,15 +198,11 @@ def save(path: Path, doc: Dict[str, Any]) -> None:
     tmp.replace(path)
 
 
-# 连续这么多次 429 就停本轮：限流窗口内继续跑，后面每个题材都只会再吃一次 429，
-# 2026-12-02 实测从第 156 个开始整段 429，旧逻辑白等 603 × 18 秒。
-BREAKER = 8
-# 熔断后整段暂停这么久再续抓剩余题材。lianban 的 429 是按出口地址的窗口封禁，
-# 2026-12-03 实测封禁持续 >12 分钟；Actions 出口被限流时一晚只拿到 25 个，
-# 冷却后续抓能把同一晚的配额用满。最坏情况只是白等，已抓到的部分照样提交。
-COOL_WAIT = 900.0
-# 最多续抓几次。job 超时 60 分钟，一轮约 5 分钟 + 15 分钟冷却，2 次足够。
-COOL_ROUNDS = 2
+# 连续这么多次 429 就停本轮。日配额制下 429 就是「今天没额度了」的信号，
+# 再撞只会白耗请求，连续 2 次确认即停。
+# 原先的冷却续抓（COOL_WAIT/COOL_ROUNDS）已删除：日配额不会因为等待而恢复，
+# 睡 15 分钟再抓只会拿到同一个 429，白占 job 时间。
+BREAKER = 2
 # 请求间隔加 0–0.8 秒抖动，固定 1 秒的节奏更容易被识别成爬虫。
 JITTER = 0.8
 # 少于这个题材数说明限流吃掉太多，不提交残缺池子：补涨候选会大面积缺题材，
@@ -271,7 +273,10 @@ def crawl(
                     # 429 不重试：冷却期内再打只会加深限流，交给补抓轮。
                     consecutive_429 += 1
                     cooldown_until = time.monotonic() + COOLDOWN
-                    print(f"[{i}/{total}] {name}: 429, cooling {COOLDOWN}s", file=sys.stderr)
+                    print(
+                        f"[{i}/{total}] {name}: 429（当天配额可能已用完），确认 {COOLDOWN}s",
+                        file=sys.stderr,
+                    )
                     if consecutive_429 >= BREAKER:
                         print(
                             f"::warning::pool: 连续 {consecutive_429} 次 429，停止本轮"
@@ -339,8 +344,8 @@ def main() -> int:
     ap.add_argument(
         "--batch",
         type=int,
-        default=0,
-        help="本次只抓最久没更新的 N 个题材，0=不限（每晚 110 个，一周轮完 759 个）",
+        default=BATCH_DEFAULT,
+        help="本次只抓最久没更新的 N 个题材，0=不限（日配额 40，默认每晚 38 个）",
     )
     args = ap.parse_args()
 
@@ -377,43 +382,13 @@ def main() -> int:
         doc["built_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
         save(out, doc)
 
-    started = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     done, failed_rows, tripped = crawl(todo, themes, args.spacing, flush, args.commit_every, out)
     flush()
     if tripped:
-        print("pool: 本轮被限流打断，已抓部分已提交，下次续抓", file=sys.stderr)
-
-    # 熔断后不立刻收工：限流是按时长滚动的窗口，睡一段再续抓剩余，
-    # 能把同一晚的配额用满。抓成功过的题材 fetched_at 已更新到本轮之后，
-    # 用 started 做分界就能算出还剩哪些没抓。
-    rounds = 0
-    while tripped and rounds < COOL_ROUNDS:
-        rest = [
-            r
-            for r in todo
-            if ((themes.get(r["name"]) or {}).get("fetched_at") or "") < started
-        ]
-        if not rest:
-            break
-        rounds += 1
         print(
-            f"pool: 冷却 {COOL_WAIT:.0f}s 后第 {rounds} 次续抓，剩余 {len(rest)} 个",
+            "pool: 撞到 429，本出口 IP 当天配额已用完；已抓部分已提交，明晚自动续抓",
             file=sys.stderr,
         )
-        time.sleep(COOL_WAIT)
-        again, failed_rows, tripped = crawl(
-            rest, themes, args.spacing, flush, args.commit_every, out
-        )
-        done += again
-        flush()
-    if failed_rows and not tripped and not args.batch:
-        # 429 或 stub 页丢掉的那批，冷却一轮后统一补抓。周日只跑一次，
-        # 留给下周等于这个题材整整七天没有池子。
-        print(f"pool: 补抓 {len(failed_rows)} 个失败题材（冷却 {COOLDOWN}s）", file=sys.stderr)
-        time.sleep(COOLDOWN)
-        again, failed_rows, _ = crawl(failed_rows, themes, args.spacing, flush, args.commit_every, out)
-        done += again
-        flush()
     failed = len(failed_rows)
 
     doc["built_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
