@@ -13,7 +13,7 @@ from .localization import normalize_language
 from ..models import ContentItem
 from ..processing.ashare_themes import NEGATIVE, NEUTRAL, POSITIVE, source_footer
 from ..processing.conduction import direction_note
-from ..processing import market_calendar, next_day, session
+from ..processing import market_calendar, next_day, session, theme_verify
 from ..processing.asia_open import OPEN_BELL as ASIA_OPEN_BELL, fetch_asia_open
 from ..processing.overnight import fetch_overnight
 from ..processing.premarket import PAGE_READY as PREMARKET_READY, fetch_premarket
@@ -776,12 +776,31 @@ class DailySummarizer:
         if not doc:
             logger.info("Cross matrix: 未读到 %s 晚报，跳过（早报题材 %d 个）", date, len(themes))
             return ""
-        result = next_day.cross(doc, themes)
+        # 三态回验的语料就是本轮的候选新闻（标题 + 摘要），不再发请求。
+        articles = []
+        for item in items:
+            analysis = getattr(getattr(item, "processing", None), "analysis", None)
+            articles.append(
+                {
+                    "title": str(getattr(item, "title", "") or ""),
+                    "summary": str(getattr(analysis, "summary", "") or ""),
+                }
+            )
+        result = next_day.cross(doc, themes, articles)
         rows = result.get("rows") or []
         if not rows:
             logger.info("Cross matrix: 晚报三类桶为空，跳过（早报题材 %d 个）", len(themes))
             return ""
         block = next_day.render_matrix(result)
+        # 三态分布落盘，便于回看「晚报点的线第二天到底有没有事」。落盘失败不影响早报。
+        dist = theme_verify.summarize(result)
+        theme_verify.dump(date, result)
+        logger.info(
+            "Theme verify: 增量 %d 行，无新消息 %d 行，反向 %d 行",
+            dist["new"],
+            dist["none"],
+            dist["adverse"],
+        )
         if not block:
             logger.info("Cross matrix: 渲染结果为空，跳过（晚报行 %d 条）", len(rows))
             return ""

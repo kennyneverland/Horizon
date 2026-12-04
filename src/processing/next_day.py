@@ -344,6 +344,7 @@ def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
 def cross(
     doc: Optional[Dict[str, Any]],
     morning_themes: Iterable[str],
+    articles: Optional[Iterable[Any]] = None,
 ) -> Dict[str, Any]:
     """Cross the brief's buckets with the themes the digest actually matched.
 
@@ -372,12 +373,17 @@ def cross(
                 }
             )
     fresh = [t for t in themes if t not in claimed]
-    return {
+    result = {
         "rows": rows,
         "fresh": fresh,
         "source_date": str((doc or {}).get("_source_date") or ""),
         "gap_days": int((doc or {}).get("_gap_days") or 0),
     }
+    # 三态回验只读已经拿到的候选新闻，不另发请求；不给 corpus 就保持旧行为，
+    # 行里没有 verify 字段，渲染层也不会多印标记。
+    if articles is not None:
+        _theme_verify.annotate(result, articles)
+    return result
 
 
 def _cell(text: str) -> str:
@@ -422,7 +428,13 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             short = _date.fromisoformat(source).strftime("%m-%d")
         except ValueError:
             short = source
-        lines.extend([f"*据 {short} 晚报，与今日新闻无对应关系*", ""])
+        has_verify = any(row.get("verify") for row in rows)
+        note = (
+            f"*据 {short} 晚报；末尾标记是今日新闻对这条线的作用*"
+            if has_verify
+            else f"*据 {short} 晚报，与今日新闻无对应关系*"
+        )
+        lines.extend([note, ""])
     order = ["主线", "活跃", "潜伏"]
     grouped: Dict[str, List[Dict[str, Any]]] = {name: [] for name in order}
     for row in rows:
@@ -443,6 +455,9 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             news = "/".join(row.get("matched") or [])
             if news:
                 parts.append("（" + _cell(news) + "）")
+            verify = row.get("verify") or {}
+            if verify.get("label"):
+                parts.append("〔" + _cell(verify["label"]) + "〕")
             names = row.get("stocks") or []
             roles = row.get("roles") or []
             roles = list(roles) + [""] * (len(names) - len(roles))
