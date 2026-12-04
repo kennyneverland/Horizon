@@ -43430,15 +43430,11 @@
    "heat": 184,
    "total": 156,
    "ranked": 12,
-   "ranked_miss": [
-    "北京银行"
-   ],
+   "ranked_miss": [],
    "src": "seg+ld+known",
-   "complete": false,
-   "miss_streak": 3,
-   "unresolved": [
-    "北京银行"
-   ],
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
    "members": [
     {
      "name": "山东威达",
@@ -44214,9 +44210,18 @@
      "name": "青矩技术",
      "code": "920208",
      "rank": null
+    },
+    {
+     "name": "北京银行",
+     "code": "601169",
+     "rank": null,
+     "code_source": "supplement"
     }
    ],
-   "fetched_at": "2026-12-04T16:48:32+08:00"
+   "fetched_at": "2026-12-04T16:48:32+08:00",
+   "supplement": [
+    "北京银行"
+   ]
   },
   "其他自动化设备": {
    "slug": "/ticai/qtzdhsb-b493.html",
@@ -64818,7 +64823,6 @@
    "complete": false,
    "miss_streak": 2,
    "unresolved": [
-    "英科再生",
     "瑞尔竞达",
     "一诺威"
    ],
@@ -66272,6 +66276,12 @@
      "name": "齐鲁华信",
      "code": "920832",
      "rank": null
+    },
+    {
+     "name": "英科再生",
+     "code": "688087",
+     "rank": null,
+     "code_source": "supplement"
     }
    ],
    "fetched_at": "2026-12-04T16:46:24+08:00"
@@ -68662,8 +68672,6 @@
    "complete": false,
    "miss_streak": 2,
    "unresolved": [
-    "春立医疗",
-    "安杰思",
     "爱伦医疗"
    ],
    "members": [
@@ -69651,6 +69659,18 @@
      "name": "聚仁新材",
      "code": "920258",
      "rank": null
+    },
+    {
+     "name": "春立医疗",
+     "code": "688236",
+     "rank": null,
+     "code_source": "supplement"
+    },
+    {
+     "name": "安杰思",
+     "code": "688581",
+     "rank": null,
+     "code_source": "supplement"
     }
    ],
    "fetched_at": "2026-12-04T16:46:35+08:00"
@@ -79480,11 +79500,9 @@
    "ranked": 12,
    "ranked_miss": [],
    "src": "seg+ld+known",
-   "complete": false,
-   "miss_streak": 3,
-   "unresolved": [
-    "三一重能"
-   ],
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
    "members": [
     {
      "name": "江苏华辰",
@@ -80740,9 +80758,16 @@
      "name": "海泰新能",
      "code": "920985",
      "rank": null
+    },
+    {
+     "name": "三一重能",
+     "code": "688349",
+     "rank": null,
+     "code_source": "supplement"
     }
    ],
-   "fetched_at": "2026-12-04T16:47:00+08:00"
+   "fetched_at": "2026-12-04T16:47:00+08:00",
+   "supplement": []
   },
   "环保设备": {
    "slug": "/ticai/hbsb-fe81.html",
@@ -90951,11 +90976,9 @@
    "ranked": 12,
    "ranked_miss": [],
    "src": "seg+ld+known",
-   "complete": false,
-   "miss_streak": 3,
-   "unresolved": [
-    "中策橡胶"
-   ],
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
    "members": [
     {
      "name": "襄阳轴承",
@@ -91951,9 +91974,16 @@
      "name": "杰锋动力",
      "code": "920269",
      "rank": null
+    },
+    {
+     "name": "中策橡胶",
+     "code": "603049",
+     "rank": null,
+     "code_source": "supplement"
     }
    ],
-   "fetched_at": "2026-12-04T16:47:08+08:00"
+   "fetched_at": "2026-12-04T16:47:08+08:00",
+   "supplement": []
   },
   "电工仪器仪表": {
    "slug": "/ticai/dgyqyb-775c.html",
@@ -96312,11 +96342,9 @@
    "ranked": 12,
    "ranked_miss": [],
    "src": "seg+ld+known",
-   "complete": false,
-   "miss_streak": 3,
-   "unresolved": [
-    "英科再生"
-   ],
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
    "members": [
     {
      "name": "盛剑科技",
@@ -97792,9 +97820,16 @@
      "name": "齐鲁华信",
      "code": "920832",
      "rank": null
+    },
+    {
+     "name": "英科再生",
+     "code": "688087",
+     "rank": null,
+     "code_source": "supplement"
     }
    ],
-   "fetched_at": "2026-12-04T16:47:13+08:00"
+   "fetched_at": "2026-12-04T16:47:13+08:00",
+   "supplement": []
   },
   "光伏设备": {
    "slug": "/ticai/gfsb-8329.html",
@@ -98141,11 +98176,9 @@
    "ranked": 12,
    "ranked_miss": [],
    "src": "seg+ld+known",
-   "complete": false,
-   "miss_streak": 3,
-   "unresolved": [
-    "中策橡胶"
-   ],
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
    "members": [
     {
      "name": "襄阳轴承",
@@ -99371,9 +99404,16 @@
      "name": "杰锋动力",
      "code": "920269",
      "rank": null
+    },
+    {
+     "name": "中策橡胶",
+     "code": "603049",
+     "rank": null,
+     "code_source": "supplement"
     }
    ],
-   "fetched_at": "2026-12-04T16:47:20+08:00"
+   "fetched_at": "2026-12-04T16:47:20+08:00",
+   "supplement": []
   },
   "降解塑料": {
    "slug": "/ticai/jjsl-16dc.html",
@@ -108575,7 +108615,6 @@
    "complete": false,
    "miss_streak": 1,
    "unresolved": [
-    "金徽酒",
     "康比特"
    ],
    "members": [
@@ -109158,6 +109197,12 @@
      "name": "立高食品",
      "code": "300973",
      "rank": null
+    },
+    {
+     "name": "金徽酒",
+     "code": "603919",
+     "rank": null,
+     "code_source": "supplement"
     }
    ],
    "fetched_at": "2026-12-04T16:53:18+08:00"

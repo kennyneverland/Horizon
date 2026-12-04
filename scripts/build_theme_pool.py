@@ -40,6 +40,10 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 BASE = "https://lianban.net"
 LISTING = BASE + "/ticai/"
 OUT_DEFAULT = Path("data/theme_pool/pool.json")
+# 手工补码表：题材页完整名单里没给 /gu/ 链接、且池子其他题材也没收录过的成员，
+# 代码只能靠人工核定（北京银行就是这种：在小米概念里有名字、没代码，而全池 382 个题材都没收它）。
+# 放在这里而不直接写进 pool.json，是因为重建会覆盖 pool.json，但不会覆盖补码表。
+CODE_SUPPLEMENT = Path("data/theme_pool/_code_supplement.tsv")
 UA = "Mozilla/5.0 (compatible; HorizonDigest/1.0; +https://github.com/kennyneverland/Horizon)"
 
 # 串行抓取。lianban 按出口 IP 限流，并发只会更快撞 429。
@@ -294,9 +298,31 @@ def parse_theme(
     return ranked, listed, total, src, unresolved
 
 
+def load_code_supplement(path: Optional[Path] = None) -> Dict[str, str]:
+    """手工补码表（TSV：name\tcode）。读不到就返回空，不影响抓取。"""
+    target = path or CODE_SUPPLEMENT
+    out: Dict[str, str] = {}
+    try:
+        lines = target.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return out
+    for line in lines:
+        parts = line.split("\t")
+        if len(parts) < 2:
+            continue
+        name, code = _clean(parts[0]), _clean(parts[1])
+        if not name or name.lower() == "name" or not code.isdigit():
+            continue
+        out[_key(name)] = code
+    return out
+
+
 def code_index(themes: Dict[str, Any]) -> Dict[str, str]:
-    """池子里已知的 名字→代码，用来补完整名单里没有 /gu/ 链接的成员。"""
-    idx: Dict[str, str] = {}
+    """池子里已知的 名字→代码，用来补完整名单里没有 /gu/ 链接的成员。
+
+    手工补码表排在前面：人核过的码不被池子里的旧录反盖。
+    """
+    idx: Dict[str, str] = load_code_supplement()
     for entry in themes.values():
         for member in (entry or {}).get("members") or []:
             code = member.get("code")
