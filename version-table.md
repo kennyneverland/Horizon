@@ -11,9 +11,9 @@
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 57,501 | `20373943` |
-| `src/ai/summarizer.py` | 57,329 | `4af44f50` |
+| `src/ai/summarizer.py` | 58,213 | `63bd2fd1` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
-| `src/processing/next_day.py` | 20,190 | `0d02ab84` |
+| `src/processing/next_day.py` | 20,883 | `d9267e2c` |
 | `src/processing/asia_open.py` | 18,086 | `52d812e9` |
 | `src/processing/opening.py` | 33,388 | `3e0fa918` |
 | `src/processing/overnight.py` | 8,066 | `6da0774b` |
@@ -23,7 +23,7 @@
 | `src/processing/theme_weight.py` | 9,157 | `c67db7e5` |
 | `src/processing/eastmoney.py` | 13,442 | `6b77f650` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
-| `src/processing/digest_rules.py` | 21,539 | `d6f7f2d5` |
+| `src/processing/digest_rules.py` | 23,723 | `993cfae1` |
 | `src/processing/focus_ledger.py` | 11,390 | `80b87b95` |
 | `src/processing/focus_history.py` | 20,152 | `0e65918e` |
 | `src/processing/price_stage.py` | 7,377 | `197f66a2` |
