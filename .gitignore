@@ -23,7 +23,7 @@ wheels/
 # Virtual environments
 venv/
 env/
-ENV/
+ENV
 .venv
 
 # IDE
@@ -46,6 +46,7 @@ data/mcp-secrets.json
 data/mcp-runs/
 data/x_cookies_*.json
 data/wechat_session.json
+data/fundamentals/
 
 docs/_posts/*.md
 
