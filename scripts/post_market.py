@@ -2710,6 +2710,41 @@ def llm_read(
                         f"poem: 重试仍是 {got2 or '(empty)'}，本期留空",
                         file=sys.stderr,
                     )
+    # 2026-12-04 晚报整篇没有引子：模型返回的 poem 是空串，_poem_markdown 按
+    # 「空则不印」处理，页面只是少了开篇，日志里一条痕迹都没有。补一道护栏：
+    # 空了就重试一次，仍空则打 ::warning:: 让 Actions 日志顶出来。不补写诗句——
+    # 宁可这一期没有引子，也不能替模型编一句，更不能把别人的句子署成周鼎。
+    if not _clean_poem(read.get("poem")):
+        print("poem: 模型未返回 poem 字段，重试一次", file=sys.stderr)
+        try:
+            retry_body = json.loads(json.dumps(body, ensure_ascii=False))
+            retry_body["messages"][0]["content"] += (
+                "\n\n- **上一次输出的 poem 字段是空的。** 开篇引子是本页固定栏目，"
+                "必须按上面的规则返回非空 poem、poem_from、poem_by 三项；"
+                "周五写自创的四句七言，署《无题》·周鼎。"
+            )
+            doc3 = _post(retry_body)
+            read3 = _parse_read(str(doc3["choices"][0]["message"]["content"] or ""))
+        except Exception as exc:  # noqa: BLE001 - 重试失败就保留首次结果
+            print(f"poem: 补诗重试失败: {exc}", file=sys.stderr)
+        else:
+            got3 = _clean_poem(read3.get("poem"))
+            src3 = _clean_poem_from(read3.get("poem_from"))
+            if got3 and src3 not in banned:
+                read = read3
+                print(f"poem: 重试取到 {src3 or '(empty)'}", file=sys.stderr)
+            else:
+                print(
+                    f"poem: 重试仍为空（{src3 or '(empty)'}），本期无引子",
+                    file=sys.stderr,
+                )
+        if not _clean_poem(read.get("poem")):
+            print(
+                "::warning title=post-market poem::模型未返回 poem 字段，"
+                "重试一次仍为空，本期页面无开篇引子",
+                file=sys.stdout,
+                flush=True,
+            )
     _prune_focus_lhb(read, payload)
     # 周五要求自创，模型仍引了现成诗句时只留痕，不改写：把别人的句子署成自己的
     # 名字比少一首诗糟得多，宁可让日志暴露这件事。
