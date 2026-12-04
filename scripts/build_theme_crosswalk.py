@@ -98,10 +98,19 @@ def rank_pairs(
 
 
 def load_concept_index(payload_path: str) -> Dict[str, Any]:
-    if payload_path:
-        doc = json.loads(Path(payload_path).read_text(encoding="utf-8"))
-        return doc.get("concepts") or {}
-    return sc.load_index()
+    """取到 code → {name, concepts}。
+
+    随仓库的索引是 {meta, stocks}，payload 是 {concepts}，两种外壳都要能读，
+    否则把外壳当成股票表，会算出一张空表。
+    """
+    doc = (
+        json.loads(Path(payload_path).read_text(encoding="utf-8"))
+        if payload_path
+        else sc.load_index()
+    )
+    if not isinstance(doc, dict):
+        return {}
+    return doc.get("stocks") or doc.get("concepts") or doc
 
 
 def main() -> int:
@@ -128,17 +137,33 @@ def main() -> int:
         )
         return 3
 
-    pairs = rank_pairs(themes, concepts, top=args.top)
+    all_pairs = rank_pairs(themes, concepts, top=0)
+    pairs = all_pairs[: args.top] if args.top else all_pairs
+    # by_theme 按 share 排：模型要的是「这条题材最像哪个板块」，不是全市场最多的那个宽泛标签。
+    grouped: Dict[str, List[Dict[str, Any]]] = {}
+    for row in all_pairs:
+        grouped.setdefault(row["theme"], []).append(row)
+    by_theme = {
+        t: sorted(rows, key=lambda x: (-x["share"], -x["hit"]))[:10]
+        for t, rows in grouped.items()
+    }
     tz = timezone(timedelta(hours=8))
     doc = {
         "built_at": datetime.now(tz).isoformat(timespec="seconds"),
         "method": "co-occurrence",
+        "note": "同花顺概念与连板网题材是两套命名，同一件事常叫两个名字。hit=重合股票数，share=占题材成员比，rev_share=占该概念成分比。rev_share 低的（专精特新、国企改革这类）是宽泛标签，只说明沾边，不能当赛道归属。",
+        "scope": {
+            "themes": sorted(themes),
+            "concept_source": "同花顺个股概念页",
+            "stocks": len(index),
+        },
         "sources": {
             "theme": str(POOL),
             "concept": args.payload or "data/stock_concepts.json.gz.b64",
         },
         "thresholds": {"min_hit": MIN_HIT, "min_share": MIN_SHARE, "top": args.top},
-        "pair_count": len(pairs),
+        "pair_count": len(all_pairs),
+        "by_theme": by_theme,
         "pairs": pairs,
     }
     out = Path(args.out)

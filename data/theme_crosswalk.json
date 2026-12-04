@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-04T22:22:17+08:00",
+ "built_at": "2026-12-04T22:33:08+08:00",
  "method": "co-occurrence",
  "note": "同花顺概念与连板网题材是两套命名，同一件事常叫两个名字。hit=重合股票数，share=占题材成员比，rev_share=占该概念成分比。rev_share 低的（专精特新、国企改革这类）是宽泛标签，只说明沾边，不能当赛道归属。",
  "scope": {
@@ -14,11 +14,16 @@
    "食品饮料"
   ],
   "concept_source": "同花顺个股概念页",
-  "stocks": 1414
+  "stocks": 1411
+ },
+ "sources": {
+  "theme": "data\\theme_pool\\pool.json",
+  "concept": "data/stock_concepts.json.gz.b64"
  },
  "thresholds": {
   "min_hit": 3,
-  "min_share": 0.1
+  "min_share": 0.1,
+  "top": 200
  },
  "pair_count": 174,
  "by_theme": {
