@@ -95,6 +95,29 @@ def _key(name: str) -> str:
     return _strip_prefix(_WS_RE.sub("", str(name or "")))
 
 
+_DIVIDEND_PREFIX_RE = re.compile(r"^(XD|XR|DR)")
+
+
+def _display_name(name: str) -> str:
+    """展示名：去空白、去除权标记（XD/XR/DR），但保留 ST/N/C。
+
+    页面把同一只票写成「远 望 谷」「XD马矿股」，落库前先归正；但 ST/N/C 是票的身份，不能当行情标记抹掉。
+    """
+    return _DIVIDEND_PREFIX_RE.sub("", _WS_RE.sub("", str(name or ""))).strip()
+
+
+def _member(raw: str, code: str, rank: Optional[int]) -> Dict[str, Any]:
+    """成员行：name 是归正后的展示名，raw_name 只在页面写法与它不同时才留，
+    norm 是比对键（另去 ST/N/C 前缀）。落库时归正，下游按名字对齐不必各做一遍。
+    """
+    name = _display_name(raw)
+    row: Dict[str, Any] = {"name": name, "code": code, "rank": rank}
+    if str(raw or "").strip() != name:
+        row["raw_name"] = str(raw or "").strip()
+    row["norm"] = _key(raw)
+    return row
+
+
 def fetch(url: str) -> str:
     request = urllib.request.Request(
         url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"}
@@ -350,12 +373,12 @@ def merge(ranked: Sequence[str], listed: Sequence[Tuple[str, str]]) -> List[Dict
             continue
         used.add(code)
         # 显示名用完整名单里的写法（页面上「远 望 谷」保持带空格），不用强度序那段的简写。
-        members.append({"name": name_of.get(code) or name, "code": code, "rank": rank})
+        members.append(_member(name_of.get(code) or name, code, rank))
     for code, name in listed:
         if code in used:
             continue
         used.add(code)
-        members.append({"name": name, "code": code, "rank": None})
+        members.append(_member(name, code, None))
     return members
 
 
@@ -391,13 +414,17 @@ STUBBORN = 3
 def is_incomplete(entry: Optional[Dict[str, Any]]) -> bool:
     """成员数没到页面声明总数的题材：截断名单，或当次只拿到 stub 页。
 
-    旧池子没有 complete 字段，按 total > len(members) 现算，不用等重抓一轮才生效。
+    声明数比名单多出的那几只常常是查不到代码的票，它们在 unresolved 里。不把它们算进去，
+    这类题材就永远算残缺，每晚被优先重抓，白耗每天那几十条配额。
+    按数字现算，不信旧存的 complete 字段，口径一改就自动生效。
     """
     if not entry:
         return False
-    if isinstance(entry.get("complete"), bool):
-        return not entry["complete"]
-    return (entry.get("total") or 0) > len(entry.get("members") or [])
+    total = entry.get("total") or 0
+    if not total:
+        return False
+    known = len(entry.get("members") or []) + len(entry.get("unresolved") or [])
+    return total > known
 
 
 def _git_commit(out: Path, msg: str) -> None:
@@ -521,7 +548,9 @@ def crawl(
                 "未对上的掉到代码序",
                 file=sys.stderr,
             )
-        complete = len(members) >= declared
+        # 声明数比名单多出的那几只，往往是查不到代码的票（新材料 293/291、基金增仓 212/211）。
+        # 把 unresolved 计入已知，否则这类题材永远 incomplete，每晚重抓一遍还是那几只。
+        complete = len(members) + len(unresolved) >= declared
         # 截断名单再抓也补不齐（页面自己只给 275/293），连续几轮没长进就退出队首，
         # 否则那 57 个顽固 incomplete 会一直吃掉每晚仅有的十几个抓取名额，
         # 700 多个没抓过的题材永远轮不到。
@@ -541,7 +570,7 @@ def crawl(
             # 每晚按这个时间排队：抓失败的不会更新，明晚自动还排最前。
             "fetched_at": datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
         }
-        if len(members) < declared:
+        if len(members) + len(unresolved) < declared:
             print(
                 f"[{i}/{total}] {name}: 只拿到 {len(members)}/{declared} 只（src={src}），明晚重抓",
                 file=sys.stderr,
@@ -685,6 +714,8 @@ def main() -> int:
 
     doc["built_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     doc["theme_count"] = len(themes)
+    # 全池查不到代码的名字：落盘在这里，不用翻日志数。
+    doc["unresolved_total"] = sum(len(e.get("unresolved") or []) for e in themes.values())
     doc["source"] = LISTING
     save(out, doc)
     still = sum(1 for n in themes if is_incomplete(themes[n]))
