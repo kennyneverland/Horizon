@@ -670,6 +670,55 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
         )
 
 
+def _unify_from_high(payload: Dict[str, Any]) -> None:
+    """面板票的 from_high 一律改用本地 60 日收盘口径。
+
+    第三方模板那一列口径不明（很可能含当日最高价），与本地收盘口径并列时，
+    同一只票会出现两个数（2026-12-04 拓维信息 −0.4% 与 −4.4%）。这里统一按
+    本地收盘序列重算；取不到日线的写 None，不回填源站值。
+    """
+    rows = []
+    for block in (payload.get("filter") or {}).values():
+        rows.extend(r for r in (block.get("rows") or []) if isinstance(r, dict))
+    if not rows:
+        return
+    ok = 0
+    for row in rows:
+        code = str(row.get("code") or "").strip()
+        hit = None
+        if len(code) == 6:
+            hit, _reason = _kline_60_with_retry(code)
+        val = (hit or {}).get("from_high")
+        row["from_high60"] = val
+        row["from_high"] = val
+        name = str(row.get("name") or "").replace(" ", "")
+        pos = (payload.get("focus_pos") or {}).get(name)
+        if isinstance(pos, dict):
+            pos["from_high"] = val
+        ok += 1 if val else 0
+    print(f"from_high: 面板 {ok}/{len(rows)} 只用本地收盘口径，其余留空", file=sys.stderr)
+
+
+def _sort_lhb_by_ratio(payload: Dict[str, Any]) -> None:
+    """龙虎榜按净买/流通市值排序，绝对净额只作展示。
+
+    绝对净额奖励的是市值，不是资金强度：华胜天成净买/市值 0.86% 被写成
+    「介入深」，荣联 3.57% 反而排在后面。这里把排序键换成比例，拿不到比例
+    的票排在末尾，不猜。
+    """
+    items = (payload.get("lhb") or {}).get("items") or []
+    if not items:
+        return
+
+    def key(x: Any) -> float:
+        try:
+            return -float(str(x.get("net_pct_fmcap") or "").rstrip("%"))
+        except ValueError:
+            return 1e9
+
+    items.sort(key=key)
+
+
 def _fill_focus_position(payload: Dict[str, Any], read: Any) -> None:
     """给明日关注里不在三张面板的票补 60 日位置。
 
@@ -1201,7 +1250,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - members[].board 是连板高度（3连板／3天2板／首板），sub 是第三方信源的子题材标签，source 标明来源：limit_up 当日涨停股、panel 三张免费候选表里归位到该题材的票（未必涨停，是「主线里结构就绪、还没走」的那类）、eastmoney 当日涨停股（第三方信源题材明细改版后不再提供逐只名单，这一路来自东财涨停池，按同花顺概念／行业板块归位）、related 其他题材里子题材相关的涨停股、candidate 三张模板里的非涨停股、leader 题材龙头。eastmoney 这一路的 sub 是它的概念或行业标签，不是第三方信源的子题材，亲疏自己判断。members 的排列顺序就是取用优先级：panel（候选表里归位到该题材、通常还没涨停）→ eastmoney（当日涨停池）→ related → candidate → leader。明日关注优先用排在前面的：要的是「结构就绪、还没走」，不是已经封板的结果。board 有值说明它今天已经涨停，3 连板及以上必须在 signal 或 tag 里写明位置偏高，不许当成低位机会；board 为空只能说「未在涨停池」，不许写「未涨停」——数据源只收录部分标的，board 为空不代表收盘没封板：2026-11-30 九阳股份、盛合晶微 board 为空，收盘分别 +10.01%、+20.00% 封板，写成「未涨停」等于告诉读者还有空间。
 - gain60 与 from_high 只有出现在三张模板前 5 的个股才有；为 null 表示没有这个数，不是 0，也不要替它估。
   两个数都按 60 个交易日算（基期是 60 根 K 线之前那一日收盘，约三个自然月），不是自然日。写「近三个月」时只能当作近似说法，不要把它当成精确起点；也不要自己换算成自然日窗口。
-- lhb 是龙虎榜净买额前 15，net 是买入前五合计减卖出前五合计，正=席位端净流入；上榜原因只说明它为什么被披露（涨幅／跌幅／换手／振幅偏离），不说明题材；seat 是买一席位。席位数据只反映过去一日的行为，不预示次日方向。sector 是它在三张候选表里的板块标签，theme 是它在当日题材明细里所属的题材。themes 是本地题材索引倒查出的归属——索引取自同花顺 F10 概念页，已与第三方信源题材库做归一化精确对齐，覆盖范围比候选表宽得多，归位优先用它；concepts 是同花顺原始概念名，why 是公司自己披露的业务关联原文，可以用来交代它凭什么算这个题材，但只能引用原文意思，不要替公司补话。today_themes 是把 themes 按名称归一化对回当日题材口径的结果——只做去括号同名匹配，对上的可以直接归位；对不上不代表不属于，例如「光刻胶」对不上「光刻机（胶）」但它就是那条线，这种情况你自己判断。四者都空才表示归属未知。
+- lhb 是龙虎榜净买额前 15，已按 net_pct_fmcap（净买/流通市值）从高到低排序。比较「资金介入深浅」只能用这个比例，绝对净额只作辅助，不许拿净额大小当深浅证据；net 是买入前五合计减卖出前五合计，正=席位端净流入；上榜原因只说明它为什么被披露（涨幅／跌幅／换手／振幅偏离），不说明题材；seat 是买一席位。席位数据只反映过去一日的行为，不预示次日方向。sector 是它在三张候选表里的板块标签，theme 是它在当日题材明细里所属的题材。themes 是本地题材索引倒查出的归属——索引取自同花顺 F10 概念页，已与第三方信源题材库做归一化精确对齐，覆盖范围比候选表宽得多，归位优先用它；concepts 是同花顺原始概念名，why 是公司自己披露的业务关联原文，可以用来交代它凭什么算这个题材，但只能引用原文意思，不要替公司补话。today_themes 是把 themes 按名称归一化对回当日题材口径的结果——只做去括号同名匹配，对上的可以直接归位；对不上不代表不属于，例如「光刻胶」对不上「光刻机（胶）」但它就是那条线，这种情况你自己判断。四者都空才表示归属未知。
 - candidates 按模板名分组：candidates[模板名] = {{why, total, rows}}。rows 是当日入选的前 5 只（name／sector／mainline／gain60／from_high／above_ma20／vol_ud／themes）。sector 是这只票的题材归属标签，直接用，不要改写成别的名字；themes 是同一套索引倒查出的题材名，sector 为空或只是一个宽泛标签（次新股、高股息、国企改革这类）时用它；mainline 为「🔥主线」表示它本身就在当日主线板块内；above_ma20 是它站上 20 日线的幅度，vol_ud 是涨跌量比。total 是这只模板当天一共选了多少只（免费只显示前 5），why 是第三方信源自己写的模板口径，照它理解，不要改写。三张模板的分工：主线强攻＝主线资金聚集处的最强个体，通常已经在涨；优选蓄势＝收敛度质量口径过滤后的蓄势股，未涨停但结构就绪，本报告称「优选潜伏」，是潜伏池、不是次日热点候选；放量上攻＝涨时放量、跌时缩量的吸筹形态。rows 里 from_high 是距 60 日高点的百分比：from_high 小于 10（已在 60 日高点附近）的票，signal 必须写明「位置偏高」，不许只写「趋势强劲」「资金流入明显」——2026-11-30 九阳股份 60 日位置 100%、盛合晶微 98.9%，两条都只写了看多理由。
 
 - 分位的说法要守住档位：pct_rank_60d 落在 20 到 80 之间，只能写「中性区间」或直接报分位，不许用「极端」「极值」「历史高位」「冰点」这类定性；只有 ≥90 或 ≤10 才能说极端——80 本身仍在中性档，不许写成「高位区间」「高位」。2026-12-02「涨跌比 70%（80 分位）处于高位区间，但新低仅 17 只（10 分位），表明抛压极轻」一句对两个指标都下了定性，两处都越界。一句话里只许对一个指标下定性——「涨跌比 33%（40 分位）」与「新低 2551 只（93.3 分位）」必须分开写，不许合并成「均处极端区间」。
@@ -2681,6 +2730,7 @@ def llm_read(
     url = str(conf.get("base_url") or "").rstrip("/") + "/chat/completions"
     # 取一次，禁令文本与后面的命中校验共用同一份名单；否则重试时会对不上。
     _attach_lhb_strength(payload)
+    _sort_lhb_by_ratio(payload)
     recent_titles = _recent_poems(_payload_date(payload), page_base)
     body = {
         "model": conf.get("model") or "qwen3.8-flash",
@@ -4947,6 +4997,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         payload["theme_watch"] = _theme_watch(payload)
     _drop_regulatory_focus(payload, summary)
     _fill_focus_position(payload, summary)
+    _unify_from_high(payload)
     # signal 点到的票必须在本条票池里（12-02「光迅科技」写进了「光通信/芯片」的
     # 标题，下面挂的却是华工科技）。校验排在票池定稿之后、台账记录之前。
     _prune_focus_signal_names(payload, summary)
