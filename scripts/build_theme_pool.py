@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import gzip
 import json
 import os
@@ -590,6 +591,15 @@ def main() -> int:
     args = ap.parse_args()
 
     out = Path(args.out)
+    # 同一台机器只许一个抓取进程：两个并行就是请求量翻倍，限流会提前触发，
+    # 而且退避也在互相抢窗口（2026-12-04 沙箱里就这么被封了一次，12 小时）。
+    lock = out.with_name(out.name + ".lock")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if lock.exists() and time.time() - lock.stat().st_mtime < 2 * 3600:
+        print(f"pool: 发现 {lock.name}，已有抓取在跑，本次退出", file=sys.stderr)
+        return 3
+    lock.write_text(str(os.getpid()), encoding="utf-8")
+    atexit.register(lambda: lock.unlink(missing_ok=True))
     doc = {"built_at": "", "source": LISTING, "themes": {}} if args.refresh else load_existing(out)
     themes: Dict[str, Any] = doc.setdefault("themes", {})
 
