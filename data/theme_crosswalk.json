@@ -1,0 +1,4092 @@
+{
+ "built_at": "2026-12-04T22:22:17+08:00",
+ "method": "co-occurrence",
+ "note": "同花顺概念与连板网题材是两套命名，同一件事常叫两个名字。hit=重合股票数，share=占题材成员比，rev_share=占该概念成分比。rev_share 低的（专精特新、国企改革这类）是宽泛标签，只说明沾边，不能当赛道归属。",
+ "scope": {
+  "themes": [
+   "化学制品",
+   "基金增仓",
+   "小米概念",
+   "新材料",
+   "智能驾驶",
+   "汽车",
+   "电力设备",
+   "食品饮料"
+  ],
+  "concept_source": "同花顺个股概念页",
+  "stocks": 1414
+ },
+ "thresholds": {
+  "min_hit": 3,
+  "min_share": 0.1
+ },
+ "pair_count": 174,
+ "by_theme": {
+  "汽车": [
+   {
+    "theme": "汽车",
+    "concept": "新能源汽车",
+    "hit": 214,
+    "share": 0.87,
+    "rev_share": 0.469,
+    "members": 246,
+    "concept_members": 456,
+    "sample": [
+     "000550",
+     "000589",
+     "000599",
+     "000678",
+     "000700"
+    ]
+   },
+   {
+    "theme": "汽车",
+    "concept": "比亚迪概念",
+    "hit": 128,
+    "share": 0.52,
+    "rev_share": 0.449,
+    "members": 246,
+    "concept_members": 285,
+    "sample": [
+     "000599",
+     "000678",
+     "000700",
+     "000757",
+     "000981"
+    ]
+   },
+   {
+    "theme": "汽车",
+    "concept": "机器人概念",
+    "hit": 95,
+    "share": 0.386,
+    "rev_share": 0.287,
+    "members": 246,
+    "concept_members": 331,
+    "sample": [
+     "000589",
+     "000599",
+     "000678",
+     "000700",
+     "001282"
+    ]
+   },
+   {
+    "theme": "汽车",
+    "concept": "长安汽车概念",
+    "hit": 84,
+    "share": 0.341,
+    "rev_share": 0.771,
+    "members": 246,
+    "concept_members": 109,
+    "sample": [
+     "000550",
+     "000599",
+     "000757",
+     "001260",
+     "001278"
+    ]
+   },
+   {
+    "theme": "汽车",
+    "concept": "专精特新",
+    "hit": 83,
+    "share": 0.337,
+    "rev_share": 0.182,
+    "members": 246,
+    "concept_members": 456,
+    "sample": [
+     "001233",
+     "001282",
+     "001285",
+     "001380",
+     "002553"
+    ]
+   },
+   {
+    "theme": "汽车",
+    "concept": "华为汽车",
+    "hit": 59,
+    "share": 0.24,
+    "rev_share": 0.694,
+    "members": 246,
+    "concept_members": 85,
+    "sample": [
+     "000550",
+     "000700",
+     "000757",
+     "000981",
+     "001260"
+    ]
+   },
+   {
+    "theme": "汽车",
+    "concept": "无人驾驶",
+    "hit": 57,
+    "share": 0.232,
+    "rev_share": 0.315,
+    "members": 246,
+    "concept_members": 181,
+    "sample": [
+     "000550",
+     "000868",
+     "000951",
+     "000981",
+     "001285"
+    ]
+   },
+   {
+    "theme": "汽车",
+    "concept": "特斯拉概念",
+    "hit": 57,
+    "share": 0.232,
+    "rev_share": 0.6,
+    "members": 246,
+    "concept_members": 95,
+    "sample": [
+     "000700",
+     "001282",
+     "001311",
+     "001319",
+     "002048"
+    ]
+   },
+   {
+    "theme": "汽车",
+    "concept": "人形机器人",
+    "hit": 56,
+    "share": 0.228,
+    "rev_share": 0.386,
+    "members": 246,
+    "concept_members": 145,
+    "sample": [
+     "000700",
+     "001282",
+     "001319",
+     "001380",
+     "002048"
+    ]
+   },
+   {
+    "theme": "汽车",
+    "concept": "汽车电子",
+    "hit": 49,
+    "share": 0.199,
+    "rev_share": 0.374,
+    "members": 246,
+    "concept_members": 131,
+    "sample": [
+     "000550",
+     "000981",
+     "001278",
+     "001285",
+     "002048"
+    ]
+   }
+  ],
+  "智能驾驶": [
+   {
+    "theme": "智能驾驶",
+    "concept": "无人驾驶",
+    "hit": 150,
+    "share": 0.847,
+    "rev_share": 0.829,
+    "members": 177,
+    "concept_members": 181,
+    "sample": [
+     "000550",
+     "000572",
+     "000723",
+     "000800",
+     "000868"
+    ]
+   },
+   {
+    "theme": "智能驾驶",
+    "concept": "机器人概念",
+    "hit": 89,
+    "share": 0.503,
+    "rev_share": 0.269,
+    "members": 177,
+    "concept_members": 331,
+    "sample": [
+     "000723",
+     "000967",
+     "001230",
+     "001266",
+     "002111"
+    ]
+   },
+   {
+    "theme": "智能驾驶",
+    "concept": "新能源汽车",
+    "hit": 86,
+    "share": 0.486,
+    "rev_share": 0.189,
+    "members": 177,
+    "concept_members": 456,
+    "sample": [
+     "000550",
+     "000572",
+     "000723",
+     "000800",
+     "000868"
+    ]
+   },
+   {
+    "theme": "智能驾驶",
+    "concept": "专精特新",
+    "hit": 69,
+    "share": 0.39,
+    "rev_share": 0.151,
+    "members": 177,
+    "concept_members": 456,
+    "sample": [
+     "001230",
+     "001266",
+     "001285",
+     "001309",
+     "002265"
+    ]
+   },
+   {
+    "theme": "智能驾驶",
+    "concept": "汽车电子",
+    "hit": 53,
+    "share": 0.299,
+    "rev_share": 0.405,
+    "members": 177,
+    "concept_members": 131,
+    "sample": [
+     "000550",
+     "000957",
+     "000981",
+     "001266",
+     "001285"
+    ]
+   },
+   {
+    "theme": "智能驾驶",
+    "concept": "车联网(车路协同)",
+    "hit": 52,
+    "share": 0.294,
+    "rev_share": 0.788,
+    "members": 177,
+    "concept_members": 66,
+    "sample": [
+     "000550",
+     "000572",
+     "000800",
+     "000957",
+     "001230"
+    ]
+   },
+   {
+    "theme": "智能驾驶",
+    "concept": "人工智能",
+    "hit": 47,
+    "share": 0.266,
+    "rev_share": 0.423,
+    "members": 177,
+    "concept_members": 111,
+    "sample": [
+     "000957",
+     "001230",
+     "001266",
+     "001309",
+     "002313"
+    ]
+   },
+   {
+    "theme": "智能驾驶",
+    "concept": "比亚迪概念",
+    "hit": 47,
+    "share": 0.266,
+    "rev_share": 0.165,
+    "members": 177,
+    "concept_members": 285,
+    "sample": [
+     "000981",
+     "001285",
+     "002265",
+     "002284",
+     "002313"
+    ]
+   },
+   {
+    "theme": "智能驾驶",
+    "concept": "无人机",
+    "hit": 43,
+    "share": 0.243,
+    "rev_share": 0.364,
+    "members": 177,
+    "concept_members": 118,
+    "sample": [
+     "002111",
+     "002148",
+     "002214",
+     "002265",
+     "002313"
+    ]
+   },
+   {
+    "theme": "智能驾驶",
+    "concept": "华为概念",
+    "hit": 42,
+    "share": 0.237,
+    "rev_share": 0.24,
+    "members": 177,
+    "concept_members": 175,
+    "sample": [
+     "000800",
+     "000967",
+     "002189",
+     "002222",
+     "002313"
+    ]
+   }
+  ],
+  "电力设备": [
+   {
+    "theme": "电力设备",
+    "concept": "储能",
+    "hit": 137,
+    "share": 0.544,
+    "rev_share": 0.504,
+    "members": 252,
+    "concept_members": 272,
+    "sample": [
+     "000695",
+     "000809",
+     "001301",
+     "001382",
+     "001393"
+    ]
+   },
+   {
+    "theme": "电力设备",
+    "concept": "光伏概念",
+    "hit": 102,
+    "share": 0.405,
+    "rev_share": 0.505,
+    "members": 252,
+    "concept_members": 202,
+    "sample": [
+     "000695",
+     "001269",
+     "001382",
+     "001393",
+     "002112"
+    ]
+   },
+   {
+    "theme": "电力设备",
+    "concept": "专精特新",
+    "hit": 101,
+    "share": 0.401,
+    "rev_share": 0.221,
+    "members": 252,
+    "concept_members": 456,
+    "sample": [
+     "001301",
+     "001393",
+     "002112",
+     "002270",
+     "002452"
+    ]
+   },
+   {
+    "theme": "电力设备",
+    "concept": "锂电池概念",
+    "hit": 83,
+    "share": 0.329,
+    "rev_share": 0.409,
+    "members": 252,
+    "concept_members": 203,
+    "sample": [
+     "000695",
+     "001301",
+     "002052",
+     "002058",
+     "002125"
+    ]
+   },
+   {
+    "theme": "电力设备",
+    "concept": "风电",
+    "hit": 69,
+    "share": 0.274,
+    "rev_share": 0.605,
+    "members": 252,
+    "concept_members": 114,
+    "sample": [
+     "000695",
+     "000809",
+     "001382",
+     "001393",
+     "002112"
+    ]
+   },
+   {
+    "theme": "电力设备",
+    "concept": "新能源汽车",
+    "hit": 68,
+    "share": 0.27,
+    "rev_share": 0.149,
+    "members": 252,
+    "concept_members": 456,
+    "sample": [
+     "001393",
+     "002058",
+     "002196",
+     "002452",
+     "002576"
+    ]
+   },
+   {
+    "theme": "电力设备",
+    "concept": "智能电网",
+    "hit": 59,
+    "share": 0.234,
+    "rev_share": 0.776,
+    "members": 252,
+    "concept_members": 76,
+    "sample": [
+     "001382",
+     "002112",
+     "002452",
+     "002546",
+     "002692"
+    ]
+   },
+   {
+    "theme": "电力设备",
+    "concept": "机器人概念",
+    "hit": 58,
+    "share": 0.23,
+    "rev_share": 0.175,
+    "members": 252,
+    "concept_members": 331,
+    "sample": [
+     "001382",
+     "002196",
+     "002270",
+     "002366",
+     "002576"
+    ]
+   },
+   {
+    "theme": "电力设备",
+    "concept": "固态电池",
+    "hit": 54,
+    "share": 0.214,
+    "rev_share": 0.478,
+    "members": 252,
+    "concept_members": 113,
+    "sample": [
+     "000695",
+     "002058",
+     "002125",
+     "002805",
+     "002812"
+    ]
+   },
+   {
+    "theme": "电力设备",
+    "concept": "比亚迪概念",
+    "hit": 49,
+    "share": 0.194,
+    "rev_share": 0.172,
+    "members": 252,
+    "concept_members": 285,
+    "sample": [
+     "001393",
+     "002125",
+     "002459",
+     "002576",
+     "002805"
+    ]
+   }
+  ],
+  "小米概念": [
+   {
+    "theme": "小米概念",
+    "concept": "小米概念",
+    "hit": 131,
+    "share": 0.84,
+    "rev_share": 0.766,
+    "members": 156,
+    "concept_members": 171,
+    "sample": [
+     "000030",
+     "000521",
+     "000670",
+     "000700",
+     "000701"
+    ]
+   },
+   {
+    "theme": "小米概念",
+    "concept": "消费电子概念",
+    "hit": 81,
+    "share": 0.519,
+    "rev_share": 0.523,
+    "members": 156,
+    "concept_members": 155,
+    "sample": [
+     "000727",
+     "001298",
+     "001373",
+     "001399",
+     "002106"
+    ]
+   },
+   {
+    "theme": "小米概念",
+    "concept": "华为概念",
+    "hit": 72,
+    "share": 0.462,
+    "rev_share": 0.411,
+    "members": 156,
+    "concept_members": 175,
+    "sample": [
+     "000727",
+     "001373",
+     "002106",
+     "002384",
+     "002388"
+    ]
+   },
+   {
+    "theme": "小米概念",
+    "concept": "新能源汽车",
+    "hit": 69,
+    "share": 0.442,
+    "rev_share": 0.151,
+    "members": 156,
+    "concept_members": 456,
+    "sample": [
+     "000030",
+     "000700",
+     "001298",
+     "001373",
+     "002026"
+    ]
+   },
+   {
+    "theme": "小米概念",
+    "concept": "机器人概念",
+    "hit": 60,
+    "share": 0.385,
+    "rev_share": 0.181,
+    "members": 156,
+    "concept_members": 331,
+    "sample": [
+     "000030",
+     "000670",
+     "000700",
+     "001298",
+     "002026"
+    ]
+   },
+   {
+    "theme": "小米概念",
+    "concept": "比亚迪概念",
+    "hit": 52,
+    "share": 0.333,
+    "rev_share": 0.182,
+    "members": 156,
+    "concept_members": 285,
+    "sample": [
+     "000030",
+     "000700",
+     "001232",
+     "002239",
+     "002388"
+    ]
+   },
+   {
+    "theme": "小米概念",
+    "concept": "芯片概念",
+    "hit": 46,
+    "share": 0.295,
+    "rev_share": 0.197,
+    "members": 156,
+    "concept_members": 233,
+    "sample": [
+     "000670",
+     "001232",
+     "001298",
+     "001399",
+     "002384"
+    ]
+   },
+   {
+    "theme": "小米概念",
+    "concept": "专精特新",
+    "hit": 43,
+    "share": 0.276,
+    "rev_share": 0.094,
+    "members": 156,
+    "concept_members": 456,
+    "sample": [
+     "000701",
+     "002838",
+     "002859",
+     "002866",
+     "002876"
+    ]
+   },
+   {
+    "theme": "小米概念",
+    "concept": "汽车电子",
+    "hit": 40,
+    "share": 0.256,
+    "rev_share": 0.305,
+    "members": 156,
+    "concept_members": 131,
+    "sample": [
+     "000030",
+     "000727",
+     "001298",
+     "001387",
+     "002106"
+    ]
+   },
+   {
+    "theme": "小米概念",
+    "concept": "智能穿戴",
+    "hit": 39,
+    "share": 0.25,
+    "rev_share": 0.736,
+    "members": 156,
+    "concept_members": 53,
+    "sample": [
+     "000727",
+     "001298",
+     "001373",
+     "001399",
+     "002384"
+    ]
+   }
+  ],
+  "新材料": [
+   {
+    "theme": "新材料",
+    "concept": "专精特新",
+    "hit": 115,
+    "share": 0.395,
+    "rev_share": 0.252,
+    "members": 291,
+    "concept_members": 456,
+    "sample": [
+     "000795",
+     "001301",
+     "002522",
+     "002686",
+     "002810"
+    ]
+   },
+   {
+    "theme": "新材料",
+    "concept": "新能源汽车",
+    "hit": 69,
+    "share": 0.237,
+    "rev_share": 0.151,
+    "members": 291,
+    "concept_members": 456,
+    "sample": [
+     "000519",
+     "000630",
+     "000795",
+     "000859",
+     "000970"
+    ]
+   },
+   {
+    "theme": "新材料",
+    "concept": "国企改革",
+    "hit": 66,
+    "share": 0.227,
+    "rev_share": 0.249,
+    "members": 291,
+    "concept_members": 265,
+    "sample": [
+     "000151",
+     "000519",
+     "000630",
+     "000657",
+     "000737"
+    ]
+   },
+   {
+    "theme": "新材料",
+    "concept": "芯片概念",
+    "hit": 66,
+    "share": 0.227,
+    "rev_share": 0.283,
+    "members": 291,
+    "concept_members": 233,
+    "sample": [
+     "000519",
+     "000859",
+     "000920",
+     "000962",
+     "001212"
+    ]
+   },
+   {
+    "theme": "新材料",
+    "concept": "光伏概念",
+    "hit": 60,
+    "share": 0.206,
+    "rev_share": 0.297,
+    "members": 291,
+    "concept_members": 202,
+    "sample": [
+     "000151",
+     "000657",
+     "001379",
+     "002206",
+     "002263"
+    ]
+   },
+   {
+    "theme": "新材料",
+    "concept": "锂电池概念",
+    "hit": 59,
+    "share": 0.203,
+    "rev_share": 0.291,
+    "members": 291,
+    "concept_members": 203,
+    "sample": [
+     "000630",
+     "000762",
+     "001301",
+     "001378",
+     "002068"
+    ]
+   },
+   {
+    "theme": "新材料",
+    "concept": "2026中报预增",
+    "hit": 47,
+    "share": 0.162,
+    "rev_share": 0.392,
+    "members": 291,
+    "concept_members": 120,
+    "sample": [
+     "000630",
+     "000657",
+     "000703",
+     "000737",
+     "001218"
+    ]
+   },
+   {
+    "theme": "新材料",
+    "concept": "军工",
+    "hit": 45,
+    "share": 0.155,
+    "rev_share": 0.349,
+    "members": 291,
+    "concept_members": 129,
+    "sample": [
+     "000519",
+     "000657",
+     "001296",
+     "002254",
+     "002263"
+    ]
+   },
+   {
+    "theme": "新材料",
+    "concept": "储能",
+    "hit": 38,
+    "share": 0.131,
+    "rev_share": 0.14,
+    "members": 291,
+    "concept_members": 272,
+    "sample": [
+     "000151",
+     "001301",
+     "001324",
+     "001359",
+     "002012"
+    ]
+   },
+   {
+    "theme": "新材料",
+    "concept": "比亚迪概念",
+    "hit": 37,
+    "share": 0.127,
+    "rev_share": 0.13,
+    "members": 291,
+    "concept_members": 285,
+    "sample": [
+     "000795",
+     "001278",
+     "002201",
+     "002263",
+     "002662"
+    ]
+   }
+  ],
+  "基金增仓": [
+   {
+    "theme": "基金增仓",
+    "concept": "专精特新",
+    "hit": 67,
+    "share": 0.318,
+    "rev_share": 0.147,
+    "members": 211,
+    "concept_members": 456,
+    "sample": [
+     "001380",
+     "003033",
+     "300004",
+     "300046",
+     "300606"
+    ]
+   },
+   {
+    "theme": "基金增仓",
+    "concept": "国企改革",
+    "hit": 41,
+    "share": 0.194,
+    "rev_share": 0.155,
+    "members": 211,
+    "concept_members": 265,
+    "sample": [
+     "000006",
+     "000014",
+     "000025",
+     "000088",
+     "000096"
+    ]
+   },
+   {
+    "theme": "基金增仓",
+    "concept": "新股与次新股",
+    "hit": 36,
+    "share": 0.171,
+    "rev_share": 0.462,
+    "members": 211,
+    "concept_members": 78,
+    "sample": [
+     "001246",
+     "001248",
+     "301583",
+     "301655",
+     "301677"
+    ]
+   },
+   {
+    "theme": "基金增仓",
+    "concept": "芯片概念",
+    "hit": 34,
+    "share": 0.161,
+    "rev_share": 0.146,
+    "members": 211,
+    "concept_members": 233,
+    "sample": [
+     "002767",
+     "300046",
+     "300078",
+     "300606",
+     "300689"
+    ]
+   },
+   {
+    "theme": "基金增仓",
+    "concept": "人民币贬值受益",
+    "hit": 29,
+    "share": 0.137,
+    "rev_share": 0.15,
+    "members": 211,
+    "concept_members": 193,
+    "sample": [
+     "000726",
+     "001335",
+     "002150",
+     "300078",
+     "300689"
+    ]
+   },
+   {
+    "theme": "基金增仓",
+    "concept": "新能源汽车",
+    "hit": 26,
+    "share": 0.123,
+    "rev_share": 0.057,
+    "members": 211,
+    "concept_members": 456,
+    "sample": [
+     "000913",
+     "001380",
+     "300375",
+     "300611",
+     "300932"
+    ]
+   },
+   {
+    "theme": "基金增仓",
+    "concept": "机器人概念",
+    "hit": 25,
+    "share": 0.118,
+    "rev_share": 0.076,
+    "members": 211,
+    "concept_members": 331,
+    "sample": [
+     "001380",
+     "002767",
+     "003033",
+     "300078",
+     "300375"
+    ]
+   },
+   {
+    "theme": "基金增仓",
+    "concept": "粤港澳大湾区",
+    "hit": 24,
+    "share": 0.114,
+    "rev_share": 0.224,
+    "members": 211,
+    "concept_members": 107,
+    "sample": [
+     "000006",
+     "000007",
+     "000014",
+     "000025",
+     "000042"
+    ]
+   },
+   {
+    "theme": "基金增仓",
+    "concept": "一带一路",
+    "hit": 22,
+    "share": 0.104,
+    "rev_share": 0.124,
+    "members": 211,
+    "concept_members": 177,
+    "sample": [
+     "000726",
+     "000876",
+     "001246",
+     "001335",
+     "002150"
+    ]
+   }
+  ],
+  "化学制品": [
+   {
+    "theme": "化学制品",
+    "concept": "专精特新",
+    "hit": 60,
+    "share": 0.405,
+    "rev_share": 0.132,
+    "members": 148,
+    "concept_members": 456,
+    "sample": [
+     "002054",
+     "002246",
+     "002549",
+     "002809",
+     "002810"
+    ]
+   },
+   {
+    "theme": "化学制品",
+    "concept": "人民币贬值受益",
+    "hit": 22,
+    "share": 0.149,
+    "rev_share": 0.114,
+    "members": 148,
+    "concept_members": 193,
+    "sample": [
+     "001335",
+     "002001",
+     "002562",
+     "002810",
+     "300072"
+    ]
+   },
+   {
+    "theme": "化学制品",
+    "concept": "合成生物",
+    "hit": 22,
+    "share": 0.149,
+    "rev_share": 0.667,
+    "members": 148,
+    "concept_members": 33,
+    "sample": [
+     "002001",
+     "002054",
+     "002562",
+     "002597",
+     "300596"
+    ]
+   },
+   {
+    "theme": "化学制品",
+    "concept": "染料",
+    "hit": 21,
+    "share": 0.142,
+    "rev_share": 0.84,
+    "members": 148,
+    "concept_members": 25,
+    "sample": [
+     "001335",
+     "002440",
+     "300107",
+     "300522",
+     "300535"
+    ]
+   },
+   {
+    "theme": "化学制品",
+    "concept": "芯片概念",
+    "hit": 21,
+    "share": 0.142,
+    "rev_share": 0.09,
+    "members": 148,
+    "concept_members": 233,
+    "sample": [
+     "001381",
+     "002037",
+     "002453",
+     "002549",
+     "002827"
+    ]
+   },
+   {
+    "theme": "化学制品",
+    "concept": "一带一路",
+    "hit": 19,
+    "share": 0.128,
+    "rev_share": 0.107,
+    "members": 148,
+    "concept_members": 177,
+    "sample": [
+     "001335",
+     "002037",
+     "002096",
+     "002637",
+     "002683"
+    ]
+   },
+   {
+    "theme": "化学制品",
+    "concept": "国企改革",
+    "hit": 19,
+    "share": 0.128,
+    "rev_share": 0.072,
+    "members": 148,
+    "concept_members": 265,
+    "sample": [
+     "000565",
+     "002037",
+     "002096",
+     "002246",
+     "002683"
+    ]
+   },
+   {
+    "theme": "化学制品",
+    "concept": "锂电池概念",
+    "hit": 19,
+    "share": 0.128,
+    "rev_share": 0.094,
+    "members": 148,
+    "concept_members": 203,
+    "sample": [
+     "002326",
+     "002597",
+     "002810",
+     "300169",
+     "300343"
+    ]
+   },
+   {
+    "theme": "化学制品",
+    "concept": "2026中报预增",
+    "hit": 16,
+    "share": 0.108,
+    "rev_share": 0.133,
+    "members": 148,
+    "concept_members": 120,
+    "sample": [
+     "001218",
+     "002054",
+     "002246",
+     "002326",
+     "002440"
+    ]
+   },
+   {
+    "theme": "化学制品",
+    "concept": "光刻胶",
+    "hit": 16,
+    "share": 0.108,
+    "rev_share": 0.39,
+    "members": 148,
+    "concept_members": 41,
+    "sample": [
+     "002453",
+     "300200",
+     "300522",
+     "300535",
+     "300721"
+    ]
+   }
+  ],
+  "食品饮料": [
+   {
+    "theme": "食品饮料",
+    "concept": "国企改革",
+    "hit": 39,
+    "share": 0.333,
+    "rev_share": 0.147,
+    "members": 117,
+    "concept_members": 265,
+    "sample": [
+     "000529",
+     "000568",
+     "000596",
+     "000716",
+     "000729"
+    ]
+   },
+   {
+    "theme": "食品饮料",
+    "concept": "预制菜",
+    "hit": 31,
+    "share": 0.265,
+    "rev_share": 0.886,
+    "members": 117,
+    "concept_members": 35,
+    "sample": [
+     "000529",
+     "000895",
+     "001215",
+     "002216",
+     "002330"
+    ]
+   },
+   {
+    "theme": "食品饮料",
+    "concept": "老字号",
+    "hit": 30,
+    "share": 0.256,
+    "rev_share": 0.938,
+    "members": 117,
+    "concept_members": 32,
+    "sample": [
+     "000568",
+     "000596",
+     "000858",
+     "000860",
+     "000869"
+    ]
+   },
+   {
+    "theme": "食品饮料",
+    "concept": "乳业",
+    "hit": 27,
+    "share": 0.231,
+    "rev_share": 0.964,
+    "members": 117,
+    "concept_members": 28,
+    "sample": [
+     "001219",
+     "001318",
+     "002557",
+     "002570",
+     "002732"
+    ]
+   },
+   {
+    "theme": "食品饮料",
+    "concept": "白酒概念",
+    "hit": 27,
+    "share": 0.231,
+    "rev_share": 1.0,
+    "members": 117,
+    "concept_members": 27,
+    "sample": [
+     "000568",
+     "000596",
+     "000799",
+     "000858",
+     "000860"
+    ]
+   },
+   {
+    "theme": "食品饮料",
+    "concept": "乡村振兴",
+    "hit": 26,
+    "share": 0.222,
+    "rev_share": 0.388,
+    "members": 117,
+    "concept_members": 67,
+    "sample": [
+     "000716",
+     "000729",
+     "000995",
+     "001318",
+     "002330"
+    ]
+   },
+   {
+    "theme": "食品饮料",
+    "concept": "西部大开发",
+    "hit": 26,
+    "share": 0.222,
+    "rev_share": 0.206,
+    "members": 117,
+    "concept_members": 126,
+    "sample": [
+     "000568",
+     "000716",
+     "000858",
+     "000929",
+     "000995"
+    ]
+   },
+   {
+    "theme": "食品饮料",
+    "concept": "三胎概念",
+    "hit": 22,
+    "share": 0.188,
+    "rev_share": 0.55,
+    "members": 117,
+    "concept_members": 40,
+    "sample": [
+     "001215",
+     "001219",
+     "001318",
+     "002570",
+     "002661"
+    ]
+   },
+   {
+    "theme": "食品饮料",
+    "concept": "超级品牌",
+    "hit": 20,
+    "share": 0.171,
+    "rev_share": 0.87,
+    "members": 117,
+    "concept_members": 23,
+    "sample": [
+     "000568",
+     "000858",
+     "000869",
+     "000895",
+     "002216"
+    ]
+   },
+   {
+    "theme": "食品饮料",
+    "concept": "网红经济",
+    "hit": 19,
+    "share": 0.162,
+    "rev_share": 0.704,
+    "members": 117,
+    "concept_members": 27,
+    "sample": [
+     "000716",
+     "000848",
+     "001219",
+     "002216",
+     "002330"
+    ]
+   }
+  ]
+ },
+ "pairs": [
+  {
+   "theme": "汽车",
+   "concept": "新能源汽车",
+   "hit": 214,
+   "share": 0.87,
+   "rev_share": 0.469,
+   "members": 246,
+   "concept_members": 456,
+   "sample": [
+    "000550",
+    "000589",
+    "000599",
+    "000678",
+    "000700"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "无人驾驶",
+   "hit": 150,
+   "share": 0.847,
+   "rev_share": 0.829,
+   "members": 177,
+   "concept_members": 181,
+   "sample": [
+    "000550",
+    "000572",
+    "000723",
+    "000800",
+    "000868"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "储能",
+   "hit": 137,
+   "share": 0.544,
+   "rev_share": 0.504,
+   "members": 252,
+   "concept_members": 272,
+   "sample": [
+    "000695",
+    "000809",
+    "001301",
+    "001382",
+    "001393"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "小米概念",
+   "hit": 131,
+   "share": 0.84,
+   "rev_share": 0.766,
+   "members": 156,
+   "concept_members": 171,
+   "sample": [
+    "000030",
+    "000521",
+    "000670",
+    "000700",
+    "000701"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "比亚迪概念",
+   "hit": 128,
+   "share": 0.52,
+   "rev_share": 0.449,
+   "members": 246,
+   "concept_members": 285,
+   "sample": [
+    "000599",
+    "000678",
+    "000700",
+    "000757",
+    "000981"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "专精特新",
+   "hit": 115,
+   "share": 0.395,
+   "rev_share": 0.252,
+   "members": 291,
+   "concept_members": 456,
+   "sample": [
+    "000795",
+    "001301",
+    "002522",
+    "002686",
+    "002810"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "光伏概念",
+   "hit": 102,
+   "share": 0.405,
+   "rev_share": 0.505,
+   "members": 252,
+   "concept_members": 202,
+   "sample": [
+    "000695",
+    "001269",
+    "001382",
+    "001393",
+    "002112"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "专精特新",
+   "hit": 101,
+   "share": 0.401,
+   "rev_share": 0.221,
+   "members": 252,
+   "concept_members": 456,
+   "sample": [
+    "001301",
+    "001393",
+    "002112",
+    "002270",
+    "002452"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "机器人概念",
+   "hit": 95,
+   "share": 0.386,
+   "rev_share": 0.287,
+   "members": 246,
+   "concept_members": 331,
+   "sample": [
+    "000589",
+    "000599",
+    "000678",
+    "000700",
+    "001282"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "机器人概念",
+   "hit": 89,
+   "share": 0.503,
+   "rev_share": 0.269,
+   "members": 177,
+   "concept_members": 331,
+   "sample": [
+    "000723",
+    "000967",
+    "001230",
+    "001266",
+    "002111"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "新能源汽车",
+   "hit": 86,
+   "share": 0.486,
+   "rev_share": 0.189,
+   "members": 177,
+   "concept_members": 456,
+   "sample": [
+    "000550",
+    "000572",
+    "000723",
+    "000800",
+    "000868"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "长安汽车概念",
+   "hit": 84,
+   "share": 0.341,
+   "rev_share": 0.771,
+   "members": 246,
+   "concept_members": 109,
+   "sample": [
+    "000550",
+    "000599",
+    "000757",
+    "001260",
+    "001278"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "专精特新",
+   "hit": 83,
+   "share": 0.337,
+   "rev_share": 0.182,
+   "members": 246,
+   "concept_members": 456,
+   "sample": [
+    "001233",
+    "001282",
+    "001285",
+    "001380",
+    "002553"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "锂电池概念",
+   "hit": 83,
+   "share": 0.329,
+   "rev_share": 0.409,
+   "members": 252,
+   "concept_members": 203,
+   "sample": [
+    "000695",
+    "001301",
+    "002052",
+    "002058",
+    "002125"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "消费电子概念",
+   "hit": 81,
+   "share": 0.519,
+   "rev_share": 0.523,
+   "members": 156,
+   "concept_members": 155,
+   "sample": [
+    "000727",
+    "001298",
+    "001373",
+    "001399",
+    "002106"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "华为概念",
+   "hit": 72,
+   "share": 0.462,
+   "rev_share": 0.411,
+   "members": 156,
+   "concept_members": 175,
+   "sample": [
+    "000727",
+    "001373",
+    "002106",
+    "002384",
+    "002388"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "新能源汽车",
+   "hit": 69,
+   "share": 0.442,
+   "rev_share": 0.151,
+   "members": 156,
+   "concept_members": 456,
+   "sample": [
+    "000030",
+    "000700",
+    "001298",
+    "001373",
+    "002026"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "专精特新",
+   "hit": 69,
+   "share": 0.39,
+   "rev_share": 0.151,
+   "members": 177,
+   "concept_members": 456,
+   "sample": [
+    "001230",
+    "001266",
+    "001285",
+    "001309",
+    "002265"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "风电",
+   "hit": 69,
+   "share": 0.274,
+   "rev_share": 0.605,
+   "members": 252,
+   "concept_members": 114,
+   "sample": [
+    "000695",
+    "000809",
+    "001382",
+    "001393",
+    "002112"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "新能源汽车",
+   "hit": 69,
+   "share": 0.237,
+   "rev_share": 0.151,
+   "members": 291,
+   "concept_members": 456,
+   "sample": [
+    "000519",
+    "000630",
+    "000795",
+    "000859",
+    "000970"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "新能源汽车",
+   "hit": 68,
+   "share": 0.27,
+   "rev_share": 0.149,
+   "members": 252,
+   "concept_members": 456,
+   "sample": [
+    "001393",
+    "002058",
+    "002196",
+    "002452",
+    "002576"
+   ]
+  },
+  {
+   "theme": "基金增仓",
+   "concept": "专精特新",
+   "hit": 67,
+   "share": 0.318,
+   "rev_share": 0.147,
+   "members": 211,
+   "concept_members": 456,
+   "sample": [
+    "001380",
+    "003033",
+    "300004",
+    "300046",
+    "300606"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "国企改革",
+   "hit": 66,
+   "share": 0.227,
+   "rev_share": 0.249,
+   "members": 291,
+   "concept_members": 265,
+   "sample": [
+    "000151",
+    "000519",
+    "000630",
+    "000657",
+    "000737"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "芯片概念",
+   "hit": 66,
+   "share": 0.227,
+   "rev_share": 0.283,
+   "members": 291,
+   "concept_members": 233,
+   "sample": [
+    "000519",
+    "000859",
+    "000920",
+    "000962",
+    "001212"
+   ]
+  },
+  {
+   "theme": "化学制品",
+   "concept": "专精特新",
+   "hit": 60,
+   "share": 0.405,
+   "rev_share": 0.132,
+   "members": 148,
+   "concept_members": 456,
+   "sample": [
+    "002054",
+    "002246",
+    "002549",
+    "002809",
+    "002810"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "机器人概念",
+   "hit": 60,
+   "share": 0.385,
+   "rev_share": 0.181,
+   "members": 156,
+   "concept_members": 331,
+   "sample": [
+    "000030",
+    "000670",
+    "000700",
+    "001298",
+    "002026"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "光伏概念",
+   "hit": 60,
+   "share": 0.206,
+   "rev_share": 0.297,
+   "members": 291,
+   "concept_members": 202,
+   "sample": [
+    "000151",
+    "000657",
+    "001379",
+    "002206",
+    "002263"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "华为汽车",
+   "hit": 59,
+   "share": 0.24,
+   "rev_share": 0.694,
+   "members": 246,
+   "concept_members": 85,
+   "sample": [
+    "000550",
+    "000700",
+    "000757",
+    "000981",
+    "001260"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "智能电网",
+   "hit": 59,
+   "share": 0.234,
+   "rev_share": 0.776,
+   "members": 252,
+   "concept_members": 76,
+   "sample": [
+    "001382",
+    "002112",
+    "002452",
+    "002546",
+    "002692"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "锂电池概念",
+   "hit": 59,
+   "share": 0.203,
+   "rev_share": 0.291,
+   "members": 291,
+   "concept_members": 203,
+   "sample": [
+    "000630",
+    "000762",
+    "001301",
+    "001378",
+    "002068"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "机器人概念",
+   "hit": 58,
+   "share": 0.23,
+   "rev_share": 0.175,
+   "members": 252,
+   "concept_members": 331,
+   "sample": [
+    "001382",
+    "002196",
+    "002270",
+    "002366",
+    "002576"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "无人驾驶",
+   "hit": 57,
+   "share": 0.232,
+   "rev_share": 0.315,
+   "members": 246,
+   "concept_members": 181,
+   "sample": [
+    "000550",
+    "000868",
+    "000951",
+    "000981",
+    "001285"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "特斯拉概念",
+   "hit": 57,
+   "share": 0.232,
+   "rev_share": 0.6,
+   "members": 246,
+   "concept_members": 95,
+   "sample": [
+    "000700",
+    "001282",
+    "001311",
+    "001319",
+    "002048"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "人形机器人",
+   "hit": 56,
+   "share": 0.228,
+   "rev_share": 0.386,
+   "members": 246,
+   "concept_members": 145,
+   "sample": [
+    "000700",
+    "001282",
+    "001319",
+    "001380",
+    "002048"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "固态电池",
+   "hit": 54,
+   "share": 0.214,
+   "rev_share": 0.478,
+   "members": 252,
+   "concept_members": 113,
+   "sample": [
+    "000695",
+    "002058",
+    "002125",
+    "002805",
+    "002812"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "汽车电子",
+   "hit": 53,
+   "share": 0.299,
+   "rev_share": 0.405,
+   "members": 177,
+   "concept_members": 131,
+   "sample": [
+    "000550",
+    "000957",
+    "000981",
+    "001266",
+    "001285"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "比亚迪概念",
+   "hit": 52,
+   "share": 0.333,
+   "rev_share": 0.182,
+   "members": 156,
+   "concept_members": 285,
+   "sample": [
+    "000030",
+    "000700",
+    "001232",
+    "002239",
+    "002388"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "车联网(车路协同)",
+   "hit": 52,
+   "share": 0.294,
+   "rev_share": 0.788,
+   "members": 177,
+   "concept_members": 66,
+   "sample": [
+    "000550",
+    "000572",
+    "000800",
+    "000957",
+    "001230"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "汽车电子",
+   "hit": 49,
+   "share": 0.199,
+   "rev_share": 0.374,
+   "members": 246,
+   "concept_members": 131,
+   "sample": [
+    "000550",
+    "000981",
+    "001278",
+    "001285",
+    "002048"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "比亚迪概念",
+   "hit": 49,
+   "share": 0.194,
+   "rev_share": 0.172,
+   "members": 252,
+   "concept_members": 285,
+   "sample": [
+    "001393",
+    "002125",
+    "002459",
+    "002576",
+    "002805"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "人工智能",
+   "hit": 47,
+   "share": 0.266,
+   "rev_share": 0.423,
+   "members": 177,
+   "concept_members": 111,
+   "sample": [
+    "000957",
+    "001230",
+    "001266",
+    "001309",
+    "002313"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "比亚迪概念",
+   "hit": 47,
+   "share": 0.266,
+   "rev_share": 0.165,
+   "members": 177,
+   "concept_members": 285,
+   "sample": [
+    "000981",
+    "001285",
+    "002265",
+    "002284",
+    "002313"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "2026中报预增",
+   "hit": 47,
+   "share": 0.162,
+   "rev_share": 0.392,
+   "members": 291,
+   "concept_members": 120,
+   "sample": [
+    "000630",
+    "000657",
+    "000703",
+    "000737",
+    "001218"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "芯片概念",
+   "hit": 46,
+   "share": 0.295,
+   "rev_share": 0.197,
+   "members": 156,
+   "concept_members": 233,
+   "sample": [
+    "000670",
+    "001232",
+    "001298",
+    "001399",
+    "002384"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "数据中心(AIDC)",
+   "hit": 46,
+   "share": 0.183,
+   "rev_share": 0.377,
+   "members": 252,
+   "concept_members": 122,
+   "sample": [
+    "001393",
+    "002112",
+    "002452",
+    "002706",
+    "002801"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "充电桩",
+   "hit": 45,
+   "share": 0.179,
+   "rev_share": 0.45,
+   "members": 252,
+   "concept_members": 100,
+   "sample": [
+    "002150",
+    "002300",
+    "002546",
+    "002692",
+    "002706"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "军工",
+   "hit": 45,
+   "share": 0.155,
+   "rev_share": 0.349,
+   "members": 291,
+   "concept_members": 129,
+   "sample": [
+    "000519",
+    "000657",
+    "001296",
+    "002254",
+    "002263"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "宁德时代概念",
+   "hit": 44,
+   "share": 0.175,
+   "rev_share": 0.373,
+   "members": 252,
+   "concept_members": 118,
+   "sample": [
+    "001301",
+    "002125",
+    "002805",
+    "002812",
+    "002850"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "专精特新",
+   "hit": 43,
+   "share": 0.276,
+   "rev_share": 0.094,
+   "members": 156,
+   "concept_members": 456,
+   "sample": [
+    "000701",
+    "002838",
+    "002859",
+    "002866",
+    "002876"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "无人机",
+   "hit": 43,
+   "share": 0.243,
+   "rev_share": 0.364,
+   "members": 177,
+   "concept_members": 118,
+   "sample": [
+    "002111",
+    "002148",
+    "002214",
+    "002265",
+    "002313"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "人民币贬值受益",
+   "hit": 43,
+   "share": 0.175,
+   "rev_share": 0.223,
+   "members": 246,
+   "concept_members": 193,
+   "sample": [
+    "000599",
+    "000678",
+    "001233",
+    "002105",
+    "002725"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "华为概念",
+   "hit": 42,
+   "share": 0.237,
+   "rev_share": 0.24,
+   "members": 177,
+   "concept_members": 175,
+   "sample": [
+    "000800",
+    "000967",
+    "002189",
+    "002222",
+    "002313"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "汽车热管理",
+   "hit": 42,
+   "share": 0.171,
+   "rev_share": 0.667,
+   "members": 246,
+   "concept_members": 63,
+   "sample": [
+    "001319",
+    "002239",
+    "002454",
+    "300258",
+    "300375"
+   ]
+  },
+  {
+   "theme": "基金增仓",
+   "concept": "国企改革",
+   "hit": 41,
+   "share": 0.194,
+   "rev_share": 0.155,
+   "members": 211,
+   "concept_members": 265,
+   "sample": [
+    "000006",
+    "000014",
+    "000025",
+    "000088",
+    "000096"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "国企改革",
+   "hit": 41,
+   "share": 0.167,
+   "rev_share": 0.155,
+   "members": 246,
+   "concept_members": 265,
+   "sample": [
+    "000550",
+    "000570",
+    "000589",
+    "000599",
+    "000678"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "小米汽车",
+   "hit": 41,
+   "share": 0.167,
+   "rev_share": 0.672,
+   "members": 246,
+   "concept_members": 61,
+   "sample": [
+    "000700",
+    "000757",
+    "001260",
+    "001282",
+    "002048"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "绿色电力",
+   "hit": 41,
+   "share": 0.163,
+   "rev_share": 0.512,
+   "members": 252,
+   "concept_members": 80,
+   "sample": [
+    "000695",
+    "000809",
+    "001393",
+    "002270",
+    "002452"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "汽车电子",
+   "hit": 40,
+   "share": 0.256,
+   "rev_share": 0.305,
+   "members": 156,
+   "concept_members": 131,
+   "sample": [
+    "000030",
+    "000727",
+    "001298",
+    "001387",
+    "002106"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "国企改革",
+   "hit": 39,
+   "share": 0.333,
+   "rev_share": 0.147,
+   "members": 117,
+   "concept_members": 265,
+   "sample": [
+    "000529",
+    "000568",
+    "000596",
+    "000716",
+    "000729"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "智能穿戴",
+   "hit": 39,
+   "share": 0.25,
+   "rev_share": 0.736,
+   "members": 156,
+   "concept_members": 53,
+   "sample": [
+    "000727",
+    "001298",
+    "001373",
+    "001399",
+    "002384"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "国企改革",
+   "hit": 39,
+   "share": 0.22,
+   "rev_share": 0.147,
+   "members": 177,
+   "concept_members": 265,
+   "sample": [
+    "000550",
+    "000800",
+    "000868",
+    "000951",
+    "000957"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "一带一路",
+   "hit": 39,
+   "share": 0.155,
+   "rev_share": 0.22,
+   "members": 252,
+   "concept_members": 177,
+   "sample": [
+    "002150",
+    "002196",
+    "002366",
+    "002459",
+    "002606"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "低空经济",
+   "hit": 38,
+   "share": 0.215,
+   "rev_share": 0.352,
+   "members": 177,
+   "concept_members": 108,
+   "sample": [
+    "001285",
+    "002111",
+    "002148",
+    "002383",
+    "002708"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "储能",
+   "hit": 38,
+   "share": 0.131,
+   "rev_share": 0.14,
+   "members": 291,
+   "concept_members": 272,
+   "sample": [
+    "000151",
+    "001301",
+    "001324",
+    "001359",
+    "002012"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "芯片概念",
+   "hit": 37,
+   "share": 0.209,
+   "rev_share": 0.159,
+   "members": 177,
+   "concept_members": 233,
+   "sample": [
+    "000981",
+    "001309",
+    "002148",
+    "002189",
+    "002214"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "减速器",
+   "hit": 37,
+   "share": 0.15,
+   "rev_share": 0.627,
+   "members": 246,
+   "concept_members": 59,
+   "sample": [
+    "000678",
+    "000816",
+    "000951",
+    "000981",
+    "001282"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "钠离子电池",
+   "hit": 37,
+   "share": 0.147,
+   "rev_share": 0.698,
+   "members": 252,
+   "concept_members": 53,
+   "sample": [
+    "002125",
+    "002805",
+    "002812",
+    "300530",
+    "300619"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "比亚迪概念",
+   "hit": 37,
+   "share": 0.127,
+   "rev_share": 0.13,
+   "members": 291,
+   "concept_members": 285,
+   "sample": [
+    "000795",
+    "001278",
+    "002201",
+    "002263",
+    "002662"
+   ]
+  },
+  {
+   "theme": "基金增仓",
+   "concept": "新股与次新股",
+   "hit": 36,
+   "share": 0.171,
+   "rev_share": 0.462,
+   "members": 211,
+   "concept_members": 78,
+   "sample": [
+    "001246",
+    "001248",
+    "301583",
+    "301655",
+    "301677"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "储能",
+   "hit": 36,
+   "share": 0.146,
+   "rev_share": 0.132,
+   "members": 246,
+   "concept_members": 272,
+   "sample": [
+    "000816",
+    "001319",
+    "002239",
+    "002328",
+    "002454"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "海工装备",
+   "hit": 36,
+   "share": 0.143,
+   "rev_share": 0.545,
+   "members": 252,
+   "concept_members": 66,
+   "sample": [
+    "002300",
+    "002366",
+    "002487",
+    "002531",
+    "300129"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "氢能源",
+   "hit": 35,
+   "share": 0.142,
+   "rev_share": 0.312,
+   "members": 246,
+   "concept_members": 112,
+   "sample": [
+    "000951",
+    "002662",
+    "002921",
+    "300258",
+    "300580"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "一带一路",
+   "hit": 35,
+   "share": 0.12,
+   "rev_share": 0.198,
+   "members": 291,
+   "concept_members": 177,
+   "sample": [
+    "000151",
+    "000703",
+    "000758",
+    "000859",
+    "002073"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "机器人概念",
+   "hit": 35,
+   "share": 0.12,
+   "rev_share": 0.106,
+   "members": 291,
+   "concept_members": 331,
+   "sample": [
+    "000795",
+    "000970",
+    "001324",
+    "002254",
+    "002625"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "储能",
+   "hit": 34,
+   "share": 0.218,
+   "rev_share": 0.125,
+   "members": 156,
+   "concept_members": 272,
+   "sample": [
+    "000030",
+    "001387",
+    "002026",
+    "002239",
+    "002388"
+   ]
+  },
+  {
+   "theme": "基金增仓",
+   "concept": "芯片概念",
+   "hit": 34,
+   "share": 0.161,
+   "rev_share": 0.146,
+   "members": 211,
+   "concept_members": 233,
+   "sample": [
+    "002767",
+    "300046",
+    "300078",
+    "300606",
+    "300689"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "商业航天",
+   "hit": 34,
+   "share": 0.117,
+   "rev_share": 0.362,
+   "members": 291,
+   "concept_members": 94,
+   "sample": [
+    "000519",
+    "000962",
+    "001379",
+    "002001",
+    "002201"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "人民币贬值受益",
+   "hit": 33,
+   "share": 0.212,
+   "rev_share": 0.171,
+   "members": 156,
+   "concept_members": 193,
+   "sample": [
+    "000670",
+    "000727",
+    "001298",
+    "001373",
+    "002105"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "储能",
+   "hit": 33,
+   "share": 0.186,
+   "rev_share": 0.121,
+   "members": 177,
+   "concept_members": 272,
+   "sample": [
+    "000723",
+    "000967",
+    "001266",
+    "002111",
+    "002313"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "燃料电池",
+   "hit": 33,
+   "share": 0.134,
+   "rev_share": 0.446,
+   "members": 246,
+   "concept_members": 74,
+   "sample": [
+    "000550",
+    "000868",
+    "000951",
+    "002662",
+    "002725"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "人形机器人",
+   "hit": 32,
+   "share": 0.181,
+   "rev_share": 0.221,
+   "members": 177,
+   "concept_members": 145,
+   "sample": [
+    "002448",
+    "002488",
+    "002516",
+    "002708",
+    "002829"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "PCB概念",
+   "hit": 32,
+   "share": 0.11,
+   "rev_share": 0.438,
+   "members": 291,
+   "concept_members": 73,
+   "sample": [
+    "000630",
+    "000657",
+    "000737",
+    "001359",
+    "300082"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "小金属概念",
+   "hit": 32,
+   "share": 0.11,
+   "rev_share": 0.744,
+   "members": 291,
+   "concept_members": 43,
+   "sample": [
+    "000630",
+    "000657",
+    "000737",
+    "000751",
+    "000758"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "消费电子概念",
+   "hit": 32,
+   "share": 0.11,
+   "rev_share": 0.206,
+   "members": 291,
+   "concept_members": 155,
+   "sample": [
+    "000795",
+    "001378",
+    "002395",
+    "300224",
+    "300408"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "预制菜",
+   "hit": 31,
+   "share": 0.265,
+   "rev_share": 0.886,
+   "members": 117,
+   "concept_members": 35,
+   "sample": [
+    "000529",
+    "000895",
+    "001215",
+    "002216",
+    "002330"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "AI眼镜",
+   "hit": 31,
+   "share": 0.199,
+   "rev_share": 0.738,
+   "members": 156,
+   "concept_members": 42,
+   "sample": [
+    "001298",
+    "002861",
+    "002981",
+    "002983",
+    "002992"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "低空经济",
+   "hit": 31,
+   "share": 0.126,
+   "rev_share": 0.287,
+   "members": 246,
+   "concept_members": 108,
+   "sample": [
+    "001285",
+    "001319",
+    "002454",
+    "002664",
+    "002765"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "人民币贬值受益",
+   "hit": 31,
+   "share": 0.123,
+   "rev_share": 0.161,
+   "members": 252,
+   "concept_members": 193,
+   "sample": [
+    "002052",
+    "002150",
+    "002459",
+    "002801",
+    "002823"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "国企改革",
+   "hit": 31,
+   "share": 0.123,
+   "rev_share": 0.117,
+   "members": 252,
+   "concept_members": 265,
+   "sample": [
+    "000720",
+    "002112",
+    "002125",
+    "002196",
+    "002366"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "西部大开发",
+   "hit": 31,
+   "share": 0.107,
+   "rev_share": 0.246,
+   "members": 291,
+   "concept_members": 126,
+   "sample": [
+    "000633",
+    "000703",
+    "000762",
+    "000920",
+    "000962"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "老字号",
+   "hit": 30,
+   "share": 0.256,
+   "rev_share": 0.938,
+   "members": 117,
+   "concept_members": 32,
+   "sample": [
+    "000568",
+    "000596",
+    "000858",
+    "000860",
+    "000869"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "5G",
+   "hit": 30,
+   "share": 0.192,
+   "rev_share": 0.441,
+   "members": 156,
+   "concept_members": 68,
+   "sample": [
+    "002384",
+    "002786",
+    "002838",
+    "002885",
+    "002897"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "智能座舱",
+   "hit": 30,
+   "share": 0.169,
+   "rev_share": 0.517,
+   "members": 177,
+   "concept_members": 58,
+   "sample": [
+    "001266",
+    "002189",
+    "002313",
+    "002708",
+    "002766"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "小米概念",
+   "hit": 30,
+   "share": 0.122,
+   "rev_share": 0.175,
+   "members": 246,
+   "concept_members": 171,
+   "sample": [
+    "000700",
+    "000757",
+    "001260",
+    "001282",
+    "002048"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "汽车制造概念",
+   "hit": 30,
+   "share": 0.122,
+   "rev_share": 0.769,
+   "members": 246,
+   "concept_members": 39,
+   "sample": [
+    "000550",
+    "000868",
+    "000951",
+    "000980",
+    "000981"
+   ]
+  },
+  {
+   "theme": "新材料",
+   "concept": "风电",
+   "hit": 30,
+   "share": 0.103,
+   "rev_share": 0.263,
+   "members": 291,
+   "concept_members": 114,
+   "sample": [
+    "000795",
+    "002201",
+    "002254",
+    "300093",
+    "300169"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "氢能源",
+   "hit": 29,
+   "share": 0.164,
+   "rev_share": 0.259,
+   "members": 177,
+   "concept_members": 112,
+   "sample": [
+    "000572",
+    "000723",
+    "000800",
+    "000951",
+    "000957"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "物联网",
+   "hit": 29,
+   "share": 0.164,
+   "rev_share": 0.397,
+   "members": 177,
+   "concept_members": 73,
+   "sample": [
+    "000967",
+    "000981",
+    "001230",
+    "001266",
+    "002148"
+   ]
+  },
+  {
+   "theme": "基金增仓",
+   "concept": "人民币贬值受益",
+   "hit": 29,
+   "share": 0.137,
+   "rev_share": 0.15,
+   "members": 211,
+   "concept_members": 193,
+   "sample": [
+    "000726",
+    "001335",
+    "002150",
+    "300078",
+    "300689"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "核电",
+   "hit": 29,
+   "share": 0.115,
+   "rev_share": 0.377,
+   "members": 252,
+   "concept_members": 77,
+   "sample": [
+    "001382",
+    "002112",
+    "002270",
+    "002300",
+    "002366"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "智能家居",
+   "hit": 28,
+   "share": 0.179,
+   "rev_share": 0.467,
+   "members": 156,
+   "concept_members": 60,
+   "sample": [
+    "000521",
+    "000670",
+    "000727",
+    "001298",
+    "001387"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "军工",
+   "hit": 28,
+   "share": 0.158,
+   "rev_share": 0.217,
+   "members": 177,
+   "concept_members": 129,
+   "sample": [
+    "000800",
+    "002111",
+    "002189",
+    "002204",
+    "002214"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "一带一路",
+   "hit": 28,
+   "share": 0.114,
+   "rev_share": 0.158,
+   "members": 246,
+   "concept_members": 177,
+   "sample": [
+    "000589",
+    "000599",
+    "000678",
+    "000980",
+    "001233"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "智能座舱",
+   "hit": 28,
+   "share": 0.114,
+   "rev_share": 0.483,
+   "members": 246,
+   "concept_members": 58,
+   "sample": [
+    "002048",
+    "002765",
+    "002766",
+    "002920",
+    "300100"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "芯片概念",
+   "hit": 28,
+   "share": 0.111,
+   "rev_share": 0.12,
+   "members": 252,
+   "concept_members": 233,
+   "sample": [
+    "001269",
+    "002346",
+    "002692",
+    "300427",
+    "300751"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "乳业",
+   "hit": 27,
+   "share": 0.231,
+   "rev_share": 0.964,
+   "members": 117,
+   "concept_members": 28,
+   "sample": [
+    "001219",
+    "001318",
+    "002557",
+    "002570",
+    "002732"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "白酒概念",
+   "hit": 27,
+   "share": 0.231,
+   "rev_share": 1.0,
+   "members": 117,
+   "concept_members": 27,
+   "sample": [
+    "000568",
+    "000596",
+    "000799",
+    "000858",
+    "000860"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "虚拟现实",
+   "hit": 27,
+   "share": 0.173,
+   "rev_share": 0.587,
+   "members": 156,
+   "concept_members": 46,
+   "sample": [
+    "000670",
+    "000727",
+    "002387",
+    "002467",
+    "002681"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "机器视觉",
+   "hit": 27,
+   "share": 0.153,
+   "rev_share": 0.628,
+   "members": 177,
+   "concept_members": 43,
+   "sample": [
+    "002189",
+    "002347",
+    "002970",
+    "300031",
+    "300486"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "宁德时代概念",
+   "hit": 27,
+   "share": 0.11,
+   "rev_share": 0.229,
+   "members": 246,
+   "concept_members": 118,
+   "sample": [
+    "002048",
+    "002239",
+    "002454",
+    "300176",
+    "300375"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "蔚来汽车概念",
+   "hit": 27,
+   "share": 0.11,
+   "rev_share": 0.794,
+   "members": 246,
+   "concept_members": 34,
+   "sample": [
+    "000700",
+    "000981",
+    "001311",
+    "002048",
+    "002239"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "乡村振兴",
+   "hit": 26,
+   "share": 0.222,
+   "rev_share": 0.388,
+   "members": 117,
+   "concept_members": 67,
+   "sample": [
+    "000716",
+    "000729",
+    "000995",
+    "001318",
+    "002330"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "西部大开发",
+   "hit": 26,
+   "share": 0.222,
+   "rev_share": 0.206,
+   "members": 117,
+   "concept_members": 126,
+   "sample": [
+    "000568",
+    "000716",
+    "000858",
+    "000929",
+    "000995"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "锂电池概念",
+   "hit": 26,
+   "share": 0.167,
+   "rev_share": 0.128,
+   "members": 156,
+   "concept_members": 203,
+   "sample": [
+    "000030",
+    "002026",
+    "002239",
+    "002388",
+    "002585"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "一带一路",
+   "hit": 26,
+   "share": 0.147,
+   "rev_share": 0.147,
+   "members": 177,
+   "concept_members": 177,
+   "sample": [
+    "002448",
+    "002937",
+    "002970",
+    "002976",
+    "003013"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "人民币贬值受益",
+   "hit": 26,
+   "share": 0.147,
+   "rev_share": 0.135,
+   "members": 177,
+   "concept_members": 193,
+   "sample": [
+    "000572",
+    "000957",
+    "001309",
+    "002444",
+    "002463"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "卫星导航",
+   "hit": 26,
+   "share": 0.147,
+   "rev_share": 0.553,
+   "members": 177,
+   "concept_members": 47,
+   "sample": [
+    "001266",
+    "002214",
+    "002313",
+    "002383",
+    "002516"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "数据中心(AIDC)",
+   "hit": 26,
+   "share": 0.147,
+   "rev_share": 0.213,
+   "members": 177,
+   "concept_members": 122,
+   "sample": [
+    "001230",
+    "001266",
+    "001309",
+    "002313",
+    "002418"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "长安汽车概念",
+   "hit": 26,
+   "share": 0.147,
+   "rev_share": 0.239,
+   "members": 177,
+   "concept_members": 109,
+   "sample": [
+    "000550",
+    "002189",
+    "002265",
+    "002284",
+    "002363"
+   ]
+  },
+  {
+   "theme": "基金增仓",
+   "concept": "新能源汽车",
+   "hit": 26,
+   "share": 0.123,
+   "rev_share": 0.057,
+   "members": 211,
+   "concept_members": 456,
+   "sample": [
+    "000913",
+    "001380",
+    "300375",
+    "300611",
+    "300932"
+   ]
+  },
+  {
+   "theme": "电力设备",
+   "concept": "特高压",
+   "hit": 26,
+   "share": 0.103,
+   "rev_share": 0.684,
+   "members": 252,
+   "concept_members": 38,
+   "sample": [
+    "001382",
+    "002270",
+    "002300",
+    "002452",
+    "002606"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "人形机器人",
+   "hit": 25,
+   "share": 0.16,
+   "rev_share": 0.172,
+   "members": 156,
+   "concept_members": 145,
+   "sample": [
+    "000700",
+    "001232",
+    "001298",
+    "002384",
+    "002388"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "DeepSeek概念",
+   "hit": 25,
+   "share": 0.141,
+   "rev_share": 0.329,
+   "members": 177,
+   "concept_members": 76,
+   "sample": [
+    "000800",
+    "001230",
+    "002313",
+    "002813",
+    "002973"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "商业航天",
+   "hit": 25,
+   "share": 0.141,
+   "rev_share": 0.266,
+   "members": 177,
+   "concept_members": 94,
+   "sample": [
+    "001266",
+    "002204",
+    "002214",
+    "002347",
+    "002363"
+   ]
+  },
+  {
+   "theme": "基金增仓",
+   "concept": "机器人概念",
+   "hit": 25,
+   "share": 0.118,
+   "rev_share": 0.076,
+   "members": 211,
+   "concept_members": 331,
+   "sample": [
+    "001380",
+    "002767",
+    "003033",
+    "300078",
+    "300375"
+   ]
+  },
+  {
+   "theme": "汽车",
+   "concept": "传感器",
+   "hit": 25,
+   "share": 0.102,
+   "rev_share": 0.329,
+   "members": 246,
+   "concept_members": 76,
+   "sample": [
+    "001285",
+    "002920",
+    "300375",
+    "300585",
+    "300912"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "粤港澳大湾区",
+   "hit": 24,
+   "share": 0.154,
+   "rev_share": 0.224,
+   "members": 156,
+   "concept_members": 107,
+   "sample": [
+    "001232",
+    "001298",
+    "001399",
+    "002106",
+    "002388"
+   ]
+  },
+  {
+   "theme": "基金增仓",
+   "concept": "粤港澳大湾区",
+   "hit": 24,
+   "share": 0.114,
+   "rev_share": 0.224,
+   "members": 211,
+   "concept_members": 107,
+   "sample": [
+    "000006",
+    "000007",
+    "000014",
+    "000025",
+    "000042"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "家用电器",
+   "hit": 23,
+   "share": 0.147,
+   "rev_share": 0.371,
+   "members": 156,
+   "concept_members": 62,
+   "sample": [
+    "000521",
+    "000727",
+    "001387",
+    "002026",
+    "002681"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "富士康概念",
+   "hit": 23,
+   "share": 0.147,
+   "rev_share": 0.657,
+   "members": 156,
+   "concept_members": 35,
+   "sample": [
+    "000727",
+    "002388",
+    "002768",
+    "002861",
+    "002866"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "数据中心(AIDC)",
+   "hit": 23,
+   "share": 0.147,
+   "rev_share": 0.189,
+   "members": 156,
+   "concept_members": 122,
+   "sample": [
+    "002384",
+    "002467",
+    "002885",
+    "002897",
+    "002913"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "5G",
+   "hit": 23,
+   "share": 0.13,
+   "rev_share": 0.338,
+   "members": 177,
+   "concept_members": 68,
+   "sample": [
+    "002148",
+    "002313",
+    "002448",
+    "002463",
+    "002516"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "传感器",
+   "hit": 23,
+   "share": 0.13,
+   "rev_share": 0.303,
+   "members": 177,
+   "concept_members": 76,
+   "sample": [
+    "001266",
+    "001285",
+    "002214",
+    "002829",
+    "002920"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "燃料电池",
+   "hit": 23,
+   "share": 0.13,
+   "rev_share": 0.311,
+   "members": 177,
+   "concept_members": 74,
+   "sample": [
+    "000550",
+    "000572",
+    "000723",
+    "000800",
+    "000868"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "三胎概念",
+   "hit": 22,
+   "share": 0.188,
+   "rev_share": 0.55,
+   "members": 117,
+   "concept_members": 40,
+   "sample": [
+    "001215",
+    "001219",
+    "001318",
+    "002570",
+    "002661"
+   ]
+  },
+  {
+   "theme": "化学制品",
+   "concept": "人民币贬值受益",
+   "hit": 22,
+   "share": 0.149,
+   "rev_share": 0.114,
+   "members": 148,
+   "concept_members": 193,
+   "sample": [
+    "001335",
+    "002001",
+    "002562",
+    "002810",
+    "300072"
+   ]
+  },
+  {
+   "theme": "化学制品",
+   "concept": "合成生物",
+   "hit": 22,
+   "share": 0.149,
+   "rev_share": 0.667,
+   "members": 148,
+   "concept_members": 33,
+   "sample": [
+    "002001",
+    "002054",
+    "002562",
+    "002597",
+    "300596"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "充电桩",
+   "hit": 22,
+   "share": 0.124,
+   "rev_share": 0.22,
+   "members": 177,
+   "concept_members": 100,
+   "sample": [
+    "000572",
+    "000967",
+    "001266",
+    "002313",
+    "002418"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "毫米波雷达",
+   "hit": 22,
+   "share": 0.124,
+   "rev_share": 0.667,
+   "members": 177,
+   "concept_members": 33,
+   "sample": [
+    "002284",
+    "002463",
+    "002920",
+    "002937",
+    "002970"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "消费电子概念",
+   "hit": 22,
+   "share": 0.124,
+   "rev_share": 0.142,
+   "members": 177,
+   "concept_members": 155,
+   "sample": [
+    "002189",
+    "002516",
+    "002708",
+    "002729",
+    "002766"
+   ]
+  },
+  {
+   "theme": "基金增仓",
+   "concept": "一带一路",
+   "hit": 22,
+   "share": 0.104,
+   "rev_share": 0.124,
+   "members": 211,
+   "concept_members": 177,
+   "sample": [
+    "000726",
+    "000876",
+    "001246",
+    "001335",
+    "002150"
+   ]
+  },
+  {
+   "theme": "化学制品",
+   "concept": "染料",
+   "hit": 21,
+   "share": 0.142,
+   "rev_share": 0.84,
+   "members": 148,
+   "concept_members": 25,
+   "sample": [
+    "001335",
+    "002440",
+    "300107",
+    "300522",
+    "300535"
+   ]
+  },
+  {
+   "theme": "化学制品",
+   "concept": "芯片概念",
+   "hit": 21,
+   "share": 0.142,
+   "rev_share": 0.09,
+   "members": 148,
+   "concept_members": 233,
+   "sample": [
+    "001381",
+    "002037",
+    "002453",
+    "002549",
+    "002827"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "人工智能",
+   "hit": 21,
+   "share": 0.135,
+   "rev_share": 0.189,
+   "members": 156,
+   "concept_members": 111,
+   "sample": [
+    "000521",
+    "001298",
+    "002467",
+    "002659",
+    "002681"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "华为汽车",
+   "hit": 21,
+   "share": 0.119,
+   "rev_share": 0.247,
+   "members": 177,
+   "concept_members": 85,
+   "sample": [
+    "000550",
+    "000981",
+    "002284",
+    "002363",
+    "002516"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "超级品牌",
+   "hit": 20,
+   "share": 0.171,
+   "rev_share": 0.87,
+   "members": 117,
+   "concept_members": 23,
+   "sample": [
+    "000568",
+    "000858",
+    "000869",
+    "000895",
+    "002216"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "海峡两岸",
+   "hit": 20,
+   "share": 0.128,
+   "rev_share": 0.253,
+   "members": 156,
+   "concept_members": 79,
+   "sample": [
+    "000670",
+    "000701",
+    "000727",
+    "001298",
+    "001373"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "智能物流",
+   "hit": 20,
+   "share": 0.113,
+   "rev_share": 0.476,
+   "members": 177,
+   "concept_members": 42,
+   "sample": [
+    "000550",
+    "000981",
+    "002284",
+    "002444",
+    "002829"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "网红经济",
+   "hit": 19,
+   "share": 0.162,
+   "rev_share": 0.704,
+   "members": 117,
+   "concept_members": 27,
+   "sample": [
+    "000716",
+    "000848",
+    "001219",
+    "002216",
+    "002330"
+   ]
+  },
+  {
+   "theme": "化学制品",
+   "concept": "一带一路",
+   "hit": 19,
+   "share": 0.128,
+   "rev_share": 0.107,
+   "members": 148,
+   "concept_members": 177,
+   "sample": [
+    "001335",
+    "002037",
+    "002096",
+    "002637",
+    "002683"
+   ]
+  },
+  {
+   "theme": "化学制品",
+   "concept": "国企改革",
+   "hit": 19,
+   "share": 0.128,
+   "rev_share": 0.072,
+   "members": 148,
+   "concept_members": 265,
+   "sample": [
+    "000565",
+    "002037",
+    "002096",
+    "002246",
+    "002683"
+   ]
+  },
+  {
+   "theme": "化学制品",
+   "concept": "锂电池概念",
+   "hit": 19,
+   "share": 0.128,
+   "rev_share": 0.094,
+   "members": 148,
+   "concept_members": 203,
+   "sample": [
+    "002326",
+    "002597",
+    "002810",
+    "300169",
+    "300343"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "一带一路",
+   "hit": 19,
+   "share": 0.122,
+   "rev_share": 0.107,
+   "members": 156,
+   "concept_members": 177,
+   "sample": [
+    "000521",
+    "000701",
+    "000727",
+    "002026",
+    "002467"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "无人机",
+   "hit": 19,
+   "share": 0.122,
+   "rev_share": 0.161,
+   "members": 156,
+   "concept_members": 118,
+   "sample": [
+    "000670",
+    "000701",
+    "002388",
+    "002664",
+    "002981"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "工业互联网",
+   "hit": 19,
+   "share": 0.107,
+   "rev_share": 0.288,
+   "members": 177,
+   "concept_members": 66,
+   "sample": [
+    "001266",
+    "002313",
+    "002347",
+    "002937",
+    "300031"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "智慧城市",
+   "hit": 19,
+   "share": 0.107,
+   "rev_share": 0.655,
+   "members": 177,
+   "concept_members": 29,
+   "sample": [
+    "000967",
+    "001230",
+    "002111",
+    "002383",
+    "002973"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "华为汽车",
+   "hit": 18,
+   "share": 0.115,
+   "rev_share": 0.212,
+   "members": 156,
+   "concept_members": 85,
+   "sample": [
+    "000030",
+    "000700",
+    "000701",
+    "002239",
+    "002664"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "物联网",
+   "hit": 18,
+   "share": 0.115,
+   "rev_share": 0.247,
+   "members": 156,
+   "concept_members": 73,
+   "sample": [
+    "000701",
+    "001298",
+    "002467",
+    "300134",
+    "300279"
+   ]
+  },
+  {
+   "theme": "智能驾驶",
+   "concept": "锂电池概念",
+   "hit": 18,
+   "share": 0.102,
+   "rev_share": 0.089,
+   "members": 177,
+   "concept_members": 203,
+   "sample": [
+    "002347",
+    "002418",
+    "002519",
+    "002823",
+    "002976"
+   ]
+  },
+  {
+   "theme": "化学制品",
+   "concept": "2026中报预增",
+   "hit": 16,
+   "share": 0.108,
+   "rev_share": 0.133,
+   "members": 148,
+   "concept_members": 120,
+   "sample": [
+    "001218",
+    "002054",
+    "002246",
+    "002326",
+    "002440"
+   ]
+  },
+  {
+   "theme": "化学制品",
+   "concept": "光刻胶",
+   "hit": 16,
+   "share": 0.108,
+   "rev_share": 0.39,
+   "members": 148,
+   "concept_members": 41,
+   "sample": [
+    "002453",
+    "300200",
+    "300522",
+    "300535",
+    "300721"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "MiniLED",
+   "hit": 16,
+   "share": 0.103,
+   "rev_share": 0.615,
+   "members": 156,
+   "concept_members": 26,
+   "sample": [
+    "000701",
+    "000727",
+    "001373",
+    "001399",
+    "002384"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "PCB概念",
+   "hit": 16,
+   "share": 0.103,
+   "rev_share": 0.219,
+   "members": 156,
+   "concept_members": 73,
+   "sample": [
+    "000727",
+    "001232",
+    "001387",
+    "002384",
+    "002859"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "充电桩",
+   "hit": 16,
+   "share": 0.103,
+   "rev_share": 0.16,
+   "members": 156,
+   "concept_members": 100,
+   "sample": [
+    "000727",
+    "001387",
+    "002026",
+    "002239",
+    "002388"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "光伏概念",
+   "hit": 16,
+   "share": 0.103,
+   "rev_share": 0.079,
+   "members": 156,
+   "concept_members": 202,
+   "sample": [
+    "002388",
+    "002585",
+    "002885",
+    "002897",
+    "002993"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "宁德时代概念",
+   "hit": 16,
+   "share": 0.103,
+   "rev_share": 0.136,
+   "members": 156,
+   "concept_members": 118,
+   "sample": [
+    "000030",
+    "002239",
+    "002786",
+    "002824",
+    "002859"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "小米汽车",
+   "hit": 16,
+   "share": 0.103,
+   "rev_share": 0.262,
+   "members": 156,
+   "concept_members": 61,
+   "sample": [
+    "000030",
+    "000700",
+    "000701",
+    "002239",
+    "002703"
+   ]
+  },
+  {
+   "theme": "小米概念",
+   "concept": "智能座舱",
+   "hit": 16,
+   "share": 0.103,
+   "rev_share": 0.276,
+   "members": 156,
+   "concept_members": 58,
+   "sample": [
+    "000030",
+    "002992",
+    "300256",
+    "300843",
+    "300909"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "休闲零食",
+   "hit": 15,
+   "share": 0.128,
+   "rev_share": 1.0,
+   "members": 117,
+   "concept_members": 15,
+   "sample": [
+    "001219",
+    "002557",
+    "002582",
+    "002695",
+    "002820"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "冷链物流",
+   "hit": 14,
+   "share": 0.12,
+   "rev_share": 0.424,
+   "members": 117,
+   "concept_members": 33,
+   "sample": [
+    "000529",
+    "001318",
+    "002216",
+    "002330",
+    "002695"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "调味品",
+   "hit": 13,
+   "share": 0.111,
+   "rev_share": 0.722,
+   "members": 117,
+   "concept_members": 18,
+   "sample": [
+    "002495",
+    "002507",
+    "002568",
+    "300908",
+    "600298"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "啤酒概念",
+   "hit": 12,
+   "share": 0.103,
+   "rev_share": 0.923,
+   "members": 117,
+   "concept_members": 13,
+   "sample": [
+    "000568",
+    "000729",
+    "000929",
+    "002461",
+    "002582"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "海峡两岸",
+   "hit": 12,
+   "share": 0.103,
+   "rev_share": 0.152,
+   "members": 117,
+   "concept_members": 79,
+   "sample": [
+    "001215",
+    "002582",
+    "002626",
+    "002702",
+    "003000"
+   ]
+  },
+  {
+   "theme": "食品饮料",
+   "concept": "跨境电商",
+   "hit": 12,
+   "share": 0.103,
+   "rev_share": 0.25,
+   "members": 117,
+   "concept_members": 48,
+   "sample": [
+    "000716",
+    "002570",
+    "002582",
+    "002626",
+    "002820"
+   ]
+  }
+ ]
+}
