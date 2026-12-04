@@ -105,10 +105,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--save", default="", help="输出 json 路径")
     ap.add_argument("--eval", default="", help="待回验 json 路径")
-    ap.add_argument("--from", default="", help="--save 时的输入 json")
+    ap.add_argument("--from", dest="src", default="", help="--save 时的输入 json")
     args = ap.parse_args()
     if args.save:
-        src = args.from_ or args.save
+        src = args.src or args.save
         save(args.save, load(src))
         return 0
     if args.eval:
