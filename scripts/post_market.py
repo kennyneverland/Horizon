@@ -670,6 +670,109 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
         )
 
 
+def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
+    """给每只推荐票标一下题材归属有没有证据。
+
+    只标注，不删票、不改推荐顺序：题材名既不在该股的强概念里，也不在它自己的
+    sector／themes 里，就打上「概念外溢（不作推荐依据）」。一个标签都查不到时
+    不动（fail-open）——索引没覆盖不等于这只票错了。
+    """
+    concepts = payload.get("concepts") or {}
+    codes = _name_code_map(payload)
+    focus = (read or {}).get("focus") or {}
+    flagged = []
+    for bucket, rows in focus.items():
+        for item in rows or []:
+            if not isinstance(item, dict):
+                continue
+            theme = str(item.get("theme") or "").strip() or str(bucket)
+            for st in item.get("stocks") or []:
+                if not isinstance(st, dict):
+                    continue
+                name = str(st.get("name") or "").replace(" ", "")
+                hit = concepts.get(codes.get(name) or "") or {}
+                labels = [
+                    c.get("name") or ""
+                    for c in (hit.get("concepts") or [])
+                    if c.get("name") and not _concept_is_weak(c.get("name") or "")
+                ]
+                labels += [str(x) for x in (st.get("themes") or []) if x]
+                if str(st.get("sector") or "").strip():
+                    labels.append(str(st.get("sector")))
+                if not labels:
+                    continue
+                if _theme_match(theme, labels):
+                    st["theme_flag"] = ""
+                else:
+                    st["theme_flag"] = "概念外溢（不作推荐依据）"
+                    flagged.append(f"{name}→{theme}")
+    if flagged:
+        print("theme gate: 标注概念外溢 " + " · ".join(flagged), file=sys.stderr)
+
+
+def _save_verify_rows(payload: Dict[str, Any], read: Any) -> None:
+    """把明日关注的票落盘到 data/verify/<date>.json，供次日回验。
+
+    只记事实字段，不写判断：净额、净买/流通市值、量比、换手率、题材标注。
+    同一天重复跑按 (code, date) 去重，不会重复累积。
+    """
+    date = _payload_date(payload)
+    if not date:
+        return
+    codes = _name_code_map(payload)
+    lhb: Dict[str, Any] = {}
+    for x in (payload.get("lhb") or {}).get("items") or []:
+        if isinstance(x, dict):
+            lhb[str(x.get("code") or "")] = x
+    rows = []
+    seen = set()
+    for bucket, items in ((read or {}).get("focus") or {}).items():
+        for item in items or []:
+            if not isinstance(item, dict):
+                continue
+            for st in item.get("stocks") or []:
+                if not isinstance(st, dict):
+                    continue
+                name = str(st.get("name") or "").replace(" ", "")
+                code = str(st.get("code") or "").strip() or str(codes.get(name) or "")
+                if len(code) != 6 or code in seen:
+                    continue
+                seen.add(code)
+                ref = lhb.get(code) or {}
+                rows.append(
+                    {
+                        "date": date,
+                        "name": name,
+                        "code": code,
+                        "bucket": bucket,
+                        "net": ref.get("net") or "",
+                        "net_pct_fmcap": ref.get("net_pct_fmcap") or "",
+                        "vol_ratio": ref.get("vol_ratio") or "",
+                        "turnover": ref.get("turnover") or "",
+                        "theme_flag": st.get("theme_flag") or "",
+                    }
+                )
+    if not rows:
+        return
+    folder = os.path.join("data", "verify")
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, f"{date}.json")
+    old = []
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+            old = data.get("rows", data) if isinstance(data, dict) else data
+        except Exception:  # noqa: BLE001
+            old = []
+    old = [r for r in old if isinstance(r, dict)]
+    keep = {(r.get("code"), r.get("date")) for r in old}
+    merged = old + [r for r in rows if (r.get("code"), r.get("date")) not in keep]
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"rows": merged}, fh, ensure_ascii=False, indent=1)
+    print(f"verify: 落盘 {len(rows)} 只 -> {path}", file=sys.stderr)
+
+
 def _unify_from_high(payload: Dict[str, Any]) -> None:
     """面板票的 from_high 一律改用本地 60 日收盘口径。
 
@@ -1278,7 +1381,9 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 个股理由只写两句：先一句可核对的事实（引用 net_pct_fmcap、seat_kind、turnover、vol_ratio、gain60、from_high 里的具体数字），再一句推论；拿不出数字的那句删掉。
 - 不写「待点火」「关注量能配合」「等待右侧信号」「持续观察」，一律改成可核对的触发条件：A 且 B。
 - 题材名与该股当日所属板块对不上，写「概念外溢（不作推荐依据）」，不得作为推荐理由。
-- 位置只写「距 60 日高 X%」，不再写「新高+X%」。
+- 位置只写「距 60 日高 X%」，不再写「新高+X%」。- 个股带 theme_flag=概念外溢（不作推荐依据）时，照常推荐，但题材名不能当推荐理由，改用资金、量价、公告这类可核对的事实。
+- 业绩只作风险提示：理由末尾可以加一句「近一期净利同比 −X%」，但经营指标不许作为不推荐的理由。A 股炒的是预期和题材，业绩差常常正是弹性的来源。
+
 数字由页面回填。note 里不要复述 gain60、from_high、above_ma20、vol_ud，也不要写涨停家数或龙虎榜净额——组头和标签会显示。note 只写它在题材里的角色和明天为什么值得看，不超过 36 字。
 3. 名字不许造。潜伏只能来自优选蓄势前 5；主线主攻来自「主线强攻」前 5，主线补涨只能来自 mainline_pullback[该题材]；活跃只能来自对应题材的 members、「放量上攻」的 rows，或 lhb 里 theme／themes／sector 对得上的票；监管异动名单不在此列。
 4. 定性不许换行业。个股的行业／题材只能写输入里出现过的词：sector 写的是「智能家居」就写智能家居，themes 里没有「面板」就不许写成面板龙头。三张候选表在输入里叫 candidates，正文里不要出现「面板」二字，也不要把它当成某个行业。
@@ -4998,6 +5103,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     _drop_regulatory_focus(payload, summary)
     _fill_focus_position(payload, summary)
     _unify_from_high(payload)
+    _mark_theme_overflow(payload, summary)
+    _save_verify_rows(payload, summary)
     # signal 点到的票必须在本条票池里（12-02「光迅科技」写进了「光通信/芯片」的
     # 标题，下面挂的却是华工科技）。校验排在票池定稿之后、台账记录之前。
     _prune_focus_signal_names(payload, summary)
