@@ -1,6 +1,6 @@
 name: Theme Pool
 
-# 每晚两趟（北京 22:00 / 23:30），每趟排 38 个题材，实际能抓多少由 429 退避决定。
+# 每晚两趟（北京 22:00 / 23:30），每趟排 60 个题材，实际能抓多少由 429 退避决定。
 # 2026-12-04 按两晚日志改口径：lianban 的 429 是「滚动窗口限流」，不是「每 IP 每天
 # 40 页」的硬配额——同一 IP 上撞完 429 等 12 秒还能继续抓成功。旧版据此连续 2 次
 # 429 就整轮退出，两晚各只抓到 8 个和 10 个题材。现在撞 429 就逐档退避（20/45/90/180 秒）
@@ -17,18 +17,18 @@ on:
     # 两趟各自独立撞限流，等于把每晚能抓的题材数翻倍。
     - cron: "30 15 * * *"
   workflow_dispatch:
-    # 手动触发（B 计划）：默认沿用每晚的 38 个；要把剩余题材一次补齐就填
+    # 手动触发（B 计划）：默认沿用每晚的 60 个；要把剩余题材一次补齐就填
     # batch=0，先把截断的补完就填 incomplete=true。
     inputs:
       batch:
         description: "本次抓多少个题材（0 = 不限，全量补齐用）"
-        default: "38"
+        default: "60"
       incomplete:
         description: "只补名单不全的题材（true / false）"
         default: "false"
       spacing:
         description: "每页间隔秒数（限流紧时调大）"
-        default: "2.5"
+        default: "3.5"
 
 concurrency:
   group: theme-pool
@@ -53,9 +53,9 @@ jobs:
       - name: Build theme pool
         env:
           # schedule 触发时 inputs 为空，回落到每晚的口径。
-          BATCH: ${{ inputs.batch || '38' }}
+          BATCH: ${{ inputs.batch || '60' }}
           INCOMPLETE: ${{ inputs.incomplete || 'false' }}
-          SPACING: ${{ inputs.spacing || '2.5' }}
+          SPACING: ${{ inputs.spacing || '3.5' }}
         run: |
           set -euo pipefail
           args=(--batch "$BATCH" --spacing "$SPACING" --commit-every 20)
