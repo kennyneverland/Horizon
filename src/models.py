@@ -79,6 +79,9 @@ class ContentAnalysis(BaseModel):
     # 证据强度：既成事实 / 计划中 / 传闻。渲染层只给后两种加标记——
     # 硬逻辑是默认态，每条都挂标签会变成噪声。
     evidence: Optional[str] = Field(default=None)
+    # 主体名：这条新闻的主角（公司/机构/政府/国家）。同主体上限 2 条靠它落地，
+    # 代码只数不猜——模型给主体，闸门算条数。
+    subject: Optional[str] = Field(default=None)
 
 
 class ArtifactSource(BaseModel):

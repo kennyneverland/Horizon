@@ -381,6 +381,70 @@ def _fill_group_quotas(
     )
 
 
+SUBJECT_CAP = 2
+
+
+def _subject_of(item) -> str:
+    """Normalized subject name, empty when the model named nobody."""
+    analysis = getattr(getattr(item, "processing", None), "analysis", None)
+    raw = getattr(analysis, "subject", None)
+    if not isinstance(raw, str):
+        return ""
+    name = raw.strip().strip("。，,.、 ")
+    if len(name) < 2 or name in {"未知", "无", "N/A", "na", "None", "未提及"}:
+        return ""
+    return name
+
+
+def cap_by_subject(orchestrator, selected, pool, *, cap: int = SUBJECT_CAP, log: bool = True):
+    """Keep at most ``cap`` items per subject, then backfill from the pool.
+
+    2026-12-04 早报里字节 3 条、Anthropic 2 条占了两个板块的名额，同一个主体的第三条通常不带新信息。
+    只压同主体，不动分数：被挤出去的位置用池子里的次选补上，总数不变。
+    """
+    if not selected or cap <= 0:
+        return selected, 0
+
+    counts: dict = {}
+    kept = []
+    removed = []
+    for item in selected:
+        name = _subject_of(item)
+        if name:
+            used = counts.get(name, 0)
+            if used >= cap:
+                removed.append(item)
+                continue
+            counts[name] = used + 1
+        kept.append(item)
+
+    if not removed:
+        return selected, 0
+
+    # 补位：同主体不超上限，且不破各组溢出上限
+    chosen = {id(item) for item in kept}
+    for item in sorted(pool, key=_score_of, reverse=True):
+        if len(kept) >= len(selected):
+            break
+        if id(item) in chosen:
+            continue
+        name = _subject_of(item)
+        if name and counts.get(name, 0) >= cap:
+            continue
+        kept.append(item)
+        chosen.add(id(item))
+        if name:
+            counts[name] = counts.get(name, 0) + 1
+
+    if log:
+        detail = "、".join(_subject_of(i) for i in removed[:5])
+        orchestrator.console.print(
+            f"{orchestrator.icons['balance']} Subject cap {cap}: dropped "
+            f"{len(removed)} item(s) ({detail}) → {len(kept)} items\n"
+        )
+    return kept, len(removed)
+
+
 def _ensure_priority_slots(orchestrator, pool, selected, log: bool = True):
     """Reserve one slot per priority source inside its own group.
 
@@ -449,6 +513,7 @@ def apply_digest_with_rules(orchestrator, items, base_balance, *, log: bool = Tr
     result = base_balance(items, log=log)
     selected = list(result.items)
     selected, _ = _ensure_priority_slots(orchestrator, items, selected, log=log)
+    selected, _ = cap_by_subject(orchestrator, selected, items, log=log)
 
     digest = orchestrator.config.digest
     max_items = digest.max_items
