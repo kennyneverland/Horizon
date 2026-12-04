@@ -330,6 +330,21 @@ def _plan_slices(marks: list, total: int, max_h: int) -> list:
     return balanced
 
 
+DETAILS_JS = """() => {
+    // <details> 在静态截图里只露出 summary，长图上就成了一个写着「参考链接」
+    // 「标签」的空框（2026-12-04 早报长图就是这样）。标签展开显示内容，与微信
+    // 文字版一致；参考链接直接删掉：文字版本来就没有这一块，读者也不需要一串 URL。
+    document.querySelectorAll('details').forEach(d => {
+        const label = ((d.querySelector('summary') || {}).textContent || '').trim();
+        if (label === '参考链接') {
+            d.remove();
+        } else {
+            d.open = true;
+        }
+    });
+}"""
+
+
 def shoot(
     target: str,
     out: Path,
@@ -365,6 +380,7 @@ def shoot(
                 await new Promise(r => setTimeout(r, 400));
             }"""
         )
+        page.evaluate(DETAILS_JS)
         page.wait_for_timeout(500)
         info = page.evaluate(
             """() => ({
@@ -392,6 +408,7 @@ def shoot(
         page.goto(target, wait_until="networkidle", timeout=60000)
         if theme == "hermes":
             page.add_style_tag(content=THEME_CSS)
+        page.evaluate(DETAILS_JS)
         page.wait_for_timeout(800)
 
         paths = []
