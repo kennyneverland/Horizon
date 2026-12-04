@@ -1125,7 +1125,8 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   形态字段已算好，直接用，不要自己从 counts 重数：active_run 是今天起连续有涨停的天数，zero_run 是连续挂零的天数，absent_days 是 10 天里一共几天为 0，peak_value 与 peak_day_offset 是 10 日峰值和它出现在第几天（0 = 今天），new_entrant 是今天有涨停而昨天为 0（新进），dropped 是昨天有而今天为 0（归零），rank_today 是今天按涨停家数的排名，off_list_not_zero 表示今天还有涨停但已跌出前八。「归零」按当天 0 家涨停算，不按跌出排名算；跌出前列但未归零的线还在，只是不热，不要写成退出。一条线归零只有连续两天（zero_run ≥ 2）才能写「退出主线」；只有一天的归零写「今日零家涨停」并给出前一日的家数。
 - flow_history 是最近十个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。缺某一天就是那天没跑到，不许补、不许当成 0。
 - flow_trend 把今日两组里的板块按日对齐成序列：count 是实际读到了几天（不到 10 天就只能写实有天数），series 是该板块新到旧的净额（null = 那天没进这两组，不是 0），in_streak 与 out_streak 是从今天往回数的连续净流入／净流出天数（遇 null 或反向即停），net_accel 是今日减昨日的净额差（正 = 流入加快或流出收窄，负 = 流出扩大或流入减弱），昨日缺失时为 null。判「连续几天净流出」「流出是不是越来越多」直接用这三个字段，不要自己从 series 重数。写连续时必须带实有天数：count 只有 3 天时，「连续三天净流出」能写，「一周持续净流出」不能写。null 不算中断也不算延续，遇到就只写能确认的那段。
-- money_flow 是资金面面板，按标签分组，每组最多 5 条。标签通常有四组「板块流入／板块流出／个股流入／个股流出」（连板网原样），东财兜底时只有两组「主力净流入（东财）／主力净流出（东财）」。每行是 name（板块或个股名）、amount（净额，单位亿、带正负号，流入为正）、pct（当日涨跌幅）。判断赛道切换只用板块的两组；个股两组是个股层面的钱，不能当板块资金证据，也不许把个股净额加总冒充板块净额。这是行业板块口径，与 industry_lines（连板网题材线）、today_themes（题材）不是同一套分类，名字常对不上（半导体对芯片），只能按名字对上才可并列，不许相加或换算。
+- money_flow 是资金面面板，按标签分组，每组最多 5 条。标签通常有四组「板块流入／板块流出／个股流入／个股流出」（连板网原样），东财兜底时只有两组「主力净流入（东财）／主力净流出（东财）」。每行是 name（板块或个股名）、amount（净额，单位亿、带正负号，流入为正）、pct（当日涨跌幅）。判断赛道切换只用板块的两组；个股两组是个股层面的钱，不能当板块资金证据，也不许把个股净额加总冒充板块净额。这是行业板块口径，与 industry_lines（连板网题材线）、today_themes（题材）不是同一套分类，名字常对不上（半导体对芯片），只能按名字对上才可并列，不许相加或换算。board_theme_map 把这些板块名归到连板网题材：按成员共现算出来的对照，不是字面翻译。themes[].share 是该题材成员里有多大比例同时属于这个概念，share 高才能说「这个板块的钱」与「这条题材的票」基本是同一批；how=contains 是名字包含关系猜的，share 低于 0.3 时只当线索。unmatched 是本地没有对照的板块，别硬套成某条题材，也别因为对不上就说「与题材无关」；覆盖只有已抓过的几个题材，不是全市场。
+
 - 题材级（today_themes）与产业线级（industry_lines）是两套口径，数量不可相加、不可互相换算。today_themes 的条目若带 fallback=industry_lines，表示页面当日题材块尚未发布，这里给的是当日产业线（与 industry_lines 是同一批数字的另一种视角），不要重复计数，也不要为它们编造驱动逻辑或龙头。
 - catalysts 是当日 09:15–15:05 的政策与产业快讯，按发布时间排列，最多 8 条；boards 是正文里点到名的板块与它当日涨幅，空数组表示正文没点任何板块名。它是线索，不是证据：一条消息出现在这里，不等于它造成了当天的涨跌。提到它只能写「12:22 国常会…」，不许写成「国常会带动…」「受消息刺激…」。
 - 跌停家数与昨日的变化必须在盘面总结里单独交代一句：跌停从 0 增到 15 只这类跃升不能只写「抛压极轻」，要说清增量来自哪类票（高位股、ST 还是个别板块），并据此调整语气。
@@ -1974,6 +1975,71 @@ def _strength_trend(date: str, days: int = 5) -> Dict[str, Any]:
     return {"dates": [d for d, _ in seq], "strengthening": strong, "weakening": weak}
 
 
+CROSSWALK_PATH = Path("data/theme_crosswalk.json")
+
+
+def _norm_board(name: str) -> str:
+    """板块名去掉「概念／板块／指数」尾词再比，两边命名习惯不一样。"""
+    text = str(name or "").strip()
+    for tail in ("概念", "板块", "指数"):
+        if text.endswith(tail) and len(text) > len(tail):
+            text = text[: -len(tail)]
+    return text
+
+
+def _load_theme_crosswalk(path: Path = CROSSWALK_PATH) -> Dict[str, Any]:
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return doc if isinstance(doc, dict) else {}
+
+
+def _board_theme_map(
+    flow_trend: Dict[str, Any],
+    crosswalk: Dict[str, Any],
+    limit: int = 3,
+) -> Dict[str, Any]:
+    """资金面板的板块名 ↔ 连板网题材名。
+
+    两套命名对不上（半导体对芯片），所以不按字面套，按成员共现查：
+    板块名先归一到同花顺概念，再由概念回连板网题材，share 是重合股票占题材成员比。
+    """
+    index: Dict[str, List[Dict[str, Any]]] = {}
+    for theme, rows in (crosswalk.get("by_theme") or {}).items():
+        for row in rows or []:
+            key = _norm_board(row.get("concept"))
+            if not key:
+                continue
+            index.setdefault(key, []).append(
+                {"theme": theme, "share": row.get("share"), "hit": row.get("hit")}
+            )
+    matched: List[Dict[str, Any]] = []
+    unmatched: List[str] = []
+    seen: List[str] = []
+    for board in flow_trend.get("boards") or []:
+        name = str(board.get("name") or board.get("board") or "")
+        if not name or name in seen:
+            continue
+        seen.append(name)
+        key = _norm_board(name)
+        cands = index.get(key)
+        how = "exact"
+        if not cands:
+            hits = [k for k in index if len(k) >= 2 and (k in key or key in k)]
+            hits.sort(key=len, reverse=True)
+            cands = []
+            for k in hits[:2]:
+                cands.extend(index[k])
+            how = "contains"
+        if not cands:
+            unmatched.append(name)
+            continue
+        rows = sorted(cands, key=lambda x: -(x.get("share") or 0))[:limit]
+        matched.append({"board": name, "how": how, "themes": rows})
+    return {"count": len(matched), "matched": matched, "unmatched": unmatched}
+
+
 def _load_flow_history(date: str, days: int = 5) -> List[Dict[str, Any]]:
     """最近几个交易日的板块资金方向，新到旧。只读已落盘的档，缺的日子不补。"""
     files = sorted(HISTORY_DIR.glob("*.json"))
@@ -2383,7 +2449,8 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         "mainline_10d": _mainline_10d(matrix),
         # 一次读盘两处用：原始十日两组名单给模型自己看，形态推导量（连续天数、加速度）交给代码算。
         "flow_history": (flow_hist := _load_flow_history(_payload_date(payload), days=10)),
-        "flow_trend": _flow_trend(flow_hist),
+        "flow_trend": (flow_trend := _flow_trend(flow_hist)),
+        "board_theme_map": _board_theme_map(flow_trend, _load_theme_crosswalk()),
         "strength_trend": _strength_trend(_payload_date(payload), days=5),
         "today_themes": themes,
         "theme_watch": theme_watch,
