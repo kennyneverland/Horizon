@@ -1,8 +1,8 @@
 """The first ten minutes: sealed, broken, and how that compares with yesterday.
 
-The digest is triggered at 09:02 but this block describes the tape at 09:40, so
+The digest is triggered at 09:02 but this block describes the tape at 09:50, so
 the thirty-eight minutes in between are spent on the news rather than on idling:
-the fetch is scheduled as a task that sleeps until 09:40 and the rest of the run
+the fetch is scheduled as a task that sleeps until 09:50 and the rest of the run
 proceeds alongside it. Nothing downstream waits for it until the summary is
 actually assembled, which is half an hour later.
 
@@ -23,14 +23,14 @@ gap — so the block is never blank for want of a baseline.
 The archive is not trusted blindly. Only mornings whose pool came back write a
 file, so a failed read leaves a hole and the newest file can be two trading days
 back; its counts would then print under 「上一交易日同期」 as if they were
-yesterday's. 2026-11-25 is that case: the 09:40 read timed out, nothing was
+yesterday's. 2026-11-25 is that case: the 09:50 read timed out, nothing was
 written, and 11-26 would have compared against 11-24. The dated pools answer
 "which day was the last trading day" directly, so the archive is checked against
 them, and a mismatch drops the comparison instead of printing it.
 
 Two details decide whether the comparison means anything. ``fbt``, the time a
 name first sealed, does not change after the fact, so counting either side by
-``fbt <= 09:40:00`` measures the same window. And a name that sealed at 09:31
+``fbt <= 09:50:00`` measures the same window. And a name that sealed at 09:31
 and broke at 10:00 sits in the 炸板池 rather than the 涨停池, so both pools are
 read — otherwise the count would quietly drop whenever an early seal failed.
 
@@ -80,11 +80,11 @@ THS_PAGE_SIZE = 200
 THS_MAX_PAGES = 10
 
 CST = timezone(timedelta(hours=8))
-# The cut, in HHMMSS. The digest now fires at 09:02 and this block reads 09:40,
-# so a name whose first seal lands at or before 09:40:00 belongs to the window
+# The cut, in HHMMSS. The digest now fires at 09:02 and this block reads 09:50,
+# so a name whose first seal lands at or before 09:50:00 belongs to the window
 # being described; anything later happened after this snapshot was taken.
-CUT = 94000
-CUT_LABEL = "09:40"
+CUT = 95000
+CUT_LABEL = "09:50"
 # 09:30:00 — sealed before this means the auction did it, which reads differently
 # from a name that sealed on the first few ticks.
 AUCTION = 93000
@@ -108,22 +108,22 @@ STORE = Path("data/opening")
 BACKFILL_DIR = "backfill"
 # A wait longer than this means the clock is not where it should be; take the
 # reading rather than stall the run. The trigger is 09:02 and this block reads
-# 09:40, so the cap has to cover 38 minutes of waiting — 1800s was sized for the
+# 09:50, so the cap has to cover 38 minutes of waiting — 1800s was sized for the
 # old 09:35 trigger and would have skipped the wait entirely, reading 09:02
-# instead of 09:40 and printing the auction window as if it were the first ten
+# instead of 09:50 and printing the auction window as if it were the first ten
 # minutes.
 MAX_WAIT_SECONDS = 3600
 # GitHub's scheduler routinely starts a run 30-60 minutes late (2026-11-24: asked
 # for 01:35Z, started 02:35Z). The pool counts survive that — ``fbt`` is a fixed
-# timestamp, so ``fbt <= 09:40`` still means the same thing at 10:35 — but the
-# industry table is a live snapshot: printing a 10:35 move under a "（09:40）"
+# timestamp, so ``fbt <= 09:50`` still means the same thing at 10:35 — but the
+# industry table is a live snapshot: printing a 10:35 move under a "（09:50）"
 # heading is the kind of quiet lie this block must not tell. Past this much
 # lateness the board line is dropped and the counts print alone.
 LATE_BOARDS_SECONDS = 900
-# 09:40 那一次读数是整块的地基，而涨停池和炸板池各只发一次请求：一次瞬时超时
+# 09:50 那一次读数是整块的地基，而涨停池和炸板池各只发一次请求：一次瞬时超时
 # 就把整块打掉（2026-11-25 两个池子同时 20s 超时，页面少了一整节）。重试不会
-# 改变口径 —— ``_counts()`` 判的是 ``fbt <= 09:40:00`` 这个固定时间戳，晚十几秒
-# 再读，09:40 之前封板的还是同一批。实时性敏感的只有同花顺板块表，它另有
+# 改变口径 —— ``_counts()`` 判的是 ``fbt <= 09:50:00`` 这个固定时间戳，晚十几秒
+# 再读，09:50 之前封板的还是同一批。实时性敏感的只有同花顺板块表，它另有
 # ``LATE_BOARDS_SECONDS`` 保护。所以只补池子，间隔也压在一分钟内。
 POOL_RETRIES = 3
 POOL_RETRY_DELAYS = (5.0, 10.0)
@@ -142,7 +142,7 @@ async def _wait_until(hour: int, minute: int) -> float:
     already passed when the run started — GitHub's scheduler can start an hour
     late — and the caller decides which parts of the block still hold at that
     point. WARNING rather than INFO: this is the line that says whether the block
-    describes 09:40 or the moment the runner finally woke up.
+    describes 09:50 or the moment the runner finally woke up.
     """
     now = datetime.now(CST)
     target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
@@ -316,7 +316,7 @@ async def _pool(
 ) -> Optional[List[Dict[str, Any]]]:
     """One day's pool; ``None`` means the source did not answer.
 
-    ``retries`` is raised only for the 09:40 read. A walk back through the calendar
+    ``retries`` is raised only for the 09:50 read. A walk back through the calendar
     keeps the default of one attempt: a missing past day is the normal answer there,
     and retrying it would multiply the cost of every weekend.
     """
@@ -360,7 +360,7 @@ async def _pool(
 
 
 def _counts(sealed: List[Dict[str, Any]], broken: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """One day's opening window, both pools, cut at ``fbt <= 09:40:00``.
+    """One day's opening window, both pools, cut at ``fbt <= 09:50:00``.
 
     Sealed and broken do not overlap: a name that sealed and broke back is in the
     sealed pool with ``zbc > 0``, a name still broken is in the broken pool.
@@ -468,7 +468,7 @@ def _backfill_path(store: Optional[Path], date: str) -> Optional[Path]:
 def _load_backfill(path: Optional[Path], date: str) -> Optional[Dict[str, Any]]:
     """读回填缓存；日期对不上、或不是回填口径的一律当没有。
 
-    必须校验 ``backfilled``：存档目录里那份是 09:40 的实时快照，两者口径差
+    必须校验 ``backfilled``：存档目录里那份是 09:50 的实时快照，两者口径差
     6–7 只（见 ``_ths_previous``）。拿错了就会把回填的数当成实时快照印出去。
     """
     if path is None or not path.is_file():
@@ -499,14 +499,14 @@ async def _ths_previous(
 ) -> Optional[Dict[str, Any]]:
     """上一交易日的数，从同花顺按日期回填。
 
-    口径与 09:40 的实时快照**不完全相同**，这一条必须写在返回里：同花顺按
-    「首次封板时间」回填全天，09:40 前封过又打开的票也在里面；09:40 那一刻
+    口径与 09:50 的实时快照**不完全相同**，这一条必须写在返回里：同花顺按
+    「首次封板时间」回填全天，09:50 前封过又打开的票也在里面；09:50 那一刻
     的实时池子里，它们已经打开、不在池中。2026-11-30 实测差 7 只（回填 55，
     实时 48），11-27 差 6 只（35 对 29）。竞价段两边完全一致（19 对 19、
     9 对 9），说明差的不是时区也不是竞价口径，就是「封了又开」这一层。
 
     所以返回值带 ``backfilled``，渲染时把这三个字印在数字后面，让读者知道
-    这个基线是回填的，不是那天的 09:40 快照。
+    这个基线是回填的，不是那天的 09:50 快照。
 
     ``cache`` 给了路径就先读它：同一个缺失日期会在早报、晚报、重跑里被反复
     问到，每次都现抓就是每次都多两次请求，而那一天已经收盘，池子不会再变。
@@ -577,7 +577,7 @@ async def _verified_previous(
     基线有两条来源，顺序不能反：
 
     1. 归档。每次运行自己写 ``data/opening/YYYYMMDD.json``，两边出自同一份代码、
-       同一个时刻、同一个 ``fbt <= 09:40`` 口径。只要那天的文件在，它就是最可信
+       同一个时刻、同一个 ``fbt <= 09:50`` 口径。只要那天的文件在，它就是最可信
        的基线，不需要向任何第三方确认。
     2. 东财的 dated pool。它的 ``date`` 参数已失效（2026-11-30 实测：请求
        11-27／11-28／11-30，``qdate`` 全部返回 11-30），所以这条只在归档缺那
@@ -605,7 +605,7 @@ async def _verified_previous(
         return truth
 
     # 归档缺那一天、东财又拿不到历史，就只剩同花顺能按日期回填。它给的是
-    # 全天回填口径，比 09:40 实时快照高几口（实测 6–7 只），所以带着
+    # 全天回填口径，比 09:50 实时快照高几口（实测 6–7 只），所以带着
     # backfilled 标记回去，渲染时明写「回填」，不冒充实时。
     backfill = await _ths_previous(
         client, expected, cache=_backfill_path(store, expected)
@@ -632,7 +632,7 @@ async def fetch_opening(
     """One run, a handful of GETs. Returns ``None`` when nothing usable came back.
 
     ``date`` is YYYYMMDD in Beijing time. ``at`` delays the read to a fixed clock
-    time — the digest fires at 09:02 and this block describes 09:40. ``store``
+    time — the digest fires at 09:02 and this block describes 09:50. ``store``
     enables the archive: yesterday comes from the newest file, and today's counts
     are written back for tomorrow. A weekend or holiday returns no pool, which is
     not a failure: the block simply does not print.
@@ -664,7 +664,7 @@ async def fetch_opening(
     boards = parse_boards(boards_resp.content) if boards_resp is not None else []
     # A late run still counts seals correctly, but its board table is a live
     # reading. Drop it rather than relabel it: a missing line reads as "no data",
-    # a 10:35 move under a 09:40 heading reads as a fact.
+    # a 10:35 move under a 09:50 heading reads as a fact.
     if late > LATE_BOARDS_SECONDS and boards:
         logger.warning(
             "Opening block read %.0fs after %s; board moves are a live snapshot, dropped",
@@ -731,7 +731,7 @@ def render_block(data: Optional[Dict[str, Any]], labels: Optional[Dict[str, str]
     prev = data.get("prev") or {}
     boards = data.get("boards") or []
     # 当日涨停池为空说明今天不是交易日，或者池子这个源没通。两种情况下都不能
-    # 只印板块：同花顺在周末仍挂着上一交易日的收盘榜，配上「09:40」就是把周五
+    # 只印板块：同花顺在周末仍挂着上一交易日的收盘榜，配上「09:50」就是把周五
     # 的收盘当成今天的开盘。宁缺不错。
     if not today:
         return ""

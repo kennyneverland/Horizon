@@ -41,3 +41,13 @@ These preferences shift scores within the 7-10 band. Keep the existing credibili
 
 Use three to five specific topic tags.
 <!-- AIGC: {"Label":"1","ContentProducer":"001191110000802100433B10002","ProduceID":"369716489411119_1795434769_2c9ffe9b1722525fbf7715d9d93ddef8","ReservedCode1":"c470ea0eafa122973fbda87d5c8ab32bf3d70e506fce0eb512f1779edd676813","ContentPropagator":"001191110000802100433B10002","PropagateID":"369716489411119_1795434769_2c9ffe9b1722525fbf7715d9d93ddef8","ReservedCode2":"c470ea0eafa122973fbda87d5c8ab32bf3d70e506fce0eb512f1779edd676813"} -->
+
+# 证据强度判定
+
+每条新闻必须归到三态之一，写进 evidence 字段：
+
+- hard：已发生且有公开事实（签约、投产、发布、数据公布、订单落地）。
+- planned：拟/将/计划/预计/目标，尚未发生。
+- rumor：据报、传、知情人士，或只有单一未具名来源。
+
+标题里出现「拟/将/据报/或/有望」而正文没有既成事实支撑时，一律不得标 hard。

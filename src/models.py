@@ -72,6 +72,13 @@ class ContentAnalysis(BaseModel):
     # 不是淘汰。2026-11-30 早报中国股市 79 条里 48 条被扣 0.3，6.2 掉到 5.9
     # 就再也过不了 6.0，板块只填到 6/10，这是原因之一。
     landing_penalty: float = Field(default=0.0, ge=0, le=10)
+    # 参考价值：这条新闻能不能落到 A 股标的/产业链。只记录、不参与排序，
+    # 先跑一周看分布再决定是否进权重。0=纯海外主体无 A 股供应链，
+    # 1=有产业链但间接，2=可直接映射。
+    tradability: Optional[int] = Field(default=None, ge=0, le=2)
+    # 证据强度：既成事实 / 计划中 / 传闻。渲染层只给后两种加标记——
+    # 硬逻辑是默认态，每条都挂标签会变成噪声。
+    evidence: Optional[str] = Field(default=None)
 
 
 class ArtifactSource(BaseModel):

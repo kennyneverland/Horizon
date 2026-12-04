@@ -422,7 +422,7 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             short = _date.fromisoformat(source).strftime("%m-%d")
         except ValueError:
             short = source
-        lines.extend([f"*据 {short} 晚报，不是今日盘面*", ""])
+        lines.extend([f"*据 {short} 晚报，与今日新闻无对应关系*", ""])
     order = ["主线", "活跃", "潜伏"]
     grouped: Dict[str, List[Dict[str, Any]]] = {name: [] for name in order}
     for row in rows:

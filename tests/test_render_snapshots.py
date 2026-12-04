@@ -57,7 +57,7 @@ RESULT = {
 
 EXPECTED = """### 今日建议关注题材
 
-*据 11-27 晚报，不是今日盘面*
+*据 11-27 晚报，与今日新闻无对应关系*
 
 **主线：**
 - **芯片（116 家涨停）** · （半导体设备/AI算力） · 旋极信息、捷众科技、克来机电（补涨）
@@ -145,10 +145,10 @@ def test_pipes_and_newlines_are_neutralized():
 def test_source_date_is_shortened_to_month_day():
     """「据 11-27 晚报」是读者判断这行数字属于哪一天的唯一线索。"""
     result = dict(RESULT, source_date="2026-12-01")
-    assert "*据 12-01 晚报，不是今日盘面*" in next_day.render_matrix(result)
+    assert "*据 12-01 晚报，与今日新闻无对应关系*" in next_day.render_matrix(result)
     # 没有日期就不编一行出来
     result = {k: v for k, v in RESULT.items() if k != "source_date"}
-    assert "晚报，不是今日盘面" not in next_day.render_matrix(result)
+    assert "晚报，与今日新闻无对应关系" not in next_day.render_matrix(result)
 
 
 def test_empty_rows_render_nothing():

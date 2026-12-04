@@ -33,3 +33,13 @@ Score **5 or below** regardless of coverage, unless the item names one of those 
 These preferences shift scores within the 7-10 band. Keep the credibility bar: reported facts must stay distinguishable from forecasts, market chatter, and unverified retellings, and rumor or stock-touting content should not score high merely because it is topical.
 
 Use three to five specific topic tags.
+
+# 证据强度判定
+
+每条新闻必须归到三态之一，写进 evidence 字段：
+
+- hard：已发生且有公开事实（签约、投产、发布、数据公布、订单落地）。
+- planned：拟/将/计划/预计/目标，尚未发生。
+- rumor：据报、传、知情人士，或只有单一未具名来源。
+
+标题里出现「拟/将/据报/或/有望」而正文没有既成事实支撑时，一律不得标 hard。

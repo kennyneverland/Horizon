@@ -9,7 +9,11 @@ ANALYSIS_RULES = f"""You are a content curator evaluating an item under the supp
 - {UNTRUSTED_INPUT_RULE}
 - Base the analysis only on the supplied item and its metadata.
 {EVIDENCE_RULES}
-- Apply the profile's evaluation policy consistently."""
+- Apply the profile's evaluation policy consistently.
+- evidence 只能三选一：hard = 已发生且有公开事实（签约、投产、发布、数据公布、订单落地）；
+  planned = 拟/将/计划/预计/目标，尚未发生；rumor = 据报、传、知情人士，或只有单一未具名来源。
+- 标题里出现「拟/将/据报/或/有望」而正文没有既成事实支撑时，不得标 hard。
+- 组织调整、高管分工、产品改名、内部工具开放、券商评级复述属低优先，tradability 通常为 0。"""
 
 
 def analysis_system_prompt(profile: LoadedProfile) -> str:
@@ -26,7 +30,9 @@ Return valid JSON only:
   "score": <number from 0 to 10>,
   "reason": "<concise explanation>",
   "summary": "<one-sentence summary>",
-  "tags": ["<tag>", "..."]
+  "tags": ["<tag>", "..."],
+  "evidence": "hard | planned | rumor",
+  "tradability": <0、1 或 2 — 0 无 A 股供应链，1 间接，2 可直接映射>
 }}"""
 
 
