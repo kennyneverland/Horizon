@@ -60,14 +60,14 @@ EXPECTED = """### 今日建议关注题材
 *据 11-27 晚报，不是今日盘面*
 
 **主线：**
-- 芯片（116 家涨停） — 半导体设备、AI算力 — 旋极信息、捷众科技、克来机电（补涨）
-- 算力 — 中际旭创
+- **芯片（116 家涨停）** · （半导体设备/AI算力） · 旋极信息、捷众科技、克来机电（补涨）
+- **算力** · 中际旭创
 
 **活跃：**
-- 液冷服务器 — 液冷 — 华升股份（补涨）、真视通
+- **液冷服务器** · （液冷） · 华升股份（补涨）、真视通
 
 **潜伏：**（潜伏池，非今日热点候选）
-- 固态电池 — 当升科技
+- **固态电池** · 当升科技
 """
 
 
@@ -93,9 +93,10 @@ def test_dormant_bucket_is_labelled_not_a_candidate():
 def test_rows_without_news_are_kept_not_filtered():
     """晚报点了、今天没消息的行要留着——它才是「有判断但没催化剂」的那一格。"""
     out = next_day.render_matrix(RESULT)
-    assert "- 算力 — 中际旭创" in out
-    # 没有 matched 就不该出现空的一段「 — 」
-    assert "算力 —  — " not in out
+    assert "- **算力** · 中际旭创" in out
+    # 没有 matched 就不该出现空的一段：不能有连着两个分隔符，也不能有空括号
+    assert "·  · " not in out
+    assert "（）" not in out
 
 
 def test_fresh_themes_do_not_become_a_fourth_group():
@@ -118,7 +119,7 @@ def test_short_roles_do_not_shift_onto_other_stocks():
         ]
     }
     out = next_day.render_matrix(result)
-    assert "- 液冷 — 甲（补涨）、乙、丙" in out
+    assert "- **液冷** · 甲（补涨）、乙、丙" in out
 
 
 def test_pipes_and_newlines_are_neutralized():
