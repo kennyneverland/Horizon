@@ -428,13 +428,9 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             short = _date.fromisoformat(source).strftime("%m-%d")
         except ValueError:
             short = source
-        has_verify = any(row.get("verify") for row in rows)
-        note = (
-            f"*据 {short} 晚报；末尾标记是今日新闻对这条线的作用*"
-            if has_verify
-            else f"*据 {short} 晚报，与今日新闻无对应关系*"
-        )
-        lines.extend([note, ""])
+        # 表头固定用这句，不随三态标记变化：它说的是「这一块讲的是昨晚的判断」，
+        # 三态标记只补「今天有没有增量」，不改这句话的适用性。
+        lines.extend([f"*据 {short} 晚报，与今日新闻无对应关系*", ""])
     order = ["主线", "活跃", "潜伏"]
     grouped: Dict[str, List[Dict[str, Any]]] = {name: [] for name in order}
     for row in rows:
