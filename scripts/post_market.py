@@ -1108,6 +1108,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 【口径，先读，读错会得出反向结论】
 - indices 是六个分类指数当日涨跌。重点在它们的离散度：科创50 涨而创业板跌，说明资金在换方向，不是普跌。
 - breadth 是当日宽度；breadth_history.today 是同一批指标，pct_rank_60d 是它在近 60 个交易日里的分位（0-100，越高表示该指标在窗口内越高）。方向不同：up_ratio、turnover、above_ma20 越高越好；new_low_63 与 stage4（处于下跌阶段的个股占比）越高越差。
+- 成交额在 breadth_history.today 里有三个口径：turnover_yi 是当日成交额，turnover_ma20_yi 是 20 日均值，turnover_vs_ma20_x 是两者倍数（大于 1 是放量，小于 1 是缩量），turnover_vs_ma20_pct 是同一事的百分数（只能写「高于 20 日均 X%」，不得写成倍数）。pct_rank_250d.turnover 是当日成交额在近 250 个交易日的分位，pct_rank_250d.turnover_ma20 是 20 日均值自身的分位，pct_rank_250d.window 是实际取到的交易日数——window 不到 250 时，只能写「近 window 个交易日」，不得写「近一年」。两个分位的档位规则与 60 日分位相同：20–80 只能写中性区间或直接报分位，≥90 或 ≤10 才能说极端。两个窗口对不上时（如 60 日中性而 250 日极低），写成两个并列事实，不得只拿对自己结论有利的那一个。
 - industry_lines[].delta_1d 是与前一交易日的差，delta_3d 是与前三个交易日均值的差。差值已经算好，不要再自己减。
 - share_of_all_limit_up_pct 是集中度，不是强度。sector_strength_pct 是板块当日涨跌幅：涨停家数多而板块在跌，是个股突围，不是板块行情。
 - relay 衡量接力还赚不赚钱，不衡量今天强不强。

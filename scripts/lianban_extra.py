@@ -882,6 +882,16 @@ def parse_forecast(page: str) -> Dict[str, Any]:
     return out
 
 
+def _rank_window(values: List[float], x: float, limit: int = 250) -> Dict[str, Any]:
+    """分位 + 实际取到的窗口长度。页面行数不够时，分位照实有行算，并把实际窗口一起交代，不把 200 天写成 250 天。
+
+    抽出来是为了能单独测：当日分位高低直接影响「放量还是缩量」的结论，算错一个窗口就把整段归因带偏。
+    """
+    vals = [v for v in values if isinstance(v, (int, float))]
+    window = vals[-limit:] if limit else vals
+    return {"pct": _pct_rank(window, x), "window": len(window)}
+
+
 def _pct_rank(values: List[float], x: float) -> Optional[float]:
     """Where today sits inside the window, 0-100. Higher = higher value."""
     vals = [v for v in values if isinstance(v, (int, float))]
@@ -1123,6 +1133,8 @@ def market_breadth(timeout: float = 30.0) -> Dict[str, Any]:
                 "new_low": row.get("nl"),
             }
         )
+    r250_amt = _rank_window(series("amt"), amt)
+    r250_ma20 = _rank_window(series("amt_ma20"), amt20)
     return {
         "window_sessions": len(rows),
         "today": {
@@ -1130,6 +1142,8 @@ def market_breadth(timeout: float = 30.0) -> Dict[str, Any]:
             "turnover_yi": amt,
             "turnover_ma20_yi": amt20,
             "turnover_vs_ma20_pct": round((amt / amt20 - 1) * 100, 1) if amt and amt20 else None,
+            # 倍数：模型判「放量」要拿 1 做分界，百分比容易被当成倍数读错。
+            "turnover_vs_ma20_x": round(amt / amt20, 2) if amt and amt20 else None,
             "above_ma20_pct": today.get("above_ma20"),
             "above_ma50_pct": today.get("above_ma50"),
             "above_ma200_pct": today.get("above_ma200"),
@@ -1147,6 +1161,13 @@ def market_breadth(timeout: float = 30.0) -> Dict[str, Any]:
             "above_ma20": _pct_rank(series("above_ma20"), today.get("above_ma20")),
             "new_low_63": _pct_rank(series("nl"), today.get("nl")),
             "stage4": _pct_rank(series("stage4"), today.get("stage4")),
+        },
+        # 成交额长窗口分位。60 日分位只能说「近两个月偏冷」，说不了「近一年最冷」。
+        # 页面行数不够 250 时只用实有行数，并在 window 里写明实际窗口，不把 200 天写成 250 天。
+        "pct_rank_250d": {
+            "turnover": r250_amt["pct"],
+            "turnover_ma20": r250_ma20["pct"],
+            "window": r250_amt["window"],
         },
         "recent5": recent,
         "themes_health": _theme_health(page),
