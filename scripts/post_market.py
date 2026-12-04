@@ -1123,7 +1123,8 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - strength_trend 是概念板块连续走强／走弱，只给两端各 8 个：strengthening 是连续收正且今天高于区间均值的板块，weakening 相反；run 是连续同向天数（正为涨、负为跌），gap 是今天涨幅减区间均值，net 是今天的主力净额（亿元，流入减流出），days 是实际有落盘的天数。days 少于 3 时不要写「连续几天」，只描述今天。判板块是走强还是走弱用它，它覆盖 387 个概念板块，比 money_flow 的 5+5 全。
 - mainline_10d 是每条产业线过去 10 个交易日的涨停家数：dates 与每条 counts 一一对应、最新在前，overheat_at 是连板网自己标的过热线（当日家数达到这个数就算过热），hot_days 是这 10 天里过热几天。给的是全量线，不只今天前八——一条线今天掉出前八，不代表它昨天没在主线上。判「主线是延续还是退潮」用它，别只看 industry_lines 那 8 条。
   形态字段已算好，直接用，不要自己从 counts 重数：active_run 是今天起连续有涨停的天数，zero_run 是连续挂零的天数，absent_days 是 10 天里一共几天为 0，peak_value 与 peak_day_offset 是 10 日峰值和它出现在第几天（0 = 今天），new_entrant 是今天有涨停而昨天为 0（新进），dropped 是昨天有而今天为 0（归零），rank_today 是今天按涨停家数的排名，off_list_not_zero 表示今天还有涨停但已跌出前八。「归零」按当天 0 家涨停算，不按跌出排名算；跌出前列但未归零的线还在，只是不热，不要写成退出。一条线归零只有连续两天（zero_run ≥ 2）才能写「退出主线」；只有一天的归零写「今日零家涨停」并给出前一日的家数。
-- flow_history 是最近几个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。判「连续几天净流出」「流出是不是越流越多」用它。缺某一天就是那天没跑到，不许补、不许当成 0。
+- flow_history 是最近十个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。缺某一天就是那天没跑到，不许补、不许当成 0。
+- flow_trend 把今日两组里的板块按日对齐成序列：count 是实际读到了几天（不到 10 天就只能写实有天数），series 是该板块新到旧的净额（null = 那天没进这两组，不是 0），in_streak 与 out_streak 是从今天往回数的连续净流入／净流出天数（遇 null 或反向即停），net_accel 是今日减昨日的净额差（正 = 流入加快或流出收窄，负 = 流出扩大或流入减弱），昨日缺失时为 null。判「连续几天净流出」「流出是不是越来越多」直接用这三个字段，不要自己从 series 重数。写连续时必须带实有天数：count 只有 3 天时，「连续三天净流出」能写，「一周持续净流出」不能写。null 不算中断也不算延续，遇到就只写能确认的那段。
 - money_flow 是资金面面板，按标签分组，每组最多 5 条。标签通常有四组「板块流入／板块流出／个股流入／个股流出」（连板网原样），东财兜底时只有两组「主力净流入（东财）／主力净流出（东财）」。每行是 name（板块或个股名）、amount（净额，单位亿、带正负号，流入为正）、pct（当日涨跌幅）。判断赛道切换只用板块的两组；个股两组是个股层面的钱，不能当板块资金证据，也不许把个股净额加总冒充板块净额。这是行业板块口径，与 industry_lines（连板网题材线）、today_themes（题材）不是同一套分类，名字常对不上（半导体对芯片），只能按名字对上才可并列，不许相加或换算。
 - 题材级（today_themes）与产业线级（industry_lines）是两套口径，数量不可相加、不可互相换算。today_themes 的条目若带 fallback=industry_lines，表示页面当日题材块尚未发布，这里给的是当日产业线（与 industry_lines 是同一批数字的另一种视角），不要重复计数，也不要为它们编造驱动逻辑或龙头。
 - catalysts 是当日 09:15–15:05 的政策与产业快讯，按发布时间排列，最多 8 条；boards 是正文里点到名的板块与它当日涨幅，空数组表示正文没点任何板块名。它是线索，不是证据：一条消息出现在这里，不等于它造成了当天的涨跌。提到它只能写「12:22 国常会…」，不许写成「国常会带动…」「受消息刺激…」。
@@ -1995,6 +1996,66 @@ def _load_flow_history(date: str, days: int = 5) -> List[Dict[str, Any]]:
     return out
 
 
+def _flow_trend(history: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """今日资金面板里的板块，在过去几日是不是同一个方向、量在变大还是变小。
+
+    单日净流入是一个事实；连续三天净流入且每天更多，才是「钱在往这儿走」。
+    只给今日出现在两组里的板块：全量板块×10 日会把 prompt 塞满，而模型只需要
+    知道今天这些名字的来历。缺某天就记 null，不当 0，也不拿它当「转方向」。
+    """
+    days = [d.get("date") for d in history]
+    if not history:
+        return {"days": [], "count": 0, "boards": []}
+    today = history[0]
+    names: List[str] = []
+    for bucket in ("board_in", "board_out"):
+        for r in today.get(bucket) or []:
+            name = str(r.get("name") or "")
+            if name and name not in names:
+                names.append(name)
+
+    def amount(day: Dict[str, Any], name: str):
+        for bucket in ("board_in", "board_out"):
+            for r in day.get(bucket) or []:
+                if str(r.get("name") or "") == name:
+                    v = r.get("amount")
+                    return v if isinstance(v, (int, float)) else None
+        return None
+
+    boards = []
+    for name in names:
+        series = [amount(day, name) for day in history]
+        head = series[0]
+        in_streak = out_streak = 0
+        for v in series:
+            if v is None:
+                break
+            if v > 0:
+                if out_streak:
+                    break
+                in_streak += 1
+            elif v < 0:
+                if in_streak:
+                    break
+                out_streak += 1
+            else:
+                break
+        prev = series[1] if len(series) > 1 else None
+        boards.append(
+            {
+                "name": name,
+                "series": series,
+                "today": head,
+                "in_streak": in_streak,
+                "out_streak": out_streak,
+                "absent_days": sum(1 for v in series if v is None),
+                # 净额差值（亿元）：正 = 流入加速，负 = 流出扩大。昨日缺失则不算。
+                "net_accel": round(head - prev, 2) if head is not None and prev is not None else None,
+            }
+        )
+    return {"days": days, "count": len(days), "boards": boards}
+
+
 def _mainline_10d(matrix: Dict[str, Any]) -> Dict[str, Any]:
     """每条线的 10 日涨停家数，按日期对齐成数组，全量给。
 
@@ -2319,7 +2380,9 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         "breadth_history": extra.get("breadth") or {},
         "industry_lines": lines,
         "mainline_10d": _mainline_10d(matrix),
-        "flow_history": _load_flow_history(_payload_date(payload), days=5),
+        # 一次读盘两处用：原始十日两组名单给模型自己看，形态推导量（连续天数、加速度）交给代码算。
+        "flow_history": (flow_hist := _load_flow_history(_payload_date(payload), days=10)),
+        "flow_trend": _flow_trend(flow_hist),
         "strength_trend": _strength_trend(_payload_date(payload), days=5),
         "today_themes": themes,
         "theme_watch": theme_watch,
