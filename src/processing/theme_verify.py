@@ -55,9 +55,46 @@ _ACTION_WORDS = (
 
 _FOLD_RE = re.compile(r"[\s\-_/·、，,。.：:（）()【】\[\]“”\"'！!？?]")
 
+# 题材别名桥：晚报用盘面叫法，新闻用行业叫法，两边字面不同但说的是同一回事。
+# 只收高频、含义单一的对子——「AI」这类满屏都是的词不进表，它会让每行都命中。
+_THEME_ALIASES: Dict[str, tuple] = {
+    "光刻机": ("光刻胶", "光刻设备"),
+    "半导体设备": ("光刻机", "刻蚀机", "薄膜沉积", "量测设备"),
+    "固态电池": ("半固态电池", "全固态电池", "固态电解质"),
+    "人形机器人": ("具身智能", "灵巧手"),
+    "机器人": ("人形机器人", "具身智能"),
+    "算力": ("智算中心", "算力租赁", "AI服务器"),
+    "光模块": ("CPO", "800G光模块", "1.6T光模块"),
+    "低空经济": ("eVTOL", "飞行汽车", "低空飞行器"),
+    "可控核聚变": ("核聚变", "聚变堆"),
+    "创新药": ("ADC", "GLP-1", "双抗"),
+    "海上风电": ("海风", "海上风电场"),
+    "储能": ("新型储能", "工商业储能", "大储"),
+    "国产替代": ("自主可控", "国产化"),
+    "数据要素": ("数据交易", "数据资产"),
+    "稀土永磁": ("稀土", "钕铁硼"),
+    "宠物经济": ("宠物食品", "宠物医疗"),
+}
+
+
+
 
 def _fold(text: Any) -> str:
     return _FOLD_RE.sub("", str(text or "")).lower()
+
+
+def _alias_index() -> Dict[str, tuple]:
+    """Bidirectional alias index, keyed on folded text (CPO 和 cpo 是同一个键)。"""
+    index: Dict[str, set] = {}
+    for key, names in _THEME_ALIASES.items():
+        folded_key = _fold(key)
+        index.setdefault(folded_key, set()).update(_fold(n) for n in names)
+        for name in names:
+            index.setdefault(_fold(name), set()).add(folded_key)
+    return {k: tuple(sorted(v)) for k, v in index.items()}
+
+
+_ALIASES = _alias_index()
 
 
 def _text(article: Any) -> str:
@@ -87,10 +124,22 @@ def _theme_keys(theme: str) -> List[str]:
     「光刻机」。把括号拆开、两边各算一个键，否则带括号的题材永远对不上。
     """
     raw = str(theme or "")
-    keys = [_fold(raw), _fold(re.split(r"[（(]", raw)[0])]
+    base = re.split(r"[（(]", raw)[0]
+    keys = [_fold(raw), _fold(base)]
     for inner in re.findall(r"[（(]([^）)]*)[）)]", raw):
-        keys.append(_fold(inner))
-    return [k for k in keys if len(k) >= 2]
+        inner = inner.strip()
+        if len(inner) >= 2:
+            keys.append(_fold(inner))
+            keys.append(_fold(base + inner))
+        elif len(inner) == 1 and len(base) >= 2:
+            # 「光刻机（胶）」：新闻写「光刻胶」——把基名的末字换成括号里的字。
+            # 单字本身不成键（误伤太多），但换掉一个字的完整词可以。
+            keys.append(_fold(base[:-1] + inner))
+    # 别名桥：只在原词对不上时才需要，但键表里一起给，匹配处不区分来源。
+    for key in list(keys):
+        for alias in _ALIASES.get(key, ()):
+            keys.append(_fold(alias))
+    return [k for k in dict.fromkeys(keys) if len(k) >= 2]
 
 
 def _matches(theme: str, stocks: Sequence[str], text: str) -> bool:

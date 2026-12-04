@@ -14,6 +14,20 @@ def test_theme_keys_split_brackets():
     assert "光刻机" in tv._theme_keys("光刻机（胶）")
     # 括号内单字不成键：单字匹配会把不相干的标题拉进来
     assert "胶" not in tv._theme_keys("光刻机（胶）")
+    # 但换掉末字得到的完整词要成键——新闻写「光刻胶」，不写「光刻机（胶）」
+    assert "光刻胶" in tv._theme_keys("光刻机（胶）")
+
+
+def test_alias_bridge_both_ways():
+    # 晚报用盘面叫法、新闻用行业叫法
+    assert tv.verify_theme("算力", [], [{"title": "某地智算中心开工", "summary": ""}])["state"] == tv.STATE_NEW
+    assert tv.verify_theme("光模块", [], [{"title": "CPO 出货量超预期", "summary": ""}])["state"] == tv.STATE_NEW
+    # 反方向同样通
+    assert tv.verify_theme("CPO", [], [{"title": "光模块厂商扩产", "summary": ""}])["state"] == tv.STATE_NEW
+
+
+def test_alias_does_not_match_unrelated():
+    assert tv.verify_theme("储能", [], [{"title": "白酒动销平稳", "summary": ""}])["state"] == tv.STATE_NONE
 
 
 def test_increment_wins_when_no_adverse():
