@@ -670,6 +670,42 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
         )
 
 
+def _attach_fund_note(payload: Dict[str, Any], read: Any) -> None:
+    """给推荐票补一句业绩风险提示，只提示不拦票。
+
+    数据来自 scripts/fundamentals.py（东财业绩报表，一次拉全市场）。取不到就
+    什么都不写——宁可没有这一句，也不拿旧报告或 0 顶上。经营指标不参与排序、
+    不做闸门：A 股炒的是预期和题材，业绩差常常正是弹性的来源。
+    """
+    try:
+        import fundamentals as _fund
+    except Exception:  # noqa: BLE001
+        return
+    try:
+        rows = _fund.load_or_fetch()
+    except Exception:  # noqa: BLE001
+        return
+    if not rows:
+        return
+    codes = _name_code_map(payload)
+    filled = 0
+    for _bucket, items in ((read or {}).get("focus") or {}).items():
+        for item in items or []:
+            if not isinstance(item, dict):
+                continue
+            for st in item.get("stocks") or []:
+                if not isinstance(st, dict):
+                    continue
+                name = str(st.get("name") or "").replace(" ", "")
+                code = str(st.get("code") or "").strip() or str(codes.get(name) or "")
+                note = _fund.note_for(rows.get(code))
+                if note:
+                    st["fund_note"] = note
+                    filled += 1
+    if filled:
+        print(f"fund_note: {filled} 只带业绩风险提示", file=sys.stderr)
+
+
 def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
     """给每只推荐票标一下题材归属有没有证据。
 
@@ -5104,6 +5140,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _fill_focus_position(payload, summary)
     _unify_from_high(payload)
     _mark_theme_overflow(payload, summary)
+    _attach_fund_note(payload, summary)
     _save_verify_rows(payload, summary)
     # signal 点到的票必须在本条票池里（12-02「光迅科技」写进了「光通信/芯片」的
     # 标题，下面挂的却是华工科技）。校验排在票池定稿之后、台账记录之前。
