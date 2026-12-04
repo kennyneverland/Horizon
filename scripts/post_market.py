@@ -363,6 +363,70 @@ def _sina_symbol(code: str) -> str:
     return "sz" + code
 
 
+def _net_to_wan(t):
+    m = re.search(r"([+-]?\d+(?:\.\d+)?)\s*(亿|万)?", str(t or "").replace(",", ""))
+    if not m:
+        return None
+    try:
+        v = float(m.group(1))
+    except ValueError:
+        return None
+    return v * 10000 if m.group(2) == "亿" else v
+
+
+def _seat_kind(s):
+    s = str(s or "")
+    if "股通" in s:
+        return "股通"
+    if "机构专用" in s:
+        return "机构"
+    return "游资" if s else ""
+
+
+def _quote_extras(codes):
+    out = {}
+    u = [c for c in dict.fromkeys(codes) if c and str(c).isdigit()]
+    for i in range(0, len(u), 40):
+        q = ",".join(("sh" if c[:1] in "69" else "sz") + c for c in u[i:i + 40])
+        try:
+            r = urllib.request.Request("https://qt.gtimg.cn/q=" + q, headers={"User-Agent": UA})
+            t = urllib.request.urlopen(r, timeout=12).read().decode("gbk", "replace")
+        except Exception as e:
+            print(f"quote extras failed: {e}", file=sys.stderr)
+            continue
+        for ln in t.split(";"):
+            if '"' not in ln:
+                continue
+            f = ln.split('"')[1].split("~")
+            if len(f) < 50:
+                continue
+            try:
+                out[f[2]] = {"turnover": float(f[38]), "fmcap_yi": float(f[45]), "vol_ratio": float(f[49])}
+            except ValueError:
+                pass
+    return out
+
+
+def _attach_lhb_strength(payload):
+    rows = [x for x in ((payload.get("lhb") or {}).get("items") or []) if isinstance(x, dict)]
+    if not rows:
+        return
+    ex = _quote_extras([str(r.get("code") or "") for r in rows])
+    for r in rows:
+        k = _seat_kind(r.get("seat"))
+        if k:
+            r["seat_kind"] = k
+        w = _net_to_wan(r.get("net"))
+        info = ex.get(str(r.get("code") or "")) or {}
+        c = info.get("fmcap_yi")
+        if w is not None and c:
+            r["net_pct_fmcap"] = f"{w / 10000 / c * 100:+.2f}%"
+        if info.get("turnover") is not None:
+            r["turnover"] = f"{info['turnover']:.2f}%"
+        if info.get("vol_ratio") is not None:
+            r["vol_ratio"] = f"{info['vol_ratio']:.2f}"
+
+
 def _stage_from_closes(
     closes: List[float], code: str, source: str
 ) -> Tuple[Optional[Dict[str, str]], str]:
@@ -2611,6 +2675,7 @@ def llm_read(
         return {}
     url = str(conf.get("base_url") or "").rstrip("/") + "/chat/completions"
     # 取一次，禁令文本与后面的命中校验共用同一份名单；否则重试时会对不上。
+    _attach_lhb_strength(payload)
     recent_titles = _recent_poems(_payload_date(payload), page_base)
     body = {
         "model": conf.get("model") or "qwen3.8-flash",
