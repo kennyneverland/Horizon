@@ -8,9 +8,11 @@
   python scripts/fundamentals.py --refresh        # 强制重拉并落盘
   python scripts/fundamentals.py --show 002261    # 看单只
 
-设计口径：
+口径：
   · 一次拉全市场，不逐只请求；
-  · 缓存按报告期落盘（data/fundamentals/2026-09-30.json），季度数据 7 天有效；
+  · 缓存按报告期落盘（data/fundamentals/2026-09-30.json）；
+  · 缓存有效期 1 天：财报季每天都有人披露，7 天会把新亏损藏起来；
+  · 每次调用先探测当前报告期（1 次请求），报告期变了立即重拉，不等过期；
   · 取不到就是 null，不填 0、不用上一期顶替；
   · 任何异常都 fail-open，不让财报拖垮晚报。
 """
@@ -25,7 +27,7 @@ import urllib.request
 BASE = "https://datacenter-web.eastmoney.com/api/data/v1/get"
 UA = {"User-Agent": "Mozilla/5.0", "Referer": "https://data.eastmoney.com/"}
 CACHE_DIR = os.path.join("data", "fundamentals")
-MAX_AGE_DAYS = 7
+MAX_AGE_DAYS = 1
 FIELDS = (
     "SECURITY_CODE,SECURITY_NAME_ABBR,REPORTDATE,YSTZ,SJLTZ,XSMLL,NOTICE_DATE"
 )
@@ -114,28 +116,39 @@ def _newest_cache():
     return files[-1] if files else ""
 
 
-def load_or_fetch(max_age_days=MAX_AGE_DAYS):
-    """优先读缓存，过期或缺失才拉；任何异常都返回空字典。"""
-    path = _newest_cache()
-    if path:
-        age = (time.time() - os.path.getmtime(path)) / 86400
-        if age <= max_age_days:
-            try:
-                with open(path, encoding="utf-8") as fh:
-                    data = json.load(fh)
-                rows = data.get("rows") or {}
-                if rows:
-                    return rows
-            except Exception:  # noqa: BLE001
-                pass
+def _read_cache(path):
     try:
-        rows, date = fetch_all()
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        return data.get("rows") or {}, str(data.get("report") or "")
+    except Exception:  # noqa: BLE001
+        return {}, ""
+
+
+def load_or_fetch(max_age_days=MAX_AGE_DAYS):
+    """缓存优先，但报告期一变立即重拉；任何异常都返回空字典。"""
+    path = _newest_cache()
+    cached, cached_report = _read_cache(path) if path else ({}, "")
+    fresh = bool(path) and (time.time() - os.path.getmtime(path)) / 86400 <= max_age_days
+
+    # 报告期探测：一次请求，专门盯新季报。探测失败就当没变，不重拉。
+    current = ""
+    try:
+        current = latest_report_date()
+    except Exception:  # noqa: BLE001
+        current = ""
+
+    if cached and fresh and (not current or current == cached_report):
+        return cached
+
+    try:
+        rows, date = fetch_all(current)
         if rows:
             save(rows, date)
             return rows
     except Exception as exc:  # noqa: BLE001
         print(f"fundamentals: 拉取失败 {exc}", file=sys.stderr)
-    return {}
+    return cached
 
 
 def note_for(row):
