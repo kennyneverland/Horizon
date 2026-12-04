@@ -162,16 +162,23 @@ def pct_text(value: Any) -> str:
 def high_position(raw: Any, *, long: bool = True) -> str:
     """60 日高点位置：正值是突破，负值是距离。
 
-    第三方信源那两列没标口径，正值其实是「高于 60 日高点」的突破幅度。
-    印成「距60日高点 +6.8%」读起来像还差 6.8% 才到高点，正好反了。正值
-    改说「新高」，负值仍说「距高点」。``long=False`` 给表格单元格用，列头
-    已经交代了口径，格子里只留「新高 +6.8%」或「-1.1%」。
+    旧文案「新高 +6.8%」把一个动词写成了名词加数字，读者会读成「距新高还差 6.8%」，
+    正好与事实相反。正值改写「高于前高 +6.8%」。
+
+    「+0.0%」不是「高 0%」，是今天收在 60 日最高价上，写成「创 60 日新高」。
+    ``long=False`` 给表格单元格用，列头已交代口径，格子里不留「距高点」前缀。
     """
     text = str(raw if raw is not None else "").strip()
     if not text:
         return ""
     if text.startswith("+"):
-        return f"新高 {text}"
+        try:
+            num = float(text.lstrip("+").rstrip("%"))
+        except ValueError:
+            return f"高于前高 {text}"
+        if abs(num) < 0.05:
+            return "创 60 日新高"
+        return f"高于前高 {text}"
     return f"距高点 {text}" if long else text
 
 

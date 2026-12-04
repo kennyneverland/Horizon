@@ -732,7 +732,7 @@ def _regulatory_html(payload: Dict[str, Any]) -> str:
 
 
 
-def _renqi_html(payload: Dict[str, Any]) -> str:
+def _renqi_html(payload: Dict[str, Any], seen: Optional[Dict[str, str]] = None) -> str:
     """今日人气榜：两源自建，排在页面最末。
 
     与「主线追踪」共用同一套 ul.lines / li.line 样式，标题也是同一个 h2，
@@ -750,6 +750,9 @@ def _renqi_html(payload: Dict[str, Any]) -> str:
         sub_bits = [str(r.get("code") or "")] + concepts
         if r.get("tag"):
             sub_bits.append(str(r["tag"]))
+        # 人气榜是最低优先级：上面三张面板已经出现的票，这里标一句就够，不再当新机会。
+        if seen and str(r.get("name") or "") in seen:
+            sub_bits.append(f"另见「{seen[str(r.get('name'))]}」")
         src = " / ".join(
             x for x in [
                 f"同花顺{r['ths']}" if r.get("ths") else "",
@@ -780,6 +783,18 @@ def _renqi_html(payload: Dict[str, Any]) -> str:
         f"<h2>今日人气榜</h2><p class='hint'>{_esc(hint)}</p>"
         f"<ul class='lines'>{''.join(items)}</ul>"
     )
+
+# 三张选股面板与人气榜会重复同一只票：2026-12-02 三个面板共 11 行里有 4 行重复，读者会当成四个不同的机会。
+# 去重不是删行：低优先级面板里保留该行，只把两个数字换成「另见 X」，否则一个面板会忽然少一只。
+PICK_PRIORITY = ["主线强攻", "放量上攻", "优选蓄势"]
+
+
+def _pick_order(picks: Dict[str, Any]) -> List[str]:
+    """按优先级排面板：主线强攻 → 放量上攻 → 优选蓄势，其余模板按原顺序跟在后面。"""
+    labels = [k for k in PICK_PRIORITY if k in picks]
+    labels += [k for k in picks if k not in labels]
+    return labels
+
 
 def _filter_pos(payload: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     """个股 → 它出现在哪张筛选面板、位置多少。
@@ -1152,7 +1167,9 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
     # 剔完为空则整块不印，不拿别的票补。
     mainline_keys = _mainline_keys(payload)
     pick_blocks = []
-    for label, block in picks.items():
+    seen_pick: Dict[str, str] = {}
+    for label in _pick_order(picks):
+        block = picks.get(label) or {}
         body = []
         dropped = 0
         for r in block.get("rows", []):
@@ -1168,6 +1185,19 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
                 for x in [r.get("code") or "", r.get("sector") or "", "/".join(idx_themes)]
                 if x
             )
+            name_key = str(r.get("name") or "")
+            if name_key and name_key in seen_pick:
+                body.append(
+                    "<tr>"
+                    f"<td class='rk'>{_esc(str(len(body) + 1))}</td>"
+                    f"<td class='nm'><b>{_esc(r['name'])}</b>"
+                    f"<span class='sub'>{_esc(sub)}</span></td>"
+                    f"<td class='num' colspan='2'>另见「{_esc(seen_pick[name_key])}」</td>"
+                    "</tr>"
+                )
+                continue
+            if name_key:
+                seen_pick[name_key] = label
             body.append(
                 "<tr>"
                 f"<td class='rk'>{_esc(str(len(body) + 1))}</td>"
@@ -1197,7 +1227,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
         f"<h2>第三方信源选股参考</h2>{''.join(pick_blocks)}" if pick_blocks else ""
     )
 
-    renqi_section = _renqi_html(payload)
+    renqi_section = _renqi_html(payload, seen_pick)
 
     # 标题下面必须交代口径：读者看到「13 家涨停」会默认这是这条线的全部涨停，
     # 实际是连板网按题材归位后的当日涨停股数——一只票只归一条线，未归类与事件
