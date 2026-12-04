@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import random
 import re
 import subprocess
@@ -41,23 +42,24 @@ OUT_DEFAULT = Path("data/theme_pool/pool.json")
 UA = "Mozilla/5.0 (compatible; HorizonDigest/1.0; +https://github.com/kennyneverland/Horizon)"
 
 # 串行抓取。lianban 按出口 IP 限流，并发只会更快撞 429。
-# 2026-12-03 确认的规则：每个出口 IP 每天只能浏览 40 个题材页，这是「日配额」，
-# 不是频率限制——撞到 429 说明当天配额已经用完，冷却多久都不会恢复。
-# 所以节奏不是关键，把 40 个配额尽量用在没抓过的题材上才是关键。
-SPACING = 2.0
-# 429 后短暂停顿再确认一次，避免偶发的单次 429 把整晚误停。
-COOLDOWN = 12.0
-# 单页只打一次：日配额下重试等于白白吃掉另一个题材的额度，
-# 失败的题材 fetched_at 不更新，明晚自动排最前，交给明天更划算。
+# 2026-12-04 按两晚 Actions 日志改口径：429 是「滚动窗口限流」，不是日配额。
+# 证据是 01:31 那趟——同一 IP 上第 6 个题材撞 429，等 12 秒后第 8 个抓成功，
+# 第 12、13 个才又撞。日配额用完不会有这种中间成功。
+# 旧版按「日配额」把连续 2 次 429 当今天没额度、整轮退出，两晚各只抓了 8 个和 10 个。
+SPACING = 2.5
+# 429 退避阶梯：逐档加长后重抓同一页。四档用完仍 429 才认这一轮到头。
+# 12 秒太短（旧 COOLDOWN），撞完就退会让整晚只推进十几个题材。
+BACKOFF = (20.0, 45.0, 90.0, 180.0)
+# 单页只打一次：重试等于再吃一次窗口配额，失败的题材 fetched_at 不更新，
+# 明晚自动排最前，交给明天更划算。
 ATTEMPTS = 1
 RETRY_WAIT = 6.0
 TIMEOUT = 30.0
 # 每抓多少个题材落一次盘，进程被杀也能续。
 FLUSH_EVERY = 10
-# 每个出口 IP 每天的题材页配额。列表页占 1 个请求，再留 1 个余量给确认重试。
-DAILY_QUOTA = 40
-# 单轮默认抓多少个：配额减列表页、减 1 个余量。
-BATCH_DEFAULT = DAILY_QUOTA - 2
+# 单轮排多少个题材：仍然按 38 个排队，实际抓多少由 429 退避决定。
+# 不再假设「每 IP 每天 40 页」的硬配额——两晚日志里两个新 IP 都只到 8～10 页。
+BATCH_DEFAULT = 38
 
 _THEME_LINK_RE = re.compile(r'href="(/ticai/[a-z0-9]+-[0-9a-f]{4}\.html)"[^>]*>(.*?)</a>', re.S)
 _LINK_LABEL_RE = re.compile(r"^(.*?)热度第(\d+)\s*·\s*(\d+)只")
@@ -214,7 +216,9 @@ def _jsonld_listed(html: str) -> List[Tuple[str, str]]:
     return []
 
 
-def parse_theme(html: str) -> Tuple[List[str], List[Tuple[str, str]], Optional[int], str]:
+def parse_theme(
+    html: str, known: Optional[Dict[str, str]] = None
+) -> Tuple[List[str], List[Tuple[str, str]], Optional[int], str, List[str]]:
     """题材页 → (强度序名字, [(code, name)] 完整名单, 页面声明的总数, 名单来源)。
 
     两个来源取更长的一份：完整名单区块（代码序、全量）优先，JSON-LD（前 100 条）
@@ -242,9 +246,9 @@ def parse_theme(html: str) -> Tuple[List[str], List[Tuple[str, str]], Optional[i
         src = ""
     if total is None and listed:
         total = len(listed)
-    # 两层兜底：完整名单区块里少数成员没有 /gu/ 链接（先进封装的华测检测、展芯股份
+    # 三层兜底：完整名单区块里少数成员没有 /gu/ 链接（先进封装的华测检测、展芯股份
     # 就是这样漏掉的，还连带强度序那一只掉了名次）。先用 JSON-LD 的代码补，
-    # 再用区块纯文本补名字，最后仍查不到代码的只告警不硬塞。
+    # 再用区块纯文本补名字，最后仍查不到代码的记进 unresolved，不当成员。
     if total and len(listed) < total:
         have_codes = {c for c, _ in listed}
         have_keys = {_key(n) for _, n in listed}
@@ -257,17 +261,48 @@ def parse_theme(html: str) -> Tuple[List[str], List[Tuple[str, str]], Optional[i
                 added += 1
         code_by_key = {_key(n): c for c, n in ld}
         code_by_key.update({_key(n): c for c, n in listed})
+        unresolved: List[str] = []
+        rescued = 0
         for name in _seg_text_names(html):
-            if _key(name) in code_by_key:
+            key = _key(name)
+            if key in code_by_key:
+                continue
+            # 第三层兜底：池子里别的题材已经收录过这只票，直接借它的代码。
+            # 两晚日志里「中化国际」「神马股份」「贝特瑞」这类老票每页都在报查不到
+            # 代码，其实是这些行没给 /gu/ 链接，不是票不存在。
+            code = (known or {}).get(key) or ""
+            if code and code not in have_codes:
+                listed.append((code, name))
+                have_codes.add(code)
+                have_keys.add(key)
+                code_by_key[key] = code
+                rescued += 1
                 continue
             print(
                 f"::warning::pool: 名单里有「{name}」但查不到代码，先跳过",
                 file=sys.stderr,
             )
-            code_by_key[_key(name)] = ""
-        if added:
-            src = f"{src}+ld" if src else "ld"
-    return ranked, listed, total, src
+            unresolved.append(name)
+            code_by_key[key] = ""
+        if added or rescued:
+            tag = "+ld" if added else ""
+            tag += "+known" if rescued else ""
+            src = f"{src}{tag}" if src else tag.lstrip("+")
+    else:
+        unresolved = []
+    return ranked, listed, total, src, unresolved
+
+
+def code_index(themes: Dict[str, Any]) -> Dict[str, str]:
+    """池子里已知的 名字→代码，用来补完整名单里没有 /gu/ 链接的成员。"""
+    idx: Dict[str, str] = {}
+    for entry in themes.values():
+        for member in (entry or {}).get("members") or []:
+            code = member.get("code")
+            key = _key(member.get("name") or "")
+            if code and key:
+                idx.setdefault(key, code)
+    return idx
 
 
 def merge(ranked: Sequence[str], listed: Sequence[Tuple[str, str]]) -> List[Dict[str, Any]]:
@@ -316,16 +351,14 @@ def save(path: Path, doc: Dict[str, Any]) -> None:
     tmp.replace(path)
 
 
-# 连续这么多次 429 就停本轮。日配额制下 429 就是「今天没额度了」的信号，
-# 再撞只会白耗请求，连续 2 次确认即停。
-# 原先的冷却续抓（COOL_WAIT/COOL_ROUNDS）已删除：日配额不会因为等待而恢复，
-# 睡 15 分钟再抓只会拿到同一个 429，白占 job 时间。
-BREAKER = 2
+# 429 一律走 BACKOFF 退避后重抓同一页，退避用尽才停本轮（见 crawl）。
 # 请求间隔加 0–0.8 秒抖动，固定 1 秒的节奏更容易被识别成爬虫。
 JITTER = 0.8
 # 少于这个题材数说明限流吃掉太多，不提交残缺池子：补涨候选会大面积缺题材，
 # 比不更新更糟——上一版至少是完整的，晚报能继续用。
 MIN_THEMES = 600
+# 连续这么多轮都补不齐就不再排队首：页面本身截断（275/293），再抓也没用。
+STUBBORN = 3
 
 
 def is_incomplete(entry: Optional[Dict[str, Any]]) -> bool:
@@ -385,48 +418,46 @@ def crawl(
     """抓一轮，返回 (成功数, 失败行, 是否因连续 429 提前停)。"""
     done = 0
     failed_rows: List[Dict[str, Any]] = []
-    cooldown_until = 0.0
-    consecutive_429 = 0
     total = len(rows)
+    known = code_index(themes)
     for i, row in enumerate(rows, start=1):
         name, slug = row["name"], row["slug"]
-        if cooldown_until > time.monotonic():
-            time.sleep(cooldown_until - time.monotonic())
 
         html = ""
-        for attempt in range(1, ATTEMPTS + 1):
+        strikes = 0
+        while True:
             try:
                 html = fetch(BASE + slug)
                 break
             except urllib.error.HTTPError as exc:
                 if exc.code == 429:
-                    # 429 不重试：冷却期内再打只会加深限流，交给补抓轮。
-                    consecutive_429 += 1
-                    cooldown_until = time.monotonic() + COOLDOWN
-                    print(
-                        f"[{i}/{total}] {name}: 429（当天配额可能已用完），确认 {COOLDOWN}s",
-                        file=sys.stderr,
-                    )
-                    if consecutive_429 >= BREAKER:
+                    if strikes >= len(BACKOFF):
                         print(
-                            f"::warning::pool: 连续 {consecutive_429} 次 429，停止本轮"
-                            f"（本轮已抓 {done} 个），交给下一轮",
+                            f"::warning::pool: {name} 撞满 {strikes} 档退避仍是 429，"
+                            f"停止本轮（本轮已抓 {done} 个），交给下一轮",
                             file=sys.stderr,
                         )
                         return done, failed_rows, True
-                    break
+                    wait = BACKOFF[strikes]
+                    strikes += 1
+                    print(
+                        f"[{i}/{total}] {name}: 429，退避 {wait:.0f}s 后重抓（第 {strikes} 档）",
+                        file=sys.stderr,
+                    )
+                    time.sleep(wait)
+                    continue
                 print(f"[{i}/{total}] {name}: HTTP {exc.code}", file=sys.stderr)
+                break
             except Exception as exc:  # noqa: BLE001 - 单页失败不挡整趟
                 print(f"[{i}/{total}] {name}: {exc}", file=sys.stderr)
-            if attempt < ATTEMPTS:
-                time.sleep(RETRY_WAIT)
+                break
 
         if not html:
             failed_rows.append(row)
             time.sleep(spacing)
             continue
 
-        ranked, listed, found, src = parse_theme(html)
+        ranked, listed, found, src, unresolved = parse_theme(html, known)
         members = merge(ranked, listed)
         if not members:
             # 限流时 lianban 会返回没有名单的 stub 页，不当成空题材。
@@ -463,6 +494,11 @@ def crawl(
                 "未对上的掉到代码序",
                 file=sys.stderr,
             )
+        complete = len(members) >= declared
+        # 截断名单再抓也补不齐（页面自己只给 275/293），连续几轮没长进就退出队首，
+        # 否则那 57 个顽固 incomplete 会一直吃掉每晚仅有的十几个抓取名额，
+        # 700 多个没抓过的题材永远轮不到。
+        streak = 0 if complete else int((themes.get(name) or {}).get("miss_streak") or 0) + 1
         themes[name] = {
             "slug": slug,
             "heat": row["heat"],
@@ -471,7 +507,9 @@ def crawl(
             "ranked_miss": ranked_miss,
             # 名单来源与是否拿全：pool.json 里直接可查，不用再拿 total 和 len 现算。
             "src": src,
-            "complete": len(members) >= declared,
+            "complete": complete,
+            "miss_streak": streak,
+            "unresolved": unresolved,
             "members": members,
             # 每晚按这个时间排队：抓失败的不会更新，明晚自动还排最前。
             "fetched_at": datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
@@ -481,7 +519,12 @@ def crawl(
                 f"[{i}/{total}] {name}: 只拿到 {len(members)}/{declared} 只（src={src}），明晚重抓",
                 file=sys.stderr,
             )
-        consecutive_429 = 0
+        if unresolved:
+            print(
+                f"[{i}/{total}] {name}: {len(unresolved)} 个名字查不到代码"
+                f"（{'、'.join(unresolved[:5])}），未计入成员",
+                file=sys.stderr,
+            )
         done += 1
         if (done + len(failed_rows)) % 20 == 0:
             print(
@@ -497,6 +540,31 @@ def crawl(
             _git_commit(out, f"chore(theme-pool): 中间提交 {done} 个题材")
         time.sleep(spacing + random.uniform(0, JITTER))
     return done, failed_rows, False
+
+
+def _step_summary(built: int, themes: Dict[str, Any], before: int, still: int,
+                  tripped: bool, failed: int, backlog: int) -> None:
+    """把本轮效果写进 Actions 运行页，不用登录也能看到。"""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    stubborn = sum(
+        1 for e in themes.values()
+        if is_incomplete(e) and int(e.get("miss_streak") or 0) >= STUBBORN
+    )
+    unresolved = sum(len(e.get("unresolved") or []) for e in themes.values())
+    try:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("### 题材池轮转\n\n")
+            fh.write(f"- 本轮抓到 **{built}** 个题材，失败 {failed} 个")
+            fh.write("，429 退避用尽提前收工\n" if tripped else "\n")
+            fh.write(f"- 池内 **{len(themes)}** 个题材，incomplete **{still}** 个"
+                     f"（本轮前 {before}，补全 {before - still} 个）\n")
+            fh.write(f"- 顽固 incomplete（miss_streak≥{STUBBORN}）{stubborn} 个，已不再排队首\n")
+            fh.write(f"- 查不到代码的名字累计 {unresolved} 个\n")
+            fh.write(f"- 剩余未抓 {backlog} 个\n")
+    except Exception as exc:  # noqa: BLE001 - 写不了摘要不该影响抓取
+        print(f"pool: step summary skipped ({exc})", file=sys.stderr)
 
 
 def main() -> int:
@@ -517,7 +585,7 @@ def main() -> int:
         "--batch",
         type=int,
         default=BATCH_DEFAULT,
-        help="本次只抓最久没更新的 N 个题材，0=不限（日配额 40，默认每晚 38 个）",
+        help="本次只抓最久没更新的 N 个题材，0=不限（默认每晚排 38 个，实际受 429 退避限制）",
     )
     args = ap.parse_args()
 
@@ -544,20 +612,23 @@ def main() -> int:
         rows = [r for r in rows if is_incomplete(themes.get(r["name"]))]
         print(f"incomplete: {len(rows)} themes", file=sys.stderr)
 
-    # 排序决定「今晚抓谁」，三级优先：
-    # 1. 成员数不足的最前——这类题材的补涨候选是错的，比没抓到更糟，
-    #    不能让它按 fetched_at 慢慢轮回来（大题材每次重抓都可能再截断）；
-    # 2. 没有 fetched_at 的（新题材、旧版池子）；
-    # 3. 抓取时间最早的。
+    # 排序决定「今晚抓谁」，四级优先：
+    # 1. 成员数不足且还没反复失手的——这类题材的补涨候选是错的，比没抓到更糟；
+    # 2. 已完整的，按 fetched_at 轮转；
+    # 3. 连续 STUBBORN 轮都补不齐的（页面自己截断，再抓也没用）排到最后，
+    #    否则它们永远占着队首，700 多个没抓过的题材一晚也轮不到一个。
     # 抓失败的 fetched_at 不更新，明晚自动还排最前——这就是每晚跑能自愈的原因。
     # --refresh 时 themes 已被清空，排序 key 全为空串，稳定排序保持热度序。
-    todo = sorted(
-        rows,
-        key=lambda r: (
-            0 if is_incomplete(themes.get(r["name"])) else 1,
-            (themes.get(r["name"]) or {}).get("fetched_at") or "",
-        ),
-    )
+    def _priority(name: str) -> tuple:
+        entry = themes.get(name) or {}
+        stamp = entry.get("fetched_at") or ""
+        if not is_incomplete(entry):
+            return (1, stamp)
+        if int(entry.get("miss_streak") or 0) >= STUBBORN:
+            return (2, stamp)
+        return (0, stamp)
+
+    todo = sorted(rows, key=lambda r: _priority(r["name"]))
     backlog = max(0, len(todo) - args.batch) if args.batch else 0
     if args.batch:
         todo = todo[: args.batch]
@@ -571,7 +642,7 @@ def main() -> int:
     flush()
     if tripped:
         print(
-            "pool: 撞到 429，本出口 IP 当天配额已用完；已抓部分已提交，明晚自动续抓",
+            "pool: 撞满 4 档退避仍是 429，本轮收工；已抓部分已提交，明晚自动续抓",
             file=sys.stderr,
         )
     failed = len(failed_rows)
@@ -587,6 +658,7 @@ def main() -> int:
         f"补全 {gained} 个）, built={done} backlog={backlog} failed={failed} -> {out}",
         file=sys.stderr,
     )
+    _step_summary(done, themes, before, still, tripped, failed, backlog)
     if (
         args.refresh
         and not args.limit
