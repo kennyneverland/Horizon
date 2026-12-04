@@ -1,0 +1,55 @@
+{
+ "date": "20261204",
+ "fetched_at": "2026-12-04T09:40:01+08:00",
+ "today": {
+  "sealed_open": 21,
+  "broken_open": 9,
+  "auction": 11,
+  "total_sealed": 21,
+  "total_broken": 9,
+  "heights": {
+   "2": 10,
+   "1": 9,
+   "3": 2
+  },
+  "max_board": 3,
+  "top_boards": [
+   {
+    "name": "大唐电信",
+    "code": "600198",
+    "lbc": 3,
+    "hybk": "通信设备"
+   },
+   {
+    "name": "格尔软件",
+    "code": "603232",
+    "lbc": 3,
+    "hybk": "软件开发"
+   },
+   {
+    "name": "神州信息",
+    "code": "000555",
+    "lbc": 2,
+    "hybk": "IT服务Ⅱ"
+   },
+   {
+    "name": "恒宝股份",
+    "code": "002104",
+    "lbc": 2,
+    "hybk": "通信设备"
+   },
+   {
+    "name": "江南化工",
+    "code": "002226",
+    "lbc": 2,
+    "hybk": "化学制品"
+   },
+   {
+    "name": "电科网安",
+    "code": "002268",
+    "lbc": 2,
+    "hybk": "计算机设"
+   }
+  ]
+ }
+}
