@@ -194,6 +194,31 @@ def upload_oss(path: Path, key_prefix: str = "horizon/") -> str:
 
 
 # ---------------------------------------------------------------- 截图
+def _verify_public(url: str):
+    """推之前先确认这张图公网真的能取到。
+
+    2026-12-04 早报长图那一步是绿的，人却没收到图。push_image 只看 Server酱
+    返回的 code==0，图片 URL 能不能打开没人验——OSS 传完返回地址、接口收下、
+    回 0，三点齐了就算成功，微信端取不到图也只会变成「用户看不到」。
+    """
+    req = urllib.request.Request(
+        url, method="GET", headers={"User-Agent": "HorizonDigest/1.0"}
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            body = resp.read(2048)
+            if resp.status != 200:
+                return False, f"HTTP {resp.status}"
+            if not ctype.startswith("image/"):
+                return False, f"Content-Type={ctype or '空'}"
+            if not body:
+                return False, "正文为空"
+            return True, ctype
+    except Exception as exc:  # noqa: BLE001 - 取不到就是不可达
+        return False, f"{type(exc).__name__}: {exc}"
+
+
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -419,6 +444,25 @@ def _quota_exhausted(detail: str) -> bool:
     return "40001" in detail
 
 
+def _push_summary(endpoints: int, images: int, results: list) -> None:
+    """把「几条地址、几张图、每条的结果」写进运行页。
+
+    早报长图那一步跑了 18 分钟全绿，人却没收到图，事后只能下载 log zip 才
+    看得到每一行；写进 step summary 就不用再翻日志。
+    """
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("### 长图推送\n\n")
+            fh.write(f"- 图片 **{images}** 张，推送地址 **{endpoints}** 条\n")
+            for index, state in results:
+                fh.write(f"- 第 {index} 条：{state}\n")
+    except Exception as exc:  # noqa: BLE001 - 摘要写不了不该影响推送
+        print(f"push summary skipped ({exc})", file=sys.stderr)
+
+
 def push_image(targets: str, title: str, image_urls, link: str = "", banners_path=None) -> bool:
     """Server酱 只认 Markdown：正文一行一张图，微信里点开就是长图。
 
@@ -438,6 +482,7 @@ def push_image(targets: str, title: str, image_urls, link: str = "", banners_pat
     banners = _load_banners(banners_path) if banners_path else []
     print(f"push: {len(ends)} endpoints, {len(banners)} banners")
     delivered = 0
+    results: list = []
     for index, endpoint in enumerate(ends):
         banner = banners[index] if index < len(banners) else ""
         if banner and "*" not in banner:
@@ -458,6 +503,9 @@ def push_image(targets: str, title: str, image_urls, link: str = "", banners_pat
             except Exception:  # noqa: BLE001
                 pass
             print(f"push[{index + 1}/{len(ends)}]: failed HTTP {exc.code} {detail}", file=sys.stderr)
+            results.append(
+                (index + 1, "额度用尽" if _quota_exhausted(detail) else f"接口异常 HTTP {exc.code}")
+            )
             if _quota_exhausted(detail):
                 print(
                     f"push[{index + 1}/{len(ends)}]: 该推送地址当日额度已用尽"
@@ -468,8 +516,10 @@ def push_image(targets: str, title: str, image_urls, link: str = "", banners_pat
             continue
         ok = doc.get("code") == 0
         print(f"push[{index + 1}/{len(ends)}]: {'ok' if ok else 'failed'} {doc.get('message', '')}")
+        results.append((index + 1, "ok" if ok else f"接口拒绝 {doc.get('message', '')}"))
         if ok:
             delivered += 1
+    _push_summary(len(ends), len(urls), results)
     return delivered == len(ends)
 
 
@@ -522,6 +572,17 @@ def main(argv: Optional[list] = None) -> int:
     urls = [upload_oss(path, key_prefix=args.key_prefix) for path in paths]
     for u in urls:
         print(f"upload: {u}")
+    # 图片得先能公网取到，再谈推送：不然 Server酱 收下、步骤变绿、用户看不到。
+    bad = []
+    for u in urls:
+        ok, detail = _verify_public(u)
+        print(f"verify: {'ok' if ok else 'FAIL'} {detail} {u}")
+        if not ok:
+            bad.append((u, detail))
+    if bad:
+        for u, detail in bad:
+            print(f"::error::长图不可公网访问（{detail}）：{u}", file=sys.stderr)
+        return 1
     return 0 if push_image(targets, args.title, urls, args.url or "", args.banners) else 1
 
 
