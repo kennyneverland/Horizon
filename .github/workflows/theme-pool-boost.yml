@@ -1,0 +1,49 @@
+name: Theme Pool Boost
+# 2026-12-05 上午补抓：6 趟 x 40 题材，与 theme-pool 共用 concurrency group，串行不并发。
+# 08:10 / 08:50 / 09:30 / 10:10 / 10:50 / 11:30（北京）。跑完可删本文件。
+on:
+  schedule:
+    - cron: "10 0 * * *"
+    - cron: "50 0 * * *"
+    - cron: "30 1 * * *"
+    - cron: "10 2 * * *"
+    - cron: "50 2 * * *"
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+concurrency:
+  group: theme-pool
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build theme pool
+        env:
+          BATCH: ${{ inputs.batch || '40' }}
+          SPACING: "3.5"
+        run: |
+          set -euo pipefail
+          python scripts/build_theme_pool.py --batch "$BATCH" --spacing "$SPACING" --commit-every 20
+      - name: Commit pool
+        run: |
+          set -euo pipefail
+          [ -f data/theme_pool/pool.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q --depth=1 origin main
+            git reset -q --mixed FETCH_HEAD
+            git add data/theme_pool/pool.json
+            git diff --cached --quiet && exit 0
+            git commit -q -m "chore(theme-pool): 上午补抓轮转更新"
+            git push -q origin HEAD:main && exit 0
+            sleep 3
+          done
+          exit 1
