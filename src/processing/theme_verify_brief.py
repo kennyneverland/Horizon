@@ -15,7 +15,7 @@ theme_verify 里的 verify_theme 回答「这条线今天有没有真增量」�
 from __future__ import annotations
 
 import difflib
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Tuple
 
 
 def _tv():
@@ -97,6 +97,23 @@ _CONCLUSIONS: Dict[str, Tuple[str, str]] = {
     "adverse": ("转弱", "若随后出现中标、订单、获批等新增事实，则本结论推翻"),
     "none": ("待观察", "若连续两个交易日仍无新增事实，则按不成立处理"),
 }
+
+# 块尾一次性印出的推翻条件，按三态顺序列，不随当天行情变。
+FALSIFY_NOTE = (
+    "推翻条件：增量→若明日出现监管、砍单、跌价等反向消息；"
+    "反向→若随后出现中标、订单、获批等新增事实；"
+    "无新消息→连续两日仍无新增，按不成立处理。"
+)
+
+
+def conclusion_of(state: Any) -> str:
+    """三态 → 一句结论（成立／转弱／待观察）。未知态给空串，不编结论。"""
+    return _CONCLUSIONS.get(str(state or ""), ("", ""))[0]
+
+
+def falsify_of(state: Any) -> str:
+    """三态 → 对应的推翻条件。未知态给空串。"""
+    return _CONCLUSIONS.get(str(state or ""), ("", ""))[1]
 
 
 def verify_brief(
