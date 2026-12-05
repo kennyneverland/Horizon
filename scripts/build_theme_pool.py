@@ -244,6 +244,39 @@ def _jsonld_listed(html: str) -> List[Tuple[str, str]]:
     return []
 
 
+_EM_SUGGEST = "https://searchapi.eastmoney.com/api/suggest/get"
+_A_KINDS = ("深A", "沪A", "京A", "科创板", "创业板")
+
+
+def resolve_codes(names: List[str]) -> Dict[str, Dict[str, Any]]:
+    """按名字反查代码：页面那行没有个股链接时，用东财搜索兜底。
+
+    只认完全同名的 A 股条目。名字相似的另一只票混进名单，比缺一只更糟，所以
+    宁可不对。单条失败只写日志，不影响建池。
+    """
+    out: Dict[str, Dict[str, Any]] = {}
+    for name in names or []:
+        q = urllib.parse.urlencode({"input": name, "type": "14", "count": "5"})
+        try:
+            req = urllib.request.Request(f"{_EM_SUGGEST}?{q}", headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                doc = json.loads(resp.read().decode("utf-8", "replace"))
+        except Exception as exc:  # noqa: BLE001 - 兜底失败就留空
+            print(f"resolve({name}) failed: {exc}", file=sys.stderr)
+            continue
+        rows = (doc.get("QuotationCodeTable") or {}).get("Data") or []
+        for row in rows:
+            if str(row.get("Name") or "").strip() != name:
+                continue
+            code = str(row.get("Code") or "").strip()
+            kind = str(row.get("SecurityTypeName") or "")
+            if len(code) == 6 and code.isdigit() and kind in _A_KINDS:
+                out[name] = {"name": name, "code": code}
+                break
+        time.sleep(0.2)
+    return out
+
+
 def parse_theme(
     html: str, known: Optional[Dict[str, str]] = None
 ) -> Tuple[List[str], List[Tuple[str, str]], Optional[int], str, List[str]]:
@@ -533,6 +566,18 @@ def crawl(
 
         hit_ranks = {m["rank"] for m in members if m.get("rank")}
         ranked_miss = [n for i, n in enumerate(ranked, start=1) if i not in hit_ranks]
+        # 名字取到了、页面那行却没有个股链接（敷尔佳、康比特这类），按名字反查一次。
+        # 查不到仍留在 unresolved，不当成员。
+        if unresolved:
+            got = resolve_codes(unresolved)
+            if got:
+                known_codes = {m.get("code") for m in members}
+                for hit in got.values():
+                    if hit["code"] in known_codes:
+                        continue
+                    members.append({"name": hit["name"], "code": hit["code"], "rank": None})
+                unresolved = [n for n in unresolved if n not in got]
+                print(f"[{i}/{total}] {name}: 反查补回 {len(got)} 只，剩 {len(unresolved)} 条", file=sys.stderr)
         declared = found or len(members)
         # 强度序那一段是最容易静默丢掉的信息：抽不到就整份名单退化成代码序，
         # 抽到了但名字对不上就会掉到后面。两种都得当晚就能在日志里看到。

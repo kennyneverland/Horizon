@@ -60111,9 +60111,7 @@
    "src": "seg+ld+known",
    "complete": false,
    "miss_streak": 2,
-   "unresolved": [
-    "康比特"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "天源迪科",
@@ -61068,6 +61066,11 @@
     {
      "name": "中控技术",
      "code": "688777",
+     "rank": null
+    },
+    {
+     "name": "康比特",
+     "code": "920429",
      "rank": null
     }
    ],
@@ -64049,9 +64052,7 @@
    "src": "seg+ld+known",
    "complete": false,
    "miss_streak": 2,
-   "unresolved": [
-    "同力股份"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "北纬科技",
@@ -64937,6 +64938,11 @@
      "name": "奥迪威",
      "code": "920491",
      "rank": null
+    },
+    {
+     "name": "同力股份",
+     "code": "920599",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-04T16:46:19+08:00"
@@ -65506,10 +65512,7 @@
    "src": "seg+known",
    "complete": false,
    "miss_streak": 2,
-   "unresolved": [
-    "瑞尔竞达",
-    "一诺威"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "金丹科技",
@@ -66966,6 +66969,16 @@
      "code": "688087",
      "rank": null,
      "code_source": "supplement"
+    },
+    {
+     "name": "瑞尔竞达",
+     "code": "920191",
+     "rank": null
+    },
+    {
+     "name": "一诺威",
+     "code": "920261",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-04T16:46:24+08:00"
@@ -67692,9 +67705,7 @@
    "src": "seg+ld+known",
    "complete": false,
    "miss_streak": 2,
-   "unresolved": [
-    "信诺维"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "金丹科技",
@@ -68750,6 +68761,11 @@
      "name": "凯大催化",
      "code": "920974",
      "rank": null
+    },
+    {
+     "name": "信诺维",
+     "code": "688837",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-04T16:46:28+08:00"
@@ -69355,9 +69371,7 @@
    "src": "seg+ld+known",
    "complete": false,
    "miss_streak": 2,
-   "unresolved": [
-    "爱伦医疗"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "法狮龙",
@@ -70355,6 +70369,11 @@
      "code": "688581",
      "rank": null,
      "code_source": "supplement"
+    },
+    {
+     "name": "爱伦医疗",
+     "code": "920050",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-04T16:46:35+08:00"
@@ -82290,9 +82309,7 @@
    "src": "seg+ld+known",
    "complete": false,
    "miss_streak": 3,
-   "unresolved": [
-    "一诺威"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "金丹科技",
@@ -83032,6 +83049,11 @@
     {
      "name": "凯大催化",
      "code": "920974",
+     "rank": null
+    },
+    {
+     "name": "一诺威",
+     "code": "920261",
      "rank": null
     }
    ],
@@ -109298,9 +109320,7 @@
    "src": "seg+ld",
    "complete": false,
    "miss_streak": 1,
-   "unresolved": [
-    "康比特"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "皇台酒业",
@@ -109887,6 +109907,11 @@
      "code": "603919",
      "rank": null,
      "code_source": "supplement"
+    },
+    {
+     "name": "康比特",
+     "code": "920429",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-04T16:53:18+08:00"
@@ -120326,16 +120351,7 @@
    "src": "seg+ld+known",
    "complete": true,
    "miss_streak": 0,
-   "unresolved": [
-    "敷尔佳",
-    "澳华内镜",
-    "西山科技",
-    "北芯生命",
-    "爱伦医疗",
-    "海圣医疗",
-    "百瑞吉",
-    "锦波生物"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "东方海洋",
@@ -121860,6 +121876,46 @@
      "code": "688581",
      "rank": null,
      "norm": "安杰思"
+    },
+    {
+     "name": "敷尔佳",
+     "code": "301371",
+     "rank": null
+    },
+    {
+     "name": "澳华内镜",
+     "code": "688212",
+     "rank": null
+    },
+    {
+     "name": "西山科技",
+     "code": "688576",
+     "rank": null
+    },
+    {
+     "name": "北芯生命",
+     "code": "688712",
+     "rank": null
+    },
+    {
+     "name": "爱伦医疗",
+     "code": "920050",
+     "rank": null
+    },
+    {
+     "name": "海圣医疗",
+     "code": "920166",
+     "rank": null
+    },
+    {
+     "name": "百瑞吉",
+     "code": "920201",
+     "rank": null
+    },
+    {
+     "name": "锦波生物",
+     "code": "920982",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-04T23:19:02+08:00"
@@ -126903,12 +126959,7 @@
    "src": "jsonld+known",
    "complete": true,
    "miss_streak": 0,
-   "unresolved": [
-    "爱伦医疗",
-    "海圣医疗",
-    "百瑞吉",
-    "鹿得医疗"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "新产业",
@@ -127557,6 +127608,26 @@
      "code": "920992",
      "rank": null,
      "norm": "中科美菱"
+    },
+    {
+     "name": "爱伦医疗",
+     "code": "920050",
+     "rank": null
+    },
+    {
+     "name": "海圣医疗",
+     "code": "920166",
+     "rank": null
+    },
+    {
+     "name": "百瑞吉",
+     "code": "920201",
+     "rank": null
+    },
+    {
+     "name": "鹿得医疗",
+     "code": "920278",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-04T23:32:00+08:00"
@@ -138928,9 +138999,7 @@
    "src": "seg+ld+known",
    "complete": true,
    "miss_streak": 0,
-   "unresolved": [
-    "敷尔佳"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "飞亚达",
@@ -140547,6 +140616,11 @@
      "code": "920419",
      "rank": null,
      "norm": "路斯股份"
+    },
+    {
+     "name": "敷尔佳",
+     "code": "301371",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-05T00:31:09+08:00"
@@ -140560,9 +140634,7 @@
    "src": "seg+ld+known",
    "complete": true,
    "miss_streak": 0,
-   "unresolved": [
-    "梓橦宫"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "好当家",
@@ -141304,6 +141376,11 @@
      "code": "920208",
      "rank": null,
      "norm": "青矩技术"
+    },
+    {
+     "name": "梓橦宫",
+     "code": "920566",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-05T00:31:15+08:00"
@@ -160198,9 +160275,7 @@
    "src": "seg+ld+known",
    "complete": true,
    "miss_streak": 0,
-   "unresolved": [
-    "信诺维"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "斯菱智驱",
@@ -161041,6 +161116,11 @@
      "code": "920285",
      "rank": null,
      "norm": "远大健科"
+    },
+    {
+     "name": "信诺维",
+     "code": "688837",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-05T09:28:38+08:00"
@@ -177021,12 +177101,7 @@
    "src": "seg+ld+known",
    "complete": true,
    "miss_streak": 0,
-   "unresolved": [
-    "信诺维",
-    "星昊医药",
-    "梓橦宫",
-    "德源药业"
-   ],
+   "unresolved": [],
    "members": [
     {
      "name": "莱美药业",
@@ -178306,6 +178381,26 @@
      "code": "920982",
      "rank": null,
      "norm": "锦波生物"
+    },
+    {
+     "name": "信诺维",
+     "code": "688837",
+     "rank": null
+    },
+    {
+     "name": "星昊医药",
+     "code": "920017",
+     "rank": null
+    },
+    {
+     "name": "梓橦宫",
+     "code": "920566",
+     "rank": null
+    },
+    {
+     "name": "德源药业",
+     "code": "920735",
+     "rank": null
     }
    ],
    "fetched_at": "2026-12-05T10:25:04+08:00"
@@ -205504,5 +205599,5 @@
   }
  },
  "theme_count": 759,
- "unresolved_total": 27
+ "unresolved_total": 0
 }
