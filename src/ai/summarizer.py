@@ -792,6 +792,10 @@ class DailySummarizer:
             logger.info("Cross matrix: 晚报三类桶为空，跳过（早报题材 %d 个）", len(themes))
             return ""
         block = next_day.render_matrix(result)
+        # 四列核验块接在坐标块后面：坐标回答「有没有新闻」，它回答「结论与证据」。
+        verify_block = next_day.render_verify_block(result)
+        if verify_block:
+            block = block.rstrip() + "\n\n" + verify_block
         # 三态分布落盘，便于回看「晚报点的线第二天到底有没有事」。落盘失败不影响早报。
         dist = theme_verify.summarize(result)
         theme_verify.dump(date, result)

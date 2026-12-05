@@ -332,11 +332,13 @@ def _plan_slices(marks: list, total: int, max_h: int) -> list:
 
 DETAILS_JS = """() => {
     // <details> 在静态截图里只露出 summary，长图上就成了一个写着「参考链接」
-    // 「标签」的空框（2026-12-04 早报长图就是这样）。标签展开显示内容，与微信
-    // 文字版一致；参考链接直接删掉：文字版本来就没有这一块，读者也不需要一串 URL。
+    // 「标签」的空框。这两块都直接删掉（2026-12-05 起标签也删）：标签是英文
+    // hashtag，对读者意义不大；参考链接文字版本来就没有，读者也不需要一串 URL。
     document.querySelectorAll('details').forEach(d => {
         const label = ((d.querySelector('summary') || {}).textContent || '').trim();
-        if (label === '参考链接') {
+        // 标签与参考链接在长图里都直接删掉：标签是英文 hashtag，对中文读者意义不大；
+        // 参考链接文字版本来就没有，读者也不需要一串 URL。
+        if (['参考链接', '标签', 'Tags', 'References'].includes(label)) {
             d.remove();
         } else {
             d.open = true;
