@@ -97,6 +97,7 @@
 - 东财 push2.eastmoney.com 对本地与云端 IP 均返回 502，不要重试。改用 datacenter.eastmoney.com（行业）与 emweb.securities.eastmoney.com（主营），两者均可用
 - Windows 命令行 -c 中：中文可写，但竖线、大于号、与号、等号、反引号会破坏解析；含这些字符的字符串用 chr() 拼
 - 抓取脚本必须「拿到数据才写、与旧缓存合并」，曾因空结果写回覆盖掉 2373 条行业数据
+- **中文检索不要用 findstr**：无 BOM 的 UTF-8 中文文件会被它判成二进制直接跳过；`findstr /S` 配通配符路径（`src\*.py`）也会漏。曾因此把 `gain10`（price_stage.py:164-171）与 `board_in`／`board_out`（post_market.py:2183-2184）误判为“零命中”。中文检索统一用 python 遍历文件；搜不到不等于不存在，要换工具复验
 - git push 被 CI 提交挡下时，先 pull --rebase origin main 再推
 - **版本表是 CI 硬闸**：改动 src/ 下任一被 docs/version-table.md 收录的文件后，必须先跑 python scripts/version_table.py --write 再提交，否则 ci.yml:24 的 --check 会失败。2026-12-05 已因漏跑导致 #166 起 114 次 CI 全红，且 version-table 排在第一个 blocking step，后面的 workflow_contract 与 11 组 pytest 全部 skipped，从未执行
 
