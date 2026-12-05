@@ -61,3 +61,23 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+def record(codes, date, themes=None):
+    pool, prof, ind, terms = build()
+    cmap = collections.defaultdict(list)
+    for th, e in pool.items():
+        for m in (e.get('members') or []):
+            cmap[str(m.get('code'))].append(th)
+    tc = {}
+    n = 0
+    f = OUT.open('a', encoding='utf-8')
+    for c in [str(x) for x in codes]:
+        for th in (themes or cmap.get(c) or []):
+            if th not in tc:
+                ms = [str(m.get('code')) for m in ((pool.get(th) or {}).get('members') or [])]
+                tc[th] = tops(ms, ind)
+            t = classify(th, c, prof, ind, terms, tc[th])
+            f.write(json.dumps({'date': date, 'theme': th, 'code': c, 'tier': t}, ensure_ascii=False) + chr(10))
+            n = n + 1
+    f.close()
+    return n
