@@ -342,3 +342,10 @@
 - 性质：这是流程问题，不是技术问题。一个本地看起来正常的仓库，CI 红 114 次没人发现，说明**没有人看 CI 结论**，on: push 的检查只起装饰作用。
 - 修复：f4a3c77 重算版本表（只改 8 行数字）；docs/HANDOFF_GATE.md 五、踩坑记录加硬约束，六、本地环境加「提交前自检 --check」。#280（89d65df）三项全绿。
 - 待办：每次推送后主动看一次 Actions 结论；或把失败通知接出来（仓库已有 src/services/webhook.py 与 email.py，可接 workflow 失败事件），不要再依赖人工偶然发现。
+
+## 21. 影子记录口径修正（2026-12-05）
+
+- 旧文件里的 36,125 条不是候选票，是 main() 全池基线（30% 单一主导参数，unknown 39.4%）；另有 19 条 date=2026-12-05-test 是 ca4a761 的 record 验证数据。两者已清空（01f68e9）。
+- 口径：影子记录只认候选票。入口 src/orchestrator.py 的 _record_gate_shadow → src/ai/gate_shadow.record，取 items 的 metadata[ashare_themes][*][members]。全池分布与候选票分布不是一回事，混在一起回填得不出「早报选的票被分档后表现如何」。
+- 入库策略：log/gate_shadow.jsonl 已加 .gitignore 并 git rm --cached，按天累积不入库；历史保留在 caa33d8 / ca4a761。
+- 待办：①晚报脚本加 --out 或 --dryrun 开关，把 ledger/renqi/market_history 一并写进隔离目录，不再依赖先写真实目录再 checkout 还原；②gain10 取不到时写 null 并标 insufficient_data，回填跳过，不用空值污染 15-20 天样本。
