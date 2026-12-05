@@ -733,12 +733,15 @@ def _attach_fund_note(payload: Dict[str, Any], read: Any) -> None:
     try:
         import fundamentals as _fund
     except Exception:  # noqa: BLE001
+        print("fund_note: 0 只（fundamentals 未就绪）", file=sys.stderr)
         return
     try:
         rows = _fund.load_or_fetch()
     except Exception:  # noqa: BLE001
+        print("fund_note: 0 只（业绩面板拉取失败）", file=sys.stderr)
         return
     if not rows:
+        print("fund_note: 0 只（业绩面板为空）", file=sys.stderr)
         return
     codes = _name_code_map(payload)
     filled = 0
@@ -757,6 +760,8 @@ def _attach_fund_note(payload: Dict[str, Any], read: Any) -> None:
                     filled += 1
     if filled:
         print(f"fund_note: {filled} 只带业绩风险提示", file=sys.stderr)
+    else:
+        print("fund_note: 0 只（无票命中业绩行）", file=sys.stderr)
 
 
 def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
@@ -874,6 +879,7 @@ def _unify_from_high(payload: Dict[str, Any]) -> None:
     for block in (payload.get("filter") or {}).values():
         rows.extend(r for r in (block.get("rows") or []) if isinstance(r, dict))
     if not rows:
+        print("from_high: 0 只（无面板票），不改口径", file=sys.stderr)
         return
     ok = 0
     for row in rows:
