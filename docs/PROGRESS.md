@@ -135,3 +135,15 @@
 - 核验块：next_day.render_verify_block，四列一行一条（题材·档位 ／ 三态 ／ 结论 ／ 证据来源），不用 Markdown 表格（Server酱 不渲染表格）；结论取 verify.reason，证据给首条标题，条数已在结论里。
 - 长图：新闻下的「标签」details 与「参考链接」一样直接删除（long_image.DETAILS_JS），不再展开 hashtag。
 - 关掉三态回验时两块都等于不存在（verify 缺失则整块不印）。
+
+## 14. 题材池排序口径（2026-12-05 定）
+
+模型只需知道一条：**每个题材的成员名单前 12 只，是该题材近 3 个月相对强度 top12，按强度降序**。
+
+- 来源：lianban 题材页正文只枚举强度序 top12（759 个题材里 584 个正好 12 只），不是我们截的。
+- 落盘：build_theme_pool.merge() 先按强度序落前 12 只并打 rank=1..12，再把完整名单剩下的按代码序追加、rank=None。
+- 第 13 只起是代码序，没有强弱含义，不得当成「从强到弱」。
+- 补涨筛选扫 members[:80]（PULLBACK_SCAN_LIMIT=80）：759 个题材里 133 个超过 80 只，尾部不参与补涨，但 top12 不受影响。
+- 按名字反查补回的 27 只 rank=None，落在代码序，不在 top12 里。
+- 消费方：enricher 只用 name→code 映射（与顺序无关）；post_market 的 mainline_pullback 按池内顺序输出，prompt 已写明前 12 只的含义。
+- 若要全量按强度排，需页面给全量 RS，或用本地 price_stage 自算 60 日强度重排（未做）。
