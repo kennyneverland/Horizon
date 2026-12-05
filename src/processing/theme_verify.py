@@ -29,6 +29,8 @@ STATE_NONE = "none"
 STATE_ADVERSE = "adverse"
 
 STATE_LABELS = {STATE_NEW: "今日有利好新闻", STATE_NONE: "今日新闻中性", STATE_ADVERSE: "今日有利空新闻"}
+# 没有任何报道，与有报道但全是复述，是两件事：前者今天没有新闻，后者新闻不偏多空。
+LABEL_NO_NEWS = "今日无相关新闻"
 
 # 利空：消息本身说明这条线的预期在变差。只收词形明确的，像「风险」「不确定」
 # 这类满屏都是的词不进表——它们会让一半的行变成反向。
@@ -194,7 +196,7 @@ def verify_theme(
     if not hits:
         return {
             "state": STATE_NONE,
-            "label": STATE_LABELS[STATE_NONE],
+            "label": LABEL_NO_NEWS,
             "hits": [],
             "reason": "今日新闻里没有这条线的报道",
         }

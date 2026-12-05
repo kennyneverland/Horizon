@@ -127,7 +127,7 @@ def decorate(block: str) -> str:
     if not text.strip():
         return block
     hit = False
-    for state, label in _tv().STATE_LABELS.items():
+    for state, label in dict(_tv().STATE_LABELS, no_news=_tv().LABEL_NO_NEWS).items():
         marker = "〔" + label + "〕"
         if marker in text:
             text = text.replace(
