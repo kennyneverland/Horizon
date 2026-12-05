@@ -31,7 +31,7 @@
 - `scripts/fetch_industry_em.py`：东财 datacenter 拉全市场行业（50 页）
 - `scripts/refetch_all.py`：emweb 拉主营，支持区间参数，自动跳过已有代码
 - `scripts/industry_audit.py`：四档回测统计
-- `scripts/gate_shadow.py`：影子模式，提供 build / tops / classify / record
+- `scripts/gate_shadow.py`：影子模式薄封装（sys.path 注入后 `from src.ai.gate_shadow import *`，20 行）；实现与常量在 `src/ai/gate_shadow.py`，提供 build / tops / classify / record / main
 
 ## 三之二、早报与晚报状态（交接必读，原因见 PROGRESS）
 
@@ -61,7 +61,7 @@
 - 晚报端到端：data/verify/ 首份 + from_high / 题材闸门 / fund_note / verify 四行日志
 - board_theme_map 目前为空：data/market_history 的 12-03、12-04 两档无 board_in / board_out，等周一晚报真跑
 
- docs/PROGRESS.md 的「早报与晚报状态汇总」一节。
+完整表述见 docs/PROGRESS.md 的「早报与晚报状态汇总」一节。
 
 
 ### 早报晚报关系与选股原则（硬约束，来源：用户纠正）
@@ -74,13 +74,23 @@
 
 完整表述见 docs/PROGRESS.md 的「用户纠正的判断错误」一节。
 
-## 四、下一步（按顺序，约 10 分钟）
+## 四、下一步（2026-12-06 更新：原「约 10 分钟」清单已完成）
 
-1. 定位候选票产出点：读 src/ai/ 下文件。**已排除** theme_picker.py（441 行，选题材）与 src/processing/ashare_brief.py（73 行，查询转换），候选票在别处
-2. 候选票确定后加一行：from gate_shadow import record，然后 record(codes, date)
-3. 用当天数据跑一次，确认 log/gate_shadow.jsonl 出现当天候选票记录
-4. 提交，commit message 写明改了哪个文件哪一行
-5. 周一开始累积；15-20 个交易日后回填 D+1/D+3/gain10，比较 drop 档是否真的跑输 benefit；若 drop 不跑输，说明闸门无效，退回只保留行业一级
+### 已完成，勿重做
+
+- 接入点：`src/orchestrator.py:1455` 的 `self._record_gate_shadow(items)`，方法体 1458–1485，record 导入在 1479，取 `metadata['ashare_themes'][*]['members']` 的六位代码，日期用北京时间（c58a70f）
+- 实现迁到 `src/ai/gate_shadow.py`（唯一实现，`ROOT = parents[2]`），`scripts/gate_shadow.py` 改为薄封装
+- 0 codes 会打一行 `Gate shadow: 0 codes, skipped`（orchestrator.py:1476），不再静默
+- `log/gate_shadow.jsonl` 不入库：已加 .gitignore 并 `git rm --cached`，历史在 caa33d8／ca4a761
+
+### 口径（2026-12-05 定，勿再改）
+
+影子记录对象是**当日资讯题材关联票池**（A 口径），不是早报上版的那 5 只。回填结论只能判断「闸门分档是否区分了强弱」，不能判断「上版票表现」；A 的 drop 多是资讯题材里的冷门票，B 的 drop 是可能上版却被降档的热门票，两者结论方向相反。
+
+### 下一步
+
+1. 周一 12-07 首跑，按 `docs/MONDAY_CHECKLIST.md` 六项逐条验收（N/M 一致、tier unknown 为 0、行数不该到万级、jsonl 不在 git 跟踪、board_theme_map 三档、空值不写 0）
+2. 15–20 个交易日后回填 D+1／D+3／gain10，比较 drop 档是否真的跑输 benefit；若 drop 不跑输，说明闸门无效，退回只保留行业一级
 
 ## 五、踩坑记录（勿重复）
 
