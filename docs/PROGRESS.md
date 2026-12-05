@@ -93,3 +93,13 @@
 4. 渲染层回填 theme_flag／fund_note／核验块，避免只进 payload。
 
 注：第 1 步未完成前，C1 与 C6 无法判定，反哺会退化成复述。
+
+
+## 8. 2026-12-05 下午更新（反哺核验已落地）
+
+- theme_verify_brief.py：dedup_against_brief / verify_stock / verify_brief / conclusion_of / falsify_of / decorate
+- theme_verify_store.py：早报侧只读 data/focus_themes/YYYY-MM-DD.json，不跨包导入
+- next_day.cross()：先剔晚报当晚已引新闻再 annotate，C1/C6 在线上生效
+- render_matrix：三态标签后补结论，块尾补推翻条件（C3）；表头改为〔〕内为今日新闻的回验
+- tests/test_theme_verify_brief.py：六组用例（去重、三态、个股、推翻条件）
+- 未做：post_market_page.py 的 theme_flag / fund_note 渲染回填
