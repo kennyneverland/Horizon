@@ -168,7 +168,7 @@ def main() -> int:
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"crosswalk: {len(pairs)} \u5bf9 \u2192 {out}", file=sys.stderr)
     for row in pairs[:10]:
         print(
