@@ -252,7 +252,7 @@ jobs:
             echo "ledger: 没有台账目录，跳过"
             exit 0
           fi
-          if [ -z "$(git status --porcelain data/focus_ledger 2>/dev/null)" ]; then
+          if [ -z "$(git status --porcelain data/focus_ledger data/focus_themes 2>/dev/null)" ]; then
             echo "ledger: 今天没有新记录"
             exit 0
           fi
@@ -263,7 +263,7 @@ jobs:
             # 再只暂存 data/focus_ledger，别人这期间推的改动一个不碰。
             git fetch -q --depth=1 origin main
             git reset -q --mixed FETCH_HEAD
-            git add data/focus_ledger
+            git add data/focus_ledger data/focus_themes
             if git diff --cached --quiet; then
               echo "ledger: 远端已包含今天的记录"
               exit 0

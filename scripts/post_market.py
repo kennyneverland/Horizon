@@ -71,6 +71,7 @@ from lianban_extra import (  # noqa: E402
 from renqi import collect as collect_renqi, push_lines as renqi_push_lines  # noqa: E402
 from catalysts import collect as collect_catalysts  # noqa: E402
 from catalysts import push_lines as catalyst_push_lines  # noqa: E402
+from focus_themes import dump as dump_focus_themes  # noqa: E402
 from post_market_page import (  # noqa: E402
     _dissent_view,
     _filter_pos,
@@ -5212,6 +5213,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     desp = data_markdown(
         payload, _focus_markdown(summary, payload), read=summary, note=note
     )
+
+    # 反哺硬前置：落盘三档题材与当日被引新闻，供次日早报定向核验（C1/C6）
+    dump_focus_themes(date, summary, payload)
     # dissent 空着不报错、也不占版面，事后只能靠日志判断是「模型认为一致」
     # 还是「模型根本没拿到那份复盘」。两个长度一起打，一眼能分清。
     _lb = payload.get("lianban") or {}
