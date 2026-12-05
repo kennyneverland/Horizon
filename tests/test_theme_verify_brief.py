@@ -45,7 +45,7 @@ def test_verify_brief_cited_only_is_none():
     row = result["rows"][0]
     assert row["theme"] == "算力租赁"
     assert row["state"] == tv.STATE_NONE
-    assert row["label"] == "今日无新消息"
+    assert row["label"] == "今日新闻中性"
     assert row["falsify"]
 
 

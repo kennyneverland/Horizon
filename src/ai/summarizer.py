@@ -796,7 +796,7 @@ class DailySummarizer:
         dist = theme_verify.summarize(result)
         theme_verify.dump(date, result)
         logger.info(
-            "Theme verify: 利好 %d 行，无新消息 %d 行，利空 %d 行",
+            "Theme verify: 利好 %d 行，中性 %d 行，利空 %d 行",
             dist["new"],
             dist["none"],
             dist["adverse"],
@@ -816,7 +816,7 @@ class DailySummarizer:
         detail = "，".join(f"{b} {c}行/{h}行有新闻" for b, (c, h) in per_bucket.items())
         gap = int(result.get("gap_days") or 0)
         logger.info(
-            "Cross matrix: 早报题材 %d 个，晚报行 %d 条（%s），无新消息 %d 行，晚报未点名 %d 个%s",
+            "Cross matrix: 早报题材 %d 个，晚报行 %d 条（%s），中性 %d 行，晚报未点名 %d 个%s",
             len(themes),
             len(rows),
             detail,

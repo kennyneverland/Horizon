@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""三态回验：今日有利好新闻 / 今日无新消息 / 今日有利空新闻。"""
+"""三态回验：今日有利好新闻 / 今日新闻中性 / 今日有利空新闻。"""
 
 from src.processing import next_day, theme_verify as tv
 
@@ -76,7 +76,7 @@ def test_render_marks_three_states():
     tv.annotate(result, ARTICLES)
     block = next_day.render_matrix(result)
     assert "〔今日有利好新闻〕" in block
-    assert "〔今日无新消息〕" in block
+    assert "〔今日新闻中性〕" in block
     assert "〔反向〕" in block
     assert "〔〕内为今日新闻的回验" in block  # 表头固定用旧句，不随三态变化
 
