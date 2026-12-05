@@ -2307,6 +2307,21 @@ def _load_theme_crosswalk(path: Path = CROSSWALK_PATH) -> Dict[str, Any]:
     return doc if isinstance(doc, dict) else {}
 
 
+# §15 三档：share 低有两种相反原因，概念太宽（只算沾边）与概念更细分。
+# rev_share 高说明概念里的股票多半是我们的成员，属后一种。
+TIER_RANK = {"strong": 2, "partial": 1, "weak": 0}
+
+
+def _tier_of(share: Any, rev_share: Any) -> str:
+    s = share if isinstance(share, (int, float)) else 0.0
+    r = rev_share if isinstance(rev_share, (int, float)) else None
+    if (r is not None and max(r, 0.5) == r) or (max(s, 0.5) == s and (r is None or max(r, 0.3) == r)):
+        return "strong"
+    if max(s, 0.2) == s or (r is not None and max(r, 0.3) == r):
+        return "partial"
+    return "weak"
+
+
 def _board_theme_map(
     flow_trend: Dict[str, Any],
     crosswalk: Dict[str, Any],
@@ -2324,7 +2339,7 @@ def _board_theme_map(
             if not key:
                 continue
             index.setdefault(key, []).append(
-                {"theme": theme, "share": row.get("share"), "hit": row.get("hit")}
+                {"theme": theme, "share": row.get("share"), "hit": row.get("hit"), "rev_share": row.get("rev_share"), "tier": _tier_of(row.get("share"), row.get("rev_share"))}
             )
     matched: List[Dict[str, Any]] = []
     unmatched: List[str] = []
@@ -2347,9 +2362,13 @@ def _board_theme_map(
         if not cands:
             unmatched.append(name)
             continue
-        rows = sorted(cands, key=lambda x: -(x.get("share") or 0))[:limit]
+        rows = sorted(cands, key=lambda x: (-TIER_RANK[x["tier"]], -(x.get("share") or 0)))[:limit]
         matched.append({"board": name, "how": how, "themes": rows})
-    return {"count": len(matched), "matched": matched, "unmatched": unmatched}
+    tiers = {"strong": 0, "partial": 0, "weak": 0}
+    for row in matched:
+        for r in row["themes"]:
+            tiers[r["tier"]] += 1
+    return {"count": len(matched), "tiers": tiers, "matched": matched, "unmatched": unmatched}
 
 
 def _load_flow_history(date: str, days: int = 5) -> List[Dict[str, Any]]:

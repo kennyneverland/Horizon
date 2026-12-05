@@ -9,10 +9,10 @@ from scripts.post_market import _board_theme_map, _norm_board
 CROSSWALK = {
     "by_theme": {
         "\u7535\u529b\u8bbe\u5907": [
-            {"concept": "\u9502\u7535\u6c60\u6982\u5ff5", "hit": 83, "share": 0.33},
-            {"concept": "\u5149\u4f0f\u6982\u5ff5", "hit": 102, "share": 0.41},
+            {"concept": "\u9502\u7535\u6c60\u6982\u5ff5", "hit": 83, "share": 0.33, "rev_share": 0.45},
+            {"concept": "\u5149\u4f0f\u6982\u5ff5", "hit": 102, "share": 0.41, "rev_share": 0.62},
         ],
-        "\u98df\u54c1\u996e\u6599": [{"concept": "\u767d\u9152\u6982\u5ff5", "hit": 27, "share": 0.231}],
+        "\u98df\u54c1\u996e\u6599": [{"concept": "\u767d\u9152\u6982\u5ff5", "hit": 27, "share": 0.231, "rev_share": 0.55}],
     }
 }
 
@@ -29,7 +29,7 @@ def test_exact_match_keeps_share_order():
     assert out["count"] == 1
     row = out["matched"][0]
     assert row["how"] == "exact"
-    assert row["themes"] == [{"theme": "\u7535\u529b\u8bbe\u5907", "share": 0.33, "hit": 83}]
+    assert row["themes"] == [{"theme": "\u7535\u529b\u8bbe\u5907", "share": 0.33, "hit": 83, "rev_share": 0.45, "tier": "partial"}]
 
 
 def test_unmatched_is_listed_not_dropped():
@@ -41,4 +41,15 @@ def test_unmatched_is_listed_not_dropped():
 
 def test_empty_crosswalk_yields_no_match():
     out = _board_theme_map({"boards": [{"name": "\u767d\u9152\u6982\u5ff5"}]}, {})
-    assert out == {"count": 0, "matched": [], "unmatched": ["\u767d\u9152\u6982\u5ff5"]}
+    assert out == {"count": 0, "tiers": {"strong": 0, "partial": 0, "weak": 0}, "matched": [], "unmatched": ["\u767d\u9152\u6982\u5ff5"]}
+
+
+def test_weak_tier_counted():
+    out = _board_theme_map({"boards": [{"name": "乳业"}]}, {"by_theme": {"食品饮料": [{"concept": "乳业概念", "hit": 8, "share": 0.12, "rev_share": 0.14}]}})
+    assert out["tiers"] == {"strong": 0, "partial": 0, "weak": 1}
+    assert out["matched"][0]["themes"][0]["tier"] == "weak"
+
+
+def test_rev_share_rescues_low_share():
+    out = _board_theme_map({"boards": [{"name": "白酒"}]}, CROSSWALK)
+    assert out["matched"][0]["themes"][0]["tier"] == "strong"
