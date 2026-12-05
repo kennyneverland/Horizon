@@ -1,11 +1,12 @@
-"""把晚报「明日关注」落盘，供次日回验。
+"""取 data/verify/<date>.json 的次日涨跌幅，按三组统计区分度。
+
+落盘由 scripts/post_market.py:802 _save_verify_rows 负责，本脚本只做回验，不再重复抽取
+（两套抽取迟早口径不一致，--save 已于 2026-12-06 删除）。
 
 用法：
-  python scripts/verify_watchlist.py --save data/verify/2026-12-04.json
   python scripts/verify_watchlist.py --eval data/verify/2026-12-04.json
 
---save 把当日推荐写进 data/verify/<date>.json（已存在则合并去重）。
---eval 读当日文件，取次日涨跌幅，按三组统计区分度：
+三组：
   net_sell  涨停日龙虎榜净卖
   vol2x     量比 >= 2
   net_pct2  净买占流通市值 >= 2%
@@ -65,20 +66,6 @@ def load(path):
     return [r for r in rows if isinstance(r, dict)]
 
 
-def save(path, rows):
-    old = load(path)
-    seen = {(str(r.get("code") or ""), str(r.get("date") or "")) for r in old}
-    for r in rows:
-        key = (str(r.get("code") or ""), str(r.get("date") or ""))
-        if key not in seen:
-            old.append(r)
-            seen.add(key)
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump({"rows": old}, fh, ensure_ascii=False, indent=1)
-    print("saved %d rows -> %s" % (len(old), path))
-
-
 def evaluate(path):
     rows = load(path)
     if not rows:
@@ -103,14 +90,8 @@ def evaluate(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--save", default="", help="输出 json 路径")
-    ap.add_argument("--eval", default="", help="待回验 json 路径")
-    ap.add_argument("--from", dest="src", default="", help="--save 时的输入 json")
+    ap.add_argument("--eval", default="", help="待回验 json 路径，通常是 data/verify/<date>.json")
     args = ap.parse_args()
-    if args.save:
-        src = args.src or args.save
-        save(args.save, load(src))
-        return 0
     if args.eval:
         return evaluate(args.eval)
     ap.print_help()

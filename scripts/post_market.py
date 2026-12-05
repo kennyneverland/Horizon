@@ -842,6 +842,7 @@ def _save_verify_rows(payload: Dict[str, Any], read: Any) -> None:
                     }
                 )
     if not rows:
+        print("verify: 0 rows, focus 里没有可回验的票，data/verify/%s.json 未生成" % date, file=sys.stderr)
         return
     folder = os.path.join("data", "verify")
     os.makedirs(folder, exist_ok=True)
