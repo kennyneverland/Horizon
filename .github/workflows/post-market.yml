@@ -348,7 +348,7 @@ jobs:
           # 2026-12-03：data/morning_history 当天没生成时，git add 因 pathspec 不存在
           # 整步退出 128，连 market_history 与 zt_pool 一起没提交。只暂存存在的路径。
           paths=""
-          for p in data/market_history data/zt_pool data/morning_history data/stock_codes.json; do
+          for p in data/market_history data/zt_pool data/morning_history data/stock_codes.json data/verify; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ] || [ -z "$(git status --porcelain $paths 2>/dev/null)" ]; then
