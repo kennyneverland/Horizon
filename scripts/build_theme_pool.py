@@ -442,6 +442,8 @@ JITTER = 0.8
 MIN_THEMES = 600
 # 连续这么多轮都补不齐就不再排队首：页面本身截断（275/293），再抓也没用。
 STUBBORN = 3
+# 列表页偶发抓不全，下架要连续几轮都不出现才认定；标 retired 只做观测，不删成员。
+RETIRED_AFTER = 3
 
 
 def is_incomplete(entry: Optional[Dict[str, Any]]) -> bool:
@@ -709,6 +711,24 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001 - 列表页拿不到就不该覆盖旧池子
         print(f"pool: listing unavailable ({exc}); keeping {len(themes)} themes", file=sys.stderr)
         return 1
+    # 新题材与下架题材都在过滤前算，--only 不会误判。
+    listed = {r["name"] for r in rows}
+    new_themes = [r["name"] for r in rows if r["name"] not in themes]
+    # 列表页比池子短过一成（抓取截断）时本轮不累计下架计数，避免整池误标。
+    short = len(rows) * 10 - len(themes) * 9
+    for name, entry in themes.items():
+        if name in listed:
+            entry.pop("retired_miss", None)
+            entry.pop("retired", None)
+            continue
+        if short != 0 and max(short, 0) == 0:
+            continue
+        miss = int(entry.get("retired_miss") or 0) + 1
+        entry["retired_miss"] = miss
+        if max(miss, RETIRED_AFTER) == miss:
+            entry["retired"] = True
+    retired = [n for n, e in themes.items() if e.get("retired")]
+    print(f"listing: new={len(new_themes)} retired={len(retired)}", file=sys.stderr)
     print(f"listing: {len(rows)} themes", file=sys.stderr)
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
@@ -759,6 +779,9 @@ def main() -> int:
 
     doc["built_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     doc["theme_count"] = len(themes)
+    doc["active_count"] = sum(1 for e in themes.values() if not e.get("retired"))
+    doc["retired_count"] = len(retired)
+    doc["new_themes"] = sorted(new_themes)
     # 全池查不到代码的名字：落盘在这里，不用翻日志数。
     doc["unresolved_total"] = sum(len(e.get("unresolved") or []) for e in themes.values())
     doc["source"] = LISTING
@@ -766,7 +789,7 @@ def main() -> int:
     still = sum(1 for n in themes if is_incomplete(themes[n]))
     gained = max(0, before - still)
     print(
-        f"pool: {len(themes)} themes, incomplete={still}（本轮前 {before}，"
+        f"pool: {len(themes)} themes (new={len(new_themes)} retired={len(retired)}), incomplete={still}（本轮前 {before}，"
         f"补全 {gained} 个）, built={done} backlog={backlog} failed={failed} -> {out}",
         file=sys.stderr,
     )
