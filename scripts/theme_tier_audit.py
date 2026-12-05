@@ -9,6 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 POOL = ROOT / 'data/theme_pool/pool.json'
 CACHE = ROOT / 'log/member_profiles_audit.json'
+
+TERMS = {}
+_kp = ROOT / "data/theme_keywords.json"
+if _kp.exists():
+    for _g in json.loads(_kp.read_text(encoding="utf-8"))["groups"]:
+        for _t in _g["themes"]:
+            TERMS[_t] = _g["terms"]
 URL = 'https://emweb.securities.eastmoney.com/PC_HSF10/BusinessAnalysis/PageAjax?code={code}'
 UA = 'Mozilla/5.0'
 
@@ -53,7 +60,7 @@ def main():
     tot = {"benefit": 0, "mismatch": 0, "empty": 0}
     for theme in picked:
         members = [m for m in pool["themes"][theme]["members"] if m.get("code")][: args.members]
-        kw = grams(theme)
+        kw = TERMS.get(theme) or grams(theme)
         hits, miss, empty = [], [], []
         for m in members:
             code = str(m["code"])
