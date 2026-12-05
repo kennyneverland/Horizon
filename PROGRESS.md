@@ -74,7 +74,7 @@
 | theme_flag／fund_note 渲染层 | 已接：post_market_page._focus_html 回填 | d86fddd |
 | data/verify/ 首份样本 + 三组统计 | 未生成，目录不存在 | 实测 |
 | 晚报端到端真跑 | 从未真跑，from_high／题材闸门／fund_note／verify 四行日志无真实输出 | 无样本 |
-| 主营／行业一级闸门 | 未做，抓不到「华孚时尚挂算力租赁」这类错配 | 遗留 |
+| 主营／行业一级闸门 | 已定稿（四档、主导行业 50%/3），2026-12-05 已接入早报选股流程，影子模式只记不拦 | §18、§19、docs/HANDOFF_GATE.md |
 | 推荐票六字段落盘 | 已闭环，已有 net_pct_fmcap／seat_kind／turnover／vol_ratio／vol_today／vol_ma20／vol_vs_ma20／seat_buy_pct，2026-12-04 实测六项齐（000158 量 515.1 万手、20 日均量 78.6 万手、倍数 6.55、席位占比 2.78%） | 对照要求 |
 | data/focus_themes/<date>.json | 已完成 0646342，C1／C6 的数据基础 | 见第 7 节 |
 
@@ -84,13 +84,13 @@
 2. 晚报四个新特性均无真实运行日志。
 3. （已闭环）核验块已上，但真数据要等周一晚报落盘。
 4. （已闭环）27 条未解析代码已按名字反查补回，池内 members 与 total 全一致。
-5. 主营／行业一级闸门待定（等你拍口径）。
+5. （已闭环）主营／行业一级闸门已定稿并接入；影子记录从 2026-12-07 起累积，15-20 个交易日后回填。
 
 ## 7. 下一步顺序
 
 1. 周一 12-07 早报自然出报：验三态分布（new 占比过高＝增量判定太松；adverse 恒为 0＝利空词表没生效）、核验块真输出、长图不再出标签块。
 2. 周一 18:30 晚报端到端真跑：data/verify/ 首份样本 + 三组统计，from_high／题材闸门／fund_note／verify 四行日志要有真实输出。
-3. 主营／行业一级闸门：等你拍口径。
+3. 主营闸门影子记录：2026-12-07 起累积，每日看 log/gate_shadow.jsonl；15-20 个交易日后回填 D+1/D+3/gain10。
 4. 两周样本后再定是否加一层只判相关性不判多空的模型复核。
 5. 选题 33 条上限／24 小时窗口：既定要求，本轮未改未验。
 6. 消费端三档门槛（§15）待实现，随周一晚报验证一并改。
@@ -122,7 +122,7 @@
 
 - 已完成：post_market_page._focus_html 回填 theme_flag 与 fund_note；next_day 个股行补〔核验标签〕（cross 新增 stock_verify）。
 - 题材池实况（2026-12-05 11:52 构建）：740 个题材，unresolved 27，成员 35589 只，无码成员 0；成员数与 total 不一致的只有 13 个题材；ranked 是页面强度序那句里点名的只数（通常 12 只），不是成员总数，不能当覆盖率看。
-- 未做：推荐票六字段里的今日量、今日量/20日均量、席位占比。
+- 推荐票六字段已闭环（7943d68）：net_pct_fmcap／seat_kind／turnover／vol_ratio／vol_today／vol_ma20／vol_vs_ma20／seat_buy_pct，2026-12-04 实测六项齐（000158 量 515.1 万手、20 日均量 78.6 万手、倍数 6.55、席位占比 2.78%），口径见 §5。
 
 ## 12. 2026-12-05 ranked 字段定性（已确认，不要再查）
 
@@ -268,7 +268,7 @@
 - 2026-12-05 影子模式接口完成：`gate_shadow.py` 新增 `record(codes, date, themes=None)`，传代码列表即可自动查所属题材并记录四档，无需依赖选股脚本内部结构。
 - 验证：record([688981,300127,600519], 2026-12-05-test) → 19 条记录；茅台在「超级品牌」=carrier，「电商概念/乡村振兴」=drop，判定合理。
 - 接入方式：选股产出候选票后加一行 `from gate_shadow import record; record(codes, date)` 即可，不改变任何推荐结果。
-- 待确认：候选票在 `src/processing/theme_picker.py` / `ashare_brief.py` 中的具体产出位置，需读代码定位后加一行调用。
+- 2026-12-05 定位完成：候选票产出点在 `src/ai/enricher.py` 的 `_attach_members`→`_rank_members`（名单在 `_suppress_negative_members` 之后才定稿），接入点在 `src/orchestrator.py` 的 `_record_gate_shadow`（`enrich_batch` 返回之后调用）。实现迁到 `src/ai/gate_shadow.py`，`scripts/gate_shadow.py` 改为薄封装。
 
 
 ## 早报与晚报状态汇总（截至 2026-12-05，交接用）
@@ -286,7 +286,7 @@
 
 ### 早报 · 待优化
 
-- 主营闸门接入选股流程：只差一行 record(codes, date)，具体见 docs/HANDOFF_GATE.md
+- 主营闸门接入选股流程：已完成（orchestrator._record_gate_shadow → src/ai/gate_shadow.record），具体见 docs/HANDOFF_GATE.md
 - 桥接全量跑前两事：indent=1 改紧凑；--top 200 改为按题材截或不截
 - 北交所行情在 _quote_extras 仍按 sz 拼接（既有边界，未修）
 
