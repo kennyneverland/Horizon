@@ -1,0 +1,84 @@
+{
+ "version": 1,
+ "note": "vetted by rule + review; terms must be a product word of the theme, not a generic word",
+ "groups": [
+  {
+   "w": 1.0,
+   "themes": [
+    "苹果概念"
+   ],
+   "terms": [
+    "封装",
+    "封装材料"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "工业母机"
+   ],
+   "terms": [
+    "机床",
+    "装备"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "半导体设备"
+   ],
+   "terms": [
+    "半导体",
+    "设备"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "云计算"
+   ],
+   "terms": [
+    "云计算"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "汽车芯片"
+   ],
+   "terms": [
+    "芯片",
+    "电路"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "数据确权"
+   ],
+   "terms": [
+    "网络安全",
+    "安全"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "环保"
+   ],
+   "terms": [
+    "拆解"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "金属回收"
+   ],
+   "terms": [
+    "拆解",
+    "利用"
+   ]
+  }
+ ]
+}
