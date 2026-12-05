@@ -28,7 +28,7 @@ def test_exact_match_keeps_share_order():
     out = _board_theme_map(trend, CROSSWALK)
     assert out["count"] == 1
     row = out["matched"][0]
-    assert row["how"] == "exact"
+    assert row["how"] == "concept"
     assert row["themes"] == [{"theme": "\u7535\u529b\u8bbe\u5907", "share": 0.33, "hit": 83, "rev_share": 0.45, "tier": "partial"}]
 
 
@@ -53,3 +53,17 @@ def test_weak_tier_counted():
 def test_rev_share_rescues_low_share():
     out = _board_theme_map({"boards": [{"name": "白酒"}]}, CROSSWALK)
     assert out["matched"][0]["themes"][0]["tier"] == "strong"
+
+
+def test_industry_layer_when_concept_misses():
+    """概念层不中时落到行业层，how 标 industry。行业名带「行业」尾词也要能对上。"""
+    trend = {"boards": [{"name": "煤炭行业"}]}
+    crosswalk = {"by_theme": {}}
+    industry = {"by_industry": {"煤炭开采": [
+        {"theme": "煤炭", "hit": 10, "share": 0.8, "rev_share": 0.5},
+    ]}}
+    out = _board_theme_map(trend, crosswalk, industry=industry)
+    assert out["count"] == 1
+    row = out["matched"][0]
+    assert row["how"] == "industry"
+    assert row["themes"][0]["theme"] == "煤炭"

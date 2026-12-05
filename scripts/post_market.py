@@ -2295,7 +2295,7 @@ CROSSWALK_PATH = Path("data/theme_crosswalk.json")
 def _norm_board(name: str) -> str:
     """板块名去掉「概念／板块／指数」尾词再比，两边命名习惯不一样。"""
     text = str(name or "").strip()
-    for tail in ("概念", "板块", "指数"):
+    for tail in ("概念", "板块", "指数", "行业"):
         if text.endswith(tail) and len(text) > len(tail):
             text = text[: -len(tail)]
     return text
@@ -2324,15 +2324,25 @@ def _tier_of(share: Any, rev_share: Any) -> str:
     return "weak"
 
 
+def _load_industry_theme_map(path: Path = Path("data/industry_theme_map.json")) -> Dict[str, Any]:
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return doc if isinstance(doc, dict) else {}
+
 def _board_theme_map(
     flow_trend: Dict[str, Any],
     crosswalk: Dict[str, Any],
     limit: int = 3,
+    industry: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
     """资金面板的板块名 ↔ 连板网题材名。
 
     两套命名对不上（半导体对芯片），所以不按字面套，按成员共现查：
     板块名先归一到同花顺概念，再由概念回连板网题材，share 是重合股票占题材成员比。
+    概念层不中时再查行业层（data/industry_theme_map.json，东财 EM 行业共现），
+    how 标 concept（概念精确）／contains（概念包含）／industry（行业层）。
     """
     index: Dict[str, List[Dict[str, Any]]] = {}
     for theme, rows in (crosswalk.get("by_theme") or {}).items():
@@ -2342,6 +2352,16 @@ def _board_theme_map(
                 continue
             index.setdefault(key, []).append(
                 {"theme": theme, "share": row.get("share"), "hit": row.get("hit"), "rev_share": row.get("rev_share"), "tier": _tier_of(row.get("share"), row.get("rev_share"))}
+            )
+    ind_index: Dict[str, List[Dict[str, Any]]] = {}
+    for iname, irows in ((industry or {}).get("by_industry") or {}).items():
+        ikey = _norm_board(iname)
+        if not ikey:
+            continue
+        for row in irows or []:
+            ind_index.setdefault(ikey, []).append(
+                {"theme": row.get("theme"), "share": row.get("share"), "hit": row.get("hit"),
+                 "rev_share": row.get("rev_share"), "tier": _tier_of(row.get("share"), row.get("rev_share"))}
             )
     matched: List[Dict[str, Any]] = []
     unmatched: List[str] = []
@@ -2353,14 +2373,26 @@ def _board_theme_map(
         seen.append(name)
         key = _norm_board(name)
         cands = index.get(key)
-        how = "exact"
+        how = "concept"
         if not cands:
             hits = [k for k in index if len(k) >= 2 and (k in key or key in k)]
             hits.sort(key=len, reverse=True)
             cands = []
             for k in hits[:2]:
                 cands.extend(index[k])
-            how = "contains"
+            if cands:
+                how = "contains"
+        if not cands and ind_index:
+            cands = ind_index.get(key)
+            how = "industry"
+            if not cands:
+                hits = [k for k in ind_index if len(k) >= 2 and (k in key or key in k)]
+                hits.sort(key=len, reverse=True)
+                cands = []
+                for k in hits[:2]:
+                    cands.extend(ind_index[k])
+                if cands:
+                    how = "industry"
         if not cands:
             unmatched.append(name)
             continue
@@ -2783,7 +2815,7 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         # 一次读盘两处用：原始十日两组名单给模型自己看，形态推导量（连续天数、加速度）交给代码算。
         "flow_history": (flow_hist := _load_flow_history(_payload_date(payload), days=10)),
         "flow_trend": (flow_trend := _flow_trend(flow_hist)),
-        "board_theme_map": _board_theme_map(flow_trend, _load_theme_crosswalk()),
+        "board_theme_map": _board_theme_map(flow_trend, _load_theme_crosswalk(), industry=_load_industry_theme_map()),
         "strength_trend": _strength_trend(_payload_date(payload), days=5),
         "today_themes": themes,
         "theme_watch": theme_watch,
