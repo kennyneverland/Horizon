@@ -155,10 +155,11 @@
 - **生成端维持现状**：`MIN_HIT=3`、`MIN_SHARE=0.10` 全留；`by_theme` 每题材取 share 前 10；`pairs` 不截（`--top` 默认 200 只作用于 `pairs`）。理由：信息不丢，阈值可回测。
 - **旧设定作废**：「生成端只保留 share ≥ 0.3」作废。
 - **旧设定作废**：「share ≥ 0.3 写资金对应、0.1–0.3 写仅部分重合」这种只看 share 的展示门槛也作废，改按下一条的 share+rev_share 组合。
-- **消费端三档门槛**（`post_market._board_theme_map`，**待实现**）：
-  1. `rev_share ≥ 0.5` 或 `share ≥ 0.5` → 写「资金对应此题材」（强证据）；
-  2. `share ≥ 0.5` 但 rev_share 低，或两者均在 0.2–0.5 → 写「板块资金部分重合（share x%）」；
+- **消费端三档门槛**（`post_market._board_theme_map`，**已实现 2026-12-05**）：
+  1. `rev_share ≥ 0.5`，或 `share ≥ 0.5` 且 `rev_share ≥ 0.3` → 写「资金对应此题材」（强证据）；
+  2. `share ≥ 0.2` 或 `rev_share ≥ 0.3` → 写「板块资金部分重合（share x%）」；
   3. share 与 rev_share 都低 → 不进正文，只留 payload。
+- 实现：`post_market._tier_of` + `_board_theme_map`；每行带 `rev_share` 与 `tier`，排序先 tier 后 share，payload 增 `tiers` 计数；`tests/test_board_theme_map.py` 6 例全过。
 - 为何不看单一 share（智能驾驶 38 对实测）：share 低有两种相反原因，一是概念太宽（专精特新 share 0.39 / rev_share 0.15，只算沾边），二是概念更细分（毫米波雷达 share 0.12 / rev_share 0.67，概念里 67% 是本题材成员）。只看 share 会把第二种当第一种砍掉，而第二种是最有用的资金线索。
 - 全量跑前两件事：① `indent=1` 改紧凑序列化（8 题材 174 对，759 题材估算约 1.6 万对）；② `--top 200` 截断改按题材截或不截。
 - 现状：`data/market_history` 的 12-03、12-04 两份档无 `board_in`/`board_out` 字段，`board_theme_map` 目前为空，需等周一晚报真跑写出这两组才生效。
