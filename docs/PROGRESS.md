@@ -103,3 +103,10 @@
 - render_matrix：三态标签后补结论，块尾补推翻条件（C3）；表头改为〔〕内为今日新闻的回验
 - tests/test_theme_verify_brief.py：六组用例（去重、三态、个股、推翻条件）
 - 未做：post_market_page.py 的 theme_flag / fund_note 渲染回填
+
+## 9. 2026-12-05 口径更正：三态标签改事实口径
+
+- 旧表述作废：成立／转弱／待观察——那是判断；代码只能确认有没有新闻、是利好还是利空。
+- 新表述：今日有利好新闻／今日无新消息／今日有利空新闻，直接打在早报题材行行尾。
+- 块尾推翻条件改为观察点，不再暗示结论。
+- 影响面：theme_verify.STATE_LABELS、theme_verify_brief 的结论表与 decorate、两处测试、summarizer 日志。
