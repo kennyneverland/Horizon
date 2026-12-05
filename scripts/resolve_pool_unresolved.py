@@ -35,7 +35,8 @@ def main() -> int:
         filled += len(got)
         print(f"{name}: 补回 {len(got)} 只，剩 {len(entry['unresolved'])} 条")
     doc["unresolved_total"] = sum(len(e.get("unresolved") or []) for e in themes.values())
-    path.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(json.dumps(doc, ensure_ascii=False, indent=1))
     print(f"合计补回 {filled} 只，剩余未解析 {doc['unresolved_total']} 条")
     return 0
 
