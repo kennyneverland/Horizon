@@ -1,0 +1,79 @@
+name: Theme Crosswalk
+
+# 每月最后一个周日 10:00（北京）把题材池与同花顺概念全量对一次。
+# cron 表达不了「最后一个周日」：每周日触发，由 guard 判断今天加 7 天是否跨月。
+# 手动 workflow_dispatch 不受 guard 限制，池子大改后可随时点一次。
+on:
+  schedule:
+    - cron: "0 2 * * 0"   # UTC 02:00 = 北京 10:00
+  workflow_dispatch:
+
+concurrency:
+  group: theme-crosswalk
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Last Sunday guard
+        id: guard
+        run: |
+          set -euo pipefail
+          today=$(TZ=Asia/Shanghai date +%Y-%m-%d)
+          next=$(TZ=Asia/Shanghai date -d "+7 days" +%Y-%m-%d)
+          if [ "${today:0:7}" != "${next:0:7}" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "$today 是本月最后一个周日，开跑"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "$today 不是最后一个周日，跳过"
+          fi
+
+      - name: Build crosswalk
+        if: github.event_name == 'workflow_dispatch' || steps.guard.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          python scripts/build_theme_crosswalk.py
+
+      - name: Commit crosswalk
+        if: github.event_name == 'workflow_dispatch' || steps.guard.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          if [ ! -f data/theme_crosswalk.json ]; then
+            echo "crosswalk 未生成"
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q --depth=1 origin main
+            git reset -q --mixed FETCH_HEAD
+            git add data/theme_crosswalk.json
+            if git diff --cached --quiet; then
+              echo "crosswalk unchanged"
+              exit 0
+            fi
+
+            git commit -q -m "chore(theme-crosswalk): 每月全量重建题材同花顺对照表"
+            if git push -q origin HEAD:main; then
+              echo "crosswalk: 已提交 $(git rev-parse --short HEAD)"
+              exit 0
+            fi
+            echo "crosswalk: 第 ${attempt} 次推送被拒，重试" >&2
+            sleep 3
+          done
+          echo "::error::crosswalk 没能提交"
+          exit 1
+
