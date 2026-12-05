@@ -28,7 +28,7 @@ STATE_NEW = "new"
 STATE_NONE = "none"
 STATE_ADVERSE = "adverse"
 
-STATE_LABELS = {STATE_NEW: "增量", STATE_NONE: "无新消息", STATE_ADVERSE: "反向"}
+STATE_LABELS = {STATE_NEW: "今日有利好新闻", STATE_NONE: "今日无新消息", STATE_ADVERSE: "今日有利空新闻"}
 
 # 利空：消息本身说明这条线的预期在变差。只收词形明确的，像「风险」「不确定」
 # 这类满屏都是的词不进表——它们会让一半的行变成反向。

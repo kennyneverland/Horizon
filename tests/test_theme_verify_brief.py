@@ -45,18 +45,18 @@ def test_verify_brief_cited_only_is_none():
     row = result["rows"][0]
     assert row["theme"] == "算力租赁"
     assert row["state"] == tv.STATE_NONE
-    assert row["conclusion"] == "待观察"
+    assert row["label"] == "今日无新消息"
     assert row["falsify"]
 
 
 def test_verify_brief_new_and_adverse():
     row = tv.verify_brief(BRIEF, [_a("某公司中标 12 亿算力租赁项目")])["rows"][0]
     assert row["state"] == tv.STATE_NEW
-    assert row["conclusion"] == "成立"
+    assert row["label"] == "今日有利好新闻"
 
     row = tv.verify_brief(BRIEF, [_a("算力租赁项目被立案调查")])["rows"][0]
     assert row["state"] == tv.STATE_ADVERSE
-    assert row["conclusion"] == "转弱"
+    assert row["label"] == "今日有利空新闻"
 
 
 def test_verify_stock_ignores_theme_text():

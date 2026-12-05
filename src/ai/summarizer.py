@@ -796,7 +796,7 @@ class DailySummarizer:
         dist = theme_verify.summarize(result)
         theme_verify.dump(date, result)
         logger.info(
-            "Theme verify: 增量 %d 行，无新消息 %d 行，反向 %d 行",
+            "Theme verify: 利好 %d 行，无新消息 %d 行，利空 %d 行",
             dist["new"],
             dist["none"],
             dist["adverse"],

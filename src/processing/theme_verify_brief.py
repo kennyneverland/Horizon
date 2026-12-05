@@ -93,21 +93,21 @@ def verify_stock(name: str, articles: Iterable[Any]) -> Dict[str, Any]:
 
 # 结论与推翻条件：写不出推翻条件的那一档，说明这个判断本身不可反驳。
 _CONCLUSIONS: Dict[str, Tuple[str, str]] = {
-    "new": ("成立", "若明日出现监管、砍单、跌价等反向消息，则本结论推翻"),
-    "adverse": ("转弱", "若随后出现中标、订单、获批等新增事实，则本结论推翻"),
-    "none": ("待观察", "若连续两个交易日仍无新增事实，则按不成立处理"),
+    "new": ("", "若明日出现监管、砍单、跌价等反向消息，则此判断需修正"),
+    "adverse": ("", "若随后出现中标、订单、获批等新增事实，则此判断需修正"),
+    "none": ("", "若连续两个交易日仍无新增事实，则按题材降温处理"),
 }
 
 # 块尾一次性印出的推翻条件，按三态顺序列，不随当天行情变。
 FALSIFY_NOTE = (
-    "推翻条件：增量→若明日出现监管、砍单、跌价等反向消息；"
-    "反向→若随后出现中标、订单、获批等新增事实；"
-    "无新消息→连续两日仍无新增，按不成立处理。"
+    "观察点：今日有利好新闻，需明日仍有后续；"
+    "今日有利空新闻，若随后出现中标、订单、获批等新增事实，说明已被消化；"
+    "今日无新消息，连续两日则按题材降温处理。"
 )
 
 
 def conclusion_of(state: Any) -> str:
-    """三态 → 一句结论（成立／转弱／待观察）。未知态给空串，不编结论。"""
+    """三态 → 一句结论（事实口径，不再给判断）。未知态给空串，不编结论。"""
     return _CONCLUSIONS.get(str(state or ""), ("", ""))[0]
 
 
@@ -131,7 +131,7 @@ def decorate(block: str) -> str:
         marker = "〔" + label + "〕"
         if marker in text:
             text = text.replace(
-                marker, "〔" + label + " · " + conclusion_of(state) + "〕"
+                marker, "〔" + label + "〕"
             )
             hit = True
     if not hit:
