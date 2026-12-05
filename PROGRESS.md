@@ -155,7 +155,7 @@
 - **生成端维持现状**：`MIN_HIT=3`、`MIN_SHARE=0.10` 全留；`by_theme` 每题材取 share 前 10；`pairs` 不截（`--top` 默认 200 只作用于 `pairs`）。理由：信息不丢，阈值可回测。
 - **旧设定作废**：「生成端只保留 share ≥ 0.3」作废。
 - **旧设定作废**：「share ≥ 0.3 写资金对应、0.1–0.3 写仅部分重合」这种只看 share 的展示门槛也作废，改按下一条的 share+rev_share 组合。
-**消费端三档门槛**（`post_market._board_theme_map`，**待实现**）：
+- **消费端三档门槛**（`post_market._board_theme_map`，**待实现**）：
   1. `rev_share ≥ 0.5` 或 `share ≥ 0.5` → 写「资金对应此题材」（强证据）；
   2. `share ≥ 0.5` 但 rev_share 低，或两者均在 0.2–0.5 → 写「板块资金部分重合（share x%）」；
   3. share 与 rev_share 都低 → 不进正文，只留 payload。
