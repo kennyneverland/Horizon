@@ -93,6 +93,7 @@
 3. 主营／行业一级闸门：等你拍口径。
 4. 两周样本后再定是否加一层只判相关性不判多空的模型复核。
 5. 选题 33 条上限／24 小时窗口：既定要求，本轮未改未验。
+6. 消费端三档门槛（§15）待实现，随周一晚报验证一并改。
 
 注：1、2 两步都要真实出报才有样本，周末无法提前判定。
 ## 8. 2026-12-05 下午更新（反哺核验已落地）
@@ -147,3 +148,17 @@
 - 早报侧 enricher.MEMBER_RANK_PROMPT 已写明同一口径（前 12 只为强度 top12，其余代码序，顺序仅作参考）；早报选股仍按与新闻的相关度排。
 - 消费方：enricher 只用 name→code 映射（与顺序无关）；post_market 的 mainline_pullback 按池内顺序输出，prompt 已写明前 12 只的含义。
 - 若要全量按强度排，需页面给全量 RS，或用本地 price_stage 自算 60 日强度重排（未做）。
+
+## 15. 题材↔同花顺概念对照表口径（2026-12-05 定，勿再改）
+
+- 表：`data/theme_crosswalk.json`；脚本 `scripts/build_theme_crosswalk.py`；输入 `data/theme_pool/pool.json` + `data/stock_concepts.json.gz.b64`；方法是成员共现（hit/share/rev_share），不手写映射。
+- **生成端维持现状**：`MIN_HIT=3`、`MIN_SHARE=0.10` 全留；`by_theme` 每题材取 share 前 10；`pairs` 不截（`--top` 默认 200 只作用于 `pairs`）。理由：信息不丢，阈值可回测。
+- **旧设定作废**：「生成端只保留 share ≥ 0.3」作废。
+- **旧设定作废**：「share ≥ 0.3 写资金对应、0.1–0.3 写仅部分重合」这种只看 share 的展示门槛也作废，改按下一条的 share+rev_share 组合。
+**消费端三档门槛**（`post_market._board_theme_map`，**待实现**）：
+  1. `rev_share ≥ 0.5` 或 `share ≥ 0.5` → 写「资金对应此题材」（强证据）；
+  2. `share ≥ 0.5` 但 rev_share 低，或两者均在 0.2–0.5 → 写「板块资金部分重合（share x%）」；
+  3. share 与 rev_share 都低 → 不进正文，只留 payload。
+- 为何不看单一 share（智能驾驶 38 对实测）：share 低有两种相反原因，一是概念太宽（专精特新 share 0.39 / rev_share 0.15，只算沾边），二是概念更细分（毫米波雷达 share 0.12 / rev_share 0.67，概念里 67% 是本题材成员）。只看 share 会把第二种当第一种砍掉，而第二种是最有用的资金线索。
+- 全量跑前两件事：① `indent=1` 改紧凑序列化（8 题材 174 对，759 题材估算约 1.6 万对）；② `--top 200` 截断改按题材截或不截。
+- 现状：`data/market_history` 的 12-03、12-04 两份档无 `board_in`/`board_out` 字段，`board_theme_map` 目前为空，需等周一晚报真跑写出这两组才生效。
