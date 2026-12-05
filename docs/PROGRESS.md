@@ -88,14 +88,13 @@
 
 ## 7. 下一步顺序
 
-1. 晚报侧落盘 data/focus_themes/<date>.json：主线／蓄势／活跃三档的题材+个股，以及被引新闻 URL 集（C1、C6 的数据基础）。**硬前置**。
-2. theme_verify.py 加 dedup_against_brief(urls) 与个股级 verify_stock()。
-3. next_day.py 加固定块「昨日主线今日核验」，四列：题材｜三态｜结论｜证据来源。
-4. 渲染层回填 theme_flag／fund_note／核验块，避免只进 payload。
+1. 周一 12-07 早报自然出报：验三态分布（new 占比过高＝增量判定太松；adverse 恒为 0＝利空词表没生效）、核验块真输出、长图不再出标签块。
+2. 周一 18:30 晚报端到端真跑：data/verify/ 首份样本 + 三组统计，from_high／题材闸门／fund_note／verify 四行日志要有真实输出。
+3. 主营／行业一级闸门：等你拍口径。
+4. 两周样本后再定是否加一层只判相关性不判多空的模型复核。
+5. 选题 33 条上限／24 小时窗口：既定要求，本轮未改未验。
 
-注：第 1 步未完成前，C1 与 C6 无法判定，反哺会退化成复述。
-
-
+注：1、2 两步都要真实出报才有样本，周末无法提前判定。
 ## 8. 2026-12-05 下午更新（反哺核验已落地）
 
 - theme_verify_brief.py：dedup_against_brief / verify_stock / verify_brief / conclusion_of / falsify_of / decorate
