@@ -402,10 +402,52 @@ def _quote_extras(codes):
             if len(f) < 50:
                 continue
             try:
-                out[f[2]] = {"turnover": float(f[38]), "fmcap_yi": float(f[45]), "vol_ratio": float(f[49])}
+                out[f[2]] = {
+                    "turnover": float(f[38]),
+                    "fmcap_yi": float(f[45]),
+                    "vol_ratio": float(f[49]),
+                    "vol_hand": float(f[6]),
+                    "amount_wan": float(f[37]),
+                    "date": f[30][0:4] + "-" + f[30][4:6] + "-" + f[30][6:8],
+                }
             except ValueError:
                 pass
     return out
+
+
+_VOL_KLINE = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+
+
+def _vol_ma20(code: str, date: str) -> Optional[float]:
+    """今日量/20 日均量：腾讯日线取 30 根，剔掉当日那根后取最近 20 根均量（单位：手）。
+
+    与行情同一个源、同一个单位，省得再折一次股与手。日线最后一根就是当日，
+    盘后跑时它已收盘，但也不能算进 20 日均量——否则放量的票自己抬高了分母。
+    """
+    sym = ("sh" if code[:1] in "69" else "sz") + code
+    url = f"{_VOL_KLINE}?param={sym},day,,,30,qfq"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            doc = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception as exc:  # noqa: BLE001 - 均量取不到就不写这一列
+        print(f"vol_ma20({code}) failed: {exc}", file=sys.stderr)
+        return None
+    node = (doc.get("data") or {}).get(sym) or {}
+    bars = node.get("qfqday") or node.get("day") or []
+    rows = []
+    for bar in bars:
+        if not isinstance(bar, (list, tuple)):
+            continue
+        try:
+            rows.append((str(bar[0]), float(bar[5])))
+        except (TypeError, ValueError, IndexError):
+            continue
+    if date and rows and rows[-1][0] == date:
+        rows = rows[:-1]
+    if len(rows) in range(20):
+        return None
+    return sum(v for _, v in rows[-20:]) / 20
 
 
 def _attach_lhb_strength(payload):
@@ -426,6 +468,16 @@ def _attach_lhb_strength(payload):
             r["turnover"] = f"{info['turnover']:.2f}%"
         if info.get("vol_ratio") is not None:
             r["vol_ratio"] = f"{info['vol_ratio']:.2f}"
+        v = info.get("vol_hand")
+        if v:
+            r["vol_today"] = f"{v / 10000:.1f}万手"
+            ma = _vol_ma20(str(r.get("code") or ""), str(info.get("date") or ""))
+            if ma:
+                r["vol_ma20"] = f"{ma / 10000:.1f}万手"
+                r["vol_vs_ma20"] = f"{v / ma:.2f}"
+        sp = r.get("seat_buy_pct")
+        if isinstance(sp, (int, float)):
+            r["seat_buy_pct"] = f"{sp * 100:.2f}%"
 
 
 def _stage_from_closes(
@@ -1415,7 +1467,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 三条纪律：
 1. 三类不重复。潜伏与另两类的边界是「在不在当日主线上」：潜伏可以完全不在任何当日主线上（全市场收敛股），主线的补涨必须在当日主线上但还没涨停。主线与活跃的边界是"有连续性 vs 只有一天"。同一只票出现在两类里，等于这一块没做；主线里的补涨票不许再出现在活跃里。
 2. 
-- 个股理由只写两句：先一句可核对的事实（引用 net_pct_fmcap、seat_kind、turnover、vol_ratio、gain60、from_high 里的具体数字），再一句推论；拿不出数字的那句删掉。
+- 个股理由只写两句：先一句可核对的事实（引用 net_pct_fmcap、seat_kind、seat_buy_pct、turnover、vol_ratio、vol_vs_ma20、gain60、from_high 里的具体数字），再一句推论；拿不出数字的那句删掉。
 - 不写「待点火」「关注量能配合」「等待右侧信号」「持续观察」，一律改成可核对的触发条件：A 且 B。
 - 题材名与该股当日所属板块对不上，写「概念外溢（不作推荐依据）」，不得作为推荐理由。
 - 位置只写「距 60 日高 X%」，不再写「新高+X%」。- 个股带 theme_flag=概念外溢（不作推荐依据）时，照常推荐，但题材名不能当推荐理由，改用资金、量价、公告这类可核对的事实。

@@ -192,11 +192,13 @@ def lhb(date: str, limit: int = 15) -> Dict[str, Any]:
 
     seats = _seats(date, [x["code"] for x in items])
     for item in items:
-        item["seat"] = seats.get(item["code"], "")
+        hit = seats.get(item["code"]) or {}
+        item["seat"] = hit.get("name", "")
+        item["seat_buy_pct"] = hit.get("buy_pct")
     return {"header": f"净买额前 {len(items)}", "items": items}
 
 
-def _seats(date: str, codes: List[str]) -> Dict[str, str]:
+def _seats(date: str, codes: List[str]) -> Dict[str, Dict[str, Any]]:
     """买一席位：只查上榜那十几只，失败就当没有席位。
 
     席位是附加信息——没有它，榜单照样能看；所以这里任何异常都不往上抛，
@@ -214,7 +216,7 @@ def _seats(date: str, codes: List[str]) -> Dict[str, str]:
             rows = _report(
                 "RPT_BILLBOARD_DAILYDETAILSBUY",
                 {
-                    "columns": "SECURITY_CODE,OPERATEDEPT_NAME",
+                    "columns": "SECURITY_CODE,OPERATEDEPT_NAME,BUY,TOTAL_BUYRIO",
                     "filter": flt,
                     "pageSize": size,
                 },
@@ -222,12 +224,18 @@ def _seats(date: str, codes: List[str]) -> Dict[str, str]:
         except Exception as exc:  # noqa: BLE001 - 席位缺失不影响榜单
             print(f"eastmoney lhb seats: {exc}", file=sys.stderr)
             continue
-        out: Dict[str, str] = {}
-        for row in rows:
+        out: Dict[str, Dict[str, Any]] = {}
+        # 买一席位是买入额最大的那个营业部，不是报表里先出现的那行
+        for row in sorted(rows, key=lambda r: -(r.get("BUY") or 0)):
             code = str(row.get("SECURITY_CODE") or "")
             name = str(row.get("OPERATEDEPT_NAME") or "").strip()
-            if code and name and code not in out:
-                out[code] = name
+            if not code or not name or code in out:
+                continue
+            ratio = row.get("TOTAL_BUYRIO")
+            out[code] = {
+                "name": name,
+                "buy_pct": float(ratio) if isinstance(ratio, (int, float)) else None,
+            }
         if out:
             return out
     return {}
