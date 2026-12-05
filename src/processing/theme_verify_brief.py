@@ -116,6 +116,29 @@ def falsify_of(state: Any) -> str:
     return _CONCLUSIONS.get(str(state or ""), ("", ""))[1]
 
 
+def decorate(block: str) -> str:
+    """在已渲染的题材坐标块上补「结论」与「推翻条件」（C3）。
+
+    ``next_day.render_matrix`` 只负责把三态标签印出来；结论与推翻条件属于判定层，
+    放在这里才不会两处各写一套。只改带〔〕标记的行，不动其他文字；一个标记都没
+    命中就原样返回，所以关掉三态回验时这段代码等于不存在。
+    """
+    text = str(block or "")
+    if not text.strip():
+        return block
+    hit = False
+    for state, label in _tv().STATE_LABELS.items():
+        marker = "〔" + label + "〕"
+        if marker in text:
+            text = text.replace(
+                marker, "〔" + label + " · " + conclusion_of(state) + "〕"
+            )
+            hit = True
+    if not hit:
+        return text
+    return text.rstrip() + "\n\n" + FALSIFY_NOTE + "\n"
+
+
 def verify_brief(
     brief: Dict[str, Any],
     articles: Iterable[Any],
