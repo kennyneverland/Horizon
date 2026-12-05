@@ -26,7 +26,7 @@ def tops(members, ind):
         if k:
             out.append(k)
             acc = acc + v
-            if max(acc * 100, 60 * n) == acc * 100 or len(out) - 4 == 0:
+            if max(acc * 100, 50 * n) == acc * 100 or len(out) - 3 == 0:
                 break
     return out
 

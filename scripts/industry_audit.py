@@ -25,7 +25,7 @@ for i, (th, e) in enumerate(pool.items()):
         if k:
             top.append(k)
             acc = acc + v
-            if max(acc * 100, 60 * len(ms)) == acc * 100 or len(top) - 4 == 0:
+            if max(acc * 100, 50 * len(ms)) == acc * 100 or len(top) - 3 == 0:
                 break
     kw = terms.get(th) or []
     w = 0
