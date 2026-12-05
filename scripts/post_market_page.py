@@ -608,6 +608,10 @@ def _focus_html(
                     bits.append(high_position(hit["from_high"]))
                 if st.get("note"):
                     bits.append(st["note"])
+                if st.get("theme_flag"):
+                    bits.append(st["theme_flag"])
+                if st.get("fund_note"):
+                    bits.append(st["fund_note"])
                 tag = f"<span class='tag'>{_esc(st['tag'])}</span>" if st.get("tag") else ""
                 # 活跃块里凡是能在龙虎榜上查到的，标出净额——"今天为什么动"
                 # 的最直接证据，比模型转述一句席位说明可靠

@@ -390,12 +390,25 @@ def cross(
         if cited:
             corpus, _dropped = _theme_verify_brief.dedup_against_brief(corpus, cited)
         _theme_verify.annotate(result, corpus)
+        # 个股级回验：只按票名匹配，不被整条线的新闻带偏。
+        for _row in result.get("rows") or []:
+            _row["stock_verify"] = {
+                str(_name): _theme_verify.verify_theme("", [_name], corpus)
+                for _name in (_row.get("stocks") or ())
+            }
     return result
 
 
 def _cell(text: str) -> str:
     """A markdown table cell: pipes and newlines would break the row."""
     return str(text or "").replace("|", "／").replace("\n", " ").strip()
+
+
+def _stock_label(sv, name):
+    """个股行尾的核验标签；没有核验结果就不印。"""
+    row = (sv or {}).get(name) or {}
+    label = str(row.get("label") or "")
+    return "〔" + label + "〕" if label else ""
 
 
 def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = None) -> str:
@@ -464,8 +477,9 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             names = row.get("stocks") or []
             roles = row.get("roles") or []
             roles = list(roles) + [""] * (len(names) - len(roles))
+            sv = row.get("stock_verify") or {}
             stocks = "、".join(
-                f"{n}（补涨）" if r == "补涨" else n for n, r in zip(names, roles)
+                (f"{n}（补涨）" if r == "补涨" else n) + _stock_label(sv, n) for n, r in zip(names, roles)
             )
             if stocks:
                 parts.append(_cell(stocks))
