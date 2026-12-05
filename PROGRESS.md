@@ -368,3 +368,13 @@
 - **pool.json 口径**：759 题材、members 行数 36,128、去重代码 5,383。members 是成员×题材对数，同一只票挂几个题材就写几行，所以影子全池 36,125 行是必然的，不是巧合。`industry_audit` 的 tot 12,465 是另一口径，四档占比不能直接比，要比先统一到去重代码 5,383。
 - **board_in／board_out 与 board_theme_map 已实现**（此前误记为“零命中”）：post_market.py:2183-2184 写入、:2109 `_save_market_history` 落盘、:2326 定义 `_board_theme_map`、:2785 写入 payload；tests/test_flow_trend.py、tests/test_board_theme_map.py 均有用例。不需要单独立项。
 - **verify_watchlist.py 的上游不是缺口**（2026-12-06 更正）：post_market.py:802 `_save_verify_rows`、:5217 调用，数据源是 `summary["focus"].items[].stocks[]`，写入 `data/verify/<date>.json`（:846-862），字段 net／net_pct_fmcap／vol_ratio／turnover／theme_flag 与 --eval 需要的一致。`data/verify/` 不存在是时间差（55895ff 晚于 12-03、12-04 两次晚报），不是缺口。verify_watchlist.py 的 `--save` 是重复实现，已于 2026-12-06 删除，只留 `--eval`；全仓无任何代码或 workflow 调用它。另：`_save_verify_rows` 的 `if not rows: return` 原先静默，已补一行 stderr `verify: 0 rows, focus 里没有可回验的票`，以免把「上游空」误判成「写入失败」。
+
+## 23. 资金面板板块名的两层映射（2026-12-06）
+
+- **量化现状**：12-03、12-04 两份 `board_in`／`board_out` 共 32 条，去重 **28 个**板块名。只靠概念层（crosswalk 360 题材、265 概念）时命中 6 个（21%）。
+- **28 个名字分类**：行业板块 11（电子信息、军工航天、国防军工、化工行业、煤炭行业、金融行业、电子器件、家电行业、酿酒行业、有色金属、光伏）；概念 9（重组概念、金融改革、国产软件、白酒概念、锂电池、专精特新、生物育种、奢侈品、央企50）；业绩／持仓 6（业绩预降、业绩预升、基金重仓、保险重仓、含H股、融资融券）；区域 2（深圳本地、开发区）。后两类本就不该映射到题材。
+- **行业层（新增）**：`scripts/build_industry_theme_map.py` 复用 crosswalk 的 `rank_pairs`，输入换成 `log/industry_em.json` 的东财行业组（EM2016 三级 + 证监会，按「-」拆段，一至三级都收），产出 `data/industry_theme_map.json`。结果：**492 个行业名、6518 对、406 个有映射**，文件 1.79 MB。不消耗任何抓取配额。
+- **消费端两层**：`_board_theme_map` 先查概念层（exact → contains），不中再查行业层；`how` 标 `concept`／`contains`／`industry`。`_norm_board` 补「行业」尾词（原只去概念／板块／指数），这是「化工行业→氟化工」「煤炭行业→煤炭开采」能对上的关键。
+- **验收**：28 个里命中 **14 个（50%）**；剔除 8 个不该映射的业绩／持仓／区域类后，可映射 20 个命中 14 个（**70%**），超过 60% 目标。12-04 那 16 个从 2 提到 6。tiers 分布 strong 12／partial 28／weak 0。
+- **已知误匹配**：重组概念 → 其他生物制品（partial），源于「重组」被「重组蛋白」包含。tier=partial 会写「部分重合」，量少可接受；若变多，加最短长度限制或人工别名。
+- **未做**：concept 索引扩容（1411→5383）单独排期，优先级低于行业层。
