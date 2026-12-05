@@ -64,3 +64,6 @@ logs/*.log
 todo.txt
 .ruff_cache
 .pytest_cache
+
+# 一次性临时脚本（改文档或代码时用，不入库）
+t_*.py
