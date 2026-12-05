@@ -5,7 +5,11 @@ def load(p):
     return json.loads((ROOT / p).read_text(encoding='utf-8'))
 pool = load('data/theme_pool/pool.json')['themes']
 cache = load('log/member_profiles_audit.json')
-ind = load('log/industry_sina.json')
+_raw = load('log/industry_em.json')
+def _lv(v):
+    q = (v.get('em') or '').split('-')
+    return q[1] if len(q) - 1 else (q[0] if q else '')
+ind = {k: _lv(v) for k, v in _raw.items()}
 terms = {g['themes'][0]: g['terms'] for g in load('data/theme_keywords.json')['groups']}
 res = collections.Counter()
 for i, (th, e) in enumerate(pool.items()):
