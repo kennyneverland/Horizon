@@ -39,7 +39,18 @@ def main():
         if keep:
             groups.append({"w": 1.0, "themes": [theme], "terms": keep})
 
-    doc = {"version": 2, "note": "product label terms per theme", "groups": groups}
+    man = json.loads((ROOT / "data/theme_keywords_manual.json").read_text(encoding="utf-8"))["themes"]
+    idx = {g["themes"][0]: g for g in groups}
+    for th, terms in man.items():
+        g = idx.get(th)
+        if g is None:
+            g = {"w": 1.0, "themes": [th], "terms": []}
+            groups.append(g)
+            idx[th] = g
+        g["terms"] = list(dict.fromkeys(terms + g["terms"]))[:8]
+        g["manual"] = True
+
+    doc = {"version": 3, "note": "product label terms per theme", "groups": groups}
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     print("groups", len(groups))
     for g in groups[:6]:
@@ -48,4 +59,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
