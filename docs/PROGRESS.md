@@ -269,3 +269,44 @@
 - 验证：record([688981,300127,600519], 2026-12-05-test) → 19 条记录；茅台在「超级品牌」=carrier，「电商概念/乡村振兴」=drop，判定合理。
 - 接入方式：选股产出候选票后加一行 `from gate_shadow import record; record(codes, date)` 即可，不改变任何推荐结果。
 - 待确认：候选票在 `src/processing/theme_picker.py` / `ashare_brief.py` 中的具体产出位置，需读代码定位后加一行调用。
+
+
+## 早报与晚报状态汇总（截至 2026-12-05，交接用）
+
+ git log。
+
+### 早报 · 已完成
+
+- MEMBER_RANK_PROMPT 补规则：前 12 只按近 3 月强度 top12，第 13 只起按代码序（提交 2a273c3）
+- 消费端三档门槛落地：_tier_of / _board_theme_map / prompt 说明，6 例测试全过（2153e2b、74525e3）
+- 题材池改每晚三趟×40（22:00 / 22:55 / 23:50，UTC 14:00 / 14:55 / 15:50）（9690172）
+- 新增 theme-crosswalk.yml：每周日北京 10:00 + guard 判月未（9690172）
+- 删除 theme-pool-boost.yml（8d3b443）
+- build_theme_pool.py 加新增/下架统计（new_themes / retired，RETIRED_AFTER=3，缩水保护），7 例验证通过（d2a5272）
+
+### 早报 · 待优化
+
+- 主营闸门接入选股流程：只差一行 record(codes, date)，具体见 docs/HANDOFF_GATE.md
+- 桥接全量跑前两事：indent=1 改紧凑；--top 200 改为按题材截或不截
+- 北交所行情在 _quote_extras 仍按 sz 拼接（既有边界，未修）
+
+### 晚报 · 已完成
+
+- ledger 补 gain60 与 from_high60
+- 监管异动从降权改为直接剔除
+
+### 晚报 · 待验证（周一 12-07）
+
+- 早报三态分布是否正常
+- 核验块是否真输出
+- 长图标签是否消失
+- 晚报端到端：data/verify/ 首份、from_high / 题材闸门 / fund_note / verify 四行日志
+- board_theme_map 目前为空：data/market_history 的 12-03、12-04 两档无 board_in / board_out，等周一晚报真跑后才有数据
+
+### 原因说明
+
+- 题材池为何三趟：lianban 每 IP 每天约 40 页配额，三趟错开降低单点被封风险，也不硬刷
+- 为何删 theme-pool-boost：与三趟排程重复，同一时段叠加请求会抬高封禁概率
+- 为何闸门只分档不剔除：避免小票失去推荐机会，carrier 档保留资金承载票
+- 为何 carrier 每题材最多 2 只且需资金证据：防止资金票伪装成受益票撑满名额
+- 为何行业集合取 50%/3 个：50%/3 下三档接近三等分，闸门既有依据又保留筛选力
