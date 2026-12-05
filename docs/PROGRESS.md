@@ -352,3 +352,11 @@
 - 待办：①晚报脚本加 --out 或 --dryrun 开关，把 ledger／renqi／market_history 一并写进隔离目录，不再依赖先写真实目录再 checkout 还原（要动 scripts/post_market.py 三处固定写入路径，等能真跑一次再动）。
 - 口径记录（2026-12-06 更正）：早报侧 gain10 取不到时是空字符串 + gain10_ok=False（src/processing/price_stage.py:164-171 由 closes[-11] 算 10 日涨幅），pick_rules.py:82-119 据此保持原序接在后面，是设计好的降级，不改；晚报侧只有 gain60／from_high，缺值为 null（post_market.py:1444 已写明「为 null 表示没有这个数，不是 0，也不要替它估」），本就符合规范，也不改。此前「gain10 取不到写 null」是把早报字段套到晚报语境，作废。
 - 周一（2026-12-07）验收：看日志行 Gate shadow: N codes, M rows；M 应等于当天 jsonl 新增行数，N 在几百量级（A 口径）。N 只有个位数说明取码路径没走通，要查 metadata[ashare_themes] 在 enrich 之后是否已被清空。
+
+## 22. 2026-12-06 配置与口径核对（影子记录入库、词表终值、board 字段）
+
+- **影子记录改回入库**：早报跑在 GitHub Actions（daily-summary.yml，Worker 09:02 北京触发，兜底 cron UTC 02:20），runner 销毁后不入库即丢。A 口径每天几十到几百行，一年不到 5 万行，比 artifact 更适合当长期样本库。已从 .gitignore 去掉 `log/gate_shadow.jsonl`，并在 `Commit daily archives` 步骤（daily-summary.yml:152）的 paths 里加上该路径，复用既有的 fetch/reset/add/commit/重试逻辑。
+- **词表终值**：`data/theme_keywords.json` version 3、633 组；`data/theme_keywords_manual.json` themes 键下 37 组。此前文档里的 636 是 emweb 重抓后加泛词黑名单前的中间态，633 是终值；manual 的 36（HANDOFF）与 22（§19）都不对。
+- **pool.json 口径**：759 题材、members 行数 36,128、去重代码 5,383。members 是成员×题材对数，同一只票挂几个题材就写几行，所以影子全池 36,125 行是必然的，不是巧合。`industry_audit` 的 tot 12,465 是另一口径，四档占比不能直接比，要比先统一到去重代码 5,383。
+- **board_in／board_out 与 board_theme_map 已实现**（此前误记为“零命中”）：post_market.py:2183-2184 写入、:2109 `_save_market_history` 落盘、:2326 定义 `_board_theme_map`、:2785 写入 payload；tests/test_flow_trend.py、tests/test_board_theme_map.py 均有用例。不需要单独立项。
+- **verify_watchlist.py 的上游缺口**：脚本存在（--save 搬运去重、--eval 取次日涨跌幅按 net_sell／vol2x／net_pct2 三组统计），但它需要含 net／vol_ratio／net_pct_fmcap 的推荐票清单，而 data/market_history 里没有这三项（只有 filter、lhb、strength_all、regulatory、lines），data/verify 目录不存在，data/focus_themes 为空。所以接进 post-market.yml 之前必须先定“明日关注票从哪个产出取”，否则 --from 无处可指。

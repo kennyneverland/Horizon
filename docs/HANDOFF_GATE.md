@@ -21,7 +21,7 @@
 
 - 行业分类：`log/industry_em.json`，5383/5383 全覆盖，字段 em（东财三级）/csrc（证监会）
 - 主营构成：`log/member_profiles_audit.json`，5381/5383 有值（99.96%），全部 emweb 口径
-- 题材词表：`data/theme_keywords.json` 633 组；人工别名 `data/theme_keywords_manual.json` 36 组
+- 题材词表：`data/theme_keywords.json` 633 组（version 3）；人工别名 `data/theme_keywords_manual.json` 37 组
 - 题材池：`data/theme_pool/pool.json`，759 题材、5383 成员
 - 备份：`data/cache_backup/` 下均有副本（含旧的 push2 版本 `log/member_profiles_push2.bak.json`）
 
@@ -59,7 +59,7 @@
 
 - 早报三态分布是否正常；核验块是否真输出；长图标签是否消失
 - 晚报端到端：data/verify/ 首份 + from_high / 题材闸门 / fund_note / verify 四行日志
-- board_theme_map 目前为空：data/market_history 的 12-03、12-04 两档无 board_in / board_out，等周一晚报真跑
+- board_in／board_out 已实现：scripts/post_market.py:2183-2184 写入，经 _save_market_history（:2109）落盘；实测 2026-12-03、12-04 两份均已含各 8 条，data/theme_crosswalk.json 71 KB 也在。board_theme_map 由 :2326 定义、:2785 写入 payload，周一真跑看实际输出
 
 完整表述见 docs/PROGRESS.md 的「早报与晚报状态汇总」一节。
 
