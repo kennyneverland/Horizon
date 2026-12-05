@@ -274,3 +274,6 @@ def dump(day: str, result: Dict[str, Any], root: Optional[Path] = None) -> Optio
     except Exception as exc:  # noqa: BLE001 - 落盘失败不该弄挂早报
         logger.warning("theme_verify dump failed: %s", exc)
         return None
+
+# Feedback-loop checks (C1/C3/C5); re-exported so callers use theme_verify.
+from .theme_verify_brief import dedup_against_brief, title_similarity, verify_brief, verify_stock  # noqa: E402,F401
