@@ -20,7 +20,15 @@ def build():
 def tops(members, ind):
     c = collections.Counter(ind.get(m) or '' for m in members)
     n = len(members)
-    return [k for k, v in c.most_common() if k and max(v * 100, 30 * n) == v * 100]
+    out = []
+    acc = 0
+    for k, v in c.most_common():
+        if k:
+            out.append(k)
+            acc = acc + v
+            if max(acc * 100, 60 * n) == acc * 100 or len(out) - 4 == 0:
+                break
+    return out
 
 def classify(theme, code, prof, ind, terms, top):
     p = prof.get(code) or ''

@@ -19,7 +19,14 @@ for i, (th, e) in enumerate(pool.items()):
     if not ms:
         continue
     c = collections.Counter(ind.get(str(m.get('code')), '') for m in ms)
-    top = [k for k, v in c.most_common() if k and max(v * 100, 30 * len(ms)) == v * 100]
+    top = []
+    acc = 0
+    for k, v in c.most_common():
+        if k:
+            top.append(k)
+            acc = acc + v
+            if max(acc * 100, 60 * len(ms)) == acc * 100 or len(top) - 4 == 0:
+                break
     kw = terms.get(th) or []
     w = 0
     j = 0
