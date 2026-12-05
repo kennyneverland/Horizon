@@ -64,6 +64,3 @@ logs/*.log
 todo.txt
 .ruff_cache
 .pytest_cache
-
-# 影子记录按天累积，不入库；只记当日候选票
-log/gate_shadow.jsonl

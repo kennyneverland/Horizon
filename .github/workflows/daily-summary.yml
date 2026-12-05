@@ -142,14 +142,14 @@ jobs:
       # 缓存 7 天不用就清，长假后第一个交易日既找不到「昨日同刻」的开盘读数，
       # 也读不到昨日日历事件；mainline_snapshot 更是每天重写却从不提交，仓库里
       # 那份停在 2026-11-18，连板网不可达时兜底读的是八天前的基线，日志不报警。
-      # 三者合计约 3.5 KB/天，先全量提交，暂不做滚动清理。
+      # 日历/开盘/埋点/主线快照合计约 3.5 KB/天，影子记录 A 口径几十到几百行/天；# 两者都先全量提交，暂不做滚动清理（影子记录一年不到 5 万行）。
       - name: Commit daily archives
         if: always()
         continue-on-error: true
         run: |
           set -euo pipefail
           paths=""
-          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json; do
+          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json log/gate_shadow.jsonl; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ]; then
