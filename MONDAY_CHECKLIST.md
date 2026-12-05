@@ -1,0 +1,27 @@
+# 2026-12-07（周一）首跑验收清单
+
+首个影子记录日、首个真实验证日。逐项打勾，任一项不过先查原因，不要叠加改动（通用纪律第 2 条）。
+
+## 1. 闸门影子记录（A 口径）
+
+- [ ] 日志里出现 `Gate shadow: N codes, M rows`
+- [ ] M 等于 `log/gate_shadow.jsonl` 当日新增行数
+- [ ] N 在几百量级；N 只有个位数 → 查 `metadata['ashare_themes']` 在 enrich 之后是否已被清空
+- [ ] 当日行数不应到万级；出现三万行说明又走了 `main()` 全池入口
+- [ ] `tier` 分布 unknown 应为 0（定稿 50% / 最多 3 个行业）；unknown > 0 说明跑的是旧 30% 参数
+- [ ] `log/gate_shadow.jsonl` 不在 git 跟踪内（`git status -s` 干净）
+
+## 2. 晚报 board_theme_map
+
+- [ ] 真跑后三档都有输出（本地无 playwright 时的 --no-browser 跳过不算通过）
+- [ ] 输出与当日盘面对得上，不是渲染残留
+
+## 3. 空值处理
+
+- [ ] 东财限流导致取不到的数，ledger 里不能是 0 或空串
+- [ ] `gain10` 字段名待确认：全仓 scripts/ 与 src/ 零命中，`post_market.py` 只有 `gain60`。确认前不改
+
+## 4. 收尾
+
+- [ ] `scripts/version_table.py --check` 一致
+- [ ] 数据、功能、文档分三次提交，commit message 写明文件与行号
