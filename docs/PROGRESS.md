@@ -349,5 +349,6 @@
 - 口径（2026-12-05 定，勿再改）：影子记录对象是**当日资讯题材关联票池**（A 口径），不是早报上版的那 5 只（B 口径）。入口 src/orchestrator.py 的 _record_gate_shadow → src/ai/gate_shadow.record，取 items 的 metadata[ashare_themes][*][members] 并集去重；上版 5 只发生在后续渲染/选股阶段（五步规则、gain10 降序、组内截断），不在这条链路上。
 - 为何写死：A 的 drop 多是「资讯题材里的冷门票」，B 的 drop 是「本来可能上版、被闸门降档的热门票」。同样是 drop 跑输 benefit，A 说明闸门在过滤弱票，B 说明闸门在误杀热门票，结论方向相反。因此回填结论只能判断「闸门分档是否区分了强弱」，不能判断「上版票表现」。
 - 入库策略：log/gate_shadow.jsonl 已加 .gitignore 并 git rm --cached，按天累积不入库；历史保留在 caa33d8 / ca4a761。
-- 待办：①晚报脚本加 --out 或 --dryrun 开关，把 ledger/renqi/market_history 一并写进隔离目录，不再依赖先写真实目录再 checkout 还原；②gain10 取不到时写 null 并标 insufficient_data，回填跳过，不用空值污染 15-20 天样本。
+- 待办：①晚报脚本加 --out 或 --dryrun 开关，把 ledger／renqi／market_history 一并写进隔离目录，不再依赖先写真实目录再 checkout 还原（要动 scripts/post_market.py 三处固定写入路径，等能真跑一次再动）。
+- 口径记录（2026-12-06 更正）：早报侧 gain10 取不到时是空字符串 + gain10_ok=False（src/processing/price_stage.py:164-171 由 closes[-11] 算 10 日涨幅），pick_rules.py:82-119 据此保持原序接在后面，是设计好的降级，不改；晚报侧只有 gain60／from_high，缺值为 null（post_market.py:1444 已写明「为 null 表示没有这个数，不是 0，也不要替它估」），本就符合规范，也不改。此前「gain10 取不到写 null」是把早报字段套到晚报语境，作废。
 - 周一（2026-12-07）验收：看日志行 Gate shadow: N codes, M rows；M 应等于当天 jsonl 新增行数，N 在几百量级（A 口径）。N 只有个位数说明取码路径没走通，要查 metadata[ashare_themes] 在 enrich 之后是否已被清空。
