@@ -333,3 +333,12 @@
 - carrier 档保留资金承载票，每题材最多 2 只且需资金证据（六字段）
 - 5 项回看指标任一触发，退回只保留行业一级闸门
 - 闸门上线先跑影子模式，不改变推荐结果，累积 15-20 个交易日再判断
+
+## 20. 流程问题：CI 连续 114 次失败无人发现（2026-12-05）
+
+- 事实：localized-tests（ci.yml）从 #166（2026-12-03，feat(theme-pool): 每晚两趟不同 runner 共 76 页额度）起连续失败到 #279，**114 次、零成功**；#165 是最后一次 success。
+- 根因一：改完文件没跑 scripts/version_table.py --write，版本表与代码字节脱节（8 个文件）。
+- 根因二（更严重）：version-table 是第一个 blocking step，它一红，后面的 workflow_contract 与 11 组本地化 pytest 全部 skipped。**这两组守卫从 12-03 起一次都没执行过**，期间 100 多个提交（ledger 补 gain60/from_high60、监管异动改剔除、board_theme_map 三档、fundamentals 只作风险注记）都没被覆盖。
+- 性质：这是流程问题，不是技术问题。一个本地看起来正常的仓库，CI 红 114 次没人发现，说明**没有人看 CI 结论**，on: push 的检查只起装饰作用。
+- 修复：f4a3c77 重算版本表（只改 8 行数字）；docs/HANDOFF_GATE.md 五、踩坑记录加硬约束，六、本地环境加「提交前自检 --check」。#280（89d65df）三项全绿。
+- 待办：每次推送后主动看一次 Actions 结论；或把失败通知接出来（仓库已有 src/services/webhook.py 与 email.py，可接 workflow 失败事件），不要再依赖人工偶然发现。
