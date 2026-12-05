@@ -430,7 +430,7 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             short = source
         # 表头固定用这句，不随三态标记变化：它说的是「这一块讲的是昨晚的判断」，
         # 三态标记只补「今天有没有增量」，不改这句话的适用性。
-        lines.extend([f"*据 {short} 晚报，与今日新闻无对应关系*", ""])
+        lines.extend([f"*据 {short} 晚报，〔〕内为今日新闻的回验*", ""])
     order = ["主线", "活跃", "潜伏"]
     grouped: Dict[str, List[Dict[str, Any]]] = {name: [] for name in order}
     for row in rows:
@@ -465,3 +465,15 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             lines.append("- " + " · ".join(parts))
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
+
+# ---------------------------------------------------------------------------
+# 反哺核验的渲染补丁：行尾三态标签后补一句结论，块尾补推翻条件（C3）。
+# 不改 render_matrix 内部：原函数只负责「画出来」，结论与推翻条件属判定层，
+# 放在 theme_verify_brief 里才不会两处各写一套；关掉三态回验时这段等于不存在。
+# ---------------------------------------------------------------------------
+_render_matrix_raw = render_matrix
+
+
+def render_matrix(result, labels=None):  # noqa: F811
+    from . import theme_verify_brief as _theme_verify_brief
+    return _theme_verify_brief.decorate(_render_matrix_raw(result, labels))

@@ -78,7 +78,7 @@ def test_render_marks_three_states():
     assert "〔增量〕" in block
     assert "〔无新消息〕" in block
     assert "〔反向〕" in block
-    assert "与今日新闻无对应关系" in block  # 表头固定用旧句，不随三态变化
+    assert "〔〕内为今日新闻的回验" in block  # 表头固定用旧句，不随三态变化
 
 
 def test_dump_writes_distribution(tmp_path):
