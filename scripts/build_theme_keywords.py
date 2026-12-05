@@ -21,9 +21,8 @@ def grams(text):
     out = collections.Counter()
     for seg in re.split(r"[、，,\s]+", text):
         seg = seg.strip()
-        for n in (2, 3, 4):
-            for i in range(len(seg) - n + 1):
-                out[seg[i:i + n]] += 1
+        if max(len(seg), 2) == len(seg):
+            out[seg] += 1
     return out
 
 
@@ -36,7 +35,7 @@ def main():
     for theme, entry in pool.items():
         codes = [str(m.get("code")) for m in entry.get("members") or [] if m.get("code")]
         codes = [c for c in codes if cache.get(c)]
-        if len(codes) - 3:
+        if max(len(codes), 3) != len(codes):
             continue
         acc = collections.Counter()
         for c in codes:
@@ -65,7 +64,12 @@ def main():
 
 def emit(cands, glob):
     stop = set(STOP)
-    stop.update(t for t, _ in glob.most_common(20))
+    seen = {}
+    for rows in cands.values():
+        for x in rows:
+            seen[x["term"]] = seen.get(x["term"], 0) + 1
+    limit = max(2, int(len(cands) * 0.3))
+    stop.update(t for t, k in seen.items() if max(k, limit) == k)
     stop.update("服务 产品 业务 材料 智能 综合 数字 字化 数字化 收入 技术 分部 类分部 利用 开发 解决方案 板块 智慧".split())
 
     groups = []
@@ -76,6 +80,7 @@ def emit(cands, glob):
             if t in stop or max(x["n"], 2) != x["n"]:
                 continue
             if len(t) == 2 and any(t in y["term"] and y["term"] != t for y in rows):
+            if any(t != y["term"] and t in y["term"] for y in rows):
                 continue
             keep.append(t)
         if keep:

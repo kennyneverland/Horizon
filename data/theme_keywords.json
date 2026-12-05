@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "vetted by rule + review; terms must be a product word of the theme, not a generic word",
+ "note": "vetted subset only; full-corpus mining output lives in log/theme_keyword_candidates.json and is not trusted yet",
  "groups": [
   {
    "w": 1.0,
