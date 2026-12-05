@@ -31,7 +31,7 @@ POOL = Path("data/theme_pool/pool.json")
 OUT = Path("data/theme_crosswalk.json")
 MIN_HIT = 3
 MIN_SHARE = 0.10
-TOP = 200
+TOP = 0  # 0 = 不截；pairs 不截、信息不丢、阈值可回测（见 PROGRESS 15 节）
 SAMPLE = 5
 
 
