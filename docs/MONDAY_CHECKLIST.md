@@ -22,7 +22,15 @@
 - [ ] 东财限流导致取不到的数，ledger 里不能是 0 或空串；晚报侧缺值为 null（post_market.py:1444 约定）
 - [ ] 早报侧 gain10 缺值为空字符串 + gain10_ok=False（price_stage.py:164-171），属既定降级，不需改
 
-## 4. 收尾
+## 4. data/verify 落盘（晚报后）
+
+- [ ] `data/verify/2026-12-07.json` 存在
+- [ ] rows 数等于当日 `summary["focus"]` 的票数（按 code 去重后）
+- [ ] 四个字段非空：net／net_pct_fmcap／vol_ratio／turnover
+- [ ] 若文件没生成，看 stderr：`verify: 落盘 N 只` 的 N>0 说明写盘正常；N=0 是 focus 里没票（上游空），与写入失败要分开判断
+- [ ] 影子记录 36,125 与 pool 36,128 差的 3 条：确认是不是 3 个成员没有六位代码
+
+## 5. 收尾
 
 - [ ] `scripts/version_table.py --check` 一致
 - [ ] 数据、功能、文档分三次提交，commit message 写明文件与行号
