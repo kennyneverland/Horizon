@@ -145,5 +145,6 @@
 - 第 13 只起是代码序，没有强弱含义，不得当成「从强到弱」。
 - 补涨筛选扫 members[:80]（PULLBACK_SCAN_LIMIT=80）：759 个题材里 133 个超过 80 只，尾部不参与补涨，但 top12 不受影响。
 - 按名字反查补回的 27 只 rank=None，落在代码序，不在 top12 里。
+- 早报侧 enricher.MEMBER_RANK_PROMPT 已写明同一口径（前 12 只为强度 top12，其余代码序，顺序仅作参考）；早报选股仍按与新闻的相关度排。
 - 消费方：enricher 只用 name→code 映射（与顺序无关）；post_market 的 mainline_pullback 按池内顺序输出，prompt 已写明前 12 只的含义。
 - 若要全量按强度排，需页面给全量 RS，或用本地 price_stage 自算 60 日强度重排（未做）。
