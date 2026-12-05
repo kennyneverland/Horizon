@@ -33,6 +33,36 @@
 - `scripts/industry_audit.py`：四档回测统计
 - `scripts/gate_shadow.py`：影子模式，提供 build / tops / classify / record
 
+## 三之二、早报与晚报状态（交接必读，原因见 PROGRESS）
+
+### 早报 · 已完成
+
+- MEMBER_RANK_PROMPT：前 12 只按近 3 月强度 top12，第 13 只起按代码序
+- 消费端三档门槛：_tier_of / _board_theme_map / prompt 说明，6 例测试通过
+- 题材池改每晚三趟 x40（22:00 / 22:55 / 23:50，UTC 14:00 / 14:55 / 15:50）
+- 新增 theme-crosswalk.yml：每周日北京 10:00 + guard 判月未
+- 删除 theme-pool-boost.yml
+- build_theme_pool.py 加新增/下架统计（new_themes / retired，RETIRED_AFTER=3，缩水保护），7 例验证通过
+
+### 早报 · 待优化
+
+- 主营闸门接入选股流程（见本文件第四节）
+- 桥接全量跑前：indent=1 改紧凑；--top 200 改为按题材截或不截
+- 北交所行情在 _quote_extras 仍按 sz 拼接（既有边界，未修）
+
+### 晚报 · 已完成
+
+- ledger 补 gain60 与 from_high60
+- 监管异动从降权改为直接剔除
+
+### 晚报 · 待验证（周一 12-07）
+
+- 早报三态分布是否正常；核验块是否真输出；长图标签是否消失
+- 晚报端到端：data/verify/ 首份 + from_high / 题材闸门 / fund_note / verify 四行日志
+- board_theme_map 目前为空：data/market_history 的 12-03、12-04 两档无 board_in / board_out，等周一晚报真跑
+
+ docs/PROGRESS.md 的「早报与晚报状态汇总」一节。
+
 ## 四、下一步（按顺序，约 10 分钟）
 
 1. 定位候选票产出点：读 src/ai/ 下文件。**已排除** theme_picker.py（441 行，选题材）与 src/processing/ashare_brief.py（73 行，查询转换），候选票在别处
