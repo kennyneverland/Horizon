@@ -9,8 +9,10 @@ ind = load('log/member_industry.json')
 terms = {g['themes'][0]: g['terms'] for g in load('data/theme_keywords.json')['groups']}
 res = collections.Counter()
 for i, (th, e) in enumerate(pool.items()):
-    if i == 12:
+    if i == 9999:
         break
+    if th not in terms:
+        continue
     ms = [m for m in (e.get('members') or [])[:20] if cache.get(str(m.get('code')))]
     if not ms:
         continue
@@ -29,5 +31,5 @@ for i, (th, e) in enumerate(pool.items()):
         res['tot'] += 1
     res['word'] += w
     res['ind'] += j
-    print(th, len(ms), 'w', w, 'i', j, top[:2])
+#     print(th, len(ms), 'w', w, 'i', j, top[:2])
 print(dict(res), round(res['either'] / max(res['tot'], 1), 3))
