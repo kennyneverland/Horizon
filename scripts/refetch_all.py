@@ -33,7 +33,8 @@ def main():
     a = int(sys.argv[1])
     b = int(sys.argv[2])
     pool = json.loads(POOL.read_text(encoding='utf-8'))['themes']
-    codes = sorted({str(m.get('code')) for t in pool.values() for m in (t.get('members') or [])})[a:b]
+    cur = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
+    codes = [c for c in sorted({str(m.get('code')) for t in pool.values() for m in (t.get('members') or [])}) if not cur.get(c)][a:b]
     got = {}
     with ThreadPoolExecutor(max_workers=6) as ex:
         for c, v in zip(codes, ex.map(one, codes)):
