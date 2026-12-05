@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-05T11:13:18+08:00",
+ "built_at": "2026-12-05T11:52:07+08:00",
  "source": "https://lianban.net/ticai/",
  "themes": {
   "集成电路制造": {
@@ -195880,8 +195880,5634 @@
     }
    ],
    "fetched_at": "2026-12-05T11:13:13+08:00"
+  },
+  "焦炭": {
+   "slug": "/ticai/jt-8203.html",
+   "heat": 756,
+   "total": 6,
+   "ranked": 6,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "安泰集团",
+     "code": "600408",
+     "rank": 1,
+     "norm": "安泰集团"
+    },
+    {
+     "name": "开滦股份",
+     "code": "600997",
+     "rank": 2,
+     "norm": "开滦股份"
+    },
+    {
+     "name": "山西焦化",
+     "code": "600740",
+     "rank": 3,
+     "norm": "山西焦化"
+    },
+    {
+     "name": "陕西黑猫",
+     "code": "601015",
+     "rank": 4,
+     "norm": "陕西黑猫"
+    },
+    {
+     "name": "宝泰隆",
+     "code": "601011",
+     "rank": 5,
+     "norm": "宝泰隆"
+    },
+    {
+     "name": "云煤能源",
+     "code": "600792",
+     "rank": 6,
+     "norm": "云煤能源"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:44:37+08:00"
+  },
+  "非银金融": {
+   "slug": "/ticai/fyjr-03c9.html",
+   "heat": 758,
+   "total": 72,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "江苏金租",
+     "code": "600901",
+     "rank": 1,
+     "norm": "江苏金租"
+    },
+    {
+     "name": "中国太保",
+     "code": "601601",
+     "rank": 2,
+     "norm": "中国太保"
+    },
+    {
+     "name": "华林证券",
+     "code": "002945",
+     "rank": 3,
+     "norm": "华林证券"
+    },
+    {
+     "name": "渤海租赁",
+     "code": "000415",
+     "rank": 4,
+     "norm": "渤海租赁"
+    },
+    {
+     "name": "中国平安",
+     "code": "601318",
+     "rank": 5,
+     "norm": "中国平安"
+    },
+    {
+     "name": "浙江东方",
+     "code": "600120",
+     "rank": 6,
+     "norm": "浙江东方"
+    },
+    {
+     "name": "方正证券",
+     "code": "601901",
+     "rank": 7,
+     "norm": "方正证券"
+    },
+    {
+     "name": "永安期货",
+     "code": "600927",
+     "rank": 8,
+     "norm": "永安期货"
+    },
+    {
+     "name": "中国人寿",
+     "code": "601628",
+     "rank": 9,
+     "norm": "中国人寿"
+    },
+    {
+     "name": "国盛证券",
+     "code": "002670",
+     "rank": 10,
+     "norm": "国盛证券"
+    },
+    {
+     "name": "中国人保",
+     "code": "601319",
+     "rank": 11,
+     "norm": "中国人保"
+    },
+    {
+     "name": "申万宏源",
+     "code": "000166",
+     "rank": 12,
+     "norm": "申万宏源"
+    },
+    {
+     "name": "华金资本",
+     "code": "000532",
+     "rank": null,
+     "norm": "华金资本"
+    },
+    {
+     "name": "陕国投Ａ",
+     "code": "000563",
+     "rank": null,
+     "norm": "陕国投Ａ"
+    },
+    {
+     "name": "海德股份",
+     "code": "000567",
+     "rank": null,
+     "norm": "海德股份"
+    },
+    {
+     "name": "中油资本",
+     "code": "000617",
+     "rank": null,
+     "norm": "中油资本"
+    },
+    {
+     "name": "东北证券",
+     "code": "000686",
+     "rank": null,
+     "norm": "东北证券"
+    },
+    {
+     "name": "锦龙股份",
+     "code": "000712",
+     "rank": null,
+     "norm": "锦龙股份"
+    },
+    {
+     "name": "国元证券",
+     "code": "000728",
+     "rank": null,
+     "norm": "国元证券"
+    },
+    {
+     "name": "国海证券",
+     "code": "000750",
+     "rank": null,
+     "norm": "国海证券"
+    },
+    {
+     "name": "广发证券",
+     "code": "000776",
+     "rank": null,
+     "norm": "广发证券"
+    },
+    {
+     "name": "长江证券",
+     "code": "000783",
+     "rank": null,
+     "norm": "长江证券"
+    },
+    {
+     "name": "四川双马",
+     "code": "000935",
+     "rank": null,
+     "norm": "四川双马"
+    },
+    {
+     "name": "越秀资本",
+     "code": "000987",
+     "rank": null,
+     "norm": "越秀资本"
+    },
+    {
+     "name": "弘业期货",
+     "code": "001236",
+     "rank": null,
+     "norm": "弘业期货"
+    },
+    {
+     "name": "中粮资本",
+     "code": "002423",
+     "rank": null,
+     "norm": "中粮资本"
+    },
+    {
+     "name": "山西证券",
+     "code": "002500",
+     "rank": null,
+     "norm": "山西证券"
+    },
+    {
+     "name": "仁东控股",
+     "code": "002647",
+     "rank": null,
+     "norm": "仁东控股"
+    },
+    {
+     "name": "西部证券",
+     "code": "002673",
+     "rank": null,
+     "norm": "西部证券"
+    },
+    {
+     "name": "国信证券",
+     "code": "002736",
+     "rank": null,
+     "norm": "国信证券"
+    },
+    {
+     "name": "第一创业",
+     "code": "002797",
+     "rank": null,
+     "norm": "第一创业"
+    },
+    {
+     "name": "华西证券",
+     "code": "002926",
+     "rank": null,
+     "norm": "华西证券"
+    },
+    {
+     "name": "长城证券",
+     "code": "002939",
+     "rank": null,
+     "norm": "长城证券"
+    },
+    {
+     "name": "瑞达期货",
+     "code": "002961",
+     "rank": null,
+     "norm": "瑞达期货"
+    },
+    {
+     "name": "中信证券",
+     "code": "600030",
+     "rank": null,
+     "norm": "中信证券"
+    },
+    {
+     "name": "国投资本",
+     "code": "600061",
+     "rank": null,
+     "norm": "国投资本"
+    },
+    {
+     "name": "湘财股份",
+     "code": "600095",
+     "rank": null,
+     "norm": "湘财股份"
+    },
+    {
+     "name": "国金证券",
+     "code": "600109",
+     "rank": null,
+     "norm": "国金证券"
+    },
+    {
+     "name": "华创云信",
+     "code": "600155",
+     "rank": null,
+     "norm": "华创云信"
+    },
+    {
+     "name": "新力金融",
+     "code": "600318",
+     "rank": null,
+     "norm": "新力金融"
+    },
+    {
+     "name": "西南证券",
+     "code": "600369",
+     "rank": null,
+     "norm": "西南证券"
+    },
+    {
+     "name": "五矿资本",
+     "code": "600390",
+     "rank": null,
+     "norm": "五矿资本"
+    },
+    {
+     "name": "华鑫股份",
+     "code": "600621",
+     "rank": null,
+     "norm": "华鑫股份"
+    },
+    {
+     "name": "爱建集团",
+     "code": "600643",
+     "rank": null,
+     "norm": "爱建集团"
+    },
+    {
+     "name": "建元信托",
+     "code": "600816",
+     "rank": null,
+     "norm": "建元信托"
+    },
+    {
+     "name": "香溢融通",
+     "code": "600830",
+     "rank": null,
+     "norm": "香溢融通"
+    },
+    {
+     "name": "哈投股份",
+     "code": "600864",
+     "rank": null,
+     "norm": "哈投股份"
+    },
+    {
+     "name": "财达证券",
+     "code": "600906",
+     "rank": null,
+     "norm": "财达证券"
+    },
+    {
+     "name": "华安证券",
+     "code": "600909",
+     "rank": null,
+     "norm": "华安证券"
+    },
+    {
+     "name": "中泰证券",
+     "code": "600918",
+     "rank": null,
+     "norm": "中泰证券"
+    },
+    {
+     "name": "东方证券",
+     "code": "600958",
+     "rank": null,
+     "norm": "东方证券"
+    },
+    {
+     "name": "招商证券",
+     "code": "600999",
+     "rank": null,
+     "norm": "招商证券"
+    },
+    {
+     "name": "中信建投",
+     "code": "601066",
+     "rank": null,
+     "norm": "中信建投"
+    },
+    {
+     "name": "太平洋",
+     "code": "601099",
+     "rank": null,
+     "norm": "太平洋"
+    },
+    {
+     "name": "财通证券",
+     "code": "601108",
+     "rank": null,
+     "norm": "财通证券"
+    },
+    {
+     "name": "首创证券",
+     "code": "601136",
+     "rank": null,
+     "norm": "首创证券"
+    },
+    {
+     "name": "天风证券",
+     "code": "601162",
+     "rank": null,
+     "norm": "天风证券"
+    },
+    {
+     "name": "国泰海通",
+     "code": "601211",
+     "rank": null,
+     "norm": "国泰海通"
+    },
+    {
+     "name": "红塔证券",
+     "code": "601236",
+     "rank": null,
+     "norm": "红塔证券"
+    },
+    {
+     "name": "新华保险",
+     "code": "601336",
+     "rank": null,
+     "norm": "新华保险"
+    },
+    {
+     "name": "中原证券",
+     "code": "601375",
+     "rank": null,
+     "norm": "中原证券"
+    },
+    {
+     "name": "兴业证券",
+     "code": "601377",
+     "rank": null,
+     "norm": "兴业证券"
+    },
+    {
+     "name": "国联民生",
+     "code": "601456",
+     "rank": null,
+     "norm": "国联民生"
+    },
+    {
+     "name": "东吴证券",
+     "code": "601555",
+     "rank": null,
+     "norm": "东吴证券"
+    },
+    {
+     "name": "华泰证券",
+     "code": "601688",
+     "rank": null,
+     "norm": "华泰证券"
+    },
+    {
+     "name": "中银证券",
+     "code": "601696",
+     "rank": null,
+     "norm": "中银证券"
+    },
+    {
+     "name": "光大证券",
+     "code": "601788",
+     "rank": null,
+     "norm": "光大证券"
+    },
+    {
+     "name": "浙商证券",
+     "code": "601878",
+     "rank": null,
+     "norm": "浙商证券"
+    },
+    {
+     "name": "中国银河",
+     "code": "601881",
+     "rank": null,
+     "norm": "中国银河"
+    },
+    {
+     "name": "南京证券",
+     "code": "601990",
+     "rank": null,
+     "norm": "南京证券"
+    },
+    {
+     "name": "中金公司",
+     "code": "601995",
+     "rank": null,
+     "norm": "中金公司"
+    },
+    {
+     "name": "南华期货",
+     "code": "603093",
+     "rank": null,
+     "norm": "南华期货"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:44:41+08:00"
+  },
+  "疫苗": {
+   "slug": "/ticai/ym-8eba.html",
+   "heat": 760,
+   "total": 6,
+   "ranked": 6,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "成大生物",
+     "code": "688739",
+     "rank": 1,
+     "norm": "成大生物"
+    },
+    {
+     "name": "康华生物",
+     "code": "300841",
+     "rank": 2,
+     "norm": "康华生物"
+    },
+    {
+     "name": "华兰疫苗",
+     "code": "301207",
+     "rank": 3,
+     "norm": "华兰疫苗"
+    },
+    {
+     "name": "欧林生物",
+     "code": "688319",
+     "rank": 4,
+     "norm": "欧林生物"
+    },
+    {
+     "name": "金迪克",
+     "code": "688670",
+     "rank": 5,
+     "norm": "金迪克"
+    },
+    {
+     "name": "康希诺",
+     "code": "688185",
+     "rank": 6,
+     "norm": "康希诺"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:44:46+08:00"
+  },
+  "铁路运输": {
+   "slug": "/ticai/tlys-e5d6.html",
+   "heat": 761,
+   "total": 6,
+   "ranked": 6,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "京沪高铁",
+     "code": "601816",
+     "rank": 1,
+     "norm": "京沪高铁"
+    },
+    {
+     "name": "广深铁路",
+     "code": "601333",
+     "rank": 2,
+     "norm": "广深铁路"
+    },
+    {
+     "name": "大秦铁路",
+     "code": "601006",
+     "rank": 3,
+     "norm": "大秦铁路"
+    },
+    {
+     "name": "中铁特货",
+     "code": "001213",
+     "rank": 4,
+     "norm": "中铁特货"
+    },
+    {
+     "name": "西部创业",
+     "code": "000557",
+     "rank": 5,
+     "norm": "西部创业"
+    },
+    {
+     "name": "三羊马",
+     "code": "001317",
+     "rank": 6,
+     "norm": "三羊马"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:44:52+08:00"
+  },
+  "航海装备": {
+   "slug": "/ticai/hhzb-dfd2.html",
+   "heat": 762,
+   "total": 6,
+   "ranked": 6,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "松发股份",
+     "code": "603268",
+     "rank": 1,
+     "norm": "松发股份"
+    },
+    {
+     "name": "中船防务",
+     "code": "600685",
+     "rank": 2,
+     "norm": "中船防务"
+    },
+    {
+     "name": "亚星锚链",
+     "code": "601890",
+     "rank": 3,
+     "norm": "亚星锚链"
+    },
+    {
+     "name": "国瑞科技",
+     "code": "300600",
+     "rank": 4,
+     "norm": "国瑞科技"
+    },
+    {
+     "name": "江龙船艇",
+     "code": "300589",
+     "rank": 5,
+     "norm": "江龙船艇"
+    },
+    {
+     "name": "中科海讯",
+     "code": "300810",
+     "rank": 6,
+     "norm": "中科海讯"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:44:57+08:00"
+  },
+  "金属包装": {
+   "slug": "/ticai/jsbz-8550.html",
+   "heat": 765,
+   "total": 7,
+   "ranked": 7,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "宝钢包装",
+     "code": "601968",
+     "rank": 1,
+     "norm": "宝钢包装"
+    },
+    {
+     "name": "奥瑞金",
+     "code": "002701",
+     "rank": 2,
+     "norm": "奥瑞金"
+    },
+    {
+     "name": "昇兴股份",
+     "code": "002752",
+     "rank": 3,
+     "norm": "昇兴股份"
+    },
+    {
+     "name": "英联股份",
+     "code": "002846",
+     "rank": 4,
+     "norm": "英联股份"
+    },
+    {
+     "name": "中锐股份",
+     "code": "002374",
+     "rank": 5,
+     "norm": "中锐股份"
+    },
+    {
+     "name": "华源控股",
+     "code": "002787",
+     "rank": 6,
+     "norm": "华源控股"
+    },
+    {
+     "name": "嘉美包装",
+     "code": "002969",
+     "rank": 7,
+     "norm": "嘉美包装"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:45:02+08:00"
+  },
+  "东北振兴": {
+   "slug": "/ticai/dbzx-81ad.html",
+   "heat": 766,
+   "total": 50,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "沈阳机床",
+     "code": "000410",
+     "rank": 1,
+     "norm": "沈阳机床"
+    },
+    {
+     "name": "沈阳化工",
+     "code": "000698",
+     "rank": 2,
+     "norm": "沈阳化工"
+    },
+    {
+     "name": "国电电力",
+     "code": "600795",
+     "rank": 3,
+     "norm": "国电电力"
+    },
+    {
+     "name": "龙江交通",
+     "code": "601188",
+     "rank": 4,
+     "norm": "龙江交通"
+    },
+    {
+     "name": "泉阳泉",
+     "code": "600189",
+     "rank": 5,
+     "norm": "泉阳泉"
+    },
+    {
+     "name": "恒丰纸业",
+     "code": "600356",
+     "rank": 6,
+     "norm": "恒丰纸业"
+    },
+    {
+     "name": "铁龙物流",
+     "code": "600125",
+     "rank": 7,
+     "norm": "铁龙物流"
+    },
+    {
+     "name": "北大荒",
+     "code": "600598",
+     "rank": 8,
+     "norm": "北大荒"
+    },
+    {
+     "name": "吉林高速",
+     "code": "601518",
+     "rank": 9,
+     "norm": "吉林高速"
+    },
+    {
+     "name": "大商股份",
+     "code": "600694",
+     "rank": 10,
+     "norm": "大商股份"
+    },
+    {
+     "name": "吉林敖东",
+     "code": "000623",
+     "rank": 11,
+     "norm": "吉林敖东"
+    },
+    {
+     "name": "长春高新",
+     "code": "000661",
+     "rank": 12,
+     "norm": "长春高新"
+    },
+    {
+     "name": "华锦股份",
+     "code": "000059",
+     "rank": null,
+     "norm": "华锦股份"
+    },
+    {
+     "name": "吉林化纤",
+     "code": "000420",
+     "rank": null,
+     "norm": "吉林化纤"
+    },
+    {
+     "name": "金圆股份",
+     "code": "000546",
+     "rank": null,
+     "norm": "金圆股份"
+    },
+    {
+     "name": "东北制药",
+     "code": "000597",
+     "rank": null,
+     "norm": "东北制药"
+    },
+    {
+     "name": "大连友谊",
+     "code": "000679",
+     "rank": null,
+     "norm": "大连友谊"
+    },
+    {
+     "name": "东北证券",
+     "code": "000686",
+     "rank": null,
+     "norm": "东北证券"
+    },
+    {
+     "name": "惠天热电",
+     "code": "000692",
+     "rank": null,
+     "norm": "惠天热电"
+    },
+    {
+     "name": "锌业股份",
+     "code": "000751",
+     "rank": null,
+     "norm": "锌业股份"
+    },
+    {
+     "name": "航天科技",
+     "code": "000901",
+     "rank": null,
+     "norm": "航天科技"
+    },
+    {
+     "name": "佳电股份",
+     "code": "000922",
+     "rank": null,
+     "norm": "佳电股份"
+    },
+    {
+     "name": "大庆华科",
+     "code": "000985",
+     "rank": null,
+     "norm": "大庆华科"
+    },
+    {
+     "name": "大连重工",
+     "code": "002204",
+     "rank": null,
+     "norm": "大连重工"
+    },
+    {
+     "name": "大金重工",
+     "code": "002487",
+     "rank": null,
+     "norm": "大金重工"
+    },
+    {
+     "name": "湘财股份",
+     "code": "600095",
+     "rank": null,
+     "norm": "湘财股份"
+    },
+    {
+     "name": "长春一东",
+     "code": "600148",
+     "rank": null,
+     "norm": "长春一东"
+    },
+    {
+     "name": "联美控股",
+     "code": "600167",
+     "rank": null,
+     "norm": "联美控股"
+    },
+    {
+     "name": "东安动力",
+     "code": "600178",
+     "rank": null,
+     "norm": "东安动力"
+    },
+    {
+     "name": "S佳通",
+     "code": "600182",
+     "rank": null,
+     "norm": "S佳通"
+    },
+    {
+     "name": "哈空调",
+     "code": "600202",
+     "rank": null,
+     "norm": "哈空调"
+    },
+    {
+     "name": "派斯林",
+     "code": "600215",
+     "rank": null,
+     "norm": "派斯林"
+    },
+    {
+     "name": "凌钢股份",
+     "code": "600231",
+     "rank": null,
+     "norm": "凌钢股份"
+    },
+    {
+     "name": "长春燃气",
+     "code": "600333",
+     "rank": null,
+     "norm": "长春燃气"
+    },
+    {
+     "name": "恒力石化",
+     "code": "600346",
+     "rank": null,
+     "norm": "恒力石化"
+    },
+    {
+     "name": "华微电子",
+     "code": "600360",
+     "rank": null,
+     "norm": "华微电子"
+    },
+    {
+     "name": "华电辽能",
+     "code": "600396",
+     "rank": null,
+     "norm": "华电辽能"
+    },
+    {
+     "name": "抚顺特钢",
+     "code": "600399",
+     "rank": null,
+     "norm": "抚顺特钢"
+    },
+    {
+     "name": "大连圣亚",
+     "code": "600593",
+     "rank": null,
+     "norm": "大连圣亚"
+    },
+    {
+     "name": "金杯汽车",
+     "code": "600609",
+     "rank": null,
+     "norm": "金杯汽车"
+    },
+    {
+     "name": "哈药股份",
+     "code": "600664",
+     "rank": null,
+     "norm": "哈药股份"
+    },
+    {
+     "name": "欧亚集团",
+     "code": "600697",
+     "rank": null,
+     "norm": "欧亚集团"
+    },
+    {
+     "name": "大连热电",
+     "code": "600719",
+     "rank": null,
+     "norm": "大连热电"
+    },
+    {
+     "name": "富维股份",
+     "code": "600742",
+     "rank": null,
+     "norm": "富维股份"
+    },
+    {
+     "name": "辽宁能源",
+     "code": "600758",
+     "rank": null,
+     "norm": "辽宁能源"
+    },
+    {
+     "name": "人民同泰",
+     "code": "600829",
+     "rank": null,
+     "norm": "人民同泰"
+    },
+    {
+     "name": "龙建股份",
+     "code": "600853",
+     "rank": null,
+     "norm": "龙建股份"
+    },
+    {
+     "name": "哈投股份",
+     "code": "600864",
+     "rank": null,
+     "norm": "哈投股份"
+    },
+    {
+     "name": "通化东宝",
+     "code": "600867",
+     "rank": null,
+     "norm": "通化东宝"
+    },
+    {
+     "name": "出版传媒",
+     "code": "601999",
+     "rank": null,
+     "norm": "出版传媒"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:45:07+08:00"
+  },
+  "商用车": {
+   "slug": "/ticai/syc-8c6f.html",
+   "heat": 767,
+   "total": 8,
+   "ranked": 8,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "宇通客车",
+     "code": "600066",
+     "rank": 1,
+     "norm": "宇通客车"
+    },
+    {
+     "name": "江铃汽车",
+     "code": "000550",
+     "rank": 2,
+     "norm": "江铃汽车"
+    },
+    {
+     "name": "中集车辆",
+     "code": "301039",
+     "rank": 3,
+     "norm": "中集车辆"
+    },
+    {
+     "name": "中国重汽",
+     "code": "000951",
+     "rank": 4,
+     "norm": "中国重汽"
+    },
+    {
+     "name": "汉马科技",
+     "code": "600375",
+     "rank": 5,
+     "norm": "汉马科技"
+    },
+    {
+     "name": "江淮汽车",
+     "code": "600418",
+     "rank": 6,
+     "norm": "江淮汽车"
+    },
+    {
+     "name": "安凯客车",
+     "code": "000868",
+     "rank": 7,
+     "norm": "安凯客车"
+    },
+    {
+     "name": "曙光股份",
+     "code": "600303",
+     "rank": 8,
+     "norm": "曙光股份"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:45:11+08:00"
+  },
+  "风力发电": {
+   "slug": "/ticai/flfd-690a.html",
+   "heat": 768,
+   "total": 7,
+   "ranked": 7,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "龙源电力",
+     "code": "001289",
+     "rank": 1,
+     "norm": "龙源电力"
+    },
+    {
+     "name": "江苏新能",
+     "code": "603693",
+     "rank": 2,
+     "norm": "江苏新能"
+    },
+    {
+     "name": "绿发电力",
+     "code": "000537",
+     "rank": 3,
+     "norm": "绿发电力"
+    },
+    {
+     "name": "新能股份",
+     "code": "000595",
+     "rank": 4,
+     "norm": "新能股份"
+    },
+    {
+     "name": "华润新能",
+     "code": "001248",
+     "rank": 5,
+     "norm": "华润新能"
+    },
+    {
+     "name": "节能风电",
+     "code": "601016",
+     "rank": 6,
+     "norm": "节能风电"
+    },
+    {
+     "name": "银星能源",
+     "code": "000862",
+     "rank": 7,
+     "norm": "银星能源"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:45:16+08:00"
+  },
+  "数字阅读": {
+   "slug": "/ticai/szyd-4ff8.html",
+   "heat": 769,
+   "total": 17,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "南方传媒",
+     "code": "601900",
+     "rank": 1,
+     "norm": "南方传媒"
+    },
+    {
+     "name": "凤凰传媒",
+     "code": "601928",
+     "rank": 2,
+     "norm": "凤凰传媒"
+    },
+    {
+     "name": "中信出版",
+     "code": "300788",
+     "rank": 3,
+     "norm": "中信出版"
+    },
+    {
+     "name": "中原传媒",
+     "code": "000719",
+     "rank": 4,
+     "norm": "中原传媒"
+    },
+    {
+     "name": "读客文化",
+     "code": "301025",
+     "rank": 5,
+     "norm": "读客文化"
+    },
+    {
+     "name": "城市传媒",
+     "code": "600229",
+     "rank": 6,
+     "norm": "城市传媒"
+    },
+    {
+     "name": "新华文轩",
+     "code": "601811",
+     "rank": 7,
+     "norm": "新华文轩"
+    },
+    {
+     "name": "平治信息",
+     "code": "300571",
+     "rank": 8,
+     "norm": "平治信息"
+    },
+    {
+     "name": "新经典",
+     "code": "603096",
+     "rank": 9,
+     "norm": "新经典"
+    },
+    {
+     "name": "中文传媒",
+     "code": "600373",
+     "rank": 10,
+     "norm": "中文传媒"
+    },
+    {
+     "name": "立昂技术",
+     "code": "300603",
+     "rank": 11,
+     "norm": "立昂技术"
+    },
+    {
+     "name": "掌阅科技",
+     "code": "603533",
+     "rank": 12,
+     "norm": "掌阅科技"
+    },
+    {
+     "name": "冠捷科技",
+     "code": "000727",
+     "rank": null,
+     "norm": "冠捷科技"
+    },
+    {
+     "name": "天音控股",
+     "code": "000829",
+     "rank": null,
+     "norm": "天音控股"
+    },
+    {
+     "name": "汉王科技",
+     "code": "002362",
+     "rank": null,
+     "norm": "汉王科技"
+    },
+    {
+     "name": "亨通股份",
+     "code": "600226",
+     "rank": null,
+     "norm": "亨通股份"
+    },
+    {
+     "name": "国脉文化",
+     "code": "600640",
+     "rank": null,
+     "norm": "国脉文化"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:45:21+08:00"
+  },
+  "汽车拆解": {
+   "slug": "/ticai/qccj-a734.html",
+   "heat": 770,
+   "total": 14,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "华新科技",
+     "code": "301265",
+     "rank": 1,
+     "norm": "华新科技"
+    },
+    {
+     "name": "深高速",
+     "code": "600548",
+     "rank": 2,
+     "norm": "深高速"
+    },
+    {
+     "name": "物产中大",
+     "code": "600704",
+     "rank": 3,
+     "norm": "物产中大"
+    },
+    {
+     "name": "杭钢股份",
+     "code": "600126",
+     "rank": 4,
+     "norm": "杭钢股份"
+    },
+    {
+     "name": "天奇股份",
+     "code": "002009",
+     "rank": 5,
+     "norm": "天奇股份"
+    },
+    {
+     "name": "北巴传媒",
+     "code": "600386",
+     "rank": 6,
+     "norm": "北巴传媒"
+    },
+    {
+     "name": "东江环保",
+     "code": "002672",
+     "rank": 7,
+     "norm": "东江环保"
+    },
+    {
+     "name": "怡球资源",
+     "code": "601388",
+     "rank": 8,
+     "norm": "怡球资源"
+    },
+    {
+     "name": "建邦科技",
+     "code": "920242",
+     "rank": 9,
+     "norm": "建邦科技"
+    },
+    {
+     "name": "超越科技",
+     "code": "301049",
+     "rank": 10,
+     "norm": "超越科技"
+    },
+    {
+     "name": "浩通科技",
+     "code": "301026",
+     "rank": 11,
+     "norm": "浩通科技"
+    },
+    {
+     "name": "德众汽车",
+     "code": "920030",
+     "rank": 12,
+     "norm": "德众汽车"
+    },
+    {
+     "name": "华宏科技",
+     "code": "002645",
+     "rank": null,
+     "norm": "华宏科技"
+    },
+    {
+     "name": "飞南资源",
+     "code": "301500",
+     "rank": null,
+     "norm": "飞南资源"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:46:35+08:00"
+  },
+  "滨海新区": {
+   "slug": "/ticai/bhxq-eb97.html",
+   "heat": 771,
+   "total": 6,
+   "ranked": 6,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "达仁堂",
+     "code": "600329",
+     "rank": 1,
+     "norm": "达仁堂"
+    },
+    {
+     "name": "津滨发展",
+     "code": "000897",
+     "rank": 2,
+     "norm": "津滨发展"
+    },
+    {
+     "name": "海航科技",
+     "code": "600751",
+     "rank": 3,
+     "norm": "海航科技"
+    },
+    {
+     "name": "津投城开",
+     "code": "600322",
+     "rank": 4,
+     "norm": "津投城开"
+    },
+    {
+     "name": "津药药业",
+     "code": "600488",
+     "rank": 5,
+     "norm": "津药药业"
+    },
+    {
+     "name": "天津普林",
+     "code": "002134",
+     "rank": 6,
+     "norm": "天津普林"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:46:39+08:00"
+  },
+  "在线教育": {
+   "slug": "/ticai/zxjy-8aef.html",
+   "heat": 772,
+   "total": 39,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "龙版传媒",
+     "code": "605577",
+     "rank": 1,
+     "norm": "龙版传媒"
+    },
+    {
+     "name": "索辰科技",
+     "code": "688507",
+     "rank": 2,
+     "norm": "索辰科技"
+    },
+    {
+     "name": "中南传媒",
+     "code": "601098",
+     "rank": 3,
+     "norm": "中南传媒"
+    },
+    {
+     "name": "南方传媒",
+     "code": "601900",
+     "rank": 4,
+     "norm": "南方传媒"
+    },
+    {
+     "name": "维海德",
+     "code": "301318",
+     "rank": 5,
+     "norm": "维海德"
+    },
+    {
+     "name": "长江传媒",
+     "code": "600757",
+     "rank": 6,
+     "norm": "长江传媒"
+    },
+    {
+     "name": "凤凰传媒",
+     "code": "601928",
+     "rank": 7,
+     "norm": "凤凰传媒"
+    },
+    {
+     "name": "行动教育",
+     "code": "605098",
+     "rank": 8,
+     "norm": "行动教育"
+    },
+    {
+     "name": "焦点科技",
+     "code": "002315",
+     "rank": 9,
+     "norm": "焦点科技"
+    },
+    {
+     "name": "佳发教育",
+     "code": "300559",
+     "rank": 10,
+     "norm": "佳发教育"
+    },
+    {
+     "name": "中原传媒",
+     "code": "000719",
+     "rank": 11,
+     "norm": "中原传媒"
+    },
+    {
+     "name": "山东出版",
+     "code": "601019",
+     "rank": 12,
+     "norm": "山东出版"
+    },
+    {
+     "name": "学大教育",
+     "code": "000526",
+     "rank": null,
+     "norm": "学大教育"
+    },
+    {
+     "name": "华媒控股",
+     "code": "000607",
+     "rank": null,
+     "norm": "华媒控股"
+    },
+    {
+     "name": "陕西金叶",
+     "code": "000812",
+     "rank": null,
+     "norm": "陕西金叶"
+    },
+    {
+     "name": "电广传媒",
+     "code": "000917",
+     "rank": null,
+     "norm": "电广传媒"
+    },
+    {
+     "name": "高乐股份",
+     "code": "002348",
+     "rank": null,
+     "norm": "高乐股份"
+    },
+    {
+     "name": "广联达",
+     "code": "002410",
+     "rank": null,
+     "norm": "广联达"
+    },
+    {
+     "name": "中公教育",
+     "code": "002607",
+     "rank": null,
+     "norm": "中公教育"
+    },
+    {
+     "name": "珠江钢琴",
+     "code": "002678",
+     "rank": null,
+     "norm": "珠江钢琴"
+    },
+    {
+     "name": "鸿合科技",
+     "code": "002955",
+     "rank": null,
+     "norm": "鸿合科技"
+    },
+    {
+     "name": "传智教育",
+     "code": "003032",
+     "rank": null,
+     "norm": "传智教育"
+    },
+    {
+     "name": "世纪鼎利",
+     "code": "300050",
+     "rank": null,
+     "norm": "世纪鼎利"
+    },
+    {
+     "name": "科德教育",
+     "code": "300192",
+     "rank": null,
+     "norm": "科德教育"
+    },
+    {
+     "name": "方直科技",
+     "code": "300235",
+     "rank": null,
+     "norm": "方直科技"
+    },
+    {
+     "name": "佳创视讯",
+     "code": "300264",
+     "rank": null,
+     "norm": "佳创视讯"
+    },
+    {
+     "name": "海伦钢琴",
+     "code": "300329",
+     "rank": null,
+     "norm": "海伦钢琴"
+    },
+    {
+     "name": "全通教育",
+     "code": "300359",
+     "rank": null,
+     "norm": "全通教育"
+    },
+    {
+     "name": "世纪天鸿",
+     "code": "300654",
+     "rank": null,
+     "norm": "世纪天鸿"
+    },
+    {
+     "name": "无线传媒",
+     "code": "301551",
+     "rank": null,
+     "norm": "无线传媒"
+    },
+    {
+     "name": "歌华有线",
+     "code": "600037",
+     "rank": null,
+     "norm": "歌华有线"
+    },
+    {
+     "name": "东方创业",
+     "code": "600278",
+     "rank": null,
+     "norm": "东方创业"
+    },
+    {
+     "name": "中文传媒",
+     "code": "600373",
+     "rank": null,
+     "norm": "中文传媒"
+    },
+    {
+     "name": "时代出版",
+     "code": "600551",
+     "rank": null,
+     "norm": "时代出版"
+    },
+    {
+     "name": "昂立教育",
+     "code": "600661",
+     "rank": null,
+     "norm": "昂立教育"
+    },
+    {
+     "name": "皖新传媒",
+     "code": "601801",
+     "rank": null,
+     "norm": "皖新传媒"
+    },
+    {
+     "name": "中国科传",
+     "code": "601858",
+     "rank": null,
+     "norm": "中国科传"
+    },
+    {
+     "name": "浙版传媒",
+     "code": "601921",
+     "rank": null,
+     "norm": "浙版传媒"
+    },
+    {
+     "name": "出版传媒",
+     "code": "601999",
+     "rank": null,
+     "norm": "出版传媒"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:46:46+08:00"
+  },
+  "退税商店": {
+   "slug": "/ticai/tssd-7d13.html",
+   "heat": 773,
+   "total": 21,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "合百集团",
+     "code": "000417",
+     "rank": 1,
+     "norm": "合百集团"
+    },
+    {
+     "name": "小商品城",
+     "code": "600415",
+     "rank": 2,
+     "norm": "小商品城"
+    },
+    {
+     "name": "杭州解百",
+     "code": "600814",
+     "rank": 3,
+     "norm": "杭州解百"
+    },
+    {
+     "name": "中国中免",
+     "code": "601888",
+     "rank": 4,
+     "norm": "中国中免"
+    },
+    {
+     "name": "豫园股份",
+     "code": "600655",
+     "rank": 5,
+     "norm": "豫园股份"
+    },
+    {
+     "name": "百联股份",
+     "code": "600827",
+     "rank": 6,
+     "norm": "百联股份"
+    },
+    {
+     "name": "广百股份",
+     "code": "002187",
+     "rank": 7,
+     "norm": "广百股份"
+    },
+    {
+     "name": "嘉欣丝绸",
+     "code": "002404",
+     "rank": 8,
+     "norm": "嘉欣丝绸"
+    },
+    {
+     "name": "供销大集",
+     "code": "000564",
+     "rank": 9,
+     "norm": "供销大集"
+    },
+    {
+     "name": "王府井",
+     "code": "600859",
+     "rank": 10,
+     "norm": "王府井"
+    },
+    {
+     "name": "新世界",
+     "code": "600628",
+     "rank": 11,
+     "norm": "新世界"
+    },
+    {
+     "name": "徐家汇",
+     "code": "002561",
+     "rank": 12,
+     "norm": "徐家汇"
+    },
+    {
+     "name": "武商集团",
+     "code": "000501",
+     "rank": null,
+     "norm": "武商集团"
+    },
+    {
+     "name": "万事利",
+     "code": "301066",
+     "rank": null,
+     "norm": "万事利"
+    },
+    {
+     "name": "南宁百货",
+     "code": "600712",
+     "rank": null,
+     "norm": "南宁百货"
+    },
+    {
+     "name": "友好集团",
+     "code": "600778",
+     "rank": null,
+     "norm": "友好集团"
+    },
+    {
+     "name": "茂业商业",
+     "code": "600828",
+     "rank": null,
+     "norm": "茂业商业"
+    },
+    {
+     "name": "第一医药",
+     "code": "600833",
+     "rank": null,
+     "norm": "第一医药"
+    },
+    {
+     "name": "百大集团",
+     "code": "600865",
+     "rank": null,
+     "norm": "百大集团"
+    },
+    {
+     "name": "汇嘉时代",
+     "code": "603101",
+     "rank": null,
+     "norm": "汇嘉时代"
+    },
+    {
+     "name": "翠微股份",
+     "code": "603123",
+     "rank": null,
+     "norm": "翠微股份"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:46:51+08:00"
+  },
+  "品牌消费电子": {
+   "slug": "/ticai/ppxfdz-1c87.html",
+   "heat": 774,
+   "total": 5,
+   "ranked": 5,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "绿联科技",
+     "code": "301606",
+     "rank": 1,
+     "norm": "绿联科技"
+    },
+    {
+     "name": "影石创新",
+     "code": "688775",
+     "rank": 2,
+     "norm": "影石创新"
+    },
+    {
+     "name": "海菲曼",
+     "code": "920183",
+     "rank": 3,
+     "norm": "海菲曼"
+    },
+    {
+     "name": "惠威科技",
+     "code": "002888",
+     "rank": 4,
+     "norm": "惠威科技"
+    },
+    {
+     "name": "光峰科技",
+     "code": "688007",
+     "rank": 5,
+     "norm": "光峰科技"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:46:56+08:00"
+  },
+  "石油石化": {
+   "slug": "/ticai/sysh-f71d.html",
+   "heat": 775,
+   "total": 42,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "中国石油",
+     "code": "601857",
+     "rank": 1,
+     "norm": "中国石油"
+    },
+    {
+     "name": "沈阳化工",
+     "code": "000698",
+     "rank": 2,
+     "norm": "沈阳化工"
+    },
+    {
+     "name": "中国石化",
+     "code": "600028",
+     "rank": 3,
+     "norm": "中国石化"
+    },
+    {
+     "name": "海油工程",
+     "code": "600583",
+     "rank": 4,
+     "norm": "海油工程"
+    },
+    {
+     "name": "新潮能源",
+     "code": "600777",
+     "rank": 5,
+     "norm": "新潮能源"
+    },
+    {
+     "name": "宝利国际",
+     "code": "300135",
+     "rank": 6,
+     "norm": "宝利国际"
+    },
+    {
+     "name": "上海石化",
+     "code": "600688",
+     "rank": 7,
+     "norm": "上海石化"
+    },
+    {
+     "name": "中海油服",
+     "code": "601808",
+     "rank": 8,
+     "norm": "中海油服"
+    },
+    {
+     "name": "岳阳兴长",
+     "code": "000819",
+     "rank": 9,
+     "norm": "岳阳兴长"
+    },
+    {
+     "name": "润贝航科",
+     "code": "001316",
+     "rank": 10,
+     "norm": "润贝航科"
+    },
+    {
+     "name": "中国海油",
+     "code": "600938",
+     "rank": 11,
+     "norm": "中国海油"
+    },
+    {
+     "name": "恒通股份",
+     "code": "603223",
+     "rank": 12,
+     "norm": "恒通股份"
+    },
+    {
+     "name": "华锦股份",
+     "code": "000059",
+     "rank": null,
+     "norm": "华锦股份"
+    },
+    {
+     "name": "广聚能源",
+     "code": "000096",
+     "rank": null,
+     "norm": "广聚能源"
+    },
+    {
+     "name": "国际实业",
+     "code": "000159",
+     "rank": null,
+     "norm": "国际实业"
+    },
+    {
+     "name": "东方盛虹",
+     "code": "000301",
+     "rank": null,
+     "norm": "东方盛虹"
+    },
+    {
+     "name": "泰山石油",
+     "code": "000554",
+     "rank": null,
+     "norm": "泰山石油"
+    },
+    {
+     "name": "茂化实华",
+     "code": "000637",
+     "rank": null,
+     "norm": "茂化实华"
+    },
+    {
+     "name": "恒逸石化",
+     "code": "000703",
+     "rank": null,
+     "norm": "恒逸石化"
+    },
+    {
+     "name": "蓝焰控股",
+     "code": "000968",
+     "rank": null,
+     "norm": "蓝焰控股"
+    },
+    {
+     "name": "大庆华科",
+     "code": "000985",
+     "rank": null,
+     "norm": "大庆华科"
+    },
+    {
+     "name": "东华能源",
+     "code": "002221",
+     "rank": null,
+     "norm": "东华能源"
+    },
+    {
+     "name": "国创高新",
+     "code": "002377",
+     "rank": null,
+     "norm": "国创高新"
+    },
+    {
+     "name": "齐翔腾达",
+     "code": "002408",
+     "rank": null,
+     "norm": "齐翔腾达"
+    },
+    {
+     "name": "新叶股份",
+     "code": "002476",
+     "rank": null,
+     "norm": "新叶股份"
+    },
+    {
+     "name": "荣盛石化",
+     "code": "002493",
+     "rank": null,
+     "norm": "荣盛石化"
+    },
+    {
+     "name": "仁智股份",
+     "code": "002629",
+     "rank": null,
+     "norm": "仁智股份"
+    },
+    {
+     "name": "贝肯能源",
+     "code": "002828",
+     "rank": null,
+     "norm": "贝肯能源"
+    },
+    {
+     "name": "宇新股份",
+     "code": "002986",
+     "rank": null,
+     "norm": "宇新股份"
+    },
+    {
+     "name": "万邦达",
+     "code": "300055",
+     "rank": null,
+     "norm": "万邦达"
+    },
+    {
+     "name": "通源石油",
+     "code": "300164",
+     "rank": null,
+     "norm": "通源石油"
+    },
+    {
+     "name": "潜能恒信",
+     "code": "300191",
+     "rank": null,
+     "norm": "潜能恒信"
+    },
+    {
+     "name": "博汇股份",
+     "code": "300839",
+     "rank": null,
+     "norm": "博汇股份"
+    },
+    {
+     "name": "中油工程",
+     "code": "600339",
+     "rank": null,
+     "norm": "中油工程"
+    },
+    {
+     "name": "恒力石化",
+     "code": "600346",
+     "rank": null,
+     "norm": "恒力石化"
+    },
+    {
+     "name": "渤海化学",
+     "code": "600800",
+     "rank": null,
+     "norm": "渤海化学"
+    },
+    {
+     "name": "桐昆股份",
+     "code": "601233",
+     "rank": null,
+     "norm": "桐昆股份"
+    },
+    {
+     "name": "和顺石油",
+     "code": "603353",
+     "rank": null,
+     "norm": "和顺石油"
+    },
+    {
+     "name": "中曼石油",
+     "code": "603619",
+     "rank": null,
+     "norm": "中曼石油"
+    },
+    {
+     "name": "博迈科",
+     "code": "603727",
+     "rank": null,
+     "norm": "博迈科"
+    },
+    {
+     "name": "康普顿",
+     "code": "603798",
+     "rank": null,
+     "norm": "康普顿"
+    },
+    {
+     "name": "科力股份",
+     "code": "920088",
+     "rank": null,
+     "norm": "科力股份"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:47:00+08:00"
+  },
+  "耐火材料": {
+   "slug": "/ticai/nhcl-53cd.html",
+   "heat": 776,
+   "total": 9,
+   "ranked": 9,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "中钢洛耐",
+     "code": "688119",
+     "rank": 1,
+     "norm": "中钢洛耐"
+    },
+    {
+     "name": "科创新材",
+     "code": "920580",
+     "rank": 2,
+     "norm": "科创新材"
+    },
+    {
+     "name": "北京利尔",
+     "code": "002392",
+     "rank": 3,
+     "norm": "北京利尔"
+    },
+    {
+     "name": "国亮新材",
+     "code": "920076",
+     "rank": 4,
+     "norm": "国亮新材"
+    },
+    {
+     "name": "鲁阳节能",
+     "code": "002088",
+     "rank": 5,
+     "norm": "鲁阳节能"
+    },
+    {
+     "name": "瑞尔竞达",
+     "code": "920191",
+     "rank": 6,
+     "norm": "瑞尔竞达"
+    },
+    {
+     "name": "濮耐股份",
+     "code": "002225",
+     "rank": 7,
+     "norm": "濮耐股份"
+    },
+    {
+     "name": "东和新材",
+     "code": "920792",
+     "rank": 8,
+     "norm": "东和新材"
+    },
+    {
+     "name": "瑞泰科技",
+     "code": "002066",
+     "rank": 9,
+     "norm": "瑞泰科技"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:47:08+08:00"
+  },
+  "饲料": {
+   "slug": "/ticai/sl-bb27.html",
+   "heat": 777,
+   "total": 14,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "金新农",
+     "code": "002548",
+     "rank": 1,
+     "norm": "金新农"
+    },
+    {
+     "name": "海大集团",
+     "code": "002311",
+     "rank": 2,
+     "norm": "海大集团"
+    },
+    {
+     "name": "唐人神",
+     "code": "002567",
+     "rank": 3,
+     "norm": "唐人神"
+    },
+    {
+     "name": "邦基科技",
+     "code": "603151",
+     "rank": 4,
+     "norm": "邦基科技"
+    },
+    {
+     "name": "新希望",
+     "code": "000876",
+     "rank": 5,
+     "raw_name": "新 希 望",
+     "norm": "新希望"
+    },
+    {
+     "name": "禾丰股份",
+     "code": "603609",
+     "rank": 6,
+     "norm": "禾丰股份"
+    },
+    {
+     "name": "傲农生物",
+     "code": "603363",
+     "rank": 7,
+     "norm": "傲农生物"
+    },
+    {
+     "name": "中宠股份",
+     "code": "002891",
+     "rank": 8,
+     "norm": "中宠股份"
+    },
+    {
+     "name": "路斯股份",
+     "code": "920419",
+     "rank": 9,
+     "norm": "路斯股份"
+    },
+    {
+     "name": "乖宝宠物",
+     "code": "301498",
+     "rank": 10,
+     "norm": "乖宝宠物"
+    },
+    {
+     "name": "播恩集团",
+     "code": "001366",
+     "rank": 11,
+     "norm": "播恩集团"
+    },
+    {
+     "name": "正虹科技",
+     "code": "000702",
+     "rank": 12,
+     "norm": "正虹科技"
+    },
+    {
+     "name": "佩蒂股份",
+     "code": "300673",
+     "rank": null,
+     "norm": "佩蒂股份"
+    },
+    {
+     "name": "天马科技",
+     "code": "603668",
+     "rank": null,
+     "norm": "天马科技"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:47:15+08:00"
+  },
+  "光伏电池组件": {
+   "slug": "/ticai/gfdczj-7897.html",
+   "heat": 778,
+   "total": 15,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "通灵股份",
+     "code": "301168",
+     "rank": 1,
+     "norm": "通灵股份"
+    },
+    {
+     "name": "艾能聚",
+     "code": "920770",
+     "rank": 2,
+     "norm": "艾能聚"
+    },
+    {
+     "name": "晶科能源",
+     "code": "688223",
+     "rank": 3,
+     "norm": "晶科能源"
+    },
+    {
+     "name": "爱旭股份",
+     "code": "600732",
+     "rank": 4,
+     "norm": "爱旭股份"
+    },
+    {
+     "name": "海泰新能",
+     "code": "920985",
+     "rank": 5,
+     "norm": "海泰新能"
+    },
+    {
+     "name": "东方日升",
+     "code": "300118",
+     "rank": 6,
+     "norm": "东方日升"
+    },
+    {
+     "name": "泽润新能",
+     "code": "301636",
+     "rank": 7,
+     "norm": "泽润新能"
+    },
+    {
+     "name": "时创能源",
+     "code": "688429",
+     "rank": 8,
+     "norm": "时创能源"
+    },
+    {
+     "name": "快可电子",
+     "code": "301278",
+     "rank": 9,
+     "norm": "快可电子"
+    },
+    {
+     "name": "弘元绿能",
+     "code": "603185",
+     "rank": 10,
+     "norm": "弘元绿能"
+    },
+    {
+     "name": "阿特斯",
+     "code": "688472",
+     "rank": 11,
+     "norm": "阿特斯"
+    },
+    {
+     "name": "晶澳科技",
+     "code": "002459",
+     "rank": 12,
+     "norm": "晶澳科技"
+    },
+    {
+     "name": "钧达股份",
+     "code": "002865",
+     "rank": null,
+     "norm": "钧达股份"
+    },
+    {
+     "name": "琏升科技",
+     "code": "300051",
+     "rank": null,
+     "norm": "琏升科技"
+    },
+    {
+     "name": "中来股份",
+     "code": "300393",
+     "rank": null,
+     "norm": "中来股份"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:47:19+08:00"
+  },
+  "CAR-T细胞疗法": {
+   "slug": "/ticai/cartxblf-6470.html",
+   "heat": 779,
+   "total": 27,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "博腾股份",
+     "code": "300363",
+     "rank": 1,
+     "norm": "博腾股份"
+    },
+    {
+     "name": "天士力",
+     "code": "600535",
+     "rank": 2,
+     "norm": "天士力"
+    },
+    {
+     "name": "智飞生物",
+     "code": "300122",
+     "rank": 3,
+     "norm": "智飞生物"
+    },
+    {
+     "name": "上海医药",
+     "code": "601607",
+     "rank": 4,
+     "norm": "上海医药"
+    },
+    {
+     "name": "药明康德",
+     "code": "603259",
+     "rank": 5,
+     "norm": "药明康德"
+    },
+    {
+     "name": "国际医学",
+     "code": "000516",
+     "rank": 6,
+     "norm": "国际医学"
+    },
+    {
+     "name": "佐力药业",
+     "code": "300181",
+     "rank": 7,
+     "norm": "佐力药业"
+    },
+    {
+     "name": "姚记科技",
+     "code": "002605",
+     "rank": 8,
+     "norm": "姚记科技"
+    },
+    {
+     "name": "安科生物",
+     "code": "300009",
+     "rank": 9,
+     "norm": "安科生物"
+    },
+    {
+     "name": "华东医药",
+     "code": "000963",
+     "rank": 10,
+     "norm": "华东医药"
+    },
+    {
+     "name": "东北制药",
+     "code": "000597",
+     "rank": 11,
+     "norm": "东北制药"
+    },
+    {
+     "name": "开能健康",
+     "code": "300272",
+     "rank": 12,
+     "norm": "开能健康"
+    },
+    {
+     "name": "海南海药",
+     "code": "000566",
+     "rank": null,
+     "norm": "海南海药"
+    },
+    {
+     "name": "阳普医疗",
+     "code": "300030",
+     "rank": null,
+     "norm": "阳普医疗"
+    },
+    {
+     "name": "新开源",
+     "code": "300109",
+     "rank": null,
+     "norm": "新开源"
+    },
+    {
+     "name": "睿智医药",
+     "code": "300149",
+     "rank": null,
+     "norm": "睿智医药"
+    },
+    {
+     "name": "冠昊生物",
+     "code": "300238",
+     "rank": null,
+     "norm": "冠昊生物"
+    },
+    {
+     "name": "博济医药",
+     "code": "300404",
+     "rank": null,
+     "norm": "博济医药"
+    },
+    {
+     "name": "海特生物",
+     "code": "300683",
+     "rank": null,
+     "norm": "海特生物"
+    },
+    {
+     "name": "百普赛斯",
+     "code": "301080",
+     "rank": null,
+     "norm": "百普赛斯"
+    },
+    {
+     "name": "中源协和",
+     "code": "600645",
+     "rank": null,
+     "norm": "中源协和"
+    },
+    {
+     "name": "迈威生物",
+     "code": "688062",
+     "rank": null,
+     "norm": "迈威生物"
+    },
+    {
+     "name": "美迪西",
+     "code": "688202",
+     "rank": null,
+     "norm": "美迪西"
+    },
+    {
+     "name": "和元生物",
+     "code": "688238",
+     "rank": null,
+     "norm": "和元生物"
+    },
+    {
+     "name": "阳光诺和",
+     "code": "688621",
+     "rank": null,
+     "norm": "阳光诺和"
+    },
+    {
+     "name": "益诺思",
+     "code": "688710",
+     "rank": null,
+     "norm": "益诺思"
+    },
+    {
+     "name": "三元基因",
+     "code": "920344",
+     "rank": null,
+     "norm": "三元基因"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:47:26+08:00"
+  },
+  "互联网电商": {
+   "slug": "/ticai/hlwds-5958.html",
+   "heat": 780,
+   "total": 10,
+   "ranked": 10,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "赛维时代",
+     "code": "301381",
+     "rank": 1,
+     "norm": "赛维时代"
+    },
+    {
+     "name": "若羽臣",
+     "code": "003010",
+     "rank": 2,
+     "norm": "若羽臣"
+    },
+    {
+     "name": "狮头股份",
+     "code": "600539",
+     "rank": 3,
+     "norm": "狮头股份"
+    },
+    {
+     "name": "南极电商",
+     "code": "002127",
+     "rank": 4,
+     "norm": "南极电商"
+    },
+    {
+     "name": "青木科技",
+     "code": "301110",
+     "rank": 5,
+     "norm": "青木科技"
+    },
+    {
+     "name": "三态股份",
+     "code": "301558",
+     "rank": 6,
+     "norm": "三态股份"
+    },
+    {
+     "name": "跨境通",
+     "code": "002640",
+     "rank": 7,
+     "norm": "跨境通"
+    },
+    {
+     "name": "凯淳股份",
+     "code": "301001",
+     "rank": 8,
+     "norm": "凯淳股份"
+    },
+    {
+     "name": "千岸科技",
+     "code": "920065",
+     "rank": 9,
+     "norm": "千岸科技"
+    },
+    {
+     "name": "星徽股份",
+     "code": "300464",
+     "rank": 10,
+     "norm": "星徽股份"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:48:40+08:00"
+  },
+  "一般零售": {
+   "slug": "/ticai/ybls-b907.html",
+   "heat": 781,
+   "total": 46,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "家家悦",
+     "code": "603708",
+     "rank": 1,
+     "norm": "家家悦"
+    },
+    {
+     "name": "杭州解百",
+     "code": "600814",
+     "rank": 2,
+     "norm": "杭州解百"
+    },
+    {
+     "name": "富森美",
+     "code": "002818",
+     "rank": 3,
+     "norm": "富森美"
+    },
+    {
+     "name": "永辉超市",
+     "code": "601933",
+     "rank": 4,
+     "norm": "永辉超市"
+    },
+    {
+     "name": "大东方",
+     "code": "600327",
+     "rank": 5,
+     "norm": "大东方"
+    },
+    {
+     "name": "重百集团",
+     "code": "600729",
+     "rank": 6,
+     "norm": "重百集团"
+    },
+    {
+     "name": "红旗连锁",
+     "code": "002697",
+     "rank": 7,
+     "norm": "红旗连锁"
+    },
+    {
+     "name": "中央商场",
+     "code": "600280",
+     "rank": 8,
+     "norm": "中央商场"
+    },
+    {
+     "name": "大商股份",
+     "code": "600694",
+     "rank": 9,
+     "norm": "大商股份"
+    },
+    {
+     "name": "丽尚国潮",
+     "code": "600738",
+     "rank": 10,
+     "norm": "丽尚国潮"
+    },
+    {
+     "name": "步步高",
+     "code": "002251",
+     "rank": 11,
+     "norm": "步步高"
+    },
+    {
+     "name": "新世界",
+     "code": "600628",
+     "rank": 12,
+     "norm": "新世界"
+    },
+    {
+     "name": "全新好",
+     "code": "000007",
+     "rank": null,
+     "norm": "全新好"
+    },
+    {
+     "name": "深赛格",
+     "code": "000058",
+     "rank": null,
+     "raw_name": "深 赛 格",
+     "norm": "深赛格"
+    },
+    {
+     "name": "农产品",
+     "code": "000061",
+     "rank": null,
+     "raw_name": "农 产 品",
+     "norm": "农产品"
+    },
+    {
+     "name": "通程控股",
+     "code": "000419",
+     "rank": null,
+     "norm": "通程控股"
+    },
+    {
+     "name": "大连友谊",
+     "code": "000679",
+     "rank": null,
+     "norm": "大连友谊"
+    },
+    {
+     "name": "中兴商业",
+     "code": "000715",
+     "rank": null,
+     "norm": "中兴商业"
+    },
+    {
+     "name": "中百集团",
+     "code": "000759",
+     "rank": null,
+     "norm": "中百集团"
+    },
+    {
+     "name": "居然智家",
+     "code": "000785",
+     "rank": null,
+     "norm": "居然智家"
+    },
+    {
+     "name": "华联股份",
+     "code": "000882",
+     "rank": null,
+     "norm": "华联股份"
+    },
+    {
+     "name": "御银股份",
+     "code": "002177",
+     "rank": null,
+     "norm": "御银股份"
+    },
+    {
+     "name": "鹏飞绿能",
+     "code": "002356",
+     "rank": null,
+     "norm": "鹏飞绿能"
+    },
+    {
+     "name": "天虹股份",
+     "code": "002419",
+     "rank": null,
+     "norm": "天虹股份"
+    },
+    {
+     "name": "徐家汇",
+     "code": "002561",
+     "rank": null,
+     "norm": "徐家汇"
+    },
+    {
+     "name": "德必集团",
+     "code": "300947",
+     "rank": null,
+     "norm": "德必集团"
+    },
+    {
+     "name": "浙江东日",
+     "code": "600113",
+     "rank": null,
+     "norm": "浙江东日"
+    },
+    {
+     "name": "汇通能源",
+     "code": "600605",
+     "rank": null,
+     "norm": "汇通能源"
+    },
+    {
+     "name": "东百集团",
+     "code": "600693",
+     "rank": null,
+     "norm": "东百集团"
+    },
+    {
+     "name": "南宁百货",
+     "code": "600712",
+     "rank": null,
+     "norm": "南宁百货"
+    },
+    {
+     "name": "友好集团",
+     "code": "600778",
+     "rank": null,
+     "norm": "友好集团"
+    },
+    {
+     "name": "新华百货",
+     "code": "600785",
+     "rank": null,
+     "norm": "新华百货"
+    },
+    {
+     "name": "轻纺城",
+     "code": "600790",
+     "rank": null,
+     "norm": "轻纺城"
+    },
+    {
+     "name": "益民集团",
+     "code": "600824",
+     "rank": null,
+     "norm": "益民集团"
+    },
+    {
+     "name": "茂业商业",
+     "code": "600828",
+     "rank": null,
+     "norm": "茂业商业"
+    },
+    {
+     "name": "上海九百",
+     "code": "600838",
+     "rank": null,
+     "norm": "上海九百"
+    },
+    {
+     "name": "宁波中百",
+     "code": "600857",
+     "rank": null,
+     "norm": "宁波中百"
+    },
+    {
+     "name": "银座股份",
+     "code": "600858",
+     "rank": null,
+     "norm": "银座股份"
+    },
+    {
+     "name": "百大集团",
+     "code": "600865",
+     "rank": null,
+     "norm": "百大集团"
+    },
+    {
+     "name": "国芳集团",
+     "code": "601086",
+     "rank": null,
+     "norm": "国芳集团"
+    },
+    {
+     "name": "三江购物",
+     "code": "601116",
+     "rank": null,
+     "norm": "三江购物"
+    },
+    {
+     "name": "利群股份",
+     "code": "601366",
+     "rank": null,
+     "norm": "利群股份"
+    },
+    {
+     "name": "美凯龙",
+     "code": "601828",
+     "rank": null,
+     "norm": "美凯龙"
+    },
+    {
+     "name": "汇嘉时代",
+     "code": "603101",
+     "rank": null,
+     "norm": "汇嘉时代"
+    },
+    {
+     "name": "锦和商管",
+     "code": "603682",
+     "rank": null,
+     "norm": "锦和商管"
+    },
+    {
+     "name": "国光连锁",
+     "code": "605188",
+     "rank": null,
+     "norm": "国光连锁"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:48:45+08:00"
+  },
+  "其他石化": {
+   "slug": "/ticai/qtsh-0fb4.html",
+   "heat": 782,
+   "total": 14,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "宝利国际",
+     "code": "300135",
+     "rank": 1,
+     "norm": "宝利国际"
+    },
+    {
+     "name": "岳阳兴长",
+     "code": "000819",
+     "rank": 2,
+     "norm": "岳阳兴长"
+    },
+    {
+     "name": "博汇股份",
+     "code": "300839",
+     "rank": 3,
+     "norm": "博汇股份"
+    },
+    {
+     "name": "茂化实华",
+     "code": "000637",
+     "rank": 4,
+     "norm": "茂化实华"
+    },
+    {
+     "name": "大庆华科",
+     "code": "000985",
+     "rank": 5,
+     "norm": "大庆华科"
+    },
+    {
+     "name": "齐翔腾达",
+     "code": "002408",
+     "rank": 6,
+     "norm": "齐翔腾达"
+    },
+    {
+     "name": "国创高新",
+     "code": "002377",
+     "rank": 7,
+     "norm": "国创高新"
+    },
+    {
+     "name": "新叶股份",
+     "code": "002476",
+     "rank": 8,
+     "norm": "新叶股份"
+    },
+    {
+     "name": "万邦达",
+     "code": "300055",
+     "rank": 9,
+     "norm": "万邦达"
+    },
+    {
+     "name": "康普顿",
+     "code": "603798",
+     "rank": 10,
+     "norm": "康普顿"
+    },
+    {
+     "name": "桐昆股份",
+     "code": "601233",
+     "rank": 11,
+     "norm": "桐昆股份"
+    },
+    {
+     "name": "渤海化学",
+     "code": "600800",
+     "rank": 12,
+     "norm": "渤海化学"
+    },
+    {
+     "name": "东华能源",
+     "code": "002221",
+     "rank": null,
+     "norm": "东华能源"
+    },
+    {
+     "name": "宇新股份",
+     "code": "002986",
+     "rank": null,
+     "norm": "宇新股份"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:48:50+08:00"
+  },
+  "化妆品制造及其他": {
+   "slug": "/ticai/hzpzzjqt-83a0.html",
+   "heat": 783,
+   "total": 7,
+   "ranked": 7,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "科思股份",
+     "code": "300856",
+     "rank": 1,
+     "norm": "科思股份"
+    },
+    {
+     "name": "芭薇股份",
+     "code": "920123",
+     "rank": 2,
+     "norm": "芭薇股份"
+    },
+    {
+     "name": "嘉亨家化",
+     "code": "300955",
+     "rank": 3,
+     "norm": "嘉亨家化"
+    },
+    {
+     "name": "诺斯贝尔",
+     "code": "300132",
+     "rank": 4,
+     "norm": "诺斯贝尔"
+    },
+    {
+     "name": "锦盛新材",
+     "code": "300849",
+     "rank": 5,
+     "norm": "锦盛新材"
+    },
+    {
+     "name": "珈凯生物",
+     "code": "920165",
+     "rank": 6,
+     "norm": "珈凯生物"
+    },
+    {
+     "name": "维琪科技",
+     "code": "920176",
+     "rank": 7,
+     "norm": "维琪科技"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:48:56+08:00"
+  },
+  "信托重仓": {
+   "slug": "/ticai/xtzc-6c46.html",
+   "heat": 784,
+   "total": 20,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "文投控股",
+     "code": "600715",
+     "rank": 1,
+     "norm": "文投控股"
+    },
+    {
+     "name": "江苏银行",
+     "code": "600919",
+     "rank": 2,
+     "norm": "江苏银行"
+    },
+    {
+     "name": "无锡银行",
+     "code": "600908",
+     "rank": 3,
+     "norm": "无锡银行"
+    },
+    {
+     "name": "浙商银行",
+     "code": "601916",
+     "rank": 4,
+     "norm": "浙商银行"
+    },
+    {
+     "name": "郑州银行",
+     "code": "002936",
+     "rank": 5,
+     "norm": "郑州银行"
+    },
+    {
+     "name": "国信证券",
+     "code": "002736",
+     "rank": 6,
+     "norm": "国信证券"
+    },
+    {
+     "name": "建元信托",
+     "code": "600816",
+     "rank": 7,
+     "norm": "建元信托"
+    },
+    {
+     "name": "重庆路桥",
+     "code": "600106",
+     "rank": 8,
+     "norm": "重庆路桥"
+    },
+    {
+     "name": "国联民生",
+     "code": "601456",
+     "rank": 9,
+     "norm": "国联民生"
+    },
+    {
+     "name": "国元证券",
+     "code": "000728",
+     "rank": 10,
+     "norm": "国元证券"
+    },
+    {
+     "name": "傲农生物",
+     "code": "603363",
+     "rank": 11,
+     "norm": "傲农生物"
+    },
+    {
+     "name": "东北证券",
+     "code": "000686",
+     "rank": 12,
+     "norm": "东北证券"
+    },
+    {
+     "name": "上海莱士",
+     "code": "002252",
+     "rank": null,
+     "norm": "上海莱士"
+    },
+    {
+     "name": "升达林业",
+     "code": "002259",
+     "rank": null,
+     "norm": "升达林业"
+    },
+    {
+     "name": "尤夫股份",
+     "code": "002427",
+     "rank": null,
+     "norm": "尤夫股份"
+    },
+    {
+     "name": "龙星科技",
+     "code": "002442",
+     "rank": null,
+     "norm": "龙星科技"
+    },
+    {
+     "name": "信质集团",
+     "code": "002664",
+     "rank": null,
+     "norm": "信质集团"
+    },
+    {
+     "name": "绿康生化",
+     "code": "002868",
+     "rank": null,
+     "norm": "绿康生化"
+    },
+    {
+     "name": "海欣股份",
+     "code": "600851",
+     "rank": null,
+     "norm": "海欣股份"
+    },
+    {
+     "name": "菲林格尔",
+     "code": "603226",
+     "rank": null,
+     "norm": "菲林格尔"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:49:02+08:00"
+  },
+  "畜禽饲料": {
+   "slug": "/ticai/xqsl-d2a0.html",
+   "heat": 785,
+   "total": 8,
+   "ranked": 8,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "金新农",
+     "code": "002548",
+     "rank": 1,
+     "norm": "金新农"
+    },
+    {
+     "name": "唐人神",
+     "code": "002567",
+     "rank": 2,
+     "norm": "唐人神"
+    },
+    {
+     "name": "邦基科技",
+     "code": "603151",
+     "rank": 3,
+     "norm": "邦基科技"
+    },
+    {
+     "name": "新希望",
+     "code": "000876",
+     "rank": 4,
+     "raw_name": "新 希 望",
+     "norm": "新希望"
+    },
+    {
+     "name": "禾丰股份",
+     "code": "603609",
+     "rank": 5,
+     "norm": "禾丰股份"
+    },
+    {
+     "name": "傲农生物",
+     "code": "603363",
+     "rank": 6,
+     "norm": "傲农生物"
+    },
+    {
+     "name": "播恩集团",
+     "code": "001366",
+     "rank": 7,
+     "norm": "播恩集团"
+    },
+    {
+     "name": "正虹科技",
+     "code": "000702",
+     "rank": 8,
+     "norm": "正虹科技"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:49:07+08:00"
+  },
+  "炼化及贸易": {
+   "slug": "/ticai/lhjmy-c63e.html",
+   "heat": 786,
+   "total": 29,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "中国石油",
+     "code": "601857",
+     "rank": 1,
+     "norm": "中国石油"
+    },
+    {
+     "name": "沈阳化工",
+     "code": "000698",
+     "rank": 2,
+     "norm": "沈阳化工"
+    },
+    {
+     "name": "中国石化",
+     "code": "600028",
+     "rank": 3,
+     "norm": "中国石化"
+    },
+    {
+     "name": "宝利国际",
+     "code": "300135",
+     "rank": 4,
+     "norm": "宝利国际"
+    },
+    {
+     "name": "上海石化",
+     "code": "600688",
+     "rank": 5,
+     "norm": "上海石化"
+    },
+    {
+     "name": "岳阳兴长",
+     "code": "000819",
+     "rank": 6,
+     "norm": "岳阳兴长"
+    },
+    {
+     "name": "润贝航科",
+     "code": "001316",
+     "rank": 7,
+     "norm": "润贝航科"
+    },
+    {
+     "name": "恒通股份",
+     "code": "603223",
+     "rank": 8,
+     "norm": "恒通股份"
+    },
+    {
+     "name": "博汇股份",
+     "code": "300839",
+     "rank": 9,
+     "norm": "博汇股份"
+    },
+    {
+     "name": "茂化实华",
+     "code": "000637",
+     "rank": 10,
+     "norm": "茂化实华"
+    },
+    {
+     "name": "泰山石油",
+     "code": "000554",
+     "rank": 11,
+     "norm": "泰山石油"
+    },
+    {
+     "name": "大庆华科",
+     "code": "000985",
+     "rank": 12,
+     "norm": "大庆华科"
+    },
+    {
+     "name": "华锦股份",
+     "code": "000059",
+     "rank": null,
+     "norm": "华锦股份"
+    },
+    {
+     "name": "广聚能源",
+     "code": "000096",
+     "rank": null,
+     "norm": "广聚能源"
+    },
+    {
+     "name": "国际实业",
+     "code": "000159",
+     "rank": null,
+     "norm": "国际实业"
+    },
+    {
+     "name": "东方盛虹",
+     "code": "000301",
+     "rank": null,
+     "norm": "东方盛虹"
+    },
+    {
+     "name": "恒逸石化",
+     "code": "000703",
+     "rank": null,
+     "norm": "恒逸石化"
+    },
+    {
+     "name": "东华能源",
+     "code": "002221",
+     "rank": null,
+     "norm": "东华能源"
+    },
+    {
+     "name": "国创高新",
+     "code": "002377",
+     "rank": null,
+     "norm": "国创高新"
+    },
+    {
+     "name": "齐翔腾达",
+     "code": "002408",
+     "rank": null,
+     "norm": "齐翔腾达"
+    },
+    {
+     "name": "新叶股份",
+     "code": "002476",
+     "rank": null,
+     "norm": "新叶股份"
+    },
+    {
+     "name": "荣盛石化",
+     "code": "002493",
+     "rank": null,
+     "norm": "荣盛石化"
+    },
+    {
+     "name": "宇新股份",
+     "code": "002986",
+     "rank": null,
+     "norm": "宇新股份"
+    },
+    {
+     "name": "万邦达",
+     "code": "300055",
+     "rank": null,
+     "norm": "万邦达"
+    },
+    {
+     "name": "恒力石化",
+     "code": "600346",
+     "rank": null,
+     "norm": "恒力石化"
+    },
+    {
+     "name": "渤海化学",
+     "code": "600800",
+     "rank": null,
+     "norm": "渤海化学"
+    },
+    {
+     "name": "桐昆股份",
+     "code": "601233",
+     "rank": null,
+     "norm": "桐昆股份"
+    },
+    {
+     "name": "和顺石油",
+     "code": "603353",
+     "rank": null,
+     "norm": "和顺石油"
+    },
+    {
+     "name": "康普顿",
+     "code": "603798",
+     "rank": null,
+     "norm": "康普顿"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:49:12+08:00"
+  },
+  "逆变器": {
+   "slug": "/ticai/nbq-518b.html",
+   "heat": 787,
+   "total": 8,
+   "ranked": 8,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "德业股份",
+     "code": "605117",
+     "rank": 1,
+     "norm": "德业股份"
+    },
+    {
+     "name": "上能电气",
+     "code": "300827",
+     "rank": 2,
+     "norm": "上能电气"
+    },
+    {
+     "name": "禾迈股份",
+     "code": "688032",
+     "rank": 3,
+     "norm": "禾迈股份"
+    },
+    {
+     "name": "正泰电源",
+     "code": "002150",
+     "rank": 4,
+     "norm": "正泰电源"
+    },
+    {
+     "name": "首航新能",
+     "code": "301658",
+     "rank": 5,
+     "norm": "首航新能"
+    },
+    {
+     "name": "昱能科技",
+     "code": "688348",
+     "rank": 6,
+     "norm": "昱能科技"
+    },
+    {
+     "name": "锦浪科技",
+     "code": "300763",
+     "rank": 7,
+     "norm": "锦浪科技"
+    },
+    {
+     "name": "艾罗能源",
+     "code": "688717",
+     "rank": 8,
+     "norm": "艾罗能源"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:49:17+08:00"
+  },
+  "冰雪经济": {
+   "slug": "/ticai/bxjj-1cf3.html",
+   "heat": 788,
+   "total": 42,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "冰山冷热",
+     "code": "000530",
+     "rank": 1,
+     "norm": "冰山冷热"
+    },
+    {
+     "name": "盾安环境",
+     "code": "002011",
+     "rank": 2,
+     "norm": "盾安环境"
+    },
+    {
+     "name": "龙江交通",
+     "code": "601188",
+     "rank": 3,
+     "norm": "龙江交通"
+    },
+    {
+     "name": "峨眉山Ａ",
+     "code": "000888",
+     "rank": 4,
+     "norm": "峨眉山Ａ"
+    },
+    {
+     "name": "晶雪节能",
+     "code": "301010",
+     "rank": 5,
+     "norm": "晶雪节能"
+    },
+    {
+     "name": "丽江股份",
+     "code": "002033",
+     "rank": 6,
+     "norm": "丽江股份"
+    },
+    {
+     "name": "奥瑞金",
+     "code": "002701",
+     "rank": 7,
+     "norm": "奥瑞金"
+    },
+    {
+     "name": "王府井",
+     "code": "600859",
+     "rank": 8,
+     "norm": "王府井"
+    },
+    {
+     "name": "欧圣电气",
+     "code": "301187",
+     "rank": 9,
+     "norm": "欧圣电气"
+    },
+    {
+     "name": "新世界",
+     "code": "600628",
+     "rank": 10,
+     "norm": "新世界"
+    },
+    {
+     "name": "三特索道",
+     "code": "002159",
+     "rank": 11,
+     "norm": "三特索道"
+    },
+    {
+     "name": "华策影视",
+     "code": "300133",
+     "rank": 12,
+     "norm": "华策影视"
+    },
+    {
+     "name": "华侨城Ａ",
+     "code": "000069",
+     "rank": null,
+     "norm": "华侨城Ａ"
+    },
+    {
+     "name": "吉林化纤",
+     "code": "000420",
+     "rank": null,
+     "norm": "吉林化纤"
+    },
+    {
+     "name": "武商集团",
+     "code": "000501",
+     "rank": null,
+     "norm": "武商集团"
+    },
+    {
+     "name": "岭南控股",
+     "code": "000524",
+     "rank": null,
+     "norm": "岭南控股"
+    },
+    {
+     "name": "天府文旅",
+     "code": "000558",
+     "rank": null,
+     "norm": "天府文旅"
+    },
+    {
+     "name": "冰轮环境",
+     "code": "000811",
+     "rank": null,
+     "norm": "冰轮环境"
+    },
+    {
+     "name": "通达创智",
+     "code": "001368",
+     "rank": null,
+     "norm": "通达创智"
+    },
+    {
+     "name": "中工国际",
+     "code": "002051",
+     "rank": null,
+     "norm": "中工国际"
+    },
+    {
+     "name": "东方雨虹",
+     "code": "002271",
+     "rank": null,
+     "norm": "东方雨虹"
+    },
+    {
+     "name": "天桥起重",
+     "code": "002523",
+     "rank": null,
+     "norm": "天桥起重"
+    },
+    {
+     "name": "雪人集团",
+     "code": "002639",
+     "rank": null,
+     "norm": "雪人集团"
+    },
+    {
+     "name": "凯文教育",
+     "code": "002659",
+     "rank": null,
+     "norm": "凯文教育"
+    },
+    {
+     "name": "众信旅游",
+     "code": "002707",
+     "rank": null,
+     "norm": "众信旅游"
+    },
+    {
+     "name": "三夫户外",
+     "code": "002780",
+     "rank": null,
+     "norm": "三夫户外"
+    },
+    {
+     "name": "绿茵生态",
+     "code": "002887",
+     "rank": null,
+     "norm": "绿茵生态"
+    },
+    {
+     "name": "英派斯",
+     "code": "002899",
+     "rank": null,
+     "norm": "英派斯"
+    },
+    {
+     "name": "探路者",
+     "code": "300005",
+     "rank": null,
+     "norm": "探路者"
+    },
+    {
+     "name": "西域旅游",
+     "code": "300859",
+     "rank": null,
+     "norm": "西域旅游"
+    },
+    {
+     "name": "锋尚文化",
+     "code": "300860",
+     "rank": null,
+     "norm": "锋尚文化"
+    },
+    {
+     "name": "中粮科工",
+     "code": "301058",
+     "rank": null,
+     "norm": "中粮科工"
+    },
+    {
+     "name": "康力源",
+     "code": "301287",
+     "rank": null,
+     "norm": "康力源"
+    },
+    {
+     "name": "中青旅",
+     "code": "600138",
+     "rank": null,
+     "norm": "中青旅"
+    },
+    {
+     "name": "中体产业",
+     "code": "600158",
+     "rank": null,
+     "norm": "中体产业"
+    },
+    {
+     "name": "华发股份",
+     "code": "600325",
+     "rank": null,
+     "norm": "华发股份"
+    },
+    {
+     "name": "祥源文旅",
+     "code": "600576",
+     "rank": null,
+     "norm": "祥源文旅"
+    },
+    {
+     "name": "大连圣亚",
+     "code": "600593",
+     "rank": null,
+     "norm": "大连圣亚"
+    },
+    {
+     "name": "欧亚集团",
+     "code": "600697",
+     "rank": null,
+     "norm": "欧亚集团"
+    },
+    {
+     "name": "西藏旅游",
+     "code": "600749",
+     "rank": null,
+     "norm": "西藏旅游"
+    },
+    {
+     "name": "龙建股份",
+     "code": "600853",
+     "rank": null,
+     "norm": "龙建股份"
+    },
+    {
+     "name": "长白山",
+     "code": "603099",
+     "rank": null,
+     "norm": "长白山"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:49:22+08:00"
+  },
+  "券商概念": {
+   "slug": "/ticai/qsgn-9687.html",
+   "heat": 789,
+   "total": 53,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "华林证券",
+     "code": "002945",
+     "rank": 1,
+     "norm": "华林证券"
+    },
+    {
+     "name": "方正证券",
+     "code": "601901",
+     "rank": 2,
+     "norm": "方正证券"
+    },
+    {
+     "name": "国盛证券",
+     "code": "002670",
+     "rank": 3,
+     "norm": "国盛证券"
+    },
+    {
+     "name": "申万宏源",
+     "code": "000166",
+     "rank": 4,
+     "norm": "申万宏源"
+    },
+    {
+     "name": "东方财富",
+     "code": "300059",
+     "rank": 5,
+     "norm": "东方财富"
+    },
+    {
+     "name": "光大证券",
+     "code": "601788",
+     "rank": 6,
+     "norm": "光大证券"
+    },
+    {
+     "name": "中信证券",
+     "code": "600030",
+     "rank": 7,
+     "norm": "中信证券"
+    },
+    {
+     "name": "广发证券",
+     "code": "000776",
+     "rank": 8,
+     "norm": "广发证券"
+    },
+    {
+     "name": "华泰证券",
+     "code": "601688",
+     "rank": 9,
+     "norm": "华泰证券"
+    },
+    {
+     "name": "国泰海通",
+     "code": "601211",
+     "rank": 10,
+     "norm": "国泰海通"
+    },
+    {
+     "name": "同花顺",
+     "code": "300033",
+     "rank": 11,
+     "norm": "同花顺"
+    },
+    {
+     "name": "西南证券",
+     "code": "600369",
+     "rank": 12,
+     "norm": "西南证券"
+    },
+    {
+     "name": "东北证券",
+     "code": "000686",
+     "rank": null,
+     "norm": "东北证券"
+    },
+    {
+     "name": "锦龙股份",
+     "code": "000712",
+     "rank": null,
+     "norm": "锦龙股份"
+    },
+    {
+     "name": "国元证券",
+     "code": "000728",
+     "rank": null,
+     "norm": "国元证券"
+    },
+    {
+     "name": "国海证券",
+     "code": "000750",
+     "rank": null,
+     "norm": "国海证券"
+    },
+    {
+     "name": "长江证券",
+     "code": "000783",
+     "rank": null,
+     "norm": "长江证券"
+    },
+    {
+     "name": "山西证券",
+     "code": "002500",
+     "rank": null,
+     "norm": "山西证券"
+    },
+    {
+     "name": "西部证券",
+     "code": "002673",
+     "rank": null,
+     "norm": "西部证券"
+    },
+    {
+     "name": "国信证券",
+     "code": "002736",
+     "rank": null,
+     "norm": "国信证券"
+    },
+    {
+     "name": "第一创业",
+     "code": "002797",
+     "rank": null,
+     "norm": "第一创业"
+    },
+    {
+     "name": "华西证券",
+     "code": "002926",
+     "rank": null,
+     "norm": "华西证券"
+    },
+    {
+     "name": "长城证券",
+     "code": "002939",
+     "rank": null,
+     "norm": "长城证券"
+    },
+    {
+     "name": "指南针",
+     "code": "300803",
+     "rank": null,
+     "norm": "指南针"
+    },
+    {
+     "name": "国投资本",
+     "code": "600061",
+     "rank": null,
+     "norm": "国投资本"
+    },
+    {
+     "name": "湘财股份",
+     "code": "600095",
+     "rank": null,
+     "norm": "湘财股份"
+    },
+    {
+     "name": "国金证券",
+     "code": "600109",
+     "rank": null,
+     "norm": "国金证券"
+    },
+    {
+     "name": "华创云信",
+     "code": "600155",
+     "rank": null,
+     "norm": "华创云信"
+    },
+    {
+     "name": "五矿资本",
+     "code": "600390",
+     "rank": null,
+     "norm": "五矿资本"
+    },
+    {
+     "name": "金证股份",
+     "code": "600446",
+     "rank": null,
+     "norm": "金证股份"
+    },
+    {
+     "name": "国网英大",
+     "code": "600517",
+     "rank": null,
+     "norm": "国网英大"
+    },
+    {
+     "name": "华鑫股份",
+     "code": "600621",
+     "rank": null,
+     "norm": "华鑫股份"
+    },
+    {
+     "name": "哈投股份",
+     "code": "600864",
+     "rank": null,
+     "norm": "哈投股份"
+    },
+    {
+     "name": "财达证券",
+     "code": "600906",
+     "rank": null,
+     "norm": "财达证券"
+    },
+    {
+     "name": "华安证券",
+     "code": "600909",
+     "rank": null,
+     "norm": "华安证券"
+    },
+    {
+     "name": "中泰证券",
+     "code": "600918",
+     "rank": null,
+     "norm": "中泰证券"
+    },
+    {
+     "name": "东方证券",
+     "code": "600958",
+     "rank": null,
+     "norm": "东方证券"
+    },
+    {
+     "name": "招商证券",
+     "code": "600999",
+     "rank": null,
+     "norm": "招商证券"
+    },
+    {
+     "name": "中信建投",
+     "code": "601066",
+     "rank": null,
+     "norm": "中信建投"
+    },
+    {
+     "name": "太平洋",
+     "code": "601099",
+     "rank": null,
+     "norm": "太平洋"
+    },
+    {
+     "name": "财通证券",
+     "code": "601108",
+     "rank": null,
+     "norm": "财通证券"
+    },
+    {
+     "name": "首创证券",
+     "code": "601136",
+     "rank": null,
+     "norm": "首创证券"
+    },
+    {
+     "name": "天风证券",
+     "code": "601162",
+     "rank": null,
+     "norm": "天风证券"
+    },
+    {
+     "name": "红塔证券",
+     "code": "601236",
+     "rank": null,
+     "norm": "红塔证券"
+    },
+    {
+     "name": "中原证券",
+     "code": "601375",
+     "rank": null,
+     "norm": "中原证券"
+    },
+    {
+     "name": "兴业证券",
+     "code": "601377",
+     "rank": null,
+     "norm": "兴业证券"
+    },
+    {
+     "name": "国联民生",
+     "code": "601456",
+     "rank": null,
+     "norm": "国联民生"
+    },
+    {
+     "name": "东吴证券",
+     "code": "601555",
+     "rank": null,
+     "norm": "东吴证券"
+    },
+    {
+     "name": "中银证券",
+     "code": "601696",
+     "rank": null,
+     "norm": "中银证券"
+    },
+    {
+     "name": "浙商证券",
+     "code": "601878",
+     "rank": null,
+     "norm": "浙商证券"
+    },
+    {
+     "name": "中国银河",
+     "code": "601881",
+     "rank": null,
+     "norm": "中国银河"
+    },
+    {
+     "name": "南京证券",
+     "code": "601990",
+     "rank": null,
+     "norm": "南京证券"
+    },
+    {
+     "name": "中金公司",
+     "code": "601995",
+     "rank": null,
+     "norm": "中金公司"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:50:33+08:00"
+  },
+  "证券": {
+   "slug": "/ticai/zq-de8c.html",
+   "heat": 790,
+   "total": 47,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "华林证券",
+     "code": "002945",
+     "rank": 1,
+     "norm": "华林证券"
+    },
+    {
+     "name": "方正证券",
+     "code": "601901",
+     "rank": 2,
+     "norm": "方正证券"
+    },
+    {
+     "name": "国盛证券",
+     "code": "002670",
+     "rank": 3,
+     "norm": "国盛证券"
+    },
+    {
+     "name": "申万宏源",
+     "code": "000166",
+     "rank": 4,
+     "norm": "申万宏源"
+    },
+    {
+     "name": "光大证券",
+     "code": "601788",
+     "rank": 5,
+     "norm": "光大证券"
+    },
+    {
+     "name": "中信证券",
+     "code": "600030",
+     "rank": 6,
+     "norm": "中信证券"
+    },
+    {
+     "name": "广发证券",
+     "code": "000776",
+     "rank": 7,
+     "norm": "广发证券"
+    },
+    {
+     "name": "华泰证券",
+     "code": "601688",
+     "rank": 8,
+     "norm": "华泰证券"
+    },
+    {
+     "name": "国泰海通",
+     "code": "601211",
+     "rank": 9,
+     "norm": "国泰海通"
+    },
+    {
+     "name": "西南证券",
+     "code": "600369",
+     "rank": 10,
+     "norm": "西南证券"
+    },
+    {
+     "name": "国信证券",
+     "code": "002736",
+     "rank": 11,
+     "norm": "国信证券"
+    },
+    {
+     "name": "国投资本",
+     "code": "600061",
+     "rank": 12,
+     "norm": "国投资本"
+    },
+    {
+     "name": "东北证券",
+     "code": "000686",
+     "rank": null,
+     "norm": "东北证券"
+    },
+    {
+     "name": "锦龙股份",
+     "code": "000712",
+     "rank": null,
+     "norm": "锦龙股份"
+    },
+    {
+     "name": "国元证券",
+     "code": "000728",
+     "rank": null,
+     "norm": "国元证券"
+    },
+    {
+     "name": "国海证券",
+     "code": "000750",
+     "rank": null,
+     "norm": "国海证券"
+    },
+    {
+     "name": "长江证券",
+     "code": "000783",
+     "rank": null,
+     "norm": "长江证券"
+    },
+    {
+     "name": "山西证券",
+     "code": "002500",
+     "rank": null,
+     "norm": "山西证券"
+    },
+    {
+     "name": "西部证券",
+     "code": "002673",
+     "rank": null,
+     "norm": "西部证券"
+    },
+    {
+     "name": "第一创业",
+     "code": "002797",
+     "rank": null,
+     "norm": "第一创业"
+    },
+    {
+     "name": "华西证券",
+     "code": "002926",
+     "rank": null,
+     "norm": "华西证券"
+    },
+    {
+     "name": "长城证券",
+     "code": "002939",
+     "rank": null,
+     "norm": "长城证券"
+    },
+    {
+     "name": "湘财股份",
+     "code": "600095",
+     "rank": null,
+     "norm": "湘财股份"
+    },
+    {
+     "name": "国金证券",
+     "code": "600109",
+     "rank": null,
+     "norm": "国金证券"
+    },
+    {
+     "name": "华创云信",
+     "code": "600155",
+     "rank": null,
+     "norm": "华创云信"
+    },
+    {
+     "name": "华鑫股份",
+     "code": "600621",
+     "rank": null,
+     "norm": "华鑫股份"
+    },
+    {
+     "name": "哈投股份",
+     "code": "600864",
+     "rank": null,
+     "norm": "哈投股份"
+    },
+    {
+     "name": "财达证券",
+     "code": "600906",
+     "rank": null,
+     "norm": "财达证券"
+    },
+    {
+     "name": "华安证券",
+     "code": "600909",
+     "rank": null,
+     "norm": "华安证券"
+    },
+    {
+     "name": "中泰证券",
+     "code": "600918",
+     "rank": null,
+     "norm": "中泰证券"
+    },
+    {
+     "name": "东方证券",
+     "code": "600958",
+     "rank": null,
+     "norm": "东方证券"
+    },
+    {
+     "name": "招商证券",
+     "code": "600999",
+     "rank": null,
+     "norm": "招商证券"
+    },
+    {
+     "name": "中信建投",
+     "code": "601066",
+     "rank": null,
+     "norm": "中信建投"
+    },
+    {
+     "name": "太平洋",
+     "code": "601099",
+     "rank": null,
+     "norm": "太平洋"
+    },
+    {
+     "name": "财通证券",
+     "code": "601108",
+     "rank": null,
+     "norm": "财通证券"
+    },
+    {
+     "name": "首创证券",
+     "code": "601136",
+     "rank": null,
+     "norm": "首创证券"
+    },
+    {
+     "name": "天风证券",
+     "code": "601162",
+     "rank": null,
+     "norm": "天风证券"
+    },
+    {
+     "name": "红塔证券",
+     "code": "601236",
+     "rank": null,
+     "norm": "红塔证券"
+    },
+    {
+     "name": "中原证券",
+     "code": "601375",
+     "rank": null,
+     "norm": "中原证券"
+    },
+    {
+     "name": "兴业证券",
+     "code": "601377",
+     "rank": null,
+     "norm": "兴业证券"
+    },
+    {
+     "name": "国联民生",
+     "code": "601456",
+     "rank": null,
+     "norm": "国联民生"
+    },
+    {
+     "name": "东吴证券",
+     "code": "601555",
+     "rank": null,
+     "norm": "东吴证券"
+    },
+    {
+     "name": "中银证券",
+     "code": "601696",
+     "rank": null,
+     "norm": "中银证券"
+    },
+    {
+     "name": "浙商证券",
+     "code": "601878",
+     "rank": null,
+     "norm": "浙商证券"
+    },
+    {
+     "name": "中国银河",
+     "code": "601881",
+     "rank": null,
+     "norm": "中国银河"
+    },
+    {
+     "name": "南京证券",
+     "code": "601990",
+     "rank": null,
+     "norm": "南京证券"
+    },
+    {
+     "name": "中金公司",
+     "code": "601995",
+     "rank": null,
+     "norm": "中金公司"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:50:37+08:00"
+  },
+  "油气及炼化工程": {
+   "slug": "/ticai/yqjlhgc-82dd.html",
+   "heat": 791,
+   "total": 5,
+   "ranked": 5,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "海油工程",
+     "code": "600583",
+     "rank": 1,
+     "norm": "海油工程"
+    },
+    {
+     "name": "中油工程",
+     "code": "600339",
+     "rank": 2,
+     "norm": "中油工程"
+    },
+    {
+     "name": "博迈科",
+     "code": "603727",
+     "rank": 3,
+     "norm": "博迈科"
+    },
+    {
+     "name": "通源石油",
+     "code": "300164",
+     "rank": 4,
+     "norm": "通源石油"
+    },
+    {
+     "name": "潜能恒信",
+     "code": "300191",
+     "rank": 5,
+     "norm": "潜能恒信"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:50:42+08:00"
+  },
+  "多业态零售": {
+   "slug": "/ticai/dytls-a1d3.html",
+   "heat": 793,
+   "total": 11,
+   "ranked": 11,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "重百集团",
+     "code": "600729",
+     "rank": 1,
+     "norm": "重百集团"
+    },
+    {
+     "name": "大商股份",
+     "code": "600694",
+     "rank": 2,
+     "norm": "大商股份"
+    },
+    {
+     "name": "通程控股",
+     "code": "000419",
+     "rank": 3,
+     "norm": "通程控股"
+    },
+    {
+     "name": "益民集团",
+     "code": "600824",
+     "rank": 4,
+     "norm": "益民集团"
+    },
+    {
+     "name": "上海九百",
+     "code": "600838",
+     "rank": 5,
+     "norm": "上海九百"
+    },
+    {
+     "name": "新华百货",
+     "code": "600785",
+     "rank": 6,
+     "norm": "新华百货"
+    },
+    {
+     "name": "汇嘉时代",
+     "code": "603101",
+     "rank": 7,
+     "norm": "汇嘉时代"
+    },
+    {
+     "name": "利群股份",
+     "code": "601366",
+     "rank": 8,
+     "norm": "利群股份"
+    },
+    {
+     "name": "银座股份",
+     "code": "600858",
+     "rank": 9,
+     "norm": "银座股份"
+    },
+    {
+     "name": "友好集团",
+     "code": "600778",
+     "rank": 10,
+     "norm": "友好集团"
+    },
+    {
+     "name": "鹏飞绿能",
+     "code": "002356",
+     "rank": 11,
+     "norm": "鹏飞绿能"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:50:48+08:00"
+  },
+  "拼多多概念": {
+   "slug": "/ticai/pddgn-b52b.html",
+   "heat": 796,
+   "total": 26,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "汇洲智能",
+     "code": "002122",
+     "rank": 1,
+     "norm": "汇洲智能"
+    },
+    {
+     "name": "友邦吊顶",
+     "code": "002718",
+     "rank": 2,
+     "norm": "友邦吊顶"
+    },
+    {
+     "name": "中邮科技",
+     "code": "688648",
+     "rank": 3,
+     "norm": "中邮科技"
+    },
+    {
+     "name": "智度股份",
+     "code": "000676",
+     "rank": 4,
+     "norm": "智度股份"
+    },
+    {
+     "name": "德马科技",
+     "code": "688360",
+     "rank": 5,
+     "norm": "德马科技"
+    },
+    {
+     "name": "德力股份",
+     "code": "002571",
+     "rank": 6,
+     "norm": "德力股份"
+    },
+    {
+     "name": "若羽臣",
+     "code": "003010",
+     "rank": 7,
+     "norm": "若羽臣"
+    },
+    {
+     "name": "东港股份",
+     "code": "002117",
+     "rank": 8,
+     "norm": "东港股份"
+    },
+    {
+     "name": "引力传媒",
+     "code": "603598",
+     "rank": 9,
+     "norm": "引力传媒"
+    },
+    {
+     "name": "海程邦达",
+     "code": "603836",
+     "rank": 10,
+     "norm": "海程邦达"
+    },
+    {
+     "name": "美登科技",
+     "code": "920227",
+     "rank": 11,
+     "norm": "美登科技"
+    },
+    {
+     "name": "广博股份",
+     "code": "002103",
+     "rank": 12,
+     "norm": "广博股份"
+    },
+    {
+     "name": "天音控股",
+     "code": "000829",
+     "rank": null,
+     "norm": "天音控股"
+    },
+    {
+     "name": "新华都",
+     "code": "002264",
+     "rank": null,
+     "raw_name": "新 华 都",
+     "norm": "新华都"
+    },
+    {
+     "name": "跨境通",
+     "code": "002640",
+     "rank": null,
+     "norm": "跨境通"
+    },
+    {
+     "name": "煌上煌",
+     "code": "002695",
+     "rank": null,
+     "norm": "煌上煌"
+    },
+    {
+     "name": "元隆雅图",
+     "code": "002878",
+     "rank": null,
+     "norm": "元隆雅图"
+    },
+    {
+     "name": "天地在线",
+     "code": "002995",
+     "rank": null,
+     "norm": "天地在线"
+    },
+    {
+     "name": "万隆光电",
+     "code": "300710",
+     "rank": null,
+     "norm": "万隆光电"
+    },
+    {
+     "name": "值得买",
+     "code": "300785",
+     "rank": null,
+     "norm": "值得买"
+    },
+    {
+     "name": "壹网壹创",
+     "code": "300792",
+     "rank": null,
+     "norm": "壹网壹创"
+    },
+    {
+     "name": "荣信文化",
+     "code": "301231",
+     "rank": null,
+     "norm": "荣信文化"
+    },
+    {
+     "name": "爱丽家居",
+     "code": "603221",
+     "rank": null,
+     "norm": "爱丽家居"
+    },
+    {
+     "name": "嘉诚国际",
+     "code": "603535",
+     "rank": null,
+     "norm": "嘉诚国际"
+    },
+    {
+     "name": "光云科技",
+     "code": "688365",
+     "rank": null,
+     "norm": "光云科技"
+    },
+    {
+     "name": "昂瑞微",
+     "code": "688790",
+     "rank": null,
+     "norm": "昂瑞微"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:50:52+08:00"
+  },
+  "教育出版": {
+   "slug": "/ticai/jycb-0a2a.html",
+   "heat": 797,
+   "total": 8,
+   "ranked": 8,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "龙版传媒",
+     "code": "605577",
+     "rank": 1,
+     "norm": "龙版传媒"
+    },
+    {
+     "name": "中南传媒",
+     "code": "601098",
+     "rank": 2,
+     "norm": "中南传媒"
+    },
+    {
+     "name": "南方传媒",
+     "code": "601900",
+     "rank": 3,
+     "norm": "南方传媒"
+    },
+    {
+     "name": "长江传媒",
+     "code": "600757",
+     "rank": 4,
+     "norm": "长江传媒"
+    },
+    {
+     "name": "凤凰传媒",
+     "code": "601928",
+     "rank": 5,
+     "norm": "凤凰传媒"
+    },
+    {
+     "name": "山东出版",
+     "code": "601019",
+     "rank": 6,
+     "norm": "山东出版"
+    },
+    {
+     "name": "浙版传媒",
+     "code": "601921",
+     "rank": 7,
+     "norm": "浙版传媒"
+    },
+    {
+     "name": "新华文轩",
+     "code": "601811",
+     "rank": 8,
+     "norm": "新华文轩"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:51:17+08:00"
+  },
+  "厨房小家电": {
+   "slug": "/ticai/cfxjd-2091.html",
+   "heat": 798,
+   "total": 8,
+   "ranked": 8,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "九阳股份",
+     "code": "002242",
+     "rank": 1,
+     "norm": "九阳股份"
+    },
+    {
+     "name": "苏泊尔",
+     "code": "002032",
+     "rank": 2,
+     "raw_name": "苏 泊 尔",
+     "norm": "苏泊尔"
+    },
+    {
+     "name": "北鼎股份",
+     "code": "300824",
+     "rank": 3,
+     "norm": "北鼎股份"
+    },
+    {
+     "name": "小熊电器",
+     "code": "002959",
+     "rank": 4,
+     "norm": "小熊电器"
+    },
+    {
+     "name": "比依股份",
+     "code": "603215",
+     "rank": 5,
+     "norm": "比依股份"
+    },
+    {
+     "name": "鸿智科技",
+     "code": "920926",
+     "rank": 6,
+     "norm": "鸿智科技"
+    },
+    {
+     "name": "德豪润达",
+     "code": "002005",
+     "rank": 7,
+     "norm": "德豪润达"
+    },
+    {
+     "name": "利仁科技",
+     "code": "001259",
+     "rank": 8,
+     "norm": "利仁科技"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:51:21+08:00"
+  },
+  "氯碱": {
+   "slug": "/ticai/lj-c5fc.html",
+   "heat": 799,
+   "total": 9,
+   "ranked": 9,
+   "ranked_miss": [],
+   "src": "jsonld",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "世龙实业",
+     "code": "002748",
+     "rank": 1,
+     "norm": "世龙实业"
+    },
+    {
+     "name": "北元化工",
+     "code": "601568",
+     "rank": 2,
+     "norm": "北元化工"
+    },
+    {
+     "name": "中泰化学",
+     "code": "002092",
+     "rank": 3,
+     "norm": "中泰化学"
+    },
+    {
+     "name": "氯碱化工",
+     "code": "600618",
+     "rank": 4,
+     "norm": "氯碱化工"
+    },
+    {
+     "name": "华塑股份",
+     "code": "600935",
+     "rank": 5,
+     "norm": "华塑股份"
+    },
+    {
+     "name": "亚星化学",
+     "code": "600319",
+     "rank": 6,
+     "norm": "亚星化学"
+    },
+    {
+     "name": "新疆天业",
+     "code": "600075",
+     "rank": 7,
+     "norm": "新疆天业"
+    },
+    {
+     "name": "新金路",
+     "code": "000510",
+     "rank": 8,
+     "norm": "新金路"
+    },
+    {
+     "name": "英力特",
+     "code": "000635",
+     "rank": 9,
+     "raw_name": "英 力 特",
+     "norm": "英力特"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:51:28+08:00"
+  },
+  "毛发医疗": {
+   "slug": "/ticai/mfyl-8df2.html",
+   "heat": 800,
+   "total": 19,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "仙琚制药",
+     "code": "002332",
+     "rank": 1,
+     "norm": "仙琚制药"
+    },
+    {
+     "name": "九芝堂",
+     "code": "000989",
+     "rank": 2,
+     "norm": "九芝堂"
+    },
+    {
+     "name": "朗姿股份",
+     "code": "002612",
+     "rank": 3,
+     "norm": "朗姿股份"
+    },
+    {
+     "name": "国际医学",
+     "code": "000516",
+     "rank": 4,
+     "norm": "国际医学"
+    },
+    {
+     "name": "康恩贝",
+     "code": "600572",
+     "rank": 5,
+     "norm": "康恩贝"
+    },
+    {
+     "name": "华邦健康",
+     "code": "002004",
+     "rank": 6,
+     "norm": "华邦健康"
+    },
+    {
+     "name": "康缘药业",
+     "code": "600557",
+     "rank": 7,
+     "norm": "康缘药业"
+    },
+    {
+     "name": "特一药业",
+     "code": "002728",
+     "rank": 8,
+     "norm": "特一药业"
+    },
+    {
+     "name": "振东制药",
+     "code": "300158",
+     "rank": 9,
+     "norm": "振东制药"
+    },
+    {
+     "name": "爱美客",
+     "code": "300896",
+     "rank": 10,
+     "norm": "爱美客"
+    },
+    {
+     "name": "孩子王",
+     "code": "301078",
+     "rank": 11,
+     "norm": "孩子王"
+    },
+    {
+     "name": "澳洋健康",
+     "code": "002172",
+     "rank": 12,
+     "norm": "澳洋健康"
+    },
+    {
+     "name": "益盛药业",
+     "code": "002566",
+     "rank": null,
+     "norm": "益盛药业"
+    },
+    {
+     "name": "金发拉比",
+     "code": "002762",
+     "rank": null,
+     "norm": "金发拉比"
+    },
+    {
+     "name": "水羊股份",
+     "code": "300740",
+     "rank": null,
+     "norm": "水羊股份"
+    },
+    {
+     "name": "泰恩康",
+     "code": "301263",
+     "rank": null,
+     "norm": "泰恩康"
+    },
+    {
+     "name": "华人健康",
+     "code": "301408",
+     "rank": null,
+     "norm": "华人健康"
+    },
+    {
+     "name": "民生健康",
+     "code": "301507",
+     "rank": null,
+     "norm": "民生健康"
+    },
+    {
+     "name": "康惠股份",
+     "code": "603139",
+     "rank": null,
+     "norm": "康惠股份"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:51:32+08:00"
+  },
+  "期货概念": {
+   "slug": "/ticai/qhgn-8179.html",
+   "heat": 801,
+   "total": 6,
+   "ranked": 6,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "红塔证券",
+     "code": "601236",
+     "rank": 1,
+     "norm": "红塔证券"
+    },
+    {
+     "name": "南华期货",
+     "code": "603093",
+     "rank": 2,
+     "norm": "南华期货"
+    },
+    {
+     "name": "中银证券",
+     "code": "601696",
+     "rank": 3,
+     "norm": "中银证券"
+    },
+    {
+     "name": "瑞达期货",
+     "code": "002961",
+     "rank": 4,
+     "norm": "瑞达期货"
+    },
+    {
+     "name": "张家界",
+     "code": "000430",
+     "rank": 5,
+     "norm": "张家界"
+    },
+    {
+     "name": "新黄浦",
+     "code": "600638",
+     "rank": 6,
+     "norm": "新黄浦"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:51:36+08:00"
+  },
+  "文娱消费": {
+   "slug": "/ticai/wyxf-3a8e.html",
+   "heat": 802,
+   "total": 90,
+   "ranked": 12,
+   "ranked_miss": [],
+   "src": "seg",
+   "complete": true,
+   "miss_streak": 0,
+   "unresolved": [],
+   "members": [
+    {
+     "name": "上海电影",
+     "code": "601595",
+     "rank": 1,
+     "norm": "上海电影"
+    },
+    {
+     "name": "儒意电影",
+     "code": "002739",
+     "rank": 2,
+     "norm": "儒意电影"
+    },
+    {
+     "name": "芒果超媒",
+     "code": "300413",
+     "rank": 3,
+     "norm": "芒果超媒"
+    },
+    {
+     "name": "中国电影",
+     "code": "600977",
+     "rank": 4,
+     "norm": "中国电影"
+    },
+    {
+     "name": "首旅酒店",
+     "code": "600258",
+     "rank": 5,
+     "norm": "首旅酒店"
+    },
+    {
+     "name": "创源股份",
+     "code": "300703",
+     "rank": 6,
+     "norm": "创源股份"
+    },
+    {
+     "name": "分众传媒",
+     "code": "002027",
+     "rank": 7,
+     "norm": "分众传媒"
+    },
+    {
+     "name": "新媒股份",
+     "code": "300770",
+     "rank": 8,
+     "norm": "新媒股份"
+    },
+    {
+     "name": "峨眉山Ａ",
+     "code": "000888",
+     "rank": 9,
+     "norm": "峨眉山Ａ"
+    },
+    {
+     "name": "九华旅游",
+     "code": "603199",
+     "rank": 10,
+     "norm": "九华旅游"
+    },
+    {
+     "name": "横店影视",
+     "code": "603103",
+     "rank": 11,
+     "norm": "横店影视"
+    },
+    {
+     "name": "盛天网络",
+     "code": "300494",
+     "rank": 12,
+     "norm": "盛天网络"
+    },
+    {
+     "name": "华数传媒",
+     "code": "000156",
+     "rank": null,
+     "norm": "华数传媒"
+    },
+    {
+     "name": "岭南控股",
+     "code": "000524",
+     "rank": null,
+     "norm": "岭南控股"
+    },
+    {
+     "name": "凯撒旅业",
+     "code": "000796",
+     "rank": null,
+     "norm": "凯撒旅业"
+    },
+    {
+     "name": "北京文化",
+     "code": "000802",
+     "rank": null,
+     "norm": "北京文化"
+    },
+    {
+     "name": "电广传媒",
+     "code": "000917",
+     "rank": null,
+     "norm": "电广传媒"
+    },
+    {
+     "name": "桂林旅游",
+     "code": "000978",
+     "rank": null,
+     "norm": "桂林旅游"
+    },
+    {
+     "name": "博纳影业",
+     "code": "001330",
+     "rank": null,
+     "norm": "博纳影业"
+    },
+    {
+     "name": "丽江股份",
+     "code": "002033",
+     "rank": null,
+     "norm": "丽江股份"
+    },
+    {
+     "name": "云南旅游",
+     "code": "002059",
+     "rank": null,
+     "norm": "云南旅游"
+    },
+    {
+     "name": "东港股份",
+     "code": "002117",
+     "rank": null,
+     "norm": "东港股份"
+    },
+    {
+     "name": "三特索道",
+     "code": "002159",
+     "rank": null,
+     "norm": "三特索道"
+    },
+    {
+     "name": "游族网络",
+     "code": "002174",
+     "rank": null,
+     "norm": "游族网络"
+    },
+    {
+     "name": "粤传媒",
+     "code": "002181",
+     "rank": null,
+     "raw_name": "粤 传 媒",
+     "norm": "粤传媒"
+    },
+    {
+     "name": "鸿博股份",
+     "code": "002229",
+     "rank": null,
+     "norm": "鸿博股份"
+    },
+    {
+     "name": "安妮股份",
+     "code": "002235",
+     "rank": null,
+     "norm": "安妮股份"
+    },
+    {
+     "name": "遥望科技",
+     "code": "002291",
+     "rank": null,
+     "norm": "遥望科技"
+    },
+    {
+     "name": "奥飞娱乐",
+     "code": "002292",
+     "rank": null,
+     "norm": "奥飞娱乐"
+    },
+    {
+     "name": "慈文传媒",
+     "code": "002343",
+     "rank": null,
+     "norm": "慈文传媒"
+    },
+    {
+     "name": "天娱数科",
+     "code": "002354",
+     "rank": null,
+     "norm": "天娱数科"
+    },
+    {
+     "name": "恺英网络",
+     "code": "002517",
+     "rank": null,
+     "norm": "恺英网络"
+    },
+    {
+     "name": "三七互娱",
+     "code": "002555",
+     "rank": null,
+     "norm": "三七互娱"
+    },
+    {
+     "name": "巨人网络",
+     "code": "002558",
+     "rank": null,
+     "norm": "巨人网络"
+    },
+    {
+     "name": "姚记科技",
+     "code": "002605",
+     "rank": null,
+     "norm": "姚记科技"
+    },
+    {
+     "name": "哈尔斯",
+     "code": "002615",
+     "rank": null,
+     "norm": "哈尔斯"
+    },
+    {
+     "name": "完美世界",
+     "code": "002624",
+     "rank": null,
+     "norm": "完美世界"
+    },
+    {
+     "name": "三峡旅游",
+     "code": "002627",
+     "rank": null,
+     "norm": "三峡旅游"
+    },
+    {
+     "name": "众信旅游",
+     "code": "002707",
+     "rank": null,
+     "norm": "众信旅游"
+    },
+    {
+     "name": "三夫户外",
+     "code": "002780",
+     "rank": null,
+     "norm": "三夫户外"
+    },
+    {
+     "name": "力盛体育",
+     "code": "002858",
+     "rank": null,
+     "norm": "力盛体育"
+    },
+    {
+     "name": "金逸影视",
+     "code": "002905",
+     "rank": null,
+     "norm": "金逸影视"
+    },
+    {
+     "name": "探路者",
+     "code": "300005",
+     "rank": null,
+     "norm": "探路者"
+    },
+    {
+     "name": "宝通科技",
+     "code": "300031",
+     "rank": null,
+     "norm": "宝通科技"
+    },
+    {
+     "name": "星辉娱乐",
+     "code": "300043",
+     "rank": null,
+     "norm": "星辉娱乐"
+    },
+    {
+     "name": "中青宝",
+     "code": "300052",
+     "rank": null,
+     "norm": "中青宝"
+    },
+    {
+     "name": "蓝色光标",
+     "code": "300058",
+     "rank": null,
+     "norm": "蓝色光标"
+    },
+    {
+     "name": "顺网科技",
+     "code": "300113",
+     "rank": null,
+     "norm": "顺网科技"
+    },
+    {
+     "name": "华策影视",
+     "code": "300133",
+     "rank": null,
+     "norm": "华策影视"
+    },
+    {
+     "name": "宋城演艺",
+     "code": "300144",
+     "rank": null,
+     "norm": "宋城演艺"
+    },
+    {
+     "name": "捷成股份",
+     "code": "300182",
+     "rank": null,
+     "norm": "捷成股份"
+    },
+    {
+     "name": "光线传媒",
+     "code": "300251",
+     "rank": null,
+     "norm": "光线传媒"
+    },
+    {
+     "name": "百纳千成",
+     "code": "300291",
+     "rank": null,
+     "norm": "百纳千成"
+    },
+    {
+     "name": "富春股份",
+     "code": "300299",
+     "rank": null,
+     "norm": "富春股份"
+    },
+    {
+     "name": "掌趣科技",
+     "code": "300315",
+     "rank": null,
+     "norm": "掌趣科技"
+    },
+    {
+     "name": "中文在线",
+     "code": "300364",
+     "rank": null,
+     "norm": "中文在线"
+    },
+    {
+     "name": "昆仑万维",
+     "code": "300418",
+     "rank": null,
+     "norm": "昆仑万维"
+    },
+    {
+     "name": "华智数媒",
+     "code": "300426",
+     "rank": null,
+     "norm": "华智数媒"
+    },
+    {
+     "name": "幸福蓝海",
+     "code": "300528",
+     "rank": null,
+     "norm": "幸福蓝海"
+    },
+    {
+     "name": "冰川网络",
+     "code": "300533",
+     "rank": null,
+     "norm": "冰川网络"
+    },
+    {
+     "name": "金陵体育",
+     "code": "300651",
+     "rank": null,
+     "norm": "金陵体育"
+    },
+    {
+     "name": "西域旅游",
+     "code": "300859",
+     "rank": null,
+     "norm": "西域旅游"
+    },
+    {
+     "name": "海看股份",
+     "code": "301262",
+     "rank": null,
+     "norm": "海看股份"
+    },
+    {
+     "name": "歌华有线",
+     "code": "600037",
+     "rank": null,
+     "norm": "歌华有线"
+    },
+    {
+     "name": "黄山旅游",
+     "code": "600054",
+     "rank": null,
+     "norm": "黄山旅游"
+    },
+    {
+     "name": "中视传媒",
+     "code": "600088",
+     "rank": null,
+     "norm": "中视传媒"
+    },
+    {
+     "name": "中青旅",
+     "code": "600138",
+     "rank": null,
+     "norm": "中青旅"
+    },
+    {
+     "name": "中体产业",
+     "code": "600158",
+     "rank": null,
+     "norm": "中体产业"
+    },
+    {
+     "name": "国旅联合",
+     "code": "600358",
+     "rank": null,
+     "norm": "国旅联合"
+    },
+    {
+     "name": "中文传媒",
+     "code": "600373",
+     "rank": null,
+     "norm": "中文传媒"
+    },
+    {
+     "name": "祥源文旅",
+     "code": "600576",
+     "rank": null,
+     "norm": "祥源文旅"
+    },
+    {
+     "name": "大连圣亚",
+     "code": "600593",
+     "rank": null,
+     "norm": "大连圣亚"
+    },
+    {
+     "name": "东方明珠",
+     "code": "600637",
+     "rank": null,
+     "norm": "东方明珠"
+    },
+    {
+     "name": "曲江文旅",
+     "code": "600706",
+     "rank": null,
+     "norm": "曲江文旅"
+    },
+    {
+     "name": "西藏旅游",
+     "code": "600749",
+     "rank": null,
+     "norm": "西藏旅游"
+    },
+    {
+     "name": "博瑞传播",
+     "code": "600880",
+     "rank": null,
+     "norm": "博瑞传播"
+    },
+    {
+     "name": "江苏有线",
+     "code": "600959",
+     "rank": null,
+     "norm": "江苏有线"
+    },
+    {
+     "name": "浙文影业",
+     "code": "601599",
+     "rank": null,
+     "norm": "浙文影业"
+    },
+    {
+     "name": "人民网",
+     "code": "603000",
+     "rank": null,
+     "norm": "人民网"
+    },
+    {
+     "name": "大丰实业",
+     "code": "603081",
+     "rank": null,
+     "norm": "大丰实业"
+    },
+    {
+     "name": "天目湖",
+     "code": "603136",
+     "rank": null,
+     "norm": "天目湖"
+    },
+    {
+     "name": "电魂网络",
+     "code": "603258",
+     "rank": null,
+     "norm": "电魂网络"
+    },
+    {
+     "name": "吉比特",
+     "code": "603444",
+     "rank": null,
+     "norm": "吉比特"
+    },
+    {
+     "name": "掌阅科技",
+     "code": "603533",
+     "rank": null,
+     "norm": "掌阅科技"
+    },
+    {
+     "name": "中广天择",
+     "code": "603721",
+     "rank": null,
+     "norm": "中广天择"
+    },
+    {
+     "name": "牧高笛",
+     "code": "603908",
+     "rank": null,
+     "norm": "牧高笛"
+    },
+    {
+     "name": "浙江自然",
+     "code": "605080",
+     "rank": null,
+     "norm": "浙江自然"
+    },
+    {
+     "name": "共创草坪",
+     "code": "605099",
+     "rank": null,
+     "norm": "共创草坪"
+    },
+    {
+     "name": "德才股份",
+     "code": "605287",
+     "rank": null,
+     "norm": "德才股份"
+    },
+    {
+     "name": "舒华体育",
+     "code": "605299",
+     "rank": null,
+     "norm": "舒华体育"
+    }
+   ],
+   "fetched_at": "2026-12-05T11:52:02+08:00"
   }
  },
- "theme_count": 700,
+ "theme_count": 740,
  "unresolved_total": 27
 }
