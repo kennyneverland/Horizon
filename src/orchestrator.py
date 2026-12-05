@@ -1452,7 +1452,37 @@ class HorizonOrchestrator:
                 f"failed: {', '.join(result.failed_ids)}[/yellow]"
             )
         self.console.print("")
+        self._record_gate_shadow(items)
         return result
+
+    def _record_gate_shadow(self, items: List[ContentItem]) -> None:
+        """把当日候选票交给主营闸门影子模式记档：只记不拦，推荐结果不变。
+
+        调用点在 ``enrich_items`` 里 ``enrich_batch`` 返回之后：那时
+        ``_attach_members`` → ``_rank_members`` 已定稿，``_suppress_negative_members``
+        也剔过负面题材的成员票，拿到的才是真正上版的名单。
+
+        名单在 ``metadata['ashare_themes'][*]['members']`` 里，形如
+        「旋极信息（300324）」；``record()`` 只认纯代码，这里按括号取六位。
+        """
+        codes: List[str] = []
+        for item in items:
+            for theme in (item.metadata or {}).get("ashare_themes") or []:
+                for name in theme.get("members") or []:
+                    match = re.search(r"[（(](\d{6})[）)]", str(name))
+                    if match and match.group(1) not in codes:
+                        codes.append(match.group(1))
+        if not codes:
+            return
+        date = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+        try:
+            from .ai.gate_shadow import record
+
+            written = record(codes, date)
+        except Exception as exc:  # noqa: BLE001 - 记档失败不该挡整份早报
+            self.console.print(f"   [yellow]Gate shadow skipped: {exc}[/yellow]")
+            return
+        self.console.print(f"   Gate shadow: {len(codes)} codes, {written} rows")
 
     async def analyze_items(self, items: List[ContentItem]) -> List[ContentItem]:
         """Analyze content items with AI.
