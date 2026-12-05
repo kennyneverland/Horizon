@@ -378,3 +378,12 @@
 - **验收**：28 个里命中 **14 个（50%）**；剔除 8 个不该映射的业绩／持仓／区域类后，可映射 20 个命中 14 个（**70%**），超过 60% 目标。12-04 那 16 个从 2 提到 6。tiers 分布 strong 12／partial 28／weak 0。
 - **已知误匹配**：重组概念 → 其他生物制品（partial），源于「重组」被「重组蛋白」包含。tier=partial 会写「部分重合」，量少可接受；若变多，加最短长度限制或人工别名。
 - **未做**：concept 索引扩容（1411→5383）单独排期，优先级低于行业层。
+
+## 24. 2026-12-06 收尾口径（用户拍定）
+
+- **data/verify 入库**：加在 `post-market.yml:351` 的 `$paths` 循环里（那组有 `if [ -e "$p" ]` 逐项判断，文件缺席自动跳过），不加 246 行——那里是裸 `git add`，当天没生成会因 pathspec 不存在让整步失败。已核日更产物：早报 calendar／opening／analysis／mainline_snapshot／gate_shadow；晚报 focus_ledger／focus_themes／signals／renqi／market_history／zt_pool／morning_history／stock_codes／verify，无遗漏。旧文档里的 `data/history` 是笔误，实际目录是 `data/morning_history`。
+- **record 的 N 量级**：`enricher.py:67` `MEMBER_LIMIT=5`、`:68` `MEMBER_FLOOR=3`、`:1036` `picks = picked[:MEMBER_LIMIT]`，`_finalize_line`（:926）只剔护栏和排序、不截断。所以是几十条 items × 1–3 题材 × ≤5 只，去重后几百，清单里「几百量级」是对的。周一若真到几千，查 items 数或题材数是否异常，不是成员数。
+- **verify_watchlist 周一不接自动**：`--eval` 需要「次日」数据，周一才生成 `2026-12-07.json`，周二才有次日涨跌幅。顺序：周二（12-08）晚报跑完后手动 `python scripts/verify_watchlist.py --eval data/verify/2026-12-07.json`，先看三组分组是否分得开、`other` 占比是否过高；口径确认后再接进 `post-market.yml` 末尾。现在接上去第一天必然是空跑。
+- **other 组的含义**：`_save_verify_rows` 的 net／net_pct_fmcap／vol_ratio 都取自 lhb 面板，不在龙虎榜的票这三项是空字符串，`--eval` 会归到 other。不是 bug；第一轮要单独看 other 占比，过高说明「明日关注」的票大多没上龙虎榜，那三组对这批票的区分力有限。
+- **体积**：data/verify 一年约 250 个文件、每个几 KB，总量小，但要在 `data-size.yml` 的周检里确认它没让仓库体积超阈值。
+- **stock_concepts 扩容暂缓**：扩到 5383 只解决的是题材覆盖率（360/759），但 12-04 那 16 个板块名里有 6 个是行业名，同花顺概念索引里装的是概念不是行业，扩了也接不上。行业层已先做（§23）。若仍要扩，先拿 50 只跑一轮，看单 IP 每小时成功率与封禁反应，再定分批规模。

@@ -29,6 +29,7 @@
 - [ ] rows 数等于当日 `summary["focus"]` 的票数（按 code 去重后）
 - [ ] 四个字段非空：net／net_pct_fmcap／vol_ratio／turnover
 - [ ] 若文件没生成，看 stderr：`verify: 落盘 N 只` 的 N>0 说明写盘正常；N=0 是 focus 里没票（上游空），与写入失败要分开判断
+- [ ] `data/verify` 已随 market history 步骤提交入库（`post-market.yml:351` 的 `$paths`），第二天能从仓库取到
 - [ ] 影子记录 36,125 与 pool 36,128 差的 3 条：确认是不是 3 个成员没有六位代码
 
 ## 5. 收尾
