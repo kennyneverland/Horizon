@@ -1473,6 +1473,7 @@ class HorizonOrchestrator:
                     if match and match.group(1) not in codes:
                         codes.append(match.group(1))
         if not codes:
+            self.console.print("   Gate shadow: 0 codes, skipped")
             return
         date = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
         try:

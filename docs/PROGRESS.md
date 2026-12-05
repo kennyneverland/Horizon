@@ -346,6 +346,8 @@
 ## 21. 影子记录口径修正（2026-12-05）
 
 - 旧文件里的 36,125 条不是候选票，是 main() 全池基线（30% 单一主导参数，unknown 39.4%）；另有 19 条 date=2026-12-05-test 是 ca4a761 的 record 验证数据。两者已清空（01f68e9）。
-- 口径：影子记录只认候选票。入口 src/orchestrator.py 的 _record_gate_shadow → src/ai/gate_shadow.record，取 items 的 metadata[ashare_themes][*][members]。全池分布与候选票分布不是一回事，混在一起回填得不出「早报选的票被分档后表现如何」。
+- 口径（2026-12-05 定，勿再改）：影子记录对象是**当日资讯题材关联票池**（A 口径），不是早报上版的那 5 只（B 口径）。入口 src/orchestrator.py 的 _record_gate_shadow → src/ai/gate_shadow.record，取 items 的 metadata[ashare_themes][*][members] 并集去重；上版 5 只发生在后续渲染/选股阶段（五步规则、gain10 降序、组内截断），不在这条链路上。
+- 为何写死：A 的 drop 多是「资讯题材里的冷门票」，B 的 drop 是「本来可能上版、被闸门降档的热门票」。同样是 drop 跑输 benefit，A 说明闸门在过滤弱票，B 说明闸门在误杀热门票，结论方向相反。因此回填结论只能判断「闸门分档是否区分了强弱」，不能判断「上版票表现」。
 - 入库策略：log/gate_shadow.jsonl 已加 .gitignore 并 git rm --cached，按天累积不入库；历史保留在 caa33d8 / ca4a761。
 - 待办：①晚报脚本加 --out 或 --dryrun 开关，把 ledger/renqi/market_history 一并写进隔离目录，不再依赖先写真实目录再 checkout 还原；②gain10 取不到时写 null 并标 insufficient_data，回填跳过，不用空值污染 15-20 天样本。
+- 周一（2026-12-07）验收：看日志行 Gate shadow: N codes, M rows；M 应等于当天 jsonl 新增行数，N 在几百量级（A 口径）。N 只有个位数说明取码路径没走通，要查 metadata[ashare_themes] 在 enrich 之后是否已被清空。
