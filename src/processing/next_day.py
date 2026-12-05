@@ -382,7 +382,14 @@ def cross(
     # 三态回验只读已经拿到的候选新闻，不另发请求；不给 corpus 就保持旧行为，
     # 行里没有 verify 字段，渲染层也不会多印标记。
     if articles is not None:
-        _theme_verify.annotate(result, articles)
+        # 晚报自己当晚引过的新闻先剔掉，否则早报会拿晚报的话证明晚报对（C1/C6）。
+        from . import theme_verify_brief as _theme_verify_brief
+        from . import theme_verify_store as _theme_verify_store
+        corpus = list(articles)
+        cited = _theme_verify_store.cited_news(result.get("source_date"))
+        if cited:
+            corpus, _dropped = _theme_verify_brief.dedup_against_brief(corpus, cited)
+        _theme_verify.annotate(result, corpus)
     return result
 
 
