@@ -88,6 +88,7 @@
 - Windows 命令行 -c 中：中文可写，但竖线、大于号、与号、等号、反引号会破坏解析；含这些字符的字符串用 chr() 拼
 - 抓取脚本必须「拿到数据才写、与旧缓存合并」，曾因空结果写回覆盖掉 2373 条行业数据
 - git push 被 CI 提交挡下时，先 pull --rebase origin main 再推
+- **版本表是 CI 硬闸**：改动 src/ 下任一被 docs/version-table.md 收录的文件后，必须先跑 python scripts/version_table.py --write 再提交，否则 ci.yml:24 的 --check 会失败。2026-12-05 已因漏跑导致 #166 起 114 次 CI 全红，且 version-table 排在第一个 blocking step，后面的 workflow_contract 与 11 组 pytest 全部 skipped，从未执行
 
 ## 六、本地环境（新会话必看，别再问路径）
 
@@ -98,6 +99,7 @@
 - **工作方式**：所有读写都走本地仓库与本地 git，**不要用 kuku_github 连接器拉仓库内容**（慢、且可能与本地不一致）
 - **推送**：push 前先 pull --rebase origin main，否则会被 CI 提交挡下
 - **文档优先**：先读本文件，再按需读 docs/PROGRESS.md 的相关节，不要重读历史对话
+- **提交前自检**：跑一次 python scripts/version_table.py --check，确认版本表没有落后
 
 ## 七、抓取与运维经验（成功路径，直接复用）
 
