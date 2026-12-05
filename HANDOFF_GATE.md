@@ -59,7 +59,7 @@
 
 - 早报三态分布是否正常；核验块是否真输出；长图标签是否消失
 - 晚报端到端：data/verify/ 首份 + from_high / 题材闸门 / fund_note / verify 四行日志
-- board_in／board_out 已实现：scripts/post_market.py:2183-2184 写入，经 _save_market_history（:2109）落盘；实测 2026-12-03、12-04 两份均已含各 8 条，data/theme_crosswalk.json 71 KB 也在。board_theme_map 由 :2326 定义、:2785 写入 payload，周一真跑看实际输出
+- board_in／board_out 已落盘（2026-12-03、12-04 两份均含各 8 条；post_market.py:2183-2184 写入、:2109 `_save_market_history` 落盘）；board_theme_map 已生效（:2326 定义、:2785 写入 payload，tests/test_board_theme_map.py 6 例），**但对照表 data/theme_crosswalk.json 的 by_theme 只有 8 个题材**（汽车、智能驾驶、电力设备、小米概念、新材料、基金增仓、化学制品、食品饮料），池子 759 个，其余全进 unmatched。要让它有意义得先扩 crosswalk，不是等真跑。
 
 完整表述见 docs/PROGRESS.md 的「早报与晚报状态汇总」一节。
 
@@ -89,7 +89,7 @@
 
 ### 下一步
 
-1. 周一 12-07 首跑，按 `docs/MONDAY_CHECKLIST.md` 六项逐条验收（N/M 一致、tier unknown 为 0、行数不该到万级、jsonl 不在 git 跟踪、board_theme_map 三档、空值不写 0）
+1. 周一 12-07 首跑，按 `docs/MONDAY_CHECKLIST.md` 逐条验收（N/M 一致、tier unknown 为 0、行数不该到万级、board_theme_map 的 unmatched 占比、空值不写 0）
 2. 15–20 个交易日后回填 D+1／D+3／gain10，比较 drop 档是否真的跑输 benefit；若 drop 不跑输，说明闸门无效，退回只保留行业一级
 
 ## 五、踩坑记录（勿重复）
