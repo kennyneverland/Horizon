@@ -75,7 +75,7 @@
 | data/verify/ 首份样本 + 三组统计 | 未生成，目录不存在 | 实测 |
 | 晚报端到端真跑 | 从未真跑，from_high／题材闸门／fund_note／verify 四行日志无真实输出 | 无样本 |
 | 主营／行业一级闸门 | 未做，抓不到「华孚时尚挂算力租赁」这类错配 | 遗留 |
-| 推荐票六字段落盘 | 已有 net_pct_fmcap／seat_kind／turnover／vol_ratio，缺今日量、今日量/20 日均量、席位占比 | 对照要求 |
+| 推荐票六字段落盘 | 已有 net_pct_fmcap／seat_kind／turnover／vol_ratio／vol_today／vol_ma20／vol_vs_ma20／seat_buy_pct，2026-12-04 实测六项齐（000158 量 515.1 万手、20 日均量 78.6 万手、倍数 6.55、席位占比 2.78%） | 对照要求 |
 | data/focus_themes/<date>.json | 已完成 0646342，C1／C6 的数据基础 | 见第 7 节 |
 
 ## 6. 未闭环单列
