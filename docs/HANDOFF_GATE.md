@@ -59,7 +59,7 @@
 
 - 早报三态分布是否正常；核验块是否真输出；长图标签是否消失
 - 晚报端到端：data/verify/ 首份 + from_high / 题材闸门 / fund_note / verify 四行日志
-- board_in／board_out 已落盘（2026-12-03、12-04 两份均含各 8 条；post_market.py:2183-2184 写入、:2109 `_save_market_history` 落盘）；board_theme_map 已生效（:2326 定义、:2785 写入 payload，tests/test_board_theme_map.py 6 例），**但对照表 data/theme_crosswalk.json 的 by_theme 只有 8 个题材**（汽车、智能驾驶、电力设备、小米概念、新材料、基金增仓、化学制品、食品饮料），池子 759 个，其余全进 unmatched。要让它有意义得先扩 crosswalk，不是等真跑。
+- board_in／board_out 已落盘（2026-12-03、12-04 两份均含各 8 条；post_market.py:2183-2184 写入、:2109 `_save_market_history` 落盘）；board_theme_map 已生效（:2326 定义、:2785 写入 payload，tests/test_board_theme_map.py 6 例），**对照表 data/theme_crosswalk.json 的 by_theme 2026-12-06 已重建到 360/759 个题材**（汽车、智能驾驶、电力设备、小米概念、新材料、基金增仓、化学制品、食品饮料），池子 759 个，其余 399 个仍进 unmatched，根因是 stock_concepts 只覆盖 1411 只股票，不是 crosswalk 逻辑。
 
 完整表述见 docs/PROGRESS.md 的「早报与晚报状态汇总」一节。
 

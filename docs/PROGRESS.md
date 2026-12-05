@@ -163,6 +163,10 @@
 - 为何不看单一 share（智能驾驶 38 对实测）：share 低有两种相反原因，一是概念太宽（专精特新 share 0.39 / rev_share 0.15，只算沾边），二是概念更细分（毫米波雷达 share 0.12 / rev_share 0.67，概念里 67% 是本题材成员）。只看 share 会把第二种当第一种砍掉，而第二种是最有用的资金线索。
 - 全量跑前两件事：① `indent=1` 改紧凑序列化（8 题材 174 对，759 题材估算约 1.6 万对）；② `--top 200` 截断改按题材截或不截。
 - 现状更正（2026-12-06 实测）：12-03、12-04 两份**均已落盘** `board_in`／`board_out` 各 8 条（post_market.py:2183-2184 写入、:2109 落盘）；`board_theme_map` 已生效，**但 `data/theme_crosswalk.json` 的 by_theme 只有 8 个题材**（pairs 174），池子 759 个，其余全进 unmatched。真正的缺口是扩 crosswalk，不是等真跑。
+- 2026-12-06 全量重建（三步单独提交）：① 0df30fe 改紧凑序列化（indent=1 → separators），② 8e394f5 TOP 默认 200→0（:141 本来就支持 top=0 不截），③ 9f76840 全量跑。结果：**pair_count 2145、pairs 不截、文件 708,608 字节（0.68 MB）、by_theme 360/759 = 47.4%**，覆盖率从 8/759 提到 360/759。
+- 剩余 399 个题材 unmatched 的根因不在 crosswalk：`data/stock_concepts.json.gz.b64` 只覆盖 **1411 只股票**（142,599 字节，2026-12-04 22:33 生成），远少于池内 5383 只。要再提高覆盖率得先跑一次带 `--save-concepts` 的 post_market 拿全市场概念，单独立项。
+- 小样本验证结论：与旧表逐题材比 `by_theme`，42 处 share 微差（例 化学制品 0.405→0.403），但 hit 与 concept 完全一致，差异来自 pool 成员更新（化学制品 148→149、基金增仓 211→212、新材料 291→293），**不是序列化改坏**。share 分母就是题材成员数，pool 每晚三趟在长，crosswalk 不可能与它逐日同步。
+- 未完成：`theme-crosswalk.yml` 的 workflow_dispatch 未执行——本地无 GH_TOKEN／GITHUB_TOKEN 也无 gh CLI，需手动在 Actions 页点一次，确认 CI 上能跑通、产物体积没超 data-size.yml 阈值。
 
 ## 16. 抓取与桥接的节奏（2026-12-05 用户拍定，执行完毕）
 
