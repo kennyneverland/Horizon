@@ -45,6 +45,7 @@
 
 ## 收尾
 
+- [ ] 验收完在本地 `git pull`，确认 `data/news_pool/2026-12-07.json` 与 `data/morning_history/` 已拉到；pull 前先清掉本地未提交的已跟踪改动（CI 是 rebase 后强推 HEAD，`post-market.yml:360-366`）
 - [ ] `scripts/version_table.py --check` 一致
 - [ ] 数据、功能、文档分三次提交，commit message 写明文件与行号
 - [ ] `with_excerpt` / `pool` 比例记下来，接近 0 则正文匹配未生效
