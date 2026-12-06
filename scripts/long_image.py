@@ -382,19 +382,23 @@ BRAND_JS = """() => {
     // 这两句是常量，不需要解析成标签，也就没有转义风险。
     const h = document.querySelector('.page-header') || document.querySelector('header');
     if (!h || h.querySelector('.hz-brand')) return;
-    // 标识：K 立在一条地平线上。竖线与两条斜线读作 Kenny 的首字母，
-    // 上斜线末端加一个圆点，把「K」同时读成一段上升趋势；地平线呼应 Horizon。
+    // 标识：K 站在一条地平线上。竖线与两条斜线读作 Kenny 的首字母，
+    // 上斜线末端加一个圆点，把「K」同时读成一段上升趋势。
+    // 融合靠共用笔画：地平线是圆环的一条弦，两端正好接在环上；K 的下斜线
+    // 落地后直接延续成右段弦，左段弦接到竖线底部。三个元素不是拼贴，是一条
+    // 连着的线。K 缩到圆内居中，上下留白对称，不再头重脚轻。
     // 全部内联，不引外部图片，颜色跟橙底走。
     const logo = document.createElement('div');
     logo.className = 'hz-logo';
     logo.innerHTML = 
         '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
-        '<circle cx="32" cy="32" r="29" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.8"/>' +
-        '<path d="M13 46 Q32 42.5 51 46" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linecap="round"/>' +
-        '<path d="M22 31 L38.5 44.5" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2.8" stroke-linecap="round"/>' +
-        '<path d="M22 15 L22 45.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<path d="M22 31 L43 16" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<circle cx="43" cy="16" r="2.9" fill="#fff"/>' +
+        '<circle cx="32" cy="32" r="28.6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.8"/>' +
+        '<path d="M8.2 45.5 L27 45.2" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M39 45.5 Q48 45.4 55.8 45.5" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M27 33 L39 45.5" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M27 22 L27 45.2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M27 33 L40 22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="40" cy="22" r="2.3" fill="#fff"/>' +
         '</svg>';
     h.insertBefore(logo, h.firstChild);
     const box = document.createElement('div');
