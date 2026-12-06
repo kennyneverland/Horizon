@@ -382,17 +382,19 @@ BRAND_JS = """() => {
     // 这两句是常量，不需要解析成标签，也就没有转义风险。
     const h = document.querySelector('.page-header') || document.querySelector('header');
     if (!h || h.querySelector('.hz-brand')) return;
-    // 标识：地平线上的一段上升折线。圆环把它收在一个视觉单位里，
-    // 面积填充让它在 56px 下也有分量；颜色跟橙底走，不用外链图片。
+    // 标识：K 立在一条地平线上。竖线与两条斜线读作 Kenny 的首字母，
+    // 上斜线末端加一个圆点，把「K」同时读成一段上升趋势；地平线呼应 Horizon。
+    // 全部内联，不引外部图片，颜色跟橙底走。
     const logo = document.createElement('div');
     logo.className = 'hz-logo';
     logo.innerHTML = 
         '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
         '<circle cx="32" cy="32" r="29" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.8"/>' +
-        '<path d="M16 46 L26 33 L35 39 L48 20 L48 46 Z" fill="rgba(255,255,255,.22)"/>' +
-        '<path d="M11 46 Q32 42 53 46" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2.2" stroke-linecap="round"/>' +
-        '<path d="M16 46 L26 33 L35 39 L48 20" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
-        '<circle cx="48" cy="20" r="3.2" fill="#fff"/>' +
+        '<path d="M13 46 Q32 42.5 51 46" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M22 31 L38.5 44.5" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<path d="M22 15 L22 45.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<path d="M22 31 L43 16" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<circle cx="43" cy="16" r="2.9" fill="#fff"/>' +
         '</svg>';
     h.insertBefore(logo, h.firstChild);
     const box = document.createElement('div');
