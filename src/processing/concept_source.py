@@ -35,9 +35,10 @@ NOISE_SUBSTR = (
     "热股", "龙头", "妖股", "反转", "强势", "弱势",
     # 市值/盘子与业绩标签
     "小盘", "中盘", "大盘", "微盘", "超大盘", "连续亏损", "扭亏", "亏损股", "预亏",
-    "次新", "新股", "摘帽", "ST股",
+    "次新", "新股", "摘帽", "ST股", "基金减仓", "基金增持", "预增", "预减", "业绩预",
     # 事件与泛标签
     "回购", "增持", "解禁", "IPO", "美元", "汇率", "题材股",
+    "预案", "增发", "定增", "配股",
     "专精特新", "MSCI", "标准普尔", "富时",
     # 行业二级/三级是分类编号，不是题材
     "Ⅰ", "Ⅱ", "Ⅲ",
@@ -55,7 +56,7 @@ def _secid(code: str) -> str:
     return ("SH" if code[:1] == "6" else "SZ") + code
 
 
-def fetch_eastmoney(code: str, timeout: int = 15) -> List[str]:
+def fetch_eastmoney_raw(code: str, timeout: int = 15) -> List[str]:
     """\u4e1c\u8d22 F10 \u6838\u5fc3\u9898\u6750\u7684\u6240\u5c5e\u677f\u5757\uff0c\u5df2\u8fc7\u6ee4\u975e\u9898\u6750\u6807\u7b7e\u3002"""
     req = urllib.request.Request(
         EM_URL.format(code=_secid(code)),
@@ -71,9 +72,23 @@ def fetch_eastmoney(code: str, timeout: int = 15) -> List[str]:
     out: List[str] = []
     for row in doc.get("ssbk") or []:
         name = str(row.get("BOARD_NAME") or "").strip()
-        if not is_noise(name):
+        if name and name not in out:
             out.append(name)
     return out
+
+
+def filter_themes(names: List[str]) -> List[str]:
+    """去掉非题材标签，保序去重。"""
+    out: List[str] = []
+    for n in names or []:
+        if not is_noise(n) and n not in out:
+            out.append(n)
+    return out
+
+
+def fetch_eastmoney(code: str, timeout: int = 15) -> List[str]:
+    """已过滤的题材名，直接可用。"""
+    return filter_themes(fetch_eastmoney_raw(code, timeout=timeout))
 
 
 def fetch_with_fallback(code: str, ths_fetch=None) -> List[str]:
