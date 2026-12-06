@@ -393,6 +393,19 @@ BRAND_JS = """() => {
     // 这两句是常量，不需要解析成标签，也就没有转义风险。
     const h = document.querySelector('.page-header') || document.querySelector('header');
     if (!h || h.querySelector('.hz-brand')) return;
+    // 晚报的标题里已经写死日期（Kenny's Horizon 2026-12-06 盘后洞察晚报），
+    // 早报的 header 只有「Kenny's Horizon」。早报的日期取 URL 里的 /YYYY/MM/DD/，
+    // 那正是这期早报发布的那天，与晚报「生成当天」是同一口径。已带日期的不重复追加。
+    const tagline = h.querySelector('.project-tagline');
+    if (tagline) {
+        const txt = (tagline.textContent || '').trim();
+        if (!/\d{4}-\d{2}-\d{2}/.test(txt)) {
+            const m = location.pathname.match(/\/(\d{4})\/(\d{2})\/(\d{2})\//);
+            if (m) {
+                tagline.textContent = txt + ' ' + m[1] + '-' + m[2] + '-' + m[3] + ' 新闻早报';
+            }
+        }
+    }
     // 标识：K 站在一条地平线上。竖线与两条斜线读作 Kenny 的首字母，
     // 上斜线末端加一个圆点，把「K」同时读成一段上升趋势。
     // 融合靠共用笔画：地平线是圆环的一条弦，两端正好接在环上；K 的下斜线
