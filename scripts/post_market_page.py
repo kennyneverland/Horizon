@@ -402,6 +402,7 @@ a{color:#a1521a;text-decoration:none}
 .line-h b{font-size:17px;color:#2b3440;font-weight:600}
 .line-n{margin-top:4px;font-size:13.5px;color:#8a94a6}
 .line-n b{color:#2b3440;font-weight:600}
+.note{margin:6px 0;font-size:12px;line-height:1.75;color:#8a94a6}
 .tag{font-size:11px;line-height:1;padding:3px 7px;border-radius:9px;background:#f0f2f5;color:#8a94a6}
 .tag.up{background:#fdecec;color:#d14343}
 .tag.down{background:#eaf6ef;color:#2e9e5b}
@@ -742,9 +743,10 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
             f"<span class='tag up'>共振 {row.get('days')} 天</span></div>"
             f"<div class='line-n'>涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
-            f"占当日 {row.get('latest_share_pct')}% · "
+            f"占当日涨停 {row.get('latest_share_pct')}% · "
             f"板块超额 <b>{_esc(rel_txt)}</b> · "
-            f"新闻 {row.get('news_count')} 条（{days_txt}）</div>"
+            f"新闻 {row.get('news_count')} 条"
+            f"（其中 {row.get('news_strict_count', 0)} 条原名命中；{days_txt}）</div>"
             f"<div class='line-n'>{title_html}</div></li>"
         )
     resonated_html = (
