@@ -56,6 +56,7 @@ from src.processing import (  # noqa: E402
     market_calendar,
     price_stage,
     session,
+    zt_pool,
 )
 from src.processing.theme_key import normalize_theme_name  # noqa: E402
 from lianban_extra import (  # noqa: E402
@@ -2204,48 +2205,14 @@ def _save_zt_pool(payload: Dict[str, Any], date: str) -> None:
     """东财涨停池逐只落盘。
 
     矩阵只给每条线的涨停家数，判不了「昨天涨停的那几只今天怎么样了」——那要看
-    逐只名单。一天一个文件，重跑覆盖。
+    逐只名单。一天一个文件，重跑覆盖。字段映射在 src/processing/zt_pool.py，
+    历史回补脚本共用同一份，不再各写一套。
     """
     rows = payload.get("em_zt") or []
     if not date or not rows:
         return
-    # 东财 pool 返回的是它自己的短字段（c/n/zdp/ltsz/hs/fund/fbt/lbt/zbc/lbc/hybk），
-    # 不是 code/name/boards 这类规范化名。2026-12-06 发现这里按规范化名取，
-    # 每一行都因缺 name 被过滤，写出的是 rows: []，逐只名单一直是空的。
-    # 两边都认：先取短名，取不到再退回规范化名，eastmoney 接口改字段也不至于再静默空。
-    field_map = (
-        ("pct", ("zdp", "pct")),
-        ("amount", ("amount",)),
-        ("float_mv", ("ltsz", "float_mv")),
-        ("turnover", ("hs", "turnover")),
-        ("seal_amount", ("fund", "seal_amount")),
-        ("first_seal", ("fbt", "first_seal")),
-        ("last_seal", ("lbt", "last_seal")),
-        ("open_times", ("zbc", "open_times")),
-        ("boards", ("lbc", "boards")),
-        ("sector", ("hybk", "sector")),
-    )
-    slim = []
-    for r in rows:
-        if not isinstance(r, dict):
-            continue
-        name = r.get("n") or r.get("name")
-        if not name:
-            continue
-        item = {"code": str(r.get("c") or r.get("code") or "").strip(), "name": name}
-        for out_key, src_keys in field_map:
-            for src_key in src_keys:
-                val = r.get(src_key)
-                if val not in (None, ""):
-                    item[out_key] = val
-                    break
-        slim.append(item)
     try:
-        ZT_DIR.mkdir(parents=True, exist_ok=True)
-        (ZT_DIR / f"{date}.json").write_text(
-            json.dumps({"date": date, "rows": slim}, ensure_ascii=False, indent=1),
-            encoding="utf-8",
-        )
+        zt_pool.save(rows, date, ZT_DIR)
     except OSError as exc:
         print(f"zt pool: 写不进去（{exc}），今天这一天缺档", file=sys.stderr)
 

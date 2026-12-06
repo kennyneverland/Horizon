@@ -91,23 +91,37 @@ def _iso(date: str) -> str:
     return f"{digits[:4]}-{digits[4:6]}-{digits[6:]}"
 
 
-def pool(topic: str, date: str, page_size: int = 200) -> Dict[str, Any]:
-    """``{"count": int, "rows": [...]}`` for ZT (涨停) / DT (跌停) / ZB (炸板)."""
-    query = urllib.parse.urlencode(
-        {
-            "ut": POOL_UT,
-            "dpt": "wz.ztzt",
-            "Pageindex": 0,
-            "pagesize": page_size,
-            "sort": _POOL_SORT.get(topic, "fbt:asc"),
-            "date": _day(date),
-        }
-    )
-    doc = _get_json(f"{POOL_URL.format(topic=topic)}?{query}")
-    data = doc.get("data") or {}
-    if doc.get("rc") not in (0, None):
-        raise ValueError(f"pool {topic}: rc={doc.get('rc')}")
-    return {"count": int(data.get("tc") or 0), "rows": data.get("pool") or []}
+def pool(topic: str, date: str, page_size: int = 1000) -> Dict[str, Any]:
+    """``{"count": int, "rows": [...]}`` for ZT (涨停) / DT (跌停) / ZB (炸板).
+
+    分页必须自己翻。2026-12-06 发现：旧实现只取 Pageindex=0、默认 200 条，
+    11-27 涨停 417 只时静默只返回 200 只，而 ``count`` 又是真实总数，
+    下游拿到一半名单不知道自己被截断了。涨停家数越多的日子
+    越容易中招，而那正是题材统计最需要完整名单的时候。
+    """
+    rows: List[Dict[str, Any]] = []
+    total = 0
+    for page in range(20):
+        query = urllib.parse.urlencode(
+            {
+                "ut": POOL_UT,
+                "dpt": "wz.ztzt",
+                "Pageindex": page,
+                "pagesize": page_size,
+                "sort": _POOL_SORT.get(topic, "fbt:asc"),
+                "date": _day(date),
+            }
+        )
+        doc = _get_json(f"{POOL_URL.format(topic=topic)}?{query}")
+        data = doc.get("data") or {}
+        if doc.get("rc") not in (0, None):
+            raise ValueError(f"pool {topic}: rc={doc.get('rc')}")
+        total = int(data.get("tc") or 0)
+        chunk = data.get("pool") or []
+        rows.extend(chunk)
+        if not chunk or len(rows) >= total:
+            break
+    return {"count": total, "rows": rows}
 
 
 def kpi(date: str) -> Dict[str, Any]:
