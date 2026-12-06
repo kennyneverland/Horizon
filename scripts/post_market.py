@@ -57,6 +57,7 @@ from src.processing import (  # noqa: E402
     price_stage,
     resonance,
     session,
+    theme_alias,
     theme_streak,
     zt_pool,
 )
@@ -5262,9 +5263,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 题材与新闻共振：盘面侧算连续强度，新闻侧回查候选池。
     # 独立成块，不占主线、活跃、补涨任何块的名额。取不到就少一块，不挡整份。
     try:
+        # 同义表：自举（成员几乎完全重合）+ 显式（半导体/芯片 这类成员不重合的）。
+        _alias = theme_alias.combined_mapping(
+            theme_alias.build_from_members(
+                theme_alias.load_members(Path("data/concept_cache.json"))
+            )
+        )
         payload["resonance"] = resonance.build_resonance(
             theme_streak.compute_streaks(theme_streak.load_history(HISTORY_DIR)),
             Path("data/news_pool"),
+            alias_map=_alias,
         )
     except Exception as exc:  # noqa: BLE001
         payload.setdefault("errors", []).append(f"resonance: {exc}")

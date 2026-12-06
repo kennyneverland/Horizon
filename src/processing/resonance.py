@@ -94,9 +94,19 @@ def load_pool(out_dir: Path, *, days: int = DEFAULT_NEWS_DAYS) -> List[Dict[str,
     return rows
 
 
-def match_news(items: Iterable[Dict[str, Any]], theme_name: str) -> List[Dict[str, Any]]:
+def match_news(
+    items: Iterable[Dict[str, Any]],
+    theme_name: str,
+    extra_tokens: Optional[Iterable[str]] = None,
+) -> List[Dict[str, Any]]:
     """\u5728\u5019\u9009\u6c60\u91cc\u627e\u8fd9\u4e2a\u9898\u6750\u7684\u65b0\u95fb\uff0c\u6700\u65b0\u7684\u6392\u524d\u3002"""
     tokens = _tokens_of(theme_name)
+    # 同义表里的别名（半导体<->芯片 这类成员不重合的）。
+    # 别名不是原名，命中一律算 loose。
+    for extra in extra_tokens or []:
+        extra = str(extra or "").strip()
+        if len(extra) >= MIN_TOKEN_LEN and extra not in tokens:
+            tokens.append(extra)
     if not tokens:
         return []
     hits: List[Dict[str, Any]] = []
@@ -125,6 +135,7 @@ def build_resonance(
     *,
     news_days: int = DEFAULT_NEWS_DAYS,
     require_flow_positive: bool = True,
+    alias_map: Optional[Dict[str, List[str]]] = None,
     limit: int = 8,
 ) -> Dict[str, Any]:
     """\u628a\u76d8\u9762\u8fde\u7eed\u8868\u548c\u65b0\u95fb\u5019\u9009\u6c60\u5408\u6210\u5171\u632f\u5019\u9009\u3002
@@ -157,7 +168,9 @@ def build_resonance(
             base["reason"] = "\u677f\u5757\u6da8\u5e45\u843d\u540e\u4e8e\u5f53\u65e5\u4e2d\u4f4d\u6570\uff0c\u6da8\u505c\u5bb6\u6570\u4e0d\u4ee3\u8868\u8d70\u5f3a"
             dropped_by_flow.append(base)
             continue
-        hits = match_news(items, s.get("name") or "")
+        theme_name = s.get("name") or ""
+        aliases = (alias_map or {}).get(theme_name) or []
+        hits = match_news(items, theme_name, aliases)
         if hits:
             base["news_count"] = len(hits)
             base["news_strict_count"] = sum(
