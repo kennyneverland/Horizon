@@ -28,6 +28,9 @@ from typing import Any, Dict, List, Optional
 # 测试与回放时可以指到别处；CI 里就是仓库下的 data/focus_ledger。
 _DIR = Path(os.environ.get("HORIZON_LEDGER_DIR") or "data/focus_ledger")
 
+# 规则版本号：同一个号对应同一套选股与三档参数。参数一改就升一位。
+RULE_VERSION = 1
+
 BUCKETS = ("主线", "活跃", "潜伏")
 
 
@@ -234,7 +237,7 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
     if not lianban and not model:
         return None
     return _upsert(
-        {"date": day, "lianban": lianban, "model": model, "risk": risk, "verify": None}
+        {"date": day, "rule_version": RULE_VERSION, "lianban": lianban, "model": model, "risk": risk, "verify": None}
     )
 
 

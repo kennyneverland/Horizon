@@ -26,7 +26,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "log/gate_shadow.jsonl"
 
-__all__ = ["ROOT", "OUT", "load", "lv", "build", "tops", "classify", "record", "main"]
+# 规则版本号：同一个号对应同一套四档参数。参数一改就升一位，
+# 否则 20 天后样本混在一起，分不清哪条记录是哪套规则下的。
+RULE_VERSION = 1
+
+__all__ = ["ROOT", "OUT", "RULE_VERSION", "load", "lv", "build", "tops", "classify", "record", "main"]
 
 
 def load(p):
@@ -102,7 +106,7 @@ def record(codes, date, themes=None):
             t = classify(th, c, prof, ind, terms, tc[th])
             f.write(
                 json.dumps(
-                    {"date": date, "theme": th, "code": c, "tier": t},
+                    {"date": date, "theme": th, "code": c, "tier": t, "rule_version": RULE_VERSION},
                     ensure_ascii=False,
                 )
                 + "\n"
@@ -129,7 +133,7 @@ def main():
             t = classify(th, c, prof, ind, terms, top)
             f.write(
                 json.dumps(
-                    {"date": date, "theme": th, "code": c, "tier": t},
+                    {"date": date, "theme": th, "code": c, "tier": t, "rule_version": RULE_VERSION},
                     ensure_ascii=False,
                 )
                 + "\n"
