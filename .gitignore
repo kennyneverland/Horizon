@@ -49,6 +49,7 @@ data/wechat_session.json
 data/fundamentals/
 data/priority_themes.json
 data/news_pool/
+data/theme_streak.json
 
 docs/_posts/*.md
 

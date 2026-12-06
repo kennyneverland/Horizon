@@ -57,6 +57,7 @@ from src.processing import (  # noqa: E402
     price_stage,
     session,
 )
+from src.processing.theme_key import normalize_theme_name  # noqa: E402
 from lianban_extra import (  # noqa: E402
     _prev_value,
     _row_by_prefix,
@@ -1957,11 +1958,8 @@ _THEME_ALIAS = {
     "机器人概念": ("机器人", "人形机器人", "通用设备"),
     "家电": ("家电", "白色家电", "小家电"),
 }
-_THEME_NOISE_RE = re.compile(r"[（(][^）)]*[）)]|概念|板块|指数")
-
-
-def _norm_theme(name: str) -> str:
-    return _THEME_NOISE_RE.sub("", str(name or "")).replace(" ", "").strip()
+# 归一化口径住在 src/processing/theme_key.py，连续强度端用的是同一份。
+_norm_theme = normalize_theme_name
 
 
 def _load_theme_pool() -> Dict[str, Dict[str, Any]]:
