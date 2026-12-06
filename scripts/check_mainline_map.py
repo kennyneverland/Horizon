@@ -23,6 +23,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = os.path.join(ROOT, 'data', 'mainline_map.json')
 POOL = os.path.join(ROOT, 'data', 'theme_pool', 'pool.json')
+SNAP = os.path.join(ROOT, 'data', 'mainline_snapshot.json')
 
 
 def load():
@@ -52,6 +53,20 @@ def main(argv):
     total = len(pool_names)
     cov = (float(valid) / total) if total else 0.0
 
+    # 线名也要校验：题材在池里不等于查得到状态，线名不在矩阵里一样是死的
+    snap_lines = set()
+    try:
+        snap = json.load(io.open(SNAP, encoding='utf-8'))
+        snap_lines = set((snap.get('lines') or {}).keys())
+    except Exception:  # noqa: BLE001
+        pass
+    dead_lines = sorted(set(lines.keys()) - snap_lines) if snap_lines else []
+    live_names = set()
+    for k in (set(lines.keys()) & snap_lines):
+        live_names.update(lines[k])
+    reach = len(live_names)
+    reach_cov = (float(reach) / total) if total else 0.0
+
     if as_json:
         print(json.dumps({
             'lines': len(lines),
@@ -60,6 +75,9 @@ def main(argv):
             'valid_names': valid,
             'pool_themes': total,
             'coverage': round(cov, 4),
+            'reachable': reach,
+            'reachable_rate': round(reach_cov, 4),
+            'dead_lines': dead_lines,
             'missing': [{'line': l, 'theme': n} for l, n in missing],
         }, ensure_ascii=False, indent=1))
     else:
@@ -67,6 +85,13 @@ def main(argv):
         print('lines: %d   mounts: %d   unique names: %d' % (len(lines), mounts, len(names)))
         print('pool themes: %d' % total)
         print('valid names: %d   coverage: %d/%d = %.1f%%' % (valid, valid, total, cov * 100))
+        if snap_lines:
+            print('lines in matrix: %d   lines NOT in matrix: %d' % (
+                len(set(lines.keys()) & snap_lines), len(dead_lines)))
+            print('REACHABLE themes: %d/%d = %.1f%%  (only lines the matrix actually has)' % (
+                reach, total, reach_cov * 100))
+            if dead_lines:
+                print('  dead lines (kept on purpose, never resolve): %s' % ', '.join(dead_lines))
         if missing:
             print('')
             print('STALE NAMES (%d) - mapping silently dead:' % len(missing))
