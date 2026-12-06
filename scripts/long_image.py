@@ -117,7 +117,7 @@ pre {{ border-radius: 10px !important; }}
 .hz-brand {{
   margin: 12px auto 0 !important;
   padding-top: 11px !important;
-  max-width: 380px !important;
+  max-width: 300px !important;
   border-top: 1px solid rgba(255,255,255,.3) !important;
 }}
 .hz-brand .hz-slogan {{
@@ -130,9 +130,9 @@ pre {{ border-radius: 10px !important; }}
 }}
 .hz-brand .hz-vision {{
   color: rgba(255,255,255,.8) !important;
-  font-size: 11px !important;
+  font-size: 12.5px !important;
   line-height: 1.7 !important;
-  letter-spacing: .2px;
+  letter-spacing: 2px;
   margin-top: 6px !important;
 }}
 """
@@ -382,7 +382,7 @@ BRAND_JS = """() => {
     s.textContent = '题材有据，涨跌有因';
     const v = document.createElement('div');
     v.className = 'hz-vision';
-    v.textContent = '让每个看盘的人，都能看懂一条题材为什么涨、还能涨多久、什么时候该走';
+    v.textContent = '看清涨因，算准空间，走对时点';
     box.appendChild(s);
     box.appendChild(v);
     h.appendChild(box);
