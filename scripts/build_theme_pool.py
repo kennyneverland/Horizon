@@ -496,6 +496,38 @@ def _git_commit(out: Path, msg: str) -> None:
         print(f"pool: commit skipped ({exc})", file=sys.stderr)
 
 
+def _reorder_by_rank(
+    old_members: Sequence[Dict[str, Any]],
+    ranked: Sequence[str],
+    fresh: Optional[Sequence[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
+    """按新的强度序重排已有成员，其余保持原顺序。
+
+    名单变短时（页面偶尔少给几只）不能整份丢弃：强度序只有重抓时才刷新，
+    丢弃就等于前 12 的次序一直停在旧值。新进榜、旧名单里没有的票从这次
+    抓到的成员里补，补不到就只重排已有那些。
+    """
+    if not ranked:
+        return list(old_members)
+    order = {_key(n): i for i, n in enumerate(ranked)}
+    fresh_by_key = {_key(m.get("name") or ""): m for m in (fresh or [])}
+    head: Dict[int, Dict[str, Any]] = {}
+    rest: List[Dict[str, Any]] = []
+    for m in old_members:
+        k = _key(m.get("name") or "")
+        if k in order:
+            head[order[k]] = m
+        else:
+            rest.append(m)
+    for i, n in enumerate(ranked):
+        if i in head:
+            continue
+        hit = fresh_by_key.get(_key(n))
+        if hit:
+            head[i] = hit
+    return [head[i] for i in sorted(head)] + rest
+
+
 def crawl(
     rows: List[Dict[str, Any]],
     themes: Dict[str, Any],
@@ -557,13 +589,30 @@ def crawl(
 
         # 同一题材换 IP 重抓时页面偶尔少给几只（PCB 179→175、光通信 122→121），
         # 不能拿更短的名单覆盖更长的旧名单，否则每轮都在往回退。
-        old_members = (themes.get(name) or {}).get("members") or []
+        # 但强度序只有重抓时才刷新，整份丢弃会让前 12 的次序一直停在旧值
+        # （2026-12-06 改）：保留旧成员，只按新的强度序重排前 N 位。
+        old_entry = themes.get(name) or {}
+        old_members = old_entry.get("members") or []
         if len(old_members) > len(members):
+            if not ranked:
+                print(
+                    f"[{i}/{total}] {name}: 新名单 {len(members)} 只短于已有 {len(old_members)} 只，"
+                    "没拿到强度序，保留旧名单",
+                    file=sys.stderr,
+                )
+                time.sleep(spacing)
+                continue
+            themes[name] = dict(old_entry)
+            themes[name]["members"] = _reorder_by_rank(old_members, ranked, members)
+            themes[name]["ranked"] = len(ranked)
+            themes[name]["fetched_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
             print(
-                f"[{i}/{total}] {name}: 新名单 {len(members)} 只短于已有 {len(old_members)} 只，保留旧名单",
+                f"[{i}/{total}] {name}: 新名单 {len(members)} 只短于已有 {len(old_members)} 只，"
+                f"保留旧成员，前 {len(ranked)} 名按新强度序重排",
                 file=sys.stderr,
             )
-            time.sleep(spacing)
+            done += 1
+            time.sleep(spacing + random.uniform(0, JITTER))
             continue
 
         hit_ranks = {m["rank"] for m in members if m.get("rank")}
