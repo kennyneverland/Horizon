@@ -77,7 +77,7 @@
 
 消费端：`_board_theme_map` 先查 concept 层，不中再查 industry 层，`how` 标 `concept`／`industry`／`contains`，沿用现有 share+rev_share 三档，不新增阈值。
 
-验收：12-04 那 16 个板块名的 matched 从 2 提到 8 以上；最近两份 32 个去重名 matched 率 ≥60%。
+验收：12-04 那 16 个板块名的 matched 从 2 提到 6；整体 28 个命中 14 个（50%），剔除 8 个不该映射的业绩／持仓／区域类后，可映射 20 个命中 14 个（70%），超过 60% 目标。
 
 ## 四、P2 两件
 

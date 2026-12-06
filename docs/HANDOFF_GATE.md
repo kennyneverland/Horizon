@@ -70,7 +70,7 @@
 - 判断标准：D+1 回填与盘面是否一致，而非早报与晚报说法是否一致
 - **市场炒作的是题材与业绩预期，不是过往营收**：不得以历史营收、绩优蓝筹作为默认优先
 - 主营闸门只回答「是否在做题材相关的事」，不回答「过去赚不赚钱」；这也是只分档不剔除的底层原因
-- 配套：carrier 每题材最多 2 只且需资金证据；5 项回看指标任一触发即退回只保留行业一级；上线先跑影子模式
+- 配套：carrier 每题材最多 2 只且需资金证据；任一项连续 3 个交易日触发或 20 日均值触发，才退回只保留行业一级；上线先跑影子模式
 
 完整表述见 docs/PROGRESS.md 的「用户纠正的判断错误」一节。
 
@@ -81,7 +81,7 @@
 - 接入点：`src/orchestrator.py:1455` 的 `self._record_gate_shadow(items)`，方法体 1458–1485，record 导入在 1479，取 `metadata['ashare_themes'][*]['members']` 的六位代码，日期用北京时间（c58a70f）
 - 实现迁到 `src/ai/gate_shadow.py`（唯一实现，`ROOT = parents[2]`），`scripts/gate_shadow.py` 改为薄封装
 - 0 codes 会打一行 `Gate shadow: 0 codes, skipped`（orchestrator.py:1476），不再静默
-- `log/gate_shadow.jsonl` 不入库：已加 .gitignore 并 `git rm --cached`，历史在 caa33d8／ca4a761
+- `log/gate_shadow.jsonl` **已改回入库**（2026-12-06，见 PROGRESS §22）：runner 销毁即丢，年增量不到 5 万行，由 `daily-summary.yml:152` 随归档提交；早期「不入库」的决定作废，历史在 caa33d8／ca4a761
 
 ### 口径（2026-12-05 定，勿再改）
 
@@ -98,7 +98,7 @@
 - Windows 命令行 -c 中：中文可写，但竖线、大于号、与号、等号、反引号会破坏解析；含这些字符的字符串用 chr() 拼
 - 抓取脚本必须「拿到数据才写、与旧缓存合并」，曾因空结果写回覆盖掉 2373 条行业数据
 - **中文检索不要用 findstr**：无 BOM 的 UTF-8 中文文件会被它判成二进制直接跳过；`findstr /S` 配通配符路径（`src\*.py`）也会漏。曾因此把 `gain10`（price_stage.py:164-171）与 `board_in`／`board_out`（post_market.py:2183-2184）误判为“零命中”。中文检索统一用 python 遍历文件；搜不到不等于不存在，要换工具复验
-- git push 被 CI 提交挡下时，先 pull --rebase origin main 再推
+- git push 被 CI 提交挡下时，先 pull --no-rebase origin main 再推
 - **版本表是 CI 硬闸**：改动 src/ 下任一被 docs/version-table.md 收录的文件后，必须先跑 python scripts/version_table.py --write 再提交，否则 ci.yml:24 的 --check 会失败。2026-12-05 已因漏跑导致 #166 起 114 次 CI 全红，且 version-table 排在第一个 blocking step，后面的 workflow_contract 与 11 组 pytest 全部 skipped，从未执行
 
 ## 六、本地环境（新会话必看，别再问路径）
@@ -108,7 +108,7 @@
 - **python**：..\tools\python\python.exe；无 pydantic / pytest / pyyaml / pip
 - **本地工具名**：local_exec_command（用 RunTool 调用）；断连时返回「调用尚未执行」，不是脚本报错
 - **工作方式**：所有读写都走本地仓库与本地 git，**不要用 kuku_github 连接器拉仓库内容**（慢、且可能与本地不一致）
-- **推送**：push 前先 pull --rebase origin main，否则会被 CI 提交挡下
+- **推送**：push 前先 pull --no-rebase origin main（merge，不 rebase），否则会被 CI 提交挡下
 - **文档优先**：先读本文件，再按需读 docs/PROGRESS.md 的相关节，不要重读历史对话
 - **提交前自检**：跑一次 python scripts/version_table.py --check，确认版本表没有落后
 
