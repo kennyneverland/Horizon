@@ -93,7 +93,14 @@ def main(argv):
     print('')
     print('map lines never seen in matrix (%d): %s' % (
         len(map_lines - seen), sorted(map_lines - seen)))
-    print('matrix names not in map (%d)' % len(seen - map_lines))
+    unmapped = sorted(seen - map_lines)
+    print('matrix rows with NO mapping (%d): %s' % (len(unmapped), unmapped))
+    if unmapped:
+        print('  -> 新增行先跑：python scripts/suggest_line_themes.py <行名>')
+    # 首次出现的行名（相对上次运行）单独提示，用于发现矩阵扩容
+    fresh = [n for n, rec in hist['lines'].items() if len(rec) == 1]
+    if fresh:
+        print('FIRST SEEN this run (%d): %s' % (len(fresh), fresh))
 
     if not report_only:
         print('written:', OUT)
