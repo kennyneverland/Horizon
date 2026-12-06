@@ -5269,6 +5269,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 theme_alias.load_members(Path("data/concept_cache.json"))
             )
         )
+        # concept_cache 不入库，CI 上可能不存在，自举会静默归零。
+        # 打一行日志，否则没人知道它退化了。
+        print(f"  resonance: 同义表 {len(_alias)} 个题材名")
         payload["resonance"] = resonance.build_resonance(
             theme_streak.compute_streaks(theme_streak.load_history(HISTORY_DIR)),
             Path("data/news_pool"),
