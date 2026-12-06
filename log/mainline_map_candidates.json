@@ -1,0 +1,2914 @@
+{
+ "built_at": "2026-12-06T13:15:21",
+ "params": {
+  "min_share": 0.1,
+  "min_hit": 3,
+  "max_lines": 2,
+  "min_score": 0.15
+ },
+ "existing": 111,
+ "pool_themes": 759,
+ "candidates": 129,
+ "projected_covered": 240,
+ "projected_rate": 0.3162,
+ "per_line": {
+  "AI应用": 37,
+  "农业": 16,
+  "光通信": 16,
+  "文化传媒": 15,
+  "芯片": 11,
+  "PCB": 10,
+  "零售": 9,
+  "家电": 7,
+  "电源": 7,
+  "光伏": 5,
+  "端侧AI": 2,
+  "通信": 2,
+  "算力": 2,
+  "游戏": 1,
+  "商业航天": 1
+ },
+ "rows": [
+  {
+   "theme": "大众出版",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 1.0
+   },
+   "members": 9,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-平面媒体-平面媒体",
+     "hit": 9,
+     "share": 1.0,
+     "rev_share": 0.148
+    }
+   ]
+  },
+  {
+   "theme": "种子",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 1.0
+   },
+   "members": 8,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-农业-种子",
+     "hit": 8,
+     "share": 1.0,
+     "rev_share": 0.19
+    }
+   ]
+  },
+  {
+   "theme": "被动元件",
+   "lines": [
+    "PCB"
+   ],
+   "scores": {
+    "PCB": 1.0
+   },
+   "members": 6,
+   "evidence": [
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子元件-电子元件",
+     "hit": 6,
+     "share": 1.0,
+     "rev_share": 0.021
+    }
+   ]
+  },
+  {
+   "theme": "照明设备",
+   "lines": [
+    "家电",
+    "光通信"
+   ],
+   "scores": {
+    "家电": 0.625,
+    "光通信": 0.375
+   },
+   "members": 8,
+   "evidence": [
+    {
+     "line": "家电",
+     "industry": "家电-照明设备-照明设备",
+     "hit": 5,
+     "share": 0.625,
+     "rev_share": 0.045
+    },
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-LED",
+     "hit": 3,
+     "share": 0.375,
+     "rev_share": 0.054
+    }
+   ]
+  },
+  {
+   "theme": "出版",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.955
+   },
+   "members": 22,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-平面媒体-平面媒体",
+     "hit": 21,
+     "share": 0.955,
+     "rev_share": 0.344
+    }
+   ]
+  },
+  {
+   "theme": "百货",
+   "lines": [
+    "零售"
+   ],
+   "scores": {
+    "零售": 0.917
+   },
+   "members": 12,
+   "evidence": [
+    {
+     "line": "零售",
+     "industry": "商贸零售-零售-百货",
+     "hit": 11,
+     "share": 0.917,
+     "rev_share": 0.153
+    }
+   ]
+  },
+  {
+   "theme": "光学元件",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.889
+   },
+   "members": 9,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-光学元件",
+     "hit": 8,
+     "share": 0.889,
+     "rev_share": 0.073
+    }
+   ]
+  },
+  {
+   "theme": "教育出版",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.875
+   },
+   "members": 8,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-平面媒体-平面媒体",
+     "hit": 7,
+     "share": 0.875,
+     "rev_share": 0.115
+    }
+   ]
+  },
+  {
+   "theme": "畜禽饲料",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.875
+   },
+   "members": 8,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-饲料",
+     "hit": 7,
+     "share": 0.875,
+     "rev_share": 0.081
+    }
+   ]
+  },
+  {
+   "theme": "超市",
+   "lines": [
+    "零售"
+   ],
+   "scores": {
+    "零售": 0.857
+   },
+   "members": 7,
+   "evidence": [
+    {
+     "line": "零售",
+     "industry": "商贸零售-零售-超市",
+     "hit": 6,
+     "share": 0.857,
+     "rev_share": 0.429
+    }
+   ]
+  },
+  {
+   "theme": "财税数字化",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.8
+   },
+   "members": 40,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 17,
+     "share": 0.425,
+     "rev_share": 0.014
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 15,
+     "share": 0.375,
+     "rev_share": 0.018
+    }
+   ]
+  },
+  {
+   "theme": "元件",
+   "lines": [
+    "PCB"
+   ],
+   "scores": {
+    "PCB": 0.788
+   },
+   "members": 33,
+   "evidence": [
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子元件-电子元件",
+     "hit": 26,
+     "share": 0.788,
+     "rev_share": 0.092
+    }
+   ]
+  },
+  {
+   "theme": "饲料",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.786
+   },
+   "members": 14,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-饲料",
+     "hit": 11,
+     "share": 0.786,
+     "rev_share": 0.128
+    }
+   ]
+  },
+  {
+   "theme": "动物保健",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.75
+   },
+   "members": 12,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-动物用药",
+     "hit": 9,
+     "share": 0.75,
+     "rev_share": 0.31
+    }
+   ]
+  },
+  {
+   "theme": "华为鲲鹏",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.745
+   },
+   "members": 137,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 53,
+     "share": 0.387,
+     "rev_share": 0.063
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 49,
+     "share": 0.358,
+     "rev_share": 0.041
+    }
+   ]
+  },
+  {
+   "theme": "华为欧拉",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.733
+   },
+   "members": 15,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 6,
+     "share": 0.4,
+     "rev_share": 0.007
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 5,
+     "share": 0.333,
+     "rev_share": 0.004
+    }
+   ]
+  },
+  {
+   "theme": "DRG/DIP",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.728
+   },
+   "members": 11,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 5,
+     "share": 0.455,
+     "rev_share": 0.006
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 3,
+     "share": 0.273,
+     "rev_share": 0.003
+    }
+   ]
+  },
+  {
+   "theme": "退税商店",
+   "lines": [
+    "零售"
+   ],
+   "scores": {
+    "零售": 0.714
+   },
+   "members": 21,
+   "evidence": [
+    {
+     "line": "零售",
+     "industry": "商贸零售-零售-百货",
+     "hit": 15,
+     "share": 0.714,
+     "rev_share": 0.208
+    }
+   ]
+  },
+  {
+   "theme": "粮油加工",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.714
+   },
+   "members": 7,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-农业-农产品加工",
+     "hit": 5,
+     "share": 0.714,
+     "rev_share": 0.029
+    }
+   ]
+  },
+  {
+   "theme": "鸡肉概念",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.7
+   },
+   "members": 20,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-养殖",
+     "hit": 10,
+     "share": 0.5,
+     "rev_share": 0.091
+    },
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-饲料",
+     "hit": 4,
+     "share": 0.2,
+     "rev_share": 0.047
+    }
+   ]
+  },
+  {
+   "theme": "猪肉概念",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.684
+   },
+   "members": 38,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-养殖",
+     "hit": 15,
+     "share": 0.395,
+     "rev_share": 0.136
+    },
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-饲料",
+     "hit": 11,
+     "share": 0.289,
+     "rev_share": 0.128
+    }
+   ]
+  },
+  {
+   "theme": "植物照明",
+   "lines": [
+    "光通信",
+    "家电"
+   ],
+   "scores": {
+    "光通信": 0.526,
+    "家电": 0.158
+   },
+   "members": 19,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-LED",
+     "hit": 10,
+     "share": 0.526,
+     "rev_share": 0.179
+    },
+    {
+     "line": "家电",
+     "industry": "家电-照明设备-照明设备",
+     "hit": 3,
+     "share": 0.158,
+     "rev_share": 0.027
+    }
+   ]
+  },
+  {
+   "theme": "锂电池",
+   "lines": [
+    "电源",
+    "PCB"
+   ],
+   "scores": {
+    "电源": 0.467,
+    "PCB": 0.2
+   },
+   "members": 15,
+   "evidence": [
+    {
+     "line": "电源",
+     "industry": "电气设备-电源设备-储能设备",
+     "hit": 7,
+     "share": 0.467,
+     "rev_share": 0.1
+    },
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子元件-电子元件",
+     "hit": 3,
+     "share": 0.2,
+     "rev_share": 0.011
+    }
+   ]
+  },
+  {
+   "theme": "培训教育",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.667
+   },
+   "members": 6,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-教育-教育信息化服务",
+     "hit": 4,
+     "share": 0.667,
+     "rev_share": 0.039
+    }
+   ]
+  },
+  {
+   "theme": "被动元件概念",
+   "lines": [
+    "PCB"
+   ],
+   "scores": {
+    "PCB": 0.654
+   },
+   "members": 26,
+   "evidence": [
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子元件-电子元件",
+     "hit": 17,
+     "share": 0.654,
+     "rev_share": 0.06
+    }
+   ]
+  },
+  {
+   "theme": "IT服务",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.632
+   },
+   "members": 19,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 8,
+     "share": 0.421,
+     "rev_share": 0.007
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 4,
+     "share": 0.211,
+     "rev_share": 0.005
+    }
+   ]
+  },
+  {
+   "theme": "智能音箱",
+   "lines": [
+    "芯片",
+    "端侧AI"
+   ],
+   "scores": {
+    "芯片": 0.316,
+    "端侧AI": 0.316
+   },
+   "members": 19,
+   "evidence": [
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-集成电路",
+     "hit": 6,
+     "share": 0.316,
+     "rev_share": 0.033
+    },
+    {
+     "line": "端侧AI",
+     "industry": "电子设备-消费电子设备-消费电子设备",
+     "hit": 6,
+     "share": 0.316,
+     "rev_share": 0.051
+    }
+   ]
+  },
+  {
+   "theme": "教育",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.625
+   },
+   "members": 8,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-教育-教育信息化服务",
+     "hit": 5,
+     "share": 0.625,
+     "rev_share": 0.049
+    }
+   ]
+  },
+  {
+   "theme": "水产概念",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.611
+   },
+   "members": 18,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-饲料",
+     "hit": 6,
+     "share": 0.333,
+     "rev_share": 0.07
+    },
+    {
+     "line": "农业",
+     "industry": "农林牧渔-渔业-海洋渔业",
+     "hit": 5,
+     "share": 0.278,
+     "rev_share": 0.455
+    }
+   ]
+  },
+  {
+   "theme": "其他农产品加工",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.6
+   },
+   "members": 10,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-农业-农产品加工",
+     "hit": 6,
+     "share": 0.6,
+     "rev_share": 0.035
+    }
+   ]
+  },
+  {
+   "theme": "信创",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.58
+   },
+   "members": 207,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 65,
+     "share": 0.314,
+     "rev_share": 0.077
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 55,
+     "share": 0.266,
+     "rev_share": 0.046
+    }
+   ]
+  },
+  {
+   "theme": "家用电器",
+   "lines": [
+    "家电"
+   ],
+   "scores": {
+    "家电": 0.571
+   },
+   "members": 70,
+   "evidence": [
+    {
+     "line": "家电",
+     "industry": "家电-小家电-小家电",
+     "hit": 21,
+     "share": 0.3,
+     "rev_share": 0.438
+    },
+    {
+     "line": "家电",
+     "industry": "家电-白色家电-白色家电",
+     "hit": 11,
+     "share": 0.157,
+     "rev_share": 0.314
+    },
+    {
+     "line": "家电",
+     "industry": "家电-其他家电-其他家电",
+     "hit": 8,
+     "share": 0.114,
+     "rev_share": 0.143
+    }
+   ]
+  },
+  {
+   "theme": "农产品加工",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.571
+   },
+   "members": 21,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-农业-农产品加工",
+     "hit": 12,
+     "share": 0.571,
+     "rev_share": 0.069
+    }
+   ]
+  },
+  {
+   "theme": "F5G概念",
+   "lines": [
+    "光通信",
+    "通信"
+   ],
+   "scores": {
+    "光通信": 0.381,
+    "通信": 0.19
+   },
+   "members": 21,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "信息技术-通信设备-通信传输设备",
+     "hit": 8,
+     "share": 0.381,
+     "rev_share": 0.048
+    },
+    {
+     "line": "通信",
+     "industry": "信息技术-通信设备-通信终端设备",
+     "hit": 4,
+     "share": 0.19,
+     "rev_share": 0.034
+    }
+   ]
+  },
+  {
+   "theme": "厨卫电器",
+   "lines": [
+    "家电"
+   ],
+   "scores": {
+    "家电": 0.571
+   },
+   "members": 7,
+   "evidence": [
+    {
+     "line": "家电",
+     "industry": "家电-小家电-小家电",
+     "hit": 4,
+     "share": 0.571,
+     "rev_share": 0.083
+    }
+   ]
+  },
+  {
+   "theme": "计算机",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.57
+   },
+   "members": 93,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 27,
+     "share": 0.29,
+     "rev_share": 0.022
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 26,
+     "share": 0.28,
+     "rev_share": 0.031
+    }
+   ]
+  },
+  {
+   "theme": "数据安全",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.554
+   },
+   "members": 65,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 19,
+     "share": 0.292,
+     "rev_share": 0.016
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 17,
+     "share": 0.262,
+     "rev_share": 0.02
+    }
+   ]
+  },
+  {
+   "theme": "VPN",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.546
+   },
+   "members": 11,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 3,
+     "share": 0.273,
+     "rev_share": 0.003
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 3,
+     "share": 0.273,
+     "rev_share": 0.004
+    }
+   ]
+  },
+  {
+   "theme": "商业物业经营",
+   "lines": [
+    "零售"
+   ],
+   "scores": {
+    "零售": 0.538
+   },
+   "members": 13,
+   "evidence": [
+    {
+     "line": "零售",
+     "industry": "商贸零售-商业物业经营-专业市场",
+     "hit": 7,
+     "share": 0.538,
+     "rev_share": 0.175
+    }
+   ]
+  },
+  {
+   "theme": "智慧政务",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.528
+   },
+   "members": 53,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 15,
+     "share": 0.283,
+     "rev_share": 0.013
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 13,
+     "share": 0.245,
+     "rev_share": 0.015
+    }
+   ]
+  },
+  {
+   "theme": "电子",
+   "lines": [
+    "芯片",
+    "PCB"
+   ],
+   "scores": {
+    "芯片": 0.305,
+    "PCB": 0.208
+   },
+   "members": 269,
+   "evidence": [
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子元件-电子元件",
+     "hit": 56,
+     "share": 0.208,
+     "rev_share": 0.197
+    },
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-集成电路",
+     "hit": 53,
+     "share": 0.197,
+     "rev_share": 0.29
+    },
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-半导体材料",
+     "hit": 29,
+     "share": 0.108,
+     "rev_share": 0.453
+    }
+   ]
+  },
+  {
+   "theme": "农林牧渔",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.505
+   },
+   "members": 97,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-养殖",
+     "hit": 19,
+     "share": 0.196,
+     "rev_share": 0.173
+    },
+    {
+     "line": "农业",
+     "industry": "农林牧渔-农业-农产品加工",
+     "hit": 16,
+     "share": 0.165,
+     "rev_share": 0.092
+    },
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-饲料",
+     "hit": 14,
+     "share": 0.144,
+     "rev_share": 0.163
+    }
+   ]
+  },
+  {
+   "theme": "铜缆高速连接",
+   "lines": [
+    "PCB",
+    "光通信"
+   ],
+   "scores": {
+    "PCB": 0.275,
+    "光通信": 0.225
+   },
+   "members": 40,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "信息技术-通信设备-通信传输设备",
+     "hit": 9,
+     "share": 0.225,
+     "rev_share": 0.054
+    },
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子元件-电子元件",
+     "hit": 7,
+     "share": 0.175,
+     "rev_share": 0.025
+    },
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子器件-其他电子器件",
+     "hit": 4,
+     "share": 0.1,
+     "rev_share": 0.021
+    }
+   ]
+  },
+  {
+   "theme": "MLOps概念",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.5
+   },
+   "members": 10,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 5,
+     "share": 0.5,
+     "rev_share": 0.006
+    }
+   ]
+  },
+  {
+   "theme": "Kimi概念",
+   "lines": [
+    "AI应用",
+    "文化传媒"
+   ],
+   "scores": {
+    "AI应用": 0.312,
+    "文化传媒": 0.188
+   },
+   "members": 16,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 5,
+     "share": 0.312,
+     "rev_share": 0.004
+    },
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-营销服务-营销服务",
+     "hit": 3,
+     "share": 0.188,
+     "rev_share": 0.009
+    }
+   ]
+  },
+  {
+   "theme": "WiFi",
+   "lines": [
+    "芯片",
+    "通信"
+   ],
+   "scores": {
+    "芯片": 0.276,
+    "通信": 0.207
+   },
+   "members": 29,
+   "evidence": [
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-集成电路",
+     "hit": 8,
+     "share": 0.276,
+     "rev_share": 0.044
+    },
+    {
+     "line": "通信",
+     "industry": "信息技术-通信设备-通信终端设备",
+     "hit": 6,
+     "share": 0.207,
+     "rev_share": 0.05
+    }
+   ]
+  },
+  {
+   "theme": "ERP概念",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.478
+   },
+   "members": 23,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 7,
+     "share": 0.304,
+     "rev_share": 0.008
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 4,
+     "share": 0.174,
+     "rev_share": 0.003
+    }
+   ]
+  },
+  {
+   "theme": "数字阅读",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.471
+   },
+   "members": 17,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-平面媒体-平面媒体",
+     "hit": 8,
+     "share": 0.471,
+     "rev_share": 0.131
+    }
+   ]
+  },
+  {
+   "theme": "在线教育",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.462
+   },
+   "members": 39,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-平面媒体-平面媒体",
+     "hit": 14,
+     "share": 0.359,
+     "rev_share": 0.23
+    },
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-教育-教育信息化服务",
+     "hit": 4,
+     "share": 0.103,
+     "rev_share": 0.039
+    }
+   ]
+  },
+  {
+   "theme": "数字水印",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.461
+   },
+   "members": 26,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 9,
+     "share": 0.346,
+     "rev_share": 0.007
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 3,
+     "share": 0.115,
+     "rev_share": 0.004
+    }
+   ]
+  },
+  {
+   "theme": "中芯概念",
+   "lines": [
+    "芯片"
+   ],
+   "scores": {
+    "芯片": 0.459
+   },
+   "members": 61,
+   "evidence": [
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-半导体材料",
+     "hit": 15,
+     "share": 0.246,
+     "rev_share": 0.234
+    },
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-集成电路",
+     "hit": 13,
+     "share": 0.213,
+     "rev_share": 0.071
+    }
+   ]
+  },
+  {
+   "theme": "净水概念",
+   "lines": [
+    "家电"
+   ],
+   "scores": {
+    "家电": 0.45
+   },
+   "members": 20,
+   "evidence": [
+    {
+     "line": "家电",
+     "industry": "家电-白色家电-白色家电",
+     "hit": 5,
+     "share": 0.25,
+     "rev_share": 0.143
+    },
+    {
+     "line": "家电",
+     "industry": "家电-小家电-小家电",
+     "hit": 4,
+     "share": 0.2,
+     "rev_share": 0.083
+    }
+   ]
+  },
+  {
+   "theme": "粮食概念",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.444
+   },
+   "members": 9,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-农业-种子",
+     "hit": 4,
+     "share": 0.444,
+     "rev_share": 0.095
+    }
+   ]
+  },
+  {
+   "theme": "氮化镓",
+   "lines": [
+    "芯片"
+   ],
+   "scores": {
+    "芯片": 0.434
+   },
+   "members": 30,
+   "evidence": [
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-集成电路",
+     "hit": 8,
+     "share": 0.267,
+     "rev_share": 0.044
+    },
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-半导体分立器件",
+     "hit": 5,
+     "share": 0.167,
+     "rev_share": 0.082
+    }
+   ]
+  },
+  {
+   "theme": "数字货币",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.429
+   },
+   "members": 49,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 14,
+     "share": 0.286,
+     "rev_share": 0.017
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 7,
+     "share": 0.143,
+     "rev_share": 0.006
+    }
+   ]
+  },
+  {
+   "theme": "ChatGPT概念",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.426
+   },
+   "members": 47,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 13,
+     "share": 0.277,
+     "rev_share": 0.011
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 7,
+     "share": 0.149,
+     "rev_share": 0.008
+    }
+   ]
+  },
+  {
+   "theme": "MicroLED",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.425
+   },
+   "members": 33,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-LED",
+     "hit": 9,
+     "share": 0.273,
+     "rev_share": 0.161
+    },
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-光学元件",
+     "hit": 5,
+     "share": 0.152,
+     "rev_share": 0.045
+    }
+   ]
+  },
+  {
+   "theme": "时空大数据",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.423
+   },
+   "members": 26,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 6,
+     "share": 0.231,
+     "rev_share": 0.005
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 5,
+     "share": 0.192,
+     "rev_share": 0.006
+    }
+   ]
+  },
+  {
+   "theme": "转基因",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.421
+   },
+   "members": 19,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-农业-种子",
+     "hit": 8,
+     "share": 0.421,
+     "rev_share": 0.19
+    }
+   ]
+  },
+  {
+   "theme": "数据确权",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.42
+   },
+   "members": 31,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 7,
+     "share": 0.226,
+     "rev_share": 0.006
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 6,
+     "share": 0.194,
+     "rev_share": 0.007
+    }
+   ]
+  },
+  {
+   "theme": "数据要素",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.402
+   },
+   "members": 189,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 47,
+     "share": 0.249,
+     "rev_share": 0.039
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 29,
+     "share": 0.153,
+     "rev_share": 0.034
+    }
+   ]
+  },
+  {
+   "theme": "电子身份证",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.4
+   },
+   "members": 30,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 7,
+     "share": 0.233,
+     "rev_share": 0.006
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 5,
+     "share": 0.167,
+     "rev_share": 0.006
+    }
+   ]
+  },
+  {
+   "theme": "Web3.0",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.4
+   },
+   "members": 30,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 6,
+     "share": 0.2,
+     "rev_share": 0.005
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 6,
+     "share": 0.2,
+     "rev_share": 0.007
+    }
+   ]
+  },
+  {
+   "theme": "其他电子",
+   "lines": [
+    "PCB"
+   ],
+   "scores": {
+    "PCB": 0.4
+   },
+   "members": 10,
+   "evidence": [
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子元件-电子元件",
+     "hit": 4,
+     "share": 0.4,
+     "rev_share": 0.014
+    }
+   ]
+  },
+  {
+   "theme": "其他计算机设备",
+   "lines": [
+    "算力"
+   ],
+   "scores": {
+    "算力": 0.4
+   },
+   "members": 10,
+   "evidence": [
+    {
+     "line": "算力",
+     "industry": "信息技术-计算机硬件-专用计算机设备",
+     "hit": 4,
+     "share": 0.4,
+     "rev_share": 0.052
+    }
+   ]
+  },
+  {
+   "theme": "风电设备",
+   "lines": [
+    "电源"
+   ],
+   "scores": {
+    "电源": 0.393
+   },
+   "members": 28,
+   "evidence": [
+    {
+     "line": "电源",
+     "industry": "电气设备-电源设备-风能",
+     "hit": 11,
+     "share": 0.393,
+     "rev_share": 0.44
+    }
+   ]
+  },
+  {
+   "theme": "风电零部件",
+   "lines": [
+    "电源"
+   ],
+   "scores": {
+    "电源": 0.381
+   },
+   "members": 21,
+   "evidence": [
+    {
+     "line": "电源",
+     "industry": "电气设备-电源设备-风能",
+     "hit": 8,
+     "share": 0.381,
+     "rev_share": 0.32
+    }
+   ]
+  },
+  {
+   "theme": "TOPCon电池",
+   "lines": [
+    "光伏"
+   ],
+   "scores": {
+    "光伏": 0.378
+   },
+   "members": 37,
+   "evidence": [
+    {
+     "line": "光伏",
+     "industry": "电气设备-电源设备-太阳能",
+     "hit": 14,
+     "share": 0.378,
+     "rev_share": 0.128
+    }
+   ]
+  },
+  {
+   "theme": "IGBT概念",
+   "lines": [
+    "芯片"
+   ],
+   "scores": {
+    "芯片": 0.375
+   },
+   "members": 40,
+   "evidence": [
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-半导体分立器件",
+     "hit": 9,
+     "share": 0.225,
+     "rev_share": 0.148
+    },
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-集成电路",
+     "hit": 6,
+     "share": 0.15,
+     "rev_share": 0.033
+    }
+   ]
+  },
+  {
+   "theme": "腾讯概念",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.371
+   },
+   "members": 35,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 7,
+     "share": 0.2,
+     "rev_share": 0.008
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 6,
+     "share": 0.171,
+     "rev_share": 0.005
+    }
+   ]
+  },
+  {
+   "theme": "快手概念",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.37
+   },
+   "members": 27,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-营销服务-营销服务",
+     "hit": 10,
+     "share": 0.37,
+     "rev_share": 0.03
+    }
+   ]
+  },
+  {
+   "theme": "电子化学品",
+   "lines": [
+    "PCB",
+    "芯片"
+   ],
+   "scores": {
+    "PCB": 0.211,
+    "芯片": 0.158
+   },
+   "members": 19,
+   "evidence": [
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子元件-电子元件",
+     "hit": 4,
+     "share": 0.211,
+     "rev_share": 0.014
+    },
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-半导体材料",
+     "hit": 3,
+     "share": 0.158,
+     "rev_share": 0.047
+    }
+   ]
+  },
+  {
+   "theme": "数字孪生",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.362
+   },
+   "members": 69,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 15,
+     "share": 0.217,
+     "rev_share": 0.018
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 10,
+     "share": 0.145,
+     "rev_share": 0.008
+    }
+   ]
+  },
+  {
+   "theme": "跨境支付",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.362
+   },
+   "members": 58,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 11,
+     "share": 0.19,
+     "rev_share": 0.013
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 10,
+     "share": 0.172,
+     "rev_share": 0.008
+    }
+   ]
+  },
+  {
+   "theme": "光学光电子",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.361
+   },
+   "members": 36,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-光学元件",
+     "hit": 13,
+     "share": 0.361,
+     "rev_share": 0.118
+    }
+   ]
+  },
+  {
+   "theme": "LED概念",
+   "lines": [
+    "光通信",
+    "家电"
+   ],
+   "scores": {
+    "光通信": 0.2,
+    "家电": 0.16
+   },
+   "members": 50,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-LED",
+     "hit": 10,
+     "share": 0.2,
+     "rev_share": 0.179
+    },
+    {
+     "line": "家电",
+     "industry": "家电-照明设备-照明设备",
+     "hit": 8,
+     "share": 0.16,
+     "rev_share": 0.071
+    }
+   ]
+  },
+  {
+   "theme": "电子竞技",
+   "lines": [
+    "游戏"
+   ],
+   "scores": {
+    "游戏": 0.36
+   },
+   "members": 25,
+   "evidence": [
+    {
+     "line": "游戏",
+     "industry": "互联网-互联网服务-游戏娱乐",
+     "hit": 9,
+     "share": 0.36,
+     "rev_share": 0.062
+    }
+   ]
+  },
+  {
+   "theme": "BC电池",
+   "lines": [
+    "光伏"
+   ],
+   "scores": {
+    "光伏": 0.357
+   },
+   "members": 28,
+   "evidence": [
+    {
+     "line": "光伏",
+     "industry": "电气设备-电源设备-太阳能",
+     "hit": 10,
+     "share": 0.357,
+     "rev_share": 0.092
+    }
+   ]
+  },
+  {
+   "theme": "HJT电池",
+   "lines": [
+    "光伏"
+   ],
+   "scores": {
+    "光伏": 0.356
+   },
+   "members": 45,
+   "evidence": [
+    {
+     "line": "光伏",
+     "industry": "电气设备-电源设备-太阳能",
+     "hit": 16,
+     "share": 0.356,
+     "rev_share": 0.147
+    }
+   ]
+  },
+  {
+   "theme": "DeepSeek概念",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.354
+   },
+   "members": 254,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 46,
+     "share": 0.181,
+     "rev_share": 0.038
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 44,
+     "share": 0.173,
+     "rev_share": 0.052
+    }
+   ]
+  },
+  {
+   "theme": "禽流感",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.353
+   },
+   "members": 17,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-畜牧业-动物用药",
+     "hit": 6,
+     "share": 0.353,
+     "rev_share": 0.207
+    }
+   ]
+  },
+  {
+   "theme": "鸿蒙概念",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.341
+   },
+   "members": 91,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 16,
+     "share": 0.176,
+     "rev_share": 0.013
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 15,
+     "share": 0.165,
+     "rev_share": 0.018
+    }
+   ]
+  },
+  {
+   "theme": "显示技术",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.34
+   },
+   "members": 47,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-光学元件",
+     "hit": 9,
+     "share": 0.191,
+     "rev_share": 0.082
+    },
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-LED",
+     "hit": 7,
+     "share": 0.149,
+     "rev_share": 0.125
+    }
+   ]
+  },
+  {
+   "theme": "数字经济",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.337
+   },
+   "members": 154,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 29,
+     "share": 0.188,
+     "rev_share": 0.024
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 23,
+     "share": 0.149,
+     "rev_share": 0.027
+    }
+   ]
+  },
+  {
+   "theme": "钙钛矿电池",
+   "lines": [
+    "光伏"
+   ],
+   "scores": {
+    "光伏": 0.333
+   },
+   "members": 45,
+   "evidence": [
+    {
+     "line": "光伏",
+     "industry": "电气设备-电源设备-太阳能",
+     "hit": 15,
+     "share": 0.333,
+     "rev_share": 0.138
+    }
+   ]
+  },
+  {
+   "theme": "免税概念",
+   "lines": [
+    "零售"
+   ],
+   "scores": {
+    "零售": 0.333
+   },
+   "members": 18,
+   "evidence": [
+    {
+     "line": "零售",
+     "industry": "商贸零售-零售-百货",
+     "hit": 6,
+     "share": 0.333,
+     "rev_share": 0.083
+    }
+   ]
+  },
+  {
+   "theme": "空间计算",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.32
+   },
+   "members": 25,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 5,
+     "share": 0.2,
+     "rev_share": 0.004
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 3,
+     "share": 0.12,
+     "rev_share": 0.004
+    }
+   ]
+  },
+  {
+   "theme": "增强现实",
+   "lines": [
+    "AI应用",
+    "文化传媒"
+   ],
+   "scores": {
+    "AI应用": 0.158,
+    "文化传媒": 0.158
+   },
+   "members": 19,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 3,
+     "share": 0.158,
+     "rev_share": 0.004
+    },
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-平面媒体-平面媒体",
+     "hit": 3,
+     "share": 0.158,
+     "rev_share": 0.049
+    }
+   ]
+  },
+  {
+   "theme": "计算机设备",
+   "lines": [
+    "算力"
+   ],
+   "scores": {
+    "算力": 0.304
+   },
+   "members": 23,
+   "evidence": [
+    {
+     "line": "算力",
+     "industry": "信息技术-计算机硬件-专用计算机设备",
+     "hit": 7,
+     "share": 0.304,
+     "rev_share": 0.091
+    }
+   ]
+  },
+  {
+   "theme": "硅能源",
+   "lines": [
+    "光伏"
+   ],
+   "scores": {
+    "光伏": 0.299
+   },
+   "members": 67,
+   "evidence": [
+    {
+     "line": "光伏",
+     "industry": "电气设备-电源设备-太阳能",
+     "hit": 20,
+     "share": 0.299,
+     "rev_share": 0.183
+    }
+   ]
+  },
+  {
+   "theme": "网络安全",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.28
+   },
+   "members": 25,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 4,
+     "share": 0.16,
+     "rev_share": 0.005
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 3,
+     "share": 0.12,
+     "rev_share": 0.003
+    }
+   ]
+  },
+  {
+   "theme": "EDR概念",
+   "lines": [
+    "芯片"
+   ],
+   "scores": {
+    "芯片": 0.273
+   },
+   "members": 11,
+   "evidence": [
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-集成电路",
+     "hit": 3,
+     "share": 0.273,
+     "rev_share": 0.016
+    }
+   ]
+  },
+  {
+   "theme": "国资云概念",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.267
+   },
+   "members": 15,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 4,
+     "share": 0.267,
+     "rev_share": 0.003
+    }
+   ]
+  },
+  {
+   "theme": "激光雷达",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.25
+   },
+   "members": 36,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-光学元件",
+     "hit": 9,
+     "share": 0.25,
+     "rev_share": 0.082
+    }
+   ]
+  },
+  {
+   "theme": "MLCC",
+   "lines": [
+    "PCB"
+   ],
+   "scores": {
+    "PCB": 0.25
+   },
+   "members": 32,
+   "evidence": [
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子元件-电子元件",
+     "hit": 8,
+     "share": 0.25,
+     "rev_share": 0.028
+    }
+   ]
+  },
+  {
+   "theme": "社区团购",
+   "lines": [
+    "零售"
+   ],
+   "scores": {
+    "零售": 0.25
+   },
+   "members": 36,
+   "evidence": [
+    {
+     "line": "零售",
+     "industry": "商贸零售-零售-超市",
+     "hit": 5,
+     "share": 0.139,
+     "rev_share": 0.357
+    },
+    {
+     "line": "零售",
+     "industry": "商贸零售-零售-百货",
+     "hit": 4,
+     "share": 0.111,
+     "rev_share": 0.056
+    }
+   ]
+  },
+  {
+   "theme": "碳化硅",
+   "lines": [
+    "芯片"
+   ],
+   "scores": {
+    "芯片": 0.244
+   },
+   "members": 45,
+   "evidence": [
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-半导体分立器件",
+     "hit": 6,
+     "share": 0.133,
+     "rev_share": 0.098
+    },
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-集成电路",
+     "hit": 5,
+     "share": 0.111,
+     "rev_share": 0.027
+    }
+   ]
+  },
+  {
+   "theme": "空气能热泵",
+   "lines": [
+    "家电"
+   ],
+   "scores": {
+    "家电": 0.235
+   },
+   "members": 34,
+   "evidence": [
+    {
+     "line": "家电",
+     "industry": "家电-白色家电-白色家电",
+     "hit": 8,
+     "share": 0.235,
+     "rev_share": 0.229
+    }
+   ]
+  },
+  {
+   "theme": "内贸流通",
+   "lines": [
+    "零售"
+   ],
+   "scores": {
+    "零售": 0.234
+   },
+   "members": 64,
+   "evidence": [
+    {
+     "line": "零售",
+     "industry": "商贸零售-零售-百货",
+     "hit": 15,
+     "share": 0.234,
+     "rev_share": 0.208
+    }
+   ]
+  },
+  {
+   "theme": "知识产权",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.231
+   },
+   "members": 26,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-平面媒体-平面媒体",
+     "hit": 6,
+     "share": 0.231,
+     "rev_share": 0.098
+    }
+   ]
+  },
+  {
+   "theme": "代糖概念",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.227
+   },
+   "members": 22,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-农业-农产品加工",
+     "hit": 5,
+     "share": 0.227,
+     "rev_share": 0.029
+    }
+   ]
+  },
+  {
+   "theme": "智能医疗",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.225
+   },
+   "members": 89,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 11,
+     "share": 0.124,
+     "rev_share": 0.013
+    },
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 9,
+     "share": 0.101,
+     "rev_share": 0.007
+    }
+   ]
+  },
+  {
+   "theme": "空间站概念",
+   "lines": [
+    "商业航天"
+   ],
+   "scores": {
+    "商业航天": 0.208
+   },
+   "members": 24,
+   "evidence": [
+    {
+     "line": "商业航天",
+     "industry": "国防与装备-航空航天装备-航天装备",
+     "hit": 5,
+     "share": 0.208,
+     "rev_share": 0.208
+    }
+   ]
+  },
+  {
+   "theme": "电池",
+   "lines": [
+    "电源"
+   ],
+   "scores": {
+    "电源": 0.2
+   },
+   "members": 60,
+   "evidence": [
+    {
+     "line": "电源",
+     "industry": "电气设备-电源设备-储能设备",
+     "hit": 12,
+     "share": 0.2,
+     "rev_share": 0.171
+    }
+   ]
+  },
+  {
+   "theme": "MiniLED",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.2
+   },
+   "members": 45,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-LED",
+     "hit": 9,
+     "share": 0.2,
+     "rev_share": 0.161
+    }
+   ]
+  },
+  {
+   "theme": "电子后视镜",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.2
+   },
+   "members": 25,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-光学元件",
+     "hit": 5,
+     "share": 0.2,
+     "rev_share": 0.045
+    }
+   ]
+  },
+  {
+   "theme": "无线充电",
+   "lines": [
+    "端侧AI"
+   ],
+   "scores": {
+    "端侧AI": 0.2
+   },
+   "members": 20,
+   "evidence": [
+    {
+     "line": "端侧AI",
+     "industry": "电子设备-消费电子设备-消费电子设备",
+     "hit": 4,
+     "share": 0.2,
+     "rev_share": 0.034
+    }
+   ]
+  },
+  {
+   "theme": "小红书概念",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.194
+   },
+   "members": 72,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-营销服务-营销服务",
+     "hit": 14,
+     "share": 0.194,
+     "rev_share": 0.042
+    }
+   ]
+  },
+  {
+   "theme": "ETC",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.192
+   },
+   "members": 26,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 5,
+     "share": 0.192,
+     "rev_share": 0.004
+    }
+   ]
+  },
+  {
+   "theme": "OLED",
+   "lines": [
+    "芯片"
+   ],
+   "scores": {
+    "芯片": 0.19
+   },
+   "members": 63,
+   "evidence": [
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-半导体材料",
+     "hit": 12,
+     "share": 0.19,
+     "rev_share": 0.188
+    }
+   ]
+  },
+  {
+   "theme": "文娱消费",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.189
+   },
+   "members": 90,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-影视动漫-影视",
+     "hit": 17,
+     "share": 0.189,
+     "rev_share": 0.086
+    }
+   ]
+  },
+  {
+   "theme": "调味品概念",
+   "lines": [
+    "农业"
+   ],
+   "scores": {
+    "农业": 0.188
+   },
+   "members": 32,
+   "evidence": [
+    {
+     "line": "农业",
+     "industry": "农林牧渔-农业-农产品加工",
+     "hit": 6,
+     "share": 0.188,
+     "rev_share": 0.035
+    }
+   ]
+  },
+  {
+   "theme": "玻璃基板",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.182
+   },
+   "members": 66,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-光学元件",
+     "hit": 12,
+     "share": 0.182,
+     "rev_share": 0.109
+    }
+   ]
+  },
+  {
+   "theme": "荣耀概念",
+   "lines": [
+    "芯片"
+   ],
+   "scores": {
+    "芯片": 0.182
+   },
+   "members": 55,
+   "evidence": [
+    {
+     "line": "芯片",
+     "industry": "电子设备-半导体-集成电路",
+     "hit": 10,
+     "share": 0.182,
+     "rev_share": 0.055
+    }
+   ]
+  },
+  {
+   "theme": "智慧灯杆",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.182
+   },
+   "members": 22,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-LED",
+     "hit": 4,
+     "share": 0.182,
+     "rev_share": 0.071
+    }
+   ]
+  },
+  {
+   "theme": "裸眼3D",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.182
+   },
+   "members": 22,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "电子设备-光电子器件-LED",
+     "hit": 4,
+     "share": 0.182,
+     "rev_share": 0.071
+    }
+   ]
+  },
+  {
+   "theme": "蚂蚁金服概念",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.18
+   },
+   "members": 50,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 9,
+     "share": 0.18,
+     "rev_share": 0.011
+    }
+   ]
+  },
+  {
+   "theme": "生物识别",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.176
+   },
+   "members": 17,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 3,
+     "share": 0.176,
+     "rev_share": 0.004
+    }
+   ]
+  },
+  {
+   "theme": "复合集流体",
+   "lines": [
+    "PCB"
+   ],
+   "scores": {
+    "PCB": 0.172
+   },
+   "members": 29,
+   "evidence": [
+    {
+     "line": "PCB",
+     "industry": "电子设备-电子元件-电子元件",
+     "hit": 5,
+     "share": 0.172,
+     "rev_share": 0.018
+    }
+   ]
+  },
+  {
+   "theme": "首发经济",
+   "lines": [
+    "零售"
+   ],
+   "scores": {
+    "零售": 0.171
+   },
+   "members": 41,
+   "evidence": [
+    {
+     "line": "零售",
+     "industry": "商贸零售-零售-百货",
+     "hit": 7,
+     "share": 0.171,
+     "rev_share": 0.097
+    }
+   ]
+  },
+  {
+   "theme": "钠离子电池",
+   "lines": [
+    "电源"
+   ],
+   "scores": {
+    "电源": 0.167
+   },
+   "members": 72,
+   "evidence": [
+    {
+     "line": "电源",
+     "industry": "电气设备-电源设备-储能设备",
+     "hit": 12,
+     "share": 0.167,
+     "rev_share": 0.171
+    }
+   ]
+  },
+  {
+   "theme": "地摊经济",
+   "lines": [
+    "零售"
+   ],
+   "scores": {
+    "零售": 0.167
+   },
+   "members": 30,
+   "evidence": [
+    {
+     "line": "零售",
+     "industry": "商贸零售-零售-百货",
+     "hit": 5,
+     "share": 0.167,
+     "rev_share": 0.069
+    }
+   ]
+  },
+  {
+   "theme": "两轮车",
+   "lines": [
+    "电源"
+   ],
+   "scores": {
+    "电源": 0.164
+   },
+   "members": 67,
+   "evidence": [
+    {
+     "line": "电源",
+     "industry": "电气设备-电源设备-储能设备",
+     "hit": 11,
+     "share": 0.164,
+     "rev_share": 0.157
+    }
+   ]
+  },
+  {
+   "theme": "毫米波概念",
+   "lines": [
+    "光通信"
+   ],
+   "scores": {
+    "光通信": 0.164
+   },
+   "members": 55,
+   "evidence": [
+    {
+     "line": "光通信",
+     "industry": "信息技术-通信设备-通信传输设备",
+     "hit": 9,
+     "share": 0.164,
+     "rev_share": 0.054
+    }
+   ]
+  },
+  {
+   "theme": "创新医疗服务",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.158
+   },
+   "members": 76,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-行业应用软件",
+     "hit": 12,
+     "share": 0.158,
+     "rev_share": 0.014
+    }
+   ]
+  },
+  {
+   "theme": "抖音概念(字节概念)",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.157
+   },
+   "members": 70,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-营销服务-营销服务",
+     "hit": 11,
+     "share": 0.157,
+     "rev_share": 0.033
+    }
+   ]
+  },
+  {
+   "theme": "拼多多概念",
+   "lines": [
+    "文化传媒"
+   ],
+   "scores": {
+    "文化传媒": 0.154
+   },
+   "members": 26,
+   "evidence": [
+    {
+     "line": "文化传媒",
+     "industry": "文化传媒-营销服务-营销服务",
+     "hit": 4,
+     "share": 0.154,
+     "rev_share": 0.012
+    }
+   ]
+  },
+  {
+   "theme": "大数据",
+   "lines": [
+    "AI应用"
+   ],
+   "scores": {
+    "AI应用": 0.153
+   },
+   "members": 72,
+   "evidence": [
+    {
+     "line": "AI应用",
+     "industry": "信息技术-计算机软件-其他软件服务",
+     "hit": 11,
+     "share": 0.153,
+     "rev_share": 0.009
+    }
+   ]
+  },
+  {
+   "theme": "动力电池回收",
+   "lines": [
+    "电源"
+   ],
+   "scores": {
+    "电源": 0.152
+   },
+   "members": 46,
+   "evidence": [
+    {
+     "line": "电源",
+     "industry": "电气设备-电源设备-储能设备",
+     "hit": 7,
+     "share": 0.152,
+     "rev_share": 0.1
+    }
+   ]
+  }
+ ]
+}
