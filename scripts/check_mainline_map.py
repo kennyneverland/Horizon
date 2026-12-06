@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""校验 data/mainline_map.json 里的题材名是否都还在题材池里。
+"""校验 data/mainline_map.json 里的题材名是否都还在题材池里，并给出两个覆盖率。
 
 为什么需要：lianban 一旦给题材改名，映射会静默失效——`MainlineState.for_theme()`
 查不到就返回 None，早报里只是不显示主线状态，不报错、不告警。2026-12-06 实测
@@ -7,6 +7,16 @@
 
 分母用 pool.json 的 themes（759 个），不是 theme_index 的 804 名字全集：后者含已下架
 题材，查它看不出失效（那 6 个失效名在索引里仍找得到）。
+
+两个覆盖率（2026-12-06 拆开，之前只报一个数会误导）：
+  reachable_now   当期可达 = 矩阵当前 16 行挂的题材 / 759，说明今天能查多少
+  reachable_all   累计可达 = 表里全部行名挂的题材 / 759，说明这套机制长期能覆盖多少
+矩阵槽位固定 16 个但行名会轮换（实测 10 天未换，但光伏/电源等历史上被挤掉过），
+所以累计可达才是判断要不要扩数据源的依据，它随 log/mainline_lines_history.json 增长。
+
+dead line 拆两类：
+  dormant    曾出现在矩阵里、现被挤掉，映射保留，回来直接复用
+  preseeded  从未在矩阵出现，提前建好（如低空经济）
 
 用法：
     python scripts/check_mainline_map.py           # 人读
@@ -24,6 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = os.path.join(ROOT, 'data', 'mainline_map.json')
 POOL = os.path.join(ROOT, 'data', 'theme_pool', 'pool.json')
 SNAP = os.path.join(ROOT, 'data', 'mainline_snapshot.json')
+HIST = os.path.join(ROOT, 'log', 'mainline_lines_history.json')
 
 
 def load():
@@ -60,12 +71,23 @@ def main(argv):
         snap_lines = set((snap.get('lines') or {}).keys())
     except Exception:  # noqa: BLE001
         pass
+
+    hist_lines = set()
+    try:
+        h = json.load(io.open(HIST, encoding='utf-8'))
+        hist_lines = set((h.get('lines') or {}).keys())
+    except Exception:  # noqa: BLE001
+        pass
+
     dead_lines = sorted(set(lines.keys()) - snap_lines) if snap_lines else []
+    dormant = sorted(set(dead_lines) & hist_lines)
+    preseeded = sorted(set(dead_lines) - hist_lines)
+
     live_names = set()
     for k in (set(lines.keys()) & snap_lines):
         live_names.update(lines[k])
-    reach = len(live_names)
-    reach_cov = (float(reach) / total) if total else 0.0
+    reach_now = len(live_names)
+    reach_now_cov = (float(reach_now) / total) if total else 0.0
 
     if as_json:
         print(json.dumps({
@@ -75,9 +97,14 @@ def main(argv):
             'valid_names': valid,
             'pool_themes': total,
             'coverage': round(cov, 4),
-            'reachable': reach,
-            'reachable_rate': round(reach_cov, 4),
+            'reachable_now': reach_now,
+            'reachable_now_rate': round(reach_now_cov, 4),
+            'reachable_all': valid,
+            'reachable_all_rate': round(cov, 4),
             'dead_lines': dead_lines,
+            'dormant_lines': dormant,
+            'preseeded_lines': preseeded,
+            'history_lines': len(hist_lines),
             'missing': [{'line': l, 'theme': n} for l, n in missing],
         }, ensure_ascii=False, indent=1))
     else:
@@ -88,16 +115,20 @@ def main(argv):
         if snap_lines:
             print('lines in matrix: %d   lines NOT in matrix: %d' % (
                 len(set(lines.keys()) & snap_lines), len(dead_lines)))
-            print('REACHABLE themes: %d/%d = %.1f%%  (only lines the matrix actually has)' % (
-                reach, total, reach_cov * 100))
-            if dead_lines:
-                print('  dead lines (kept on purpose, never resolve): %s' % ', '.join(dead_lines))
+            print('REACHABLE now  : %d/%d = %.1f%%  (lines the matrix has today)' % (
+                reach_now, total, reach_now_cov * 100))
+            print('REACHABLE all  : %d/%d = %.1f%%  (every mapped line incl. dormant/preseeded)' % (
+                valid, total, cov * 100))
+            if dormant:
+                print('  dormant (was in matrix, squeezed out, mapping kept): %s' % ', '.join(dormant))
+            if preseeded:
+                print('  preseeded (never in matrix yet): %s' % ', '.join(preseeded))
+            print('  history lines tracked: %d' % len(hist_lines))
         if missing:
             print('')
             print('STALE NAMES (%d) - mapping silently dead:' % len(missing))
             for line, name in missing:
                 print('  [%s] %s' % (line, name))
-            # 给出可能的改名候选，只提示不自动改
             for _line, name in missing:
                 cand = [t for t in pool_names if name[:2] and name[:2] in t and t != name]
                 cand = sorted(cand)[:6]
