@@ -105,5 +105,5 @@
 - **cmd 里的 python -c**：多行代码会报 SyntaxError；竖线、大于号、与号、等号、反引号会破坏解析。用 chr(10) 拼换行；长内容不要硬塞命令行，改用 GitHub 连接器提交或分块追加。
 - **stock_concepts 索引是 4 片分片**（.b64 加 .p2、.p3、.p4），拼完用 zlib 解压，不是 gzip。只读第一片会解码失败，容易误判成索引损坏。
 - **local_exec_command 偶发**返回“调用尚未执行”，不是脚本报错，重试即可；它的 stdout 有时会被吞，以文件是否真的写成为准。
-- **push 前必须** pull --rebase origin main，远端会被题材池自动提交占位。
+- **push 前必须** pull --no-rebase origin main（merge，不 rebase），远端会被题材池自动提交占位。
 - **版本表是第一道 blocking**：ci.yml 第 24 行一红，后面的 workflow_contract 与 pytest 全部 skipped。改 src 下被收录的文件后必须跑 version_table.py --write。

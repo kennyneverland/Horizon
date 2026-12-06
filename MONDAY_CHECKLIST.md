@@ -12,8 +12,8 @@
 | 4 | jsonl 入库 | 已回仓库（`.gitignore` 无此项、早报 workflow 随归档提交）；**不再要求「不在跟踪」** |
 | 5 | board_theme_map | 三档（strong／partial／weak）都出现，`unmatched` 不再压倒性 |
 | 6 | 空值写法 | 缺值写 `null`，不写 `0` |
-| 7 | 回验样本落盘 | `data/verify/2026-12-07.json` 生成，rows 数等于当日 focus 票数 |
-| 8 | verify 日志 | 出现 `verify: 落盘 N 只`，N=0 也要有这行 |
+| 7 | 回验样本落盘 | 当日 focus 有票时 `data/verify/2026-12-07.json` 生成且 rows 数等于 focus 票数；无票时不生成属正常 |
+| 8 | verify 日志 | 有票时出现 `verify: 落盘 N 只 -> 路径`；无票时出现 `verify: 0 rows, focus 里没有可回验的票, data/verify/<date>.json 未生成` |
 | 9 | 另两行日志 | `from_high:` 与 `fund_note:` 都出现，哪怕都是 0 |
 
 ## 逐项说明（不过时查什么）
@@ -26,15 +26,15 @@
 
 **4. jsonl 入库（口径已反转，最容易误判）**。最初清单写的是「不在 git 跟踪」，那时为了清理 3 MB 全池基线才加进 `.gitignore`；后来 `b32fab3` 把它改回入库，改由 `daily-summary.yml:152` 的 `paths` 随归档自动提交。所以现在查 `git ls-files log/gate_shadow.jsonl` 应该**有结果**。照旧句去查会得出相反结论。
 
-**5. board_theme_map**。行业层已上线（`data/industry_theme_map.json`），unmatched 应只剩业绩／持仓／区域类（业绩预降、基金重仓、深圳本地等），这类本就不该映射，不是故障。crosswalk 只覆盖 8/759 个题材，其余进 unmatched 属已知缺口。若因无浏览器没产出，在清单上显式写「未验证」，不能留空当作通过。
+**5. board_theme_map**。行业层已上线（`data/industry_theme_map.json`），unmatched 应只剩业绩／持仓／区域类（业绩预降、基金重仓、深圳本地等），这类本就不该映射，不是故障。crosswalk 覆盖 360/759（47.4%），其余进 unmatched 属已知缺口。若因无浏览器没产出，在清单上显式写「未验证」，不能留空当作通过。
 
 **6. 空值写法**。东财限流导致取不到的数，ledger 里不能是 0 或空串；晚报侧缺值为 `null`（`post_market.py:1444` 约定）。早报侧 gain10 缺值为空字符串 + `gain10_ok=False`（`price_stage.py:164-171`），属既定降级，不需改。空串、0、null 三种写法在 `--eval` 里落到的组不一样，0 会被当真实数值参与分档。
 
 **7. 回验样本落盘**。rows 数等于当日 `summary["focus"]` 的票数（按 code 去重后），不只是「文件存在」。
 
-**8. verify 日志**。`verify: 0 只` 和整行缺失是两回事：前者是 focus 里没票、`_save_verify_rows` 走到了；后者是函数根本没被调用，属接线问题。
+**8. verify 日志**。代码里是两套文案：有票 `verify: 落盘 N 只 -> path`（`post_market.py:868`），无票 `verify: 0 rows, focus 里没有可回验的票, data/verify/<date>.json 未生成`（`:850`）。**N=0 时文件本来就不生成**，第 7 项相应放宽。零数据行缺失才是接线问题——`_save_verify_rows` 没被调用。
 
-**9. 另两行日志**。`from_high: 0 只（无面板票）` 与 fund_note 都要出现。fund_note 三档字样分开记：`业绩面板拉取失败`（数据源问题，换源或重试）、`fundamentals 未就绪`（import 挂了，代码问题）、`业绩面板为空`（当天没数据，正常）。
+**9. 另两行日志**。`from_high: 0 只（无面板票）` 与 fund_note 都要出现。fund_note 四种字样分开记：`业绩面板拉取失败`（数据源问题，换源或重试）、`fundamentals 未就绪`（import 挂了，代码问题）、`业绩面板为空`（当天没数据，正常）、`无票命中业绩行`（有面板但没票对上）。
 
 ## 收尾
 
