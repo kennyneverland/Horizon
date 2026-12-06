@@ -55,7 +55,9 @@ from src.processing import (  # noqa: E402
     focus_ledger,
     market_calendar,
     price_stage,
+    resonance,
     session,
+    theme_streak,
     zt_pool,
 )
 from src.processing.theme_key import normalize_theme_name  # noqa: E402
@@ -5257,6 +5259,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 全靠它，缺一天就断一天，所以排在所有资金源补齐之后、出报之前。
     _save_market_history(payload, date)
     _save_zt_pool(payload, date)
+    # 题材与新闻共振：盘面侧算连续强度，新闻侧回查候选池。
+    # 独立成块，不占主线、活跃、补涨任何块的名额。取不到就少一块，不挡整份。
+    try:
+        payload["resonance"] = resonance.build_resonance(
+            theme_streak.compute_streaks(theme_streak.load_history(HISTORY_DIR)),
+            Path("data/news_pool"),
+        )
+    except Exception as exc:  # noqa: BLE001
+        payload.setdefault("errors", []).append(f"resonance: {exc}")
+
     _drop_account_tags(payload)
 
     for err in payload["errors"]:

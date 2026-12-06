@@ -713,6 +713,85 @@ def _pullback_summary_html(rows, pos):
     )
 
 
+def _resonance_html(payload: Dict[str, Any]) -> str:
+    """题材与新闻共振。独立成块，不占主线、活跃、补涨任何块的名额。
+
+    两侧证据各自回答一半：盘面说「连着几天被买、板块跑赢中位数」，
+    新闻说「最近有没有事实」。只有盘面的单独列在下面，不往上混——
+    那是纯资金驱动，不是共振。
+    """
+    res = payload.get("resonance") or {}
+    if not res or not (res.get("resonated") or res.get("strong_only")):
+        return ""
+    parts: List[str] = []
+    for row in res.get("resonated") or []:
+        rel = row.get("latest_board_pct_rel")
+        rel_txt = f"{rel:+.2f}pct" if isinstance(rel, (int, float)) else "—"
+        news = row.get("news") or []
+        first = news[0] if news else {}
+        title = str(first.get("title") or "").strip()
+        link = str(first.get("url") or "").strip()
+        title_html = (
+            f"<a href='{_esc(link)}' target='_blank' rel='noopener'>{_esc(title)}</a>"
+            if link
+            else _esc(title)
+        )
+        days_txt = "、".join(str(d)[5:] for d in (row.get("news_days") or [])[:3])
+        parts.append(
+            "<li class='line'>"
+            f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
+            f"<span class='tag up'>共振 {row.get('days')} 天</span></div>"
+            f"<div class='line-n'>涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
+            f"占当日 {row.get('latest_share_pct')}% · "
+            f"板块超额 <b>{_esc(rel_txt)}</b> · "
+            f"新闻 {row.get('news_count')} 条（{days_txt}）</div>"
+            f"<div class='line-n'>{title_html}</div></li>"
+        )
+    resonated_html = (
+        "<ul class='lines'>" + "".join(parts) + "</ul>" if parts else ""
+    )
+
+    weak: List[str] = []
+    for row in res.get("strong_only") or []:
+        rel = row.get("latest_board_pct_rel")
+        rel_txt = f"{rel:+.2f}pct" if isinstance(rel, (int, float)) else "—"
+        weak.append(
+            "<li class='line'>"
+            f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
+            f"<span class='tag mute'>无新闻</span></div>"
+            f"<div class='line-n'>连续 {row.get('days')} 天 · "
+            f"涨停 {row.get('latest_limit_up')} 家 · "
+            f"板块超额 {_esc(rel_txt)}</div></li>"
+        )
+    weak_html = (
+        "<p class='note'>以下盘面连续走强但新闻侧没有命中，属纯资金驱动：</p>"
+        "<ul class='lines'>" + "".join(weak) + "</ul>"
+        if weak
+        else ""
+    )
+
+    if not res.get("news_available"):
+        head_note = (
+            "新闻候选池尚无当前窗口内容，本块只印盘面侧，"
+            "不做共振结论。"
+        )
+    else:
+        head_note = (
+            f"盘面连续达标且板块跑赢当日中位数，"
+            f"新闻侧回查近 {res.get('news_days')} 天候选池"
+            f"（{res.get('news_total')} 条）。"
+        )
+    counts = res.get("counts") or {}
+    return (
+        "<h2>题材与新闻共振</h2>"
+        f"<div class='read'><p class='note'>{head_note}</p>"
+        f"<p class='note'>盘面连续 {counts.get('streaks', 0)} 个，"
+        f"两侧都有证据 {counts.get('resonated', 0)} 个，"
+        f"仅盘面 {counts.get('strong_only', 0)} 个。</p>"
+        f"{resonated_html}{weak_html}</div>"
+    )
+
+
 def _lhb_html(payload: Dict[str, Any]) -> str:
     """龙虎榜净买额前 15，每只票后面挂它倒查出来的题材。
 
@@ -1452,6 +1531,7 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
 {extra['flows']}
 {lines_section}
 {extra['strength']}
+{_resonance_html(payload)}
 {_lhb_html(payload)}
 {_regulatory_html(payload)}
 {focus_html}
