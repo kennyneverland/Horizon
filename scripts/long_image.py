@@ -112,6 +112,29 @@ pre {{ border-radius: 10px !important; }}
 /* 长图不需要交互态，去掉悬停阴影和滚动条 */
 * {{ scrollbar-width: none; }}
 ::-webkit-scrollbar {{ display: none; }}
+/* 品牌条：口号与愿景，只在长图里出现，站内页面不受影响。
+   一条细分割线把标题与品牌隔开，不另起色块，橙底保持干净。 */
+.hz-brand {{
+  margin: 12px auto 0 !important;
+  padding-top: 11px !important;
+  max-width: 380px !important;
+  border-top: 1px solid rgba(255,255,255,.3) !important;
+}}
+.hz-brand .hz-slogan {{
+  color: #fff !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 3px !important;
+  line-height: 1.5 !important;
+  text-indent: 3px;
+}}
+.hz-brand .hz-vision {{
+  color: rgba(255,255,255,.8) !important;
+  font-size: 11px !important;
+  line-height: 1.7 !important;
+  letter-spacing: .2px;
+  margin-top: 6px !important;
+}}
 """
 
 
@@ -347,6 +370,25 @@ DETAILS_JS = """() => {
 }"""
 
 
+BRAND_JS = """() => {
+    // 口号与愿景加在标题下面。用 textContent 而不是 innerHTML：
+    // 这两句是常量，不需要解析成标签，也就没有转义风险。
+    const h = document.querySelector('.page-header') || document.querySelector('header');
+    if (!h || h.querySelector('.hz-brand')) return;
+    const box = document.createElement('div');
+    box.className = 'hz-brand';
+    const s = document.createElement('div');
+    s.className = 'hz-slogan';
+    s.textContent = '题材有据，涨跌有因';
+    const v = document.createElement('div');
+    v.className = 'hz-vision';
+    v.textContent = '让每个看盘的人，都能看懂一条题材为什么涨、还能涨多久、什么时候该走';
+    box.appendChild(s);
+    box.appendChild(v);
+    h.appendChild(box);
+}"""
+
+
 def shoot(
     target: str,
     out: Path,
@@ -383,6 +425,7 @@ def shoot(
             }"""
         )
         page.evaluate(DETAILS_JS)
+        page.evaluate(BRAND_JS)
         page.wait_for_timeout(500)
         info = page.evaluate(
             """() => ({
@@ -411,6 +454,7 @@ def shoot(
         if theme == "hermes":
             page.add_style_tag(content=THEME_CSS)
         page.evaluate(DETAILS_JS)
+        page.evaluate(BRAND_JS)
         page.wait_for_timeout(800)
 
         paths = []
