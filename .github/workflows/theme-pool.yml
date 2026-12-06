@@ -8,6 +8,8 @@ name: Theme Pool
 # 排序：可补的截断题材最前；连续 3 轮都补不齐的（页面自己只给 275/293）排到最后，
 # 否则它们永远占着队首，700 多个没抓过的题材一晚也轮不到一个。
 # 主线补涨的候选只认这份池子，所以它必须比晚报先跑。
+# 2026-12-06 加优先级名单：矩阵内题材（约 170 个）排在名单外之前，
+# 一轮从 6 晚压到 1.5 晚。成员不全的题材仍是第一优先，不被名单挤下去。
 on:
   schedule:
     # UTC 14:00 = 北京 22:00。改到这里是为了出问题时当晚就能看到、当晚就能反馈。
@@ -50,6 +52,13 @@ jobs:
 
       # 每轮最多花 4 档退避（20+45+90+180 ≈ 5.6 分钟）就会收工，30 分钟超时留足余量。
       # 每 20 个中间提交一次，被取消也不丢。
+      # 矩阵内的题材优先抓：池内 759 个、每晚 120 个配额，轮一遍 6 晚；
+      # 但晚报补涨只从矩阵内取候选，矩阵外抓了也用不上。名单生成失败不挡抓取。
+      - name: Build priority list
+        run: |
+          set -euo pipefail
+          python scripts/build_priority_themes.py || echo "::warning::优先级名单生成失败，本轮按原轮转排序"
+
       - name: Build theme pool
         env:
           # schedule 触发时 inputs 为空，回落到每晚的口径。
@@ -60,6 +69,11 @@ jobs:
           set -euo pipefail
           args=(--batch "$BATCH" --spacing "$SPACING" --commit-every 20)
           if [ "$INCOMPLETE" = "true" ]; then args+=(--incomplete); fi
+          # 名单不在就跳过，行为与加名单之前一致。
+          if [ -f data/priority_themes.json ]; then
+            args+=(--priority-file data/priority_themes.json)
+            echo "priority: data/priority_themes.json"
+          fi
           echo "pool args: ${args[*]}"
           python scripts/build_theme_pool.py "${args[@]}"
 

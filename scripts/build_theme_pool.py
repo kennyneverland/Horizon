@@ -690,6 +690,12 @@ def main() -> int:
         default=BATCH_DEFAULT,
         help="本次只抓最久没更新的 N 个题材，0=不限（默认每晚排 38 个，实际受 429 退避限制）",
     )
+    ap.add_argument(
+        "--priority-file",
+        default="",
+        help="优先级名单（build_priority_themes.py 生成）；名单内题材排在名单外之前",
+    )
+    ap.add_argument("--dry-run", action="store_true", help="只打印本轮排序，不抓取")
     args = ap.parse_args()
 
     out = Path(args.out)
@@ -749,16 +755,38 @@ def main() -> int:
     #    否则它们永远占着队首，700 多个没抓过的题材一晚也轮不到一个。
     # 抓失败的 fetched_at 不更新，明晚自动还排最前——这就是每晚跑能自愈的原因。
     # --refresh 时 themes 已被清空，排序 key 全为空串，稳定排序保持热度序。
+    # 优先级名单：矩阵内的题材（晚报补涨只从这些里取候选）。
+    # 读不到就当没有，抓取照跑——名单是优化，不是依赖。
+    prio: set = set()
+    if args.priority_file:
+        pp = Path(args.priority_file)
+        try:
+            pdoc = json.loads(pp.read_text(encoding="utf-8"))
+            prio = {_key(n) for n in (pdoc.get("themes") or []) if str(n).strip()}
+            print(f"priority: {len(prio)} themes from {pp}", file=sys.stderr)
+        except Exception as exc:  # noqa: BLE001 - 名单坏了不该挡抓取
+            print(f"priority: 读不了 {pp}（{exc}），本轮按原轮转排序", file=sys.stderr)
+
     def _priority(name: str) -> tuple:
         entry = themes.get(name) or {}
         stamp = entry.get("fetched_at") or ""
+        # 名单内为 0，排在名单外之前。tier 仍是第一键：成员不全的题材
+        # 补涨候选是错的，比「覆盖面不够」更严重，不能被名单挤下去。
+        grp = 0 if _key(name) in prio else 1
         if not is_incomplete(entry):
-            return (1, stamp)
+            return (1, grp, stamp)
         if int(entry.get("miss_streak") or 0) >= STUBBORN:
-            return (2, stamp)
-        return (0, stamp)
+            return (2, grp, stamp)
+        return (0, grp, stamp)
 
     todo = sorted(rows, key=lambda r: _priority(r["name"]))
+    if args.dry_run:
+        hits = [r["name"] for r in todo if _key(r["name"]) in prio]
+        print(f"dry-run: 排队 {len(todo)} 个，名单内 {len(hits)} 个", file=sys.stderr)
+        for i, r in enumerate(todo[:30], 1):
+            mark = "*" if _key(r["name"]) in prio else " "
+            print(f"  {i:>3}{mark} {r['name']}", file=sys.stderr)
+        return 0
     backlog = max(0, len(todo) - args.batch) if args.batch else 0
     if args.batch:
         todo = todo[: args.batch]
