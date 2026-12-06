@@ -98,3 +98,12 @@
 - 影子模式只记不拦，不改变推荐结果
 - 已定（2026-12-05，af4c023）：影子口径取 **A（当日资讯题材关联票池）**，不是上版票。回填结论只能判断「闸门分档是否区分了强弱」，不能判断「上版票表现」；A 的 drop 多是资讯题材里的冷门票，B 的 drop 是可能上版却被降档的热门票，两者结论方向相反。0 codes 时会打一行 Gate shadow: 0 codes, skipped，不再静默。
 - 待办：dry-run 加 --out 隔离目录；gain10 改 null + insufficient_data；这两项等能真跑一次再动
+
+## 八、工具与环境的坑（搜不到不等于不存在）
+
+- **findstr 不可信**：对无 BOM 的 UTF-8 中文文件会判成二进制跳过；/S 配通配符路径（src 目录下的 py）也会漏。中文检索一律用 python 遍历，关键结论要换工具复验。
+- **cmd 里的 python -c**：多行代码会报 SyntaxError；竖线、大于号、与号、等号、反引号会破坏解析。用 chr(10) 拼换行；长内容不要硬塞命令行，改用 GitHub 连接器提交或分块追加。
+- **stock_concepts 索引是 4 片分片**（.b64 加 .p2、.p3、.p4），拼完用 zlib 解压，不是 gzip。只读第一片会解码失败，容易误判成索引损坏。
+- **local_exec_command 偶发**返回“调用尚未执行”，不是脚本报错，重试即可；它的 stdout 有时会被吞，以文件是否真的写成为准。
+- **push 前必须** pull --rebase origin main，远端会被题材池自动提交占位。
+- **版本表是第一道 blocking**：ci.yml 第 24 行一红，后面的 workflow_contract 与 pytest 全部 skipped。改 src 下被收录的文件后必须跑 version_table.py --write。
