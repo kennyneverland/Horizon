@@ -21,18 +21,18 @@
 
 ## 二、P0 两件
 
-### 1. 规则版本标记
+### 1. 规则版本标记（2026-12-06 已完成）
 
 现在闸门、选股五步、prompt 都改过多轮，产出数据里没有“这条记录由哪套规则产生”的标记。20 天后回填会把 5 套规则的样本混在一起算，得出的“drop 跑输 benefit”是 5 个版本的加权平均，不能归因于任何一版。
 
-做法：
+实现（2026-12-06）：
 
-- `log/gate_shadow.jsonl` 每条加 `rule_version` 字段
-- `data/focus_ledger/*.jsonl` 每条加 `rule_version`
-- 版本号取 git short hash，或手写 `gate-v1`／`pick-v2` 这类语义号
-- 改规则时同步 bump，并在 commit message 写明
+- `src/ai/gate_shadow.py:31` 定义 `RULE_VERSION = 1`，`record()`（第 109 行）与 `main()`（第 136 行）写入的每条记录都带 `rule_version`
+- `src/processing/focus_ledger.py:32` 定义 `RULE_VERSION = 1`，`record()` 的 entry（第 240 行）带 `rule_version`
+- 版本号用手写整数，不用 git hash：hash 每次提交都变，规则没改也会跳号，分不出「同一套参数」
+- 改闸门四档参数、主导行业覆盖比例时同步 +1，并在 commit message 写明改了什么
 
-验收：周一之后的记录每条都能读到 `rule_version`，且同一版本号对应同一套参数。
+验收：2026-12-07 之后的记录每条都能读到 `rule_version`，且同一版本号对应同一套参数。
 
 ### 2. CI 失败通知
 

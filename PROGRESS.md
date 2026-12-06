@@ -407,3 +407,43 @@
 - **多线规则不用改**：`mainline.py:332 for_theme()` 遍历全部挂线取 `today` 最大，等价于「任意一条命中、报最强」，不存在挂错线被判成没发酵。
 - **方案四步**：① `check_mainline_map.py` 失效校验（对 pool 查，有失效非零退出）；② 用 `industry_theme_map.json` 反推候选到 `log/mainline_map_candidates.json`；③ 人工审，每线 20–40 个、每题材最多 2 条；④ 覆盖率 ≥70%（≥532 个题材）。
 - **优先级**：晚报按 code join 当天 `gate_shadow` 的 tier 排在扩容之前——一行 join 把闸门验证从 20 天后提前到每天可见，扩容要人工审几百个题材、周期以周计。
+
+## 2026-12-06
+
+### zt_pool 一直是空的（重大 bug，已修）
+
+`data/zt_pool/*.json` 的 `rows` 从建立起就是 0 条。根因：`post_market.py:2216`
+按 `name`/`code`/`boards` 取字段，而 `eastmoney.pool()` 直接透传东财原始短名
+（`n`/`c`/`lbc`/`zdp`/`ltsz`/`hs`/`fund`/`fbt`/`lbt`/`zbc`/`hybk`），每行都因缺
+`name` 被过滤，写出去永远是空数组。已改为短名优先、规范化名兑底，并回补
+12-03（88 只）与 12-04（37 只）。
+
+### 主线映射表出表回验
+
+`scripts/audit_mainline_map.py` 新增指标 D：行挂的题材成员 ∩ 当日涨停股 ÷ 矩阵
+该行家数。有了 zt_pool 才能真正算。12-04 首跑：零售 5.0（矩阵 1 家、映射解释
+5 家，过宽），数字经济(量子科技) 0.273（11 家只解释 3 家，漏挂）。
+
+B、C 两个指标加了中文名归一化（去括号、去概念/板块后缀），B 从 33.9% 升到
+39.4%，C 从 4.5% 升到 50%。`data/theme_aliases.json` 是英文别名，对中文变体
+无效，未使用。
+
+### 规则版本标记（P0 已完成）
+
+`src/ai/gate_shadow.py:31` 与 `src/processing/focus_ledger.py:32` 各定义
+`RULE_VERSION = 1`，写入路径均带 `rule_version`。用手写整数不用 git hash，
+理由见 `docs/ROADMAP_AND_OPS.md` 第二节。
+
+### 主线映射表
+
+- `数字经济(量子科技)` 加 R0 括号别名规则，自动挂上「量子科技」1.00
+- `低空经济` 池中无同名题材，用无人机 + 飞行汽车(eVTOL) + 通用航空 拼成，
+  去重 229 只，预建等矩阵出现
+- `check_mainline_map.py` 覆盖率拆为 reachable now（125/759=16.5%）与
+  reachable all（170/759=22.4%），dead line 拆 dormant / preseeded
+
+### 待办
+
+- CI 失败通知（P0 另一件，未动）
+- zt_pool 回补更早日期；确认 12-05 为何缺失
+- 零售 rate 5.0、数字经济(量子科技) rate 0.273 两个信号待处理
