@@ -25,7 +25,12 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
 DEFAULT_NEWS_DAYS = 7  # \u65b0\u95fb\u56de\u67e5\u7a97\u53e3\uff1a\u6bd4\u76d8\u9762\u7684 10 \u4ea4\u6618\u65e5\u77ed\uff0c\u56e0\u4e3a\u592a\u4e45\u4ee5\u524d\u7684\u65b0\u95fb\u89e3\u91ca\u4e0d\u4e86\u4eca\u5929\u7684\u8d70\u5f3a
-MIN_TOKEN_LEN = 3  # \u592a\u77ed\u7684\u8bcd\u4f1a\u6ee1\u5c4f\u5339\u914d\uff08\u300c\u7535\u5b50\u300d\u4e24\u5b57\uff09
+MIN_TOKEN_LEN = 2
+
+GENERIC_SUFFIXES = (
+    "概念", "板块", "产业", "技术", "科技", "行业", "指数",
+    "主题", "题材", "赛道",
+)  # \u592a\u77ed\u7684\u8bcd\u4f1a\u6ee1\u5c4f\u5339\u914d\uff08\u300c\u7535\u5b50\u300d\u4e24\u5b57\uff09
 
 
 def _tokens_of(name: str) -> List[str]:
@@ -48,6 +53,16 @@ def _tokens_of(name: str) -> List[str]:
         p = p.strip()
         if len(p) >= MIN_TOKEN_LEN and p not in out:
             out.append(p)
+    # 剥通用后缀得核心词：量子科技 -> 量子。
+    # 东财体系里没有「量子计算」「量子通信」这些名字，新闻写这些词就命中不了原名，
+    # 只能靠核心词兜住。它比原名宽，命中时要单独记一个标记。
+    core = raw
+    for suf in GENERIC_SUFFIXES:
+        if core.endswith(suf) and len(core) - len(suf) >= MIN_TOKEN_LEN:
+            core = core[: -len(suf)]
+            break
+    if core != raw and core not in out:
+        out.append(core)
     return out
 
 
@@ -93,6 +108,11 @@ def match_news(items: Iterable[Dict[str, Any]], theme_name: str) -> List[Dict[st
             if token in text:
                 hit = dict(item)
                 hit["matched"] = token
+                # 核心词匹配比原名匹配宽，单独标记，
+                # 否则「量子」一个词兑来的新闻会被当成硬证据。
+                hit["match_kind"] = (
+                    "full" if token == str(theme_name or "").strip() else "loose"
+                )
                 hits.append(hit)
                 break
     hits.sort(key=lambda x: (x.get("date") or "", x.get("published_at") or ""), reverse=True)
@@ -140,6 +160,9 @@ def build_resonance(
         hits = match_news(items, s.get("name") or "")
         if hits:
             base["news_count"] = len(hits)
+            base["news_strict_count"] = sum(
+                1 for h in hits if h.get("match_kind") == "full"
+            )
             base["news_days"] = sorted({h["date"] for h in hits}, reverse=True)
             base["news"] = hits[:3]
             resonated.append(base)
