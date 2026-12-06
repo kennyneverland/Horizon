@@ -3,6 +3,11 @@ name: localized-tests
 # 本地化守卫：不碰网络、不调真实模型，红了就是代码真的坏了。
 # test_summarizer 已在 #16 跟随当前渲染、并恢复统计行引用块，17 条全绿，从「参考」升回 required。
 # 九组任一缺失或失败即红：过期契约不许再被静默放过。
+#
+# 2026-12-06 拆成两个并行 job。此前版本表是第一个 blocking step，它一红，
+# 后面的 workflow_contract 和 11 组 pytest 全部 skipped——检查看着还在，实际
+# 什么都没跑，这正是 12-03 起守卫形同虚设的直接原因。拆开后两个 job 互不阻塞，
+# 版本表红了也能看到 pytest 结果，反之亦然。
 
 on:
   push:
@@ -14,11 +19,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  localized:
+  # 静态契约层：版本表字节比对 + workflow 结构检查。不装依赖，跑得快。
+  contract:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+
+      # 原来这两个检查跑在 setup-python 之前，用的是 runner 自带的 3.11，
+      # 和生产 3.12 不一致。现在统一到 3.12。
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Version table (blocking)
         run: python scripts/version_table.py --check
@@ -28,6 +40,13 @@ jobs:
       # 这一步只看结构：job 清单、guard 依赖、cron 表达式、关键步骤。
       - name: Workflow contract (blocking)
         run: python scripts/workflow_contract.py --check
+
+  # 行为层：12 组本地化测试，要装依赖。与 contract 并行，不依赖它的结论。
+  localized:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
 
       # 生产三个 workflow 都跑 3.12，CI 却跑 3.11——测试从没在真正出报的解释器上
       # 跑过。统一到 3.12，缺什么依赖当场红，而不是等第二天出报才发现。
