@@ -657,7 +657,60 @@ def _focus_html(
             f"<h2>明日关注 · {bucket}</h2>"
             f"<div class='focus'>{''.join(groups)}</div>"
         )
+        # 补涨另起一块：原先只在每个题材块里做一个小灰标签，
+        # 读者要逐题材扫下去才能发现。
+        if bucket == "主线":
+            pb = _pullback_summary_html(items, pos)
+            if pb:
+                blocks.append(pb)
     return "".join(blocks)
+
+
+def _pullback_summary_html(rows, pos):
+    """主线低位补涨的独立汇总块。
+
+    原先补涨只作为每个题材块里的一个小灰标签（wl-g）出现，读者要逐条题材
+    扫下去才看得到，而它是模型从题材池完整成员里筛的、不依赖第三方榜单，
+    值得单独一块。数据全部复用 pos 里已经算好的 gain60 / from_high，不另算。
+    """
+    groups = []
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        theme = str(row.get("theme") or "").strip()
+        picks = []
+        for st in row.get("stocks") or []:
+            if not isinstance(st, dict):
+                continue
+            if str(st.get("role") or "主攻").strip() != "补涨":
+                continue
+            name = str(st.get("name") or "").strip()
+            if not name:
+                continue
+            hit = pos.get(name.replace(" ", "")) or {}
+            bits = []
+            if hit.get("gain60"):
+                bits.append("60日 " + str(hit["gain60"]))
+            if hit.get("from_high"):
+                bits.append(high_position(hit["from_high"]))
+            note = ("<span class='wl-n'>" + _esc(" · ".join(bits)) + "</span>") if bits else ""
+            picks.append("<li><span class='nm'>" + _esc(name) + "</span>" + note + "</li>")
+        if not picks:
+            continue
+        title = _esc(theme) if theme else "主线内未归题材"
+        groups.append("<div class='wl'><h3>" + title + "</h3><ul class='wl-u'>" + "".join(picks) + "</ul></div>")
+    if not groups:
+        return ""
+    lead = (
+        "<div class='wl-g'>由模型从题材池完整成员里筛选："
+        "当日未涨停、距 60 日高点还有 5% 以上空间、"
+        "60 日涨幅不超 30%。不是第三方榜单。"
+        "</div>"
+    )
+    return (
+        "<h2>主线低位补涨</h2>"
+        "<div class='focus'>" + lead + "".join(groups) + "</div>"
+    )
 
 
 def _lhb_html(payload: Dict[str, Any]) -> str:

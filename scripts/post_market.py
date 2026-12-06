@@ -3510,7 +3510,53 @@ def _focus_markdown(
                         file=sys.stderr,
                     )
                 out.append("\n".join(ln for _, ln in entries))
+        # 补涨另起一块，放在主线之后、活跃之前
+        if bucket == "主线":
+            pb = _pullback_summary_md(rows, pos)
+            if pb:
+                out.extend(pb)
     return out
+
+
+def _pullback_summary_md(rows, pos):
+    """主线低位补涨的独立汇总段（Markdown）。
+
+    与页面版同一口径：只收 role=补涨 的票，数据复用 pos 里的
+    gain60 / from_high，不另算。原有的题材内分档保留，这一段是横向视图。
+    """
+    blocks = []
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        theme = str(row.get("theme") or "").strip()
+        lines = []
+        for st in row.get("stocks") or []:
+            if not isinstance(st, dict):
+                continue
+            if str(st.get("role") or "主攻").strip() != "补涨":
+                continue
+            name = str(st.get("name") or "").strip()
+            if not name:
+                continue
+            hit = pos.get(name.replace(" ", "")) or {}
+            bits = []
+            if hit.get("gain60"):
+                bits.append("60日 " + str(hit["gain60"]))
+            if hit.get("from_high"):
+                bits.append(high_position(hit["from_high"]))
+            lines.append("- **" + name + "**" + (" · " + " · ".join(bits) if bits else ""))
+        if not lines:
+            continue
+        blocks.append("**" + theme + "**" if theme else "**主线内未归题材**")
+        blocks.append("\n".join(lines))
+    if not blocks:
+        return []
+    head = [
+        _head(3, "", "主线低位补涨"),
+        "> 由模型从题材池完整成员里筛选：当日未涨停、距 60 日高点还有 5% 以上空间、"
+        "60 日涨幅不超 30%。不是第三方榜单。",
+    ]
+    return head + blocks
 
 
 def _ledger_lines() -> List[str]:
