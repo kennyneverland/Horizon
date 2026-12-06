@@ -2211,19 +2211,37 @@ def _save_zt_pool(payload: Dict[str, Any], date: str) -> None:
     rows = payload.get("em_zt") or []
     if not date or not rows:
         return
+    # 东财 pool 返回的是它自己的短字段（c/n/zdp/ltsz/hs/fund/fbt/lbt/zbc/lbc/hybk），
+    # 不是 code/name/boards 这类规范化名。2026-12-06 发现这里按规范化名取，
+    # 每一行都因缺 name 被过滤，写出的是 rows: []，逐只名单一直是空的。
+    # 两边都认：先取短名，取不到再退回规范化名，eastmoney 接口改字段也不至于再静默空。
+    field_map = (
+        ("pct", ("zdp", "pct")),
+        ("amount", ("amount",)),
+        ("float_mv", ("ltsz", "float_mv")),
+        ("turnover", ("hs", "turnover")),
+        ("seal_amount", ("fund", "seal_amount")),
+        ("first_seal", ("fbt", "first_seal")),
+        ("last_seal", ("lbt", "last_seal")),
+        ("open_times", ("zbc", "open_times")),
+        ("boards", ("lbc", "boards")),
+        ("sector", ("hybk", "sector")),
+    )
     slim = []
     for r in rows:
-        if not isinstance(r, dict) or not r.get("name"):
+        if not isinstance(r, dict):
             continue
-        slim.append(
-            {
-                k: r.get(k)
-                for k in ("code", "name", "pct", "amount", "float_mv", "turnover",
-                          "seal_amount", "first_seal", "last_seal", "open_times",
-                          "boards", "reason", "sector")
-                if r.get(k) not in (None, "")
-            }
-        )
+        name = r.get("n") or r.get("name")
+        if not name:
+            continue
+        item = {"code": str(r.get("c") or r.get("code") or "").strip(), "name": name}
+        for out_key, src_keys in field_map:
+            for src_key in src_keys:
+                val = r.get(src_key)
+                if val not in (None, ""):
+                    item[out_key] = val
+                    break
+        slim.append(item)
     try:
         ZT_DIR.mkdir(parents=True, exist_ok=True)
         (ZT_DIR / f"{date}.json").write_text(
