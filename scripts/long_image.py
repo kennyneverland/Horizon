@@ -77,6 +77,17 @@ body {{
   text-shadow: 0 1px 0 rgba(0,0,0,.08);
 }}
 .page-header .project-tagline, .page-header h2 {{ color: rgba(255,255,255,.92) !important; }}
+/* 早报的标题在 h2.project-tagline 里（晚报是 h1），两边字号要对齐，
+   否则同一套品牌条套上去，早报的标题明显小一号。 */
+.page-header .project-tagline {{
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+  letter-spacing: .5px;
+}}
+/* 早报 header 里夹着一个 View on GitHub 按钮，长图里没用还占一屏，
+   隐藏后品牌条才能直接接在标题下面。 */
+.page-header .btn, .page-header a.btn {{ display: none !important; }}
 /* 正文卡：所有内容装进一张米白卡，边缘留橙，长图才有版式感 */
 main, main.main-content, .main-content {{
   background: {HERMES_CREAM} !important;
