@@ -49,6 +49,8 @@ data/wechat_session.json
 data/fundamentals/
 data/priority_themes.json
 data/theme_streak.json
+# 本地跑任务的临时产物，不入库；CI 用显式 git add $paths，但手动 add -A 会把它带进去。
+outputs/
 
 docs/_posts/*.md
 
