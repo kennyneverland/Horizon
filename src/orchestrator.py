@@ -570,6 +570,21 @@ class HorizonOrchestrator:
             except Exception as exc:  # noqa: BLE001 - 落盘失败不影响出报
                 self.console.print(f"[yellow]Morning history skipped: {exc}[/yellow]")
 
+            # 4.8 候选池全量存档：入报的 33 条之外，被筛掉的几百条也留一份。
+            # 共振回查要按题材纵向找新闻，而 33 条是横向榜单，回答不了「这个题材
+            # 过去三天有没有新闻」。只存抓取源的事实字段，不存模型摘要。
+            try:
+                from .processing.news_pool import write_news_pool
+                write_news_pool(
+                    analyzed_items,
+                    _REPO_ROOT / "data" / "news_pool",
+                    today=today,
+                    analyzed=len(analyzed_items),
+                    console=self.console,
+                )
+            except Exception as exc:  # noqa: BLE001 - 落盘失败不影响出报
+                self.console.print(f"[yellow]News pool skipped: {exc}[/yellow]")
+
             for lang in self.config.ai.languages:
                 language_items = [
                     item for item in important_items
