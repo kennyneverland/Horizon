@@ -86,6 +86,7 @@ def load_pool(out_dir: Path, *, days: int = DEFAULT_NEWS_DAYS) -> List[Dict[str,
                 {
                     "date": day,
                     "title": str(item.get("title") or ""),
+                    "excerpt": str(item.get("excerpt") or ""),
                     "url": str(item.get("url") or ""),
                     "source": str(item.get("source") or item.get("profile") or ""),
                     "published_at": str(item.get("published_at") or ""),
@@ -110,21 +111,24 @@ def match_news(
     if not tokens:
         return []
     hits: List[Dict[str, Any]] = []
+    name = str(theme_name or "").strip()
     for item in items:
-        text = (item.get("title") or "")
-        if not text:
+        title = (item.get("title") or "")
+        excerpt = (item.get("excerpt") or "")
+        if not title and not excerpt:
             continue
         for token in tokens:
-            if token in text:
-                hit = dict(item)
-                hit["matched"] = token
-                # 核心词匹配比原名匹配宽，单独标记，
-                # 否则「量子」一个词兑来的新闻会被当成硬证据。
-                hit["match_kind"] = (
-                    "full" if token == str(theme_name or "").strip() else "loose"
-                )
-                hits.append(hit)
-                break
+            in_title = token in title
+            if not in_title and token not in excerpt:
+                continue
+            hit = dict(item)
+            hit["matched"] = token
+            # 标题命中可能是硬证据；正文命中一律 loose。
+            # 正文里提一句“量子科技”很常见，不能当硬证据。
+            hit["match_kind"] = "full" if (in_title and token == name) else "loose"
+            hit["in_title"] = bool(in_title)
+            hits.append(hit)
+            break
     hits.sort(key=lambda x: (x.get("date") or "", x.get("published_at") or ""), reverse=True)
     return hits
 
