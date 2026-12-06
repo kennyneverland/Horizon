@@ -770,14 +770,16 @@ def main() -> int:
     def _priority(name: str) -> tuple:
         entry = themes.get(name) or {}
         stamp = entry.get("fetched_at") or ""
-        # 名单内为 0，排在名单外之前。tier 仍是第一键：成员不全的题材
-        # 补涨候选是错的，比「覆盖面不够」更严重，不能被名单挤下去。
+        # 2026-12-06：grp 改为第一键、tier 退到第二。矩阵内题材的 Top 12
+        # 强度序只有重抓时才刷新，刷新节奏比「个别题材成员暂时不全」更值钱。
+        # 顽固 incomplete（页面自己截断）仍排最后：抓了也补不齐，占着名单内的
+        # 配额反而拖慢真正能刷新的题材。
         grp = 0 if _key(name) in prio else 1
-        if not is_incomplete(entry):
-            return (1, grp, stamp)
         if int(entry.get("miss_streak") or 0) >= STUBBORN:
             return (2, grp, stamp)
-        return (0, grp, stamp)
+        if not is_incomplete(entry):
+            return (grp, 1, stamp)
+        return (grp, 0, stamp)
 
     todo = sorted(rows, key=lambda r: _priority(r["name"]))
     if args.dry_run:
