@@ -712,4 +712,27 @@ Jaccard **0.279**。只挂芯片 50 只、只挂半导体 69 只。
 真实新闻池仍未落盘。上面是内存样本。同义表自身也只用 528 只票的缓存算过，
 票池扩大后自举结果会变（对数可能增多、也可能因成员分化而减少）。
 
+## 数据落盘清单（2026-12-06 清点）
 
+`data/` 下 64 个已跟踪文件。按保留方式分三类：
+
+**入库（CI 与本地都有）**：theme_pool、theme_crosswalk、
+industry_theme_map、analysis、cache_backup、zt_pool、theme_keywords、
+theme_aliases、mainline_map、market_history、opening、renqi、signals、
+calendar、focus_ledger、stock_concepts 分片。
+
+**不入库（`.gitignore`）**：concept_cache.json、fundamentals/、
+priority_themes.json。concept_cache 缺失时自举降级为 0 对，
+显式表仍生效，已验证不报错。
+
+**CI 生成并提交**：news_pool/、morning_history/、verify/、
+log/gate_shadow.jsonl。前两项之前漏在 workflow 的 `paths` 外，
+已修；news_pool 同时从 `.gitignore` 移除。
+
+### theme_from_limitup 的定位
+
+`data/theme_from_limitup/` 只有 `scripts/build_theme_from_limitup.py:43` 写，
+没有任何生产代码读，CI 也不跑这个脚本。
+它是手工研究工具的输出，不是流水线依赖。
+11-27 到 12-04 五天已入库存档，作为五天题材占比对比的证据；
+**CI 不会更新它**，新的一天要手工跑脚本再提交。
