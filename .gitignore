@@ -71,3 +71,4 @@ todo.txt
 # 一次性临时脚本（改文档或代码时用，不入库）
 t_*.py
 data/theme_from_limitup/  
+data/concept_cache.json
