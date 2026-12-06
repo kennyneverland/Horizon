@@ -1,38 +1,43 @@
 # 2026-12-07（周一）首跑验收清单
 
-首个影子记录日、首个真实验证日。逐项打勾，任一项不过先查原因，不要叠加改动（通用纪律第 2 条）。
+首个影子记录日、首个真实验证日。九项逐项打勾，任一项不过先查原因，不要叠加改动（通用纪律第 2 条）。
 
-## 1. 闸门影子记录（A 口径）
+## 九项
 
-- [ ] 日志里出现 `Gate shadow: N codes, M rows`
-- [ ] M 等于 `log/gate_shadow.jsonl` 当日新增行数
-- [ ] N 在几百量级；N 只有个位数 → 查 `metadata['ashare_themes']` 在 enrich 之后是否已被清空
-- [ ] 当日行数不应到万级；出现三万行说明又走了 `main()` 全池入口
-- [ ] `tier` 分布 unknown 应为 0（定稿 50% / 最多 3 个行业）；unknown > 0 说明跑的是旧 30% 参数
-- [ ] `log/gate_shadow.jsonl` 不在 git 跟踪内（`git status -s` 干净）
+| # | 检查项 | 通过标准 |
+| --- | --- | --- |
+| 1 | 影子记录行数一致 | 日志 `Gate shadow: N codes, M rows` 的 M 等于 `log/gate_shadow.jsonl` 当日新增行数 |
+| 2 | tier 分布 | 当日记录里 `unknown` 为 0 |
+| 3 | 当日量级 | 几十到几百行；到几千要查 items 数或题材数，不是成员数 |
+| 4 | jsonl 入库 | 已回仓库（`.gitignore` 无此项、早报 workflow 随归档提交）；**不再要求「不在跟踪」** |
+| 5 | board_theme_map | 三档（strong／partial／weak）都出现，`unmatched` 不再压倒性 |
+| 6 | 空值写法 | 缺值写 `null`，不写 `0` |
+| 7 | 回验样本落盘 | `data/verify/2026-12-07.json` 生成，rows 数等于当日 focus 票数 |
+| 8 | verify 日志 | 出现 `verify: 落盘 N 只`，N=0 也要有这行 |
+| 9 | 另两行日志 | `from_high:` 与 `fund_note:` 都出现，哪怕都是 0 |
 
-## 2. 晚报 board_theme_map
+## 逐项说明（不过时查什么）
 
-- [ ] 行业层已上线（`data/industry_theme_map.json`）：unmatched 应只剩业绩／持仓／区域类（如业绩预降、基金重仓、深圳本地），这类本就不该映射，不是故障
-- [ ] 三档都有输出，且 **unmatched 占比是否仍然压倒性**（crosswalk 只覆盖 8/759 个题材，其余全进 unmatched，属已知缺口、不是当日故障）
-- [ ] 若因无浏览器没产出，在清单上显式写「未验证」，不能留空当作通过
-- [ ] 输出与当日盘面对得上，不是渲染残留
+**1. 行数一致**。M 是落盘行数，不是去重票数，两者对不上说明日志和写盘脱节。N 只有个位数 → 查 `metadata['ashare_themes']` 在 enrich 之后是否已被清空。
 
-## 3. 空值处理
+**2. tier 分布**。`unknown > 0` 说明跑的是旧 30% 参数（定稿是 50% ／ 最多 3 个行业）。
 
-- [ ] 东财限流导致取不到的数，ledger 里不能是 0 或空串；晚报侧缺值为 null（post_market.py:1444 约定）
-- [ ] 早报侧 gain10 缺值为空字符串 + gain10_ok=False（price_stage.py:164-171），属既定降级，不需改
+**3. 当日量级**。到万级、三万行说明又走了 `main()` 全池入口，不是题材层。成员上限已锁在 `enricher.py:67` 的 `MEMBER_LIMIT=5`，所以量级异常先看 items 数和题材数。
 
-## 4. data/verify 落盘（晚报后）
+**4. jsonl 入库（口径已反转，最容易误判）**。最初清单写的是「不在 git 跟踪」，那时为了清理 3 MB 全池基线才加进 `.gitignore`；后来 `b32fab3` 把它改回入库，改由 `daily-summary.yml:152` 的 `paths` 随归档自动提交。所以现在查 `git ls-files log/gate_shadow.jsonl` 应该**有结果**。照旧句去查会得出相反结论。
 
-- [ ] `data/verify/2026-12-07.json` 存在
-- [ ] rows 数等于当日 `summary["focus"]` 的票数（按 code 去重后）
-- [ ] 四个字段非空：net／net_pct_fmcap／vol_ratio／turnover
-- [ ] 若文件没生成，看 stderr：`verify: 落盘 N 只` 的 N>0 说明写盘正常；N=0 是 focus 里没票（上游空），与写入失败要分开判断
-- [ ] `data/verify` 已随 market history 步骤提交入库（`post-market.yml:351` 的 `$paths`），第二天能从仓库取到
-- [ ] 影子记录 36,125 与 pool 36,128 差的 3 条：确认是不是 3 个成员没有六位代码
+**5. board_theme_map**。行业层已上线（`data/industry_theme_map.json`），unmatched 应只剩业绩／持仓／区域类（业绩预降、基金重仓、深圳本地等），这类本就不该映射，不是故障。crosswalk 只覆盖 8/759 个题材，其余进 unmatched 属已知缺口。若因无浏览器没产出，在清单上显式写「未验证」，不能留空当作通过。
 
-## 5. 收尾
+**6. 空值写法**。东财限流导致取不到的数，ledger 里不能是 0 或空串；晚报侧缺值为 `null`（`post_market.py:1444` 约定）。早报侧 gain10 缺值为空字符串 + `gain10_ok=False`（`price_stage.py:164-171`），属既定降级，不需改。空串、0、null 三种写法在 `--eval` 里落到的组不一样，0 会被当真实数值参与分档。
+
+**7. 回验样本落盘**。rows 数等于当日 `summary["focus"]` 的票数（按 code 去重后），不只是「文件存在」。
+
+**8. verify 日志**。`verify: 0 只` 和整行缺失是两回事：前者是 focus 里没票、`_save_verify_rows` 走到了；后者是函数根本没被调用，属接线问题。
+
+**9. 另两行日志**。`from_high: 0 只（无面板票）` 与 fund_note 都要出现。fund_note 三档字样分开记：`业绩面板拉取失败`（数据源问题，换源或重试）、`fundamentals 未就绪`（import 挂了，代码问题）、`业绩面板为空`（当天没数据，正常）。
+
+## 收尾
 
 - [ ] `scripts/version_table.py --check` 一致
 - [ ] 数据、功能、文档分三次提交，commit message 写明文件与行号
+- [ ] 影子记录 36,125 与 pool 36,128 差的 3 条：确认是不是 3 个成员没有六位代码
