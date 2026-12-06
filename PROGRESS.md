@@ -209,7 +209,7 @@
 
 ## 19. 主营关键词词典第一版（2026-12-05，助手把关）
 
-- 脚本 `scripts/build_theme_keywords.py`：从 `log/member_profiles_audit.json` 抽 2–4 gram 产品词，按「题内频次/全样本频次」打分，候选写到 `log/theme_keyword_candidates.json`（草稿），不覆盖正式表。
+- 脚本 `scripts/build_theme_keywords.py`：从 `log/member_profiles_audit.json` 抽 2–4 gram 产品词，按「题内频次/全样本频次」打分，候选写到 `log/theme_keyword_candidates.json`（草稿）。2026-12-06 已删除该脚本：emit() 里 if 语句缺语句体，整脚本编译失败；且它确实会 DICT.write_text() 覆盖正式表，与“不覆盖正式表”的说法不符。现行实现是 scripts/mine_theme_terms.py。
 - 自动把关：剔除 STOP、全样本 top20 噪音词、通用词（服务/产品/业务/材料/智能/综合/数字/收入/技术/开发/解决方案等），以及被更长词包含的 2 字截断词。
 - 人工复核：17 个题材出词，只留 8 组——苹果概念、工业母机、半导体设备、云计算、汽车芯片、数据确权、环保、金属回收。剔除原因是样本污染：数字水印→电缆、金属铜→拆解、基金增仓/社保新进→封装，属题材与主营本就无关或非产业型题材。
 - 局限：语料仅 190 只（每题材 3 只命中），稀土永磁类样本里没有磁材企业，正海磁材等误判本轮无法救回；需先跑全量 member_profiles 缓存再重抽。
@@ -220,8 +220,8 @@
 - 结果：533 个题材出词（覆盖 759 的 70%）。印制电路板→印制电路板/PCB/覆铜板/铜箔，CPO概念→印制电路板/光模块/光通信产品，均正确。
 - 已知缺口：稀土永磁、磁性材料 无词——成员各自主营不同（正海钕铁硼、金力磁钢、银河永磁体），没有共同产品词，单家词被「至少 2 家共现」规则滤掉。这类题材需另加人工别名（钕铁硼/永磁体/铁氧体→磁性材料），不能靠自动抽取。
 - 旧脚本 `build_theme_keywords.py` 的 n-gram 版本作废，不再使用。
-- 2026-12-05 人工别名落地：新建 `data/theme_keywords_manual.json`，22 组同义不同词的题材（稀土永磁/磁性材料→钕铁硼·永磁·磁钢·磁体·铁氧体；MLCC→陶瓷电容·片式多层·瓷介；固态电池；人形机器人；光伏；风电；创新药；军工电子 等）。
-- 合并规则：manual 词排在前面（不被自动噪声挤出），自动词仅补位，每组上限 8 词；带 `manual: true` 标记。合并后题材数 533→546。
+- 2026-12-05 人工别名落地：新建 `data/theme_keywords_manual.json`，37 组同义不同词的题材（稀土永磁/磁性材料→钕铁硼·永磁·磁钢·磁体·铁氧体；MLCC→陶瓷电容·片式多层·瓷介；固态电池；人形机器人；光伏；风电；创新药；军工电子 等）。
+- 合并规则：manual 词排在前面（不被自动噪声挤出），自动词仅补位，每组上限 8 词；带 `manual: true` 标记。合并后题材数 533→546；12-06 终值 633 个题材（759 的 83.4%），其中 37 组带 manual 标记。
 - 残留：自动词仍有题材污染（固态电池混入「纺织服装」），属题材成员本身不纯，不是词表问题，留给闸门的 carrier 档处理。
 - 2026-12-05 关键发现：`theme_tier_audit.py` 之前用题材名自身的 n-gram（`grams(theme)`）匹配主营，新建的题材词表根本没接入，所以两次回测数字完全一样。
 - 已改为词表优先：`TERMS.get(theme) or grams(theme)`，未覆盖的题材回退 n-gram。
@@ -279,6 +279,7 @@
 - 验证：record([688981,300127,600519], 2026-12-05-test) → 19 条记录；茅台在「超级品牌」=carrier，「电商概念/乡村振兴」=drop，判定合理。
 - 接入方式：选股产出候选票后加一行 `from gate_shadow import record; record(codes, date)` 即可，不改变任何推荐结果。
 - 2026-12-05 定位完成：候选票产出点在 `src/ai/enricher.py` 的 `_attach_members`→`_rank_members`（名单在 `_suppress_negative_members` 之后才定稿），接入点在 `src/orchestrator.py` 的 `_record_gate_shadow`（`enrich_batch` 返回之后调用）。实现迁到 `src/ai/gate_shadow.py`，`scripts/gate_shadow.py` 改为薄封装。
+- 2026-12-06 现状核对：data/theme_keywords.json version 3、633 组覆盖 633 个题材；data/industry_theme_map.json 1.79MB 为东财行业与题材的共现表。
 
 
 ## 早报与晚报状态汇总（截至 2026-12-05，交接用）
