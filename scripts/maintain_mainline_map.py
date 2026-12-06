@@ -4,8 +4,10 @@
 设计原则（2026-12-06 用户拍定）：不靠人眼看像不像，靠可复现的规则。
 
 入表规则：
-  R1  行名 == 题材名                          -> 挂，conf 1.00
-  R2  行名 ⊂ 题材名（华为⊂华为欧拉）           -> 挂，conf 0.90
+  R0  行名带括号时，括号内与括号外都当别名参与字面匹配
+      （数字经济(量子科技) → 别名 数字经济 / 量子科技）
+  R1  别名 == 题材名                          -> 挂，conf 1.00
+  R2  别名 ⊂ 题材名（军工 ⊂ 军工电子）           -> 挂，conf 0.90
   R3  线的成员落在该题材里的比例 >= 0.60        -> 挂，conf = 该比例
   R4  比例 0.30~0.60                           -> 挂但打 low_conf，进观察名单
   R5  其余                                    -> 不挂
@@ -16,7 +18,7 @@ R3 的方向是「线的成员有多少在该题材里」，不是反过来：
 反向算会把 VPN 抬到 1.00（VPN 全在算力里），这是 2026-12-06 实测踩到的假阳性。
 也不能用并集指纹：线挂了 30 个题材时并集会膨胀，任何小题材都能被覆盖 100%。
 
-线的成员来源：池里有同名题材就用它，否则用该线已挂题材的成员并集（如「华为」）。
+线的成员来源：池里有同名题材（或别名）就用它，否则用该线已挂题材的成员并集。
 两者都没有时（池里无此名且无已挂题材）只能靠 R1/R2 字面命中，脚本会提示。
 
 用法：
@@ -41,6 +43,19 @@ OV_STRONG = 0.60
 OV_WEAK = 0.30
 
 
+def aliases(line):
+    """行名及其括号内/外变体，长名在前。"""
+    out = [line]
+    for lp, rp in (('(', ')'), ('（', '）')):
+        if lp in line and rp in line:
+            head, tail = line.split(lp, 1)
+            inner = tail.rsplit(rp, 1)[0]
+            for piece in (head.strip(), inner.strip()):
+                if piece and piece not in out:
+                    out.append(piece)
+    return out
+
+
 def codes_of(obj):
     out = set()
     for m in (obj or {}).get('members') or []:
@@ -51,23 +66,26 @@ def codes_of(obj):
 
 
 def line_members(line, themes, anchored):
-    """线自身的成员指纹：优先同名题材，其次已挂题材并集。"""
-    if line in themes:
-        c = codes_of(themes.get(line))
-        if c:
-            return c, 'pool'
+    """线自身的成员指纹：优先同名/别名题材，其次已挂题材并集。"""
+    for al in aliases(line):
+        if al in themes:
+            c = codes_of(themes.get(al))
+            if c:
+                return c, 'pool:' + al
     acc = set()
     for t in anchored:
         acc |= codes_of(themes.get(t))
     return acc, ('anchored' if acc else 'none')
 
 
-def decide(line, name, themes, lc):
+def decide(line, name, themes, lc, alts):
     """返回 (conf, rule) 或 (0, None)。"""
-    if line == name:
-        return 1.0, 'R1_exact'
-    if line in name:
-        return 0.90, 'R2_contains'
+    for al in alts:
+        if al == name:
+            return 1.0, 'R1_exact'
+    for al in alts:
+        if al in name:
+            return 0.90, 'R2_contains'
     if not lc:
         return 0.0, None
     tc = codes_of(themes.get(name))
@@ -83,11 +101,12 @@ def decide(line, name, themes, lc):
 
 def run_for_line(line, themes, taken, anchored):
     lc, src = line_members(line, themes, anchored)
+    alts = aliases(line)
     rows = []
     for name in themes:
         if name in taken:
             continue
-        conf, rule = decide(line, name, themes, lc)
+        conf, rule = decide(line, name, themes, lc, alts)
         if not conf:
             continue
         rows.append({'theme': name, 'conf': conf, 'rule': rule})
@@ -114,9 +133,10 @@ def main(argv):
     if one:
         anchored = set(lines.get(one) or [])
         rows, src, n = run_for_line(one, themes, taken, anchored)
-        print('=== %s   fingerprint=%s(%d codes)   candidates %d' % (one, src, n, len(rows)))
+        print('=== %s   aliases=%s   fingerprint=%s(%d codes)   candidates %d' % (
+            one, aliases(one), src, n, len(rows)))
         if src == 'none':
-            print('    [池中无同名题材、表里也无已挂题材，只能靠 R1/R2 字面命中]')
+            print('    [池中无同名/别名题材、表里也无已挂题材，只能靠 R1/R2 字面命中]')
         for r in rows[:30]:
             print('  %.2f  %-20s %s' % (r['conf'], r['theme'], r['rule']))
         return 0
@@ -149,7 +169,7 @@ def main(argv):
         weak = [r for r in rows if r['rule'] == 'R4_low_conf']
         hot = sum(1 for v in hist['lines'].get(line, {}).values() if v)
         print('')
-        print('--- %-20s hot %d/%d  fp=%s(%d)  strong %d  weak %d' % (
+        print('--- %-22s hot %d/%d  fp=%s(%d)  strong %d  weak %d' % (
             line, hot, len(hist['lines'].get(line, {})), src, n, len(strong), len(weak)))
         for r in strong[:10]:
             print('      %.2f  %-18s %s' % (r['conf'], r['theme'], r['rule']))

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T14:02:01",
+ "updated": "2026-12-06T14:08:22",
  "snapshot_built": "12-04",
  "unmapped": [
   "事件驱动",
@@ -17,8 +17,14 @@
   {
    "line": "数字经济(量子科技)",
    "hot_days": 1,
-   "fingerprint": "none",
-   "strong": [],
+   "fingerprint": "pool:数字经济",
+   "strong": [
+    {
+     "theme": "量子科技",
+     "conf": 1.0,
+     "rule": "R1_exact"
+    }
+   ],
    "weak": []
   },
   {
