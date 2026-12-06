@@ -1,0 +1,32 @@
+{
+ "updated": "2026-12-06T14:02:01",
+ "snapshot_built": "12-04",
+ "unmapped": [
+  "事件驱动",
+  "数字经济(量子科技)",
+  "未归类"
+ ],
+ "rows": [
+  {
+   "line": "事件驱动",
+   "hot_days": 9,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": []
+  },
+  {
+   "line": "数字经济(量子科技)",
+   "hot_days": 1,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": []
+  },
+  {
+   "line": "未归类",
+   "hot_days": 10,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": []
+  }
+ ]
+}

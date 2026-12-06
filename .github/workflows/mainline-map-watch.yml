@@ -1,0 +1,55 @@
+# 每日跟进 lianban 矩阵新行名：发现 → 按规则定映射 → 写回正式表 → 提交。
+#
+# 为什么是独立 workflow：mainline-matrix.yml 是抓取链路，正在首跑验收期，
+# 不往里叠东西。这里只消费它产出的 data/mainline_snapshot.json。
+#
+# 时间：矩阵 18:10 定版，这里 20:10 跑，留两小时给它跑完并 push。
+# 判定规则全部写在 scripts/maintain_mainline_map.py 的注释里，不靠人眼看。
+name: Mainline Map Watch
+
+on:
+  schedule:
+    - cron: '10 12 * * 1-5'
+  workflow_dispatch:
+
+concurrency:
+  group: mainline-map-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Map new matrix rows by rule
+        run: python scripts/maintain_mainline_map.py --apply
+
+      - name: Validate every mapped theme exists in pool
+        run: python scripts/check_mainline_map.py
+
+      - name: Commit if the map changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/mainline_map.json log/mainline_map_pending.json log/mainline_lines_history.json
+          if git diff --cached --quiet; then
+            echo "no new rows, map unchanged"
+            exit 0
+          fi
+          git commit -m "chore(mainline): auto-map new matrix rows
+
+scripts/maintain_mainline_map.py --apply
+rules R1 exact / R2 contains / R3 members>=0.60 / R4 low_conf 0.30-0.60"
+          git pull --no-rebase origin main
+          git push origin main
