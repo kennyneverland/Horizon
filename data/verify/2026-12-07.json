@@ -1,0 +1,136 @@
+{
+ "rows": [
+  {
+   "date": "2026-12-07",
+   "name": "古井贡酒",
+   "code": "000596",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-07",
+   "name": "今世缘",
+   "code": "603369",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-07",
+   "name": "平高电气",
+   "code": "600312",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-07",
+   "name": "地铁设计",
+   "code": "003013",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-07",
+   "name": "波长光电",
+   "code": "301421",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-07",
+   "name": "兴图新科",
+   "code": "688081",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-07",
+   "name": "青海春天",
+   "code": "600381",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-07",
+   "name": "皇台酒业",
+   "code": "000995",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-07",
+   "name": "创新医疗",
+   "code": "002173",
+   "bucket": "活跃",
+   "net": "+1.27 亿",
+   "net_pct_fmcap": "+1.67%",
+   "vol_ratio": "2.26",
+   "turnover": "20.80%",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-07",
+   "name": "华宝股份",
+   "code": "300741",
+   "bucket": "活跃",
+   "net": "+8181 万",
+   "net_pct_fmcap": "+0.68%",
+   "vol_ratio": "0.98",
+   "turnover": "2.74%",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-07",
+   "name": "电科网安",
+   "code": "002268",
+   "bucket": "活跃",
+   "net": "+2.45 亿",
+   "net_pct_fmcap": "+1.56%",
+   "vol_ratio": "5.73",
+   "turnover": "19.27%",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-07",
+   "name": "神州信息",
+   "code": "000555",
+   "bucket": "活跃",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  }
+ ]
+}
