@@ -441,17 +441,9 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
     title = labels.get("title") or "今日建议关注题材"
 
     lines = [f"### {title}", ""]
-    # 这一块讲的是「上一场收盘之后该怎么看」，不是今天盘面的读数。晚报的「当日」
-    # 到了早报已经变成前一天，不写明来源日期，读者会拿它去对今天的涨停。
-    source = str(result.get("source_date") or "")
-    if source:
-        try:
-            short = _date.fromisoformat(source).strftime("%m-%d")
-        except ValueError:
-            short = source
-        # 表头固定用这句，不随三态标记变化：它说的是「这一块讲的是昨晚的判断」，
-        # 三态标记只补「今天有没有增量」，不改这句话的适用性。
-        lines.extend([f"*据 {short} 晚报，〔〕内为今日新闻的回验*", ""])
+    # 这一块讲的是「上一场收盘之后该怎么看」，不是今天盘面的读数。固定写明来源是
+    # 前一交易日的晚报；不写具体日期，读者要知道的是「这不是今天的盘面」。
+    lines.extend(["*基于前一交易日 Kenny's Horizon 晚报盘面分析*", ""])
     order = ["主线", "活跃", "潜伏"]
     grouped: Dict[str, List[Dict[str, Any]]] = {name: [] for name in order}
     for row in rows:
