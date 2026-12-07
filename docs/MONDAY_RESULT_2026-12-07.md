@@ -126,3 +126,49 @@ strong／partial／weak／unmatched 四个词出现次数均为 0。
 
 loose 占比补不回来：`data/news_pool/2026-12-07.json` 生成在早报 runner 上，
 没提交，实例销毁后文件已不存在。只能从 12-08 开始记。
+
+## 收口（同日晚）：第 5 项通过，第 6 项根因已修
+
+### 5. board_theme_map — 通过
+
+它不渲染到页面，只进 AI 上下文（`post_market.py:2847`）。本地用当日数据
+复现 `_board_theme_map()`，结果：
+
+| 档位 | 数量 |
+| --- | --- |
+| strong | 5 |
+| partial | 18 |
+| weak | 1 |
+| unmatched | 7 |
+
+三档都出现，unmatched 7 个是融资融券、基金重仓、保险重仓、股权激励、
+业绩预升、社保重仓、深圳本地——全是业绩／持仓／区域类，本就不该映射，
+符合清单判据。先前「未产出」是找错了地方：它本来就不进 `market_history`，
+也不上页面。
+
+### 6. 空值写法 — 根因已修（当日仍无法核对）
+
+台账从 **12-04 起就没再写入**（11 月连续 8 条，12 月只到 12-03）。
+
+根因：`src/processing/focus_ledger.py` 在 `record()` 里调 `logger.warning`，
+但文件既没 `import logging` 也没定义 `logger`。只要 AI 返回了三类判断，
+`role_counts` 非空，就抛 `NameError`，整条台账写不进去。
+
+为什么三天没发现：`post_market.py` 把异常吞进 `payload["errors"]`，
+而那段统一打印（L5331）在 ledger 调用（L5360）**之前**，之后追加的
+永远看不到。
+
+修法：补 `import logging` 与 `logger = logging.getLogger(__name__)`；
+ledger 异常当场 `print` 到 stderr。
+
+验证：带三类判断的 payload 跑 `record()`，修复前抛 `NameError`，
+修复后输出 `Focus roles: {补涨: 1, 龙头: 1}` 并成功写入
+（lianban 3 组 + model 2 组）。
+
+12-07 当日的 model 三类是 AI 输出，没落盘就没了，不伪造补录；
+空值写法的核对从 12-08 开始。
+
+### 十项终态
+
+通过 7 项（2、3、4、5、7、8、9），部分通过 1 项（10，loose 基线永久缺失），
+不通过 1 项（1，代码已修，当日数为修复前），待重跑核对 1 项（6）。
