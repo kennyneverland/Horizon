@@ -1044,8 +1044,7 @@ def _reconcile_flow_pct(payload: Dict[str, Any]) -> None:
         chg = str(item.get("chg") or "").strip()
         if name and chg:
             chg_of[name] = chg
-    if not chg_of:
-        return
+    # 不在这里 return：龙虎榜为空时下面第二级还要用日线对。
     flows = (payload.get("extra") or {}).get("flows") or {}
     fixed: List[str] = []
     for label, rows in flows.items():
@@ -1061,9 +1060,33 @@ def _reconcile_flow_pct(payload: Dict[str, Any]) -> None:
                 continue
             fixed.append(f"{name} {row.get('pct')}→{ref}")
             row["pct"] = ref
+    # 第二级：没上龙虎榜的票，用我们自己的日线对。
+    # 2026-12-07 中国长城在净额表里 +1.51%、在人气榜 +2.68%，行情实测 +2.68%。
+    # 同一列其余个股全部正确，只错这一行，是源站单只快照取错，
+    # 而它没上龙虎榜，上一级对不到，就这么漏到页面上。
+    codes = _name_code_map(payload)
+    for label, rows in flows.items():
+        if "个股" not in str(label):
+            continue
+        for row in rows or []:
+            name = str(row.get("name") or "").replace(" ", "")
+            if not name or name in chg_of:
+                continue
+            code = codes.get(name)
+            if not code:
+                continue
+            hit, _reason = price_stage.stage(code)
+            if not hit:
+                continue
+            cur, want = _num(row.get("pct")), _num(hit.get("today"))
+            if cur is None or want is None or abs(cur - want) <= 0.3:
+                continue
+            fixed.append(f"{name} {row.get('pct')}→{hit['today']}")
+            row["pct"] = hit["today"]
+
     if fixed:
         print(
-            "flow pct 与龙虎榜不一致，已按龙虎榜统一：" + " · ".join(fixed),
+            "flow pct 与龙虎榜/日线不一致，已统一：" + " · ".join(fixed),
             file=sys.stderr,
         )
 
