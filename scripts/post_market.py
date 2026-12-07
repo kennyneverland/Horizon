@@ -1426,7 +1426,18 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - indices 是六个分类指数当日涨跌。重点在它们的离散度：科创50 涨而创业板跌，说明资金在换方向，不是普跌。
 - breadth 是当日宽度；breadth_history.today 是同一批指标，pct_rank_60d 是它在近 60 个交易日里的分位（0-100，越高表示该指标在窗口内越高）。方向不同：up_ratio、turnover、above_ma20 越高越好；new_low_63 与 stage4（处于下跌阶段的个股占比）越高越差。
 - 成交额在 breadth_history.today 里有三个口径：turnover_yi 是当日成交额，turnover_ma20_yi 是 20 日均值，turnover_vs_ma20_x 是两者倍数（大于 1 是放量，小于 1 是缩量），turnover_vs_ma20_pct 是同一事的百分数（只能写「高于 20 日均 X%」，不得写成倍数）。pct_rank_250d.turnover 是当日成交额在近 250 个交易日的分位，pct_rank_250d.turnover_ma20 是 20 日均值自身的分位，pct_rank_250d.window 是实际取到的交易日数——window 不到 250 时，只能写「近 window 个交易日」，不得写「近一年」。两个分位的档位规则与 60 日分位相同：20–80 只能写中性区间或直接报分位，≥90 或 ≤10 才能说极端。两个窗口对不上时（如 60 日中性而 250 日极低），写成两个并列事实，不得只拿对自己结论有利的那一个。
-- industry_lines[].delta_1d 是与前一交易日的差，delta_3d 是与前三个交易日均值的差。差值已经算好，不要再自己减。
+- industry_lines[].delta_1d 是与前一交易日的差，delta_3d 是与前三个交易日均值的差。
+- 宽度指标的措辞（2026-12-07 新增）：
+  - 涨跌比、封板率这类比率，除了报当日值与分位，必须同时交代与前一日的变化方向和幅度。
+    12-07 涨跌比 28.6%、前一交易日 8.3%，一天回升 3.4 倍，写成「处 60 日中性区间」
+    把最重要的修复信号抹平了。分位在 20–80 只能说中性，但值本身的变化要写出来。
+  - 「近 N 日均值」只有在确实读到 N 个交易日时才能用；窗口不足就只写当日与前一日两个点。
+    12-07 写「华为概念近 3 日均值下降 9 家」，实际是 12 家降到 3 家，库里只有 3 天数据。
+  - 两个指标同向变化时不要用「形成矛盾」：12-07 涨停增、跌停减是同一个方向。
+    要说的是绝对水平——跌停 42 只仍远高于 12-03 的 15 只。
+  - 资金板块名只能取自 money_flow 里实际出现的行。12-07 写了「主力资金流出专精特新」，
+    但当日流出榜前七是机械行业、国防军工、化工行业、军工航天、重组概念、华为概念、大飞机，
+    没有专精特新。差值已经算好，不要再自己减。
 - share_of_all_limit_up_pct 是集中度，不是强度。sector_strength_pct 是板块当日涨跌幅：涨停家数多而板块在跌，是个股突围，不是板块行情。
 - relay 衡量接力还赚不赚钱，不衡量今天强不强。
 - next_day_base_rate 是第三方信源用历史样本算出的基准率，不是预测。四组数口径各不相同，不可相加，也不可并排比大小：
@@ -1817,6 +1828,21 @@ def _theme_watch(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "sector": row.get("sector") or "",
             }
 
+    # 补涨票不在三张面板里，位置从 mainline_pullback 补进来，
+    # 否则页面上它们只有名字、没有 60 日涨幅与距高点。
+    for theme, rows in (payload.get("mainline_pullback") or {}).items():
+        for r in rows or []:
+            key = str(r.get("name") or "").replace(" ", "")
+            if not key or key in pos:
+                continue
+            pos[key] = {
+                "panel": "主线低位补涨",
+                "gain60": r.get("gain60"),
+                "from_high": r.get("from_high"),
+                "today": r.get("today"),
+                "sector": theme,
+            }
+
     lines = _day_lines(payload)
     names = [x.get("name") or "" for x in lines]
     em_pool = _em_members(payload, names)
@@ -1947,6 +1973,11 @@ PULLBACK_SCAN_LIMIT = 80
 # 补涨的位置口径：距 60 日高点至少 -5%，60 日涨幅不超过 +30%。
 PULLBACK_FROM_HIGH = -5.0
 PULLBACK_GAIN60 = 30.0
+# 2026-12-07：候选当天不能是大跌的。原来只排涨停，结果北纬科技（002148）
+# 当日跌停 -10.01%、5 日 -26.59%，因为 60 日还留着 +25.2%，被选成「低位补涨」。
+# -5% 是先挡住的保守值，不是验证过的线；每日跑完会把当日涨跌幅分布
+# 打一行到 stderr，攒够样本再定线。
+PULLBACK_TODAY_FLOOR = -5.0
 # 矩阵题材名与题材池口径不同的，显式给候选，按序试。没列到的走同名与包含匹配。
 _THEME_ALIAS = {
     "光刻机（胶）": ("光刻机", "光刻胶", "光刻"),
@@ -2014,6 +2045,17 @@ def _pct_num(text: Any) -> Optional[float]:
     return float(hit.group(0)) if hit else None
 
 
+def _pullback_cached(payload: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
+    """算一次、同时落 payload。
+
+    渲染时 _fill_focus_position 的 pos 只覆盖三张面板各前 5 只，补涨票
+    来自题材池完整成员，不把结果留在 payload 上就只能印出一个名字。
+    """
+    if "mainline_pullback" not in payload:
+        payload["mainline_pullback"] = _pullback_candidates(payload)
+    return payload["mainline_pullback"]
+
+
 def _pullback_candidates(payload: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
     """当日主线题材 → 题材池完整成员里过筛的补涨候选。
 
@@ -2063,13 +2105,21 @@ def _pullback_candidates(payload: Dict[str, Any]) -> Dict[str, List[Dict[str, An
             g60 = _pct_num(hit.get("gain60"))
             if fh is None or g60 is None:
                 continue
-            if fh <= PULLBACK_FROM_HIGH and g60 <= PULLBACK_GAIN60:
+            td = _pct_num(hit.get("today"))
+            if td is None:
+                continue
+            if (
+                fh <= PULLBACK_FROM_HIGH
+                and g60 <= PULLBACK_GAIN60
+                and td >= PULLBACK_TODAY_FLOOR
+            ):
                 rows.append(
                     {
                         "name": name,
                         "code": code,
                         "from_high": hit.get("from_high"),
                         "gain60": hit.get("gain60"),
+                        "today": hit.get("today"),
                     }
                 )
         print(
@@ -2174,6 +2224,10 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
         # 龙虎榜、三张模板、监管异动：都是当日快照，不留就永远判不了「连续」。
         "lhb": lhb_rows,
         "filter": screeners,
+        # 2026-12-07：宽度指标以前只喂给模型、不落盘，导致正文里的
+        # 「涨跌比处 60 日中性区间」「下跌阶段占比创 60 日极端高位」永远无法复核。
+        # 这里把 breadth 整块（含 pct_rank_60d）存进 market_history。
+        "breadth": (payload.get("extra") or {}).get("breadth") or {},
         "regulatory": regulatory,
         # 387 个概念板块的当日涨跌幅，判板块走强走弱用。
         "strength_all": strength_all,
@@ -2848,7 +2902,7 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         "strength_trend": _strength_trend(_payload_date(payload), days=5),
         "today_themes": themes,
         "theme_watch": theme_watch,
-        "mainline_pullback": _pullback_candidates(payload),
+        "mainline_pullback": _pullback_cached(payload),
         "money_flow": flows,
         "candidates": screeners,
         "overseas": overseas,
