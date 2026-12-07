@@ -1280,7 +1280,7 @@ class DailySummarizer:
                 index=index,
             )
             if theme_block:
-                lines.extend(["", f"「{labels['themes']}」\n\n{theme_block}"])
+                lines.extend(["", theme_block])
 
         sources = artifact.sources if artifact else []
         if sources:
