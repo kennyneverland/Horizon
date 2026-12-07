@@ -151,7 +151,7 @@ def _focus_line(theme: dict) -> str:
 
     读者要的是「这条线最近被点了几次、连续几天、强度多少」，不是内部状态词。
     强度分是 10 个交易日的指数衰减累加（0.8^距今天数 × 档位权重），
-    分数本身对读者是黑盒，所以只印它在窗口内的排名；排名是相对位置，不需要阈值也能读。
+    分数本身对读者是黑盒，所以只印它在窗口内的百分位；百分位是相对位置，不需要阈值也能读。
     """
     try:
         score = float(theme.get("focus_score") or 0)
@@ -171,14 +171,27 @@ def _focus_line(theme: dict) -> str:
         full = 0.0
         rank = total = 0
     bits: list[str] = []
+    # 次数直接写成天数，并把两个极端翻译成人话：9 次和 1 次
+    # 对读者是同一个格式的两个数字，不翻译就看不出差别。
     if window and days:
-        bits.append(f"近{window}个交易日出现{days}次")
+        if days >= window * 0.8:
+            bits.append(f"{window}个交易日被点名{days}次（几乎每天）")
+        elif days == 1:
+            bits.append(f"{window}个交易日仅被点名1次")
+        else:
+            bits.append(f"{window}个交易日被点名{days}次")
     elif days:
-        bits.append(f"出现{days}次")
+        bits.append(f"被点名{days}次")
     if streak >= 2:
         bits.append(f"连续{streak}日")
     if rank and total:
-        bits.append(f"强度在{total}个题材中排第{rank}")
+        # 印百分位而不是“第 4/48”：48 是窗口内被点名过的题材总数，
+        # 不是主线题材数，写出来会被误读成“在主线里比”。
+        pct = rank / total * 100
+        if pct <= 50:
+            bits.append(f"强度居前{pct:.0f}%")
+        else:
+            bits.append(f"强度居后{100 - pct:.0f}%")
     elif full > 0:
         bits.append(f"强度 {score:.2f}/{full:.2f}")
     if not bits:
