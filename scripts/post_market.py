@@ -4286,6 +4286,25 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         "hit": len(rows),
     }
     rows.sort(key=lambda r: -r["value"])
+
+    # 主表只收「有涨停的题材」（themes 来自主连板矩阵），普跌日必然全负。
+    # 2026-12-07 白酒、酒店餐饮、食品饮料、贵金属当日逆势领涨，一条都没进表，
+    # 而「明日关注」又推荐了酿酒——两处自相矛盾。全量板块已经在上面落盘，
+    # 这里单独补一段「当日涨幅前列」，与主表分开展示，不混入 strength_em。
+    _top_rows: List[Dict[str, Any]] = []
+    if all_boards:
+        _hit = {str(r.get("matched") or "") for r in rows}
+        _cand = [
+            {"name": str(b.get("name") or ""), "pct": b.get("pct")}
+            for b in all_boards
+            if str(b.get("name") or "") and str(b.get("name") or "") not in _hit
+        ]
+        _top_rows = _strength_sorted(_cand)[:6]
+        payload.setdefault("extra", {})["strength_top"] = _top_rows
+        print(
+            f"strength: 当日涨幅前列 {len(_top_rows)} 条已落盘",
+            file=sys.stderr,
+        )
     # 一行汇总写进日志：核对同花顺与东财的差异时，grep 一次就能看到每条主线
     # 落到了哪个板块、取的是多少、用的哪家口径。
     print(
@@ -4334,6 +4353,21 @@ def _strength_note(payload: Dict[str, Any]) -> List[str]:
         return []
     if total and hit is not None:
         head += f"当日 {total} 条主线命中 {hit} 条。"
+    # 只报「命中几条主线」会让读者以为全市场只有那几条在动。
+    # 2026-12-07 是 49 涨 / 336 跌，比「7 条主线全负」有用得多。
+    _sa = extra.get("strength_all") or []
+    _up = _dn = 0
+    for _b in _sa:
+        try:
+            _v = float(str(_b.get("pct") or "").replace("%", "").replace("+", ""))
+        except (TypeError, ValueError):
+            continue
+        if _v > 0:
+            _up += 1
+        elif _v < 0:
+            _dn += 1
+    if _up or _dn:
+        head += f"全量 {_up + _dn} 个板块中上涨 {_up} 个、下跌 {_dn} 个。"
     return [head]
 
 def _strength_lines(payload: Dict[str, Any]) -> List[str]:
@@ -4346,7 +4380,13 @@ def _strength_lines(payload: Dict[str, Any]) -> List[str]:
     # 文字顺序不一样，读者会以为是两套数。
     rows = _strength_sorted(rows)
     items = [f"{r['name']} {r['pct']}" for r in rows if r.get("name")]
-    return _rows(items, 4)
+    out = _rows(items, 4)
+    top = extra.get("strength_top") or []
+    if top:
+        out.append("")
+        out.append("**当日涨幅前列**（全量板块里涨得最好的，不要求有涨停）")
+        out.extend(_rows([f"{r['name']} {r['pct']}" for r in top if r.get("name")], 3))
+    return out
 
 
 # 主力资金里混着的账户类与名单类标签：它们不是板块，读者拿「融资融券 +254 亿
