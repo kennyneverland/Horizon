@@ -5272,10 +5272,32 @@ def main(argv: Optional[List[str]] = None) -> int:
         # concept_cache 不入库，CI 上可能不存在，自举会静默归零。
         # 打一行日志，否则没人知道它退化了。
         print(f"  resonance: 同义表 {len(_alias)} 个题材名")
+        # 过热：只认最近 2 个交易日，口径同 theme_weight.OVERHEAT_WINDOW。
+        # 优先用 mainline_snapshot 的 overheat（按线存多日）；读不到就退回矩阵当天的状态。
+        _recent = set(((payload.get("matrix") or {}).get("dates") or [])[:2])
+        _overheat = {}
+        try:
+            _snap = json.loads(
+                Path("data/mainline_snapshot.json").read_text(encoding="utf-8")
+            )
+            for _line, _days in (_snap.get("overheat") or {}).items():
+                _hit = [d for d in (_days or []) if d in _recent]
+                if _hit:
+                    _overheat[_line] = _hit
+        except (OSError, ValueError):
+            pass
+        if not _overheat:
+            _overheat = {
+                r.get("line"): sorted(_recent)
+                for r in ((payload.get("matrix") or {}).get("lines") or [])
+                if r.get("line")
+                and (r.get("state") == "过热" or r.get("hot_mark"))
+            }
         payload["resonance"] = resonance.build_resonance(
             theme_streak.compute_streaks(theme_streak.load_history(HISTORY_DIR)),
             Path("data/news_pool"),
             alias_map=_alias,
+            overheat=_overheat,
         )
     except Exception as exc:  # noqa: BLE001
         payload.setdefault("errors", []).append(f"resonance: {exc}")

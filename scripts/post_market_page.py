@@ -738,10 +738,13 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             else _esc(title)
         )
         days_txt = "、".join(str(d)[5:] for d in (row.get("news_days") or [])[:3])
+        # 过热是共振最强的形态，不是取消共振的理由，所以照常列出、只加标记。
+        hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
         parts.append(
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
-            f"<span class='tag up'>共振 {row.get('days')} 天</span></div>"
+            f"<span class='tag up'>共振 {row.get('days')} 天</span>"
+            f"{hot_tag}</div>"
             f"<div class='line-n'>涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
             f"占当日涨停 {row.get('latest_share_pct')}% · "
             f"板块超额 <b>{_esc(rel_txt)}</b> · "
@@ -757,10 +760,12 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
     for row in res.get("strong_only") or []:
         rel = row.get("latest_board_pct_rel")
         rel_txt = f"{rel:+.2f}pct" if isinstance(rel, (int, float)) else "—"
+        hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
         weak.append(
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
-            f"<span class='tag mute'>无新闻</span></div>"
+            f"<span class='tag mute'>无新闻</span>"
+            f"{hot_tag}</div>"
             f"<div class='line-n'>连续 {row.get('days')} 天 · "
             f"涨停 {row.get('latest_limit_up')} 家 · "
             f"板块超额 {_esc(rel_txt)}</div></li>"
