@@ -98,13 +98,6 @@ _CONCLUSIONS: Dict[str, Tuple[str, str]] = {
     "none": ("", "若连续两个交易日仍无新增事实，则按题材降温处理"),
 }
 
-# 块尾一次性印出的推翻条件，按三态顺序列，不随当天行情变。
-FALSIFY_NOTE = (
-    "观察点：今日有利好新闻，需明日仍有后续；"
-    "今日有利空新闻，若随后出现中标、订单、获批等新增事实，说明已被消化；"
-    "今日新闻中性，连续两日则按题材降温处理。"
-)
-
 
 def conclusion_of(state: Any) -> str:
     """三态 → 一句结论（事实口径，不再给判断）。未知态给空串，不编结论。"""
@@ -114,29 +107,6 @@ def conclusion_of(state: Any) -> str:
 def falsify_of(state: Any) -> str:
     """三态 → 对应的推翻条件。未知态给空串。"""
     return _CONCLUSIONS.get(str(state or ""), ("", ""))[1]
-
-
-def decorate(block: str) -> str:
-    """在已渲染的题材坐标块上补「结论」与「推翻条件」（C3）。
-
-    ``next_day.render_matrix`` 只负责把三态标签印出来；结论与推翻条件属于判定层，
-    放在这里才不会两处各写一套。只改带〔〕标记的行，不动其他文字；一个标记都没
-    命中就原样返回，所以关掉三态回验时这段代码等于不存在。
-    """
-    text = str(block or "")
-    if not text.strip():
-        return block
-    hit = False
-    for state, label in dict(_tv().STATE_LABELS, no_news=_tv().LABEL_NO_NEWS).items():
-        marker = "〔" + label + "〕"
-        if marker in text:
-            text = text.replace(
-                marker, "〔" + label + "〕"
-            )
-            hit = True
-    if not hit:
-        return text
-    return text.rstrip() + "\n\n" + FALSIFY_NOTE + "\n"
 
 
 def verify_brief(
