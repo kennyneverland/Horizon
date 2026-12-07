@@ -228,6 +228,7 @@ def stage(code: str) -> Tuple[Optional[Dict[str, Any]], str]:
             "gain10_num": gain10_num,
             "gain10_ok": gain10_num is not None,
             "today": f"{change:+.1f}%",
+            "today_num": round(change, 2),
             "gain60": f"{(last / base - 1) * 100:+.1f}%",
             "from_high": f"{(last / high - 1) * 100:+.1f}%",
             "gain60_num": round((last / base - 1) * 100, 1),
