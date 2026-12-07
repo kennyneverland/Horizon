@@ -4,7 +4,14 @@
 收盘算——对同一根 K 线，两边看到的是同一个收盘价，阈值才能直接共用。两套代码
 各写一遍，迟早漂移成两个标准。
 
-口径沿用晚报原有实现：涨幅取第 61 根收盘到最新一根，高点取最近 60 根收盘的最高。
+口径（写死，不再变）：**60 个交易日、前复权、收盘价**。
+涨幅取第 61 根收盘到最新一根，高点取最近 60 根收盘的最高。
+
+2026-12-07 审计发现这一列不可复算：古井贡酒晚报 12.4%、第三方 15.9%。
+腾讯三种口径实测后定位：前复权 15.94%、**后复权 12.44%**、不复权 15.94%。
+东财 ``fqt=1`` 返回的是后复权，不是前复权，所以整列系统性偏低 0.5–3.5pct。
+前复权与不复权在「窗口内无分红」时相等，所以第三方用不复权能对上，
+而只有 3 只吻合——那 3 只恰好 60 日内无分红。
 连板网那两列没标口径，个别票会和它差零点几个点。
 """
 
@@ -88,6 +95,49 @@ def _fetch_closes_em(code: str) -> Tuple[list, str]:
     return closes, "ok"
 
 
+TENCENT_KLINE = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+
+
+def _tencent_symbol(code: str) -> str:
+    """6 位代码 → 腾讯的 sh／sz／bj 前缀。"""
+    code = str(code or "").strip()
+    if code.startswith("92") or code.startswith(("4", "8")):
+        return "bj" + code
+    if code.startswith(("6", "9")):
+        return "sh" + code
+    return "sz" + code
+
+
+def _fetch_closes_tencent(code: str) -> Tuple[list, str]:
+    """腾讯前复权日线。**主源**。
+
+    2026-12-07 实测：qfq 与不复权在窗口内无分红时相等（古井 15.94%、今世缘 16.21%），
+    与第三方独立复算一致；而东财 fqt=1 给的是后复权（12.44%、13.34%），
+    会把近期涨幅算小。所以主源换成这里，口径明确为前复权。
+    """
+    url = f"{TENCENT_KLINE}?param={_tencent_symbol(code)},day,,,{FETCH_BARS},qfq"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception as exc:  # noqa: BLE001 - 少一只不影响别的
+        logger.warning("kline(%s) tencent failed: %s", code, exc)
+        return [], "net_error"
+    node = (data.get("data") or {}).get(_tencent_symbol(code)) or {}
+    klines = node.get("qfqday") or node.get("day") or []
+    closes = []
+    for row in klines:
+        if not isinstance(row, (list, tuple)) or len(row) < 3:
+            continue
+        try:
+            closes.append(float(row[2]))
+        except (TypeError, ValueError):
+            continue
+    if not closes:
+        return [], "bad_code"
+    return closes, "ok"
+
+
 def _sina_symbol(code: str) -> str:
     """6 位代码 → 新浪的 sh／sz／bj 前缀。北交所 92 开头要先于沪市 9 判断。"""
     code = str(code or "").strip()
@@ -135,11 +185,19 @@ def _fetch_closes(code: str) -> Tuple[list, str]:
     同一个错。东财整段不可用时不能对它重试，换源比退避有用。两个源都拿不到
     才返回失败，``bad_code`` 也照样试一次新浪——两家收录口径不完全一致。
     """
-    closes, reason = _fetch_closes_em(code)
+    # 顺序：腾讯前复权 → 东财（fqt=1，实测为后复权，仅当腾讯不通时退而求其次）
+    # → 新浪（不复权）。三个源口径不完全一致，但只有腾讯是明确的前复权；
+    # 后两级命中时 logger 会记一笔，便于事后追溯哪只票换了口径。
+    closes, reason = _fetch_closes_tencent(code)
     if closes:
         return closes, "ok"
+    em, em_reason = _fetch_closes_em(code)
+    if em:
+        logger.warning("kline(%s) fell back to EM (hfq), not qfq", code)
+        return em, "ok"
     alt, alt_reason = _fetch_closes_sina(code)
     if alt:
+        logger.warning("kline(%s) fell back to SINA (unadjusted)", code)
         return alt, "ok"
     return [], reason if reason == "net_error" else alt_reason
 
