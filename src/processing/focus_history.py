@@ -153,6 +153,8 @@ class FocusWindow:
         self._stage: Dict[str, Dict[str, Any]] = {}
         # 窗口内出现过的监管异动名单（交易所已点名）：硬删除
         self._risk: set = set()
+        # theme key -> 强度排名（1 为最强）
+        self._rank: Dict[str, int] = {}
         self._build()
 
     # ---------- 建池 ----------
@@ -220,6 +222,9 @@ class FocusWindow:
             len(self._count),
             len(self._risk),
         )
+        # 强度排名：分数本身对读者是黑盒，排名是相对位置，不需要阈值也能读。
+        ranked = sorted(self._score.items(), key=lambda kv: -kv[1])
+        self._rank = {k: i + 1 for i, (k, _v) in enumerate(ranked)}
 
     # ---------- 排序 ----------
 
@@ -397,6 +402,8 @@ class FocusWindow:
         # 满分随可用交易日变化：窗口不足 10 天时分母不能写死 4.46，
         # 否则读者会把一个满分当成低分。
         theme["focus_window"] = len(self.rows)
+        theme["focus_rank"] = self._rank.get(key, 0)
+        theme["focus_total"] = len(self._score)
         theme["focus_full"] = round(
             sum(DECAY ** k for k in range(len(self.rows))), 2
         )
