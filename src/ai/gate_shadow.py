@@ -81,6 +81,28 @@ def classify(theme, code, prof, ind, terms, top):
     return "carrier" if i in top else "drop"
 
 
+def _seen(date):
+    """当日已落盘的 (code, theme) 键集。
+
+    早报与晚报跑在不同 runner 上，但处理的是重叠名单（同一批候选票）。
+    没有这道去重，同一组 (code, theme) 一天会被写两遍，清单里
+    「M 等于当日新增行数」永远对不上。
+    """
+    if not OUT.exists():
+        return set()
+    out = set()
+    for line in OUT.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("date") == date:
+            out.add((str(r.get("code")), str(r.get("theme"))))
+    return out
+
 def record(codes, date, themes=None):
     """记录候选票的四档判定，返回写入行数。
 
@@ -94,6 +116,7 @@ def record(codes, date, themes=None):
             cmap[str(m.get("code"))].append(th)
     tc = {}
     n = 0
+    seen = _seen(date)
     f = OUT.open("a", encoding="utf-8")
     for c in [str(x) for x in codes]:
         for th in themes or cmap.get(c) or []:
@@ -103,6 +126,9 @@ def record(codes, date, themes=None):
                     for m in ((pool.get(th) or {}).get("members") or [])
                 ]
                 tc[th] = tops(ms, ind)
+            if (c, th) in seen:
+                continue
+            seen.add((c, th))
             t = classify(th, c, prof, ind, terms, tc[th])
             f.write(
                 json.dumps(
@@ -121,6 +147,7 @@ def main():
     pool, prof, ind, terms = build()
     date = sys.argv[1] if len(sys.argv) - 1 else datetime.date.today().isoformat()
     n = 0
+    seen = _seen(date)
     f = OUT.open("a", encoding="utf-8")
     for th, e in pool.items():
         members = [
@@ -130,6 +157,9 @@ def main():
             continue
         top = tops(members, ind)
         for c in members:
+            if (c, th) in seen:
+                continue
+            seen.add((c, th))
             t = classify(th, c, prof, ind, terms, top)
             f.write(
                 json.dumps(
