@@ -175,17 +175,17 @@ def _focus_line(theme: dict) -> str:
     # 对读者是同一个格式的两个数字，不翻译就看不出差别。
     if window and days:
         if days >= window * 0.8:
-            bits.append(f"{window}个交易日被点名{days}次（几乎每天）")
+            bits.append(f"{window}个交易日被重点关注{days}次（几乎每天）")
         elif days == 1:
-            bits.append(f"{window}个交易日仅被点名1次")
+            bits.append(f"{window}个交易日仅被重点关注1次")
         else:
-            bits.append(f"{window}个交易日被点名{days}次")
+            bits.append(f"{window}个交易日被重点关注{days}次")
     elif days:
-        bits.append(f"被点名{days}次")
+        bits.append(f"被重点关注{days}次")
     if streak >= 2:
         bits.append(f"连续{streak}日")
     if rank and total:
-        # 印百分位而不是“第 4/48”：48 是窗口内被点名过的题材总数，
+        # 印百分位而不是“第 4/48”：48 是窗口内被重点关注过的题材总数，
         # 不是主线题材数，写出来会被误读成“在主线里比”。
         pct = rank / total * 100
         if pct <= 50:
