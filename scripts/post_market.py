@@ -3963,6 +3963,30 @@ _STRENGTH_ALIASES = {
 # 只收能对得上的；「医药」不在内：行业池把它拆成医药商业、化学制药、
 # 中药、生物制品、医疗器械、医疗服务六个二级行业，没有总量口径，
 # 硬指一个就是造假，留给「无对应」标注。
+def _zt_sector_counts(date: str) -> Dict[str, int]:
+    """涨停股按同花顺行业归类，用于校验题材→板块的映射。
+
+    12-07 涨停池 51 家里 sector="医疗服务" 正好 2 家（创新医疗、澳洋健康），
+    而连板网矩阵里「医药」也是 2 家——这就是名字对不上时的硬校验。
+    只靠名字会把「医药」映射到「医药商业」（实际 0 家涨停），靠这个能筛掉。
+    """
+    fp = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "data", "zt_pool", f"{date}.json",
+    )
+    try:
+        with open(fp, encoding="utf-8") as fh:
+            rows = (json.load(fh) or {}).get("rows") or []
+    except Exception:  # noqa: BLE001 - 缺涨停池不影响主表
+        return {}
+    cnt: Dict[str, int] = {}
+    for r in rows:
+        sec = re.sub(r"[ⅠⅡⅢ]+$", "", str(r.get("sector") or "").strip()).strip()
+        if sec:
+            cnt[sec] = cnt.get(sec, 0) + 1
+    return cnt
+
+
 _STRENGTH_ALIASES_HY = {
     "食品饮料": ("食品加工制造", "饮料制造"),
     "酿酒": ("白酒", "饮料制造"),
@@ -4199,7 +4223,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     """
     lines = (payload.get("matrix") or {}).get("lines") or []
     themes = [
-        str(r.get("line") or "").strip()
+        (str(r.get("line") or "").strip(), int(r.get("today") or 0))
         for r in lines
         if str(r.get("line") or "").strip() and (r.get("today") or r.get("prev"))
     ]
@@ -4217,7 +4241,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         out: List[Dict[str, Any]] = []
         used: set = set()
         missing.clear()
-        for theme in themes:
+        for theme, _n in themes:
             hit, matched = _concept_match(theme, boards)
             if hit is None:
                 # 把含这个名字的板块列出来：下次调别名表时照日志改，不靠猜。
@@ -4340,6 +4364,49 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
                         "src": "行业",
                     })
                     missing.remove(m)
+            # 三级：名字对不上时，用涨停家数校验。
+            # 「医药」在行业池里没有同名项，但涨停池 sector=医疗服务 正好 2 家，
+            # 与矩阵给的 2 家吹平。要求语义有重叠且涨停数完全相等，
+            # 且最高重叠度唯一——并列就放弃，宁可标「无对应」也不猜。
+            if missing:
+                _zt = _zt_sector_counts(str(payload.get("date") or ""))
+                _today = {nm: n for nm, n in themes}
+                for m in list(missing):
+                    need = _today.get(m["name"], 0)
+                    if not need or not _zt:
+                        continue
+                    _c = []
+                    for b in _hy:
+                        nm2 = str(b.get("name") or "")
+                        if not nm2:
+                            continue
+                        ov = len(set(m["name"]) & set(nm2))
+                        if not ov or _zt.get(nm2, 0) != need:
+                            continue
+                        _c.append((ov, nm2, b))
+                    if not _c:
+                        continue
+                    _c.sort(key=lambda x: -x[0])
+                    if len(_c) > 1 and _c[0][0] == _c[1][0]:
+                        print(
+                            "strength: " + m["name"] + " 涨停数校验有并列候选，放弃",
+                            file=sys.stderr,
+                        )
+                        continue
+                    _ov, _nm2, _b2 = _c[0]
+                    _fixed.append({
+                        "name": m["name"],
+                        "value": float(_b2["pct"]),
+                        "pct": _b2["pct"],
+                        "matched": _nm2,
+                        "src": "行业",
+                    })
+                    missing.remove(m)
+                    print(
+                        "strength: " + m["name"] + " 靠涨停数对到 " + _nm2,
+                        file=sys.stderr,
+                    )
+
             if _fixed:
                 rows.extend(_fixed)
                 print(f"strength: 行业池补中 {len(_fixed)} 条", file=sys.stderr)
