@@ -72,6 +72,10 @@ class ContentAnalysis(BaseModel):
     # 不是淘汰。2026-11-30 早报中国股市 79 条里 48 条被扣 0.3，6.2 掉到 5.9
     # 就再也过不了 6.0，板块只填到 6/10，这是原因之一。
     landing_penalty: float = Field(default=0.0, ge=0, le=10)
+    # 题材加权的独立记账，口径同 landing_penalty。score 里已经加上了它（榜单排序
+    # 要用加权后的分），但回查和共振判定必须用 score - theme_lift 还原后的
+    # 分：否则“因为过热被降权”会被算成“新闻本身弱”。
+    theme_lift: float = Field(default=0.0, ge=0, le=10)
     # 参考价值：这条新闻能不能落到 A 股标的/产业链。只记录、不参与排序，
     # 先跑一周看分布再决定是否进权重。0=纯海外主体无 A 股供应链，
     # 1=有产业链但间接，2=可直接映射。

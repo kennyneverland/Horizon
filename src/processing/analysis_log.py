@@ -62,6 +62,27 @@ def _score_of(item: Any) -> Optional[float]:
     return getattr(analysis, "score", None) if analysis else None
 
 
+def _raw_score_of(item: Any) -> Optional[float]:
+    """加权之前的分。
+
+    ``_score_of`` 返回的是榜单排序用的最终分，里面已经加上了题材加权、
+    减掉了落标扣分。回查命中率要用这个：否则“过热线上的新闻没加权”
+    会被算成“新闻本身弱”。落标扣分不还原：它是真实降分，不是排序手段。
+    """
+    processing = getattr(item, "processing", None)
+    analysis = getattr(processing, "analysis", None) if processing else None
+    if not analysis:
+        return None
+    score = getattr(analysis, "score", None)
+    if score is None:
+        return None
+    lift = getattr(analysis, "theme_lift", 0.0) or 0.0
+    try:
+        return round(float(score) - float(lift), 4)
+    except (TypeError, ValueError):
+        return None
+
+
 def _penalty_of(item: Any) -> float:
     """落标扣掉的分数。阈值判定要把它加回去，否则统计的是被扣过的分。"""
     processing = getattr(item, "processing", None)

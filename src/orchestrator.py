@@ -491,7 +491,12 @@ class HorizonOrchestrator:
                     else:
                         bonus, label = mainline, ("主线" if mainline else "")
                     if bonus and analysis.score is not None:
-                        analysis.score = min(10.0, analysis.score + bonus)
+                        before = analysis.score
+                        analysis.score = min(10.0, before + bonus)
+                        # 加权只服务排序。加了多少要单独记账，否则落盘和回查看到的
+                        # 是被抬过的分，分不清“新闻本身弱”和“被加权抬高”。还有反方向：
+                        # 过热线不加权，它的新闻分数会系统性偏低。
+                        analysis.theme_lift = round(analysis.score - before, 4)
                         lifted[label] = lifted.get(label, 0) + 1
                 summary = "、".join(f"{k} {v} 条" for k, v in lifted.items() if v)
                 self.console.print(

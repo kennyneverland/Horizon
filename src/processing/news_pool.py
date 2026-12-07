@@ -26,7 +26,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, List, Optional
 
-from .analysis_log import _profile_of, _score_of, _source_label
+from .analysis_log import _profile_of, _raw_score_of, _score_of, _source_label
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +69,9 @@ def _row_of(item: Any) -> dict:
         "author": str(getattr(item, "author", "") or ""),
         "published_at": _published_of(item),
         "score": _score_of(item),
+        # 加权前的分，回查只用它。score 里有题材加权，而过热线不加权，
+        # 拿 score 算命中率会把“新闻有但被降权”算成“新闻弱”。
+        "score_raw": _raw_score_of(item),
         "excerpt": _excerpt_of(item),
     }
 
