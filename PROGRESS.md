@@ -854,3 +854,73 @@ snapshot 给历史、矩阵给当天，按线名合并去重。
 
 **口径备注**：`state == "过热"`（我们按涨停 ≥20 家算）与 `hot_mark`（站点火焰）
 是两个判据，两者任一为真就算过热，不合并成一个阈值。
+
+## 2026-12-07 首跑验收与晚报质量修正（当日收口）
+
+详细证据在 `docs/MONDAY_RESULT_2026-12-07.md`；本节只记状态与待办。
+
+### 一、当日已改代码
+
+| 提交 | 文件 | 改动 | 验证 |
+| --- | --- | --- | --- |
+| ff38e56 | `daily-summary.yml` L152 | 提交路径加 `data/news_pool` | 全文计数 0 → 1 |
+| 29a24ac | `src/ai/gate_shadow.py` | 新增 `_seen()`，`record()`/`main()` 按 `(date,code,theme)` 幂等 | 同参数连调两次 16 行 → 0 行，文件 799 行不变 |
+| a8af290 | `.gitignore`、`data/concept_cache.json`、`post_market.py` | concept_cache 入库；自举为空时打 `::warning::` | 同义表 3 → 33 个题材名 |
+| 4c1f39c | `focus_ledger.py`、`post_market.py` | 补 `import logging` 与 `logger`；台账异常当场打 stderr | 带三类判断的 payload 从抛 `NameError` 到正常写入 |
+| bdeaa12 | `post_market.py` | 补涨块当日跌幅地板、`focus_pos` 并上补涨票、`breadth` 落盘、prompt 四条措辞约束 | 见下 |
+
+`bdeaa12` 具体：
+
+1. `PULLBACK_TODAY_FLOOR = -5.0`，当日跌幅低于 -5% 的补涨候选剔除。
+2. `_pullback_cached()` 把候选落 `payload["mainline_pullback"]`，
+   `_fill_focus_position` 的 pos 并上这批票，页面才能印出数据行。
+   此前 pos 只覆盖三张面板各前 5 只，补涨票只剩一个名字。
+3. `market_history` 新增 `breadth` 字段（含 `pct_rank_60d`）。
+4. prompt 加四条措辞约束：比率写前一日变化幅度；「近 N 日均值」须真读到 N 天；
+   同向变化不用「矛盾」；资金板块名只能取自 `money_flow` 实际出现的行。
+
+### 二、十项验收进度
+
+| # | 项 | 结果 | 说明 |
+| --- | --- | --- | --- |
+| 1 | 行数一致 | 不通过（已修） | 当日 799 行 vs 日志 456；幂等已上，需重跑验 |
+| 2 | tier 分布 | 通过 | benefit 235 / carrier 270 / drop 294，unknown=0 |
+| 3 | 当日量级 | 通过 | 799 行 |
+| 4 | jsonl 入库 | 通过 | `log/gate_shadow.jsonl` 在仓库 |
+| 5 | board_theme_map | 通过 | strong 5 / partial 18 / weak 1；unmatched 7 全为业绩、持仓、区域类 |
+| 6 | 空值写法 | 待重跑 | 台账 12-04 起断写，logger 已修 |
+| 7 | 回验落盘 | 通过 | `data/verify/2026-12-07.json` rows=12 |
+| 8 | verify 日志 | 通过 | 与落盘一致 |
+| 9 | 另两行日志 | 通过 | `from_high` 15/15、`fund_note` 9 只 |
+| 10 | 共振块 | 部分通过 | 块已出；loose 占比因 news_pool 未入库而永久缺失 |
+
+通过 7 项、部分通过 1 项、不通过 1 项（已修）、待重跑 1 项。
+
+### 三、待验证阈值
+
+`PULLBACK_TODAY_FLOOR = -5.0` 是**保守占位值，不是验证过的线**。
+12-07 补涨候选仅 2 只，样本不足。`pullback:` 日志会带当日涨跌幅分布，
+累积 10 个交易日后再看这条线该放哪里。
+
+### 四、明日（12-08）待验收
+
+早报跑完看：
+
+1. `data/news_pool/2026-12-08.json` 是否入库（新提交路径生效）。
+2. 早报日志「同义表」题材名数是否在 33 左右（而非 3）。
+3. `focus_themes/2026-12-08.json` 是否有 `focus_hot`；盘面行是否有「已过热」。
+4. 落标率是否高于 12-07 的 34/92 = 37%。
+
+晚报跑完看：
+
+5. 共振块新闻侧是否不再空；`loose` 占比能否算出（12-07 基线永久缺失）。
+6. `log/gate_shadow.jsonl` 当日行数是否等于唯一键数（幂等生效）。
+7. `data/focus_ledger/2026-12.jsonl` 是否有 12-08 行（台账恢复）。
+8. `market_history/2026-12-08.json` 是否有 `breadth`，`pct_rank_60d` 可用。
+9. 补涨块是否印出 `60日 x% · 距60日高y%`；是否还有跌停票入选。
+10. 盘后总结里涨跌比是否写了与前一日的变化幅度。
+
+### 五、未做
+
+- 12-07 的 `model` 三类与 `loose` 占比永久缺失，不伪造补录。
+- 本地 `log/gate_shadow.jsonl` 有 343 行晚报数据未提交，数据归 workflow 管。
