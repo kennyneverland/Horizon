@@ -2,8 +2,8 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 269,714 | `d925b43f` |
-| `scripts/post_market_page.py` | 69,192 | `2891ea44` |
+| `scripts/post_market.py` | 270,747 | `4da8e1ae` |
+| `scripts/post_market_page.py` | 69,522 | `e8cd10bd` |
 | `scripts/lianban_extra.py` | 81,215 | `76c27a0a` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
@@ -11,7 +11,7 @@
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 57,761 | `588939b7` |
-| `src/ai/summarizer.py` | 58,959 | `6763d648` |
+| `src/ai/summarizer.py` | 59,123 | `fa4baeff` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 22,706 | `eb5eeefc` |
 | `src/processing/asia_open.py` | 18,086 | `52d812e9` |
@@ -25,7 +25,7 @@
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 23,723 | `993cfae1` |
 | `src/processing/focus_ledger.py` | 11,537 | `51636df6` |
-| `src/processing/focus_history.py` | 21,129 | `e3ea731c` |
+| `src/processing/focus_history.py` | 22,632 | `a783934e` |
 | `src/processing/price_stage.py` | 7,377 | `197f66a2` |
 | `.github/workflows/daily-summary.yml` | 16,819 | `56ef1312` |
 | `.github/workflows/post-market.yml` | 22,496 | `e7c09551` |
