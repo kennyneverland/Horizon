@@ -383,6 +383,7 @@ def cross(
     # 行里没有 verify 字段，渲染层也不会多印标记。
     if articles is not None:
         # 晚报自己当晚引过的新闻先剔掉，否则早报会拿晚报的话证明晚报对（C1/C6）。
+        from . import theme_verify as _theme_verify
         from . import theme_verify_brief as _theme_verify_brief
         from . import theme_verify_store as _theme_verify_store
         corpus = list(articles)
