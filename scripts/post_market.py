@@ -2480,6 +2480,43 @@ def _flow_trend(history: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {"days": days, "count": len(days), "boards": boards}
 
 
+def _overheat_map(payload: Dict[str, Any]) -> Dict[str, List[str]]:
+    """最近 2 个交易日内被标过热的线，``{线名: [MM-DD]}``。
+
+    两个源取并集，不是二选一：
+
+    * ``data/mainline_snapshot.json`` —— 早报跑时写入（src/main.py L282），
+      最新只到前一交易日，晚报这时它天然缺今天；
+    * 矩阵 —— 晚报此刻抓的，最新就是今天，但 ``build`` 后只保留今天一天的火焰。
+
+    只取 snapshot 会漏掉今天新过热的线；只取矩阵会丢昨天的。
+    """
+    dates = (payload.get("matrix") or {}).get("dates") or []
+    recent = set(dates[:2])
+    out: Dict[str, List[str]] = {}
+    try:
+        snap = json.loads(
+            Path("data/mainline_snapshot.json").read_text(encoding="utf-8")
+        )
+        for line, days in (snap.get("overheat") or {}).items():
+            hit = [d for d in (days or []) if d in recent]
+            if hit:
+                out[str(line)] = sorted(set(hit))
+    except (OSError, ValueError):
+        pass
+    today = dates[0] if dates else ""
+    for row in (payload.get("matrix") or {}).get("lines") or []:
+        line = row.get("line")
+        if not line:
+            continue
+        if row.get("state") != "过热" and not row.get("hot_mark"):
+            continue
+        prev = out.get(line) or []
+        if today and today not in prev:
+            out[line] = sorted(set(prev + [today]))
+    return out
+
+
 def _mainline_10d(matrix: Dict[str, Any]) -> Dict[str, Any]:
     """每条线的 10 日涨停家数，按日期对齐成数组，全量给。
 
@@ -5272,27 +5309,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         # concept_cache 不入库，CI 上可能不存在，自举会静默归零。
         # 打一行日志，否则没人知道它退化了。
         print(f"  resonance: 同义表 {len(_alias)} 个题材名")
-        # 过热：只认最近 2 个交易日，口径同 theme_weight.OVERHEAT_WINDOW。
-        # 优先用 mainline_snapshot 的 overheat（按线存多日）；读不到就退回矩阵当天的状态。
-        _recent = set(((payload.get("matrix") or {}).get("dates") or [])[:2])
-        _overheat = {}
-        try:
-            _snap = json.loads(
-                Path("data/mainline_snapshot.json").read_text(encoding="utf-8")
-            )
-            for _line, _days in (_snap.get("overheat") or {}).items():
-                _hit = [d for d in (_days or []) if d in _recent]
-                if _hit:
-                    _overheat[_line] = _hit
-        except (OSError, ValueError):
-            pass
-        if not _overheat:
-            _overheat = {
-                r.get("line"): sorted(_recent)
-                for r in ((payload.get("matrix") or {}).get("lines") or [])
-                if r.get("line")
-                and (r.get("state") == "过热" or r.get("hot_mark"))
-            }
+        _overheat = _overheat_map(payload)
         payload["resonance"] = resonance.build_resonance(
             theme_streak.compute_streaks(theme_streak.load_history(HISTORY_DIR)),
             Path("data/news_pool"),
