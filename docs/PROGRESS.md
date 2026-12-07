@@ -761,3 +761,26 @@ log/gate_shadow.jsonl。前两项之前漏在 workflow 的 `paths` 外，
 
 动作建议（「发酵中关注回踩」「过热不追」）尚未加入：代码只输出状态，
 加动作需要先定策略口径，未定之前不印。
+
+### 加权记账与共振判定分离（2026-12-07）
+
+**问题**：题材加权直接改 `analysis.score`，`news_pool` 落盘存的 `score` 就是加权后的分。
+过热线不加权（`theme_weight.py` L182 `continue`），它的新闻分被系统性压低；将来拿池算
+共振命中率时，「有新闻但被过热降权」会被算成「新闻弱」，回查结论失真。
+
+同一个文件的 `landing_penalty` 已经在做正确的事（扣分单独记账、阈值判定再加回去），
+加权漏了这一道。
+
+**同时确认**：`resonance.py` 的共振判定本身只看文本命中、不看分数，没被污染——
+但这条口径没写在代码里，接入渲染时极易被改成用分数排序。
+
+**决定**：
+
+- `ContentAnalysis` 新增 `theme_lift`，口径同 `landing_penalty`：`score` 里已经加了它，
+  但回查必须用 `score - theme_lift` 还原。`analysis_log._raw_score_of` 提供还原值。
+- `news_pool` 每行新增 `score_raw`。`score` 仍是最终分，两者并存，不覆盖旧字段。
+- 共振判定明确不看分：`build_resonance` 新增 `overheat` 参数，只写 `hot` 字段
+  供渲染标注，**不参与筛选**。过热是共振最强的形态，不是取消共振的理由。
+
+**未做**：`build_resonance` 目前无调用点，共振块尚未接入 orchestrator。渲染接入时
+用 `hot` 字段标「已过热」。
