@@ -464,9 +464,6 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             news = "/".join(row.get("matched") or [])
             if news:
                 parts.append("（" + _cell(news) + "）")
-            verify = row.get("verify") or {}
-            if verify.get("label"):
-                parts.append("〔" + _cell(verify["label"]) + "〕")
             names = row.get("stocks") or []
             roles = row.get("roles") or []
             roles = list(roles) + [""] * (len(names) - len(roles))
@@ -480,59 +477,9 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
-# ---------------------------------------------------------------------------
-# 反哺核验的渲染补丁：行尾三态标签后补一句结论，块尾补推翻条件（C3）。
-# 不改 render_matrix 内部：原函数只负责「画出来」，结论与推翻条件属判定层，
-# 放在 theme_verify_brief 里才不会两处各写一套；关掉三态回验时这段等于不存在。
-# ---------------------------------------------------------------------------
 def render_verify_block(result: Dict[str, Any]) -> str:
-    """「昨日主线今日核验」固定块：题材｜三态｜结论｜证据来源，一行一条。
+    """已下线：「昨日主线今日核验」整块不再对读者输出。
 
-    四列写在一行里用 · 分隔，不用 Markdown 表格：Server酱 的 desp 不渲染表格，
-    表格到微信里是一堵竖线。结论直接取 ``verify`` 的 ``reason``——它是规则算出的
-    事实句（今日 N 条报道、其中 M 条为新增/利空），不再另写判断；证据来源给首条标题（条数已在结论里），读者能自己去对。没有开三态回验时整块不印，所以关掉开关等于这段
-    代码不存在。
+    保留空实现只为旧调用方不抛 AttributeError；新代码不要再调它。
     """
-    rows = result.get("rows") or []
-    if not rows:
-        return ""
-    if not any((r.get("verify") or {}).get("label") for r in rows):
-        return ""
-    lines = ["### 昨日主线今日核验", ""]
-    source = str(result.get("source_date") or "")
-    if source:
-        try:
-            short = _date.fromisoformat(source).strftime("%m-%d")
-        except ValueError:
-            short = source
-        lines.extend([f"*据 {short} 晚报；三态只看今日新增报道，晚报当晚已引的新闻不计入证据*", ""])
-    order = ["主线", "活跃", "潜伏"]
-    grouped: Dict[str, List[Dict[str, Any]]] = {name: [] for name in order}
-    for row in rows:
-        grouped.setdefault(str(row.get("bucket") or ""), []).append(row)
-    for bucket in order:
-        for row in grouped.get(bucket) or []:
-            verify = row.get("verify") or {}
-            label = str(verify.get("label") or "")
-            if not label:
-                continue
-            theme = str(row.get("theme") or "")
-            if row.get("badge"):
-                theme = f"{theme}（{row['badge']}）"
-            reason = str(verify.get("reason") or "").strip() or "—"
-            hits = [str(h) for h in (verify.get("hits") or []) if str(h).strip()]
-            if hits:
-                first = hits[0] if len(hits[0]) in range(27) else hits[0][:26] + "…"
-                evidence = f"首条「{first}」"
-            else:
-                evidence = "—"
-            lines.append(f"- **{bucket}·{_cell(theme)}** · {_cell(label)} · {_cell(reason)} · {_cell(evidence)}")
-    return "\n".join(lines).rstrip() + "\n"
-
-
-_render_matrix_raw = render_matrix
-
-
-def render_matrix(result, labels=None):  # noqa: F811
-    from . import theme_verify_brief as _theme_verify_brief
-    return _theme_verify_brief.decorate(_render_matrix_raw(result, labels))
+    return ""
