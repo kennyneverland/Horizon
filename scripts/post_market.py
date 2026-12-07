@@ -3954,6 +3954,9 @@ _STRENGTH_ALIASES = {
     # 「化工 未匹配到板块」整条线没有涨幅，选股参考跟着漏掉当日主线。
     # 按同花顺板块名的可能写法依次尝试，命中哪个日志会写明；都不中就仍跳过。
     "化工": ("化工行业", "化学制品", "氟化工概念", "煤化工概念"),
+    # 只收确定同义的。「酿酒→白酒概念」不收：酿酒含白酒、啤酒、黄酒，
+    # 映射到白酒概念会偏；这类留在 strength_missing 里标「无对应指数」。
+    "烟草制品": ("烟草", "烟草概念"),
     # 食品饮料/医药/零售在同花顺只有白酒、创新药、无人零售这类子类，涨幅口径
     # 与主线不是一回事，故意不配别名——宁可不出数字，也不给读者一个对不上的涨幅。
 }
@@ -4183,9 +4186,17 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     if not themes:
         return []
 
+    # 同花顺那 387 个是「概念板块」，而连板网的题材名很多是「行业分类」
+    # （食品饮料、地产链、美容护理、医药、零售）。两套名字空间没有对等物，
+    # 硬映射会造假（「食品饮料→食品安全」是错的）。
+    # 但以前是直接 continue，15 条只出 7 条，另外 8 条连存在都不告诉读者。
+    # 2026-12-07 食品饮料 2 家涨停就这么消失了，而当日白酒概念 +2.36% 领涨。
+    missing: List[Dict[str, Any]] = []
+
     def _rows_for(boards: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         out: List[Dict[str, Any]] = []
         used: set = set()
+        missing.clear()
         for theme in themes:
             hit, matched = _concept_match(theme, boards)
             if hit is None:
@@ -4201,6 +4212,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
                     + (f"（含此名的板块：{'、'.join(_near)}）" if _near else ""),
                     file=sys.stderr,
                 )
+                missing.append({"name": theme, "pct": "—", "missing": True})
                 continue
             # 同一条线在 matrix 里会有带括号和不带括号两条（AI应用 / AI应用(AI视频)），
             # 落到同一个板块时只留先出现的那条，不把同一个数字印两遍。
@@ -4301,6 +4313,9 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         ]
         _top_rows = _strength_sorted(_cand)[:6]
         payload.setdefault("extra", {})["strength_top"] = _top_rows
+    if missing:
+        payload.setdefault("extra", {})["strength_missing"] = list(missing)
+        print(f"strength: {len(missing)} 条无对应概念指数，已标注", file=sys.stderr)
         print(
             f"strength: 当日涨幅前列 {len(_top_rows)} 条已落盘",
             file=sys.stderr,
@@ -4381,6 +4396,11 @@ def _strength_lines(payload: Dict[str, Any]) -> List[str]:
     rows = _strength_sorted(rows)
     items = [f"{r['name']} {r['pct']}" for r in rows if r.get("name")]
     out = _rows(items, 4)
+    miss = extra.get("strength_missing") or []
+    if miss:
+        out.append("")
+        out.append("**概念池无对应指数**（有涨停但无同名板块，不给涨跌幅，避免硬映射）")
+        out.extend(_rows([f"{r['name']} —" for r in miss if r.get("name")], 4))
     top = extra.get("strength_top") or []
     if top:
         out.append("")
