@@ -30,7 +30,7 @@ OUT = ROOT / "log/gate_shadow.jsonl"
 # 否则 20 天后样本混在一起，分不清哪条记录是哪套规则下的。
 RULE_VERSION = 1
 
-__all__ = ["ROOT", "OUT", "RULE_VERSION", "load", "lv", "build", "tops", "classify", "record", "main"]
+__all__ = ["ROOT", "OUT", "RULE_VERSION", "load", "lv", "build", "tops", "classify", "dedupe", "record", "main"]
 
 
 def load(p):
@@ -81,6 +81,51 @@ def classify(theme, code, prof, ind, terms, top):
     return "carrier" if i in top else "drop"
 
 
+def dedupe(path=None):
+    """把 jsonl 按 (date, code, theme) 保序去重后就地重写，返回删掉的行数。
+
+    早报与晚报跑在不同 runner 上，各自 append；两份提交在 main 上汇合后，
+    同一组 (code, theme) 会出现两遍。2026-12-07 实测：799 行里 637 个唯一键，
+    162 个键重复，且重复行的 tier 与 rule_version 完全一致——就是写了两遍，
+    不是两次判定不同。
+
+    只在 ``_seen()`` 里挡不住：它读的是本进程启动时的磁盘快照，而另一份在
+    另一个 runner 的 checkout 里。所以每次写之前先对整份文件去重，让
+    「行数 = 唯一键数」不依赖两个任务谁先跑、跑几次。
+
+    损坏行（不是 JSON）原样保留，不静默丢弃：这类行要能被人看到才能修。
+    """
+    p = Path(path) if path else OUT
+    if not p.exists():
+        return 0
+    # 保留**最后一条**，不是第一条：同一组 (date, code, theme) 出现两次时，
+    # 后写的那条才是新的。规则版本升级后重跑，旧档在文件里、新档在文件尾，
+    # 保留第一条会把新判定丢掉、把旧判定留下。
+    last = {}
+    order = []
+    bad = []
+    dropped = 0
+    for line in p.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        try:
+            r = json.loads(s)
+        except ValueError:
+            bad.append(s)
+            continue
+        k = (r.get("date"), r.get("code"), r.get("theme"))
+        if k in last:
+            dropped += 1
+        else:
+            order.append(k)
+        last[k] = s
+    if dropped:
+        kept = [last[k] for k in order] + bad
+        p.write_text("".join(x + chr(10) for x in kept), encoding="utf-8")
+    return dropped
+
+
 def _seen(date):
     """当日已落盘的 (code, theme) 键集。
 
@@ -109,6 +154,10 @@ def record(codes, date, themes=None):
     ``codes`` 只收纯代码（``300324``），不收「旋极信息（300324）」；
     ``themes`` 为空时按题材池反查该代码所属的全部题材。
     """
+    # 先清掉另一个 runner 写进来的重复行，再算 seen。
+    _dropped = dedupe()
+    if _dropped:
+        print("gate_shadow: 去重删除 %d 行" % _dropped, file=sys.stderr)
     pool, prof, ind, terms = build()
     cmap = collections.defaultdict(list)
     for th, e in pool.items():
@@ -144,8 +193,17 @@ def record(codes, date, themes=None):
 
 def main():
     """命令行：对当日题材池全量判档，追写 ``log/gate_shadow.jsonl``。"""
+    _dropped = dedupe()
+    if _dropped:
+        print("gate_shadow: 去重删除 %d 行" % _dropped, file=sys.stderr)
+    # --dedupe：只去重、不写新行。CI 在 git commit 前跑这一步，
+    # 把早报与晚报两个 runner 汇合后的重复行清掉再提交。
+    if "--dedupe" in sys.argv:
+        print("gate_shadow: 去重删除 %d 行" % _dropped)
+        return
     pool, prof, ind, terms = build()
-    date = sys.argv[1] if len(sys.argv) - 1 else datetime.date.today().isoformat()
+    _args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    date = _args[0] if _args else datetime.date.today().isoformat()
     n = 0
     seen = _seen(date)
     f = OUT.open("a", encoding="utf-8")

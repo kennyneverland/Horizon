@@ -148,6 +148,11 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
+          # 影子记录去重：早报与晚报跑在不同 runner 上，各自 append，两份提交
+          # 在 main 上汇合后同一组 (date, code, theme) 会出现两遍。2026-12-07
+          # 本地实测 799 行 / 637 个唯一键 / 162 个重复键，tier 与 rule_version
+          # 完全一致。提交前先清一遍，让「行数 = 唯一键数」不依赖两个任务谁先跑。
+          python3 scripts/gate_shadow.py --dedupe || echo "::warning::gate_shadow 去重失败"
           paths=""
           for p in data/calendar data/opening data/analysis data/mainline_snapshot.json log/gate_shadow.jsonl data/news_pool; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
