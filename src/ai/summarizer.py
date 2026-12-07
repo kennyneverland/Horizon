@@ -151,7 +151,7 @@ def _focus_line(theme: dict) -> str:
 
     读者要的是「这条线最近被点了几次、连续几天、强度多少」，不是内部状态词。
     强度分是 10 个交易日的指数衰减累加（0.8^距今天数 × 档位权重），
-    满分随可用交易日变化，所以分母一起印出来；没有分母，3.62 读者无法判断高低。
+    分数本身对读者是黑盒，所以只印它在窗口内的排名；排名是相对位置，不需要阈值也能读。
     """
     try:
         score = float(theme.get("focus_score") or 0)
@@ -164,9 +164,12 @@ def _focus_line(theme: dict) -> str:
         days = int(theme.get("focus_days") or 0)
         window = int(theme.get("focus_window") or 0)
         full = float(theme.get("focus_full") or 0)
+        rank = int(theme.get("focus_rank") or 0)
+        total = int(theme.get("focus_total") or 0)
     except (TypeError, ValueError):
         streak = days = window = 0
         full = 0.0
+        rank = total = 0
     bits: list[str] = []
     if window and days:
         bits.append(f"近{window}个交易日出现{days}次")
@@ -174,10 +177,10 @@ def _focus_line(theme: dict) -> str:
         bits.append(f"出现{days}次")
     if streak >= 2:
         bits.append(f"连续{streak}日")
-    if full > 0:
+    if rank and total:
+        bits.append(f"强度在{total}个题材中排第{rank}")
+    elif full > 0:
         bits.append(f"强度 {score:.2f}/{full:.2f}")
-    else:
-        bits.append(f"强度 {score:.2f}")
     if not bits:
         return ""
     key = str(theme.get("focus_key") or "").strip()
