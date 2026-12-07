@@ -3957,18 +3957,34 @@ _STRENGTH_ALIASES = {
     # 只收确定同义的。「酿酒→白酒概念」不收：酿酒含白酒、啤酒、黄酒，
     # 映射到白酒概念会偏；这类留在 strength_missing 里标「无对应指数」。
     "烟草制品": ("烟草", "烟草概念"),
+}
+
+# 行业池（hyzjl 90 个）的别名。连板网里当行业用的题材名走这一张。
+# 只收能对得上的；「医药」不在内：行业池把它拆成医药商业、化学制药、
+# 中药、生物制品、医疗器械、医疗服务六个二级行业，没有总量口径，
+# 硬指一个就是造假，留给「无对应」标注。
+_STRENGTH_ALIASES_HY = {
+    "食品饮料": ("食品加工制造", "饮料制造"),
+    "酿酒": ("白酒", "饮料制造"),
+    "地产链": ("房地产",),
+    "通信": ("通信设备", "通信服务"),
+    "零售": ("零售", "互联网电商"),
+    "美容护理": ("美容护理",),
+    "机器人": ("自动化设备", "通用设备"),
+    "光通信": ("通信设备", "光学光电子"),
     # 食品饮料/医药/零售在同花顺只有白酒、创新药、无人零售这类子类，涨幅口径
     # 与主线不是一回事，故意不配别名——宁可不出数字，也不给读者一个对不上的涨幅。
 }
 
 
-def _concept_match(theme: str, boards: List[Dict[str, Any]]):
-    """主线名 → 最贴近的概念板块，返回 (板块, 命中名)；对不上返回 (None, "")。"""
+def _concept_match(theme: str, boards: List[Dict[str, Any]], aliases=None):
+    """主线名 → 最贴近的板块，返回 (板块, 命中名)；对不上返回 (None, "")。"""
     key = re.split(r"[（(]", theme)[0].strip()
     if not key:
         return None, ""
+    table = _STRENGTH_ALIASES if aliases is None else aliases
     by_name = {b["name"]: b for b in boards}
-    for name in (key, *_STRENGTH_ALIASES.get(key, ())):
+    for name in (key, *table.get(key, ())):
         hit = by_name.get(name)
         if hit is not None:
             return hit, name
@@ -4081,10 +4097,14 @@ def _ths_block_top(date: str) -> Optional[List[Dict[str, Any]]]:
 # 全量 387 个。同域的 ajax 接口有 chameleon 签名墙（401），这个页面没有。
 # 与 block_top 是同一套同花顺概念指数——12-02 实测前 20 个板块涨跌幅逐条相同
 # （20/20，差 0.00），区别只在这里没有涨停家数。
+# gnzjl = 概念资金流（387 个），hyzjl = 行业资金流（90 个）。
+# 连板网的题材名有一半是行业分类，概念池里没有对等物，
+# 2026-12-07 食品饮料、零售、美容护理、地产链就是因此被丢弃的。
+# 两级匹配：先概念，后行业。
 _THS_BLOCK_ALL_URL = (
-    "https://data.10jqka.com.cn/funds/gnzjl/field/tradezdf/order/desc/page/{page}/"
+    "https://data.10jqka.com.cn/funds/{kind}/field/tradezdf/order/desc/page/{page}/"
 )
-_THS_BLOCK_ALL_REFERER = "https://data.10jqka.com.cn/funds/gnzjl/"
+_THS_BLOCK_ALL_REFERER = "https://data.10jqka.com.cn/funds/{kind}/"
 # 387 个板块按 50 一页是 8 页，第 9 页是空页收尾；板块数将来变多也能兜住。
 _THS_BLOCK_ALL_PAGES = 9
 
@@ -4120,7 +4140,7 @@ def _parse_ths_block_rows(html: str) -> List[Dict[str, Any]]:
     return out
 
 
-def _ths_block_all() -> Optional[List[Dict[str, Any]]]:
+def _ths_block_all(kind: str = "gnzjl", pages: int = 0) -> Optional[List[Dict[str, Any]]]:
     """同花顺全量概念板块的当日涨跌幅（387 个），按涨幅降序。
 
     block_top 只给当日涨停家数前 20，主线里「昨天有、今天没涨停」的那几条不在
@@ -4130,16 +4150,16 @@ def _ths_block_all() -> Optional[List[Dict[str, Any]]]:
     boards: List[Dict[str, Any]] = []
     started = time.time()
     ok_pages = 0
-    for page in range(1, _THS_BLOCK_ALL_PAGES + 1):
+    for page in range(1, (pages or _THS_BLOCK_ALL_PAGES) + 1):
         req = urllib.request.Request(
-            _THS_BLOCK_ALL_URL.format(page=page),
-            headers={"User-Agent": UA, "Referer": _THS_BLOCK_ALL_REFERER},
+            _THS_BLOCK_ALL_URL.format(kind=kind, page=page),
+            headers={"User-Agent": UA, "Referer": _THS_BLOCK_ALL_REFERER.format(kind=kind)},
         )
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
                 raw = resp.read()
         except Exception as exc:  # noqa: BLE001 - 缺一页，不是整份晚报失败
-            print(f"strength: 同花顺全量第 {page} 页失败: {exc}", file=sys.stderr)
+            print(f"strength: 同花顺{kind}第 {page} 页失败: {exc}", file=sys.stderr)
             break
         rows = _parse_ths_block_rows(raw.decode("gbk", "replace"))
         if not rows:
@@ -4147,10 +4167,10 @@ def _ths_block_all() -> Optional[List[Dict[str, Any]]]:
         boards.extend(rows)
         ok_pages += 1
     if not boards:
-        print("strength: 同花顺全量 0 个板块", file=sys.stderr)
+        print(f"strength: 同花顺{kind} 0 个板块", file=sys.stderr)
         return [] if ok_pages else None
     print(
-        f"strength: 同花顺全量 {len(boards)} 个板块 {ok_pages} 页 "
+        f"strength: 同花顺{kind} {len(boards)} 个板块 {ok_pages} 页 "
         f"{time.time() - started:.1f}s",
         file=sys.stderr,
     )
@@ -4297,6 +4317,33 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         "total": len(themes),
         "hit": len(rows),
     }
+    # 两级匹配：概念池对不上的，再拿行业池试一次。
+    # 食品饮料、零售、美容护理、地产链这类名字在同花顺是行业不是概念，
+    # 只查 gnzjl 永远查不到，读者就只看到一个「—」。
+    if missing:
+        _hy = _ths_block_all("hyzjl", 3)
+        if _hy:
+            payload.setdefault("extra", {})["industry_all"] = [
+                {"name": b.get("name"), "pct": b.get("pct"), "net": b.get("net")}
+                for b in _hy
+                if b.get("name")
+            ]
+            _fixed = []
+            for m in list(missing):
+                h2, m2 = _concept_match(m["name"], _hy, _STRENGTH_ALIASES_HY)
+                if h2 is not None:
+                    _fixed.append({
+                        "name": m["name"],
+                        "value": float(h2["pct"]),
+                        "pct": h2["pct"],
+                        "matched": m2,
+                        "src": "行业",
+                    })
+                    missing.remove(m)
+            if _fixed:
+                rows.extend(_fixed)
+                print(f"strength: 行业池补中 {len(_fixed)} 条", file=sys.stderr)
+
     rows.sort(key=lambda r: -r["value"])
 
     # 主表只收「有涨停的题材」（themes 来自主连板矩阵），普跌日必然全负。
@@ -4383,6 +4430,10 @@ def _strength_note(payload: Dict[str, Any]) -> List[str]:
             _dn += 1
     if _up or _dn:
         head += f"全量 {_up + _dn} 个板块中上涨 {_up} 个、下跌 {_dn} 个。"
+    # 行业分类的题材（食品饮料、零售、地产链）概念池里没有，用行业池补，
+    # 表头必须说清楚，否则读者以为全是概念指数。
+    if extra.get("industry_all"):
+        head += "行业分类的题材用同花顺行业指数补中，括号内是实际对应的行业名。"
     return [head]
 
 def _strength_lines(payload: Dict[str, Any]) -> List[str]:
@@ -4394,7 +4445,13 @@ def _strength_lines(payload: Dict[str, Any]) -> List[str]:
     # 与页面同一个排序：推送里也是涨得最多的一条排在最前，不然同一天两份
     # 文字顺序不一样，读者会以为是两套数。
     rows = _strength_sorted(rows)
-    items = [f"{r['name']} {r['pct']}" for r in rows if r.get("name")]
+    def _cell(r):
+        # 行业池补中的行，标出实际对到的行业名，读者能看出不是同名。
+        if r.get("src") == "行业" and r.get("matched") and r.get("matched") != r.get("name"):
+            return f"{r['name']} {r['pct']}（{r['matched']}）"
+        return f"{r['name']} {r['pct']}"
+
+    items = [_cell(r) for r in rows if r.get("name")]
     out = _rows(items, 4)
     miss = extra.get("strength_missing") or []
     if miss:
