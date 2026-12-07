@@ -3543,6 +3543,21 @@ def _focus_markdown(
     pos = _filter_pos(payload)
     board_map = _lhb_map(payload)
 
+    # 连板高度：涨停池里有 boards（1=首板，4=4连板）。
+    # 审计指出推荐池缺这一项，读者看不出接力风险。零额外请求，
+    # 用的是 _save_zt_pool 刚写下的同日文件。
+    zt_boards: Dict[str, int] = {}
+    try:
+        _fp = Path("data/zt_pool") / (str(payload.get("date") or "") + ".json")
+        if _fp.exists():
+            with _fp.open(encoding="utf-8") as _fh:
+                for _r in (json.load(_fh) or {}).get("rows") or []:
+                    _n = str(_r.get("name") or "").replace(" ", "")
+                    if _n:
+                        zt_boards[_n] = int(_r.get("boards") or 0)
+    except Exception:  # noqa: BLE001 - 缺涨停池不影响推荐块
+        zt_boards = {}
+
     out: List[str] = []
     for bucket in ("主线", "活跃", "潜伏"):
         rows = focus.get(bucket) or []
@@ -3584,6 +3599,12 @@ def _focus_markdown(
                     bits.append(f"60日 {hit['gain60']}")
                 if hit.get("from_high"):
                     bits.append(high_position(hit["from_high"]))
+                _b = zt_boards.get(key)
+                if _b:
+                    bits.append(f"{_b}连板" if _b > 1 else "首板")
+                # ST 是名字里就能读出来的风险，不需要额外数据源。
+                if "ST" in name.upper():
+                    bits.append("ST")
                 board = board_map.get(key) or {}
                 if bucket == "活跃" and board.get("net"):
                     bits.append(f"龙虎榜 {board['net']}")
