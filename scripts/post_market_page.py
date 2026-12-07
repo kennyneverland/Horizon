@@ -208,7 +208,7 @@ _PANEL_FIELDS = (
     ("跌停", "limit_down", "", ""),
     ("连板", "lianban", "", ""),
     ("最高板", "max_board", "板", "板"),
-    ("封板率", "seal_rate_pct", "%", "点"),
+    ("封板率（封板/触及）", "seal_rate_pct", "%", "点"),
 )
 
 
@@ -1291,11 +1291,11 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
         )
 
     stats = [
-        (kpi.get("limit_up"), "涨停"),
+        (kpi.get("limit_up"), "涨停（封板）"),
         (kpi.get("limit_down"), "跌停"),
         (kpi.get("lianban"), "连板"),
         (kpi.get("max_board"), "最高板"),
-        (f"{kpi.get('seal_rate_pct')}%", "封板率"),
+        (f"{kpi.get('seal_rate_pct')}%", "封板率（封板/触及）"),
         (kpi.get("zhaban"), "炸板"),
         (kpi.get("adv"), "上涨"),
         (kpi.get("dec"), "下跌"),
