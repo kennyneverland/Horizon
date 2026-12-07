@@ -35,7 +35,7 @@ def _dates() -> list:
     return sorted(p.stem for p in FOCUS_DIR.glob("*.json"))
 
 
-def _name_code_map() -> dict:
+def _name_code_map(extra_names=None) -> dict:
     """从涨停池与历史文件里凑 name → code。凑不到的票跳过，不猜。"""
     out = {}
     # 全量股票名→代码：data/stock_concepts.json.gz.b64*（zlib 压缩的 b64，
@@ -76,6 +76,21 @@ def _name_code_map() -> dict:
             c = str(r.get("code") or "").strip()
             if n and len(c) == 6:
                 out.setdefault(n, c)
+    # 本地两份名单加起来 1834 条，覆盖不到全市场。2026-12-07 的 15 只推荐里
+    # 迈赫股份、平高电气不在其中，会被当成「取不到次日行情」算进 miss，
+    # 而实际是名单缺口（两只行情都正常）。只对仍未命中的名字查一次东财
+    # 搜索，一次复盘最多十几条；完全同名且是 A 股才收，相似名字宁可不收。
+    _miss = [n for n in (extra_names or []) if n not in out]
+    if _miss:
+        try:
+            sys.path.insert(0, str(ROOT / "scripts"))
+            from build_theme_pool import resolve_codes  # noqa: E402
+            for n, v in (resolve_codes(_miss) or {}).items():
+                c = str((v or {}).get("code") or "").strip()
+                if n and len(c) == 6:
+                    out[n] = c
+        except Exception as exc:  # noqa: BLE001 - 兜底失败不影响主流程
+            print(f"resolve_codes failed: {exc}", file=sys.stderr)
     return out
 
 
@@ -99,7 +114,14 @@ def review(date: str, next_day: str = "") -> int:
         print("次日晚报跑完后再执行本脚本。")
         return 0
 
-    codes = _name_code_map()
+    # 先把快照里出现的名字收齐，再建映射：名单缺口只能靠反查补，
+    # 而反查需要知道要查哪些名字。
+    _want = []
+    for _b, _items in buckets.items():
+        for _it in _items or []:
+            for _n in _it.get("stocks") or []:
+                _want.append(str(_n).replace(" ", ""))
+    codes = _name_code_map(_want)
     rows = []
     for bucket, items in buckets.items():
         for it in items or []:
