@@ -5306,8 +5306,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                 theme_alias.load_members(Path("data/concept_cache.json"))
             )
         )
-        # concept_cache 不入库，CI 上可能不存在，自举会静默归零。
-        # 打一行日志，否则没人知道它退化了。
+        # concept_cache 已入库（2026-12-07 从 .gitignore 移除），CI 上应当读得到。
+        # 读不到就是数据没带上，必须显式告警：自举归零后只剩显式表，
+        # 共振的别名匹配基本等于没开，不能让它静默退化。
+        _manual_n = len(theme_alias.MANUAL)
+        if len(_alias) <= _manual_n:
+            print(
+                f"  ::warning::resonance: 同义表仅 {len(_alias)} 个题材名"
+                f"（= 显式表 {_manual_n} 个），自举为空，检查 data/concept_cache.json"
+            )
         print(f"  resonance: 同义表 {len(_alias)} 个题材名")
         _overheat = _overheat_map(payload)
         payload["resonance"] = resonance.build_resonance(
