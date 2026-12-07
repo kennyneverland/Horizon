@@ -412,6 +412,32 @@ def _stock_label(sv, name):
     return "〔" + label + "〕" if label else ""
 
 
+def _watch_note(result: Dict[str, Any]) -> str:
+    """今日题材的新闻方向，收成一句话。
+
+    三态标签原先挂在每一行后面，读者要一行行找；集中成一句，只列今天确实
+    有利好或有利空的题材，没有消息的不提。
+    """
+    pos: List[str] = []
+    neg: List[str] = []
+    for row in result.get("rows") or []:
+        state = str((row.get("verify") or {}).get("state") or "")
+        name = str(row.get("theme") or "").strip()
+        if not name:
+            continue
+        if state == "new":
+            pos.append(name)
+        elif state == "adverse":
+            neg.append(name)
+    if not pos and not neg:
+        return ""
+    bits: List[str] = []
+    if pos:
+        bits.append("利好 " + "、".join(pos))
+    if neg:
+        bits.append("利空 " + "、".join(neg))
+    return "**观察点** " + "；".join(bits)
+
 def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = None) -> str:
     """The 题材坐标 block: the brief's three buckets crossed with today's stories.
 
@@ -475,6 +501,11 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
                 parts.append(_cell(stocks))
             lines.append("- " + " · ".join(parts))
         lines.append("")
+    note = _watch_note(result)
+    if note:
+        if lines and lines[-1] != "":
+            lines.append("")
+        lines.append(note)
     return "\n".join(lines).rstrip() + "\n"
 
 def render_verify_block(result: Dict[str, Any]) -> str:
