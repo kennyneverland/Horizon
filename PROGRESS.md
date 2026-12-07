@@ -801,8 +801,14 @@ log/gate_shadow.jsonl。前两项之前漏在 workflow 的 `paths` 外，
 - 共振判定明确不看分：`build_resonance` 新增 `overheat` 参数，只写 `hot` 字段
   供渲染标注，**不参与筛选**。过热是共振最强的形态，不是取消共振的理由。
 
-**未做**：`build_resonance` 目前无调用点，共振块尚未接入 orchestrator。渲染接入时
-用 `hot` 字段标「已过热」。
+**更正（同日）**：`build_resonance` 不是没有调用点。它在 `scripts/post_market.py`
+L5275 被调用，共振块渲染在 `scripts/post_market_page.py` L717 `_resonance_html`、
+L1536 插入页面——**这是晚报的盘后页，接入一直都有**。上一版写「无调用点」是因为
+只 grep 了 `src/`，漏了 `scripts/`。
+
+**真正的缺口**：`post_market.py` L5275 调 `build_resonance` 时没传 `overheat`，
+`_resonance_html` 也没读 `hot`。所以 `hot` 目前恒为 False，是个死字段——
+数据层加了标记，消费端没接上。补法：调用处传 `overheat`，渲染处加标记。
 
 ## 当前缺口盘点（2026-12-07）
 
@@ -811,8 +817,9 @@ log/gate_shadow.jsonl。前两项之前漏在 workflow 的 `paths` 外，
 1. **盘面行不显示过热**。lianban 主线矩阵里标了「过热」（`mainline.py` L321），
    但只用于新闻降权和后台日志，`_focus_line` 不读它。结果是读者看到
    「强度居前 8%」以为该跟，系统内部恰恰因为它过热把加权归零——两边口径相反。
-2. **共振块未接入**。`build_resonance` 无调用点，`theme_streak` 未被 import，
-   模块写好了没跑，读者看不到共振块，「已过热」标注也无处显示。
+2. **晚报共振块不显示过热**。共振块本身已接入（`scripts/post_market.py` L5275 +
+   `post_market_page.py` L717），但调用处没传 `overheat`、渲染处没读 `hot`，
+   标记恒为 False。补法同上。
 3. **动作建议未加**。代码只输出状态，不输出「发酵中关注回踩」「过热不追」。
    加动作要先定策略口径（按连续天数分档／按强度分位分档／两者交叉），未定不印。
 
