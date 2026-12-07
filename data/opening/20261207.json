@@ -1,0 +1,56 @@
+{
+ "date": "20261207",
+ "fetched_at": "2026-12-07T09:40:01+08:00",
+ "today": {
+  "sealed_open": 21,
+  "broken_open": 6,
+  "auction": 5,
+  "total_sealed": 21,
+  "total_broken": 6,
+  "heights": {
+   "4": 2,
+   "2": 4,
+   "3": 2,
+   "1": 13
+  },
+  "max_board": 4,
+  "top_boards": [
+   {
+    "name": "华映科技",
+    "code": "000536",
+    "lbc": 4,
+    "hybk": "光学光电"
+   },
+   {
+    "name": "格尔软件",
+    "code": "603232",
+    "lbc": 4,
+    "hybk": "软件开发"
+   },
+   {
+    "name": "神州信息",
+    "code": "000555",
+    "lbc": 3,
+    "hybk": "IT服务Ⅱ"
+   },
+   {
+    "name": "博菲电气",
+    "code": "001255",
+    "lbc": 3,
+    "hybk": "塑料"
+   },
+   {
+    "name": "华立股份",
+    "code": "603038",
+    "lbc": 2,
+    "hybk": "装修建材"
+   },
+   {
+    "name": "四通股份",
+    "code": "603838",
+    "lbc": 2,
+    "hybk": "家居用品"
+   }
+  ]
+ }
+}
