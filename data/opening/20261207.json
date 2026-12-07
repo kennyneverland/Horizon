@@ -1,17 +1,17 @@
 {
  "date": "20261207",
- "fetched_at": "2026-12-07T09:40:01+08:00",
+ "fetched_at": "2026-12-07T10:05:05+08:00",
  "today": {
-  "sealed_open": 21,
+  "sealed_open": 29,
   "broken_open": 6,
   "auction": 5,
-  "total_sealed": 21,
-  "total_broken": 6,
+  "total_sealed": 37,
+  "total_broken": 9,
   "heights": {
    "4": 2,
    "2": 4,
    "3": 2,
-   "1": 13
+   "1": 29
   },
   "max_board": 4,
   "top_boards": [
