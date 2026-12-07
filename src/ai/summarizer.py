@@ -194,6 +194,9 @@ def _focus_line(theme: dict) -> str:
             bits.append(f"强度居后{100 - pct:.0f}%")
     elif full > 0:
         bits.append(f"强度 {score:.2f}/{full:.2f}")
+    # 盘面越强越该提醒：这条线已经被充分交易，强度排前不等于还能跟。
+    if theme.get("focus_hot"):
+        bits.append("已过热")
     if not bits:
         return ""
     key = str(theme.get("focus_key") or "").strip()

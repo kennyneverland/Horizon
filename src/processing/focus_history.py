@@ -98,6 +98,26 @@ def _ledger_dir() -> Path:
     return Path(os.environ.get("HORIZON_LEDGER_DIR") or "data/focus_ledger")
 
 
+def _snapshot_path() -> Path:
+    return Path(os.environ.get("HORIZON_SNAPSHOT") or "data/mainline_snapshot.json")
+
+
+def load_overheat() -> Dict[str, List[str]]:
+    """lianban 标过过热的线，``{线名: [MM-DD]}``。读不到就当没有。"""
+    try:
+        doc = json.loads(_snapshot_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    raw = doc.get("overheat") if isinstance(doc, dict) else None
+    if not isinstance(raw, dict):
+        return {}
+    out: Dict[str, List[str]] = {}
+    for line, days in raw.items():
+        if isinstance(days, list) and days:
+            out[str(line)] = [str(d) for d in days]
+    return out
+
+
 def load_window(days: int = WINDOW_DAYS) -> List[Dict[str, Any]]:
     """最近 ``days`` 条记录，按日期升序。不过滤 verify：回填的历史没有 verify。"""
     rows: List[Dict[str, Any]] = []
@@ -131,6 +151,14 @@ class FocusWindow:
         self.rows = load_window(days)
         self.available = bool(self.rows)
         self.days = [str(r.get("date") or "") for r in self.rows]
+        # 过热：只认最近 2 个交易日，与 theme_weight.OVERHEAT_WINDOW 同口径。
+        # 台账日期是 YYYY-MM-DD，矩阵的 overheat 是 MM-DD，取后 5 位比。
+        recent = {d[-5:] for d in self.days[-2:] if len(d) >= 5}
+        self._hot = {
+            line: [d for d in days if d in recent]
+            for line, days in load_overheat().items()
+        }
+        self._hot = {k: v for k, v in self._hot.items() if v}
         # theme key -> 累积分
         self._score: Dict[str, float] = {}
         # theme key -> 首次出现时的原始写法，用于日志
@@ -414,6 +442,11 @@ class FocusWindow:
         theme["focus_signal"] = self._signal.get(key, "")
         theme["focus_key"] = self._label.get(key, "")
         theme["focus_via"] = via
+        # 过热的线：盘面极强但已充分交易。标出来是提示追高风险，
+        # 不是要把它从共振里拿掉。按主线名查，拿不到才用展示名兜底。
+        hot_days = self._hot.get(line or self._label.get(key, "")) or []
+        theme["focus_hot"] = bool(hot_days)
+        theme["focus_hot_day"] = hot_days[-1] if hot_days else ""
         stocks = []
         dropped = []
         for name in [n for n in self._count if key in self._ticker_theme.get(n, set())]:
