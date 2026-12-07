@@ -147,40 +147,43 @@ def _board_rank(label: str) -> int:
 
 
 def _focus_line(theme: dict) -> str:
-    """这一行题材在晚报窗口里发酵到什么程度。
+    """这一行题材在晚报窗口里的盘面迹象与强度。
 
-    早报没有自己的盘面，用的是最近十个交易日晚报点名的结果：连续在主线
-    说明资金一直在里面，刚上榜说明才动一天，两者写出来不该一样。只在窗口
-    里出现过才印，没出现就是没在发酵，不占一行。
-
-    题材名与窗口对不上时 ``annotate()`` 拿主线名兜底命中：那组数字属于
-    主线，不是题材自己的。挂同一条主线的几个题材会拿到同一组数字，
-    ``focus_via == "line"`` 时把主线名写进标签，别让读者当成各自发酵。
+    读者要的是「这条线最近被点了几次、连续几天、强度多少」，不是内部状态词。
+    强度分是 10 个交易日的指数衰减累加（0.8^距今天数 × 档位权重），
+    满分随可用交易日变化，所以分母一起印出来；没有分母，3.62 读者无法判断高低。
     """
     try:
         score = float(theme.get("focus_score") or 0)
     except (TypeError, ValueError):
         return ""
     if score <= 0:
-        return "  - 盘面发酵：无近期数据"
-    role = str(theme.get("focus_role") or "").strip()
+        return ""
     try:
         streak = int(theme.get("focus_streak") or 0)
         days = int(theme.get("focus_days") or 0)
+        window = int(theme.get("focus_window") or 0)
+        full = float(theme.get("focus_full") or 0)
     except (TypeError, ValueError):
-        streak = days = 0
+        streak = days = window = 0
+        full = 0.0
     bits: list[str] = []
-    if streak >= 2 and role:
-        bits.append(f"连续 {streak} 日在{role}")
-    elif role:
-        bits.append(f"上一交易日在{role}")
-    if days:
-        bits.append(f"10 个交易日出现 {days} 次")
-    bits.append(f"强度 {score:.2f}")
+    if window and days:
+        bits.append(f"近{window}个交易日出现{days}次")
+    elif days:
+        bits.append(f"出现{days}次")
+    if streak >= 2:
+        bits.append(f"连续{streak}日")
+    if full > 0:
+        bits.append(f"强度 {score:.2f}/{full:.2f}")
+    else:
+        bits.append(f"强度 {score:.2f}")
+    if not bits:
+        return ""
     key = str(theme.get("focus_key") or "").strip()
     if str(theme.get("focus_via") or "") == "line" and key:
-        return f"  - 盘面发酵（主线「{key}」）：" + " · ".join(bits)
-    return "  - 盘面发酵：" + " · ".join(bits)
+        return f"  - 盘面（主线「{key}」）：" + " · ".join(bits)
+    return "  - 盘面：" + " · ".join(bits)
 
 
 def _chunked_line(head: str, bits: list, per: int = 3) -> str:
