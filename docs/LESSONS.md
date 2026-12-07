@@ -122,3 +122,74 @@
 1. 跑之前把每条写成「怎么查 + 通过条件」，验收时只填实际值。模板见 `docs/ACCEPT_2026-12-08.md`。
 2. T+1 复盘的及格线同理：先看分布再定线，不要用结果反推线。
 3. 验收项里混进来的「代码改动」要单独拎出来，它必须在跑之前完成，否则当天用的是旧逻辑，白跑一天。
+
+---
+
+## 十、跑之前先备份
+
+这条比第三节更靠前，第三节是它的一个特例。判断标准只有一个：**这条命令会不会写文件。**
+
+### 什么算「会写」
+
+不要看命令名。今晚两个反例：
+
+- `--dump-model-input` 听上去只打印，实际在 `post_market.py:5637` return 之前
+  已经写过 `_save_market_history()` 与 `_save_zt_pool()`。
+- `scripts/gate_shadow.py <date>` 听上去只是「跑一下」，实际对题材池全量判档，
+  一次写 35493 行。
+
+安全的判断方式是 grep 写入调用：
+
+```
+findstr /n /c:"write_text" /c:"open(" scripts/post_market.py
+```
+
+在要跑的函数里找到任何一个写文件调用，就归为「会写」。
+
+### 哪些场景必须备份
+
+1. 重跑历史日期（`--date` 指向已发布的某天）。
+2. 跑全池类入口（`gate_shadow.py <date>`、`build_theme_pool.py`、`refetch_all.py`）。
+3. 带「预演」「dump」「dry-run」字样的命令。
+4. 任何要去重、排序、回填、修字段的脚本。
+
+### 怎么备份
+
+**放在仓库外**，放 `Temp` 下。放 `log/` 或 `data/` 会被 `git status` 误加进去，
+也容易忘了删。
+
+**同名文件必须分目录。** 今晚踩过：
+
+```
+copy data\market_history\2026-12-07.json  bak\mh\
+copy data\zt_pool\2026-12-07.json          bak\zt\
+copy data\focus_themes\2026-12-07.json   bak\ft\
+
+# 错的做法：三行都拷到同一个目录，后一行静默覆盖前一行
+# copy ... \bak1207\   ← 三次之后只剩一份
+```
+
+三个文件都叫 `2026-12-07.json`，拷到同一目录只剩一份，**而且不报错**。
+
+**备完要数一遍。** `dir /s /b` 应该输出三条路径，不是一条。
+备份静默失败与没备份没区别。
+
+### 怎么恢复
+
+```
+git checkout -- data/     # 产物被覆写
+git checkout -- log/      # 日志被写脏
+```
+
+前提是这些文件已被 git 跟踪。未跟踪的新文件 `git checkout` 救不回来，
+只能从备份拷回——这就是为什么备份不能只依赖 git。
+
+### 恢复后要验
+
+不要只看 `git status` 变干净就完事。数一遍行数或条目数，与预期对上：
+
+```
+python -c "import io;print(len([l for l in io.open('log/gate_shadow.jsonl',encoding='utf-8') if l.strip()]))"
+```
+
+今晚恢复 gate_shadow 后期望 637 行，实际数出来 637 才算恢复完。
