@@ -386,11 +386,20 @@ class FocusWindow:
         dates = self._dates.get(key) or []
         streak = 0
         for bucket in reversed(buckets):
-            if bucket in BASE_WEIGHT or bucket == "潜伏":
+            # 连续被点名的天数：主线是最强档，必须计入。
+            # 旧写法用 BASE_WEIGHT（主攻/补涨/蓄势/活跃）判定，而档位取值是
+            # 主线/活跃/潜伏，主线落在表外反而打断计数。
+            if bucket in THEME_WEIGHT:
                 streak += 1
             else:
                 break
         theme["focus_score"] = round(self._score.get(key, 0.0), 3)
+        # 满分随可用交易日变化：窗口不足 10 天时分母不能写死 4.46，
+        # 否则读者会把一个满分当成低分。
+        theme["focus_window"] = len(self.rows)
+        theme["focus_full"] = round(
+            sum(DECAY ** k for k in range(len(self.rows))), 2
+        )
         theme["focus_role"] = buckets[-1] if buckets else ""
         theme["focus_streak"] = streak
         theme["focus_days"] = len(dates)
