@@ -4671,6 +4671,14 @@ def _driver_lines(payload: Dict[str, Any]) -> List[str]:
 
 def _pick_lines(payload: Dict[str, Any], limit: int = 4) -> List[str]:
     out = []
+    if payload.get("filter"):
+        # 这一块的 60 日涨幅是信源原值，不是 price_stage 算的。
+        # 2026-12-07 审计把它当成我们的数字，反推出「系统性偏低 0.5–3.5pct」：
+        # 实测信源用的是后复权（古井 12.44%、今世缘 13.34%），
+        # 而我们的 price_stage 现在是前复权（15.94%、16.21%）。
+        # 不改信源值（它是这三个池的入选依据，改了池和数就对不上），
+        # 但必须把口径说在前面。
+        out.append("60 日涨幅为信源原值（后复权口径），与本报自算的前复权值可能相差 0.5–3.5 个百分点。")
     for label, block in (payload.get("filter") or {}).items():
         rows = block.get("rows") or []
         if not rows:
