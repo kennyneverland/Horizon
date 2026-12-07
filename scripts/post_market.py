@@ -5362,6 +5362,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         focus_ledger.record(payload, date, summary)
     except Exception as exc:  # noqa: BLE001
         payload.setdefault("errors", []).append(f"ledger: {exc}")
+        # 上面那段统一打印在 ledger 之前，这里追加的永远看不到。
+        # 台账静默失败过三个交易日（12-04 起），必须当场吐出来。
+        print(f"source failed: ledger: {exc}", file=sys.stderr)
     # 今日人气榜：同花顺 + 东方财富两源自建，不依赖连板网（它那份要登录）。
     # 放在模型调用之后、渲染之前——它不进模型输入，取不到就少一块，不挡整份。
     try:

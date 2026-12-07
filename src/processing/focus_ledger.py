@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from datetime import date as _date
@@ -30,6 +31,12 @@ _DIR = Path(os.environ.get("HORIZON_LEDGER_DIR") or "data/focus_ledger")
 
 # 规则版本号：同一个号对应同一套选股与三档参数。参数一改就升一位。
 RULE_VERSION = 1
+
+# 2026-12-07：这两行以前漏了。record() 里用了 logger.warning，但文件既没
+# import logging 也没定义 logger，只要 AI 返回了三类判断就抛 NameError，
+# 整个台账写不进去。异常又被 post_market 吞进 payload["errors"]，而那段
+# 打印在调用之前，于是 12-04 起静默失败了三个交易日。
+logger = logging.getLogger(__name__)
 
 BUCKETS = ("主线", "活跃", "潜伏")
 
