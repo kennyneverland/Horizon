@@ -17,6 +17,7 @@ main line while saying nothing about it.
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 from datetime import date, datetime, timedelta, timezone
@@ -43,6 +44,19 @@ INDICES = (
     ("道琼斯", "gb_dji"),
     ("标普500", "gb_inx"),
 )
+
+# A50 期指在新浪是期货代码（hf_ 前缀），字段布局跟美股指数（gb_）不一样：
+# 只给现价和昨收，不给涨跌幅。而且早报 09:40 跑时 A50 日盘已经开了四十分钟，
+# 现价是今天的价，不是昨夜收盘。要的是“外资昨夜怎么看 A 股”，那就得取昨夜收盘。
+# 所以走日 K 接口：日 K 最后一根是当天正在进行的交易日，它的前一根
+# 才是昨夜 05:15 定稿的收盘。
+A50_SYMBOL = "CHA50CFD"
+A50_KLINE_URL = (
+    "https://stock2.finance.sina.com.cn/futures/api/jsonp.php/var%20_=/"
+    "GlobalFuturesService.getGlobalFuturesDailyKLine?symbol={symbol}"
+)
+A50_NAME = "A50期指"
+_A50_RE = re.compile(r"var _=\((\[.*\])\)", re.S)
 
 _LINE_RE = re.compile(r'var hq_str_(gb_\w+)="([^"]*)";')
 
@@ -204,6 +218,11 @@ async def fetch_overnight(url: str = SINA_URL) -> Optional[Dict[str, Any]]:
         logger.warning("Overnight tape parsed empty; block skipped")
         return None
 
+    # A50 期指走另一个接口，单独取；拿不到就不加，不影响美股那几行。
+    a50 = await fetch_a50_close(datetime.now(CST).date())
+    if a50:
+        indices.append(a50)
+
     stamp = next((rows[code]["stamp"] for _, code in INDICES if code in rows), "")
     holiday = last_night_holiday(datetime.now(CST).date())
     brief = {
@@ -220,3 +239,58 @@ async def fetch_overnight(url: str = SINA_URL) -> Optional[Dict[str, Any]]:
         (holiday or {}).get("zh") or "(none)",
     )
     return brief
+
+
+def parse_a50(text: str, today: date) -> Optional[Dict[str, Any]]:
+    """日 K 尾部两根 → 昨夜收盘与涨跌幅。
+
+    只认日期早于 ``today`` 的行：当天那根是进行中的交易日，close 就是最新价，
+    拿它当收盘会把日内波动算成隔夜涨跌。
+    """
+    match = _A50_RE.search(text)
+    if not match:
+        return None
+    try:
+        rows = json.loads(match.group(1))
+    except ValueError:
+        return None
+    past: List[Tuple[date, float]] = []
+    for row in rows:
+        try:
+            day = datetime.strptime(str(row.get("date") or "")[:10], "%Y-%m-%d").date()
+            close = float(row.get("close"))
+        except (ValueError, TypeError):
+            continue
+        if day >= today or not close:
+            continue
+        past.append((day, close))
+    if len(past) < 2:
+        return None
+    past.sort(key=lambda pair: pair[0])
+    (_prev_day, prev_close), (last_day, last_close) = past[-2], past[-1]
+    return {
+        "name": A50_NAME,
+        "pct": (last_close - prev_close) / prev_close * 100,
+        "close": last_close,
+        "date": f"{last_day.month}-{last_day.day:02d}",
+    }
+
+
+async def fetch_a50_close(today: Optional[date] = None) -> Optional[Dict[str, Any]]:
+    """A50 昨夜收盘。拿不到就不加这一项，不挡外盘块。"""
+    if today is None:
+        today = datetime.now(CST).date()
+    try:
+        async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS, follow_redirects=True) as client:
+            response = await client.get(
+                A50_KLINE_URL.format(symbol=A50_SYMBOL), headers=HEADERS
+            )
+            response.raise_for_status()
+            text = response.content.decode("utf-8", "replace")
+    except Exception as exc:  # noqa: BLE001 - 这一项可选
+        logger.warning("A50 close unavailable: %s", exc)
+        return None
+    row = parse_a50(text, today)
+    if row is None:
+        logger.warning("A50 close parsed empty; row skipped")
+    return row

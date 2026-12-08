@@ -104,12 +104,18 @@ def _theme_heat() -> dict:
     return table
 
 
-def _merge_indices(brief_rows: list, sina_rows: list) -> list:
-    """早盘页的指数行，补上它没有的费城半导体。
+# 早盘页给不了、但对 A 股有直接意义的几根线，从新浪补。
+# 费城半导体是 A 股半导体链最贴的那根（2026-12-08 它 -3.96%，同期纳指 -1.49%）；
+# A50 期指是外资对 A 股开盘的直接投票（2026-12-08 用户拍定加入）。
+EXTRA_INDICES = ("费城半导体", "A50期指")
 
-    早盘页只给纳指100、纳斯达克、道指、标普；费城半导体才是 A 股半导体链
-    最贴的那根线（2026-12-08 它 -3.96%，同期纳指 -1.49%），从新浪补一根排在
-    最前。早盘页没有时整行用新浪的；新浪挂了就不补。
+
+def _merge_indices(brief_rows: list, sina_rows: list) -> list:
+    """早盘页的指数行，补上它没有、但对 A 股有意义的几根。
+
+    只补 ``EXTRA_INDICES`` 里的，不把新浪整行摊过来：那会让两份数据混在一起，
+    读者分不清哪个是早盘页的、哪个是补的。早盘页没有时整行用新浪的；
+    新浪挂了就不补。
     """
     rows = list(brief_rows or [])
     spare = list(sina_rows or [])
@@ -119,7 +125,7 @@ def _merge_indices(brief_rows: list, sina_rows: list) -> list:
     extra = [
         row
         for row in spare
-        if str(row.get("name") or "") == "费城半导体" and "费城半导体" not in have
+        if str(row.get("name") or "") in EXTRA_INDICES and str(row.get("name") or "") not in have
     ]
     return extra + rows
 

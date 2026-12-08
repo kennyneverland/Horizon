@@ -136,6 +136,13 @@ python -c "import json;print(len(json.load(open('data/concept_cache.json'))))"
 | 美股／指数 | 雅虎 | `query1.finance.yahoo.com/v8/finance/chart/` | `scripts/lianban_extra.py` |
 | 亚洲开盘 | 新浪 | `finance.sina.com.cn`、`hq.sinajs.cn` | `src/processing/asia_open.py` |
 | 台股 | 台湾证交所 | `mis.twse.com.tw/stock/api/getStockInfo.jsp` | `src/processing/asia_open.py` |
+| A50 期指收盘 | 新浪 | `stock2.finance.sina.com.cn/futures/api/jsonp.php/.../GlobalFuturesService.getGlobalFuturesDailyKLine?symbol=CHA50CFD` | `src/processing/overnight.py` |
+
+
+**A50 取日 K 不取实时报价**：新浪实时报价（`hf_CHA50CFD`）只给现价和昨收，不给涨跌幅；
+而早报 09:40 跑时 A50 日盘已开，现价是当天的价。日 K 最后一根是当天进行中的交易日，
+它的前一根才是昨夜 05:15 定稿的收盘，涨跌幅就用最后两根算。
+2026-12-08 实测：12-07 收 12660、12-04 收 12734，-0.5811%，与实时报价里的“昨收”一致。
 
 **2026-12-07 晚报**：隔夜美股道 −0.77%、标普 −1.47%、纳指 −2.37%，与新华社 12-04 收盘一致。
 

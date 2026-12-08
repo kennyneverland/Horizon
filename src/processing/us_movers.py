@@ -124,7 +124,7 @@ CURATED: Tuple[str, ...] = (
     # 算力硬件
     "vrt", "smci", "dell",
     # 核电与新能源车
-    "oklo", "smr", "lcid", "rivn",
+    "oklo", "smr", "rivn",
     # 热门中概（纽交所与纳斯达克都有，市值不够大的几只在这里兼底）
     "baba", "pdd", "jd", "ntes", "bidu", "tcom", "nio", "xpev", "li",
     "bili", "iq", "tme", "yumc", "zm", "futu", "tigr",
