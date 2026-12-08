@@ -219,3 +219,19 @@ def test_etf_below_threshold_is_dropped_too():
     rows = _rows(soxl=("三倍做多", -1.2), nvda=("英伟达", -5.0))
     out = um.rank_movers(rows, {})
     assert [r["code"] for r in out] == ["nvda"]
+
+
+def test_index_etf_is_recognised():
+    """指数/债券 ETF 不能占真公司的名额。名称带 ETF 字样的新品也要拦住。"""
+    assert um.is_index_etf("qqq", "Invesco QQQ Trust")
+    assert um.is_index_etf("vtwo", "领航 罗素2000 ETF")
+    assert um.is_index_etf("newthing", "Some New ETF")
+    # 真公司不能被误伤
+    assert not um.is_index_etf("nvda", "NVIDIA Corporation")
+    assert not um.is_index_etf("ntrs", "Northern Trust Corporation")
+    assert not um.is_index_etf("etn", "Eaton Corporation")
+
+
+def test_leveraged_semis_etf_stays_curated_not_index():
+    """SOXL/SOXS 不在指数 ETF 名单里，它们走单列渲染。"""
+    assert not um.is_index_etf("soxl", "半导体ETF-Direxion Daily三倍做多")

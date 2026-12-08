@@ -70,6 +70,37 @@ UNIVERSE_TTL_DAYS = 7
 
 CST = timezone(timedelta(hours=8))
 
+# 指数/债券/商品 ETF 不进池子。
+#
+# 2026-12-08 发现：按市值（其实是 AUM）取前 200，QQQ、VXUS、ITOT、IEMG、
+# BNDX、GOVT、TQQQ、IBIT、SOXX、SCHD、VGT 这些 ETF 全都混在里面，
+# 占掉了真公司的名额。ETF 是一篮子，它跌 3% 只说明整个板块或整个市场在动，
+# 落到 A 股题材上没有指向性；唯一有用的是半导体 ETF，那两只在 CURATED 里单列。
+#
+# 接口的 category 字段靠不住（QQQ 被标成“股权”），只能按代码 + 名称双保险。
+# 代码名单是 2026-12-08 实测市值前 820 里出现的全部 ETF，名称规则抓“ETF”字样
+# 兵为新增。没列到的 ETF 漏进来也不致命：它们波动小，很少能过 3% 门槛。
+INDEX_ETF_CODES: frozenset = frozenset({
+    "qqq", "qqqm", "spym", "iefa", "vxus", "iemg", "itot", "ixus",
+    "bndx", "vcsh", "vong", "vonv", "jepq", "govt", "soxx", "ibit",
+    "vug", "vgt", "schd", "acwi", "acwx", "emxc", "tqqq", "vymi",
+    "vtip", "igsb", "igib", "usig", "rdvy", "cibr", "vmbs", "dgrw", "vtwo",
+})
+
+
+def is_index_etf(code: str, name: str = "") -> bool:
+    """指数/债券 ETF 判定。名称里的 “ETF” 字样是兵为新增的保险。
+
+    杠杆 ETF（SOXL/SOXS）在 CURATED 里单列渲染，不能被这里当成
+    指数 ETF 踢掉——它们名字也带 “ETF”，但那是单列的标记，不是要剔除的理由。
+    """
+    if code in ETF_CODES:
+        return False
+    if code in INDEX_ETF_CODES:
+        return True
+    return "ETF" in (name or "").upper()
+
+
 # 杠杆 ETF 不参与个股排序（2026-12-08 用户拍定）。
 # 它们自带 3 倍放大，半导体跌 4% 它就跌 12%，排在个股前面是必然的，
 # 但那不说明哪家公司出了事。印出来有用（能当 A 股半导体情绪的现成参照），
@@ -199,6 +230,8 @@ async def _fetch_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[st
             code = str(row.get("symbol") or "").strip().lower()
             market = str(row.get("market") or "").strip().upper()
             if not code or code in seen:
+                continue
+            if is_index_etf(code, str(row.get("name") or "")):
                 continue
             if market == "NASDAQ" and len(nasdaq) < NASDAQ_SIZE:
                 nasdaq.append(code)
