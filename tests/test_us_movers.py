@@ -88,15 +88,14 @@ def test_parse_real_sina_payload():
     # 空报价直接丢掉，不能当成 0%
     assert "pstg" not in rows
 
-
 def test_curated_list_survives_an_empty_auto_universe(monkeypatch, tmp_path):
-    """自动池拿不到时，手工池必须还在——费半、半导体 ETF、中概不能跟着一起消失。"""
+    """自动池拿不到时，手工池必须还在——费半中小票、半导体 ETF、中概不能跟着一起消失。"""
     import asyncio
 
     monkeypatch.setattr(um, "UNIVERSE_PATH", tmp_path / "universe.json")
 
     async def _empty(client):
-        return []
+        return [], [], 0
 
     monkeypatch.setattr(um, "_fetch_universe", _empty)
     codes = asyncio.run(um.load_universe(client=None))
@@ -109,7 +108,7 @@ def test_auto_universe_merges_with_curated_without_duplicates(monkeypatch, tmp_p
     monkeypatch.setattr(um, "UNIVERSE_PATH", tmp_path / "universe.json")
 
     async def _auto(client):
-        return ["aapl", "nvda", "newco"]
+        return ["aapl", "nvda"], ["newco"], 3
 
     monkeypatch.setattr(um, "_fetch_universe", _auto)
     codes = asyncio.run(um.load_universe(client=None))
@@ -125,20 +124,20 @@ def test_stale_universe_is_rebuilt(monkeypatch, tmp_path):
 
     path = tmp_path / "universe.json"
     path.write_text(
-        json.dumps({"built_at": "2020-01-01", "codes": ["old1", "old2"]}),
+        json.dumps({"built_at": "2020-01-01", "nasdaq": ["old1"], "nyse": ["old2"]}),
         encoding="utf-8",
     )
     monkeypatch.setattr(um, "UNIVERSE_PATH", path)
 
     async def _auto(client):
-        return ["fresh1"]
+        return ["fresh1"], ["fresh2"], 2
 
     monkeypatch.setattr(um, "_fetch_universe", _auto)
     codes = asyncio.run(um.load_universe(client=None))
-    assert "fresh1" in codes
+    assert "fresh1" in codes and "fresh2" in codes
     assert "old1" not in codes
-    # 重建后写回缓存
-    assert json.loads(path.read_text(encoding="utf-8"))["codes"] == ["fresh1"]
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    assert doc["nasdaq"] == ["fresh1"] and doc["nyse"] == ["fresh2"]
 
 
 def test_fresh_universe_is_reused_without_refetch(monkeypatch, tmp_path):
@@ -147,16 +146,44 @@ def test_fresh_universe_is_reused_without_refetch(monkeypatch, tmp_path):
 
     path = tmp_path / "universe.json"
     today = datetime.now(um.CST).strftime("%Y-%m-%d")
-    path.write_text(json.dumps({"built_at": today, "codes": ["cached1"]}), encoding="utf-8")
+    path.write_text(
+        json.dumps({"built_at": today, "nasdaq": ["cached1"], "nyse": ["cached2"]}),
+        encoding="utf-8",
+    )
     monkeypatch.setattr(um, "UNIVERSE_PATH", path)
 
     called = []
 
     async def _auto(client):
         called.append(1)
-        return ["should_not_be_used"]
+        return ["should_not_be_used"], [], 0
 
     monkeypatch.setattr(um, "_fetch_universe", _auto)
     codes = asyncio.run(um.load_universe(client=None))
-    assert "cached1" in codes
+    assert "cached1" in codes and "cached2" in codes
     assert not called, "缓存还在有效期内不该重新翻页"
+
+
+def test_legacy_universe_format_is_rebuilt(monkeypatch, tmp_path):
+    """旧格式（只有 codes、不分交易所）当过期处理，按新口径重建。"""
+    import asyncio, json
+    from datetime import datetime
+
+    path = tmp_path / "universe.json"
+    today = datetime.now(um.CST).strftime("%Y-%m-%d")
+    path.write_text(json.dumps({"built_at": today, "codes": ["legacy1"]}), encoding="utf-8")
+    monkeypatch.setattr(um, "UNIVERSE_PATH", path)
+
+    async def _auto(client):
+        return ["nd1"], ["ny1"], 1
+
+    monkeypatch.setattr(um, "_fetch_universe", _auto)
+    codes = asyncio.run(um.load_universe(client=None))
+    assert "nd1" in codes and "ny1" in codes
+    assert "legacy1" not in codes
+
+
+def test_quotas_are_200_nasdaq_and_100_nyse():
+    """配额是 2026-12-08 用户拍定的口径，改动必须显式。"""
+    assert um.NASDAQ_SIZE == 200
+    assert um.NYSE_SIZE == 100

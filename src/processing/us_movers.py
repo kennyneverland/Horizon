@@ -1,16 +1,22 @@
-"""美股异动：市值自动池 ∪ 手工精选池，加一张能改的映射表。
+"""美股异动：按交易所分取的市值池，加一张能改的映射表。
 
 这块原来完全由连板网早盘页决定：它挑哪六只、归到哪个题材，我们就印哪六只。
 2026-12-08 它改版丢了映射里的热度，就是一个现成的教训——别人的黑盒，
 它一改我们就只能干看着。
 
-池子由两部分合并，去重：
+池子按与 A 股的联动强度分三块，去重合并：
 
-- **自动池**：新浪美股列表按市值降序翻页取前 UNIVERSE_SIZE 只。它会自己跟随
-  市场——新公司市值够大就进来了，老公司掉出去就走了，不用人工维护。
-  代码表缓存 UNIVERSE_TTL_DAYS 天，因为市值排名不会天天大改。
-- **手工池**（CURATED）：费城半导体、半导体 ETF、热门中概这些市值不够大、
-  但对 A 股映射意义大的票。全市场按市值排是进不来的，必须写死。
+- **纳斯达克市值前 200**（含纳斯达克 100 全部——纳指 100 市值都足够大，
+  必在前 200 内）；
+- **纽交所市值前 100**；
+- **手工精选池**（CURATED）：费城半导体里市值不够进前 200 的中小票、
+  半导体 ETF、几只热门中概。这些市值进不了自动池，但对 A 股映射意义大。
+
+为什么不取全市场：2026-12-08 实测市值前 300 里 NYSE 218 只、NASDAQ 66 只、
+AMEX 16 只。按只数 NASDAQ 只占 22%，但按市值占 48.7%——因为大科技都在
+纳斯达克，单只体量顶纽交所一堆。半导体、算力、中概这些对 A 股映射最强的票
+基本都在纳斯达克，平均到“300 只里随便取”就被稀释了。分交易所定配额，
+才能把纳斯达克的权重补回来。
 
 口径：|涨跌幅| ≥ MIN_ABS_PCT 算异动，按绝对值降序取前 TOP_N 只。
 """
@@ -51,31 +57,36 @@ UNIVERSE_PATH = ROOT / "data" / "us_movers_universe.json"
 MIN_ABS_PCT = 3.0
 TOP_N = 8
 
-# 自动池取市值前多少只。每页固定 20 条，300 只需要翻 15 页。
-UNIVERSE_SIZE = 300
-# 代码表多久重建一次。市值排名不会天天大改，一周足够。
+# 分交易所的市值配额。2026-12-08 用户拍定：只取与 A 股联动明显的部分，
+# 不追全市场。
+NASDAQ_SIZE = 200
+NYSE_SIZE = 100
+# 每页固定 20 条（num 参数无效，实测传 100 也只回 20）。凑够 200+100 大约
+# 需要翻到市值前 820，即 41 页；留余量到 60 页。
+PAGE_SIZE = 20
+MAX_PAGES = 60
+# 代码表多久重建一次。市值排名不会天天大改，一周足够，也避开天天翻 40 多页。
 UNIVERSE_TTL_DAYS = 7
 
 CST = timezone(timedelta(hours=8))
 
-# 手工池：市值不够大、但对 A 股映射意义大的票。
-# 费城半导体与半导体 ETF、热门中概、以及几个常被拿来对标 A 股的小盘概念股。
+# 手工精选池：市值不够大、但对 A 股映射意义大的票。
+# 费城半导体里进不了纳斯达克前 200 的中小票、半导体 ETF、几只热门中概。
 CURATED: Tuple[str, ...] = (
-    # 半导体链
-    "nvda", "amd", "avgo", "intc", "mu", "sndk", "wdc", "stx",
-    "tsm", "asml", "amat", "lrcx", "klac", "qcom", "txn", "arm",
-    "mrvl", "nxpi", "adi", "on", "crdo", "alab", "anet", "fn", "cohr",
+    # 费半里的中小市值成分（大市值的那几只自动池已经覆盖）
+    "on", "mrvl", "nxpi", "adi", "qrvo", "swks", "ter", "mksi", "slab",
+    "amkr", "onto", "crus", "cohu", "acls", "diod", "form", "klic",
+    # 半导体链补充
+    "sndk", "wdc", "stx", "arm", "crdo", "alab", "anet", "fn", "cohr",
+    # 半导体 ETF（A 股半导体板块情绪的现成参照）
+    "soxl", "soxs",
     # 算力硬件
-    "vrt", "smci", "dell", "soxl", "soxs",
-    # 大科技
-    "msft", "aapl", "goog", "amzn", "meta", "tsla", "nflx", "orcl",
-    "crm", "adbe", "now", "snow", "crwd", "pltr",
-    # 数字货币
-    "coin", "mstr", "hood",
-    # 中概
-    "baba", "pdd", "jd", "ntes", "bidu", "tcom", "nio", "xpev", "li",
+    "vrt", "smci", "dell",
     # 核电与新能源车
     "oklo", "smr", "lcid", "rivn",
+    # 热门中概（纽交所与纳斯达克都有，市值不够大的几只在这里兼底）
+    "baba", "pdd", "jd", "ntes", "bidu", "tcom", "nio", "xpev", "li",
+    "bili", "iq", "tme", "yumc", "zm", "futu", "tigr",
 )
 
 _LINE_RE = re.compile(r'var hq_str_gb_(\w+)="([^"]*)";')
@@ -121,7 +132,8 @@ def _read_universe() -> Optional[Dict[str, Any]]:
 
 
 def _universe_fresh(doc: Optional[Dict[str, Any]]) -> bool:
-    if not doc or not doc.get("codes"):
+    """旧格式（只有 codes）当过期处理，让它按新口径重建。"""
+    if not doc or not doc.get("nasdaq") or not doc.get("nyse"):
         return False
     try:
         built = datetime.strptime(str(doc.get("built_at") or ""), "%Y-%m-%d").date()
@@ -131,7 +143,7 @@ def _universe_fresh(doc: Optional[Dict[str, Any]]) -> bool:
     return 0 <= age <= UNIVERSE_TTL_DAYS
 
 
-def _write_universe(codes: List[str]) -> None:
+def _write_universe(nasdaq: List[str], nyse: List[str], pages: int) -> None:
     try:
         UNIVERSE_PATH.parent.mkdir(parents=True, exist_ok=True)
         UNIVERSE_PATH.write_text(
@@ -139,8 +151,10 @@ def _write_universe(codes: List[str]) -> None:
                 {
                     "built_at": datetime.now(CST).strftime("%Y-%m-%d"),
                     "source": "sina us stock list, sorted by market cap",
-                    "count": len(codes),
-                    "codes": codes,
+                    "nasdaq": nasdaq,
+                    "nyse": nyse,
+                    "pages_scanned": pages,
+                    "count": len(nasdaq) + len(nyse),
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -151,52 +165,71 @@ def _write_universe(codes: List[str]) -> None:
         logger.warning("US movers universe not saved (%s): %s", UNIVERSE_PATH, exc)
 
 
-async def _fetch_universe(client: httpx.AsyncClient) -> List[str]:
-    """市值降序翻页取代码。任一项失败就停，返回已拿到的部分。"""
-    codes: List[str] = []
+async def _fetch_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[str], int]:
+    """市值降序翻页，按交易所分别收到配额为止。返回 (纳斯达克, 纽交所, 翻了几页)。
+
+    任一项失败就停，返回已拿到的部分——少几十只也比整块不出强。
+    """
+    nasdaq: List[str] = []
+    nyse: List[str] = []
     seen = set()
-    pages = (UNIVERSE_SIZE + 19) // 20
-    for page in range(1, pages + 1):
+    pages = 0
+    for page in range(1, MAX_PAGES + 1):
         try:
             response = await client.get(LIST_URL.format(page=page), headers=HEADERS)
             response.raise_for_status()
-            body = response.text
-            match = re.search(r"x\((.*)\);?\s*$", body, re.S)
+            match = re.search(r"x\((.*)\);?\s*$", response.text, re.S)
             if not match:
+                logger.warning("US movers universe page %d: unexpected payload", page)
                 break
             rows = json.loads(match.group(1)).get("data") or []
         except Exception as exc:  # noqa: BLE001 - 少几页也能用
             logger.warning("US movers universe page %d failed: %s", page, exc)
             break
+        pages = page
         if not rows:
             break
         for row in rows:
             code = str(row.get("symbol") or "").strip().lower()
-            if code and code not in seen:
+            market = str(row.get("market") or "").strip().upper()
+            if not code or code in seen:
+                continue
+            if market == "NASDAQ" and len(nasdaq) < NASDAQ_SIZE:
+                nasdaq.append(code)
                 seen.add(code)
-                codes.append(code)
-        await asyncio.sleep(0.15)  # 别把列表接口打烦了
-    return codes
+            elif market == "NYSE" and len(nyse) < NYSE_SIZE:
+                nyse.append(code)
+                seen.add(code)
+        if len(nasdaq) >= NASDAQ_SIZE and len(nyse) >= NYSE_SIZE:
+            break
+        await asyncio.sleep(0.1)  # 别把列表接口打烦了
+    if len(nasdaq) < NASDAQ_SIZE or len(nyse) < NYSE_SIZE:
+        logger.warning(
+            "US movers universe short: nasdaq %d/%d, nyse %d/%d after %d pages",
+            len(nasdaq), NASDAQ_SIZE, len(nyse), NYSE_SIZE, pages,
+        )
+    return nasdaq, nyse, pages
 
 
 async def load_universe(client: httpx.AsyncClient) -> List[str]:
-    """自动池 ∪ 手工池。自动池优先用缓存，过期了才重建。"""
+    """纳斯达克配额 ∪ 纽交所配额 ∪ 手工池，去重。自动部分优先用缓存。"""
     doc = _read_universe()
     if _universe_fresh(doc):
-        auto = [str(c) for c in doc.get("codes") or []]
+        auto = [str(c) for c in (doc.get("nasdaq") or [])] + [str(c) for c in (doc.get("nyse") or [])]
     else:
-        auto = await _fetch_universe(client)
+        nasdaq, nyse, pages = await _fetch_universe(client)
+        auto = list(nasdaq) + list(nyse)
         if auto:
-            _write_universe(auto)
-        elif doc and doc.get("codes"):
+            _write_universe(nasdaq, nyse, pages)
+        elif doc and (doc.get("nasdaq") or doc.get("nyse")):
             # 重建失败但有旧表：用旧的，总比只剩手工池强
-            logger.warning("US movers universe rebuild failed; using the cached %d codes", len(doc["codes"]))
-            auto = [str(c) for c in doc["codes"]]
+            logger.warning("US movers universe rebuild failed; reusing the cached list")
+            auto = [str(c) for c in (doc.get("nasdaq") or [])] + [str(c) for c in (doc.get("nyse") or [])]
         else:
             logger.warning("US movers universe empty; falling back to the curated list only")
     merged: List[str] = []
     seen = set()
-    for code in list(auto) + list(CURATED):
+    for code in auto + list(CURATED):
         if code and code not in seen:
             seen.add(code)
             merged.append(code)
@@ -249,14 +282,13 @@ async def fetch_us_movers() -> Optional[List[Dict[str, Any]]]:
 
     mapping = _load_map()
     movers = rank_movers(rows, mapping)
-    unmapped = [code for code, row in rows.items() if code not in mapping]
     logger.warning(
         "US movers: %d quoted, %d past the %.1f%% gate",
         len(rows),
         len(movers),
         MIN_ABS_PCT,
     )
-    if movers and unmapped:
+    if movers:
         missing = [m["us"] for m in movers if not m["themes"]]
         if missing:
             logger.warning("US movers without a theme: %s", "、".join(missing))
