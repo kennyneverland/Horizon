@@ -4,7 +4,7 @@
 |---|---|---|
 | `scripts/post_market.py` | 292,319 | `57b50ff4` |
 | `scripts/post_market_page.py` | 69,775 | `53be8ded` |
-| `scripts/lianban_extra.py` | 82,978 | `059f313f` |
+| `scripts/lianban_extra.py` | 83,051 | `177bac9e` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
 | `scripts/long_image.py` | 32,442 | `8598fd76` |
@@ -14,7 +14,7 @@
 | `src/ai/summarizer.py` | 64,742 | `bb9929d0` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 23,900 | `5bd0fdd3` |
-| `src/processing/asia_open.py` | 18,086 | `52d812e9` |
+| `src/processing/asia_open.py` | 19,777 | `e20b3c65` |
 | `src/processing/opening.py` | 33,388 | `3e0fa918` |
 | `src/processing/overnight.py` | 11,010 | `13a851ee` |
 | `src/processing/session.py` | 3,810 | `e79970aa` |
