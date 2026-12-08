@@ -2953,3 +2953,42 @@ snapshot 15 行（排掉「未归类」「事件驱动」两个桶）**全部有
 - **prompt 改动要看明天的真实输出才算验证**：本次没重跑 12-08 晚报，
   已发布的那份保留原样（历史不动）。明日验收项：
   晚报各 note 里无「距60日高」「距高点」「创新高」「高于前高」字样。
+
+## Server酱卡片摘要：标题下那行灰字（2026-12-08 夜）
+
+**根因**：`scripts/long_image.py` 推送时 `short` 填的是 `title[:48]`，与标题一字不差。
+Server酱的 `short` 就是微信卡片上标题下面那行灰字，两者相同等于卡片上
+只有一行标题，转发出去看着像空的。
+
+**改法（四个文件）**：
+
+| 文件 | 改什么 |
+| --- | --- |
+| `scripts/post_market.py` | 新增 `_save_headline()`，在 `llm_read` 之后把 `headline` 写进 `data/market_history/<日期>.json` |
+| `scripts/long_image.py` | 新增 `_card_line()`；`push_image()` 加 `summary` 参数；CLI 加 `--summary` |
+| `.github/workflows/post-market.yml` | 从 market_history 读 `headline`，传 `--summary` |
+| `.github/workflows/daily-summary.yml` | 用最近一份 market_history 的主线名拼一句，传 `--summary` |
+
+**晚报摘要**就是那句 18 字定性（如 12-08 的「冰点后的强修复，量能未确认」），
+来自 `post_market.py:1573` 的 prompt 约束：「一句话定性，不超过 18 字，必须是判断而不是描述」。
+标题本身已经带品牌、日期、报告名（早报 `Kenny's Horizon 周一新闻早报长图-12月8日`，
+晚报 `2026-12-08 晚报长图`），所以 `short` 只放关键句，不重复品牌。
+
+**验证**：
+
+- `_card_line()` 五种输入都对：有定性→用定性；空→退标题；全空白→退标题；超 96 字→截断加省略号；尾部标点→先剥掉再加省略号。
+- `_save_headline()` 四种情形都对：保留原有 `kpi`、写入 headline、空 headline 不动文件、文件不存在也能建。
+- 两份 yml `yaml.safe_load` 均通过；`git diff --name-only` 确认只改了这四个文件。
+
+**未验证**：真实推送效果要等下一期早报 / 晚报。本次没重跑 12-08 晚报，
+已发布的那份保留原样。
+
+### 已知失败用例（与本次改动无关）
+
+`tests/test_webhook.py` 有 3 条报红，它们测的是 `src/services/webhook.py`，而这个文件本次一行没动：
+
+1. `test_post_request_with_dict_body`：期望 `## News\nLine 1`，实际 `## News\n\nLine 1`（标题后多了空行）；
+2. `test_summary_delivery_zh_lang`：期望 `Horizon 2026-04-24 日报`，实际 `Kenny's Horizon 周五新闻早报-4月24日`（标题改过，用例没跟）；
+3. `test_3xx_redirect_prints_warning`：本机 DNS 解析失败，走不到重定向分支。
+
+**不改断言**。第 2 条需要单独判断是改用例还是改标题，第 1、3 条需要先看源文为何改动，都不在本次处理范围。
