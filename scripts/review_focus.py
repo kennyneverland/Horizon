@@ -100,6 +100,32 @@ def _next_trade_day(date: str) -> str:
     return cand[0] if cand else ""
 
 
+def _baseline(day: str) -> dict:
+    """当日全市场基线：涨跌比与涨停率。
+
+    单看推荐池的 +2.02% 不知道好坏：94.4% 的股票都在涨的日子，
+    推荐池只有 53.3% 上涨是跑输。把两个基线一起印出来，每天才能直接看超额。
+    缺数据时返回空表，不编数。
+    """
+    fp = HIST_DIR / (day + ".json")
+    if not fp.exists():
+        return {}
+    try:
+        doc = json.loads(fp.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    today = (doc.get("breadth") or {}).get("today") or {}
+    kpi = doc.get("kpi") or {}
+    adv, dec, limit_up = kpi.get("adv"), kpi.get("dec"), kpi.get("limit_up")
+    total = (adv + dec) if isinstance(adv, int) and isinstance(dec, int) else None
+    rate = (limit_up / total * 100.0) if (limit_up and total) else None
+    return {
+        "up_ratio": today.get("up_ratio_pct"),
+        "limit_up_rate": rate,
+        "limit_up": limit_up,
+        "total": total,
+    }
+
 def review(date: str, next_day: str = "") -> int:
     fp = FOCUS_DIR / (date + ".json")
     if not fp.exists():
@@ -158,6 +184,17 @@ def review(date: str, next_day: str = "") -> int:
         print(f"上涨 {len(ups)}/{len(ok)} = {len(ups) / len(ok) * 100:.1f}%")
         print(f"平均收益 {avg:+.2f}%  最好 {best['name']} {best['pct']:+.2f}%"
               f"  最大回撑 {worst['name']} {worst['pct']:+.2f}%")
+        # 两个基线：没它们，上面三个数字无法定优劣。
+        base = _baseline(nxt)
+        if base.get("up_ratio") is not None:
+            mine = len(ups) / len(ok) * 100.0
+            print(f"全市场涨跌比 {base['up_ratio']:.1f}%  推荐池 {mine:.1f}%  "
+                  f"超额 {mine - base['up_ratio']:+.1f}pct")
+        if base.get("limit_up_rate") is not None:
+            mine_zt = len(zt) / len(ok) * 100.0
+            print(f"全市场涨停率 {base['limit_up_rate']:.2f}%"
+                  f"（{base['limit_up']}/{base['total']}）  推荐池 {mine_zt:.1f}%  "
+                  f"超额 {mine_zt - base['limit_up_rate']:+.2f}pct")
     print()
     print("%-6s %-18s %-10s %s" % ("档位", "题材", "个股", "次日"))
     print("-" * 52)
