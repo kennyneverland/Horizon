@@ -3147,3 +3147,48 @@ JP/KR/HK/TW 四张休市日历表现在是空的，所以休市时只能说「�
 
 已实测：`_strength_hint` 在 `hit=11` 时输出「16 条主线命中 11 条」，
 与用户发的图一字不差，证实就是这里；`hit=15` 时是「命中 15 条」，与 15 行一致。
+
+### 2026-12-08 夜：mainline-map-watch 连红十次，真因是 YAML 语法错误
+
+用户截图十次连红，我一开始怀疑两件事：连续 push 抢 `git pull`，或者
+`check_new_mappings.py` 拦了 BLIND 映射。两条都不对。
+
+**真因**：页面底部 Annotations 写着
+
+```
+Invalid workflow file: .github/workflows/mainline-map-watch.yml#L52
+You have an error in your yaml syntax on line 52
+```
+
+YAML 解析失败时 GitHub 根本不创建 job，所以那批运行是**秒红、没有任何步骤日志、
+Duration 显示 `—`**。这个特征当时没读懂，浪费了几轮猜测。
+
+**已修**：`80280ad fix(ci): repair the invalid YAML that kept Mainline Map Watch
+from ever starting`。当前第 52 行是 `shell: bash`，语法合法。
+
+**修复后首次真正跑通**：手动 `workflow_dispatch`，日志时间戳 `2026-12-08T14:57`
+是 UTC，即北京 22:57。四个 step 全过，产出提交 `baee643`：
+
+| step | 结果 |
+| --- | --- |
+| `Map new matrix rows by rule` | `APPLIED: +5 themes` |
+| `Validate every mapped theme exists in pool` | `all names present`（26 行 / 180 挂载 / 175 有效名 / 覆盖 23.1%） |
+| `Audit the new mappings` | `changed lines: ['美容护理', '脑机接口', '酿酒', '食品饮料']`，`blind: (none)`、`impossible: (none)` |
+| `Commit if the map changed` | `[main baee643]`，`b24d90a..baee643  main -> main` |
+
+唯一告警是 `Node.js 20 is deprecated`（`actions/setup-python@v5`），与本故障无关。
+这次补上的是早上那份 snapshot 里没挂上的行，说明确实有积压。
+
+**教训**：
+
+1. Actions 运行「秒红 + 无步骤日志 + Duration 为 `—`」，先去看页面底部
+   Annotations 有没有 `Invalid workflow file: <path>#L<n>`，**不要先怀疑脚本逻辑**。
+   文件没被接受，一行代码都不会执行。
+2. 排查顺序要反过来：先确认 workflow 有没有被解析（页面上有没有 job 图），
+   再看 step 日志。这次从「本地三步都通」绕到「怀疑 CI 环境」，方向错了。
+3. `data/mainline_snapshot.json` 停在 01:42 是**另一个独立问题**——上游
+   `mainline-matrix` 的 18:10 没落盘，与本 YAML 故障不是一回事，仍未查。
+
+**附带一条操作记录**：本地 `log/mainline_map_pending.json` 被先前 dry-run 改过，
+`git pull` 时报会被覆盖。用 `git checkout --` 丢弃本地改动后快进合并成功，
+没有用 `git stash`（stash 在本项目踩过坑，改动被暂存丢失）。
