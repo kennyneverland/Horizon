@@ -26,6 +26,8 @@ import zlib
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .mainline_resolve import load_effective_map
+
 logger = logging.getLogger(__name__)
 
 LISTING_URL = "https://lianban.net/mainline.html"
@@ -360,11 +362,24 @@ class MainlineState:
 _STATE: Optional[MainlineState] = None
 
 
+def _mapping_now() -> Dict[str, Any]:
+    """Today's theme-to-line edges, or the stored map if they cannot be built.
+
+    Same fallback as ``theme_weight.load_line_map``: a resolution that fails
+    must not look like "no theme is on any line".
+    """
+    effective = load_effective_map()
+    if effective is None:
+        logger.warning("Theme-to-line edges could not be computed; using the stored mainline_map")
+        return _read_json(MAP_PATH)
+    return effective
+
+
 def load_state() -> MainlineState:
     """The process-wide state, read from the snapshot and map files once."""
     global _STATE
     if _STATE is None:
-        _STATE = MainlineState(_read_json(SNAPSHOT_PATH), _read_json(MAP_PATH))
+        _STATE = MainlineState(_read_json(SNAPSHOT_PATH), _mapping_now())
     return _STATE
 
 
@@ -397,7 +412,7 @@ def refresh(data_dir: Optional[Path] = None) -> Optional[Dict[str, Any]]:
     # Build the state from what was just parsed rather than re-reading the file:
     # a caller running with a non-default data dir would otherwise find nothing.
     global _STATE
-    _STATE = MainlineState(snapshot, _read_json(MAP_PATH))
+    _STATE = MainlineState(snapshot, _mapping_now())
     today = snapshot["dates"][0]
     leading = sorted(
         ((name, counts) for name, counts in snapshot["lines"].items() if name not in PSEUDO_LINES),

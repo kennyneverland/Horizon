@@ -236,3 +236,65 @@ def coverage(
         "ratio": (total / pool_size) if pool_size else 0.0,
         "by_via": by_via,
     }
+
+
+SNAPSHOT_PATH = "data/mainline_snapshot.json"
+PRIOR_PATH = "data/mainline_map.json"
+POOL_PATH = "data/theme_pool/pool.json"
+
+
+def build_map(resolved: Dict[str, Dict[str, Any]], prior: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Turn a resolution into ``mainline_map.json``'s own shape.
+
+    Callers downstream read ``{"lines": {row: [themes]}}`` and should not have
+    to learn a second layout just because the edges are computed now. The
+    version string says where it came from so a reader can tell a resolved map
+    from the stored one.
+    """
+    lines: Dict[str, List[str]] = {}
+    for theme, hit in resolved.items():
+        row = hit.get("line")
+        if row:
+            lines.setdefault(str(row), []).append(str(theme))
+    return {
+        "version": "resolved",
+        "source": "mainline_snapshot.json",
+        "lines": lines,
+    }
+
+
+def load_effective_map(
+    snapshot_path: Optional[str] = None,
+    prior_path: Optional[str] = None,
+    pool_path: Optional[str] = None,
+    alias_path: Optional[str] = ALIAS_PATH,
+) -> Optional[Dict[str, Any]]:
+    """The mapping to use today, or ``None`` when it cannot be computed.
+
+    Returns ``None`` rather than an empty map on failure. An empty map would
+    look like "no theme is on any line" and silently stop every lift and every
+    overheat flag; the caller is expected to fall back to the stored map and
+    log that it did.
+    """
+    try:
+        with open(snapshot_path or SNAPSHOT_PATH, encoding="utf-8") as handle:
+            snapshot = json.load(handle)
+        with open(pool_path or POOL_PATH, encoding="utf-8") as handle:
+            pool = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    rows = today_rows(snapshot)
+    if not rows:
+        return None
+    themes = [str(k) for k in (pool.get("themes") or {})]
+    prior: Dict[str, Any] = {}
+    try:
+        with open(prior_path or PRIOR_PATH, encoding="utf-8") as handle:
+            prior = json.load(handle)
+    except (OSError, ValueError):
+        prior = {}
+    aliases = load_aliases(alias_path) if alias_path else {}
+    resolved = resolve(snapshot, prior, themes, aliases)
+    if not resolved:
+        return None
+    return build_map(resolved, prior)

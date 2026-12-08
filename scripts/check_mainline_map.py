@@ -37,6 +37,25 @@ SNAP = os.path.join(ROOT, 'data', 'mainline_snapshot.json')
 HIST = os.path.join(ROOT, 'log', 'mainline_lines_history.json')
 
 
+def _resolved_count():
+    """How many themes today's resolution reaches, or None if it failed.
+
+    This is the number the digest actually acts on. The stored map is still
+    worth auditing - a stale name in it is a real defect - but reporting only
+    the stored figure made the script say 7.9% while production used 13.0%.
+    """
+    try:
+        if ROOT not in sys.path:
+            sys.path.insert(0, ROOT)
+        from src.processing.mainline_resolve import load_effective_map
+    except Exception:  # noqa: BLE001 - a missing package is not an audit failure
+        return None
+    effective = load_effective_map()
+    if effective is None:
+        return None
+    return sum(len(v) for v in (effective.get("lines") or {}).values())
+
+
 def load():
     m = json.load(io.open(MAP, encoding='utf-8'))
     p = json.load(io.open(POOL, encoding='utf-8'))
@@ -124,6 +143,10 @@ def main(argv):
             if preseeded:
                 print('  preseeded (never in matrix yet): %s' % ', '.join(preseeded))
             print('  history lines tracked: %d' % len(hist_lines))
+            resolved = _resolved_count()
+            if resolved is not None:
+                print('RESOLVED now   : %d/%d = %.1f%%  (what the digest actually uses)' % (
+                    resolved, total, resolved / total * 100 if total else 0.0))
         if missing:
             print('')
             print('STALE NAMES (%d) - mapping silently dead:' % len(missing))

@@ -78,9 +78,15 @@ _PRICE_HIKE = re.compile(
 )
 
 
-def _read(path: Path) -> Dict[str, Any]:
+def _read(path) -> Dict[str, Any]:
+    """Read a JSON file, or ``{}`` when it cannot be read.
+
+    Accepts a str as well as a Path: the coverage scripts pass paths as
+    strings, and ``str.read_text`` does not exist, so a str used to come back
+    as an empty map that looked like a file with no lines.
+    """
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001 - no snapshot means no weighting
         return {}
 
@@ -131,8 +137,39 @@ def load_weights(path: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
     return out
 
 
+def _effective_map() -> Optional[Dict[str, Any]]:
+    """Today's mapping, computed from the snapshot the board just wrote.
+
+    The stored map keys on row names and the board reorders rows by heat every
+    session, so a stored key goes dead the day a row is renamed - silently,
+    because ``lines_for`` then falls back to the theme's own name and the theme
+    earns nothing. Computing the edges per session fixes that; falling back to
+    the stored map keeps a broken snapshot from taking the weighting down with
+    it, and the warning says which one happened.
+    """
+    try:
+        from . import mainline_resolve
+    except ImportError:  # pragma: no cover - module is part of the package
+        return None
+    effective = mainline_resolve.load_effective_map()
+    if effective is None:
+        logger.warning(
+            "Theme-to-line edges could not be computed; using the stored mainline_map"
+        )
+        return None
+    logger.info(
+        "Theme-to-line edges resolved for %d rows from today's snapshot",
+        len(effective.get("lines") or {}),
+    )
+    return effective
+
+
 def load_line_map(path: Optional[Path] = None) -> Dict[str, List[str]]:
     """Theme row -> the industry lines it rolls up into.
+
+    With no explicit ``path`` this is today's resolution, not the stored file.
+    Pass a path to read that file as-is, which is what the tests and the
+    coverage scripts want.
 
     The snapshot counts limit-ups per industry line (算力, 芯片, PCB), while the
     theme index answers in theme rows (算力概念, 存储芯片, 印制电路板). Without
@@ -140,7 +177,7 @@ def load_line_map(path: Optional[Path] = None) -> Dict[str, List[str]]:
     ever weigh anything: four of sixteen, measured on the 2026-11-18 snapshot.
     A row that belongs to two lines keeps both and is weighted by the stronger.
     """
-    doc = _read(path or LINE_MAP_PATH)
+    doc = _read(path) if path is not None else (_effective_map() or _read(LINE_MAP_PATH))
     out: Dict[str, List[str]] = {}
     for line, themes in (doc.get("lines") or {}).items():
         if not line or not isinstance(themes, list):
