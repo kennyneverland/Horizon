@@ -1,0 +1,75 @@
+name: US Movers Pool
+
+# 每周一北京 14:00 重建美股异动的市值池（200 纳斯达克 + 100 纽交所）。
+#
+# 为什么要单独一个定时任务：早报里的重建是懒性的（缓存过期 7 天才重建），
+# 而且要翻 46 页。它要是在早报出报前几分钟才发现缓存过期，就会拖慢整份报告；
+# 接口那天抖一下，早报就得在最不合适的时候去重试。
+# 定时任务把它挑到周一下午，早报就只读缓存。
+#
+# 为什么一周一次：市值排名不会天天大改，前 300 名里一周能动几只。
+# 频繁重建只会多撞新浪的限流。
+on:
+  schedule:
+    # UTC 06:00 = 北京 14:00，A 股午后，不碰早报（09:40）和晚报（18:30）。
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: us-movers-pool
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # 正常 46 页，每页间隔 0.1 秒，加上网络往返一分钟内。留 15 分钟足够。
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install httpx
+
+      # 脚本在没凑够配额时以非 0 退出且不写文件，
+      # 这里用 continue-on-error 接住，先把原因打到日志里，下面再统一判断要不要提交。
+      - name: Rebuild universe
+        continue-on-error: true
+        id: rebuild
+        run: python scripts/refresh_us_universe.py
+
+      # checkout@v4 是 detached HEAD，裸 `git push` 没有上游分支会直接失败。
+      # 先对齐远端索引，再只暂存这一个文件，别人这期间推的改动一个不碰。
+      - name: Commit universe
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.rebuild.outcome }}" != "success" ]; then
+            echo "::error::池子没重建成功，保留上周的缓存"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q --depth=1 origin main
+            git reset -q --mixed FETCH_HEAD
+            git add data/us_movers_universe.json
+            if git diff --cached --quiet; then
+              echo "universe unchanged"
+              exit 0
+            fi
+            git commit -q -m "chore(us-movers): 每周重建美股异动池子"
+            if git push -q origin HEAD:main; then
+              echo "universe: 已提交 $(git rev-parse --short HEAD)"
+              exit 0
+            fi
+            echo "universe: 第 ${attempt} 次推送被拒，重试" >&2
+            sleep 3
+          done
+          echo "::error::池子没能提交"
+          exit 1

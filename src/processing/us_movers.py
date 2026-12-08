@@ -250,6 +250,15 @@ async def _fetch_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[st
     return nasdaq, nyse, pages
 
 
+async def rebuild_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[str], int]:
+    """强制重建市值池并写缓存，不看 TTL。供定时任务调用。
+
+    与 `load_universe()` 的区别只在于不读缓存、不管新不新；拉取和写盘的逻辑是同一份，
+    不另写一份。没凑够配额时由调用方决定要不要写，这里只返回结果。
+    """
+    return await _fetch_universe(client)
+
+
 async def load_universe(client: httpx.AsyncClient) -> List[str]:
     """纳斯达克配额 ∪ 纽交所配额 ∪ 手工池，去重。自动部分优先用缓存。"""
     doc = _read_universe()

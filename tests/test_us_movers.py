@@ -235,3 +235,31 @@ def test_index_etf_is_recognised():
 def test_leveraged_semis_etf_stays_curated_not_index():
     """SOXL/SOXS 不在指数 ETF 名单里，它们走单列渲染。"""
     assert not um.is_index_etf("soxl", "半导体ETF-Direxion Daily三倍做多")
+
+
+def test_rebuild_universe_ignores_a_fresh_cache(monkeypatch, tmp_path):
+    """定时任务调的是 rebuild，它不能像 load 那样看缓存。
+
+    否则周一那跑一次什么都不会发生：缓存七天内都是新的，不去拉。
+    """
+    import asyncio, json
+    from datetime import datetime
+
+    path = tmp_path / "universe.json"
+    today = datetime.now(um.CST).strftime("%Y-%m-%d")
+    path.write_text(
+        json.dumps({"built_at": today, "nasdaq": ["cached"], "nyse": ["cached2"]}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(um, "UNIVERSE_PATH", path)
+
+    called = []
+
+    async def _auto(client):
+        called.append(1)
+        return ["nd1"], ["ny1"], 5
+
+    monkeypatch.setattr(um, "_fetch_universe", _auto)
+    nasdaq, nyse, pages = asyncio.run(um.rebuild_universe(client=None))
+    assert called, "rebuild 必须真去拉，不能读缓存"
+    assert (nasdaq, nyse, pages) == (["nd1"], ["ny1"], 5)
