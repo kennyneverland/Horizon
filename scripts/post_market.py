@@ -2329,6 +2329,13 @@ def _save_headline(date: str, summary: Dict[str, Any]) -> None:
     if not isinstance(rec, dict):
         rec = {}
     rec["headline"] = head
+    # 首段也存一份：卡片摘要光有定性句太短，读者看不出为什么。
+    # 只存第一段，不存整篇——卡片上显示不了那么多。
+    secs = (summary or {}).get("sections") or []
+    if secs and isinstance(secs[0], dict):
+        lead = " ".join(str(secs[0].get("p") or "").split())
+        if lead:
+            rec["lead"] = lead
     try:
         HISTORY_DIR.mkdir(parents=True, exist_ok=True)
         path.write_text(
