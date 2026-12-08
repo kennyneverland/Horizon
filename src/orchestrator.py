@@ -451,6 +451,17 @@ class HorizonOrchestrator:
                         f"= {rate:.0%}"
                     )
                     if rate < LANDING_FLOOR:
+                        # 报标题，不只报总数：2026-12-08 只打了 34/94，新增那 2 条是什么无从查起。
+                        missing_titles = [
+                            str(getattr(item, "title", "") or "")[:50]
+                            for item, _, names in china_items
+                            if not names
+                        ]
+                        if missing_titles:
+                            self.console.print(
+                                f"      未落标 {len(missing_titles)} 条："
+                                + " ｜ ".join(missing_titles)
+                            )
                         for item, _, names in china_items:
                             if names:
                                 continue
