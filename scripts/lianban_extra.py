@@ -19,6 +19,7 @@ import gzip
 import json
 import re
 import sys
+from pathlib import Path
 import time
 import urllib.request
 from datetime import date as _date, datetime, timedelta
@@ -445,27 +446,21 @@ def _em_single_pct(secid: str) -> Optional[float]:
         return None
 
 
-def _asia_on(date: str) -> Tuple[List[Dict[str, Any]], List[str], List[str]]:
+def _asia_on(date: str) -> Tuple[List[Dict[str, Any]], List[str]]:
     """按目标日期取亚太五个指数（含台湾加权）的收盘涨跌幅。
 
     重跑历史日期时实时接口对不上：那天早收盘了，ulist 返回的 f3 是空的，整组
     被过滤掉，页面上就只剩美股。这里改走 K 线，beg=end=当天，只取 f51（日期）
     与 f59（涨跌幅）。拿不到那天的就跳过，宁缺不错。
 
-    返回 ``(items, missing, shut)``。两个缺口列表必须分开：
+    返回 ``(items, missing)``：``missing`` 是没拿到 K 线的市场。
 
-    ``missing``：接口没给 K 线（请求失败、返回空）。**这不是休市的证据**。
-    ``shut``：接口给了 K 线，但最后一根的日期不是今天——休市日东财停更，序列停
-    在上一交易日。有日期才能说休市，这就是那一层凭据。
-
-    2026-12-08 之前两者挂在同一个 ``missing`` 里，调用方把它一律
-    当休市印了出去：那天只取到恒指、恒科、日经，韩国与台湾缺数，外盘
-    参考写上了「韩国 今日休市、台湾加权 今日休市」——那是周二，两地都开市。
+    **它不是休市的证据**。休市与否由早报判（报价日期），结论落在
+    ``data/asia_closed/<日期>.json``，调用方读它。
     """
     day = date.replace("-", "")
     items: List[Dict[str, Any]] = []
     missing: List[str] = []
-    shut: List[str] = []
     for name, secid in _EM_ASIA_HIST:
         query = urlencode(
             {
@@ -496,8 +491,7 @@ def _asia_on(date: str) -> Tuple[List[Dict[str, Any]], List[str], List[str]]:
             missing.append(name)
             continue
         if not parts[0].startswith(date):
-            # 有序列、但停在更早的日子：休市。这是凭据，不是失败。
-            shut.append(name)
+            missing.append(name)
             continue
         try:
             value = float(parts[1])
@@ -505,7 +499,7 @@ def _asia_on(date: str) -> Tuple[List[Dict[str, Any]], List[str], List[str]]:
             missing.append(name)
             continue
         items.append({"name": name, "pct": _pct(value), "up": value >= 0})
-    return items, missing, shut
+    return items, missing
 
 
 # 雅虎财经的亚太指数代码：东财整条断掉时的第三级兜底。GitHub Actions 是海外
@@ -584,15 +578,7 @@ def fetch_overseas(date: str = "") -> List[Dict[str, Any]]:
 
     if date:
         try:
-            items, missing, shut = _asia_on(date)
-            # 缺口分两类，不能往一个篮子里装：
-            #
-            # ``shut``：东财给了 K 线，但最后一根停在更早的日子——休市。
-            # ``missing``：没给序列、请求报错、返回空——取数失败，**不是休市**。
-            #
-            # 2026-12-08 之前两者混在 ``missing`` 里，只要取到一个市场
-            # 就把其余全当休市：那天韩国与台湾没取到，外盘参考就写成
-            # 「韩国 今日休市、台湾加权 今日休市」——那是周二，两地都开市。
+            items, missing = _asia_on(date)
             note = ""
             if missing:
                 filled = _asia_yahoo(missing)
@@ -600,10 +586,21 @@ def fetch_overseas(date: str = "") -> List[Dict[str, Any]]:
                     items = items + filled
                     got = {x["name"] for x in filled}
                     missing = [n for n in missing if n not in got]
+            # 休市与否不在这里判：晚报手上只有 K 线，缺一格分不清是休市
+            # 还是接口断了。判断在早报——它 09:30 拿到的是各市场的
+            # 报价日期，那是凭据，结论落在 data/asia_closed/<日期>.json。
+            #
+            # 读不到（早报没跑、早报自己失败）就一个字不说。
+            shut = _closed_from_morning(date)
             if shut:
                 note = "、".join(
-                    x for x in (_asia_closed_line(n, date, True) for n in shut) if x
+                    x for x in (
+                        _asia_closed_line(n, date)
+                        for n in missing
+                        if _market_of(n) in shut
+                    ) if x
                 )
+                missing = [n for n in missing if _market_of(n) not in shut]
             if missing:
                 print(
                     f"overseas(asia) {date}: {'、'.join(missing)} missing (fetch"
@@ -615,8 +612,8 @@ def fetch_overseas(date: str = "") -> List[Dict[str, Any]]:
                 if note:
                     group["note"] = note
                 groups.append(group)
-            elif shut and note:
-                # 五个市场都停在更早的日子：真休市，说一声。
+            elif note:
+                # 一个数都没有，但有休市凭据：整组只剩一句原因。
                 groups.append({"label": "亚太", "items": [], "note": note})
         except Exception as exc:  # noqa: BLE001 - 少一块也不该拖垮整篇
             print(f"overseas(asia) failed: {exc}", file=sys.stderr)
@@ -655,33 +652,53 @@ def fetch_overseas(date: str = "") -> List[Dict[str, Any]]:
     return groups + _us_overseas(date)
 
 
-def _asia_closed_line(name: str, date: str, certain: bool = False) -> str:
-    """「日经 因勤劳感谢日休市」；**没有休市凭据时返回空串**。
+def _closed_from_morning(date: str) -> set:
+    """早报落下的休市市场代码集合；没有就返回空集。
 
-    日历表与早报共用一份（``src.processing.market_calendar``）。
+    ``data/asia_closed/<日期>.json`` 由 ``src.processing.asia_open._save_closed``
+    写：早报 09:30 拿到的是各市场的报价日期，停在昨天就是没开市，那是凭据。
 
-    2026-12-08 之前这里查不到原因就写「今日休市」，于是取数断了也被印成
-    休市：那天只取到恒指、恒科、日经，韩国与台湾缺数，外盘参考就写上了「韩国 今日休市、
-    台湾加权 今日休市」——那是周二，两地都开市。读者看到的是市场事实，
-    实际上是我们没取到数。
+    晚报手上只有 K 线，K 线缺失分不清休市与接口断了。同一件事不该有两套
+    判断，所以判在早报、晚报只读。
 
-    现在只有表里记着这天休市才说话；表里没有、表本身是空的（韩国 KR、
-    台湾 TW 目前都是空表），都不印——缺数和休市是两件事，宁可不说。
-    ``certain=True`` 表示调用方已用 K 线日期确认这天没开市；
-    此时查不到节日名也照印「今日休市」——休市是真的，只是不知道原因。
+    读不到、读坏了都返回空集——那表示「不知道」，晚报就什么都不说。
+    空列表是有效结果，表示当天五个市场都开市——那时缺数就只能是
+    取数失败。
+    """
+    try:
+        path = Path("data") / "asia_closed" / f"{date}.json"
+        if not path.exists():
+            return set()
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        return {str(x).upper() for x in (doc.get("closed") or [])}
+    except Exception:  # noqa: BLE001 - 旁证读不到不影响取数
+        return set()
+
+
+def _market_of(name: str) -> str:
+    """「韩国」「台湾加权」→ ``KR`` / ``TW``；认不出返回空串。"""
+    try:
+        from src.processing import market_calendar as cal
+
+        return cal.market_of(name)
+    except Exception:  # noqa: BLE001 - 单独跑本模块时没有 src 包
+        return ""
+
+def _asia_closed_line(name: str, date: str) -> str:
+    """「日经 因勤劳感谢日休市」；查不到原因时「日经 今日休市」。
+
+    只在调用方已经确认这天休市时才调——凭据来自早报的报价日期，
+    落在 ``data/asia_closed/<日期>.json``，不是这里判的。所以这里不再分「有无凭据」。
+
+    日历表与早报共用一份（``src.processing.market_calendar``）。表里没有
+    这天（韩国 KR、台湾 TW 目前都是空表）就只说「今日休市」，不编节日名。
     """
     try:
         from src.processing import market_calendar as cal
-    except Exception:  # noqa: BLE001 - 拿不到表就按有无凭据分
-        return f"{name} 今日休市" if certain else ""
-    try:
-        if not certain:
-            code = cal.market_of(name)
-            if not code or not cal.known(date, code):
-                return ""
+
         return cal.closed_line(name, date)
-    except Exception:  # noqa: BLE001 - 表坏了也不该让外盘整块消失
-        return f"{name} 今日休市" if certain else ""
+    except Exception:  # noqa: BLE001 - 拿不到表就只说休市
+        return f"{name} 今日休市"
 
 
 # 昨夜美股休市时，前一交易日的涨跌对今晚的读者没有增量信息：那是隔了一个

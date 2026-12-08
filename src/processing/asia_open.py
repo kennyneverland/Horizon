@@ -35,6 +35,7 @@ import json
 import logging
 import re
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
@@ -346,6 +347,40 @@ async def _wait_until(hour: int, minute: int) -> None:
         )
 
 
+def _save_closed(day: str, closed: List[Dict[str, str]]) -> None:
+    """把「今天哪些市场休市」落一份给晚报。
+
+    早报 09:30 判的是报价日期：市场给了昨天或更早的日期就是今天没开市，
+    这是凭据。晚报 21:40 手上只有 K 线，K 线缺失分不清休市与取数失败——
+    2026-12-08 就因此把韩国、台湾印成了「今日休市」，而那天是周二。
+
+    同一件事不该有两套判断。早报判一次，落在这里；晚报只读。
+
+    存市场代码（JP/KR/HK/TW），不存名字：早报说「日经225」，晚报说「日经」，
+    名字对不上，代码对得上（``market_calendar.INDEX_MARKETS`` 就是那层翻译）。
+
+    休市列表是空的也要写：空表表示「今天五个市场都开了」，晚报读到它才能
+    把缺数归为取数失败。写不了不报错：晚报读不到就什么都不说，比说错好。
+    """
+    if not day:
+        return
+    try:
+        from . import market_calendar as cal
+
+        codes: List[str] = []
+        for item in closed:
+            code = cal.market_of(item.get("name"))
+            if code and code not in codes:
+                codes.append(code)
+        folder = Path("data") / "asia_closed"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{day}.json").write_text(
+            json.dumps({"date": day, "closed": codes}, ensure_ascii=False, indent=1),
+            encoding="utf-8",
+        )
+    except Exception:  # noqa: BLE001 - 这只是给晚报的旁证
+        logger.warning("Asia open: could not save closed list for %s", day)
+
 async def fetch_asia_open(
     today: Optional[str] = None, at: Optional[tuple[int, int]] = None
 ) -> Optional[Dict[str, Any]]:
@@ -428,4 +463,5 @@ async def fetch_asia_open(
                 else ""
             ),
         )
+        _save_closed(today, closed)
         return {"rows": rows, "closed": closed, "source": "mixed", "date": today}
