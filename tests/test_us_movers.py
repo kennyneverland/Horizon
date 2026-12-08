@@ -87,3 +87,76 @@ def test_parse_real_sina_payload():
     assert rows["tsla"]["pct"] == -10.36
     # 空报价直接丢掉，不能当成 0%
     assert "pstg" not in rows
+
+
+def test_curated_list_survives_an_empty_auto_universe(monkeypatch, tmp_path):
+    """自动池拿不到时，手工池必须还在——费半、半导体 ETF、中概不能跟着一起消失。"""
+    import asyncio
+
+    monkeypatch.setattr(um, "UNIVERSE_PATH", tmp_path / "universe.json")
+
+    async def _empty(client):
+        return []
+
+    monkeypatch.setattr(um, "_fetch_universe", _empty)
+    codes = asyncio.run(um.load_universe(client=None))
+    assert set(um.CURATED).issubset(set(codes))
+
+
+def test_auto_universe_merges_with_curated_without_duplicates(monkeypatch, tmp_path):
+    import asyncio
+
+    monkeypatch.setattr(um, "UNIVERSE_PATH", tmp_path / "universe.json")
+
+    async def _auto(client):
+        return ["aapl", "nvda", "newco"]
+
+    monkeypatch.setattr(um, "_fetch_universe", _auto)
+    codes = asyncio.run(um.load_universe(client=None))
+    assert len(codes) == len(set(codes)), "合并后不该有重复代码"
+    assert "newco" in codes
+    assert "aapl" in codes and "nvda" in codes
+    # 手工池里的票同时也在自动池时，只留一份
+    assert codes.count("nvda") == 1
+
+
+def test_stale_universe_is_rebuilt(monkeypatch, tmp_path):
+    import asyncio, json
+
+    path = tmp_path / "universe.json"
+    path.write_text(
+        json.dumps({"built_at": "2020-01-01", "codes": ["old1", "old2"]}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(um, "UNIVERSE_PATH", path)
+
+    async def _auto(client):
+        return ["fresh1"]
+
+    monkeypatch.setattr(um, "_fetch_universe", _auto)
+    codes = asyncio.run(um.load_universe(client=None))
+    assert "fresh1" in codes
+    assert "old1" not in codes
+    # 重建后写回缓存
+    assert json.loads(path.read_text(encoding="utf-8"))["codes"] == ["fresh1"]
+
+
+def test_fresh_universe_is_reused_without_refetch(monkeypatch, tmp_path):
+    import asyncio, json
+    from datetime import datetime
+
+    path = tmp_path / "universe.json"
+    today = datetime.now(um.CST).strftime("%Y-%m-%d")
+    path.write_text(json.dumps({"built_at": today, "codes": ["cached1"]}), encoding="utf-8")
+    monkeypatch.setattr(um, "UNIVERSE_PATH", path)
+
+    called = []
+
+    async def _auto(client):
+        called.append(1)
+        return ["should_not_be_used"]
+
+    monkeypatch.setattr(um, "_fetch_universe", _auto)
+    codes = asyncio.run(um.load_universe(client=None))
+    assert "cached1" in codes
+    assert not called, "缓存还在有效期内不该重新翻页"
