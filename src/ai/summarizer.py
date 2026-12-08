@@ -1026,6 +1026,38 @@ class DailySummarizer:
             lines.append(asia_line)
         return "\n\n".join(lines) + "\n\n---\n\n"
 
+def _cache_card_fragment(date: str, key: str, text: str) -> None:
+    """给微信卡片摘要留一份结构化片段。
+
+    卡片上只放得下一两行，所以要从 digest 里挑「亚太今日开盘」与
+    「财经要闻」。这两块原来只拼进 markdown / HTML，没有字段可读，
+    只能从页面正则抓——那是同一份数据取两次。这里在生成处顺手存
+    一份，**不改动任何现有输出**：函数返回值不变，只多一个落盘动作。
+
+    写不了不报错、不报 WARNING：它不是产物，丢了只是卡片少一句。
+    """
+    if not date or not text:
+        return
+    try:
+        folder = Path("data") / "morning_card"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{date}.json"
+        doc = {}
+        if path.exists():
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                doc = {}
+        if not isinstance(doc, dict):
+            doc = {}
+        doc["date"] = date
+        doc[key] = text
+        path.write_text(
+            json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8"
+        )
+    except Exception:  # noqa: BLE001 - 卡片摘要不能拖停早报
+        pass
+
     @staticmethod
     def _asia_line(asia: Optional[dict], labels: dict, date: str) -> str:
         """亚太那一行：开市的给开盘价，休市的给原因。
@@ -1053,7 +1085,9 @@ class DailySummarizer:
         if not bits:
             return ""
         head = labels["asia_open"] if rows else labels["asia_closed"]
-        return _chunked_line(head, bits)
+        text = _chunked_line(head, bits)
+        _cache_card_fragment(date, "asia", text)
+        return text
 
     @staticmethod
     def _trading_day(date: str) -> Optional[bool]:
