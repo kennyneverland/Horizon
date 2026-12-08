@@ -487,9 +487,10 @@ class MemberFetcher:
         self.timeout = timeout
         self.base_url = base_url.rstrip("/")
         self._cache = MemberFetcher._shared_cache
-        # 本次判定为「题材页已下架」的 slug。调用方据此把题材从池里剔除；
-        # 预算耗尽、429 限流这些临时情况不进这个集合。
-        self.retired: set[str] = set()
+        # 本次「页面 200 但解析不出成员」的 slug。只记怀疑，不立即剔除：
+        # 解析规则一旦失效（站点改版），每个题材都会走进来，直接剔就是把
+        # 整池题材删光。是否真的下架，由调用方在一轮跑完后统一裁定。
+        self.suspected: set[str] = set()
         if MemberFetcher._shared_lock is None:
             MemberFetcher._shared_lock = asyncio.Lock()
         # Fetches are serialised: parallel requests are what trips the limiter.
@@ -565,6 +566,16 @@ class MemberFetcher:
     @staticmethod
     def _today() -> str:
         return datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+
+    def retire_verdict(self) -> set:
+        """本轮真正要剔除的题材 slug。
+
+        一个题材页消失是可能的（2026-12-08 的国产芯片）；但一轮里好几个题材
+        同时「没成员」，更可能是解析规则失效或站点改版，不是它们真下线。
+        那时候宁可不剔——误删会把还在的线整条拿掉，比留一个过期名单严重
+        得多。所以只在「恰好一个」时才动手。
+        """
+        return set(self.suspected) if len(self.suspected) == 1 else set()
 
     @classmethod
     def _cached_on(cls, key: str) -> str:
@@ -725,7 +736,7 @@ class MemberFetcher:
                 if stale:
                     logger.warning(
                         "Theme %s has no member list on the page (index lists %s); "
-                        "treating it as retired, dropping the list cached on %s",
+                        "suspected retired, keeping the list cached on %s for now",
                         slug,
                         expected if expected is not None else "?",
                         self._cached_on(key),
@@ -737,9 +748,11 @@ class MemberFetcher:
                         slug,
                         expected if expected is not None else "?",
                     )
-                self.retired.add(slug)
-                self._cache[slug] = []
-                return []
+                # 先不剔：只记一笔怀疑，并把旧名单照常交回去。真正的下架裁定在
+                # enricher 一轮跑完后统一做（见 _retire_suspected）。
+                self.suspected.add(slug)
+                self._cache[slug] = stale or []
+                return self._cache[slug]
             # A throttled page is not cached: caching it would spread one 429
             # over every later item that uses the same theme.
             if names or not throttled:

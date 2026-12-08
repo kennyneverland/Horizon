@@ -840,13 +840,26 @@ class ContentEnricher:
         # 出现在题材坐标和推荐池里，读者看到的是一个连页面都没有的题材。
         # 2026-12-08 的「国产芯片」就是这样，页早已消失，却靠 11-23 的旧名单
         # 继续进决策。
-        gone = [t for t in themes if str(t.get("slug") or "") in fetcher.retired]
-        if gone:
+        # 下架裁定要保守：一个题材页消失是可能的（2026-12-08 的国产芯片），
+        # 但一轮里好几个题材同时「没成员」，更可能是解析规则失效或站点改版，
+        # 不是它们真的下线。那时宁可不剔——误删会把还在的线整条拿掉，
+        # 比留着一个过期名单严重得多。
+        drop = fetcher.retire_verdict()
+        if drop:
+            gone = [t for t in themes if str(t.get("slug") or "") in drop]
+            if gone:
+                logger.warning(
+                    "Retired theme dropped: %s (page no longer lists members)",
+                    "、".join(str(t.get("name") or t.get("slug")) for t in gone),
+                )
+                themes[:] = [t for t in themes if str(t.get("slug") or "") not in drop]
+        elif fetcher.suspected:
             logger.warning(
-                "Retired themes dropped: %s",
-                "、".join(str(t.get("name") or t.get("slug")) for t in gone),
+                "%d themes returned no members this run (%s); likely a parse break, "
+                "keeping them all instead of dropping",
+                len(fetcher.suspected),
+                "、".join(sorted(fetcher.suspected)[:5]),
             )
-            themes[:] = [t for t in themes if str(t.get("slug") or "") not in fetcher.retired]
 
     @staticmethod
     def _ticker_key(name: str) -> str:
