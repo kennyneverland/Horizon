@@ -70,6 +70,12 @@ UNIVERSE_TTL_DAYS = 7
 
 CST = timezone(timedelta(hours=8))
 
+# 杠杆 ETF 不参与个股排序（2026-12-08 用户拍定）。
+# 它们自带 3 倍放大，半导体跌 4% 它就跌 12%，排在个股前面是必然的，
+# 但那不说明哪家公司出了事。印出来有用（能当 A 股半导体情绪的现成参照），
+# 占掉前 8 里两个位置就没用了。所以单列一行，不占异动名额。
+ETF_CODES: frozenset = frozenset({"soxl", "soxs"})
+
 # 手工精选池：市值不够大、但对 A 股映射意义大的票。
 # 费城半导体里进不了纳斯达克前 200 的中小票、半导体 ETF、几只热门中概。
 CURATED: Tuple[str, ...] = (
@@ -237,22 +243,35 @@ async def load_universe(client: httpx.AsyncClient) -> List[str]:
 
 
 def rank_movers(rows: Dict[str, Dict[str, Any]], mapping: Dict[str, List[str]]) -> List[Dict[str, Any]]:
-    """按 |涨跌幅| 取前 TOP_N，接上映射。纯函数，方便单测。"""
-    picked = [
-        (code, row)
-        for code, row in rows.items()
-        if abs(float(row.get("pct") or 0.0)) >= MIN_ABS_PCT
-    ]
-    picked.sort(key=lambda item: abs(float(item[1]["pct"])), reverse=True)
+    """个股取前 TOP_N，杠杆 ETF 单列排最后。纯函数，方便单测。
+
+    返回的每一项带 ``kind``：``stock`` 或 ``etf``。调用方据此分两行印。
+    """
+    stocks: List[Tuple[str, Dict[str, Any]]] = []
+    etfs: List[Tuple[str, Dict[str, Any]]] = []
+    for code, row in rows.items():
+        try:
+            pct = float(row.get("pct") or 0.0)
+        except (TypeError, ValueError):
+            continue
+        if abs(pct) < MIN_ABS_PCT:
+            continue
+        (etfs if code in ETF_CODES else stocks).append((code, row))
+    stocks.sort(key=lambda item: abs(float(item[1]["pct"])), reverse=True)
+    etfs.sort(key=lambda item: abs(float(item[1]["pct"])), reverse=True)
+
     out: List[Dict[str, Any]] = []
-    for code, row in picked[:TOP_N]:
-        out.append(
-            {
-                "us": str(row.get("name") or code),
-                "pct": float(row["pct"]),
-                "themes": [{"name": name, "rank": 0} for name in mapping.get(code, [])],
-            }
-        )
+    for kind, bucket, limit in (("stock", stocks, TOP_N), ("etf", etfs, None)):
+        for code, row in bucket[:limit]:
+            out.append(
+                {
+                    "us": str(row.get("name") or code),
+                    "code": code,
+                    "pct": float(row["pct"]),
+                    "kind": kind,
+                    "themes": [{"name": name, "rank": 0} for name in mapping.get(code, [])],
+                }
+            )
     return out
 
 
@@ -289,7 +308,12 @@ async def fetch_us_movers() -> Optional[List[Dict[str, Any]]]:
         MIN_ABS_PCT,
     )
     if movers:
-        missing = [m["us"] for m in movers if not m["themes"]]
+        missing = [m["us"] for m in movers if m["kind"] == "stock" and not m["themes"]]
         if missing:
             logger.warning("US movers without a theme: %s", "、".join(missing))
+        logger.warning(
+            "US movers split: %d stocks, %d leveraged ETFs (kept out of the ranking)",
+            sum(1 for m in movers if m["kind"] == "stock"),
+            sum(1 for m in movers if m["kind"] == "etf"),
+        )
     return movers or None

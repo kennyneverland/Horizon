@@ -964,11 +964,18 @@ class DailySummarizer:
             ]
             indices_line = _chunked_line(labels["premarket"], bits)
         movers_line = ""
+        etf_line = ""
         if mapping:
             heat = _theme_heat()
             rows = []
+            etf_bits = []
             for row in mapping:
                 label = f"{_escape_markdown(row['us'])} {_pct_value(row['pct']):+.2f}%"
+                # 杠杆 ETF 单列一行：它自带 3 倍放大，半导体跌 4% 它就跌 12%，
+                # 排进个股榜是必然的，但那不说明哪家公司出了事（2026-12-08 用户拍定）。
+                if row.get("kind") == "etf":
+                    etf_bits.append(label)
+                    continue
                 themes = "、".join(
                     f"{_escape_markdown(theme['name'])}·热度{theme['rank'] or heat.get(theme['name'])}"
                     if (theme.get("rank") or heat.get(theme["name"]))
@@ -979,7 +986,10 @@ class DailySummarizer:
                 rows.append(
                     f"{label}（{themes}）" if themes else f"{label}（{labels['overnight_unmapped']}）"
                 )
-            movers_line = _chunked_line(labels["overnight_map"], rows)
+            if rows:
+                movers_line = _chunked_line(labels["overnight_map"], rows)
+            if etf_bits:
+                etf_line = _chunked_line("半导体杠杆ETF", etf_bits)
 
         # 顺序按时间走：隔夜美股 → 个股映射 → 美东收盘那句注 → 今早亚太开盘。
         # 亚太压到最后，因为它是这一屏里唯一「正在发生」的数据，紧挨着正文更好找。
@@ -992,6 +1002,8 @@ class DailySummarizer:
             lines.append(indices_line)
         if movers_line:
             lines.append(movers_line)
+        if etf_line:
+            lines.append(etf_line)
 
         asia_line = self._asia_line(asia, labels, date)
         if not lines and not asia_line:

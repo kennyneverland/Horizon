@@ -187,3 +187,35 @@ def test_quotas_are_200_nasdaq_and_100_nyse():
     """配额是 2026-12-08 用户拍定的口径，改动必须显式。"""
     assert um.NASDAQ_SIZE == 200
     assert um.NYSE_SIZE == 100
+
+
+def test_leveraged_etf_does_not_take_a_stock_slot():
+    """杠杆 ETF 自带 3 倍放大，跌幅总是排最前；它不能占掉个股的 8 个位置。"""
+    rows = _rows(soxl=("半导体ETF三倍做多", -12.67), soxs=("半导体ETF三倍做空", +12.99))
+    for i in range(8):
+        rows["s%d" % i] = {"name": "个股%d" % i, "pct": -4.0 - i * 0.1, "stamp": ""}
+    out = um.rank_movers(rows, {})
+    stocks = [r for r in out if r["kind"] == "stock"]
+    etfs = [r for r in out if r["kind"] == "etf"]
+    assert len(stocks) == um.TOP_N
+    # 8 个名额全给个股，没有被 ETF 挤掉
+    assert all(r["code"].startswith("s") for r in stocks)
+    assert {r["code"] for r in etfs} == {"soxl", "soxs"}
+
+
+def test_etf_listed_after_stocks():
+    """ETF 排在个股之后，且自身按 |涨跌幅| 降序。"""
+    rows = _rows(
+        soxs=("三倍做空", +12.99),
+        soxl=("三倍做多", -12.67),
+        nvda=("英伟达", -5.0),
+    )
+    out = um.rank_movers(rows, {})
+    assert [r["kind"] for r in out] == ["stock", "etf", "etf"]
+    assert [r["code"] for r in out[1:]] == ["soxs", "soxl"]
+
+
+def test_etf_below_threshold_is_dropped_too():
+    rows = _rows(soxl=("三倍做多", -1.2), nvda=("英伟达", -5.0))
+    out = um.rank_movers(rows, {})
+    assert [r["code"] for r in out] == ["nvda"]
