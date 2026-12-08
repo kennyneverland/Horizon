@@ -151,5 +151,11 @@ def test_shipped_alias_file_parses():
     assert len(aliases["地产链"]) == 5
 
 
+def test_shipped_alias_covers_tobacco_with_the_one_theme_the_pool_has():
+    # 题材池里没有「烟草」，只有「电子烟」一个可挂的
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "data", "mainline_alias.json")
+    assert mr.load_aliases(path)["烟草制品"] == ["电子烟"]
+
 def test_missing_alias_file_is_empty_not_an_error():
     assert mr.load_aliases("data/does-not-exist.json") == {}
