@@ -517,3 +517,35 @@ def test_render_does_not_touch_network(monkeypatch):
         )
     )
     assert "从 1 条内容中筛选出 1 条重要资讯" in result
+
+def test_merge_indices_prepends_phlx():
+    """早盘页没有费城半导体，从新浪补一根排在最前。"""
+    from src.ai.summarizer import _merge_indices
+
+    brief = [{"name": "纳指100", "pct": "-1.64%"}, {"name": "道琼斯", "pct": "-0.67%"}]
+    sina = [
+        {"name": "费城半导体", "pct": -3.96},
+        {"name": "纳指100", "pct": -1.64},
+        {"name": "道琼斯", "pct": -0.67},
+    ]
+    out = _merge_indices(brief, sina)
+    assert [r["name"] for r in out] == ["费城半导体", "纳指100", "道琼斯"]
+    # 早盘页那份的值优先：它是当天定稿的快照
+    assert out[1]["pct"] == "-1.64%"
+
+
+def test_merge_indices_without_brief_uses_sina():
+    from src.ai.summarizer import _merge_indices
+
+    sina = [{"name": "费城半导体", "pct": -3.96}]
+    assert _merge_indices([], sina) == sina
+
+
+def test_merge_indices_keeps_phlx_from_brief():
+    """早盘页哪天自己也带了费城半导体，不要补出两根。"""
+    from src.ai.summarizer import _merge_indices
+
+    brief = [{"name": "费城半导体", "pct": "-4.00%"}]
+    out = _merge_indices(brief, [{"name": "费城半导体", "pct": -3.96}])
+    assert len(out) == 1
+    assert out[0]["pct"] == "-4.00%"

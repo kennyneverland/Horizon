@@ -73,6 +73,26 @@ def _pct_value(raw: object) -> float:
         return 0.0
 
 
+def _merge_indices(brief_rows: list, sina_rows: list) -> list:
+    """早盘页的指数行，补上它没有的费城半导体。
+
+    早盘页只给纳指100、纳斯达克、道指、标普；费城半导体才是 A 股半导体链
+    最贴的那根线（2026-12-08 它 -3.96%，同期纳指 -1.49%），从新浪补一根排在
+    最前。早盘页没有时整行用新浪的；新浪挂了就不补。
+    """
+    rows = list(brief_rows or [])
+    spare = list(sina_rows or [])
+    if not rows:
+        return spare
+    have = {str(row.get("name") or "") for row in rows}
+    extra = [
+        row
+        for row in spare
+        if str(row.get("name") or "") == "费城半导体" and "费城半导体" not in have
+    ]
+    return extra + rows
+
+
 def _title_grams(title: object) -> set[str]:
     """标题去标点后取相邻两字，用来比「说的是不是同一件事」。"""
     text = re.sub(r"[^\w\u4e00-\u9fff]+", "", str(title or "")).lower()
@@ -886,11 +906,10 @@ class DailySummarizer:
             mapping: list = []
             close = ""
         else:
-            indices = (brief or {}).get("indices") or []
+            indices = list((brief or {}).get("indices") or [])
             mapping = (brief or {}).get("mapping") or []
             close = (sina or {}).get("close_date") or ""
-            if not indices and sina:
-                indices = sina.get("indices") or []
+            indices = _merge_indices(indices, (sina or {}).get("indices") or [])
             # 映射只认早盘页。那张表是连板网当天自己排的：票、题材、以及题材后面
             # 的「当日热度第N」都是当天的。新浪那份是 17 只固定票单加一张写死的
             # 题材表，只在早盘页取不到时兜底，印出来却像「隔夜在给 A 股指路」——
