@@ -25,7 +25,7 @@
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 23,723 | `993cfae1` |
 | `src/processing/focus_ledger.py` | 11,938 | `18aa9aee` |
-| `src/processing/focus_history.py` | 23,082 | `f60d277d` |
+| `src/processing/focus_history.py` | 23,438 | `438a006c` |
 | `src/processing/price_stage.py` | 10,153 | `272f9282` |
 | `.github/workflows/daily-summary.yml` | 17,335 | `d6a5c3f2` |
 | `.github/workflows/post-market.yml` | 22,496 | `e7c09551` |
