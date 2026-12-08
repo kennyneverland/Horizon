@@ -122,6 +122,7 @@ HOT_THEME_LIMIT = 200
 # 成员表跨运行缓存。runner 每次都是干净的，只有落盘 + actions/cache 才能把它带过
 # run；目录与成员主营画像共用，workflow 里已经缓存了 data/member_profiles。
 # 当天抓到的算新鲜；更早的只在抓取失败时拿出来用——题材行宁可旧一天，也不要只剩题材名。
+MEMBERS_MAX_STALE_DAYS = 7  # 缓存超过这么多天就不当成员用了，宁缺不旧
 RETIRE_STREAK_DAYS = 3  # 连续多少个「页面无成员」的交易日才真的剔
 RETIRE_STREAK_FILE = "theme_retire_streak.json"
 MEMBERS_CACHE_DIR = Path("data/member_profiles")
@@ -475,6 +476,7 @@ class MemberFetcher:
     # Monotonic time before which no fetch may start (set on a 429).
     _shared_cooldown_until = 0.0
     # 跨运行缓存（按题材名归一化后索引），None 表示还没读盘。
+    _stale_reported: set = set()
     _shared_streak: Optional[Dict[str, Dict[str, Any]]] = None
     _shared_members: Optional[Dict[str, Dict[str, Any]]] = None
     _shared_members_dirty = False
@@ -657,15 +659,45 @@ class MemberFetcher:
         return str((cls._load_members().get(key) or {}).get("date") or "")
 
     @classmethod
+    def _age_days(cls, date_str: str) -> Optional[int]:
+        try:
+            cached = datetime.strptime(date_str, "%Y-%m-%d").date()
+            today = datetime.strptime(cls._today(), "%Y-%m-%d").date()
+        except (TypeError, ValueError):
+            return None
+        return (today - cached).days
+
+    @classmethod
     def _members(cls, key: str, allow_stale: bool = False) -> List[str]:
-        """缓存里的成员表。当天抓的算新鲜，更早的只有明确要旧值时才给。"""
+        """缓存里的成员表。当天抓的算新鲜，更早的只有明确要旧值时才给。
+
+        「旧值」也有上限：超过 MEMBERS_MAX_STALE_DAYS 天就不交了。页面上不标
+        缓存日期（2026-12-08 定），那就得靠这道闸保证读者看到的名单不会太
+        旧——2026-12-08 国产芯片那份 11-23 的名单已经 15 天，还在顶替当日成员。
+        宁可留空：缺几只票比拿两周前的名单凑数安全。
+        """
         entry = cls._load_members().get(key) or {}
         names = [str(n) for n in entry.get("members") or [] if str(n).strip()]
         if not names:
             return []
-        if entry.get("date") == cls._today() or allow_stale:
+        if entry.get("date") == cls._today():
             return names
-        return []
+        if not allow_stale:
+            return []
+        age = cls._age_days(str(entry.get("date") or ""))
+        if age is not None and age > MEMBERS_MAX_STALE_DAYS:
+            if key not in cls._stale_reported:
+                cls._stale_reported.add(key)
+                logger.warning(
+                    "Theme member list for %s cached on %s is %d days old, past the "
+                    "%d-day limit; not using it (theme stays, members left empty)",
+                    key,
+                    entry.get("date"),
+                    age,
+                    MEMBERS_MAX_STALE_DAYS,
+                )
+            return []
+        return names
 
     @classmethod
     def _remember(cls, key: str, names: List[str]) -> None:
