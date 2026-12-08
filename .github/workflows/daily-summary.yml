@@ -324,10 +324,13 @@ jobs:
           esac
           # 卡片两行：标题是品牌+日期+报告名（Server酱只收 32 字，
           # 日期必须写成 12月8日）；摘要重写完整标题再接前一交易日的盘面定性。
-          # 早报自己没有 headline（那是晚报 read 模块的），所以取最近一份 market_history。
+          # 早报核心不是盘面：卡片摘要应该是「亚太今日开盘 + 财经要闻」，
+          # 不能拿前一交易日的盘面定性凑。那两块目前只有 markdown/HTML，
+          # 没有结构化字段；在 summarizer 另落一份 JSON 之前，摘要留空，
+          # 卡片只显示标题。不用盘面、不用主线。
           M0=$((10#${M})); D0=$((10#${D}))
           CARD_TITLE="Kenny's Horizon ${M0}月${D0}日 开盘新闻早报"
-          SUMMARY=$(python -c "import glob,json;f=sorted(glob.glob('data/market_history/*.json'));d=json.load(open(f[-1],encoding='utf-8')) if f else {};h=(d.get('headline') or '').strip();print('Kenny\'s Horizon ${Y}-${M}-${D} 开盘新闻早报｜'+h if h else '')" 2>/dev/null || true)
+          SUMMARY=""
           echo "card title  : ${CARD_TITLE}"
           echo "card summary: ${SUMMARY:-(空，退回标题)}"
           python scripts/long_image.py \
