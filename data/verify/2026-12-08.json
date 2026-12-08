@@ -1,0 +1,136 @@
+{
+ "rows": [
+  {
+   "date": "2026-12-08",
+   "name": "百济神州",
+   "code": "688235",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-08",
+   "name": "西麦食品",
+   "code": "002956",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-08",
+   "name": "乔治白",
+   "code": "002687",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-08",
+   "name": "兆丰股份",
+   "code": "300695",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-08",
+   "name": "襄阳轴承",
+   "code": "000678",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-08",
+   "name": "智明达",
+   "code": "688636",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-08",
+   "name": "盛合晶微",
+   "code": "688820",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-08",
+   "name": "兰石重装",
+   "code": "603169",
+   "bucket": "活跃",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-08",
+   "name": "合锻智能",
+   "code": "603011",
+   "bucket": "活跃",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-08",
+   "name": "利欧股份",
+   "code": "002131",
+   "bucket": "活跃",
+   "net": "+3.50 亿",
+   "net_pct_fmcap": "+1.11%",
+   "vol_ratio": "0.74",
+   "turnover": "7.89%",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-08",
+   "name": "拓维信息",
+   "code": "002261",
+   "bucket": "活跃",
+   "net": "+4.18 亿",
+   "net_pct_fmcap": "+0.93%",
+   "vol_ratio": "1.26",
+   "turnover": "29.55%",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-08",
+   "name": "中央商场",
+   "code": "600280",
+   "bucket": "活跃",
+   "net": "+8163 万",
+   "net_pct_fmcap": "+2.07%",
+   "vol_ratio": "0.29",
+   "turnover": "5.26%",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  }
+ ]
+}
