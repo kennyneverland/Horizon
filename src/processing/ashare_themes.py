@@ -487,6 +487,9 @@ class MemberFetcher:
         self.timeout = timeout
         self.base_url = base_url.rstrip("/")
         self._cache = MemberFetcher._shared_cache
+        # 本次判定为「题材页已下架」的 slug。调用方据此把题材从池里剔除；
+        # 预算耗尽、429 限流这些临时情况不进这个集合。
+        self.retired: set[str] = set()
         if MemberFetcher._shared_lock is None:
             MemberFetcher._shared_lock = asyncio.Lock()
         # Fetches are serialised: parallel requests are what trips the limiter.
@@ -698,22 +701,45 @@ class MemberFetcher:
             if names:
                 self._remember(key, names)
             else:
-                # 抓不到就用上次那份：题材行宁可旧一天，也不要整行只剩题材名。
+                # 两种「空」必须分开。429／超时是这次没抓到，名单本身没变，退上次
+                # 那份是对的；页面 200 却解析不出成员，是题材页已经下架或改版，
+                # 旧名单不能顶上去——2026-12-08 早报就是这样把「国产芯片」两周前的
+                # 成员当成了当日成员，还给它分了 4 只票，而那个题材页早已消失。
                 stale = self._members(key, allow_stale=True)
+                if throttled:
+                    # 限流无论有没有缓存都不算下架：页面还在，只是这次没让抓。
+                    if stale:
+                        logger.warning(
+                            "Member fetch throttled for theme %s; using the list cached on %s",
+                            slug,
+                            self._cached_on(key),
+                        )
+                        self._cache[slug] = stale
+                        return stale
+                    logger.warning(
+                        "Member fetch throttled for theme %s; no cached list, "
+                        "rendering without members",
+                        slug,
+                    )
+                    return []
                 if stale:
                     logger.warning(
-                        "Member fetch empty for theme %s; using the list cached on %s",
+                        "Theme %s has no member list on the page (index lists %s); "
+                        "treating it as retired, dropping the list cached on %s",
                         slug,
+                        expected if expected is not None else "?",
                         self._cached_on(key),
                     )
-                    self._cache[slug] = stale
-                    return stale
-                logger.warning(
-                    "No members parsed for theme %s (index lists %s); the page "
-                    "answered without a member list",
-                    slug,
-                    expected if expected is not None else "?",
-                )
+                else:
+                    logger.warning(
+                        "No members parsed for theme %s (index lists %s); the page "
+                        "answered without a member list",
+                        slug,
+                        expected if expected is not None else "?",
+                    )
+                self.retired.add(slug)
+                self._cache[slug] = []
+                return []
             # A throttled page is not cached: caching it would spread one 429
             # over every later item that uses the same theme.
             if names or not throttled:

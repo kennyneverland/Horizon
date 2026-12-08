@@ -836,6 +836,17 @@ class ContentEnricher:
                 members,
                 focus_stocks=(theme.get("focus_stocks") or []) if on_mainline else [],
             )
+        # 题材页已下架的线要整条拿掉，不能只把成员清空：留着它，这条线还会
+        # 出现在题材坐标和推荐池里，读者看到的是一个连页面都没有的题材。
+        # 2026-12-08 的「国产芯片」就是这样，页早已消失，却靠 11-23 的旧名单
+        # 继续进决策。
+        gone = [t for t in themes if str(t.get("slug") or "") in fetcher.retired]
+        if gone:
+            logger.warning(
+                "Retired themes dropped: %s",
+                "、".join(str(t.get("name") or t.get("slug")) for t in gone),
+            )
+            themes[:] = [t for t in themes if str(t.get("slug") or "") not in fetcher.retired]
 
     @staticmethod
     def _ticker_key(name: str) -> str:
