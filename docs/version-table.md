@@ -20,7 +20,7 @@
 | `src/processing/session.py` | 3,810 | `e79970aa` |
 | `src/processing/premarket.py` | 12,541 | `4e65d207` |
 | `src/processing/conduction.py` | 8,847 | `650a8374` |
-| `src/processing/theme_weight.py` | 10,767 | `231bbb1d` |
+| `src/processing/theme_weight.py` | 10,783 | `c6bbe238` |
 | `src/processing/eastmoney.py` | 14,526 | `2ae87e8c` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 23,723 | `993cfae1` |

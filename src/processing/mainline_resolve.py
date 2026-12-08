@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 # Rows that are buckets, not industries. A theme under one of these is not on a
@@ -268,6 +269,7 @@ def load_effective_map(
     prior_path: Optional[str] = None,
     pool_path: Optional[str] = None,
     alias_path: Optional[str] = ALIAS_PATH,
+    record_path: Any = None,
 ) -> Optional[Dict[str, Any]]:
     """The mapping to use today, or ``None`` when it cannot be computed.
 
@@ -275,6 +277,10 @@ def load_effective_map(
     look like "no theme is on any line" and silently stop every lift and every
     overheat flag; the caller is expected to fall back to the stored map and
     log that it did.
+
+    ``record_path`` writes the rows that resolved to nothing: ``True`` uses the
+    default log path, a string writes there, and ``None`` writes nothing - which
+    is what the tests want, so a test run cannot rewrite the real log.
     """
     try:
         with open(snapshot_path or SNAPSHOT_PATH, encoding="utf-8") as handle:
@@ -297,4 +303,88 @@ def load_effective_map(
     resolved = resolve(snapshot, prior, themes, aliases)
     if not resolved:
         return None
+    if record_path:
+        record_unresolved(
+            snapshot, resolved, themes,
+            record_path if isinstance(record_path, str) else None,
+        )
     return build_map(resolved, prior)
+
+
+UNRESOLVED_PATH = "log/mainline_unresolved.json"
+
+
+def _candidates(row: str, themes: Iterable[str], limit: int = 5) -> List[str]:
+    """Pool themes whose normalised name shares text with this row.
+
+    Hints only. A row like AI疫苗 contains 疫苗, but mounting it on the
+    older 疫苗 theme would merge two different lines - the same mistake as
+    folding every digital-economy branch into one. So these are shown to a
+    person and never used to move an edge.
+    """
+    n = norm(row)
+    if not n:
+        return []
+    hits: List[str] = []
+    for theme in themes:
+        name = str(theme or "")
+        tn = norm(name)
+        if not tn:
+            continue
+        if tn in n or n in tn:
+            hits.append(name)
+    # Longer matches are closer to the row name, so they sort first.
+    hits.sort(key=lambda t: (-len(norm(t)), t))
+    return hits[:limit]
+
+
+def unresolved_rows(
+    snapshot: Dict[str, Any],
+    resolved: Dict[str, Dict[str, Any]],
+    themes: Optional[Iterable[str]] = None,
+) -> List[Dict[str, Any]]:
+    """Rows the board is showing today that no theme reached.
+
+    These are the rows that earn nothing: no lift, no overheat flag, and no
+    state line in the digest. Reporting them turns a silent hole into
+    something a person can confirm once and pin with an alias.
+    """
+    used = {hit.get("line") for hit in resolved.values()}
+    pool = list(themes or [])
+    out: List[Dict[str, Any]] = []
+    for row in today_rows(snapshot):
+        if row in used:
+            continue
+        out.append({"line": row, "candidates": _candidates(row, pool)})
+    return out
+
+
+def record_unresolved(
+    snapshot: Dict[str, Any],
+    resolved: Dict[str, Dict[str, Any]],
+    themes: Optional[Iterable[str]] = None,
+    path: Optional[str] = None,
+) -> Optional[str]:
+    """Write the unresolved rows for today, overwriting that date only.
+
+    Keyed by the snapshot's own first date rather than the wall clock: the
+    snapshot is what the resolution used, so a stale snapshot should not be
+    filed under today. Returns the path written, or None when there is
+    nothing to record.
+    """
+    dates = list(snapshot.get("dates") or [])
+    if not dates:
+        return None
+    rows = unresolved_rows(snapshot, resolved, themes)
+    if not rows:
+        return None
+    target = Path(path or UNRESOLVED_PATH)
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            json.dumps({"date": dates[0], "rows": rows}, ensure_ascii=False, indent=1),
+            encoding="utf-8",
+        )
+    except OSError:
+        return None
+    return str(target)

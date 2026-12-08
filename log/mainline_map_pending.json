@@ -1,26 +1,91 @@
 {
- "updated": "2026-12-06T14:08:22",
- "snapshot_built": "12-04",
+ "updated": "2026-12-08T15:55:59",
+ "snapshot_built": "12-07",
  "unmapped": [
   "事件驱动",
-  "数字经济(量子科技)",
-  "未归类"
+  "地产链",
+  "未归类",
+  "烟草制品",
+  "美容护理",
+  "脑机接口",
+  "酿酒",
+  "食品饮料"
  ],
  "rows": [
   {
    "line": "事件驱动",
-   "hot_days": 9,
+   "hot_days": 10,
    "fingerprint": "none",
    "strong": [],
    "weak": []
   },
   {
-   "line": "数字经济(量子科技)",
+   "line": "地产链",
+   "hot_days": 2,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": []
+  },
+  {
+   "line": "未归类",
+   "hot_days": 11,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": []
+  },
+  {
+   "line": "烟草制品",
    "hot_days": 1,
-   "fingerprint": "pool:数字经济",
+   "fingerprint": "none",
+   "strong": [],
+   "weak": []
+  },
+  {
+   "line": "美容护理",
+   "hot_days": 1,
+   "fingerprint": "pool:美容护理",
    "strong": [
     {
-     "theme": "量子科技",
+     "theme": "美容护理",
+     "conf": 1.0,
+     "rule": "R1_exact"
+    },
+    {
+     "theme": "化妆品概念",
+     "conf": 0.667,
+     "rule": "R3_members"
+    }
+   ],
+   "weak": [
+    {
+     "theme": "婴童概念",
+     "conf": 0.467,
+     "rule": "R4_low_conf"
+    },
+    {
+     "theme": "个护用品",
+     "conf": 0.433,
+     "rule": "R4_low_conf"
+    },
+    {
+     "theme": "化妆品",
+     "conf": 0.4,
+     "rule": "R4_low_conf"
+    },
+    {
+     "theme": "生活用纸",
+     "conf": 0.3,
+     "rule": "R4_low_conf"
+    }
+   ]
+  },
+  {
+   "line": "脑机接口",
+   "hot_days": 1,
+   "fingerprint": "pool:脑机接口",
+   "strong": [
+    {
+     "theme": "脑机接口",
      "conf": 1.0,
      "rule": "R1_exact"
     }
@@ -28,11 +93,36 @@
    "weak": []
   },
   {
-   "line": "未归类",
-   "hot_days": 10,
+   "line": "酿酒",
+   "hot_days": 2,
    "fingerprint": "none",
-   "strong": [],
+   "strong": [
+    {
+     "theme": "酿酒概念",
+     "conf": 0.9,
+     "rule": "R2_contains"
+    }
+   ],
    "weak": []
+  },
+  {
+   "line": "食品饮料",
+   "hot_days": 5,
+   "fingerprint": "pool:食品饮料",
+   "strong": [
+    {
+     "theme": "食品饮料",
+     "conf": 1.0,
+     "rule": "R1_exact"
+    }
+   ],
+   "weak": [
+    {
+     "theme": "味蕾经济",
+     "conf": 0.492,
+     "rule": "R4_low_conf"
+    }
+   ]
   }
  ]
 }

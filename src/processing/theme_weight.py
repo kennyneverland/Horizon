@@ -151,7 +151,7 @@ def _effective_map() -> Optional[Dict[str, Any]]:
         from . import mainline_resolve
     except ImportError:  # pragma: no cover - module is part of the package
         return None
-    effective = mainline_resolve.load_effective_map()
+    effective = mainline_resolve.load_effective_map(record_path=True)
     if effective is None:
         logger.warning(
             "Theme-to-line edges could not be computed; using the stored mainline_map"
