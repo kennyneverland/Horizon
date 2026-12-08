@@ -25,8 +25,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # 正常 46 页，每页间隔 0.1 秒，加上网络往返一分钟内。留 15 分钟足够。
-    timeout-minutes: 15
+    # 2026-12-08 第二次跑才知道 CI 这边不快：新浪单页要 1–10 秒，而且
+    # 中途会抛空页。现在每页最多重试 3 次（退避 2/4 秒），最坏情况
+    # 80 页 ×（请求 + 重试）会比原来长很多。宁可多等一会儿，也不要到最后
+    # 差几页时被超时砍断——那样整轮白跑，还不知道是超时而不是接口坏。
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 

@@ -64,7 +64,11 @@ NYSE_SIZE = 100
 # 每页固定 20 条（num 参数无效，实测传 100 也只回 20）。凑够 200+100 大约
 # 需要翻到市值前 820，即 41 页；留余量到 60 页。
 PAGE_SIZE = 20
-MAX_PAGES = 60
+MAX_PAGES = 80
+# CI 的出口 IP 会被新浪抛空页，也会将单页拖到 10 秒。空页不等于到尾，得重试。
+RETRIES = 3
+RETRY_BACKOFF = 2.0
+PAGE_SPACING = 0.4
 # 代码表多久重建一次。市值排名不会天天大改，一周足够，也避开天天翻 40 多页。
 UNIVERSE_TTL_DAYS = 7
 
@@ -205,27 +209,52 @@ def _write_universe(nasdaq: List[str], nyse: List[str], pages: int) -> None:
 async def _fetch_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[str], int]:
     """市值降序翻页，按交易所分别收到配额为止。返回 (纳斯达克, 纽交所, 翻了几页)。
 
-    任一项失败就停，返回已拿到的部分——少几十只也比整块不出强。
+    2026-12-08 在 CI 里翻到第 9 页就停了，结果是纳斯达克只收到 37/200。原因有两层：
+    一是那页返回了空 data（新浪在 CI 的出口 IP 上会这样），二是
+    `if not rows: break` 当时**没有任何日志**，于是一个中途的空页看起来像“已经到尾”。
+
+    现在每页最多试 RETRIES 次，空页和异常都算失败；真正放弃时必须留下日志，
+    不允许再有“静默停在第 9 页”这种事。
     """
     nasdaq: List[str] = []
     nyse: List[str] = []
     seen = set()
     pages = 0
     for page in range(1, MAX_PAGES + 1):
-        try:
-            response = await client.get(LIST_URL.format(page=page), headers=HEADERS)
-            response.raise_for_status()
-            match = re.search(r"x\((.*)\);?\s*$", response.text, re.S)
-            if not match:
-                logger.warning("US movers universe page %d: unexpected payload", page)
-                break
-            rows = json.loads(match.group(1)).get("data") or []
-        except Exception as exc:  # noqa: BLE001 - 少几页也能用
-            logger.warning("US movers universe page %d failed: %s", page, exc)
+        rows: Optional[List[Dict[str, Any]]] = None
+        for attempt in range(1, RETRIES + 1):
+            try:
+                response = await client.get(LIST_URL.format(page=page), headers=HEADERS)
+                response.raise_for_status()
+                match = re.search(r"x\((.*)\);?\s*$", response.text, re.S)
+                if not match:
+                    logger.warning("US movers universe page %d: unexpected payload", page)
+                    rows = None
+                else:
+                    rows = json.loads(match.group(1)).get("data") or []
+                    if rows:
+                        break
+                    logger.warning(
+                        "US movers universe page %d empty (attempt %d/%d)",
+                        page, attempt, RETRIES,
+                    )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "US movers universe page %d failed (attempt %d/%d): %s",
+                    page, attempt, RETRIES, exc,
+                )
+                rows = None
+            if attempt < RETRIES:
+                await asyncio.sleep(RETRY_BACKOFF * attempt)
+        if not rows:
+            # 这里必须有声音：它是“池子没抓全”的唯一证据。
+            logger.warning(
+                "US movers universe stopped at page %d after %d attempts; "
+                "nasdaq %d/%d, nyse %d/%d",
+                page, RETRIES, len(nasdaq), NASDAQ_SIZE, len(nyse), NYSE_SIZE,
+            )
             break
         pages = page
-        if not rows:
-            break
         for row in rows:
             code = str(row.get("symbol") or "").strip().lower()
             market = str(row.get("market") or "").strip().upper()
@@ -241,7 +270,7 @@ async def _fetch_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[st
                 seen.add(code)
         if len(nasdaq) >= NASDAQ_SIZE and len(nyse) >= NYSE_SIZE:
             break
-        await asyncio.sleep(0.1)  # 别把列表接口打烦了
+        await asyncio.sleep(PAGE_SPACING)
     if len(nasdaq) < NASDAQ_SIZE or len(nyse) < NYSE_SIZE:
         logger.warning(
             "US movers universe short: nasdaq %d/%d, nyse %d/%d after %d pages",
