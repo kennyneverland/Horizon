@@ -128,3 +128,15 @@ def test_scrape_noise_is_not_evidence():
     row = tv.verify_theme("通信", ["电科网安"], noise)
     assert row["state"] == tv.STATE_NONE
     assert row["hits"] == []
+
+def test_over_expectation_counts_as_increment():
+    """「超预期」不是动词，但确实是一条新事实，得算增量（2026-12-08 补）。"""
+    assert tv.is_increment("CPO 出货量超预期")
+    assert tv.is_increment("大超预期")
+
+
+def test_below_expectation_stays_adverse():
+    """补了「超预期」不能把反向的也带成增量：adverse 先判。"""
+    assert not tv.is_increment("出货量低于预期")
+    assert not tv.is_increment("业绩不及预期")
+    assert tv.adverse_hit("业绩不及预期")
