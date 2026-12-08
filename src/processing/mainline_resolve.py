@@ -33,6 +33,7 @@ belongs in ``verify``, which flags disagreements for a person to look at.
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
@@ -65,6 +66,29 @@ def norm(name: Any) -> str:
     return n.strip()
 
 
+ALIAS_PATH = "data/mainline_alias.json"
+
+
+def load_aliases(path: Optional[str] = None) -> Dict[str, List[str]]:
+    """The hand-confirmed ``{row: [themes]}`` edges.
+
+    A missing or unreadable file returns ``{}`` rather than raising: the
+    resolution still works off ``name`` and ``prior``, it just loses the
+    confirmed edges. The caller can log that, and a silent empty dict here is
+    the same failure mode as a stored row name going dead - so do log it.
+    """
+    try:
+        with open(path or ALIAS_PATH, encoding="utf-8") as handle:
+            doc = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    out: Dict[str, List[str]] = {}
+    for row, members in (doc.get("lines") or {}).items():
+        if row and isinstance(members, list):
+            out[str(row)] = [str(m).strip() for m in members if str(m).strip()]
+    return out
+
+
 def today_rows(snapshot: Dict[str, Any]) -> List[str]:
     """The row names the board is using in this snapshot, buckets excluded."""
     rows = [
@@ -79,12 +103,18 @@ def resolve(
     snapshot: Dict[str, Any],
     prior: Optional[Dict[str, Any]] = None,
     themes: Optional[Iterable[str]] = None,
-    aliases: Optional[Dict[str, str]] = None,
+    aliases: Optional[Dict[str, List[str]]] = None,
 ) -> Dict[str, Dict[str, Any]]:
     """Map each theme the board can weigh to the row it belongs to today.
 
     ``themes`` is the pool's theme names; pass it to let the ``name`` tier find
     edges nobody wrote down. Omit it and only ``alias`` and ``prior`` apply.
+
+    ``aliases`` is ``{row: [themes]}``, the same shape as the map, but it is the
+    confirmed copy: it runs before ``prior`` so a person's edge is never
+    displaced by one the map guessed. Use it for a roll-up the pool splits into
+    pieces, such as 地产链, which the pool only carries as 产业地产,
+    商业地产, 房地产, 房地产开发 and 房地产服务.
 
     Returns ``{theme: {"line": row, "via": "name"|"alias"|"prior"}}``. A theme
     with no edge is absent rather than mapped to ``None``: the caller decides
@@ -113,11 +143,15 @@ def resolve(
             if row:
                 put(name, row, "name")
 
-    # alias: pairs a person checked because no rule recovers the board's wording.
-    for theme, row in (aliases or {}).items():
+    # alias: pairs a person checked, because no rule recovers the board's
+    # wording and the pool may not carry the roll-up at all. Runs before prior,
+    # so a confirmed edge is never displaced by one the map guessed.
+    for row, members in (aliases or {}).items():
         target = by_norm.get(norm(row))
-        if target:
-            put(str(theme), target, "alias")
+        if not target or not isinstance(members, list):
+            continue
+        for theme in members:
+            put(str(theme or "").strip(), target, "alias")
 
     # prior: the map's claim, but only where the board still uses that row.
     for row, members in ((prior or {}).get("lines") or {}).items():

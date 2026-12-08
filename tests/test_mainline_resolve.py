@@ -60,13 +60,13 @@ def test_name_beats_prior():
 
 
 def test_alias_recovers_board_wording_no_rule_finds():
-    res = mr.resolve(snap({"\u917f\u9152": 4}), {}, [], {"\u767d\u9152": "\u917f\u9152"})
+    res = mr.resolve(snap({"\u917f\u9152": 4}), {}, [], {"\u917f\u9152": ["\u767d\u9152"]})
     assert res["\u767d\u9152"]["via"] == "alias"
     assert res["\u767d\u9152"]["line"] == "\u917f\u9152"
 
 
 def test_alias_to_an_absent_row_is_ignored():
-    res = mr.resolve(snap({"\u7b97\u529b": 2}), {}, [], {"\u767d\u9152": "\u917f\u9152"})
+    res = mr.resolve(snap({"\u7b97\u529b": 2}), {}, [], {"\u917f\u9152": ["\u767d\u9152"]})
     assert res == {}
 
 
@@ -124,3 +124,32 @@ def test_real_snapshot_keeps_buckets_out_of_the_weight():
     rows = mr.today_rows(doc)
     for bucket in mr.PSEUDO_LINES:
         assert bucket not in rows
+
+
+def test_alias_beats_prior():
+    # 人确认过的边不能被表里自动猜的覆盖
+    prior = {"lines": {"其他行": ["房地产"]}}
+    res = mr.resolve(snap({"地产链": 2, "其他行": 1}), prior, [],
+                     {"地产链": ["房地产"]})
+    assert res["房地产"]["via"] == "alias"
+    assert res["房地产"]["line"] == "地产链"
+
+
+def test_alias_rolls_the_pool_five_into_one_line():
+    """地产链 is not a pool theme; the pool splits it into five."""
+    five = ["产业地产", "商业地产", "房地产", "房地产开发", "房地产服务"]
+    res = mr.resolve(snap({"地产链": 2}), {}, five, {"地产链": five})
+    assert set(res) == set(five)
+    assert all(hit["line"] == "地产链" for hit in res.values())
+
+
+def test_shipped_alias_file_parses():
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "data", "mainline_alias.json")
+    aliases = mr.load_aliases(path)
+    assert "地产链" in aliases
+    assert len(aliases["地产链"]) == 5
+
+
+def test_missing_alias_file_is_empty_not_an_error():
+    assert mr.load_aliases("data/does-not-exist.json") == {}
