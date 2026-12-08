@@ -184,7 +184,9 @@ def _universe_fresh(doc: Optional[Dict[str, Any]]) -> bool:
     return 0 <= age <= UNIVERSE_TTL_DAYS
 
 
-def _write_universe(nasdaq: List[str], nyse: List[str], pages: int) -> None:
+def _write_universe(
+    nasdaq: List[str], nyse: List[str], pages: int, names: Optional[Dict[str, str]] = None
+) -> None:
     try:
         UNIVERSE_PATH.parent.mkdir(parents=True, exist_ok=True)
         UNIVERSE_PATH.write_text(
@@ -194,6 +196,9 @@ def _write_universe(nasdaq: List[str], nyse: List[str], pages: int) -> None:
                     "source": "sina us stock list, sorted by market cap",
                     "nasdaq": nasdaq,
                     "nyse": nyse,
+                    # 英文名单独存一份：异动要拿它去 Google News 搜，
+                    # 中文名（闪迪）搜不出英文报道。
+                    "names": names or {},
                     "pages_scanned": pages,
                     "count": len(nasdaq) + len(nyse),
                 },
@@ -206,7 +211,9 @@ def _write_universe(nasdaq: List[str], nyse: List[str], pages: int) -> None:
         logger.warning("US movers universe not saved (%s): %s", UNIVERSE_PATH, exc)
 
 
-async def _fetch_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[str], int]:
+async def _fetch_universe(
+    client: httpx.AsyncClient,
+) -> Tuple[List[str], List[str], int, Dict[str, str]]:
     """市值降序翻页，按交易所分别收到配额为止。返回 (纳斯达克, 纽交所, 翻了几页)。
 
     2026-12-08 在 CI 里翻到第 9 页就停了，结果是纳斯达克只收到 37/200。原因有两层：
@@ -218,6 +225,7 @@ async def _fetch_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[st
     """
     nasdaq: List[str] = []
     nyse: List[str] = []
+    names: Dict[str, str] = {}
     seen = set()
     pages = 0
     for page in range(1, MAX_PAGES + 1):
@@ -262,12 +270,17 @@ async def _fetch_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[st
                 continue
             if is_index_etf(code, str(row.get("name") or "")):
                 continue
+            name = str(row.get("name") or "").strip()
             if market == "NASDAQ" and len(nasdaq) < NASDAQ_SIZE:
                 nasdaq.append(code)
                 seen.add(code)
+                if name:
+                    names[code] = name
             elif market == "NYSE" and len(nyse) < NYSE_SIZE:
                 nyse.append(code)
                 seen.add(code)
+                if name:
+                    names[code] = name
         if len(nasdaq) >= NASDAQ_SIZE and len(nyse) >= NYSE_SIZE:
             break
         await asyncio.sleep(PAGE_SPACING)
@@ -276,10 +289,12 @@ async def _fetch_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[st
             "US movers universe short: nasdaq %d/%d, nyse %d/%d after %d pages",
             len(nasdaq), NASDAQ_SIZE, len(nyse), NYSE_SIZE, pages,
         )
-    return nasdaq, nyse, pages
+    return nasdaq, nyse, pages, names
 
 
-async def rebuild_universe(client: httpx.AsyncClient) -> Tuple[List[str], List[str], int]:
+async def rebuild_universe(
+    client: httpx.AsyncClient,
+) -> Tuple[List[str], List[str], int, Dict[str, str]]:
     """强制重建市值池并写缓存，不看 TTL。供定时任务调用。
 
     与 `load_universe()` 的区别只在于不读缓存、不管新不新；拉取和写盘的逻辑是同一份，
@@ -294,10 +309,10 @@ async def load_universe(client: httpx.AsyncClient) -> List[str]:
     if _universe_fresh(doc):
         auto = [str(c) for c in (doc.get("nasdaq") or [])] + [str(c) for c in (doc.get("nyse") or [])]
     else:
-        nasdaq, nyse, pages = await _fetch_universe(client)
+        nasdaq, nyse, pages, names = await _fetch_universe(client)
         auto = list(nasdaq) + list(nyse)
         if auto:
-            _write_universe(nasdaq, nyse, pages)
+            _write_universe(nasdaq, nyse, pages, names)
         elif doc and (doc.get("nasdaq") or doc.get("nyse")):
             # 重建失败但有旧表：用旧的，总比只剩手工池强
             logger.warning("US movers universe rebuild failed; reusing the cached list")

@@ -1977,3 +1977,82 @@ ETF 名单是 2026-12-08 实测市值前 820 里出现的全部 ETF。新增的 
 测试加到 19 条：`rebuild_universe` 必须真去拉，不能像 `load_universe` 那样看缓存。
 否则周一那跑一次什么都不会发生。
 
+## 2026-12-08：美股异动改为「驱动抓取」而不是「事后匹配」（用户拍定）
+
+### 方向纠正（重要，之前理解错了两次）
+
+我一开始的提议是：早报新闻池抓完之后，回头找哪条标题碰巧命中异动题材，
+捞到就挂一句原因。**用户否了这个方向**：
+
+> 异动往往是由事件或新闻驱动，异动背后的驱动因素应当被早报去挖掘相关新闻，
+> 而不是反过来从已有的新闻池里找对应。
+
+这是**事前定方向**与**事后捞**的区别。后者只能捞到“恰好抓了的东西”，
+而前者能把早报的检索能力对准今天真正在动的那几条线。
+
+### 第二个纠正：我说错了数据源
+
+我担心“中文财经源对美股个股覆盖薄”，据此设计了一套降级方案。
+用户指出：**早报里「中国股市」以外的四个板块（财经要闻、AI 硬件、AI 软件、
+其他科技动态）新闻源本来就是国外为主**。
+
+查证属实：`data/news_pool/2026-12-08.json` 里条目的 `source` 是
+`google_news/Reuters`，标题是英文（“UK retailers set for flat Christmas
+spending, PwC says - Reuters”）。这个顾虑从一开始就不存在。
+
+### 找到的现成机制（不另写一套）
+
+`src/main.py` 里已经有两处「信号 → 定向检索」的注入：
+
+| 函数 | 输入 | 用途 |
+| --- | --- | --- |
+| `_inject_calendar_queries()` | lianban 日历昨日三星事件 | 美国 PMI、非农这类宏观事件主动去搜 |
+| `_inject_brief_queries()` | 09:25 早盘快讯标题 | 把单行快讯补成可评分的完整报道 |
+
+两者走同一条路：`to_queries()` → 追加到 `sources.queries` →
+记账到 `self._event_queries` / `self._brief_queries` →
+`_apply_balanced_digest_base()` 把检索回来的条目提到同组最前。
+
+**所以美股异动应该是第三个 `_inject_us_mover_queries()`**，而不是新链路。
+
+### 一个必须区分的参数
+
+日历事件的 query 是 `language="zh-CN", country="CN", ceid="CN:zh-Hans"`——
+PMI 这种宏观事件中文媒体确实会报。**美股个股不行**，`SanDisk` 拿去中文源
+几乎空手，必须用 `en-US / US:en`。这是与现有两处注入唯一不同的地方。
+
+### 已完成（本轮）
+
+`data/us_movers_universe.json` 增加 `names` 字段（代码 → 英文公司名）。
+英文名取自新浪列表接口的 `name` 字段（本来就是 `SanDisk Corp` 这种），
+异动时直接拿来当检索词，不用另建表。
+
+改动：`_fetch_universe()` 返回四元组 `(nasdaq, nyse, pages, names)`；
+`_write_universe()` 多一个 `names` 参数；`rebuild_universe()` 透传；
+`scripts/refresh_us_universe.py` 与 19 条测试同步。
+
+### 下一步（本轮未做，下次接）
+
+`src/main.py` 加 `_inject_us_mover_queries()`：
+
+1. 取今日异动（`fetch_us_movers()`），拿 `code` 和缓存里的英文名；
+2. 每只一个 query，`language="en-US", country="US", ceid="US:en"`；
+3. 追加到 `sources.queries`，记账集合叫 `self._mover_queries`；
+4. `_apply_balanced_digest_base()` 的记账判断加上这个集合。
+
+**关键顺序**：异动必须在抓取之前确定。现在 `fetch_us_movers()` 是在渲染阶段
+（`_overnight_block`）才调的，太晚，要提前到 `_inject_*` 这一层。
+
+### 本周四（2026-12-10）晚报后待办
+
+- [ ] **题材 → 英文关键词表**。映射表里的题材名是中文（`存储芯片`），
+      Google News 英文搜不了。要做 `存储芯片 → NAND memory prices`、
+      `液冷服务器 → liquid cooling data center` 这种对照。
+      这张表需要人工维护、会漂移，所以**先只跑个股名那一层**，
+      看几天召回质量再决定要不要加。
+      依据：`lianban_calendar.to_queries()` 里已经写明「同一份数据的多个口径
+      只发一个」——query 数量本身是要省的，不该一上来就翻倍。
+
+- [ ] 看完几天命中率后，决定要不要给命中的条目在异动行下面挂原因。
+      命不中的必须留空，不能硬凑——那比空着更糟。
+

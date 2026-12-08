@@ -42,7 +42,7 @@ logger = logging.getLogger("refresh_us_universe")
 
 async def run(allow_short: bool) -> int:
     async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS, follow_redirects=True) as client:
-        nasdaq, nyse, pages = await rebuild_universe(client)
+        nasdaq, nyse, pages, names = await rebuild_universe(client)
 
     print(f"pages scanned: {pages}")
     print(f"nasdaq: {len(nasdaq)}/{NASDAQ_SIZE}")
@@ -54,7 +54,7 @@ async def run(allow_short: bool) -> int:
         print("::error::universe is short of quota; keeping the previous cache", file=sys.stderr)
         return 1
 
-    _write_universe(nasdaq, nyse, pages)
+    _write_universe(nasdaq, nyse, pages, names)
     print(f"wrote {len(nasdaq) + len(nyse)} codes")
     return 0
 

@@ -95,7 +95,7 @@ def test_curated_list_survives_an_empty_auto_universe(monkeypatch, tmp_path):
     monkeypatch.setattr(um, "UNIVERSE_PATH", tmp_path / "universe.json")
 
     async def _empty(client):
-        return [], [], 0
+        return [], [], 0, {}
 
     monkeypatch.setattr(um, "_fetch_universe", _empty)
     codes = asyncio.run(um.load_universe(client=None))
@@ -108,7 +108,7 @@ def test_auto_universe_merges_with_curated_without_duplicates(monkeypatch, tmp_p
     monkeypatch.setattr(um, "UNIVERSE_PATH", tmp_path / "universe.json")
 
     async def _auto(client):
-        return ["aapl", "nvda"], ["newco"], 3
+        return ["aapl", "nvda"], ["newco"], 3, {}
 
     monkeypatch.setattr(um, "_fetch_universe", _auto)
     codes = asyncio.run(um.load_universe(client=None))
@@ -130,7 +130,7 @@ def test_stale_universe_is_rebuilt(monkeypatch, tmp_path):
     monkeypatch.setattr(um, "UNIVERSE_PATH", path)
 
     async def _auto(client):
-        return ["fresh1"], ["fresh2"], 2
+        return ["fresh1"], ["fresh2"], 2, {}
 
     monkeypatch.setattr(um, "_fetch_universe", _auto)
     codes = asyncio.run(um.load_universe(client=None))
@@ -156,7 +156,7 @@ def test_fresh_universe_is_reused_without_refetch(monkeypatch, tmp_path):
 
     async def _auto(client):
         called.append(1)
-        return ["should_not_be_used"], [], 0
+        return ["should_not_be_used"], [], 0, {}
 
     monkeypatch.setattr(um, "_fetch_universe", _auto)
     codes = asyncio.run(um.load_universe(client=None))
@@ -175,7 +175,7 @@ def test_legacy_universe_format_is_rebuilt(monkeypatch, tmp_path):
     monkeypatch.setattr(um, "UNIVERSE_PATH", path)
 
     async def _auto(client):
-        return ["nd1"], ["ny1"], 1
+        return ["nd1"], ["ny1"], 1, {}
 
     monkeypatch.setattr(um, "_fetch_universe", _auto)
     codes = asyncio.run(um.load_universe(client=None))
@@ -257,9 +257,9 @@ def test_rebuild_universe_ignores_a_fresh_cache(monkeypatch, tmp_path):
 
     async def _auto(client):
         called.append(1)
-        return ["nd1"], ["ny1"], 5
+        return ["nd1"], ["ny1"], 5, {}
 
     monkeypatch.setattr(um, "_fetch_universe", _auto)
-    nasdaq, nyse, pages = asyncio.run(um.rebuild_universe(client=None))
+    nasdaq, nyse, pages, names = asyncio.run(um.rebuild_universe(client=None))
     assert called, "rebuild 必须真去拉，不能读缓存"
     assert (nasdaq, nyse, pages) == (["nd1"], ["ny1"], 5)
