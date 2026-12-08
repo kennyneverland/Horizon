@@ -157,5 +157,13 @@ def test_shipped_alias_covers_tobacco_with_the_one_theme_the_pool_has():
                         "data", "mainline_alias.json")
     assert mr.load_aliases(path)["烟草制品"] == ["电子烟"]
 
+def test_shipped_alias_covers_liquor_beyond_the_name_match():
+    # 酿酒概念靠 name 层就能命中，剩下五个要靠别名表才能上卷
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "data", "mainline_alias.json")
+    liquor = mr.load_aliases(path)["酿酒"]
+    assert set(liquor) == {"白酒", "啤酒", "啤酒概念", "其他酒类", "非白酒"}
+    assert "酿酒概念" not in liquor
+
 def test_missing_alias_file_is_empty_not_an_error():
     assert mr.load_aliases("data/does-not-exist.json") == {}
