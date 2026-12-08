@@ -577,12 +577,16 @@ def _push_summary(endpoints: int, images: int, results: list) -> None:
         print(f"push summary skipped ({exc})", file=sys.stderr)
 
 
-def _card_line(title: str, summary: str = "", limit: int = 96) -> str:
+def _card_line(title: str, summary: str = "", limit: int = 128) -> str:
     """微信卡片标题下面那行灰字。
 
     原来 ``short`` 直接填 ``title[:48]``，与标题一字不差。卡片上
     标题和摘要重复，转发出去看着像没有内容。有当日定性
     就用它，没有才退回标题。
+
+    上限 128 而不是 96：早报摘要是「亚太今日开盘 … 财经要闻：……」，
+    三个市场加两条标题就有 116 字，96 会把「财经要闻」连名字一起切掉，
+    那就白接了。超过 128 仍照旧截断加省略号。
     """
     text = " ".join(str(summary or "").split()).strip()
     if not text:

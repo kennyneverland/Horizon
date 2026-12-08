@@ -3011,3 +3011,29 @@ Server酱的 `short` 就是微信卡片上标题下面那行灰字，两者相�
 **副作用**：JP/KR/HK/TW 四张日历表现在都是空表（只有 CN 有 38 天），所以晚报从此
 不会再印任何休市说明——真休市（如日本勤劳感谢日）也不说了。宁可省略，比说错好；
 补表是另一件事，已记入明日待验收。
+
+### 2026-12-08 早报卡片摘要：亚太开盘 + 财经要闻
+
+用户要的是「标题 = 品牌 + 日期 + 报告名，摘要 = 关键内容」，且**早报核心不是盘面**——
+卡片摘要不能拿前一交易日的盘面定性或主线凑。所以摘要只放两块：
+亚太今日开盘、财经要闻前两条。
+
+这两块原来只拼进 markdown / HTML，没有字段可读。从页面正则抓就是同一份数据
+取两次。现在在生成处顺手存一份 `data/morning_card/<日期>.json`：
+
+- `_asia_line()` 末尾多一行 `_cache_card_fragment(date, "asia", text)`，**返回值不变**。
+- `generate_summary()` 拿到 `view` 后调 `_cache_news_titles(view, date)`，从 `build_view` 已拆好的
+  板块里取「财经要闻」前两条标题，用 `；` 连。按板块名匹配而不是
+  `profile_id`：名字就是读者在页面上看到的那个，改名了卡片跟着变。
+- 两个函数都是**模块级**，不进 `DailySummarizer`。写盘失败静默忽略：它不是产物。
+
+`_card_line()` 上限从 96 提到 128：三个市场加两条标题就有 116 字，96 会把
+「财经要闻」连名字一起切掉。超过 128 仍截断加省略号。
+
+**一次返工**：`b70989b` 把 `_cache_card_fragment`（模块级）插在了 `@staticmethod` 之前，
+`DailySummarizer` 在 `_overnight_block` 处就结束了，`_asia_line` 掉到类外——`self._asia_line` 运行时必崩。
+已从 `630f831` 重新实现，两个辅助函数一律放文件末尾。现在 `DailySummarizer` 17 个方法齐全，
+`_asia_line` 在类内。
+
+**预存在失败（与本次改动无关）**：`tests/test_summarizer.py::test_render_does_not_touch_network`
+在 `630f831` 原版上同样报「渲染链不该发起网络连接」（已实测对比），不改断言，待单独处理。

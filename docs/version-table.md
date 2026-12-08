@@ -7,11 +7,11 @@
 | `scripts/lianban_extra.py` | 82,978 | `059f313f` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
-| `scripts/long_image.py` | 32,177 | `6f7557b3` |
+| `scripts/long_image.py` | 32,442 | `8598fd76` |
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 60,843 | `47c87b2d` |
-| `src/ai/summarizer.py` | 63,714 | `77c31dbc` |
+| `src/ai/summarizer.py` | 64,742 | `bb9929d0` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 23,900 | `5bd0fdd3` |
 | `src/processing/asia_open.py` | 18,086 | `52d812e9` |
@@ -27,7 +27,7 @@
 | `src/processing/focus_ledger.py` | 11,938 | `18aa9aee` |
 | `src/processing/focus_history.py` | 23,438 | `438a006c` |
 | `src/processing/price_stage.py` | 10,153 | `272f9282` |
-| `.github/workflows/daily-summary.yml` | 18,414 | `2c586060` |
+| `.github/workflows/daily-summary.yml` | 18,514 | `3b2f1592` |
 | `.github/workflows/post-market.yml` | 23,631 | `242c48a3` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |

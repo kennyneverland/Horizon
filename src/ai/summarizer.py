@@ -714,6 +714,8 @@ class DailySummarizer:
         toc_sections = []
         body_sections = []
         view = self.build_view(items, language)
+        if language == "zh":
+            _cache_news_titles(view, date)
         # 早盘页一次请求就够：隔夜映射、今早要闻与今日日历共用同一份，重复请求
         # 只会多撞一次 429。要闻要落进中国股市板块，所以取数得排在正文之前。
         # 09:02 起跑，早盘页 09:25 才定稿：等到定稿再读，别拿半份快照。
@@ -1025,38 +1027,6 @@ class DailySummarizer:
         if asia_line:
             lines.append(asia_line)
         return "\n\n".join(lines) + "\n\n---\n\n"
-
-def _cache_card_fragment(date: str, key: str, text: str) -> None:
-    """给微信卡片摘要留一份结构化片段。
-
-    卡片上只放得下一两行，所以要从 digest 里挑「亚太今日开盘」与
-    「财经要闻」。这两块原来只拼进 markdown / HTML，没有字段可读，
-    只能从页面正则抓——那是同一份数据取两次。这里在生成处顺手存
-    一份，**不改动任何现有输出**：函数返回值不变，只多一个落盘动作。
-
-    写不了不报错、不报 WARNING：它不是产物，丢了只是卡片少一句。
-    """
-    if not date or not text:
-        return
-    try:
-        folder = Path("data") / "morning_card"
-        folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"{date}.json"
-        doc = {}
-        if path.exists():
-            try:
-                doc = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                doc = {}
-        if not isinstance(doc, dict):
-            doc = {}
-        doc["date"] = date
-        doc[key] = text
-        path.write_text(
-            json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8"
-        )
-    except Exception:  # noqa: BLE001 - 卡片摘要不能拖停早报
-        pass
 
     @staticmethod
     def _asia_line(asia: Optional[dict], labels: dict, date: str) -> str:
@@ -1459,3 +1429,58 @@ def _cache_card_fragment(date: str, key: str, text: str) -> None:
             f"> {labels['empty_analyzed'].format(total=total_fetched)}\n\n"
             + labels["empty_body"]
         )
+
+
+def _cache_card_fragment(date: str, key: str, text: str) -> None:
+    """给微信卡片摘要留一份结构化片段。
+
+    卡片上只放得下一两行，所以要从 digest 里挑「亚太今日开盘」与
+    「财经要闻」。这两块原来只拼进 markdown / HTML，没有字段可读，
+    只能从页面正则抓——那是同一份数据取两次。这里在生成处顺手存
+    一份，**不改动任何现有输出**：函数返回值不变，只多一个落盘动作。
+
+    写不了不报错、不报 WARNING：它不是产物，丢了只是卡片少一句。
+    """
+    if not date or not text:
+        return
+    try:
+        folder = Path("data") / "morning_card"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{date}.json"
+        doc = {}
+        if path.exists():
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                doc = {}
+        if not isinstance(doc, dict):
+            doc = {}
+        doc["date"] = date
+        doc[key] = text
+        path.write_text(
+            json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8"
+        )
+    except Exception:  # noqa: BLE001 - 卡片摘要不能拖停早报
+        pass
+
+
+def _cache_news_titles(view: DailySummaryView, date: str) -> None:
+    """把「财经要闻」前两条标题写进卡片片段。
+
+    ``build_view`` 已经把每个板块的标题拆好了，在这里顺手存一份。
+    只取前两条：Server酱摘要超长会被截，两条标题已经能看出今天在说什么。
+
+    用板块名匹配而不是 profile_id：名字就是读者在页面上看到的那个，
+    改名了卡片跟着变，不会出现“页面叫 A、卡片说 B”。
+    """
+    try:
+        for group in view.groups:
+            if "财经要闻" not in str(group.name or ""):
+                continue
+            titles = [str(x.title or "").strip() for x in group.items[:2]]
+            titles = [t for t in titles if t]
+            if titles:
+                _cache_card_fragment(date, "news", "；".join(titles))
+            return
+    except Exception:  # noqa: BLE001 - 卡片摘要不能拖停早报
+        pass
