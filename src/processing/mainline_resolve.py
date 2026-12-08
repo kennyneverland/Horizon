@@ -1,0 +1,204 @@
+# -*- coding: utf-8 -*-
+"""Resolve theme rows to the row names the board is using today.
+
+``mainline_map.json`` keys on row names, and the board reorders its rows by
+heat every session. A stored key therefore stops matching the day the board
+renames a row, and nothing complains: ``lines_for`` falls back to the theme's
+own name, which lives in a different namespace, and the theme silently earns
+no weight and no overheat flag. On 2026-12-07 nine of the board's seventeen
+rows were in the map and thirteen of the map's twenty-two rows pointed at
+names the board had stopped using.
+
+So the board decides the rows and the theme-to-row edge is computed per
+session. ``bonus_for`` and ``overheated_lines`` are untouched: they still read
+``{theme: [row]}``, only the row is today's rather than a stored one.
+
+Three ways a theme reaches a row, in decreasing confidence:
+
+``name``   the theme's normalised name equals a row's normalised name.
+           ``数字经济(量子科技)`` normalises to ``数字经济``, which is a pool
+           theme, so the edge is one the reader can check by eye.
+``alias``  a hand-checked pair such as ``酿酒 -> 酿酒概念``. The board uses its
+           own wording and no rule recovers it; only a person can.
+``prior``  ``mainline_map.json`` already claims this theme under a row whose
+           normalised name matches a row present today. This is the map
+           earning its keep as prior knowledge instead of as authority.
+
+Limit-up counts are deliberately not a tier here. The board reports counts per
+row and the pool reports counts per theme, so they can be cross-checked, but a
+count is not an identifier: several themes share the same count, and a
+roll-up row like ``数字经济`` is a sum rather than any single theme. Counting
+belongs in ``verify``, which flags disagreements for a person to look at.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+# Rows that are buckets, not industries. A theme under one of these is not on a
+# line, so it must not inherit the row's weight or its overheat flag.
+PSEUDO_LINES = ("未归类", "事件驱动", "当日涨停")
+
+# The board and the pool disagree on these suffixes for the same industry.
+SUFFIXES = ("概念", "板块")
+
+_BRACKET = re.compile(r"[（(][^）)]*[）)]")
+_WS = re.compile(r"\s+")
+
+
+def norm(name: Any) -> str:
+    """The key two names are compared on.
+
+    ``机器人概念 -> 机器人``; ``PCB概念 -> PCB``; ``数字经济(量子科技) -> 数字经济``.
+    The bracket content is dropped rather than kept as a qualifier: the board
+    writes ``数字经济(量子科技)`` for the row that plain ``数字经济`` themes
+    belong to, and keeping the qualifier would make the two unmatchable.
+    """
+    if not name:
+        return ""
+    n = _BRACKET.sub("", str(name))
+    n = _WS.sub("", n).strip()
+    for suffix in SUFFIXES:
+        if n.endswith(suffix) and len(n) > len(suffix):
+            n = n[: -len(suffix)]
+    return n.strip()
+
+
+def today_rows(snapshot: Dict[str, Any]) -> List[str]:
+    """The row names the board is using in this snapshot, buckets excluded."""
+    rows = [
+        str(row)
+        for row in (snapshot.get("lines") or {})
+        if row and str(row) not in PSEUDO_LINES
+    ]
+    return rows
+
+
+def resolve(
+    snapshot: Dict[str, Any],
+    prior: Optional[Dict[str, Any]] = None,
+    themes: Optional[Iterable[str]] = None,
+    aliases: Optional[Dict[str, str]] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """Map each theme the board can weigh to the row it belongs to today.
+
+    ``themes`` is the pool's theme names; pass it to let the ``name`` tier find
+    edges nobody wrote down. Omit it and only ``alias`` and ``prior`` apply.
+
+    Returns ``{theme: {"line": row, "via": "name"|"alias"|"prior"}}``. A theme
+    with no edge is absent rather than mapped to ``None``: the caller decides
+    whether an absent theme is a gap to log or simply a theme off the board.
+    """
+    rows = today_rows(snapshot)
+    if not rows:
+        return {}
+    by_norm: Dict[str, str] = {}
+    for row in rows:
+        by_norm.setdefault(norm(row), row)
+
+    out: Dict[str, Dict[str, Any]] = {}
+
+    def put(theme: str, row: str, via: str) -> None:
+        # First writer wins, and the tiers run strongest first, so a name edge
+        # is never overwritten by a prior one.
+        if theme and theme not in out:
+            out[theme] = {"line": row, "via": via}
+
+    # name: a pool theme whose normalised name is a row's normalised name.
+    if themes is not None:
+        for theme in themes:
+            name = str(theme or "")
+            row = by_norm.get(norm(name))
+            if row:
+                put(name, row, "name")
+
+    # alias: pairs a person checked because no rule recovers the board's wording.
+    for theme, row in (aliases or {}).items():
+        target = by_norm.get(norm(row))
+        if target:
+            put(str(theme), target, "alias")
+
+    # prior: the map's claim, but only where the board still uses that row.
+    for row, members in ((prior or {}).get("lines") or {}).items():
+        target = by_norm.get(norm(row))
+        if not target or not isinstance(members, list):
+            continue
+        for theme in members:
+            put(str(theme or "").strip(), target, "prior")
+
+    return out
+
+
+def lines_for(resolved: Dict[str, Dict[str, Any]]) -> Dict[str, List[str]]:
+    """The ``{theme: [row]}`` shape ``theme_weight.lines_for`` expects."""
+    out: Dict[str, List[str]] = {}
+    for theme, hit in resolved.items():
+        row = hit.get("line")
+        if row:
+            out.setdefault(theme, []).append(str(row))
+    return out
+
+
+def verify(
+    resolved: Dict[str, Dict[str, Any]],
+    snapshot: Dict[str, Any],
+    theme_counts: Optional[Dict[str, int]] = None,
+) -> List[Dict[str, Any]]:
+    """Flag edges the day's limit-up counts do not support.
+
+    A row's count is the sum over everything on it, so a theme's own count can
+    only ever be a lower bound. This returns the rows where a theme's count
+exceeds its row's count - impossible if the edge were right - and the rows
+    where the counts agree exactly, which is weak evidence but worth counting.
+    A disagreement is reported, never used to move the edge.
+    """
+    rows = today_rows(snapshot)
+    dates = list(snapshot.get("dates") or [])
+    if not rows or not dates or not theme_counts:
+        return []
+    today = dates[0]
+    row_counts = {
+        row: (snapshot.get("lines") or {}).get(row, {}).get(today)
+        for row in rows
+    }
+    findings: List[Dict[str, Any]] = []
+    for theme, hit in resolved.items():
+        row = hit.get("line")
+        have = theme_counts.get(theme)
+        cap = row_counts.get(row)
+        if have is None or cap is None:
+            continue
+        try:
+            have_n, cap_n = int(have), int(cap)
+        except (TypeError, ValueError):
+            continue
+        if have_n > cap_n:
+            findings.append(
+                {"theme": theme, "line": row, "theme_count": have_n,
+                 "line_count": cap_n, "verdict": "exceeds_row"}
+            )
+        elif have_n == cap_n:
+            findings.append(
+                {"theme": theme, "line": row, "theme_count": have_n,
+                 "line_count": cap_n, "verdict": "equal"}
+            )
+    return findings
+
+
+def coverage(
+    resolved: Dict[str, Dict[str, Any]],
+    pool_size: int,
+) -> Dict[str, Any]:
+    """How many of the pool's themes can earn a weight today, and how."""
+    by_via: Dict[str, int] = {}
+    for hit in resolved.values():
+        via = str(hit.get("via") or "")
+        by_via[via] = by_via.get(via, 0) + 1
+    total = len(resolved)
+    return {
+        "themes": total,
+        "pool": pool_size,
+        "ratio": (total / pool_size) if pool_size else 0.0,
+        "by_via": by_via,
+    }
