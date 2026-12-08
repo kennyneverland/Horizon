@@ -322,9 +322,14 @@ jobs:
             1) WD=周一;; 2) WD=周二;; 3) WD=周三;; 4) WD=周四;;
             5) WD=周五;; 6) WD=周六;; *) WD=周日;;
           esac
+          # 卡片摘要：早报没有一句话定性（那是晚报 read 模块的东西），
+          # 这里用最近一份 market_history 的主线名拼一句，不自造判断。
+          SUMMARY=$(python -c "import glob,json,sys;f=sorted(glob.glob('data/market_history/*.json'));d=json.load(open(f[-1],encoding='utf-8')) if f else {};n=[l['line'] for l in (d.get('lines') or []) if (l.get('today') or 0)>0][:3];print('主线 '+、'.join(n) if n else '')" 2>/dev/null || true)
+          echo "card summary: ${SUMMARY:(空，退回标题)}"
           python scripts/long_image.py \
             --url "https://kennyneverland.github.io/Horizon/${Y}/${M}/${D}/summary-zh.html" \
             --title "Kenny's Horizon ${WD}新闻早报长图-${M#0}月${D#0}日" \
+            --summary "$SUMMARY" \
             --marker "name=\"horizon-build\" content=\"${BUILD}\"" \
             --wait 780 \
             --key-prefix "horizon/morning/" \

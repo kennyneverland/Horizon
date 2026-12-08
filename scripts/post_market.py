@@ -2309,6 +2309,34 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
 ZT_DIR = Path("data/zt_pool")
 
 
+def _save_headline(date: str, summary: Dict[str, Any]) -> None:
+    """把当日一句话定性写进 market_history，供长图推送的卡片摘要取用。
+
+    Server酱的 ``short`` 是微信卡片上标题下面那行灰字。长图推送原来把
+    ``title`` 直接复制过去，卡片上标题和摘要一模一样，转发出去看着像空的。
+
+    不存一份单独的文件：定性本来就属于这一天的盘面记录，跟主线矩阵、
+    KPI 一起放在同一个文件里。
+    """
+    head = str((summary or {}).get("headline") or "").strip()
+    if not head or not date:
+        return
+    path = HISTORY_DIR / f"{date}.json"
+    try:
+        rec = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except (OSError, ValueError):
+        rec = {}
+    if not isinstance(rec, dict):
+        rec = {}
+    rec["headline"] = head
+    try:
+        HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8"
+        )
+    except OSError as exc:
+        print(f"headline: 写不进去（{exc}）", file=sys.stderr)
+
 def _save_zt_pool(payload: Dict[str, Any], date: str) -> None:
     """东财涨停池逐只落盘。
 
@@ -5674,6 +5702,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _mark_theme_overflow(payload, summary)
     _attach_fund_note(payload, summary)
     _save_verify_rows(payload, summary)
+    _save_headline(date, summary)
     # signal 点到的票必须在本条票池里（12-02「光迅科技」写进了「光通信/芯片」的
     # 标题，下面挂的却是华工科技）。校验排在票池定稿之后、台账记录之前。
     _prune_focus_signal_names(payload, summary)

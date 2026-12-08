@@ -577,7 +577,23 @@ def _push_summary(endpoints: int, images: int, results: list) -> None:
         print(f"push summary skipped ({exc})", file=sys.stderr)
 
 
-def push_image(targets: str, title: str, image_urls, link: str = "", banners_path=None) -> bool:
+def _card_line(title: str, summary: str = "", limit: int = 96) -> str:
+    """微信卡片标题下面那行灰字。
+
+    原来 ``short`` 直接填 ``title[:48]``，与标题一字不差。卡片上
+    标题和摘要重复，转发出去看着像没有内容。有当日定性
+    就用它，没有才退回标题。
+    """
+    text = " ".join(str(summary or "").split()).strip()
+    if not text:
+        return title[:48]
+    if len(text) > limit:
+        text = text[:limit].rstrip("｜|·、，, ") + "…"
+    return text
+
+def push_image(
+    targets: str, title: str, image_urls, link: str = "", banners_path=None, summary: str = ""
+) -> bool:
     """Server酱 只认 Markdown：正文一行一张图，微信里点开就是长图。
 
     收件人来自 HORIZON_WEBHOOK_URL，和文字版是同一份名单、同一个顺序；问候语
@@ -603,7 +619,7 @@ def push_image(targets: str, title: str, image_urls, link: str = "", banners_pat
             banner = f"**{banner}**"
         body = f"{banner}\n\n{desc}" if banner else desc
         data = urllib.parse.urlencode(
-            {"title": title[:32], "desp": body, "short": title[:48]}
+            {"title": title[:32], "desp": body, "short": _card_line(title, summary)}
         ).encode()
         req = urllib.request.Request(endpoint, data=data, method="POST")
         print(f"push[{index + 1}/{len(ends)}]: banner={'yes' if banner else 'no'}")
@@ -648,6 +664,7 @@ def main(argv: Optional[list] = None) -> int:
     ap.add_argument("--theme", default="hermes", choices=["hermes", "none"])
     ap.add_argument("--wait", type=int, default=300, help="等页面就绪的秒数")
     ap.add_argument("--marker", default="", help="页面里必须出现的字样，防拍到上一期")
+    ap.add_argument("--summary", default="", help="微信卡片标题下那行灰字；空着就退回标题")
     ap.add_argument("--webhook", default=os.environ.get("HORIZON_WEBHOOK_URL", ""),
                     help="逗号或换行分隔的完整推送地址，与文字版共用 HORIZON_WEBHOOK_URL")
     ap.add_argument("--banners", default="data/webhook_banners.json",
@@ -697,7 +714,9 @@ def main(argv: Optional[list] = None) -> int:
         for u, detail in bad:
             print(f"::error::长图不可公网访问（{detail}）：{u}", file=sys.stderr)
         return 1
-    return 0 if push_image(targets, args.title, urls, args.url or "", args.banners) else 1
+    return 0 if push_image(
+        targets, args.title, urls, args.url or "", args.banners, args.summary
+    ) else 1
 
 
 if __name__ == "__main__":

@@ -401,9 +401,17 @@ jobs:
           if [ "${{ github.event.inputs.no_push }}" = "true" ]; then
             EXTRA="--no-push"
           fi
+          # 卡片摘要：取当日一句话定性（post_market 写进 market_history）。
+          # 拿不到就留空，long_image 会退回标题——宁可重复，不造句子。
+          SUMMARY=""
+          if [ -f "data/market_history/${TARGET}.json" ]; then
+            SUMMARY=$(python -c "import json;d=json.load(open('data/market_history/${TARGET}.json',encoding='utf-8'));print(d.get('headline') or '')" 2>/dev/null || true)
+          fi
+          echo "card summary: ${SUMMARY:-(空，退回标题)}"
           python scripts/long_image.py \
             --url "https://kennyneverland.github.io/Horizon/post-market/${TARGET}.html" \
             --title "${TARGET} 晚报长图" \
+            --summary "$SUMMARY" \
             --marker "${TARGET}" \
             --key-prefix "horizon/evening/" \
             --banners data/webhook_banners.json $EXTRA

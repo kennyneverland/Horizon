@@ -2,12 +2,12 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 290,766 | `54d2c0d4` |
+| `scripts/post_market.py` | 291,951 | `94fa2e8e` |
 | `scripts/post_market_page.py` | 69,775 | `53be8ded` |
 | `scripts/lianban_extra.py` | 81,215 | `76c27a0a` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
-| `scripts/long_image.py` | 31,464 | `76556d3b` |
+| `scripts/long_image.py` | 32,177 | `6f7557b3` |
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 60,843 | `47c87b2d` |
@@ -27,8 +27,8 @@
 | `src/processing/focus_ledger.py` | 11,938 | `18aa9aee` |
 | `src/processing/focus_history.py` | 23,438 | `438a006c` |
 | `src/processing/price_stage.py` | 10,153 | `272f9282` |
-| `.github/workflows/daily-summary.yml` | 17,335 | `d6a5c3f2` |
-| `.github/workflows/post-market.yml` | 22,496 | `e7c09551` |
+| `.github/workflows/daily-summary.yml` | 17,921 | `bb6addf0` |
+| `.github/workflows/post-market.yml` | 23,053 | `e5189c3e` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
 | `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |
