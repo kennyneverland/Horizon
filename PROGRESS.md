@@ -2556,7 +2556,7 @@ RESOLVED now   : 99/759 = 13.0%  (what the digest actually uses)
 - 映射覆盖 **99/759 = 13.0%**，静态表当日可达 60；
 - `load_line_map()` 与 `MainlineState` 都走当天解析，失败退静态表并写 WARNING；
 - 未命中行写 `log/mainline_unresolved.json`，带包含关系候选；
-- 测试 71 条绿（本地缺依赖的用例无法收集，属已知环境问题）。
+- **可收集的 71 条测试绿**。本地缺 `feedparser`/`openai`/`anthropic`/`ddgs`/`jwt`，大量用例时收集失败，属已知环境问题、**非回归**；全量覆盖以 Linux CI 为准。
 
 ### 未完成项
 
@@ -2569,3 +2569,17 @@ RESOLVED now   : 99/759 = 13.0%  (what the digest actually uses)
    不是当天 18:10 定版的。因为 maintain 扫的是历史全部行名（`matrix rows: 23`），
    audit 也用 snapshot 自己的日期，两者自洽；代价只是新行名晚一天进静态表。
    只有将来想关掉动态解析、只靠静态表跑时才必须修。
+
+### 美股异动的「无映射」与本轮无关
+
+早报美股异动里的「— ✓ 无映射」指的是 `data/us_movers_map.json` 里没有这个美股代码，
+与本轮改的 A 股题材→产业线映射（`mainline_map.json` + `mainline_resolve.py`）**是两套表**。
+
+| 链路 | 入口 | 键 | 查不到时 |
+| --- | --- | --- | --- |
+| A 股主线 | `mainline_resolve.resolve()` | 题材名 → 矩阵行名 | 返回 None，不加成、不标过热 |
+| 美股异动 | `us_movers._load_map()` | 美股代码 → A 股题材名 | `rank_movers()` 第 440 行给空 `themes`，第 479 行记 WARNING |
+
+两者没有任何共享数据，改动一个不会影响另一个。`us_movers_map.json` 现在 310 条，
+12-08 实测 320 只池子、过 3% 门槛 79 只里剩 5 只无映射（见本文上方）。
+要缩小这个残留只能补 `us_movers_map.json`，与主线解析无关。
