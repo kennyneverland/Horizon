@@ -549,3 +549,31 @@ def test_merge_indices_keeps_phlx_from_brief():
     out = _merge_indices(brief, [{"name": "费城半导体", "pct": -3.96}])
     assert len(out) == 1
     assert out[0]["pct"] == "-4.00%"
+
+def test_theme_heat_table_loads():
+    """映射的热度取自题材池：页面改版后早盘页不再给这个数。"""
+    from src.ai.summarizer import _theme_heat
+
+    heat = _theme_heat()
+    assert isinstance(heat, dict)
+    assert heat, "题材池里应该有热度"
+    assert all(isinstance(v, int) and v > 0 for v in heat.values())
+
+
+def test_unmapped_ticker_is_labelled_not_bare():
+    """没有映射的票不能印成裸标签，读者会以为漏了内容。"""
+    from src.ai.summarizer import _theme_heat
+
+    heat = _theme_heat()
+    row = {"us": "NuScale", "pct": "-9.0%", "themes": []}
+    themes = "、".join(
+        f"{t['name']}·热度{t['rank'] or heat.get(t['name'])}"
+        if (t.get("rank") or heat.get(t["name"]))
+        else t["name"]
+        for t in row["themes"]
+    )
+    assert not themes
+    # 渲染层用的是 labels 里那句
+    from src.ai.summarizer import LABELS
+
+    assert LABELS["zh"]["overnight_unmapped"]

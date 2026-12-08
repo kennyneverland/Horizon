@@ -2,9 +2,11 @@
 
 import asyncio
 import html
+import json
 import logging
 import re
 from datetime import datetime
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 from urllib.parse import quote, urlsplit
@@ -71,6 +73,34 @@ def _pct_value(raw: object) -> float:
         return float(str(raw).strip().rstrip("%"))
     except (TypeError, ValueError):
         return 0.0
+
+
+_HEAT_TABLE: dict | None = None
+
+
+def _theme_heat() -> dict:
+    """题材名 → 当日热度排名，取自题材池。
+
+    早盘页映射里的题材原本自带「当日热度第N」，页面改版后不再给了，于是
+    读者只看到「闪迪 -11.3%（存储芯片）」，不知道这条线当天在 A 股热不热。
+    题材池那份（data/theme_pool/pool.json）每个题材都带 heat，正好补上。
+    读不到就返回空表：宁可少一个数字，也不要编一个。
+    """
+    global _HEAT_TABLE
+    if _HEAT_TABLE is not None:
+        return _HEAT_TABLE
+    table: dict = {}
+    try:
+        path = Path(__file__).resolve().parents[2] / "data" / "theme_pool" / "pool.json"
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for name, row in (doc.get("themes") or {}).items():
+            heat = (row or {}).get("heat")
+            if isinstance(heat, int) and heat > 0:
+                table[str(name)] = heat
+    except Exception as exc:  # noqa: BLE001 - 热度只是锦上添花
+        logger.warning("Theme heat table unavailable: %s", exc)
+    _HEAT_TABLE = table
+    return table
 
 
 def _merge_indices(brief_rows: list, sina_rows: list) -> list:
@@ -498,6 +528,7 @@ LABELS = {
         "opening_title": "开盘异动",
         "premarket_note": "隔夜情绪参考，非题材推荐；美股夜盘北京时间 10:00 起会再定价",
         "overnight_closed": "昨夜美股因{reason}休市",
+    "overnight_unmapped": "暂无对应题材",
         "selected_items": "从 {total} 条内容中筛选出 {selected} 条重要资讯。",
         "empty_analyzed": "已分析 {total} 条内容，但没有达到重要性阈值的条目。",
         "empty_body": (
@@ -928,16 +959,20 @@ class DailySummarizer:
             indices_line = _chunked_line(labels["premarket"], bits)
         movers_line = ""
         if mapping:
+            heat = _theme_heat()
             rows = []
             for row in mapping:
                 label = f"{_escape_markdown(row['us'])} {_pct_value(row['pct']):+.2f}%"
                 themes = "、".join(
-                    f"{_escape_markdown(theme['name'])}·热度{theme['rank']}"
-                    if theme.get("rank")
+                    f"{_escape_markdown(theme['name'])}·热度{theme['rank'] or heat.get(theme['name'])}"
+                    if (theme.get("rank") or heat.get(theme["name"]))
                     else _escape_markdown(theme["name"])
                     for theme in row["themes"]
                 )
-                rows.append(f"{label}（{themes}）" if themes else label)
+                # 没有映射的票不要印成裸标签：那会让读者以为漏了内容。
+                rows.append(
+                    f"{label}（{themes}）" if themes else f"{label}（{labels['overnight_unmapped']}）"
+                )
             movers_line = _chunked_line(labels["overnight_map"], rows)
 
         # 顺序按时间走：隔夜美股 → 个股映射 → 美东收盘那句注 → 今早亚太开盘。
