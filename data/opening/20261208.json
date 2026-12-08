@@ -1,0 +1,55 @@
+{
+ "date": "20261208",
+ "fetched_at": "2026-12-08T09:40:01+08:00",
+ "today": {
+  "sealed_open": 21,
+  "broken_open": 5,
+  "auction": 3,
+  "total_sealed": 21,
+  "total_broken": 5,
+  "heights": {
+   "2": 4,
+   "1": 15,
+   "3": 2
+  },
+  "max_board": 3,
+  "top_boards": [
+   {
+    "name": "华立股份",
+    "code": "603038",
+    "lbc": 3,
+    "hybk": "装修建材"
+   },
+   {
+    "name": "长虹美菱",
+    "code": "000521",
+    "lbc": 3,
+    "hybk": "白色家电"
+   },
+   {
+    "name": "西安饮食",
+    "code": "000721",
+    "lbc": 2,
+    "hybk": "酒店餐饮"
+   },
+   {
+    "name": "中央商场",
+    "code": "600280",
+    "lbc": 2,
+    "hybk": "一般零售"
+   },
+   {
+    "name": "绿康生化",
+    "code": "002868",
+    "lbc": 2,
+    "hybk": "动物保健"
+   },
+   {
+    "name": "天元智能",
+    "code": "603273",
+    "lbc": 2,
+    "hybk": "工程机械"
+   }
+  ]
+ }
+}
