@@ -6,7 +6,7 @@
 抓了也用不上。把矩阵内约 170 个排到最前，一轮从 6 晚压到 1.5 晚。
 
 两个来源：
-  1. data/mainline_map.json 的 lines：晚报 16 行主线各自挂的池内题材；
+  1. data/mainline_map.json 的 lines：晚报各条主线各自挂的池内题材；
   2. 最近 N 天 data/market_history/*.json 的 kpi._themes：当日涨停题材。
 
 匹配口径直接用 build_theme_pool._key()，与抓取端同源——另写一份归一化
@@ -40,7 +40,7 @@ OUT_DEFAULT = ROOT / "data" / "priority_themes.json"
 
 
 def _mainline_themes(path: Path) -> List[str]:
-    """mainline_map.json 里 16 行主线各自挂的池内题材名。"""
+    """mainline_map.json 里各条主线各自挂的池内题材名。"""
     doc = json.loads(path.read_text(encoding="utf-8"))
     lines = doc.get("lines") or {}
     out: List[str] = []
