@@ -18,7 +18,8 @@ from .logging_config import configure_logging
 from .storage.manager import ConfigError, StorageManager
 from .orchestrator import BalancedDigestResult, HorizonOrchestrator
 from .collection_window import collection_hours
-from .models import AIProvider
+from .models import AIProvider, GoogleNewsConfig
+from .processing.us_movers import clean_company_name, fetch_us_movers, load_names
 from .processing import ashare_brief
 from .processing.lianban_calendar import (
     archive_exists,
@@ -27,6 +28,7 @@ from .processing.lianban_calendar import (
     load_events,
     parse,
     save_events,
+    RESULTS_PER_QUERY,
     to_queries,
 )
 from .processing.premarket import fetch_premarket
@@ -54,6 +56,8 @@ class _SourceCappedOrchestrator(HorizonOrchestrator):
         self._event_queries: set[str] = set()
         # 早盘快讯转出来的 query，命中条目打 brief_driven，同样提到组内最前。
         self._brief_queries: set[str] = set()
+        # 美股异动转出来的 query，命中条目打 mover_driven。
+        self._mover_queries: set[str] = set()
 
     def apply_balanced_digest(self, items, *, log: bool = True):
         return apply_balanced_digest_with_cap(
@@ -75,6 +79,7 @@ class _SourceCappedOrchestrator(HorizonOrchestrator):
             self._calendar_injected = True
             await self._inject_calendar_queries()
             await self._inject_brief_queries()
+            await self._inject_us_mover_queries()
         items = await super().fetch_all_sources(since)
         for item in items:
             query = (item.metadata or {}).get("gn_query")
@@ -84,6 +89,8 @@ class _SourceCappedOrchestrator(HorizonOrchestrator):
                 item.metadata["event_driven"] = True
             elif query in self._brief_queries:
                 item.metadata["brief_driven"] = True
+            elif query in self._mover_queries:
+                item.metadata["mover_driven"] = True
         return items
 
     async def _inject_calendar_queries(self) -> None:
@@ -168,6 +175,59 @@ class _SourceCappedOrchestrator(HorizonOrchestrator):
             sources.queries.append(query)
             self._brief_queries.add(query.query)
             self.console.print(f"[dim]快讯进检索：{query.query}[/dim]")
+
+    async def _inject_us_mover_queries(self) -> None:
+        """美股异动 → Google News 检索 query（英文源）。
+
+        与前两处的区别只有语言：日历事件是 PMI 这类宏观，中文媒体会报，
+        所以用 zh-CN/CN；美股个股不行，“SanDisk” 拿去中文源几乎空手，
+        必须 en-US/US。
+
+        时间窗不在 query 里做：24 小时是过滤条件，不是检索条件。
+        多召回几条再按 pubDate 筛，成本是解析而不是请求，
+        所以省 query 和放宽时间窗不冲突。
+        """
+        sources = self.config.sources.google_news
+        if not sources or not sources.enabled:
+            return
+        try:
+            movers = await fetch_us_movers()
+        except Exception as exc:  # noqa: BLE001 - 异动拿不到不该挡抓取
+            self.console.print(f"[yellow]美股异动读取失败：{exc}[/yellow]")
+            return
+        if not movers:
+            self.console.print("[dim]美股异动为空，跳过注入[/dim]")
+            return
+        names = load_names()
+        existing = {query.query for query in sources.queries}
+        added = 0
+        for mover in movers:
+            # 杠杆 ETF 不参与：它跌是板块放大，不是某家公司的驱动。
+            if mover.get("kind") == "etf":
+                continue
+            code = str(mover.get("code") or "")
+            # 没有英文名就用代码：宁可召回差一点，也不编一个名字。
+            query_text = clean_company_name(names.get(code, "")) or code.upper()
+            if not query_text or query_text in existing:
+                continue
+            sources.queries.append(
+                GoogleNewsConfig(
+                    enabled=True,
+                    query=query_text,
+                    language="en-US",
+                    country="US",
+                    ceid="US:en",
+                    max_results=RESULTS_PER_QUERY,
+                    category="finance",
+                    profile="finance-news",
+                )
+            )
+            existing.add(query_text)
+            self._mover_queries.add(query_text)
+            added += 1
+            self.console.print(f"[dim]美股异动进检索：{query_text}[/dim]")
+        if not added:
+            self.console.print("[dim]美股异动无新增检索词[/dim]")
 
     def _apply_balanced_digest_base(self, items, *, log: bool = True):
         """配额分配后再做一次稳定重排：事件与快讯检索回来的条目提到同组最前。

@@ -328,6 +328,33 @@ async def load_universe(client: httpx.AsyncClient) -> List[str]:
     return merged
 
 
+# 公司名里的法定后缀。拿去 Google News 搜时这些词只添噪：
+# “SanDisk Corp” 不如 “SanDisk”，“Tesla Inc” 不如 “Tesla”。
+_NAME_SUFFIX = re.compile(
+    r"\s+(Inc|Corp|Corporation|Ltd|Limited|PLC|plc|Co|Company|Holdings?|Group|"
+    r"S\.A\.|N\.V\.|AG|SE|Trust|Class [A-Z]|American Depositary Shares)\.?.*$",
+    re.I,
+)
+
+
+def clean_company_name(name: str) -> str:
+    """把 "SanDisk Corp" 洗成 "SanDisk"。空字串原样返回。"""
+    text = str(name or "").strip()
+    if not text:
+        return ""
+    return _NAME_SUFFIX.sub("", text).strip(" ,.")
+
+
+def load_names() -> Dict[str, str]:
+    """从池子缓存读出英文公司名（代码 → 名）。
+
+    读不到就返回空表，不编一个名字出来。没名字时异动就用代码搜。
+    """
+    doc = _read_universe() or {}
+    raw = doc.get("names") or {}
+    return {str(k): str(v) for k, v in raw.items() if v}
+
+
 def rank_movers(rows: Dict[str, Dict[str, Any]], mapping: Dict[str, List[str]]) -> List[Dict[str, Any]]:
     """个股取前 TOP_N，杠杆 ETF 单列排最后。纯函数，方便单测。
 

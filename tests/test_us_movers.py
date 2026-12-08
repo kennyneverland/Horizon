@@ -263,3 +263,16 @@ def test_rebuild_universe_ignores_a_fresh_cache(monkeypatch, tmp_path):
     nasdaq, nyse, pages, names = asyncio.run(um.rebuild_universe(client=None))
     assert called, "rebuild 必须真去拉，不能读缓存"
     assert (nasdaq, nyse, pages) == (["nd1"], ["ny1"], 5)
+
+
+def test_clean_company_name_strips_legal_suffix():
+    """拿去 Google News 搜的名字要干净：法定后缀只添噪。"""
+    assert um.clean_company_name("SanDisk Corp") == "SanDisk"
+    assert um.clean_company_name("Tesla Inc") == "Tesla"
+    assert um.clean_company_name("Apple Inc.") == "Apple"
+    # 多个后缀叠在一起时，切到第一个就行
+    assert um.clean_company_name("Credo Technology Group Holding Ltd") == "Credo Technology"
+    # 空串原样返回，不能变成 None
+    assert um.clean_company_name("") == ""
+    # 不带后缀的名字不动
+    assert um.clean_company_name("CrowdStrike") == "CrowdStrike"
