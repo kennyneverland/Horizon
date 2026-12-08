@@ -47,9 +47,11 @@ jobs:
             echo "no new rows, map unchanged"
             exit 0
           fi
-          git commit -m "chore(mainline): auto-map new matrix rows
-
-scripts/maintain_mainline_map.py --apply
-rules R1 exact / R2 contains / R3 members>=0.60 / R4 low_conf 0.30-0.60"
+          # 多行 commit message 不能直接写在 -m "..." 里：那个换行会让 YAML
+          # 把 run 块提前截断，后面的行顶格就是语法错误。拆成多个 -m。
+          git commit \
+            -m "chore(mainline): auto-map new matrix rows" \
+            -m "scripts/maintain_mainline_map.py --apply" \
+            -m "rules R1 exact / R2 contains / R3 members>=0.60 / R4 low_conf 0.30-0.60"
           git pull --no-rebase origin main
           git push origin main
