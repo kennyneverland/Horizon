@@ -122,6 +122,8 @@ HOT_THEME_LIMIT = 200
 # 成员表跨运行缓存。runner 每次都是干净的，只有落盘 + actions/cache 才能把它带过
 # run；目录与成员主营画像共用，workflow 里已经缓存了 data/member_profiles。
 # 当天抓到的算新鲜；更早的只在抓取失败时拿出来用——题材行宁可旧一天，也不要只剩题材名。
+RETIRE_STREAK_DAYS = 3  # 连续多少个「页面无成员」的交易日才真的剔
+RETIRE_STREAK_FILE = "theme_retire_streak.json"
 MEMBERS_CACHE_DIR = Path("data/member_profiles")
 MEMBERS_CACHE_FILE = "theme_members.json.gz.b64"
 
@@ -473,6 +475,7 @@ class MemberFetcher:
     # Monotonic time before which no fetch may start (set on a 429).
     _shared_cooldown_until = 0.0
     # 跨运行缓存（按题材名归一化后索引），None 表示还没读盘。
+    _shared_streak: Optional[Dict[str, Dict[str, Any]]] = None
     _shared_members: Optional[Dict[str, Dict[str, Any]]] = None
     _shared_members_dirty = False
     _shared_registered = False
@@ -567,15 +570,87 @@ class MemberFetcher:
     def _today() -> str:
         return datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
 
+    @classmethod
+    def _load_streak(cls) -> Dict[str, Dict[str, Any]]:
+        """每个题材「页面已连续多少天没成员」的账本，跨运行累积。
+
+        写成明文 json 而不是压缩 b64：出问题时人得能直接打开看、直接改。
+        """
+        if cls._shared_streak is not None:
+            return cls._shared_streak
+        items: Dict[str, Dict[str, Any]] = {}
+        path = MEMBERS_CACHE_DIR / RETIRE_STREAK_FILE
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(doc, dict):
+                items = {str(k): v for k, v in doc.items() if isinstance(v, dict)}
+        except FileNotFoundError:
+            pass
+        except Exception as exc:  # noqa: BLE001 - 账本坏了也不能拖停出报
+            logger.warning("Theme retire streak unreadable (%s): %s", path, exc)
+        cls._shared_streak = items
+        return items
+
+    @classmethod
+    def save_streak(cls) -> None:
+        path = MEMBERS_CACHE_DIR / RETIRE_STREAK_FILE
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(
+                json.dumps(cls._load_streak(), ensure_ascii=False, indent=2, sort_keys=True),
+                encoding="utf-8",
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Theme retire streak not saved (%s): %s", path, exc)
+
+    def streak_record(self, slug: str) -> Dict[str, Any]:
+        return dict(self._load_streak().get(slug) or {})
+
+    def _bump_streak(self, slug: str) -> int:
+        """记一次「页面无成员」。同一天跑早报和晚报只算一天。"""
+        items = self._load_streak()
+        rec = items.get(slug) or {}
+        today = self._today()
+        count = int(rec.get("count") or 0)
+        first = str(rec.get("first") or today)
+        if str(rec.get("last") or "") != today:
+            count += 1
+        items[slug] = {"count": count, "first": first, "last": today}
+        return count
+
+    def _clear_streak(self, slug: str) -> None:
+        items = self._load_streak()
+        if items.pop(slug, None) is not None:
+            logger.info("Theme %s has members again; retire streak cleared", slug)
+
     def retire_verdict(self) -> set:
         """本轮真正要剔除的题材 slug。
 
-        一个题材页消失是可能的（2026-12-08 的国产芯片）；但一轮里好几个题材
-        同时「没成员」，更可能是解析规则失效或站点改版，不是它们真下线。
-        那时候宁可不剔——误删会把还在的线整条拿掉，比留一个过期名单严重
-        得多。所以只在「恰好一个」时才动手。
+        两道门，都得过：
+        1. 一轮里只有一个题材「没成员」。好几个同时空，更像解析失效或站点
+           改版，不是它们真下线；
+        2. 这个题材已连续 RETIRE_STREAK_DAYS 个交易日没成员。只空一天可能
+           是站点改版后当天恢复，或只改了某一类页面的模板，多等两天代价很小。
+
+        宁可多留一份过期名单，也不要误删一条还在的线：名单上带着日期，错了
+        能看出来；线没了，得等出报才发现。
         """
-        return set(self.suspected) if len(self.suspected) == 1 else set()
+        if len(self.suspected) != 1:
+            return set()
+        slug = next(iter(self.suspected))
+        rec = self._load_streak().get(slug) or {}
+        count = int(rec.get("count") or 0)
+        if count < RETIRE_STREAK_DAYS:
+            logger.warning(
+                "Theme %s has no members on the page for %d day(s) since %s "
+                "(needs %d before it is dropped); keeping it for now",
+                slug,
+                count,
+                rec.get("first") or "?",
+                RETIRE_STREAK_DAYS,
+            )
+            return set()
+        return {slug}
 
     @classmethod
     def _cached_on(cls, key: str) -> str:
@@ -710,6 +785,7 @@ class MemberFetcher:
                 if names:
                     break
             if names:
+                self._clear_streak(slug)
                 self._remember(key, names)
             else:
                 # 两种「空」必须分开。429／超时是这次没抓到，名单本身没变，退上次
@@ -751,6 +827,7 @@ class MemberFetcher:
                 # 先不剔：只记一笔怀疑，并把旧名单照常交回去。真正的下架裁定在
                 # enricher 一轮跑完后统一做（见 _retire_suspected）。
                 self.suspected.add(slug)
+                self._bump_streak(slug)
                 self._cache[slug] = stale or []
                 return self._cache[slug]
             # A throttled page is not cached: caching it would spread one 429

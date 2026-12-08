@@ -848,10 +848,24 @@ class ContentEnricher:
         if drop:
             gone = [t for t in themes if str(t.get("slug") or "") in drop]
             if gone:
-                logger.warning(
-                    "Retired theme dropped: %s (page no longer lists members)",
-                    "、".join(str(t.get("name") or t.get("slug")) for t in gone),
-                )
+                for t in gone:
+                    slug = str(t.get("slug") or "")
+                    name = str(t.get("name") or slug)
+                    rec = fetcher.streak_record(slug)
+                    # 剔除是不可逆的，日志要能让人当场判断对不对：空了几天、
+                    # 从哪天起、怎么撤回来。
+                    logger.warning(
+                        "Dropping theme %s (%s): the page has listed no members for %d "
+                        "consecutive day(s), %s to %s. If this is a parse break rather "
+                        "than a real retirement, delete the %s entry from "
+                        "data/member_profiles/theme_retire_streak.json to reset the count.",
+                        name,
+                        slug,
+                        int(rec.get("count") or 0),
+                        rec.get("first") or "?",
+                        rec.get("last") or "?",
+                        slug,
+                    )
                 themes[:] = [t for t in themes if str(t.get("slug") or "") not in drop]
         elif fetcher.suspected:
             logger.warning(
@@ -860,6 +874,7 @@ class ContentEnricher:
                 len(fetcher.suspected),
                 "、".join(sorted(fetcher.suspected)[:5]),
             )
+        fetcher.save_streak()
 
     @staticmethod
     def _ticker_key(name: str) -> str:
