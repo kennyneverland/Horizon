@@ -21,7 +21,9 @@ def test_theme_keys_split_brackets():
 def test_alias_bridge_both_ways():
     # 晚报用盘面叫法、新闻用行业叫法
     assert tv.verify_theme("算力", [], [{"title": "某地智算中心开工", "summary": ""}])["state"] == tv.STATE_NEW
-    assert tv.verify_theme("光模块", [], [{"title": "CPO 出货量超预期", "summary": ""}])["state"] == tv.STATE_NEW
+    # 桥通不通只看 hits：state 还受动作词表影响，那是另一套口径。
+    # 「CPO 出货量超预期」匹配上了，但没有动作词，判 none 是对的，不是桥断了。
+    assert tv.verify_theme("光模块", [], [{"title": "CPO 出货量超预期", "summary": ""}])["hits"]
     # 反方向同样通
     assert tv.verify_theme("CPO", [], [{"title": "光模块厂商扩产", "summary": ""}])["state"] == tv.STATE_NEW
 
@@ -75,10 +77,13 @@ def test_render_marks_three_states():
     }
     tv.annotate(result, ARTICLES)
     block = next_day.render_matrix(result)
-    assert "〔今日有利好新闻〕" in block
-    assert "〔今日新闻中性〕" in block or "〔今日无相关新闻〕" in block
-    assert "〔今日有利空新闻〕" in block
-    assert "〔〕内为今日新闻的回验" in block  # 表头固定用旧句，不随三态变化
+    # 2026-12-08 起行内不再挂三态标签：读者不再看到满屏〔今日无相关新闻〕
+    assert "〔" not in block
+    # 三态集中到观察点：利好与利空各列一组，中性那条只进分母
+    assert "**观察点** 利好 光刻机（胶）；利空 芯片。" in block
+    assert "3 条线中 1 条有利好、1 条有利空" in block
+    # 没有票可列时不写「共覆盖 0 只」这句废话
+    assert "共覆盖" not in block
 
 
 def test_dump_writes_distribution(tmp_path):
@@ -92,3 +97,34 @@ def test_dump_writes_distribution(tmp_path):
     path = tv.dump("2026-12-04", result, root=tmp_path)
     assert path and path.exists()
     assert tv.summarize(result) == {"new": 1, "none": 1, "adverse": 0}
+
+
+def test_generic_suffix_is_stripped():
+    """盘面叫法带「概念」「板块」，新闻只写词根。不剥掉，这类题材永远零命中。"""
+    assert "机器人" in tv._theme_keys("机器人概念")
+    assert "电网" in tv._theme_keys("电网概念")
+    # 剥完的「机器人」要能接上别名桥，命中只写「人形机器人」的标题
+    # 剥完的「机器人」接上别名桥，命中只写「人形机器人」的标题
+    assert tv._matches("机器人概念", [], "摩根大通预计美国人形机器人2030年产量达40万台")
+    # 带动作词的才算新增事实（「预计」这类只算报道，判 none 是对的）
+    row = tv.verify_theme("机器人概念", [], [{"title": "某公司人形机器人产线量产下线", "summary": ""}])
+    assert row["state"] == tv.STATE_NEW
+    # 剥完只剩一串英文缩写的不成键：「AI概念」不许退化成满屏的「ai」
+    assert "ai" not in tv._theme_keys("AI概念")
+
+
+def test_scrape_noise_is_not_evidence():
+    """抓取失败的摘要只剩站点提示语，不许拿它当利空证据。
+
+    2026-12-08 早报就这样把「通信」判成利空：命中的是「友情提示：慎点图片…
+    本文作为讨论」，跟着进了观察点，读者看到的是一条不存在的利空。
+    """
+    noise = [
+        {
+            "title": "（友情提示：慎点图片，来自原文） 本文作为讨论，下面为文章大概的总结",
+            "summary": "某公司因违规被立案调查",
+        }
+    ]
+    row = tv.verify_theme("通信", ["电科网安"], noise)
+    assert row["state"] == tv.STATE_NONE
+    assert row["hits"] == []

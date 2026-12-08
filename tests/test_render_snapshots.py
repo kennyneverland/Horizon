@@ -1,8 +1,12 @@
-"""题材坐标的渲染快照：三个分组、补涨标注、潜伏说明、竖线转义。
+"""题材坐标的渲染快照：三个分组、补涨档位、蓄势说明、观察点、竖线转义。
 
-2026-11-29 之前这一块只有渲染、没有守卫。改一个标点、删掉「潜伏池，非今日热点候选」
+2026-11-29 之前这一块只有渲染、没有守卫。改一个标点、删掉「蓄势池，非今日热点候选」
 那句、或者让补涨票退回普通名字，都不会有测试变红——只有读者会发现。这里把一份固定的
 cross 结果钉成逐字快照，再加几条结构性断言，覆盖快照本身读不出来的意图。
+
+2026-12-08 按读者反馈改了四处：个股行尾不再挂「今日无相关新闻」、补涨标签带档位
+（主线／活跃／蓄势）、消息面集中到「观察点」段、分档叫法由「潜伏」改为「蓄势」
+（内部 key 仍是「潜伏」，见 next_day.BUCKET_LABELS）。
 
 不碰网络、不调模型：``render_matrix`` 是纯函数，输入输出都在本文件里。
 """
@@ -57,16 +61,16 @@ RESULT = {
 
 EXPECTED = """### 今日建议关注题材
 
-*据 11-27 晚报，〔〕内为今日新闻的回验*
+*基于前一交易日 Kenny's Horizon 晚报盘面分析*
 
 **主线：**
-- **芯片（116 家涨停）** · （半导体设备/AI算力） · 旋极信息、捷众科技、克来机电（补涨）
+- **芯片（116 家涨停）** · （半导体设备/AI算力） · 旋极信息、捷众科技、克来机电（主线补涨）
 - **算力** · 中际旭创
 
 **活跃：**
-- **液冷服务器** · （液冷） · 华升股份（补涨）、真视通
+- **液冷服务器** · （液冷） · 华升股份（活跃补涨）、真视通
 
-**潜伏：**（潜伏池，非今日热点候选）
+**蓄势：**（蓄势池，非今日热点候选）
 - **固态电池** · 当升科技
 """
 
@@ -77,17 +81,108 @@ def test_matrix_matches_the_snapshot():
 
 
 def test_buckets_keep_the_fixed_order():
-    """主线 → 活跃 → 潜伏。顺序反了，读者会先看到最不确定的那一档。"""
+    """主线 → 活跃 → 蓄势。顺序反了，读者会先看到最不确定的那一档。"""
     out = next_day.render_matrix(RESULT)
-    assert out.index("**主线：**") < out.index("**活跃：**") < out.index("**潜伏：**")
+    assert out.index("**主线：**") < out.index("**活跃：**") < out.index("**蓄势：**")
 
 
 def test_dormant_bucket_is_labelled_not_a_candidate():
-    """潜伏不是次日热点候选，这一行必须写明，否则会被读成明天的题材。"""
+    """蓄势不是次日热点候选，这一行必须写明，否则会被读成明天的题材。"""
     out = next_day.render_matrix(RESULT)
-    assert "**潜伏：**（潜伏池，非今日热点候选）" in out
-    assert "**主线：**（潜伏池" not in out
-    assert "**活跃：**（潜伏池" not in out
+    assert "**蓄势：**（蓄势池，非今日热点候选）" in out
+    assert "**主线：**（蓄势池" not in out
+    assert "**活跃：**（蓄势池" not in out
+    # 内部 key 仍是「潜伏」，但不许漏到读者面前
+    assert "潜伏" not in out
+
+
+def test_roles_carry_the_tier_they_belong_to():
+    """补涨要说是哪一档的补涨：同样一只票，主线补涨和蓄势补涨不是一回事。"""
+    out = next_day.render_matrix(RESULT)
+    assert "克来机电（主线补涨）" in out
+    assert "华升股份（活跃补涨）" in out
+    # 裸「（补涨）」已废弃：读者无法判断是哪一档
+    assert "（补涨）" not in out.replace("主线补涨", "").replace("活跃补涨", "")
+
+
+def test_stock_rows_do_not_carry_verify_labels():
+    """个股行尾不再挂核验标签，消息面统一进「观察点」。"""
+    result = {
+        "rows": [
+            {
+                "bucket": "主线",
+                "theme": "机器人概念",
+                "stocks": ["波长光电", "迈赫股份"],
+                "roles": [],
+                "matched": [],
+                "stock_verify": {
+                    "波长光电": {"state": "none", "label": "今日无相关新闻", "hits": [], "reason": ""},
+                    "迈赫股份": {"state": "new", "label": "今日有利好新闻", "hits": ["t"], "reason": ""},
+                },
+            }
+        ]
+    }
+    out = next_day.render_matrix(result)
+    assert "今日无相关新闻" not in out
+    assert "今日有利好新闻" not in out
+    assert "〔" not in out
+    assert "- **机器人概念** · 波长光电、迈赫股份" in out
+
+
+def test_watch_note_groups_stocks_by_state():
+    """观察点：按利好／利空分组列个股，末尾一句统计。"""
+    result = {
+        "rows": [
+            {
+                "bucket": "主线",
+                "theme": "机器人概念",
+                "stocks": ["波长光电", "迈赫股份"],
+                "roles": [],
+                "matched": [],
+                "verify": {"state": "new", "label": "今日有利好新闻"},
+            },
+            {
+                "bucket": "活跃",
+                "theme": "通信",
+                "stocks": ["电科网安"],
+                "roles": [],
+                "matched": [],
+                "verify": {"state": "adverse", "label": "今日有利空新闻"},
+            },
+            {
+                "bucket": "潜伏",
+                "theme": "电网概念",
+                "stocks": ["平高电气"],
+                "roles": [],
+                "matched": [],
+                "verify": {"state": "none", "label": "今日新闻中性"},
+            },
+        ]
+    }
+    out = next_day.render_matrix(result)
+    assert "**观察点** 利好 波长光电、迈赫股份（机器人概念）；利空 电科网安（通信）。" in out
+    assert "3 条线中 1 条有利好、1 条有利空，共覆盖 4 只关注票。" in out
+    # 中性那条不进正文，只在统计句里以分母出现
+    assert "平高电气（电网概念）" not in out.split("**观察点**")[1]
+
+
+def test_watch_note_silent_when_nothing_moved():
+    """全都中性时整句不出现：宁可不提，也不印一句「今日全部无消息」。"""
+    result = {
+        "rows": [
+            {
+                "bucket": "主线",
+                "theme": "芯片",
+                "stocks": ["甲"],
+                "roles": [],
+                "matched": [],
+                "verify": {"state": "none", "label": "今日新闻中性"},
+            }
+        ]
+    }
+    assert "观察点" not in next_day.render_matrix(result)
+    # 旧调用方不给 articles，连 verify 字段都没有，也不能印
+    assert "观察点" not in next_day.render_matrix(RESULT)
 
 
 def test_rows_without_news_are_kept_not_filtered():
@@ -119,7 +214,7 @@ def test_short_roles_do_not_shift_onto_other_stocks():
         ]
     }
     out = next_day.render_matrix(result)
-    assert "- **液冷** · 甲（补涨）、乙、丙" in out
+    assert "- **液冷** · 甲（主线补涨）、乙、丙" in out
 
 
 def test_pipes_and_newlines_are_neutralized():
@@ -142,13 +237,11 @@ def test_pipes_and_newlines_are_neutralized():
     assert "A|B" not in out
 
 
-def test_source_date_is_shortened_to_month_day():
-    """「据 11-27 晚报」是读者判断这行数字属于哪一天的唯一线索。"""
-    result = dict(RESULT, source_date="2026-12-01")
-    assert "*据 12-01 晚报，〔〕内为今日新闻的回验*" in next_day.render_matrix(result)
-    # 没有日期就不编一行出来
-    result = {k: v for k, v in RESULT.items() if k != "source_date"}
-    assert "晚报，〔〕内为今日新闻的回验" not in next_day.render_matrix(result)
+def test_source_line_is_fixed_not_date_dependent():
+    """来源句固定为「前一交易日」：不写具体日期，读者要知道的是「这不是今天的盘面」。"""
+    out = next_day.render_matrix(dict(RESULT, source_date="2026-12-01"))
+    assert "*基于前一交易日 Kenny's Horizon 晚报盘面分析*" in out
+    assert "12-01" not in out
 
 
 def test_empty_rows_render_nothing():

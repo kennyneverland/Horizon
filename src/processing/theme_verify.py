@@ -32,6 +32,20 @@ STATE_LABELS = {STATE_NEW: "今日有利好新闻", STATE_NONE: "今日新闻中
 # 没有任何报道，与有报道但全是复述，是两件事：前者今天没有新闻，后者新闻不偏多空。
 LABEL_NO_NEWS = "今日无相关新闻"
 
+# 抓取失败的摘要：正文没拿到，只剩站点提示语。这类文本会撞上利空词表
+# （「本文作为讨论」「慎点图片」后面常跟原文里的监管、调查字样），2026-12-08
+# 就因此把「通信」误判成利空，并跟着进了早报的观察点。整条不参与判定。
+_NOISE_MARKERS = (
+    "友情提示", "慎点图片", "来自原文", "本文作为讨论",
+    "下面为文章大概的总结", "文章大概的总结", "点击查看全文", "扫码关注",
+)
+
+
+def _is_noise(text: str) -> bool:
+    """是否只是一段抓取提示语，而不是新闻正文。"""
+    return any(m in text for m in _NOISE_MARKERS)
+
+
 # 利空：消息本身说明这条线的预期在变差。只收词形明确的，像「风险」「不确定」
 # 这类满屏都是的词不进表——它们会让一半的行变成反向。
 _ADVERSE_WORDS = (
@@ -98,6 +112,12 @@ def _alias_index() -> Dict[str, tuple]:
 
 _ALIASES = _alias_index()
 
+# 盘面叫法常带一个通用后缀（「机器人概念」「电网概念」），新闻只写词根。
+# 不剥掉它，这类题材永远零命中：2026-12-08 早报 9 条线里 7 条 hits=0，
+# 当日新闻里明明有 6 条含「机器人」，只是都写「机器人」而不写「机器人概念」。
+_THEME_SUFFIXES = ("概念", "板块", "行业", "题材", "产业链", "指数", "主题", "赛道")
+
+
 
 def _text(article: Any) -> str:
     """Title plus summary, however the caller hands the article over."""
@@ -137,6 +157,16 @@ def _theme_keys(theme: str) -> List[str]:
             # 「光刻机（胶）」：新闻写「光刻胶」——把基名的末字换成括号里的字。
             # 单字本身不成键（误伤太多），但换掉一个字的完整词可以。
             keys.append(_fold(base[:-1] + inner))
+    # 先剥通用后缀，再走别名桥：剥完的「机器人」才能在桥里接上「人形机器人」。
+    for key in list(keys):
+        for suf in _THEME_SUFFIXES:
+            if not key.endswith(suf):
+                continue
+            stem = key[: -len(suf)]
+            # 剥完不足两字的不成键；只剩一串英文缩写（「AI概念」→「ai」）的也不成键——
+            # 这类词满屏都是，会把不相干的标题全拉进来（同 _THEME_ALIASES 的取舍）。
+            if len(stem) >= 2 and not stem.isascii():
+                keys.append(stem)
     # 别名桥：只在原词对不上时才需要，但键表里一起给，匹配处不区分来源。
     for key in list(keys):
         for alias in _ALIASES.get(key, ()):
@@ -190,7 +220,10 @@ def verify_theme(
     names = [str(s) for s in (stocks or ()) if str(s).strip()]
     hits: List[Any] = []
     for article in articles or ():
-        if _matches(theme, names, _text(article)):
+        text = _text(article)
+        if _is_noise(text):
+            continue
+        if _matches(theme, names, text):
             hits.append(article)
 
     if not hits:

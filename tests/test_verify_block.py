@@ -1,37 +1,20 @@
-# -*- coding: utf-8 -*-
-"""「昨日主线今日核验」四列块的渲染口径。"""
+"""「昨日主线今日核验」整块已下线，不再对读者输出。
+
+``render_verify_block`` 保留空实现，只为旧调用方不抛 AttributeError。
+这个文件过去钉的是四列表格与「· —」占位，那套渲染已经不存在了；
+留着旧断言只会让 CI 恒红，让人分不清哪条红是真回归。
+现在只钉一件事：它不再输出任何内容。
+"""
+
+from __future__ import annotations
 
 from src.processing import next_day
 
 
-def _row(bucket, theme, label, reason, hits, badge=''):
-    row = {"bucket": bucket, "theme": theme, "verify": {"label": label, "reason": reason, "hits": hits}}
-    if badge:
-        row["badge"] = badge
-    return row
+def test_block_renders_nothing():
+    assert next_day.render_verify_block({"rows": [{"bucket": "主线", "theme": "x"}]}) == ""
 
 
-def test_block_has_four_columns():
-    block = next_day.render_verify_block(
-        {
-            "source_date": "2026-12-04",
-            "rows": [_row("主线", "CPO概念", "今日有利好新闻", "今日 3 条报道中 2 条为新增", ["某公司获大额订单"], "93家")],
-        }
-    )
-    line = [x for x in block.splitlines() if x.startswith("- ")][0]
-    assert line.startswith("- **主线·CPO概念（93家）**")
-    assert "今日有利好新闻" in line
-    assert "今日 3 条报道中 2 条为新增" in line
-    assert "首条「某公司获大额订单」" in line
-
-
-def test_no_verify_means_no_block():
-    assert next_day.render_verify_block({"rows": [{"bucket": "主线", "theme": "x"}]}) == ''
-    assert next_day.render_verify_block({"rows": []}) == ''
-
-
-def test_no_news_row_shows_dash():
-    block = next_day.render_verify_block(
-        {"rows": [_row("主线", "稀土永磁", "今日无相关新闻", "今日无相关报道", [])]}
-    )
-    assert "· —" in block
+def test_empty_rows_render_nothing():
+    assert next_day.render_verify_block({"rows": []}) == ""
+    assert next_day.render_verify_block({}) == ""

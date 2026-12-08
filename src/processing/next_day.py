@@ -300,6 +300,11 @@ def carriers(doc: Optional[Dict[str, Any]], theme_name: str) -> Optional[Dict[st
     }
 
 
+# 分档的对外叫法。内部 key 仍是「潜伏」：改 key 会让已落盘的
+# data/focus_themes/*.json 全部读不到，只改渲染文案。
+BUCKET_LABELS = {"主线": "主线", "活跃": "活跃", "潜伏": "蓄势"}
+
+
 def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     """The three buckets as ``{bucket: [{theme, badge, stocks, signal}]}``."""
     if not doc:
@@ -405,30 +410,33 @@ def _cell(text: str) -> str:
     return str(text or "").replace("|", "／").replace("\n", " ").strip()
 
 
-def _stock_label(sv, name):
-    """个股行尾的核验标签；没有核验结果就不印。"""
-    row = (sv or {}).get(name) or {}
-    label = str(row.get("label") or "")
-    return "〔" + label + "〕" if label else ""
-
-
 def _watch_note(result: Dict[str, Any]) -> str:
-    """今日题材的新闻方向，收成一句话。
+    """今日消息面：按利好／利空分组列个股，末尾一句统计。
 
-    三态标签原先挂在每一行后面，读者要一行行找；集中成一句，只列今天确实
-    有利好或有利空的题材，没有消息的不提。
+    分组用**题材级**三态（``row["verify"]``），不用个股级。
+    2026-12-08 早报实测：14 只关注票里 13 只在当日 549 条候选新闻中零命中，
+    个股级只会在每只票后面挂一句「今日无相关新闻」——截图里满屏就是这句。
+    新闻标题本来很少带个股名，题材才是消息的落点，所以按题材定方向，
+    把该题材下的票列在括号里，读者既能看出哪条线有事，也知道对应哪几只。
+
+    个股在前的写法是有意的：读者扫的是票名，不是题材名。
     """
     pos: List[str] = []
     neg: List[str] = []
+    themes_total = 0
+    stocks_total = 0
     for row in result.get("rows") or []:
-        state = str((row.get("verify") or {}).get("state") or "")
-        name = str(row.get("theme") or "").strip()
-        if not name:
+        theme = str(row.get("theme") or "").strip()
+        if not theme:
             continue
-        if state == "new":
-            pos.append(name)
-        elif state == "adverse":
-            neg.append(name)
+        themes_total += 1
+        names = [str(n) for n in (row.get("stocks") or []) if str(n).strip()]
+        stocks_total += len(names)
+        state = str((row.get("verify") or {}).get("state") or "")
+        if state not in ("new", "adverse"):
+            continue
+        item = f"{'、'.join(names)}（{theme}）" if names else theme
+        (pos if state == "new" else neg).append(item)
     if not pos and not neg:
         return ""
     bits: List[str] = []
@@ -436,7 +444,12 @@ def _watch_note(result: Dict[str, Any]) -> str:
         bits.append("利好 " + "、".join(pos))
     if neg:
         bits.append("利空 " + "、".join(neg))
-    return "**观察点** " + "；".join(bits)
+    tail = f"{themes_total} 条线中 {len(pos)} 条有利好、{len(neg)} 条有利空"
+    # 晚报可能只点题材不列票，那时「共覆盖 0 只」是句废话，不写。
+    if stocks_total:
+        tail += f"，共覆盖 {stocks_total} 只关注票"
+    return "**观察点** " + "；".join(bits) + "。" + tail + "。"
+
 
 def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = None) -> str:
     """The 题材坐标 block: the brief's three buckets crossed with today's stories.
@@ -480,22 +493,24 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
         if not items:
             continue
         # 潜伏不是次日热点候选，这一行必须写明，否则读者会把它当成明天的题材。
-        suffix = "（潜伏池，非今日热点候选）" if bucket == "潜伏" else ""
-        lines.append(f"**{bucket}：**{suffix}")
+        suffix = "（蓄势池，非今日热点候选）" if bucket == "潜伏" else ""
+        lines.append(f"**{BUCKET_LABELS.get(bucket, bucket)}：**{suffix}")
         for row in items:
             theme = row["theme"]
             if row.get("badge"):
                 theme = f"{theme}（{row['badge']}）"
             parts = [f"**{_cell(theme)}**"]
-            news = "/".join(row.get("matched") or [])
+            # matched 里与题材同名的剔除：行内再写一遍「（脑机接口）」是重复，
+            # 读者从标题已经知道这是哪条线。
+            news = "/".join(t for t in (row.get("matched") or []) if t != theme)
             if news:
                 parts.append("（" + _cell(news) + "）")
             names = row.get("stocks") or []
             roles = row.get("roles") or []
             roles = list(roles) + [""] * (len(names) - len(roles))
-            sv = row.get("stock_verify") or {}
+            tier = BUCKET_LABELS.get(bucket, bucket)
             stocks = "、".join(
-                (f"{n}（补涨）" if r == "补涨" else n) + _stock_label(sv, n) for n, r in zip(names, roles)
+                (f"{n}（{tier}补涨）" if r == "补涨" else n) for n, r in zip(names, roles)
             )
             if stocks:
                 parts.append(_cell(stocks))

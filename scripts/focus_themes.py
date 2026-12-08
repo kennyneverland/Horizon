@@ -12,7 +12,7 @@ catalysts 是晚报唯一可引用的当日快讯源，条目里没有 URL，只
 字段（schema=1）：
     schema      1
     date        YYYY-MM-DD，晚报当日
-    buckets     主线 / 活跃 / 潜伏 三档，每档 [{theme, role, stocks}]
+    buckets     主线 / 活跃 / 蓄势 三档（JSON 键名仍是 潜伏），每档 [{theme, role, stocks}]
     cited_news  当日 catalysts 全部条目 [{time, title, source}]
     counts      各档题材数、个股数、被引新闻条数
 

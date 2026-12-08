@@ -542,9 +542,11 @@ def _lhb_map(payload: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
     return out
 
 
-# 2026-11-29：蓄势改名潜伏。潜伏不是次日热点候选，排在主线与活跃之后——
-# 读者按「明天买什么」的顺序读，潜伏是留给愿意等结构的人。
+# 2026-12-08：改回「蓄势」（2026-11-29 曾叫潜伏）。蓄势不是次日热点候选，
+# 排在主线与活跃之后——读者按「明天买什么」的顺序读，蓄势是留给愿意等结构的人。
+# 内部 key 仍是「潜伏」，改 key 会让旧产物读不到。
 _FOCUS_ORDER = ("主线", "活跃", "潜伏")
+_FOCUS_LABELS = {"主线": "主线", "活跃": "活跃", "潜伏": "蓄势"}
 
 
 def _risk_html(payload: Dict[str, Any]) -> str:
@@ -570,7 +572,7 @@ def _focus_html(
     The old page answered "what to watch tomorrow" with one flat list plus a
     separate candidate block, which forced the reader to work out which names
     were already moving and which were not. Splitting by bucket does that work
-    once, on the page: 潜伏 names have no limit-up behind them yet, 主线 names
+    once, on the page: 蓄势 names have no limit-up behind them yet, 主线 names
     are riding a line that has already run, 活跃 names moved today and have to
     prove it again tomorrow.
     """
@@ -655,7 +657,7 @@ def _focus_html(
         if not groups:
             continue
         blocks.append(
-            f"<h2>明日关注 · {bucket}</h2>"
+            f"<h2>明日关注 · {_FOCUS_LABELS.get(bucket, bucket)}</h2>"
             f"<div class='focus'>{''.join(groups)}</div>"
         )
         # 补涨另起一块：原先只在每个题材块里做一个小灰标签，
