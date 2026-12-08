@@ -1,15 +1,11 @@
 {
- "updated": "2026-12-08T14:57:16",
+ "updated": "2026-12-08T23:28:36",
  "snapshot_built": "12-07",
  "unmapped": [
   "事件驱动",
   "地产链",
   "未归类",
-  "烟草制品",
-  "美容护理",
-  "脑机接口",
-  "酿酒",
-  "食品饮料"
+  "烟草制品"
  ],
  "rows": [
   {
@@ -39,90 +35,6 @@
    "fingerprint": "none",
    "strong": [],
    "weak": []
-  },
-  {
-   "line": "美容护理",
-   "hot_days": 1,
-   "fingerprint": "pool:美容护理",
-   "strong": [
-    {
-     "theme": "美容护理",
-     "conf": 1.0,
-     "rule": "R1_exact"
-    },
-    {
-     "theme": "化妆品概念",
-     "conf": 0.667,
-     "rule": "R3_members"
-    }
-   ],
-   "weak": [
-    {
-     "theme": "婴童概念",
-     "conf": 0.467,
-     "rule": "R4_low_conf"
-    },
-    {
-     "theme": "个护用品",
-     "conf": 0.433,
-     "rule": "R4_low_conf"
-    },
-    {
-     "theme": "化妆品",
-     "conf": 0.4,
-     "rule": "R4_low_conf"
-    },
-    {
-     "theme": "生活用纸",
-     "conf": 0.3,
-     "rule": "R4_low_conf"
-    }
-   ]
-  },
-  {
-   "line": "脑机接口",
-   "hot_days": 1,
-   "fingerprint": "pool:脑机接口",
-   "strong": [
-    {
-     "theme": "脑机接口",
-     "conf": 1.0,
-     "rule": "R1_exact"
-    }
-   ],
-   "weak": []
-  },
-  {
-   "line": "酿酒",
-   "hot_days": 2,
-   "fingerprint": "none",
-   "strong": [
-    {
-     "theme": "酿酒概念",
-     "conf": 0.9,
-     "rule": "R2_contains"
-    }
-   ],
-   "weak": []
-  },
-  {
-   "line": "食品饮料",
-   "hot_days": 5,
-   "fingerprint": "pool:食品饮料",
-   "strong": [
-    {
-     "theme": "食品饮料",
-     "conf": 1.0,
-     "rule": "R1_exact"
-    }
-   ],
-   "weak": [
-    {
-     "theme": "味蕾经济",
-     "conf": 0.492,
-     "rule": "R4_low_conf"
-    }
-   ]
   }
  ]
 }
