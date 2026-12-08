@@ -18,6 +18,7 @@ from ..processing.conduction import direction_note
 from ..processing import market_calendar, next_day, session, theme_verify
 from ..processing.asia_open import OPEN_BELL as ASIA_OPEN_BELL, fetch_asia_open
 from ..processing.overnight import fetch_overnight
+from ..processing.us_movers import fetch_us_movers
 from ..processing.premarket import PAGE_READY as PREMARKET_READY, fetch_premarket
 from ..processing import opening
 
@@ -941,12 +942,17 @@ class DailySummarizer:
             mapping = (brief or {}).get("mapping") or []
             close = (sina or {}).get("close_date") or ""
             indices = _merge_indices(indices, (sina or {}).get("indices") or [])
-            # 映射只认早盘页。那张表是连板网当天自己排的：票、题材、以及题材后面
-            # 的「当日热度第N」都是当天的。新浪那份是 17 只固定票单加一张写死的
-            # 题材表，只在早盘页取不到时兜底，印出来却像「隔夜在给 A 股指路」——
-            # 2026-11-28 周六就是这样：早盘页挂着周五快照被日期校验丢弃，于是轮到
-            # 了固定票单，同一只票永远挂同一组题材，跟当天 A 股主线没有关系。
-            # 没有早盘页，这一行就不印；周末更不印（那天没有「隔夜」可言）。
+            # 映射优先用自建的：池子、异动门槛、美股→A股题材都在仓库里，连板网
+            # 哪天改版也不影响——它丢过映射里的热度，就是现成的例子。自建拿不到
+            # 才回退到早盘页那份（那份没有就整行不印，不拿固定票单顶替）。
+            own = await fetch_us_movers()
+            if own:
+                mapping = own
+            elif mapping:
+                logger.warning(
+                    "US movers unavailable; falling back to the pre-market page's %d rows",
+                    len(mapping),
+                )
             if _is_weekend(date):
                 mapping = []
 
