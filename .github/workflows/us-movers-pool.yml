@@ -33,9 +33,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
 
-      - name: Install deps
-        run: pip install httpx
+      # 不能只装 httpx。2026-12-08 第一次跑就是这么红的：
+      # `from src.processing.us_movers import ...` 会先执行 `src/processing/__init__.py`，
+      # 它又导入 `profiles.py`，后者要 pydantic，于是 ModuleNotFoundError。
+      # 这里跟 CI 用同一份依赖声明（pyproject.toml），不另罗列清单。
+      - name: Install
+        run: |
+          python -m pip install -U pip
+          python -m pip install -e .
 
       # 脚本在没凑够配额时以非 0 退出且不写文件，
       # 这里用 continue-on-error 接住，先把原因打到日志里，下面再统一判断要不要提交。
