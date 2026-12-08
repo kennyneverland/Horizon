@@ -21,6 +21,8 @@ from .orchestrator import BalancedDigestResult, HorizonOrchestrator
 from .collection_window import collection_hours
 from .models import AIProvider, GoogleNewsConfig
 from .processing.us_movers import (
+    MOVER_MAX_PER_QUERY,
+    MOVER_WINDOW_HOURS,
     clean_company_name,
     fetch_us_movers,
     filter_mover_items,
@@ -44,13 +46,6 @@ from .processing.theme_index_refresh import is_refresh_day, refresh_theme_index
 
 
 console = Console(stderr=True)
-
-# 异动驱动新闻的时间窗与取舍（2026-12-08 用户拍定）。
-# 24 小时覆盖美股盘后、盘前、盘中三个时段；盘后财报对应北京 05:00-06:00，
-# 那是「开盘前 3 小时」会漏掉的一段。
-MOVER_WINDOW_HOURS = 24
-# 同一只票最多留 2 条，按发布时间升序取最早的——最早那条最接近驱动源头。
-MOVER_MAX_PER_QUERY = 2
 
 
 class _SourceCappedOrchestrator(HorizonOrchestrator):
