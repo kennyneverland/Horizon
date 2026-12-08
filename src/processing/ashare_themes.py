@@ -496,6 +496,9 @@ class MemberFetcher:
         # 解析规则一旦失效（站点改版），每个题材都会走进来，直接剔就是把
         # 整池题材删光。是否真的下架，由调用方在一轮跑完后统一裁定。
         self.suspected: set[str] = set()
+        # 只剩一份超龄名单、拿不出任何成员的题材。它没下架（页面可能还在），
+        # 但也不该占着题材块——一个没有个股的条目对读者没有信息量。
+        self.overaged: set[str] = set()
         if MemberFetcher._shared_lock is None:
             MemberFetcher._shared_lock = asyncio.Lock()
         # Fetches are serialised: parallel requests are what trips the limiter.
@@ -825,6 +828,10 @@ class MemberFetcher:
                 # 旧名单不能顶上去——2026-12-08 早报就是这样把「国产芯片」两周前的
                 # 成员当成了当日成员，还给它分了 4 只票，而那个题材页早已消失。
                 stale = self._members(key, allow_stale=True)
+                if not stale:
+                    cached = self._cached_on(key)
+                    if cached and (self._age_days(cached) or 0) > MEMBERS_MAX_STALE_DAYS:
+                        self.overaged.add(slug)
                 if throttled:
                     # 限流无论有没有缓存都不算下架：页面还在，只是这次没让抓。
                     if stale:

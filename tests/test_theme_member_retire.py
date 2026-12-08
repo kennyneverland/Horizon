@@ -123,6 +123,8 @@ def test_overaged_cache_is_not_used(monkeypatch):
     # 超龄不是下架：不进 suspected，不会被剔
     assert f.suspected == set()
     assert f.retire_verdict() == set()
+    # 但要记下来，当天不进题材块（空条目没信息量）
+    assert f.overaged == {"/ticai/gcxp-c95b.html"}
 
 
 def test_fresh_cache_still_used_within_limit(monkeypatch):
@@ -138,6 +140,7 @@ def test_fresh_cache_still_used_within_limit(monkeypatch):
     f = _new_run(monkeypatch, _boom)
     out = _run(f.get("/ticai/gcxp-c95b.html", 10, "国产芯片"))
     assert out == ["甲(000001)"]
+    assert f.overaged == set()
 
 
 def test_first_empty_day_does_not_retire(monkeypatch):

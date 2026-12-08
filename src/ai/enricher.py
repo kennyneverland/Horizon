@@ -874,6 +874,19 @@ class ContentEnricher:
                 len(fetcher.suspected),
                 "、".join(sorted(fetcher.suspected)[:5]),
             )
+        # 只剩超龄名单的题材当天不进题材块：成员空着还占一行，读者看不到任何东西，
+        # 反而以为这条线今天没人。题材本身不剔（页面可能还在，只是限流），
+        # 等它抓回来或者攒够天数进 retire_verdict。
+        if fetcher.overaged:
+            aged = [t for t in themes if str(t.get("slug") or "") in fetcher.overaged]
+            if aged:
+                logger.warning(
+                    "Themes left out of the block today (only an over-aged member list): %s",
+                    "、".join(str(t.get("name") or t.get("slug")) for t in aged),
+                )
+                themes[:] = [
+                    t for t in themes if str(t.get("slug") or "") not in fetcher.overaged
+                ]
         fetcher.save_streak()
 
     @staticmethod
