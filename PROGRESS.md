@@ -2602,3 +2602,21 @@ RESOLVED now   : 99/759 = 13.0%  (what the digest actually uses)
 另一个容易踩的坑：`_load_map()` 第 156 行是 `{str(k): ...}`，**不做大小写归一**。
 现在池子与 map 都是小写，`_LINE_RE` 抓的 `hq_str_gb_(\w+)` 也是小写，三者恰好一致才没爆。
 任一环节变成大写（比如新源返回 `ANT`）就会静默变成无映射。
+
+### 美股映射表大小写不敏感（2026-12-08）
+
+`_load_map()` 原本是 `{str(k): ...}`，**不做大小写归一**。池子（`aapl`/`ant`）、
+map 键、`_LINE_RE` 抓的 `hq_str_gb_(\w+)` 恰好三者都是小写才没爆。
+任一环变成大写（新源返回 `hq_str_gb_ANT`、或有人往 map 里写 `ANT`）就会静默退回无映射，
+而且只在 WARNING 里留一行，看报表看不出来。
+
+| 位置 | 改动 |
+| --- | --- |
+| `_load_map()` | 键统一 `.lower()` |
+| `rank_movers()` 查映射 | `mapping.get(str(code).lower(), [])` |
+| `rank_movers()` 分 ETF | `str(code).lower() in ETF_CODES` |
+
+`out` 里的 `"code"` 保留原样，只在查表时小写化，不改展示。
+
+**测试**：`tests/test_us_movers.py` 25 → **28 条**，新增三条分别盯 map 键大写、
+池子代码大写、ETF 代码大写。连同 mainline 与 theme 那批，99 条全绿。
