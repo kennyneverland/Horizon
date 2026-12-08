@@ -3083,3 +3083,30 @@ Server酱的 `short` 就是微信卡片上标题下面那行灰字，两者相�
 **已知残留**：`market_calendar` 的 JP/KR/HK/TW 四张表仍是空的，所以休市时只能
 说「今日休市」、不能说「因勤劳感谢日休市」。但“是不是休市”现在是对的，
 不再把缺数当休市。
+
+## 12-08 收工前早报代码检查
+
+为了避免明天早上跑不起来，把今晚动过的三个模块过了一遍。
+
+| 检查项 | 结果 |
+| --- | --- |
+| `src.processing.asia_open` / `market_calendar` / `src.ai.summarizer` 能导入 | 三个都通 |
+| `_save_closed` / `_cache_card_fragment` / `_cache_news_titles` 存在 | 都在 |
+| `DailySummarizer` 方法数 | 17 个，`_asia_line` 在类内（b70989b 那次断裂已修） |
+| `_save_closed` 空日期不抛 | 通 |
+| `daily-summary.yml` YAML 解析 | 通 |
+| `Y/M/D` 前导零 | `date +%m` / `+%d`，`CARD_DATE` 是 `2026-12-08`，与 `data/morning_card/` 名字一致 |
+| `_card_line` 上限 | 128，早报摘要 116 字能完整放下 |
+
+**修了一处过期注释**：`daily-summary.yml:326` 还写着「摘要重写完整标题再接
+前一交易日的盘面定性」，已改为「接当日内容」。
+
+**今晚新增的落盘路径还没在真实早报里跑过**：`data/morning_card/` 与 `data/asia_closed/`
+两个目录都存在但是空的。明天早报是第一次真实跑，第 9–11 项就是验这个。
+
+**预存在失败（不是今晚引入）**：
+
+- `tests/test_summarizer.py::test_render_does_not_touch_network`：已在 `630f831` 原版上实测同样报红。
+- `tests/test_webhook.py` 三条（标题改过用例没跟、本机 DNS 不通）。
+
+两处都不改断言，按用户规矩先当真回归排查。今晚改动的六个测试文件共 49 条全过。
