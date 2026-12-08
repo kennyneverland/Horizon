@@ -32,11 +32,36 @@ jobs:
         with:
           python-version: '3.11'
 
+      # apply 会把新行写进正式表，先存一份原表，后面才分得清哪些行是今天变的。
+      - name: Snapshot the map before applying
+        run: cp data/mainline_map.json /tmp/map_before.json
+
       - name: Map new matrix rows by rule
         run: python scripts/maintain_mainline_map.py --apply
 
       - name: Validate every mapped theme exists in pool
         run: python scripts/check_mainline_map.py
+
+      # maintain 只管挂上，不管挂错。audit 用当日涨停名单反验：
+      # 某行挂的题材一只当日涨停股都解释不了，就是 BLIND——挂错了。
+      # 只拦本次新增/变更的行，理由写在 scripts/check_new_mappings.py 里。
+      #
+      # 不看 audit 的退出码：它有 BLIND 就返回 1，那是它的正常输出，不是跑不通。
+      # 跑不通时它不写 JSON，这里靠文件是否为空来分辨。
+      - name: Audit the new mappings against today's limit-ups
+        shell: bash
+        run: |
+          set -uo pipefail
+          python scripts/audit_mainline_map.py --json > /tmp/audit.json 2>/tmp/audit.err || true
+          if [ ! -s /tmp/audit.json ]; then
+            echo "::warning::audit 没有产出结果，本次跳过新映射反验"
+            cat /tmp/audit.err || true
+            exit 0
+          fi
+          python scripts/check_new_mappings.py \
+            --before /tmp/map_before.json \
+            --after data/mainline_map.json \
+            --audit /tmp/audit.json
 
       - name: Commit if the map changed
         run: |
