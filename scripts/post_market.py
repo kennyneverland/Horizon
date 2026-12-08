@@ -4431,14 +4431,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         print("strength: 同花顺与东财都没通，回退连板网", file=sys.stderr)
         return None
 
-    # 表头要能说清这一块覆盖多大、命中几条主线：同花顺全量与 block_top 是同一套
-    # 指数但覆盖 387 个 vs 前 20 个，写死一句话就变成另一种口径误导。
-    payload.setdefault("extra", {})["strength_meta"] = {
-        "src": src,
-        "pool": pool,
-        "total": len(themes),
-        "hit": len(rows),
-    }
+
     # 两级匹配：概念池对不上的，再拿行业池试一次。
     # 食品饮料、零售、美容护理、地产链这类名字在同花顺是行业不是概念，
     # 只查 gnzjl 永远查不到，读者就只看到一个「—」。
@@ -4510,6 +4503,19 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
                 print(f"strength: 行业池补中 {len(_fixed)} 条", file=sys.stderr)
 
     rows.sort(key=lambda r: -r["value"])
+
+    # 表头要能说清这一块覆盖多大、命中几条主线：同花顺全量与 block_top 是同一套
+    # 指数但覆盖 387 个 vs 前 20 个，写死一句话就变成另一种口径误导。
+    #
+    # 必须在行业池补行之后才定：2026-12-08 那天概念池命中 11 条，
+    # 行业池又补了 4 条，表头却写着「16 条主线命中 11 条」，而下面列了 15 个
+    # 板块——读者数一遍就知道对不上。
+    payload.setdefault("extra", {})["strength_meta"] = {
+        "src": src,
+        "pool": pool,
+        "total": len(themes),
+        "hit": len(rows),
+    }
 
     # 主表只收「有涨停的题材」（themes 来自主连板矩阵），普跌日必然全负。
     # 2026-12-07 白酒、酒店餐饮、食品饮料、贵金属当日逆势领涨，一条都没进表，
