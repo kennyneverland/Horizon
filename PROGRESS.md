@@ -3126,5 +3126,10 @@ Server酱的 `short` 就是微信卡片上标题下面那行灰字，两者相�
 不是覆盖不足，是统计时点早了。这个数之前一直被低估，如果按它去改
 匹配规则，会把本来对的东西改坏。
 
-**待查**：`scripts/lianban_extra.py:1646` 有同样写法（`f"{total} 条主线命中 {hit} 条"`），
-那是另一条路径，这次没动，要确认它还有没有人调。
+**认错一处**：我当时说 `scripts/lianban_extra.py:1646` 是「另一条路径」，错了。
+它就是图里那句话的来源：`_strength_html` → `_strength_hint`（长图 HTML），
+`post_market._strength_note` 才是推送 markdown 那一侧。两个渲染器读的是同一份
+`strength_meta`，所以改赋值时点两边一起修好，`lianban_extra.py` 一行不用动。
+
+已实测：`_strength_hint` 在 `hit=11` 时输出「16 条主线命中 11 条」，
+与用户发的图一字不差，证实就是这里；`hit=15` 时是「命中 15 条」，与 15 行一致。
