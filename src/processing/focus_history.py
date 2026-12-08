@@ -20,7 +20,7 @@ uses the *same* thresholds on its own close (see ``docs/risk-filters.md``):
 
     主攻    不筛
     补涨    未涨停 + from_high60 ≤ −5% + gain60 ≤ +100%
-    蓄势    未涨停 + gain60 ≤ +30%
+    蓄势    未涨停 + gain60 ≤ +30% + from_high60 ≤ −3%
     活跃    不筛
     监管名单 硬删除，四档全删
 
@@ -57,6 +57,10 @@ REPEAT_MIN = 2
 BUCHANG_HIGH = -5.0
 BUCHANG_GAIN = 100.0
 XUSHI_GAIN = 30.0
+# 蓄势的语义是「回踩后待启动」，已创 60 日新高的是突破位，不是蓄势。
+# 2026-12-08 审计：百济神州、西麦食品、乔治白三只全部距 60 日高 0.0%，
+# 却都挂在「蓄势」下。与早报 prompt 里「距 60 日高不足 3% 不许写蓄势」同一个阈值。
+XUSHI_HIGH = -3.0
 # 短于两个字的名字不做包含匹配，「芯片」会命中「芯片设计」是想要的，
 # 但「AI」会命中一切，所以设下限。
 MIN_KEY = 2
@@ -345,6 +349,8 @@ class FocusWindow:
             return None
         if limit_up:
             return "蓄势但前一日已涨停"
+        if high is not None and high > XUSHI_HIGH:
+            return "蓄势但已贴 60 日高"
         if gain is not None and gain > XUSHI_GAIN:
             return "蓄势但涨幅已大"
         return None
