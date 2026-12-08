@@ -276,3 +276,88 @@ def test_clean_company_name_strips_legal_suffix():
     assert um.clean_company_name("") == ""
     # 不带后缀的名字不动
     assert um.clean_company_name("CrowdStrike") == "CrowdStrike"
+
+
+# ---------------------------------------------------------------------------
+# 异动新闻的时间窗与取舍
+# ---------------------------------------------------------------------------
+
+
+def _mover_item(query, hours_ago, now):
+    """造一条异动 query 回来的条目，只带筛选用得到的字段。"""
+    from types import SimpleNamespace
+    from datetime import timedelta
+
+    return SimpleNamespace(
+        metadata={"gn_query": query},
+        published_at=now - timedelta(hours=hours_ago),
+    )
+
+
+def test_filter_drops_items_outside_window():
+    from datetime import datetime, timezone
+    from src.processing.us_movers import filter_mover_items
+
+    now = datetime(2026, 12, 8, 1, 40, tzinfo=timezone.utc)
+    items = [
+        _mover_item("SanDisk", 2, now),   # 窗口内
+        _mover_item("SanDisk", 30, now),  # 超 24 小时
+    ]
+    kept, stats = filter_mover_items(items, {"SanDisk"}, now=now)
+    assert len(kept) == 1
+    assert stats["SanDisk"] == {"recalled": 2, "in_window": 1, "kept": 1}
+
+
+def test_filter_keeps_two_earliest_per_query():
+    """同一只票最多留 2 条，且是最早的两条——最早那条最接近驱动源头。"""
+    from datetime import datetime, timezone
+    from src.processing.us_movers import filter_mover_items
+
+    now = datetime(2026, 12, 8, 1, 40, tzinfo=timezone.utc)
+    items = [
+        _mover_item("Tesla", 1, now),
+        _mover_item("Tesla", 10, now),
+        _mover_item("Tesla", 5, now),
+    ]
+    kept, stats = filter_mover_items(items, {"Tesla"}, now=now)
+    assert len(kept) == 2
+    hours = sorted((now - item.published_at).total_seconds() / 3600 for item in kept)
+    assert hours == [5.0, 10.0]  # 不是最近的 1 小时那条
+    assert stats["Tesla"]["kept"] == 2
+
+
+def test_filter_leaves_other_sections_untouched():
+    """不是异动 query 回来的条目原样放行，年龄再大也不动。"""
+    from datetime import datetime, timezone
+    from src.processing.us_movers import filter_mover_items
+
+    now = datetime(2026, 12, 8, 1, 40, tzinfo=timezone.utc)
+    other = _mover_item("AI hardware", 100, now)
+    items = [other, _mover_item("SanDisk", 2, now)]
+    kept, stats = filter_mover_items(items, {"SanDisk"}, now=now)
+    assert other in kept
+    assert "AI hardware" not in stats
+
+
+def test_filter_noop_without_mover_queries():
+    from datetime import datetime, timezone
+    from src.processing.us_movers import filter_mover_items
+
+    now = datetime(2026, 12, 8, 1, 40, tzinfo=timezone.utc)
+    items = [_mover_item("SanDisk", 50, now)]
+    kept, stats = filter_mover_items(items, set(), now=now)
+    assert len(kept) == 1
+    assert stats == {}
+
+
+def test_filter_treats_naive_timestamp_as_utc():
+    """Google News 偶尔给出不带时区的时间，不能因此被当成旧闻或未来新闻。"""
+    from types import SimpleNamespace
+    from datetime import datetime, timezone, timedelta
+    from src.processing.us_movers import filter_mover_items
+
+    now = datetime(2026, 12, 8, 1, 40, tzinfo=timezone.utc)
+    naive = now.replace(tzinfo=None) - timedelta(hours=2)
+    item = SimpleNamespace(metadata={"gn_query": "SanDisk"}, published_at=naive)
+    kept, _stats = filter_mover_items([item], {"SanDisk"}, now=now)
+    assert len(kept) == 1

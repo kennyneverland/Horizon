@@ -337,6 +337,54 @@ _NAME_SUFFIX = re.compile(
 )
 
 
+MOVER_WINDOW_HOURS = 24
+MOVER_MAX_PER_QUERY = 2
+
+
+def filter_mover_items(items, mover_queries, *, window_hours=MOVER_WINDOW_HOURS,
+                       max_per_query=MOVER_MAX_PER_QUERY, now=None):
+    """异动条目过时间窗口，同一查询最多留 max_per_query 条（最早优先）。
+
+    返回 (kept, stats)。stats 按 query 记 recalled / in_window / kept 三个数，
+    命中率就是这三个数的比例，不另外算。
+
+    为什么在这里筛而不在 query 里限时间：Google News 的时间语法粗糙，
+    而且一旦写进 query，同一只票就没法区分“召回了多少”与“过窗口后剩多少”，
+    命中率就没法量。。放在这里筛，两个数都能落盘。
+
+    不是异动 query 回来的条目原样放行，不动其他板块。
+    """
+    if not mover_queries:
+        return list(items), {}
+    if now is None:
+        now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=window_hours)
+    kept = []
+    buckets = {}
+    stats = {}
+    for item in items:
+        query = (item.metadata or {}).get("gn_query")
+        if query not in mover_queries:
+            kept.append(item)
+            continue
+        row = stats.setdefault(query, {"recalled": 0, "in_window": 0, "kept": 0})
+        row["recalled"] += 1
+        stamp = item.published_at
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        if stamp < cutoff:
+            continue
+        row["in_window"] += 1
+        buckets.setdefault(query, []).append((stamp, item))
+    for query, pairs in buckets.items():
+        # 升序：最早那条最接近驱动源头，后面都是解读。
+        pairs.sort(key=lambda pair: pair[0])
+        for _stamp, item in pairs[:max_per_query]:
+            kept.append(item)
+            stats[query]["kept"] += 1
+    return kept, stats
+
+
 def clean_company_name(name: str) -> str:
     """把 "SanDisk Corp" 洗成 "SanDisk"。空字串原样返回。"""
     text = str(name or "").strip()

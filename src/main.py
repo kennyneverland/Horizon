@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import json
 import shlex
 import sys
 from dataclasses import replace
@@ -19,7 +20,12 @@ from .storage.manager import ConfigError, StorageManager
 from .orchestrator import BalancedDigestResult, HorizonOrchestrator
 from .collection_window import collection_hours
 from .models import AIProvider, GoogleNewsConfig
-from .processing.us_movers import clean_company_name, fetch_us_movers, load_names
+from .processing.us_movers import (
+    clean_company_name,
+    fetch_us_movers,
+    filter_mover_items,
+    load_names,
+)
 from .processing import ashare_brief
 from .processing.lianban_calendar import (
     archive_exists,
@@ -38,6 +44,13 @@ from .processing.theme_index_refresh import is_refresh_day, refresh_theme_index
 
 
 console = Console(stderr=True)
+
+# 异动驱动新闻的时间窗与取舍（2026-12-08 用户拍定）。
+# 24 小时覆盖美股盘后、盘前、盘中三个时段；盘后财报对应北京 05:00-06:00，
+# 那是「开盘前 3 小时」会漏掉的一段。
+MOVER_WINDOW_HOURS = 24
+# 同一只票最多留 2 条，按发布时间升序取最早的——最早那条最接近驱动源头。
+MOVER_MAX_PER_QUERY = 2
 
 
 class _SourceCappedOrchestrator(HorizonOrchestrator):
@@ -58,6 +71,7 @@ class _SourceCappedOrchestrator(HorizonOrchestrator):
         self._brief_queries: set[str] = set()
         # 美股异动转出来的 query，命中条目打 mover_driven。
         self._mover_queries: set[str] = set()
+        self._mover_stats: dict = {}
 
     def apply_balanced_digest(self, items, *, log: bool = True):
         return apply_balanced_digest_with_cap(
@@ -81,6 +95,8 @@ class _SourceCappedOrchestrator(HorizonOrchestrator):
             await self._inject_brief_queries()
             await self._inject_us_mover_queries()
         items = await super().fetch_all_sources(since)
+        items = self._filter_mover_items(items)
+        self._save_mover_stats()
         for item in items:
             query = (item.metadata or {}).get("gn_query")
             if not query:
@@ -175,6 +191,56 @@ class _SourceCappedOrchestrator(HorizonOrchestrator):
             sources.queries.append(query)
             self._brief_queries.add(query.query)
             self.console.print(f"[dim]快讯进检索：{query.query}[/dim]")
+
+    def _filter_mover_items(self, items):
+        """异动条目过 24 小时窗口，同一查询最多留 2 条（最早优先）。
+
+        筛选本身在 processing.us_movers.filter_mover_items，这里只负责调用和记账——
+        同一份逻辑不允许两份实现，否则测试测的和跑的不是一个东西。
+        """
+        if not self._mover_queries:
+            return items
+        kept, stats = filter_mover_items(items, self._mover_queries)
+        self._mover_stats = stats
+        recalled = sum(row["recalled"] for row in stats.values())
+        in_window = sum(row["in_window"] for row in stats.values())
+        final = sum(row["kept"] for row in stats.values())
+        if stats:
+            self.console.print(
+                f"[dim]美股异动筛选：{len(stats)} 个检索词，召回 {recalled} 条，"
+                f"过窗口 {in_window} 条，最终 {final} 条，丢弃 {recalled - final} 条[/dim]"
+            )
+        return kept
+
+    def _save_mover_stats(self) -> None:
+        """命中率落盘：data/us_movers_hits/YYYY-MM-DD.json。
+
+        没有这份数据，跑一周也只能说“感觉还行”。
+        写不了不挡报告，但要报一声。
+        """
+        stats = getattr(self, "_mover_stats", None)
+        if not stats:
+            return
+        try:
+            day = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+            folder = Path("data") / "us_movers_hits"
+            folder.mkdir(parents=True, exist_ok=True)
+            doc = {
+                "date": day,
+                "window_hours": MOVER_WINDOW_HOURS,
+                "max_per_query": MOVER_MAX_PER_QUERY,
+                "queries": stats,
+                "totals": {
+                    key: sum(row[key] for row in stats.values())
+                    for key in ("recalled", "in_window", "kept")
+                },
+            }
+            (folder / f"{day}.json").write_text(
+                json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            self.console.print(f"[dim]异动命中率已落盘：{folder / (day + '.json')}[/dim]")
+        except Exception as exc:  # noqa: BLE001 - 统计写不了不挡出报
+            self.console.print(f"[yellow]异动命中率落盘失败：{exc}[/yellow]")
 
     async def _inject_us_mover_queries(self) -> None:
         """美股异动 → Google News 检索 query（英文源）。
