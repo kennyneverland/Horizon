@@ -2828,7 +2828,22 @@ snapshot 15 行（排掉「未归类」「事件驱动」两个桶）**全部有
 
 ### 跌停家数：确实漏统计，不是口径差异
 
-`market_history` 的 `kpi` 标着 `_source = 连板网`，所以 4 就是 lianban 自己的数。
+**此处 12-08 晚写错了，12-08 收工后更正**：`kpi._source = 连板网` 只是 KPI 块的来源标注，六个广度数字已被东财覆盖——同一份 payload 里 `_breadth_source = eastmoney`，`errors` 为 `null`。**4 是东财的数，不是连板网的**。
+
+取数链路（`post_market.py:5542-5564`）：连板网 opendata 打底，东财 `kpi()` 覆盖 `limit_up`、`limit_down`、
+`zhaban`、`seal_rate_pct`、`lianban`、`max_board` 六个字段，连板网只补它独有的
+情绪阶段、degree、资金面文字。
+
+12-08 实测：`adv/dec = 5235/312`，与公开收评完全一致；只有 `limit_down` 对不上（4 对 10）。
+同一个接口、同一个日期，涨跌家数对得上而跌停对不上，说明不是整体口径问题，
+而是 DT 池本身的统计范围差异（疑不含 ST 或北交所，**待核**）。
+
+核对入口：
+
+- 东财跌停池页面：https://quote.eastmoney.com/ztb/detail#type=dt
+  （对应接口 `https://push2ex.eastmoney.com/getTopicDTPool`，`dpt=wz.ztzt`、`date=20261208`）
+- 连板网当日页：https://lianban.net/days/2026-12-08.html
+- 连板网 opendata：https://lianban.net/opendata/latest.json（只有当天）
 多家公开收评统一为「110 只涨停、10 只跌停」，我们是 108 与 4：
 涨停差 2、跌停差 6。差 6 家不是舍入能解释的，也不像「含不含 ST」能差出这么多，
 更可能是 lianban 只统计它自己盯的那批票。**这一项需要换数据源或标注口径**，
