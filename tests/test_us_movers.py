@@ -361,3 +361,27 @@ def test_filter_treats_naive_timestamp_as_utc():
     item = SimpleNamespace(metadata={"gn_query": "SanDisk"}, published_at=naive)
     kept, _stats = filter_mover_items([item], {"SanDisk"}, now=now)
     assert len(kept) == 1
+
+
+def test_map_keys_are_lowercased(tmp_path, monkeypatch):
+    """map 里写大写也要能用：2026-12-08 前三处恰好都是小写才没爆。"""
+    p = tmp_path / "us_movers_map.json"
+    p.write_text("{\"map\": {\"ANT\": [\"AI智能体\"]}}", encoding="utf-8")
+    monkeypatch.setattr(um, "MAP_PATH", p)
+    assert um._load_map() == {"ant": ["AI智能体"]}
+
+
+def test_rank_movers_ignores_code_case():
+    """池子返回大写代码时，仍要命中已小写化的 map。"""
+    rows = _rows(ANT=("Anthropic", -8.19))
+    out = um.rank_movers(rows, {"ant": ["AI智能体", "多模态AI"]})
+    assert [x["name"] for x in out[0]["themes"]] == ["AI智能体", "多模态AI"]
+
+
+def test_etf_codes_ignore_case():
+    """杠杆 ETF 分流不能因为代码大写就当成个股。"""
+    rows = _rows(SOXL=("三倍做多半导体", -7.0), nvda=("英伟达", -9.0))
+    out = um.rank_movers(rows, {})
+    kinds = {r["code"]: r["kind"] for r in out}
+    assert kinds["SOXL"] == "etf"
+    assert kinds["nvda"] == "stock"

@@ -153,7 +153,9 @@ def _load_map() -> Dict[str, List[str]]:
     try:
         doc = json.loads(MAP_PATH.read_text(encoding="utf-8"))
         raw = doc.get("map") or {}
-        return {str(k): [str(x) for x in (v or [])] for k, v in raw.items()}
+        # 键统一小写：池子、`_LINE_RE`、map 三处任一大写，都会静默变成无映射。
+        # 小写化在这里做一次，下游 `rank_movers` 只需对查询侧小写化。
+        return {str(k).lower(): [str(x) for x in (v or [])] for k, v in raw.items()}
     except FileNotFoundError:
         logger.warning("US movers map missing at %s; printing movers without themes", MAP_PATH)
         return {}
@@ -424,7 +426,7 @@ def rank_movers(rows: Dict[str, Dict[str, Any]], mapping: Dict[str, List[str]]) 
             continue
         if abs(pct) < MIN_ABS_PCT:
             continue
-        (etfs if code in ETF_CODES else stocks).append((code, row))
+        (etfs if str(code).lower() in ETF_CODES else stocks).append((code, row))
     stocks.sort(key=lambda item: abs(float(item[1]["pct"])), reverse=True)
     etfs.sort(key=lambda item: abs(float(item[1]["pct"])), reverse=True)
 
@@ -437,7 +439,7 @@ def rank_movers(rows: Dict[str, Dict[str, Any]], mapping: Dict[str, List[str]]) 
                     "code": code,
                     "pct": float(row["pct"]),
                     "kind": kind,
-                    "themes": [{"name": name, "rank": 0} for name in mapping.get(code, [])],
+                    "themes": [{"name": name, "rank": 0} for name in mapping.get(str(code).lower(), [])],
                 }
             )
     return out
