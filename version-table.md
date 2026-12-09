@@ -11,10 +11,10 @@
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 60,843 | `47c87b2d` |
-| `src/ai/summarizer.py` | 64,742 | `bb9929d0` |
+| `src/ai/summarizer.py` | 65,254 | `1b07637d` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 23,900 | `5bd0fdd3` |
-| `src/processing/asia_open.py` | 19,777 | `e20b3c65` |
+| `src/processing/asia_open.py` | 20,795 | `4c1a24f9` |
 | `src/processing/opening.py` | 33,388 | `3e0fa918` |
 | `src/processing/overnight.py` | 11,010 | `13a851ee` |
 | `src/processing/session.py` | 3,810 | `e79970aa` |
