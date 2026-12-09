@@ -7,7 +7,7 @@
 | `scripts/lianban_extra.py` | 83,051 | `177bac9e` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
-| `scripts/long_image.py` | 32,442 | `8598fd76` |
+| `scripts/long_image.py` | 32,847 | `2a132b29` |
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 60,843 | `47c87b2d` |

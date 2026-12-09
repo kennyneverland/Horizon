@@ -623,7 +623,15 @@ def push_image(
             banner = f"**{banner}**"
         body = f"{banner}\n\n{desc}" if banner else desc
         data = urllib.parse.urlencode(
-            {"title": title[:32], "desp": body, "short": _card_line(title, summary)}
+            {
+                "title": title[:32],
+                "desp": body,
+                "short": _card_line(title, summary),
+                # 微信卡片的缩略图只认 thumb_url。只传 desp 里的 Markdown
+                # 图片，点开是长图，但转发出去的消息卡片是空白一块——2026-12-09
+                # 实测：图能公网取到、Server酱 也收下了，卡片仍无图。
+                "thumb_url": urls[0] if urls else "",
+            }
         ).encode()
         req = urllib.request.Request(endpoint, data=data, method="POST")
         print(f"push[{index + 1}/{len(ends)}]: banner={'yes' if banner else 'no'}")
