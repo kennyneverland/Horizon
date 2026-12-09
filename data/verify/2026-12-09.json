@@ -1,0 +1,114 @@
+{
+ "rows": [
+  {
+   "date": "2026-12-09",
+   "name": "惠泰医疗",
+   "code": "688617",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-09",
+   "name": "比音勒芬",
+   "code": "002832",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-09",
+   "name": "景津装备",
+   "code": "603279",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-09",
+   "name": "同星科技",
+   "code": "301252",
+   "bucket": "主线",
+   "net": "+4657 万",
+   "net_pct_fmcap": "+0.52%",
+   "vol_ratio": "1.45",
+   "turnover": "10.94%",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-09",
+   "name": "电科网安",
+   "code": "002268",
+   "bucket": "主线",
+   "net": "+4.40 亿",
+   "net_pct_fmcap": "+2.31%",
+   "vol_ratio": "2.26",
+   "turnover": "21.82%",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-09",
+   "name": "奥普光电",
+   "code": "002338",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-09",
+   "name": "福建水泥",
+   "code": "600802",
+   "bucket": "活跃",
+   "net": "+7059 万",
+   "net_pct_fmcap": "+2.97%",
+   "vol_ratio": "1.89",
+   "turnover": "25.30%",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-09",
+   "name": "飞天诚信",
+   "code": "300386",
+   "bucket": "活跃",
+   "net": "+1.06 亿",
+   "net_pct_fmcap": "+1.80%",
+   "vol_ratio": "1.82",
+   "turnover": "24.74%",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-09",
+   "name": "电科院",
+   "code": "300215",
+   "bucket": "活跃",
+   "net": "+5018 万",
+   "net_pct_fmcap": "+1.12%",
+   "vol_ratio": "12.83",
+   "turnover": "9.52%",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-09",
+   "name": "吉大正元",
+   "code": "003029",
+   "bucket": "活跃",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  }
+ ]
+}
