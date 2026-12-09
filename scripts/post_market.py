@@ -5513,6 +5513,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 页面会盖掉那天自己的文件，推送也会把昨天的判断再发一遍。这一闸排在
     # collect() 之前，省掉一整套取数，也避免把上一交易日的题材写进概念缓存。
     today = args.date or _shanghai_today()
+    # 收盘前不跑。
+    #
+    # 2026-12-09 07:24 跑过一次：post-market.yml 的兜底 cron 是 UTC 12:00
+    # （北京 20:00），GitHub 把那次 schedule 在队列里压了 11 个半小时才执行。
+    # 它跑到盘前，涨停池是空的，_closed() 判成休市，于是推了一条休市提示。
+    #
+    # 光改 _closed() 不够：那样会拿上一交易日的数硬出一份今天的晚报。
+    # 晚报是收盘后的产品，没到 15:00 就不该跑，直接在入口退出。
+    # 用 --date 补历史不受影响。
+    if not args.date:
+        now = datetime.now(timezone(timedelta(hours=8)))
+        if now.hour < 15:
+            print(
+                f"post-market refused: {now:%H:%M} is before the close; "
+                "a delayed schedule must not build a brief from yesterday's data",
+                file=sys.stderr,
+            )
+            return 3
     if not args.ignore_holiday:
         closed, reason = _closed(today)
         if closed:
