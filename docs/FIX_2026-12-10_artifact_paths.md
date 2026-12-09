@@ -39,3 +39,36 @@
 
 1. **`docs/_posts` 的契约与 2 个用例冲突。** `tests/test_module_resolution.py::test_posts_dir_anchored_to_repo_root` 明确断言 `posts_dir = _REPO_ROOT / "docs" / "_posts"`，并禁止押当前工作目录；而 `tests/test_enrichment_publication.py` 的 2 个用例 `chdir` 到 `tmp_path` 后断言 `tmp_path/docs/_posts` 有文件。这 2 例在 HEAD 上同样红。试过改成 `storage.data_dir.parent / "docs" / "_posts"`（这 2 例会过），但会让契约测试红，已回滚。要修得先定契约：posts 目录是否允许注入。
 2. **mainline 快照与日志也在写真实仓库。** 测试会覆盖 `data/mainline_snapshot.json`、新增 `data/member_profiles/` 与 `log/mainline_unresolved.json`。`src/processing/mainline.py` 的 `SNAPSHOT_PATH` 是相对 cwd 的常量，测试未 `chdir` 时直接写仓库。属于另一类隔离问题，本次护栏未覆盖。
+
+## 第二批（同日）：posts 可注入 + mainline 三处隔离
+
+上一节列为「本次未修」的两项，已按决定处理。
+
+### posts 目录可注入
+
+`HorizonOrchestrator.__init__` 增加 `posts_dir` 参数，默认仍是
+`_REPO_ROOT / "docs" / "_posts"`，`run()` 改用它而不是硬编码。契约测试从
+「源码里必须有那行字面量」改为「默认锚定仓库根 + 允许注入」，原意（不得押
+当前工作目录）保留。`test_enrichment_publication.py` 的 fixture 注入
+`tmp_path / "docs" / "_posts"`，那 2 个长期红的用例转绿。
+
+### mainline 三类运行产物隔离
+
+护栏扩到 `data/member_profiles`、`data/mainline_snapshot.json`、
+`log/mainline_unresolved.json`（后两者按 size + mtime 检测覆盖）。跑全量后
+定位到 5 个用例在写真实仓库：
+
+- `test_collection_windows.py` 3 个 CLI 用例：`main()` 会调
+  `refresh_mainline("data")`，改为 `chdir(tmp_path)`；
+- `test_mainline_live_map.py` 1 个：patch `mainline_resolve.UNRESOLVED_PATH`
+  到临时目录；
+- `test_chatgpt_client.py` 与 `test_enricher.py` 的用例：成员画像缓存，统一由
+  conftest 的 `isolate_member_cache` fixture 把 `ashare_themes.MEMBERS_CACHE_DIR`
+  与 `member_profile.CACHE_DIR` 指到临时目录。
+
+### 验证
+
+全量跑 `tests/` 后 `git status` 无 `data/`、`docs/_posts`、`log/` 的新增或
+改动，无 teardown error。既有的 2 个 `test_enrichment_publication` 红已转绿；
+`test_balanced_digest`、`test_fetch_reporting`、`test_enricher` 等既有失败不在
+本次范围，仍是红的。

@@ -245,6 +245,7 @@ class HorizonOrchestrator:
         storage: StorageManager,
         console: Optional[Console] = None,
         profiles: Optional[ProfileRegistry] = None,
+        posts_dir: Optional[Path] = None,
     ):
         """Initialize orchestrator.
 
@@ -252,9 +253,14 @@ class HorizonOrchestrator:
             config: Application configuration
             storage: Storage manager
             console: Shared Rich Console instance
+            profiles: Profile registry override
+            posts_dir: Where daily posts go; defaults to the repo docs/_posts
         """
         self.config = config
         self.storage = storage
+        self.posts_dir = (
+            Path(posts_dir) if posts_dir else _REPO_ROOT / "docs" / "_posts"
+        )
         self.console = console or Console(stderr=True)
         self.icons = get_icons(config.display.icon_style)
         self.profiles = profiles or ProfileRegistry.load(
@@ -627,7 +633,7 @@ class HorizonOrchestrator:
                 # Copy to docs/ for GitHub Pages
                 try:
                     post_filename = f"{today}-summary-{lang}.md"
-                    posts_dir = _REPO_ROOT / "docs" / "_posts"
+                    posts_dir = self.posts_dir
                     posts_dir.mkdir(parents=True, exist_ok=True)
 
                     dest_path = safe_output_path(posts_dir, post_filename)

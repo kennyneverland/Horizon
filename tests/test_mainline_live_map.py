@@ -71,7 +71,7 @@ def test_a_str_path_is_read_not_silently_empty():
     assert load_line_map(stored) != {}
 
 
-def test_default_read_beats_what_the_stored_map_can_reach_today():
+def test_default_read_beats_what_the_stored_map_can_reach_today(tmp_path, monkeypatch):
     """Compare against the stored map's reachable part, not its whole size.
 
     The stored map has 22 rows and 170 themes, but 13 of those rows are not on
@@ -80,6 +80,7 @@ def test_default_read_beats_what_the_stored_map_can_reach_today():
     computed map must beat that; it does not have to beat 170, because it only
     covers rows the board is actually using.
     """
+    monkeypatch.setattr(mr, "UNRESOLVED_PATH", str(tmp_path / "mainline_unresolved.json"))
     for name in ("mainline_snapshot.json", "mainline_map.json", "theme_pool/pool.json"):
         if not os.path.exists(os.path.join(ROOT, "data", name)):
             pytest.skip("missing " + name)

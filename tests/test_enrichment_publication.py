@@ -33,6 +33,7 @@ def pipeline(tmp_path, monkeypatch):
     orchestrator = HorizonOrchestrator(
         config, StorageManager(str(tmp_path / "data")),
         console=Console(file=StringIO()),
+        posts_dir=tmp_path / "docs" / "_posts",
     )
     items = [
         ContentItem(

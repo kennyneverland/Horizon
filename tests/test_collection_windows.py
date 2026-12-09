@@ -31,7 +31,9 @@ def test_config_stores_a_nonpositive_window_without_checking():
 
 
 @pytest.mark.parametrize("hours", ["0", "-1"])
-def test_cli_rejects_nonpositive_hours_at_the_boundary(hours, monkeypatch, capsys):
+def test_cli_rejects_nonpositive_hours_at_the_boundary(hours, monkeypatch, capsys, tmp_path):
+    # main() 会在参数校验后调 refresh_mainline("data")，不 chdir 就写仓库快照
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr("sys.argv", ["horizon", "--hours", hours])
     monkeypatch.setattr(cli, "print_banner", lambda: None)
     monkeypatch.setattr(cli, "configure_logging", lambda *args, **kwargs: None)
@@ -54,7 +56,8 @@ def test_cli_rejects_nonpositive_hours_at_the_boundary(hours, monkeypatch, capsy
     assert "hours must be greater than 0" in capsys.readouterr().err
 
 
-def test_cli_rejects_a_nonpositive_configured_window(monkeypatch, capsys):
+def test_cli_rejects_a_nonpositive_configured_window(monkeypatch, capsys, tmp_path):
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr("sys.argv", ["horizon"])
     monkeypatch.setattr(cli, "print_banner", lambda: None)
     monkeypatch.setattr(cli, "configure_logging", lambda *args, **kwargs: None)

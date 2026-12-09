@@ -12,31 +12,58 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 
-DATA_DIR = ROOT / "data"
-_WATCHED = ("analysis", "morning_history", "news_pool")
+_WATCHED = (
+    "data/analysis",
+    "data/morning_history",
+    "data/news_pool",
+    "docs/_posts",
+    "data/member_profiles",
+)
+_WATCHED_FILES = (
+    "data/mainline_snapshot.json",
+    "log/mainline_unresolved.json",
+)
 
 
 def _data_snapshot() -> set:
     snapshot = set()
     for name in _WATCHED:
-        directory = DATA_DIR / name
+        directory = ROOT / name
         if directory.is_dir():
             snapshot |= {
                 name + "/" + entry.name for entry in directory.iterdir() if entry.is_file()
             }
+    for rel in _WATCHED_FILES:
+        path = ROOT / rel
+        if path.is_file():
+            stat = path.stat()
+            snapshot.add(rel + " " + str(stat.st_size) + " " + str(stat.st_mtime_ns))
+        else:
+            snapshot.add(rel + " absent")
     return snapshot
 
 
 @pytest.fixture(autouse=True)
 def guard_repo_data_dir():
     # 护栏：测试不许在仓库 data/ 下留新文件。
-    # analysis / morning_history / news_pool 三处埋点一度直接写 _REPO_ROOT，
-    # 跑一次测试就在真实仓库留下当天的档案。埋点必须走 storage.data_dir，
+    # data 三处埋点与 docs/_posts 都曾写死 _REPO_ROOT， 三处埋点一度直接写 _REPO_ROOT，
+    # 跑一次测试就在真实仓库留下当天的档案。路径必须可注入，
     # 测试传临时目录才隔离得住。
     before = _data_snapshot()
     yield
     leaked = sorted(_data_snapshot() - before)
     assert not leaked, (
-        "测试在仓库 data/ 下新建了文件，说明写入路径绕过了 storage.data_dir："
+        "测试新建或覆盖了仓库里的运行产物，说明写入路径没走可注入的目录："
         + ", ".join(leaked)
     )
+
+
+@pytest.fixture(autouse=True)
+def isolate_member_cache(tmp_path, monkeypatch):
+    # 成员画像缓存与题材退役计数默认落在 data/member_profiles（相对 cwd），
+    # 测试不注入就会写进真实仓库；这里统一指到临时目录。
+    from src.processing import ashare_themes, member_profile
+
+    cache = tmp_path / "member_profiles"
+    monkeypatch.setattr(ashare_themes, "MEMBERS_CACHE_DIR", cache)
+    monkeypatch.setattr(member_profile, "CACHE_DIR", cache)

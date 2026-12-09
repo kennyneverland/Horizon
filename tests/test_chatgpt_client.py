@@ -216,6 +216,10 @@ def test_chatgpt_drives_classification_scoring_enrichment_and_digest(tmp_path, m
     from src.processing import ProfileRegistry
     from src.storage.manager import StorageManager
 
+    from src.processing import ashare_themes, member_profile
+
+    monkeypatch.setattr(member_profile, "CACHE_DIR", tmp_path / "member_profiles")
+    monkeypatch.setattr(ashare_themes, "MEMBERS_CACHE_DIR", tmp_path / "member_profiles")
     profiles = ProfileRegistry.load(Path(__file__).resolve().parents[1] / "profiles", "tech-news")
     replies = iter([
         {"profile": "tech-blog", "confidence": 0.95, "reason": "Engineering article"},

@@ -41,7 +41,8 @@ def test_scripts_dir_not_inserted_first():
 def test_posts_dir_anchored_to_repo_root():
     text = ORCHESTRATOR.read_text(encoding="utf-8")
     assert "_REPO_ROOT = Path(__file__).resolve().parents[1]" in text
-    assert 'posts_dir = _REPO_ROOT / "docs" / "_posts"' in text
+    assert 'self.posts_dir = (' in text
+    assert 'Path(posts_dir) if posts_dir else _REPO_ROOT / "docs" / "_posts"' in text
     assert 'posts_dir = Path("docs/_posts")' not in text, "不得再押当前工作目录"
 
 
