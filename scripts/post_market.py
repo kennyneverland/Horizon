@@ -5525,12 +5525,32 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not args.date:
         now = datetime.now(timezone(timedelta(hours=8)))
         if now.hour < 15:
+            # 盘前跑起来，说明这是被 GitHub 延迟的兜底 cron，不是准点那次。
+            #
+            # 2026-12-09 07:24 就是这样：UTC 12:00 的 schedule 在队列里压了
+            # 11 个半小时。那次直接拒跑，等于兜底在最需要它的时候变哑弹——
+            # Worker 挂了的时候，晚报当天就真没了。
+            #
+            # 所以不拒跑，改成「认领前一天」：补发上一个工作日，
+            # 而不是拿昨天的数硬出一份今天的。准点那次（18:30 / 20:00）
+            # 走的是 hour >= 15 这条路，不受影响。
+            back = (now - timedelta(days=1)).date()
+            while back.weekday() >= 5:
+                back -= timedelta(days=1)
+            args.date = back.strftime("%Y-%m-%d")
             print(
-                f"post-market refused: {now:%H:%M} is before the close; "
-                "a delayed schedule must not build a brief from yesterday's data",
+                f"late run at {now:%Y-%m-%d %H:%M}; backfilling {args.date} "
+                "instead of building today's brief before the close",
                 file=sys.stderr,
             )
-            return 3
+            # 前一天已经出过稿就不重写：准点那次很可能已经成功了。
+            existing = Path(args.out_dir) / f"{args.date}.html"
+            if existing.exists():
+                print(
+                    f"backfill skipped: {existing} already exists",
+                    file=sys.stderr,
+                )
+                return 0
     if not args.ignore_holiday:
         closed, reason = _closed(today)
         if closed:
