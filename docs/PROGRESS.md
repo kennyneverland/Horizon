@@ -3255,3 +3255,47 @@ head = labels["asia_open"] if rows else labels["asia_closed"]
 - 诊断日志里 `closed = ...` 列了哪几个市场，以及那条早报的触发时间。
 - 若确认是「跑在开盘前」，该修的是取数时机，不是休市判断。
 - `_save_closed` 为什么没写出文件，看新的堆栈。
+
+### 2026-12-09 07:25 「休市提示」到底是谁发的
+
+用户收到设备通知：**`Kenny's Horizon 12月9日 休市提示`**，时间 `2026-12-09 07:25:20`。
+
+**不是早报。** 早报那份日志是 09:04–09:42，五个亚太市场全有报价，正文里「休市」0 次。
+
+**是晚报脚本**：`scripts/post_market.py:5450`
+
+```python
+title = f"Kenny's Horizon {_stamp(day)} 休市提示"
+```
+
+走的是 `_publish_closed()`。判定在 `_closed()`（5353 行），它只认一件事：
+`session.opened(day)`——**东财涨停池当天有没有数**。
+
+**盘前那口池子必然是空的**，`qdate` 取回来停在上一交易日，`opened()` 就返回
+`False`（休市）。所以 07:25 跑晚报，必然得出「今天休市」。
+
+**这是判定本身缺时间维度**：`opened()` 的语义是「那天交易过没有」，适合收盘后问；
+盘前问它，答案永远是「没有」。
+
+**修法（`5e1144b`）**：`_closed()` 开头加一道闸——`day` 等于今天且北京时间
+小时数小于 15 时，直接返回「非休市」，打一行
+`closed check skipped for <day>: HH:MM is before the close`，不取数、不推送。
+用 `--date` 补历史时不受影响。
+
+**还没查清的**：07:25 是谁触发的。仓库里没有任何 07:25 的 cron：
+
+| workflow | cron（UTC） | 北京 |
+| --- | --- | --- |
+| post-market | `0 12 * * 1-5` | 20:00 |
+| daily-summary | `20 2 * * *` | 10:20（兜底，准点是 Worker 09:02） |
+
+所以只能是 Cloudflare Worker 的 `workflow_dispatch`，或者有人手动触发。
+**需要 Worker 的代码或 Cron 配置才能定位**。
+
+**当天上午的另一处修正**：`_asia_line` 在 `rows` 为空时不再印「亚太今日休市」
+（`c0f36da`）；`data/asia_closed` 补进 `daily-summary.yml` 的提交列表，
+否则晚报读不到早报写的凭据。
+
+**教训**：标题里带日期的推送，先搜那个标题字符串。这次绕了三圈——先怀疑
+早报正文、再怀疑卡片摘要、再怀疑 Worker，其实 `grep 休市提示` 一次就到位。
+本地工具间歇不可用时切到 GitHub 连接器读文件也能查，不必停下来等。
