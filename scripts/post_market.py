@@ -5360,6 +5360,20 @@ def _closed(day: str) -> tuple:
     问不到（网络、限流）时不下结论：晚报多印一份的代价，比在交易日漏掉整份
     晚报小得多。所以 ``None`` 按开市处理，日志留一行。
     """
+    # 收盘前不判休市。
+    #
+    # 这条闸只看「东财涨停池当天有没有数」，而盘前那口池子必然是空的，
+    # 取回来的 qdate 停在上一交易日——那不是「今天没开市」，是「今天还没开」。
+    # 2026-12-09 07:25 晚报被提前触发，就是这样把 12-09 判成休市，
+    # 推了一条「Kenny's Horizon 12月9日 休市提示」。
+    # 晚报是收盘后的产品，15:00 之前根本不该走到这个判断。
+    now = datetime.now(timezone(timedelta(hours=8)))
+    if day == now.strftime("%Y-%m-%d") and now.hour < 15:
+        print(
+            f"closed check skipped for {day}: {now:%H:%M} is before the close",
+            file=sys.stderr,
+        )
+        return False, ""
     try:
         state = session.opened(day)
     except Exception as exc:  # noqa: BLE001 - 判不出来就照常出稿
