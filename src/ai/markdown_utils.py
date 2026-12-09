@@ -229,6 +229,11 @@ def _drop_tag_blocks(value: str) -> str:
     goes: the heading line plus the non-blank lines under it, stopping at the
     first blank line. A blank line immediately after the heading means the tag
     list was already separated, and nothing else is swallowed.
+
+    This must run before ``_SOFT_BREAK_RE`` expands lone newlines: that step
+    turns ``**标签**\\n内容`` into two paragraphs, the blank line then ends the
+    block early, and the tags survive — which is exactly what happened on
+    2026-12-09 when this ran last.
     """
     out: list[str] = []
     skipping = False
@@ -280,6 +285,7 @@ def clean_app_summary_markdown(value: str) -> str:
         lambda match: _render_ranked_entry(match, url_by_title), value
     )
     value = _promote_toc_sections(value)
+    value = _drop_tag_blocks(value)
     value = _SOFT_BREAK_RE.sub("\n\n", value)
     value = _promote_body_paragraphs(value)
-    return _drop_tag_blocks(value)
+    return value
