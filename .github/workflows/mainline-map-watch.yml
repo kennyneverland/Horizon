@@ -77,6 +77,6 @@ jobs:
           git commit \
             -m "chore(mainline): auto-map new matrix rows" \
             -m "scripts/maintain_mainline_map.py --apply" \
-            -m "rules R1 exact / R2 contains / R3 members>=0.60 / R4 low_conf 0.30-0.60"
+            -m "rules: mainline_resolve.edges_for_row (name/alias/inner/contains/members)"
           git pull --no-rebase origin main
           git push origin main
