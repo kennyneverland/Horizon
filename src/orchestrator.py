@@ -525,7 +525,7 @@ class HorizonOrchestrator:
                 write_analysis_log(
                     analyzed_items,
                     self.config.processing.profile_settings,
-                    _REPO_ROOT / "data" / "analysis",
+                    self.storage.data_dir / "analysis",
                     default_profile=self.config.processing.default_profile,
                     console=self.console,
                 )
@@ -578,7 +578,7 @@ class HorizonOrchestrator:
                 from .processing.morning_history import write_morning_history
                 write_morning_history(
                     important_items,
-                    _REPO_ROOT / "data" / "morning_history",
+                    self.storage.data_dir / "morning_history",
                     today=today,
                     analyzed=len(analyzed_items),
                     console=self.console,
@@ -593,7 +593,7 @@ class HorizonOrchestrator:
                 from .processing.news_pool import write_news_pool
                 write_news_pool(
                     analyzed_items,
-                    _REPO_ROOT / "data" / "news_pool",
+                    self.storage.data_dir / "news_pool",
                     today=today,
                     analyzed=len(analyzed_items),
                     console=self.console,
