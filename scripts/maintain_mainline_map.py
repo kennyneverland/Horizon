@@ -3,14 +3,18 @@
 
 设计原则（2026-12-06 用户拍定）：不靠人眼看像不像，靠可复现的规则。
 
-入表规则：
-  R0  行名带括号时，括号内与括号外都当别名参与字面匹配
-      （数字经济(量子科技) → 别名 数字经济 / 量子科技）
-  R1  别名 == 题材名                          -> 挂，conf 1.00
-  R2  别名 ⊂ 题材名（军工 ⊂ 军工电子）           -> 挂，conf 0.90
-  R3  线的成员落在该题材里的比例 >= 0.60        -> 挂，conf = 该比例
-  R4  比例 0.30~0.60                           -> 挂但打 low_conf，进观察名单
-  R5  其余                                    -> 不挂
+判定不在这里：全部交给 src/processing/mainline_resolve.py 的 edges_for_row，
+本脚本只负责编排（算占用、写表、留观察名单）。2026-12-09 之前这里自有一套
+R1~R4，和运行时的 name/alias/prior 分层对不上：同一行「地产链(房地产)」，
+这里判 4 条，运行时靠别名表能挂 5 条，写进表的边和早报实际用的边不同源。
+
+edges_for_row 的分层（强到弱）：
+  name     主名归一后相等                      conf 1.00
+  alias    data/mainline_alias.json 人工确认    conf 1.00
+  inner    行名括号内是一个题材                  conf 0.95
+  contains 行名是题材名的一部分（核电→核能核电）  conf 0.90
+  members  线的成员落在该题材里的比例            conf = 该比例
+tier >= 1 视为 strong 写表；tier 0（比例 0.30~0.60）只进观察名单。
 
 R3 的方向是「线的成员有多少在该题材里」，不是反过来：
   固态电池线 40 家全在电池化学品里 -> 1.00，挂上（对）
@@ -33,85 +37,33 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from src.processing.mainline_resolve import (  # noqa: E402
+    edges_for_row, line_fingerprint, load_aliases, row_keys,
+)
+
 SNAP = os.path.join(ROOT, 'data', 'mainline_snapshot.json')
 HIST = os.path.join(ROOT, 'log', 'mainline_lines_history.json')
 MAP = os.path.join(ROOT, 'data', 'mainline_map.json')
 POOL = os.path.join(ROOT, 'data', 'theme_pool', 'pool.json')
 PEND = os.path.join(ROOT, 'log', 'mainline_map_pending.json')
 
-OV_STRONG = 0.60
-OV_WEAK = 0.30
+def run_for_line(line, themes, taken, anchored, aliases_doc):
+    """该行能挂的题材，去掉已被别的行占用的那些。
 
-
-def aliases(line):
-    """行名及其括号内/外变体，长名在前。"""
-    out = [line]
-    for lp, rp in (('(', ')'), ('（', '）')):
-        if lp in line and rp in line:
-            head, tail = line.split(lp, 1)
-            inner = tail.rsplit(rp, 1)[0]
-            for piece in (head.strip(), inner.strip()):
-                if piece and piece not in out:
-                    out.append(piece)
-    return out
-
-
-def codes_of(obj):
-    out = set()
-    for m in (obj or {}).get('members') or []:
-        c = str(m.get('code') or '').strip()
-        if len(c) == 6:
-            out.add(c)
-    return out
-
-
-def line_members(line, themes, anchored):
-    """线自身的成员指纹：优先同名/别名题材，其次已挂题材并集。"""
-    for al in aliases(line):
-        if al in themes:
-            c = codes_of(themes.get(al))
-            if c:
-                return c, 'pool:' + al
-    acc = set()
-    for t in anchored:
-        acc |= codes_of(themes.get(t))
-    return acc, ('anchored' if acc else 'none')
-
-
-def decide(line, name, themes, lc, alts):
-    """返回 (conf, rule) 或 (0, None)。"""
-    for al in alts:
-        if al == name:
-            return 1.0, 'R1_exact'
-    for al in alts:
-        if al in name:
-            return 0.90, 'R2_contains'
-    if not lc:
-        return 0.0, None
-    tc = codes_of(themes.get(name))
-    if not tc:
-        return 0.0, None
-    ratio = len(tc & lc) / float(len(lc))
-    if ratio >= OV_STRONG:
-        return round(ratio, 3), 'R3_members'
-    if ratio >= OV_WEAK:
-        return round(ratio, 3), 'R4_low_conf'
-    return 0.0, None
-
-
-def run_for_line(line, themes, taken, anchored):
-    lc, src = line_members(line, themes, anchored)
-    alts = aliases(line)
-    rows = []
-    for name in themes:
-        if name in taken:
-            continue
-        conf, rule = decide(line, name, themes, lc, alts)
-        if not conf:
-            continue
-        rows.append({'theme': name, 'conf': conf, 'rule': rule})
-    rows.sort(key=lambda r: (-r['conf'], r['theme']))
-    return rows, src, len(lc)
+    判定交给 edges_for_row，这里只做编排：维护占用集合、把结果摊成打印用的
+    形状。占用是全局状态（一个题材只能挂一行），所以过滤留在这一层。
+    """
+    fingerprint, src = line_fingerprint(line, themes)
+    prior = {'lines': {line: sorted(anchored)}} if anchored else None
+    rows = [
+        {'theme': r['theme'], 'conf': r['conf'], 'rule': r['via'], 'tier': r['tier']}
+        for r in edges_for_row(line, themes, aliases_doc, prior)
+        if r['theme'] not in taken
+    ]
+    return rows, src, len(fingerprint)
 
 
 def main(argv):
@@ -125,6 +77,9 @@ def main(argv):
     cur = json.load(io.open(MAP, encoding='utf-8'))
     themes = pool['themes']
     lines = cur['lines']
+    aliases_doc = load_aliases(os.path.join(ROOT, 'data', 'mainline_alias.json'))
+    if not aliases_doc:
+        print('[warn] data/mainline_alias.json 读不到，人工确认的边这次不参与判定')
 
     taken = set()
     for items in lines.values():
@@ -132,9 +87,9 @@ def main(argv):
 
     if one:
         anchored = set(lines.get(one) or [])
-        rows, src, n = run_for_line(one, themes, taken, anchored)
-        print('=== %s   aliases=%s   fingerprint=%s(%d codes)   candidates %d' % (
-            one, aliases(one), src, n, len(rows)))
+        rows, src, n = run_for_line(one, themes, taken, anchored, aliases_doc)
+        print('=== %s   keys=%s   fingerprint=%s(%d codes)   candidates %d' % (
+            one, row_keys(one), src, n, len(rows)))
         if src == 'none':
             print('    [池中无同名/别名题材、表里也无已挂题材，只能靠 R1/R2 字面命中]')
         for r in rows[:30]:
@@ -164,9 +119,9 @@ def main(argv):
     total_new = 0
     for line in unmapped:
         anchored = set(lines.get(line) or [])
-        rows, src, n = run_for_line(line, themes, taken, anchored)
-        strong = [r for r in rows if r['rule'] in ('R1_exact', 'R2_contains', 'R3_members')]
-        weak = [r for r in rows if r['rule'] == 'R4_low_conf']
+        rows, src, n = run_for_line(line, themes, taken, anchored, aliases_doc)
+        strong = [r for r in rows if r['tier'] >= 1]
+        weak = [r for r in rows if r['tier'] == 0]
         hot = sum(1 for v in hist['lines'].get(line, {}).values() if v)
         print('')
         print('--- %-22s hot %d/%d  fp=%s(%d)  strong %d  weak %d' % (

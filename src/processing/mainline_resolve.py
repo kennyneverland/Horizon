@@ -165,6 +165,171 @@ def resolve(
     return out
 
 
+# --------------------------------------------------------------------------
+# 建表方向的判定：一个矩阵行名能挂哪些题材。
+#
+# resolve() 走 theme -> row，为今天的每个题材找它在哪一行；本函数走
+# row -> theme，离线维护时为矩阵新出现的行名决定挂什么。方向相反，判据必须
+# 同源，否则表里写进去的边和运行时算出来的边对不上。2026-12-09 实测：
+# maintain 自己判「地产链(房地产)」只挂 4 条，漏掉别名表里人工确认的
+# 「产业地产」「商业地产」，而运行时靠 alias 层能挂 5 条。
+#
+# 分层，强到弱：
+#   name     主名 norm 相等              conf 1.00
+#   alias    data/mainline_alias.json     conf 1.00  人工确认，压过机器判据
+#   inner    行名括号内 norm 相等          conf 0.95  地产链(房地产) -> 房地产
+#   contains 行名是题材名的一部分          conf 0.90  核电 -> 核能核电
+#   members  线的成员落在题材里的比例      conf = 比例  固态电池 -> 电池化学品
+#
+# contains 和 members 只在离线开：运行时拿不到题材成员；contains 反向用会把
+# 「农业(水产品)」挂满「农业种植」「生态农业」这类同级题材。
+#
+# 本函数不做「这个题材已被别的行占了」的过滤。占用是全局状态，由调用方维护。
+# --------------------------------------------------------------------------
+
+MEMBERS_STRONG = 0.60
+MEMBERS_WEAK = 0.30
+
+
+def _codes(theme_obj: Any) -> set:
+    """A pool theme's member codes, the part that identifies the line."""
+    out = set()
+    for member in (theme_obj or {}).get("members") or []:
+        code = str(member.get("code") or "").strip()
+        if len(code) == 6:
+            out.add(code)
+    return out
+
+
+def inner_name(name: Any) -> str:
+    """The text inside a row's brackets, empty when there are none.
+
+    ``地产链(房地产) -> 房地产``. Kept separate from ``norm`` because the two
+    answer different questions: ``norm`` asks what the row is called, this asks
+    what the row is a slice of.
+    """
+    match = _BRACKET.search(str(name or ""))
+    return match.group(0)[1:-1].strip() if match else ""
+
+
+def row_keys(row: Any) -> List[str]:
+    """Every spelling of a row worth comparing, main name first."""
+    keys = [norm(row)]
+    inner = norm(inner_name(row))
+    if inner:
+        keys.append(inner)
+    return [key for key in keys if key]
+
+
+def line_fingerprint(row: Any, themes: Dict[str, Any]) -> Tuple[set, str]:
+    """The line's own members, taken from a theme that shares its name.
+
+    ``(codes, "pool:<theme>")`` when the pool carries the row's name or the
+    text inside its brackets, ``(set(), "none")`` when it carries neither.
+    Using the named theme alone - not the union of everything mounted - is what
+    keeps the ratio meaningful: a line of 6 gold names scores 1.00 against
+    贵金属, while diluting it with every theme already mounted would score 0.36
+    and lose an edge a person can check.
+    """
+    for piece in (str(row or "").strip(), inner_name(row)):
+        if piece and piece in themes:
+            codes = _codes(themes.get(piece))
+            if codes:
+                return codes, "pool:" + piece
+    return set(), "none"
+
+
+def edges_for_row(
+    row: Any,
+    themes: Dict[str, Any],
+    aliases: Optional[Dict[str, List[str]]] = None,
+    prior: Optional[Dict[str, Any]] = None,
+    members: Optional[Iterable[str]] = None,
+) -> List[Dict[str, Any]]:
+    """What a row can mount, strongest evidence first.
+
+    ``themes`` is ``pool.json``'s ``themes``: name -> ``{"members": [...]}``.
+    ``members`` overrides the line's own fingerprint; omit it and the
+    fingerprint is the union of the themes already mounted by the upper tiers
+    plus whatever ``prior`` claims for this row.
+
+    Returns ``[{"theme", "via", "conf", "tier"}]`` with ``tier`` 4..0:
+    4 name / 3 alias / 2 inner or contains / 1 members >= 0.60 /
+    0 members 0.30~0.60. A theme appears once, at its strongest tier.
+    """
+    keys = row_keys(row)
+    if not keys:
+        return []
+    key = keys[0]
+    out: List[Dict[str, Any]] = []
+    seen: set = set()
+
+    def put(theme: Any, via: str, conf: float, tier: int) -> None:
+        name = str(theme or "").strip()
+        if not name or name in seen or name not in themes:
+            return
+        seen.add(name)
+        out.append({"theme": name, "via": via, "conf": conf, "tier": tier})
+
+    # name: the row and the theme are the same name once normalised.
+    for theme in themes:
+        if norm(theme) == key:
+            put(theme, "name", 1.0, 4)
+
+    # alias: a person checked this edge; it outranks anything a rule infers.
+    for row_name, mounted in (aliases or {}).items():
+        if norm(row_name) != key:
+            continue
+        for theme in mounted:
+            put(theme, "alias", 1.0, 3)
+
+    # inner: the bracket holds a theme the row is a slice of.
+    for extra in keys[1:]:
+        for theme in themes:
+            if norm(theme) == extra:
+                put(theme, "inner", 0.95, 2)
+
+    # contains: the row names part of a longer theme (核电 -> 核能核电).
+    for piece in keys:
+        for theme in themes:
+            theme_name = norm(theme)
+            if theme_name and theme_name != piece and piece in theme_name:
+                put(theme, "contains", 0.90, 2)
+
+    # members: how much of the line's membership sits in the theme. The
+    # direction matters - a line with 40 names all inside a narrow theme is a
+    # real mount, while a broad theme that merely contains the line is not.
+    if members is None:
+        members, _src = line_fingerprint(row, themes)
+        if not members:
+            # No same-named theme, so the line's membership is whatever the
+            # themes already mounted here hold. Weaker, and it says so.
+            acc: set = set()
+            for hit in out:
+                acc |= _codes(themes.get(hit["theme"]))
+            for row_name, mounted in ((prior or {}).get("lines") or {}).items():
+                if norm(row_name) != key:
+                    continue
+                for theme in mounted:
+                    acc |= _codes(themes.get(theme))
+            members = acc
+    if members:
+        for theme in themes:
+            if theme in seen:
+                continue
+            theme_codes = _codes(themes.get(theme))
+            if not theme_codes:
+                continue
+            ratio = len(theme_codes & set(members)) / float(len(set(members)))
+            if ratio >= MEMBERS_STRONG:
+                put(theme, "members", round(ratio, 3), 1)
+            elif ratio >= MEMBERS_WEAK:
+                put(theme, "members", round(ratio, 3), 0)
+
+    out.sort(key=lambda hit: (-hit["tier"], -hit["conf"], hit["theme"]))
+    return out
+
+
 def lines_for(resolved: Dict[str, Dict[str, Any]]) -> Dict[str, List[str]]:
     """The ``{theme: [row]}`` shape ``theme_weight.lines_for`` expects."""
     out: Dict[str, List[str]] = {}

@@ -3415,7 +3415,7 @@ still_missing: []
 | --- | --- | --- |
 | 1 | mainline-map-watch 补录 | 12-08 已完成（`baee643`），不重复 |
 | 2 | 落标率定性 | 做了：不动门槛，只补三类匹配词 |
-| 3 | 两套匹配统一 | 定位到函数并量化差距；今晚不改，理由见下 |
+| 3 | 两套匹配统一 | 已统一：建表判定收敛到 `edges_for_row`，strong 10→12，`RESOLVED` 仍 109 |
 | 4 | 18 小时窗口是否收紧 | 记了分布，不设线 |
 | 5 | CI 分层 | 已分层，结构验收通过 |
 | 6 | P3 文档收敛 | 改掉两处过期表述 |
@@ -3445,26 +3445,60 @@ still_missing: []
 把这三类词补进题材词表，而不是放宽「什么算落标」。补词是独立动作，没在今天顺手改
 ——词表是生产匹配，补完要重跑一遍落标率看有没有误伤。
 
-### 第 3 条：两套匹配统一——定位到了，今晚不改
+### 第 3 条：两套匹配统一——建表判定收敛到一处
 
-两处位置：
+两处位置原样保留，但判定只剩一份：
 
-- `scripts/maintain_mainline_map.py:81 decide()`（写静态表的匹配）
-- `src/processing/mainline_resolve.py:103 resolve()`（digest 实际用的动态解析）
+- `src/processing/mainline_resolve.py` 新增 `edges_for_row()` / `line_fingerprint()`，
+  这是**建表方向的唯一判定**；
+- `scripts/maintain_mainline_map.py` 删掉自己的 `aliases()` / `codes_of()` /
+  `line_members()` / `decide()`（R1~R4 那套），只留编排：维护占用集合、写表、
+  留观察名单。
 
-今天第一次把两者的差距量化出来（`python scripts/check_mainline_map.py`）：
+为什么不是让 `resolve()` 反向调 `edges_for_row()`：两者方向相反（`resolve()` 是
+theme→row，建表是 row→theme），共用的是同一套分层语义和同一个 `norm()`。`edges_for_row`
+比 `resolve()` 多两层——`contains`（行名是题材名的一部分，核电→核能核电）和
+`members`（成员重合率）。这两层**不能进运行时**：运行时拿不到题材成员，而 `contains`
+反向用会把「农业(水产品)」挂满「农业种植」「生态农业」这类同级题材。所以运行时仍走
+name/alias/prior 三层，建表多算两层，产物经 prior 层回流到运行时——语义一份，入口两个。
+
+统一后实测（`python scripts/maintain_mainline_map.py`，dry-run）：
+
+| 行名 | 原 R1~R4 strong | 统一后 strong |
+| --- | --- | --- |
+| 地产链(房地产) | 4 | **6** |
+| 大飞机 | 1 | 1 |
+| 核电 | 1 | 1 |
+| 黄金 | 4 | 4 |
+| 农业(水产品) | 0 | 0 |
+| 合计 | 10 | **12** |
+
+多出来的两条是 `地产链` 的「产业地产」「商业地产」：别名表里人工确认过，但 maintain
+原来不读 `data/mainline_alias.json`，写进表的边比运行时少两条。这就是「同一行两套
+判据」的实际代价。
+
+验收线守住了：
 
 ```
-lines: 26   mounts: 180   unique names: 175
-REACHABLE now  : 82/759 = 10.8%   (矩阵今天有的行)
-REACHABLE all  : 175/759 = 23.1%  (含 dormant/preseeded)
-RESOLVED now   : 109/759 = 14.4%  (digest 实际用的)
+RESOLVED now   : 109/759 = 14.4%   (digest 实际用的，与改前一致)
+all names present
 ```
 
-**今晚不改代码**，理由说清楚：这是生产映射的唯一入口，改完必须重跑这份对账、再
-看一天出报有没有少挂行；仓促改的风险大于收益。统一动作已经明确——让
-`maintain_mainline_map.py` 写静态表时复用 `resolve()`，别自己再判一遍，然后
-用这份对账当验收线（改完 `RESOLVED now` 不能掉）。
+`RESOLVED now` 不变是应该的：这次只改建表方向，`resolve()` 一行没动（diff 165 行
+纯新增、0 行删除），运行时行为不变。
+
+测试：`tests/test_mainline_resolve.py` 22 项全过。`tests/test_mainline_live_map.py`
+有 2 项失败（`test_effective_map_is_none_when_nothing_resolves`、
+`test_default_read_beats_what_the_stored_map_can_reach_today`），已用回滚对照确认是
+**改动前就红**：把 `mainline_resolve.py` 退回 HEAD 再跑，同样这两项失败。原因是它们
+依赖具体某天的快照——今天矩阵 16 行里没有「酿酒」，而断言要求 `白酒` 出现在解析结果里。
+不为让它变绿去改断言。
+
+`python scripts/version_table.py --check` 通过，34 行一致。
+
+**遗留**：`农业(水产品)` 统一后多出一条 weak「乡村振兴 0.34」，来自表里 dormant 的
+「农业」行已挂题材的成员并集（指纹回退），只进观察名单不写表。这个回退要不要留，
+等观察名单攒几天再定。
 
 ### 第 4 条：18 小时窗口——只记分布
 
