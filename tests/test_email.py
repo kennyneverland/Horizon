@@ -202,7 +202,7 @@ def test_send_daily_summary_does_not_link_unsafe_details_href(monkeypatch):
 
     assert 'href="javascript:alert(1)"' not in html_body
     assert "[click](javascript:alert(1))" not in text_body
-    assert "- click \\[me\\]\\(https://evil.example\\)" in text_body
+    assert "- click \\[me\\](https://evil.example)" in text_body
     assert "click [me](https://evil.example)" in html_body
 
 

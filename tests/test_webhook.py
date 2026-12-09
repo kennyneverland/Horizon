@@ -285,7 +285,7 @@ class TestWebhookMarkdownFormatting:
 
         assert "javascript:alert(1)" not in result
         assert "[click](javascript:alert(1))" not in result
-        assert "- click \\[me\\]\\(https://evil.example\\)" in result
+        assert "- click \\[me\\](https://evil.example)" in result
 
     def test_details_references_with_malformed_http_href_remain_plain_text(self):
         summary = """## Item
