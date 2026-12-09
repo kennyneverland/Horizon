@@ -273,3 +273,39 @@ python -c "import io;print(len([l for l in io.open('log/gate_shadow.jsonl',encod
 4. 映射靠自动 + 人工两条腿：name/alias 自动对，alias 表人工确认。不指望一次补齐。
 5. 判断映射是否生效，看**当天 snapshot 的行名能不能对上**，
    不看静态表里有没有这一行。静态表只供 `prior` 层。
+
+---
+
+## 十五、测试写真实仓库：路径必须可注入（2026-12-10）
+
+**现象**：跑完测试，工作区冒出 `data/analysis/20261210.jsonl`、
+`data/morning_history/2026-12-09.json`，内容只有 `first`、`second` 两条
+`example.com` 假新闻。继续查还发现测试覆盖了 `data/mainline_snapshot.json`、
+新增 `data/member_profiles/` 与 `log/mainline_unresolved.json`、往 `docs/_posts`
+写了假摘要页。
+
+**根因**：写盘路径分两种硬编码。一种写死 `_REPO_ROOT`（orchestrator 的三处埋点、
+`posts_dir`），一种用「相对 cwd 的模块常量」（`mainline.SNAPSHOT_PATH`、
+`ashare_themes.MEMBERS_CACHE_DIR`、`mainline_resolve.UNRESOLVED_PATH`）。
+测试传的是临时 `StorageManager`，但写入根本不读它，所以隔离失效。
+
+**为什么难发现**：`docs/_posts/*.md` 被 `.gitignore` 挡住，`git status` 干净不等于
+没写；而 `docs/` 正是 gh-pages 的 `publish_dir`，被忽略的产物照样会被发布。
+
+**规则**：
+
+1. 跑完测试先看 `git status`。`data/`、`docs/`、`log/` 下出现新文件，先当污染查，
+   不要当产物提交；被 `.gitignore` 覆盖的位置要单独 `dir` 一次。
+2. 任何写盘路径都要能从调用方注入。默认值可以锚定仓库根（Pages 发布需要），
+   但不得只有硬编码一条路；`self.storage.data_dir` 这类既有入口优先复用，
+   不要另起一份 `_REPO_ROOT / "data" / ...`。
+3. 判断「是不是我改红的」，用 `git show HEAD:<path>` 覆盖回旧版本重跑同一批用例，
+   别靠记忆或推测。本次 2 个 `test_enrichment_publication` 用例在 HEAD 上同样红，
+   差点被当成自己改坏。
+4. 护栏用 autouse fixture 比对测试前后的文件集合；只比对文件名抓不到「覆盖」，
+   `mainline_snapshot.json` 这类已存在文件要连 `size + mtime` 一起比。
+5. 契约测试与用例冲突时，先定契约再动。`posts_dir` 那条既要求锚定仓库根、
+   又有用例断言写临时目录——正解是「默认锚定 + 允许注入」，
+   不是为了让用例通过去改断言，也不是反过来把契约删掉。
+6. `uv run` 会改写 `uv.lock`。每次跑完 `git checkout -- uv.lock`，
+   否则提交里会混进与本次改动无关的 lock 变更。
