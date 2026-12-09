@@ -1042,12 +1042,20 @@ class DailySummarizer:
             return ""
         rows = asia.get("rows") or []
         closed = asia.get("closed") or []
-        # 两个列表都空 = 一个开盘价没拿到、也没拿到任何休市凭据，这是取数失败。
-        # 以前这种情形会走到下面的 head 选择，把标题写成「亚太今日休市」——
-        # 2026-12-09 就是这么错的：五个市场都开着，早报却推了一条休市通知。
-        if not rows and not closed:
+        # 一个开盘价都没有时，这一行不能印。
+        #
+        # 2026-12-09 早上就是这么错的：推送在开盘前发出，东京、首尔、台北、
+        # 香港的报价日期都还停在上一交易日，``closed`` 因此把五个市场全列了进去，
+        # 标题落到「亚太今日休市」——而那天五个市场全部正常开市。
+        #
+        # 「报价日期早于今天」只能说明该市场此刻还没有今日成交，
+        # 不能说明它今天不开市；而 ``rows`` 空就说明整条街都还没开。
+        # 两者都不是休市，所以整行不印，日志留现场。
+        if not rows:
             logger.warning(
-                "Asia line: no open prints and no closed list for %s; row skipped", date
+                "Asia line: no open prints for %s (closed=%s); row skipped",
+                date,
+                ",".join(str(item.get("name")) for item in closed) or "none",
             )
             return ""
         bits = [

@@ -154,7 +154,7 @@ jobs:
           # 完全一致。提交前先清一遍，让「行数 = 唯一键数」不依赖两个任务谁先跑。
           python3 scripts/gate_shadow.py --dedupe || echo "::warning::gate_shadow 去重失败"
           paths=""
-          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json log/gate_shadow.jsonl data/news_pool; do
+          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json log/gate_shadow.jsonl data/news_pool data/asia_closed; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ]; then
