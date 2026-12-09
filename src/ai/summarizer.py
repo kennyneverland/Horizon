@@ -1042,6 +1042,14 @@ class DailySummarizer:
             return ""
         rows = asia.get("rows") or []
         closed = asia.get("closed") or []
+        # 两个列表都空 = 一个开盘价没拿到、也没拿到任何休市凭据，这是取数失败。
+        # 以前这种情形会走到下面的 head 选择，把标题写成「亚太今日休市」——
+        # 2026-12-09 就是这么错的：五个市场都开着，早报却推了一条休市通知。
+        if not rows and not closed:
+            logger.warning(
+                "Asia line: no open prints and no closed list for %s; row skipped", date
+            )
+            return ""
         bits = [
             f"{_escape_markdown(row['name'])} {row['last']:,.2f} {row['pct']:+.2f}%"
             for row in rows

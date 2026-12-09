@@ -378,8 +378,11 @@ def _save_closed(day: str, closed: List[Dict[str, str]]) -> None:
             json.dumps({"date": day, "closed": codes}, ensure_ascii=False, indent=1),
             encoding="utf-8",
         )
-    except Exception:  # noqa: BLE001 - 这只是给晚报的旁证
-        logger.warning("Asia open: could not save closed list for %s", day)
+    except Exception as exc:  # noqa: BLE001 - 这只是给晚报的旁证
+        # 2026-12-09 这个文件没落下来，而日志只有一行没有堆栈，查不出原因。
+        # 旁证写不了不影响早报，但必须留下能查的痕迹。
+        logger.warning("Asia open: could not save closed list for %s: %s", day, exc,
+                       exc_info=True)
 
 async def fetch_asia_open(
     today: Optional[str] = None, at: Optional[tuple[int, int]] = None
@@ -450,6 +453,19 @@ async def fetch_asia_open(
         if not rows and not closed:
             logger.warning("Asia open tape unavailable for %s; block skipped", today)
             return None
+        # 一个开盘价都没有，却有一批市场被标成休市：这是 2026-12-09 那次
+        # 「亚太今日休市」误报的形态。要么取数全断、只剩报价日期这一层，
+        # 要么这份早报跑在那些市场开盘之前——两种都不是真休市。
+        # 不改判断（没有证据前不调门槛），但把现场记下来。
+        if not rows:
+            logger.warning(
+                "Asia open %s: no open prints at all but %d markets dated older; "
+                "closed = %s. Check whether this run started before those sessions "
+                "opened, and whether the quote feeds failed.",
+                today,
+                len(closed),
+                "、".join(item["name"] for item in closed),
+            )
         logger.warning(
             "Asia open %s: %s%s",
             today,
