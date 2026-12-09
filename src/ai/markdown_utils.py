@@ -19,7 +19,11 @@ _ANCHOR_ID_RE = re.compile(
     r"<a\s+[^>]*id=[\"'][^\"']+[\"'][^>]*>\s*</a>", re.IGNORECASE
 )
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
-_MARKDOWN_SPECIAL_RE = re.compile(r"([\\`*_{}\[\]<>()#+!|])")
+# 括号不在转义集里：Markdown 只有 ``[文字](链接)`` 这种组合才有语法意义，
+# 孤立的圆括号本来就按字面渲染。转义它纯属多余，而代价很具体——2026-12-09
+# 的早报把「沪电股份(002463)」印成了「沪电股份\(002463\)」，反斜杠漏进正文。
+# ``[`` ``]`` 仍在集内，链接语法照样挡得住。
+_MARKDOWN_SPECIAL_RE = re.compile(r"([\\`*_{}\[\]<>#+!|])")
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
 _UNSAFE_MARKDOWN_URL_CHAR_RE = re.compile(r"[\s<>\[\]\\]")
 _SOFT_BREAK_RE = re.compile(r"(?<!\n)\n(?!\n)")
@@ -46,6 +50,10 @@ _SOURCE_LINE_RE = re.compile(
 _RANK_BADGES = {1: "\U0001F947", 2: "\U0001F948", 3: "\U0001F949"}
 _BODY_SKIP_PREFIXES = ("#", ">", "- ", "* ", "|", "<", "---")
 _BODY_SKIP_EXACT = ("**参考链接**", "**References**", "**标签**", "**Tags**")
+# 标签块按约定不印进正文。之前只是不给它加 blockquote 前缀，于是标签照旧
+# 留在页面上——2026-12-09 的评估把它记成「标签块仍在正文，未按约定隐藏」。
+# 隐藏等于不输出：Markdown 推送没有 CSS 可用，留着样式钩子也盖不住。
+_TAG_HEADINGS = ("**标签**", "**Tags**")
 _SAFE_URL_SCHEMES = {"http", "https", "mailto"}
 
 
@@ -148,10 +156,19 @@ def _collect_item_urls(value: str) -> Dict[str, str]:
 
 
 def _render_ranked_entry(match: re.Match, url_by_title: Dict[str, str]) -> str:
-    """Render one digest entry as a hot-list line with a rank badge."""
+    """Render one digest entry as a hot-list line with a rank badge.
+
+    The title is unescaped here because the table of contents is the one path
+    that never went through ``_strip_html_tags``: an entity like ``&#x27;``
+    survived all the way to the page, so 2026-12-09 printed
+    ``Heidi O&#x27;Neill`` in a headline. The raw form is still tried first
+    when resolving the article URL, because ``_collect_item_urls`` keys on the
+    un-decoded heading text.
+    """
     index = int(match.group("index"))
-    title = match.group("title")
-    url = url_by_title.get(title)
+    raw_title = match.group("title")
+    title = html.unescape(raw_title)
+    url = url_by_title.get(raw_title) or url_by_title.get(title)
     label = f"[**{title}**]({url})" if url else f"**{title}**"
     return (
         f"{_rank_badge(index)}{_rank_padding(index)}{label} "
@@ -203,6 +220,31 @@ def _promote_body_paragraphs(value: str) -> str:
     return head + "\n".join(out)
 
 
+def _drop_tag_blocks(value: str) -> str:
+    """Remove the tag list that follows each item.
+
+    The tag block is a styling hook for the web page, not reading material for
+    the chat card, and the standing rule is that it stays hidden. Dropping the
+    heading alone would leave the tags themselves behind, so the whole block
+    goes: the heading line plus the non-blank lines under it, stopping at the
+    first blank line. A blank line immediately after the heading means the tag
+    list was already separated, and nothing else is swallowed.
+    """
+    out: list[str] = []
+    skipping = False
+    for line in value.split("\n"):
+        stripped = line.strip()
+        if stripped in _TAG_HEADINGS:
+            skipping = True
+            continue
+        if skipping:
+            if not stripped:
+                skipping = False
+            continue
+        out.append(line)
+    return "\n".join(out)
+
+
 def clean_app_summary_markdown(value: str) -> str:
     """Flatten app-generated HTML snippets embedded in summary Markdown.
 
@@ -239,4 +281,5 @@ def clean_app_summary_markdown(value: str) -> str:
     )
     value = _promote_toc_sections(value)
     value = _SOFT_BREAK_RE.sub("\n\n", value)
-    return _promote_body_paragraphs(value)
+    value = _promote_body_paragraphs(value)
+    return _drop_tag_blocks(value)
