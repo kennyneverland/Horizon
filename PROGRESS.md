@@ -3200,3 +3200,58 @@ from ever starting`。当前第 52 行是 `shell: bash`，语法合法。
 **附带一条操作记录**：本地 `log/mainline_map_pending.json` 被先前 dry-run 改过，
 `git pull` 时报会被覆盖。用 `git checkout --` 丢弃本地改动后快进合并成功，
 没有用 `git stash`（stash 在本项目踩过坑，改动被暂存丢失）。
+
+### 2026-12-09 上午：早报误报「亚太今日休市」
+
+用户收到早报卡片，里面写了休市。12-09 是周三，A 股与亚太五个市场全部正常交易：
+`data/opening/20261209.json` 的 `fetched_at` 是 `2026-12-09T09:40:07+08:00`，
+`sealed_open` 16、`broken_open` 6，封板正常。
+
+**根因在 `src/ai/summarizer.py:1057`（修前）**：
+
+```python
+head = labels["asia_open"] if rows else labels["asia_closed"]
+```
+
+`rows` 是「拿到今日开盘价的亚太市场」。**只要一个都没拿到，标题就变成
+「亚太今日休市」**——把取数失败当成了市场休市。这是二分判断缺了第三个分支。
+
+**为什么 `rows` 会是空的**：`asia_open.py:432-438` 拿新浪的报价日期判休市，
+日期早于今天就算「今天没开市」。早报若跑在东京（北京 08:00）、首尔（08:00）、
+台北（09:00）、香港（09:30）开盘之前，报价日期自然还停在 12-08，于是全部被判休市。
+**具体是跑早了还是取数断了，这次没拿到日志，不能确认**。已加诊断日志，下次能看清。
+
+**同时发现两个落盘都没发生**：
+
+| 路径 | 预期 | 实际 |
+| --- | --- | --- |
+| `data/asia_closed/2026-12-09.json` | 早报写一份休市凭据给晚报 | 目录存在，**空** |
+| `data/morning_card/2026-12-09.json` | 卡片摘要片段（亚太行 + 要闻） | 目录存在，**空** |
+
+`asia_closed` 空的原因待查：`_save_closed` 在 `closed` 非空时应该写文件，
+而这次 `closed` 显然非空（否则不会印休市）。原来的 `except` 只打一行 warning、
+没有堆栈，查不出来。**已补 `exc_info=True`**。
+
+`morning_card` 空是连带的：`_cache_card_fragment(date, "asia", text)` 在 `_asia_line`
+末尾，`asia` 为 `None` 时提前 return，写不到。要闻那一半是另一个函数，也得单独看。
+
+**三处改动（`d7d8be8`）**：
+
+1. `_asia_line`：`rows` 与 `closed` 都为空时**直接不印这一行**，并留
+   `Asia line: no open prints and no closed list for <date>; row skipped`。
+2. `fetch_asia_open`：无开盘价但有一批市场被标休市时，打一行诊断日志，
+   记录是哪几个市场，并提示「可能是跑在开盘之前」。**不改判断逻辑**——
+   没证据前不调门槛，先看清楚。
+3. `_save_closed`：异常分支补 `exc_info=True`。
+
+**我的漏检**：12-08 夜我说「早报检查一切正常」，检查的是模块能否导入、
+`_save_closed` / `_cache_card_fragment` / `_cache_news_titles` 三个方法在不在、
+`DailySummarizer` 方法数 17 个、`_save_closed` 空日期不抛、YAML 能解析——
+**全是结构检查，没有一条验到「`rows` 为空时标题会变成什么」**。
+下次检查渲染类改动，要拿一个空输入跑一遍渲染，看输出长什么样，而不是只确认函数在。
+
+**待确认**（需要下一次早报日志）：
+
+- 诊断日志里 `closed = ...` 列了哪几个市场，以及那条早报的触发时间。
+- 若确认是「跑在开盘前」，该修的是取数时机，不是休市判断。
+- `_save_closed` 为什么没写出文件，看新的堆栈。
