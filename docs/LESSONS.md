@@ -307,5 +307,31 @@ python -c "import io;print(len([l for l in io.open('log/gate_shadow.jsonl',encod
 5. 契约测试与用例冲突时，先定契约再动。`posts_dir` 那条既要求锚定仓库根、
    又有用例断言写临时目录——正解是「默认锚定 + 允许注入」，
    不是为了让用例通过去改断言，也不是反过来把契约删掉。
-6. `uv run` 会改写 `uv.lock`。每次跑完 `git checkout -- uv.lock`，
-   否则提交里会混进与本次改动无关的 lock 变更。
+6. `uv run` 改写 `uv.lock` 时，先按第十六条分清是锁过期还是格式降级，
+   不要养成每次 `git checkout -- uv.lock` 的习惯——那会把真正的依赖变更一起抹掉。
+
+## 十六、锁文件 revision 比工具新，会被静默降级重写（2026-12-10）
+
+**现象**：每次 `uv run` 后 `uv.lock` 都变，`revision` 从 5 掉到 3，还删掉
+`brotli`/`h2`/`hpack`/`fake-useragent` 等包。手动还原，下次又出现。
+
+**两层原因，处置方向相反**：
+
+1. 锁已过期：`pyproject.toml` 写 `ddgs>=9.16.1`，锁里还是 9.10.0。这层该提交更新。
+2. 工具落后：仓库锁是 `revision = 5`，本机 uv 0.12.5 只认到 3，按自己的格式重写。
+   这层该升级工具。
+
+**判别**：`git show HEAD:uv.lock` 看第 2 行确认仓库格式；`uv lock --check` 报
+needs to be updated 是过期；连续两次 `uv lock`，第二次无变更就是一次性同步，
+每次都变才是持续冲突。
+
+**规则**：
+
+1. 锁被改写时先分清「依赖真变了」和「格式被降级」，前者提交、后者升级工具，
+   不能一律 `git checkout` 了事——那会把真正的依赖变更一起抹掉。
+2. 本机 uv 是 pip 装在 KuKu 沙箱 Python 环境里的，`uv self update` 不可用，
+   要用 `python -m pip install --upgrade uv`。
+3. 升级后必须验三件事：`uv lock --check` 通过、第二次 `uv lock` 无变更、
+   `uv run` 后 `git status` 只剩预期变更。
+4. 依赖升级会改变网络层行为（本次 `ddgs` 9.10.0->9.16.1、`primp` 1.0.0->2.0.2），
+   提交前要重跑全量测试，把新红与既有红分开。
