@@ -36,6 +36,32 @@ def _make_feed_client(feed_text: str) -> AsyncMock:
     return client
 
 
+def test_a_refused_feed_is_warned_about_not_silent(caplog) -> None:
+    """403 整源被拒此前只落进 failures 字典，日志里看不到是哪个源。
+
+    Tech in Asia 与 More Than Moore 长期 403，靠事后翻 failures 才发现整源没进来。
+    """
+    response = MagicMock()
+    response.status_code = 403
+    response.text = ""
+    response.raise_for_status.side_effect = httpx.HTTPStatusError(
+        "403 Forbidden",
+        request=httpx.Request("GET", "https://example.com/feed.xml"),
+        response=httpx.Response(403),
+    )
+    client = AsyncMock()
+    client.get.return_value = response
+    source = RSSSourceConfig(name="Tech in Asia", url="https://example.com/feed.xml")
+    scraper = RSSScraper([source], client)
+
+    with caplog.at_level(logging.WARNING):
+        result = asyncio.run(scraper.fetch(_SINCE))
+
+    assert "Tech in Asia" in result.failures
+    warned = [record.getMessage() for record in caplog.records]
+    assert any("Tech in Asia" in text and "403" in text for text in warned), warned
+
+
 def test_rss_ids_are_deterministic() -> None:
     client = _make_feed_client(_FEED)
     source = RSSSourceConfig(

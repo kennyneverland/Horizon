@@ -94,6 +94,13 @@ class RSSScraper(BaseScraper):
                 try:
                     return await self._fetch_feed(source, since)
                 except Exception as exc:
+                    if isinstance(exc, httpx.HTTPStatusError):
+                        # 整源被拒（403/404）此前只落进 failures 字典，日志里看不到
+                        # 是哪个源、什么状态码，只能靠事后翻 failures 才发现。
+                        logger.warning(
+                            "RSS feed %s refused with HTTP %d; excluded from this run",
+                            source.name, exc.response.status_code,
+                        )
                     failure = FetchResult()
                     failure.fail(source.name, exc)
                     return failure
