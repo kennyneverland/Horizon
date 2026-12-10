@@ -39,6 +39,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from .theme_key import normalize_theme_name
 from .ths_members import (
     M_SMALL_DENOM,
+    M_STAR_DENOM,
     concept_stats,
     judge as judge_level,
     resolve_concept,
@@ -239,7 +240,11 @@ def compute_streaks(
             # 不能拿 share 冒充——两者分母不同，混排会骗人。
             caliber = "industry"
             rate: Optional[float] = None
-            ok = count >= min_limit_up and share >= min_share_pct
+            # 冰点日分母小，2 家票就能以 5% 过关（12-04 农业、并购重组各 2 家 5.4%）。
+            # 全市场涨停不足 60 家时要求至少 3 家，别把「2 家票的偶然」当成题材走强。
+            # 这条只在冰点日起作用：M >= 40 时 2/M < 5%，2 家本来就被占比挡掉了。
+            floor = 3 if market_total and market_total < M_SMALL_DENOM else min_limit_up
+            ok = count >= floor and share >= min_share_pct
 
             slot = acc.setdefault(key, {"display": name, "series": []})
             slot["display"] = name  # 最新的名字优先，用作展示
@@ -258,9 +263,9 @@ def compute_streaks(
                     "board_pct_rel": rel,
                     "net": flow.get("net"),
                     # 行业口径印的是「占当日已归类涨停」。分母偏小时占比不可跨日
-                    # 比较，这里按全市场涨停家数打标，与 A 的 M>=60 同一条线。
+                    # 比较，这里按全市场涨停家数打标，线在 M_STAR_DENOM（40）。
                     "market_total": market_total,
-                    "share_comparable": market_total >= M_SMALL_DENOM,
+                    "share_comparable": market_total >= M_STAR_DENOM,
                 }
             )
 
@@ -396,7 +401,7 @@ def compute_streaks(
                     "net": None,
                     "market_total": day_market_total.get(day),
                     "share_comparable": (day_market_total.get(day) or 0)
-                    >= M_SMALL_DENOM,
+                    >= M_STAR_DENOM,
                 },
             )
             for day in doc_dates

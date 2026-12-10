@@ -36,7 +36,11 @@ STRENGTH_LEVELS = ("core", "related", "nominal", "unknown")
 C_RESONANCE = 0.10   # 概念内涨停率 >= 10%
 C_WATCH = 0.05       # 5% ~ 10% 记观察
 M_FLOOR = 8          # 家数下限，防止小概念靠低基数骗过比例
-M_SMALL_DENOM = 60   # 全市场涨停低于此数时，A 口径只作参考不作判据
+M_SMALL_DENOM = 60   # 全市场涨停低于此数时，行业口径准入要求至少 3 家
+# 星号是另一条线：只有分母小到 2 家票就能占 5% 时，占比才真的会骗人。
+# 2/M >= 5% 等价于 M <= 40，所以 40 是这条提示真正起作用的位置；
+# 按 60 标星会把多数交易日都标上，读者反而看不见异常日。
+M_STAR_DENOM = 40
 
 LEVEL_RESONANCE = "resonance"
 LEVEL_WATCH = "watch"
@@ -150,7 +154,7 @@ def concept_stats(
         "market_total": market_total,
         "in_concept_rate": (len(hit) / member_count) if member_count else 0.0,
         "market_share": (len(hit) / market_total) if market_total else 0.0,
-        "market_share_comparable": market_total >= M_SMALL_DENOM,
+        "market_share_comparable": market_total >= M_STAR_DENOM,
     }
 
 

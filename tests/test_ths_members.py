@@ -74,6 +74,13 @@ class TestConceptStats:
         assert st["market_share_comparable"] is False
         big = {f"6000{i:02d}" for i in range(5)} | {f"9999{i:02d}" for i in range(80)}
         assert tm.concept_stats("测试概念", doc, big)["market_share_comparable"] is True
+        # 边界锁在 M_STAR_DENOM=40：2/M >= 5% 等价于 M <= 40，40 是最后一档不可比
+        edge = {f"6000{i:02d}" for i in range(5)} | {f"9999{i:02d}" for i in range(34)}
+        assert tm.concept_stats("测试概念", doc, edge)["market_share_comparable"] is False
+        edge_ok = {f"6000{i:02d}" for i in range(5)} | {f"9999{i:02d}" for i in range(35)}
+        assert (
+            tm.concept_stats("测试概念", doc, edge_ok)["market_share_comparable"] is True
+        )
 
     def test_unknown_concept_returns_zero(self):
         st = tm.concept_stats("不存在的概念", _doc(_members(10)), {"600000"})

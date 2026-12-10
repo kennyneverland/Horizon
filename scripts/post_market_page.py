@@ -863,8 +863,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         if not r.get("latest_share_comparable")
     ]
     star_note = (
-        f"带 * 的占比：当日全市场涨停 {market_total} 家，不足 60 家，"
-        f"分母偏小，不可跨日比较。"
+        f"带 * 的占比：当日全市场涨停 {market_total} 家，家数偏少，不可跨日比较。"
         if starred and market_total
         else ""
     )
