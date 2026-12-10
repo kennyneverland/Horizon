@@ -644,6 +644,15 @@ class HorizonOrchestrator:
             except Exception as exc:  # noqa: BLE001 - 落盘失败不影响出报
                 self.console.print(f"[yellow]News pool skipped: {exc}[/yellow]")
 
+            # P1-12 口径对账：报告统计行写的 total 是 len(all_items)——抓取原始数，
+            # 在陈旧剔除（drop_stale_items）与跨源去重（merge_cross_source_duplicates）
+            # 之前；news_pool 记的「候选」是 analyzed_items。两个数不是同一时点，
+            # 差额 = 陈旧剔除 + 跨源去重 + 分析阶段剔除，本来就不该相等。
+            # 三个数一起打出来，下一份早报的日志就能逐项对上，再决定文案怎么改。
+            self.console.print(
+                f"   Counts: 抓取 {len(all_items)} | 去重后 {len(merged_items)} "
+                f"| 分析后 {len(analyzed_items)} | 入报 {len(important_items)}"
+            )
             for lang in self.config.ai.languages:
                 language_items = [
                     item for item in important_items
