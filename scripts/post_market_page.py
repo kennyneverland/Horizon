@@ -771,11 +771,22 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
                 f"占当日涨停 {row.get('latest_share_pct')}%{_share_star(row)} · "
             )
         else:
+            # 有成分表但太宽的概念，C 口径不适用（分母几百只，10% 要几十家涨停），
+            # 这里把原因写出来，别让读者以为是我们没去接成员表。
+            wide = row.get("latest_wide_concept")
+            if wide:
+                caliber_note = (
+                    f"（行业口径：同花顺「{_esc(wide)}」成分股 "
+                    f"{row.get('latest_wide_concept_members')} 只，规模过大，"
+                    f"概念内涨停率不适用）· "
+                )
+            else:
+                caliber_note = "（行业口径，暂无成分表）· "
             metric = (
                 f"涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
                 f"占当日已归类涨停 {row.get('latest_share_pct')}%"
                 f"{_share_star(row)} · "
-                f"（行业口径，暂无成分表）· "
+                f"{caliber_note}"
             )
         parts.append(
             "<li class='line'>"
@@ -877,10 +888,10 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"盘面连续走强的题材；新闻侧回查近 "
             f"{res.get('news_days')} 天候选池（{res.get('news_total')} 条），"
             f"看的是这条新闻讲的事能不能解释这个题材今天为什么涨。"
-            f"有同花顺成分表的题材按概念口径判：概念内涨停率＝概念内涨停家数 "
+            f"有同花顺成分表、且成分股不太多的题材按概念口径判：概念内涨停率＝概念内涨停家数 "
             f"÷ 该概念成分股数，分母固定，不受全市场涨停家数波动影响；"
-            f"其余题材暂无成分表，算不出概念内涨停率，判定看连续天数与新闻，"
-            f"占比按「占当日已归类涨停」列示。"
+            f"其余题材（没有成分表，或成分股过多、涨停率被摊薄到失真）算不出概念内涨停率，"
+            f"判定看连续天数与新闻，占比按「占当日已归类涨停」列示。"
             f"{star_note}"
         )
     counts = res.get("counts") or {}

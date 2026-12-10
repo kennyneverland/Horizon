@@ -46,6 +46,8 @@ data/mcp-secrets.json
 data/mcp-runs/
 data/x_cookies_*.json
 data/wechat_session.json
+# thsdk 登录后落在仓库根的会话凭据，不能入库
+account.session
 data/fundamentals/
 data/priority_themes.json
 data/theme_streak.json

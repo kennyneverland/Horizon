@@ -40,6 +40,7 @@ from .theme_key import normalize_theme_name
 from .ths_members import (
     M_SMALL_DENOM,
     M_STAR_DENOM,
+    N_MAX_FOR_C,
     concept_stats,
     judge as judge_level,
     resolve_concept,
@@ -163,6 +164,14 @@ def _themes_of_doc(
     return date, total, rows, strength, median, market_total
 
 
+def _member_count(members: Dict[str, Any], concept: Optional[str]) -> int:
+    """概念块里的成分股数；概念不存在返回 0。"""
+    if not concept:
+        return 0
+    block = (members or {}).get(concept) or {}
+    return int(block.get("member_count") or len(block.get("members") or []))
+
+
 def compute_streaks(
     docs: Iterable[Dict[str, Any]],
     *,
@@ -209,9 +218,20 @@ def compute_streaks(
             if name in _AGGREGATE_NAMES:
                 continue
             concept = resolve_concept(name, tmap) if tmap else None
+            concept_n = _member_count(members, concept) if concept in members else 0
+            # 概念过宽时 C 口径不适用（见 N_MAX_FOR_C）：分母太大，10% 线要几十家
+            # 同日涨停，现实里到不了，硬算只会让这条线永远「不共振」。
+            # 这种题材继续走行业口径，并在条目上留下概念名与规模，供页面说明。
+            concept_wide = bool(concept in members and concept_n > N_MAX_FOR_C)
             # 能映射到有成员表的概念、且当天有涨停代码：交给下面的概念扫描按 C 口径出结论，
             # 这里不再用 lianban 归类家数算一遍，否则同一条线会出现两个数。
-            if concept_ready and concept and concept in members and pools.get(date):
+            if (
+                concept_ready
+                and concept
+                and concept in members
+                and not concept_wide
+                and pools.get(date)
+            ):
                 continue
             # 去重：该题材是某概念的 lianban 别名（如「数字经济」之于「量子科技」），
             # 概念条目已覆盖同一批票时，行业口径不再重复出现。
@@ -266,6 +286,8 @@ def compute_streaks(
                     # 比较，这里按全市场涨停家数打标，线在 M_STAR_DENOM（40）。
                     "market_total": market_total,
                     "share_comparable": market_total >= M_STAR_DENOM,
+                    "wide_concept": concept if concept_wide else None,
+                    "wide_concept_members": concept_n if concept_wide else None,
                 }
             )
 
@@ -280,6 +302,11 @@ def compute_streaks(
                 block.get("member_count") or len(block.get("members") or [])
             )
             if not n_members:
+                continue
+            # 过宽的概念不走 C：分母太大，10% 线要几十家同日涨停，判出来永远是
+            # 「不共振」，还会把行业口径那条挤掉（行业侧见到有成员表就让位）。
+            # 交给行业口径，由它带出概念名与规模。
+            if n_members > N_MAX_FOR_C:
                 continue
             points: List[Dict[str, Any]] = []
             for doc in docs:
@@ -348,6 +375,8 @@ def compute_streaks(
                     "latest_share_pct": round(latest["share_pct"], 1),
                     "latest_share_comparable": latest["share_comparable"],
                     "latest_market_total": latest.get("market_total"),
+                    "latest_wide_concept": None,
+                    "latest_wide_concept_members": None,
                     "latest_in_concept_rate": round(latest["rate_pct"], 2),
                     "latest_board_pct": latest["board_pct"],
                     "latest_board_pct_rel": latest["board_pct_rel"],
@@ -402,6 +431,8 @@ def compute_streaks(
                     "market_total": day_market_total.get(day),
                     "share_comparable": (day_market_total.get(day) or 0)
                     >= M_STAR_DENOM,
+                    "wide_concept": None,
+                    "wide_concept_members": None,
                 },
             )
             for day in doc_dates
@@ -434,6 +465,8 @@ def compute_streaks(
                 "latest_share_pct": round(latest["share_pct"], 1),
                 "latest_share_comparable": latest.get("share_comparable"),
                 "latest_market_total": latest.get("market_total"),
+                "latest_wide_concept": latest.get("wide_concept"),
+                "latest_wide_concept_members": latest.get("wide_concept_members"),
                 "latest_in_concept_rate": None,
                 "latest_board_pct": latest["board_pct"],
                 "latest_board_pct_rel": latest["board_pct_rel"],
