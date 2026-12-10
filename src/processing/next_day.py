@@ -29,6 +29,7 @@ import re
 import urllib.request
 from datetime import date as _date
 from datetime import timedelta
+from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
 try:  # 包内导入
@@ -346,10 +347,63 @@ def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     return out
 
 
+# 前一日涨停票在关注题材里必须留下、排组末、标出来。这条规则早就写了，但只落在
+# 早报自己的选股闸门（``enricher._order_by_gain``）上；这一块读的是晚报页面，
+# 一条都没标。2026-12-10 的评估里，11 只关注票有 6 只前一日已涨停，全排在组首
+# 或组中，读者会当成今天的新推荐去追高。
+ZT_POOL_DIR = "zt_pool"
+
+
+def limit_up_marks(day: str, data_dir: Optional[Any] = None) -> Dict[str, int]:
+    """前一交易日涨停票 → 连板数。取不到就是空表，不猜。
+
+    ``data/zt_pool/<date>.json`` 是收盘后落盘的涨停池，早报在次日凌晨读它，
+    正好是「前一日涨停」的口径。文件缺失（新环境、非交易日）时返回空表，
+    渲染层退回不标注，而不是把全部票当成涨停。
+    """
+    if not day:
+        return {}
+    base = Path(data_dir) if data_dir else Path("data")
+    path = base / ZT_POOL_DIR / f"{day}.json"
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    marks: Dict[str, int] = {}
+    for row in document.get("rows") or []:
+        name = str(row.get("name") or "").strip()
+        if not name:
+            continue
+        try:
+            boards = int(row.get("boards") or 1)
+        except (TypeError, ValueError):
+            boards = 1
+        marks[name] = max(boards, 1)
+    return marks
+
+
+def _defer_limit_up(
+    names: List[str], roles: List[str], marks: Dict[str, int]
+) -> "tuple[List[str], List[str]]":
+    """涨停票挪到组末，其余保持晚报给的次序。
+
+    roles 与 names 一一对齐，重排必须带着走，否则「补涨」标注会挂到别人头上。
+    稳定排序：两组内部都保持原顺序。
+    """
+    pairs = list(zip(names, roles))
+    if not marks or not pairs:
+        return names, roles
+    cool = [(n, r) for n, r in pairs if n not in marks]
+    hot = [(n, r) for n, r in pairs if n in marks]
+    ordered = cool + hot
+    return [n for n, _ in ordered], [r for _, r in ordered]
+
+
 def cross(
     doc: Optional[Dict[str, Any]],
     morning_themes: Iterable[str],
     articles: Optional[Iterable[Any]] = None,
+    data_dir: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Cross the brief's buckets with the themes the digest actually matched.
 
@@ -360,19 +414,24 @@ def cross(
     being a one-way filter: a new line has to be able to appear.
     """
     themes = [str(t).strip() for t in morning_themes if str(t).strip()]
+    marks = limit_up_marks(str((doc or {}).get("_source_date") or ""), data_dir)
     rows: List[Dict[str, Any]] = []
     claimed: set[str] = set()
     for bucket in BUCKET_ORDER:
         for row in buckets(doc).get(bucket) or []:
             hit = [t for t in themes if _related(row["theme"], t)]
             claimed.update(hit)
+            names, roles = _defer_limit_up(
+                row["stocks"], row.get("roles") or [], marks
+            )
             rows.append(
                 {
                     "bucket": bucket,
                     "theme": row["theme"],
                     "badge": row["badge"],
-                    "stocks": row["stocks"],
-                    "roles": row.get("roles") or [],
+                    "stocks": names,
+                    "roles": roles,
+                    "limit_up": [marks.get(name, 0) for name in names],
                     "matched": hit,
                     "stories": len(hit),
                 }
@@ -451,6 +510,21 @@ def _watch_note(result: Dict[str, Any]) -> str:
     return "**观察点** " + "；".join(bits) + "。" + tail + "。"
 
 
+def _stock_cell(name: str, role: str, boards: int, tier: str) -> str:
+    """一只关注票的写法：补涨、前一日涨停、普通。
+
+    涨停标注紧跟在票名后面。只靠排到组末不够——一组常常只有三四只票，末尾
+    也是读者会读到位置，标注才是那句「这票昨天已经封板」的交代。
+    """
+    if role == "补涨":
+        return f"{name}（{tier}补涨）"
+    if boards > 1:
+        return f"{name}（昨涨停 {boards} 板）"
+    if boards:
+        return f"{name}（昨涨停）"
+    return name
+
+
 def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = None) -> str:
     """The 题材坐标 block: the brief's three buckets crossed with today's stories.
 
@@ -508,9 +582,11 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             names = row.get("stocks") or []
             roles = row.get("roles") or []
             roles = list(roles) + [""] * (len(names) - len(roles))
+            marks = list(row.get("limit_up") or [])
+            marks = marks + [0] * (len(names) - len(marks))
             tier = BUCKET_LABELS.get(bucket, bucket)
             stocks = "、".join(
-                (f"{n}（{tier}补涨）" if r == "补涨" else n) for n, r in zip(names, roles)
+                _stock_cell(n, r, b, tier) for n, r, b in zip(names, roles, marks)
             )
             if stocks:
                 parts.append(_cell(stocks))

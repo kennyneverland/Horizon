@@ -54,7 +54,46 @@ _BODY_SKIP_EXACT = ("**参考链接**", "**References**", "**标签**", "**Tags*
 # 留在页面上——2026-12-09 的评估把它记成「标签块仍在正文，未按约定隐藏」。
 # 隐藏等于不输出：Markdown 推送没有 CSS 可用，留着样式钩子也盖不住。
 _TAG_HEADINGS = ("**标签**", "**Tags**")
+# 未闭合的 details 块剥掉标签后只剩「标签」两个字，正文里不该留这一行。
+_TAG_WORDS = ("标签", "Tags")
 _SAFE_URL_SCHEMES = {"http", "https", "mailto"}
+# 漏网的 HTML 与 LaTeX 转义。2026-12-10 的评估仍报了两处：正文里出现
+# 「<details><summary>标签</summary>」这样的字面标签，以及「\(688820\)」这种
+# 反斜杠。前者是 details 块没被 _convert_details_to_markdown 认出来（summary
+# 里不是「标签」两个字，或者块被拆行），后者是模型按 LaTeX 习惯写的括号。
+# 两种都不该让读者看到，所以在 _drop_tag_blocks 之后统一兜一层。
+_RESIDUAL_TAG_RE = re.compile(
+    r"</?(?:details|summary|span|div|ul|ol|li|p|br|b|i|strong|em)\b[^>]*>",
+    re.IGNORECASE,
+)
+# 只还原圆括号。方括号的转义是安全边界：label 里的 \[me\] 一旦还原成
+# [me](url) 就是一个可点的链接，而 _escape_markdown_text 正是靠它挡住
+# 新闻标题里塞进来的链接。
+_LATEX_PAREN_RE = re.compile(r"\\([()])")
+# 只解引号类、&amp; 与不换行空格：正文里 &lt; 这种实体几乎不出现，全量
+# unescape 反而会把本该当文字显示的尖括号放回来，变成新标签。
+_ENTITY_RE = re.compile(
+    r"&#(?:[xX][0-9a-fA-F]+|\d+);|&(?:quot|nbsp|amp);", re.IGNORECASE
+)
+
+
+def _flatten_residual_markup(value: str) -> str:
+    """Drop leftover tags and LaTeX escapes, keeping the words.
+
+    The earlier passes handle the shapes the generator is supposed to emit:
+    a well-formed details block, an anchor inside a list item. What reaches
+    here is what they did not recognise — a details block split across lines,
+    a tag with an attribute nobody expected — plus the parentheses the model
+    escapes by LaTeX habit. Removing the tags instead of the text keeps the
+    sentence readable; leaving them in is what printed the markup to readers
+    on 2026-12-10.
+    """
+    value = _RESIDUAL_TAG_RE.sub("", value)
+    value = "\n".join(
+        line for line in value.split("\n") if line.strip() not in _TAG_WORDS
+    )
+    value = _ENTITY_RE.sub(lambda match: html.unescape(match.group(0)), value)
+    return _LATEX_PAREN_RE.sub(r"\1", value)
 
 
 def _strip_html_tags(value: str) -> str:
@@ -286,6 +325,7 @@ def clean_app_summary_markdown(value: str) -> str:
     )
     value = _promote_toc_sections(value)
     value = _drop_tag_blocks(value)
+    value = _flatten_residual_markup(value)
     value = _SOFT_BREAK_RE.sub("\n\n", value)
     value = _promote_body_paragraphs(value)
     return value

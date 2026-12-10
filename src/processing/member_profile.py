@@ -404,12 +404,17 @@ class MemberProfiles:
         if missing:
             await asyncio.gather(*(run(member) for member in missing))
             hits = sum(1 for member in missing if self._cache.get(stock_code(member) or ""))
+            # 旧文案「25/25 fetched for 100 requested」被读成「只取到 25%」，
+            # 2026-12-10 的评估据此判成取数上限配置问题。实际那 100 只里 75 只
+            # 走缓存、25 只新抓且全部命中，一只都没少。文案自己把三段说清楚。
+            cached_hits = len(targets) - len(missing)
             logger.warning(
-                "Member profiles: %d/%d fetched for %d requested, %d from cache",
-                hits,
-                len(missing),
+                "Member profiles: %d/%d ready (%d cached, %d fetched, %d failed)",
+                cached_hits + hits,
                 len(targets),
-                len(targets) - len(missing),
+                cached_hits,
+                hits,
+                len(missing) - hits,
             )
         return {
             member: self._cache[code]

@@ -578,7 +578,10 @@ class ContentEnricher:
                 name = str(theme.get("name") or "")
                 if name not in conflicts or theme.get("direction") == NEUTRAL:
                     continue
-                theme["direction_reason"] = "多空交织，取首条"
+                # 「多空交织」是中立话术，读者要的是主方向。同一题材被两条新闻
+                # 读成相反方向时，首条那个判断仍然成立，这里只交代还有反向解读，
+                # 不再把整条线写成「没有方向」。
+                theme["direction_reason"] = "取首条判断，另有反向解读"
                 if name in kept:
                     theme["direction"] = NEUTRAL
                 kept.add(name)
