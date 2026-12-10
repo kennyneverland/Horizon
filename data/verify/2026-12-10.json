@@ -1,0 +1,70 @@
+{
+ "rows": [
+  {
+   "date": "2026-12-10",
+   "name": "惠泰医疗",
+   "code": "688617",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "景津装备",
+   "code": "603279",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "百润股份",
+   "code": "002568",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "慧博云通",
+   "code": "301316",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-10",
+   "name": "四川长虹",
+   "code": "600839",
+   "bucket": "主线",
+   "net": "净-2.62亿",
+   "net_pct_fmcap": "-0.64%",
+   "vol_ratio": "3.10",
+   "turnover": "17.22%",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "峨眉山Ａ",
+   "code": "000888",
+   "bucket": "活跃",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  }
+ ]
+}
