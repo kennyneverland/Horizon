@@ -130,3 +130,22 @@ if published_at is None:
 
 该用例此前时红时绿：`source_caps` 的汇总 warning 是否出现取决于 cap 是否触发。
 按 logger 名过滤后不再受它影响。
+
+### 12-10 续修（20 → 5）
+
+| 用例 | 修法 | 提交 |
+|---|---|---|
+| `test_mcp_adapter` 1 个 | fixture 补 `insightintochina`；产品侧默认 `enabled=False` 不改 | 5862091 |
+| `test_balanced_digest` 3 个 | 未配置时用 `==` 比较内容；`profile_order` 补 ai-app / ai-hardware / china-market；空候选不再发起 AI 去重（代码） | 6d67b9d |
+| `test_fetch_reporting` 2 个 | fixture 补 `insightintochina`，修 AttributeError | 2a85f50 |
+| 时效硬闸门 | 新增 `drop_stale_items` 与 4 个用例 | a8e380b |
+
+**剩余 5 个：**
+
+- `test_chatgpt_client::test_plan_exhaustion_*` 2 个：间歇性，本轮全量里有一次全绿，
+  尚未定性。
+- `test_mainline_live_map` 2 个：解析行为变了——「酿酒」现在能解析上（用例期望 None），
+  「白酒」解析不上（用例期望命中）。属主线映射算法变化，需单独查，不能靠改断言了事。
+- `test_summarizer::test_render_does_not_touch_network` 1 个：本地网络环境相关，
+  CI 上应为绿。
+
