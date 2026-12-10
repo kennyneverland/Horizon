@@ -101,8 +101,22 @@ def test_the_fallback_asks_for_one_poem_only(post_market):
     assert "必填" in body["messages"][0]["content"]
 
 
-def test_the_fallback_still_asks_when_the_read_is_empty(post_market):
-    """四段研判缺失也照发：那时页面本来就坏，但不是留空的理由。"""
-    body = post_market._poem_only_body({}, {}, {"kpi": {"date": "2026-12-10"}})
-    assert body["messages"][1]["content"].strip()
-    assert "缺失" in body["messages"][1]["content"]
+def test_the_fallback_carries_the_days_market_facts(post_market):
+    """补诗要贴着盘面挑：盘面事实必须进正文，不能只给四段研判。"""
+    payload = {
+        "kpi": {"date": "2026-12-10", "limit_up": 62, "limit_down": 9},
+        "extra": {"breadth": {"max_board": 4, "turnover": "1.87万亿"}},
+    }
+    body = post_market._poem_only_body(
+        {"model": "qwen-test"}, {"sections": [{"h": "盘面总结", "p": "缩量分化"}]}, payload
+    )
+    text = body["messages"][1]["content"]
+    assert "当日盘面事实" in text
+    assert "缩量分化" in text
+    assert "62" in text or "1.87万亿" in text
+
+
+def test_no_facts_and_no_read_means_no_poem(post_market):
+    """盘面与研判都没有时不发：此时挑任何一首都是「不顾盘面给一首」。"""
+    assert post_market._poem_only_body({}, {}, {"kpi": {"date": "2026-12-10"}}) is None
+    assert post_market._poem_only_body({}, {}, {}) is None

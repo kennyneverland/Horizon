@@ -1577,7 +1577,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 禁止复述页面上已有的表格。
 - poem 是开篇引子，**字数按体裁定**：七言取同一首诗里**相连的两句**（14 字，第 1–2 句或第 3–4 句）；五言必须取**完整的四句**（20 字，五绝全首）——五言两句只有 10 字，撑不住开篇。只给诗句本身，不加作者、不加书名号、不加解释。两句必须相连，不许从两首诗里各取一句拼起来，也不许把不相连的句子拼在一起。诗句连写，句间只用原诗的逗号句号，不要换行。出处拆成三项：poem_from 是《诗名》（带书名号）、poem_year 是创作年份（四位数字，拿不准就留空，绝对不许猜或编）、poem_by 是「诗人（朝代）」，例如 杜甫（唐）。
 - 选句的依据是你自己写的那四段：从盘面总结、重点信号、变动归因、趋势展望里体现的涨跌结构、资金去向、情绪阶段、市场宽度中，找出当天的内在气质，再按这个气质去找相符的一首——取出的两句或四句要和这四段的判断站在一起，不能与你自己写的盘面结论相反。退潮、普涨、分化、缩量各有各的句子，不要用放之四海皆可的励志句。优先用现成的真实诗句，一个字都不许改，并且尽量挑没在最近 30 天出现过的；实在找不到气质相符的，就自己写两句七言（每句七个字，第二句押韵），仍须贴合上面四段的判断，不要写成通用励志句。自创时 poem_from 固定写 《无题》、poem_by 固定写 周鼎（今）、poem_year 留空，不许署别的名字，也不许写成「佚名」。{friday}
-- **poem 是必填项，任何情况下都不许返回空字符串。** 中国诗存量足够覆盖任何一种盘面气质，「找不到」不是理由：先按当日最突出的那一种找（普涨、分化、退潮、缩量、放量、低位磨底各有一批），那一首不合适就换一个相邻气质再找，直到找到站得住的为止。换一首可以，交白卷不行。但也不许编——必须是真实存在的诗，字句照原样，署真名真朝代，拿不准年份就留空。
+- **poem 是必填项，但「贴合」优先于「非空」。** 不许交白卷，也不许交一首跟盘面对不上、或者放之四海皆可的励志句——那比空着更糟。中国诗存量足够覆盖任何一种盘面气质，「找不到」只说明找错了方向：先按当日最突出的那一种找（普涨、分化、退潮、缩量、放量、低位磨底各有一批），那一首不合就换一个相邻气质再找，直到有一首能和四段的判断站在一起。要换的是诗，不是判断：不许为了凑一句诗把盘面往诗上靠。必须是真实存在的诗，字句照原样，署真名真朝代，拿不准年份就留空。
 {recent}
 - 禁止编造样本量、命中率、历史概率与形态统计；除了 next_day_base_rate 与 pct_rank_60d，任何统计数字都不许出现在正文里。
 - 输入里没有的东西就写"数据未提供"，不要用推测补齐，也不要把"没有这个消息"写成"没有催化"。
@@ -3195,7 +3195,7 @@ def _write_poem_log(day: str, trace: List[Dict[str, Any]], banned: Any) -> None:
 POEM_ONLY_PROMPT = """你是给 A 股晚报挑开篇引子的人。给你当日的四段研判，选一首诗的一到四句作引子。
 
 规则：
-- poem 是必填项，任何情况下不许返回空字符串。中国诗存量足够覆盖任何一种盘面气质：先按最突出的那种找，不合适就换一个相邻气质再找，直到站得住为止。换一首可以，交白卷不行。
+- poem 是必填项，但「贴合」优先于「非空」：不许交白卷，也不许交一首与下面这份盘面事实对不上、或放之四海皆可的励志句。先按最突出的气质找，不合就换一个相邻气质再找，直到有一首能和盘面站在一起。要换的是诗，不是盘面判断。
 - 必须是真实存在的诗，字句照原样一个字都不许改；署真名真朝代，年份拿不准就留空。不许编，不许把两首诗各取一句拼起来，不许改字凑气质。
 - 七言取同一首里相连的两句（14 字）；五言取完整的四句（20 字）。只给诗句本身，句间用原诗标点连写，不加作者、不加书名号、不换行。
 - 优先挑没在最近 30 天用过的。{friday}
@@ -3203,25 +3203,61 @@ POEM_ONLY_PROMPT = """你是给 A 股晚报挑开篇引子的人。给你当日�
 只返回 JSON：{{"poem": "…", "poem_from": "《诗名》", "poem_year": "767", "poem_by": "杜甫（唐）"}}"""
 
 
+def _poem_facts(payload: Dict[str, Any]) -> str:
+    """当日盘面事实的极简版：指数、涨跌家数、涨停、成交额、连板高度。
+
+    只取 ``build_model_input`` 里 kpi 与 breadth 两块——诗句要贴合的是盘面气质，
+    不是个股名单，把整份 model input 塞进去只会把短请求变回长请求。
+    """
+    try:
+        facts = build_model_input(payload) or {}
+    except Exception as exc:  # noqa: BLE001 - 拼不出来就退到只有四段研判
+        print(f"poem: 盘面事实取不到: {exc}", file=sys.stderr)
+        return ""
+    picked: Dict[str, Any] = {}
+    for key in ("kpi", "breadth"):
+        block = facts.get(key)
+        if not isinstance(block, dict):
+            continue
+        # 只留有值的字段：一整片 null 发给模型，等于告诉它「没有盘面」，
+        # 它就会挑一首通用的——这正是要防的。
+        trimmed = {k: v for k, v in block.items() if v not in (None, "", [], {})}
+        # 日期不是盘面气质：只剩 date 不算有事实。
+        trimmed.pop("date", None)
+        if trimmed:
+            picked[key] = trimmed
+    if not picked:
+        return ""
+    return json.dumps(picked, ensure_ascii=False)[:900]
+
+
 def _poem_only_body(
     body: Dict[str, Any], read: Dict[str, Any], payload: Dict[str, Any]
-) -> Dict[str, Any]:
-    """空 poem 时的兜底：只给当日四段研判和诗句规则，别的字段一个不要。
+) -> Optional[Dict[str, Any]]:
+    """空 poem 时的兜底：只给当日盘面事实与四段研判，别的字段一个不要，别的字段一个不要。
 
     重复同一份长 prompt 拿不到的东西，重复第三次也拿不到——那份 prompt 要同时
     填 sections、watchlist、focus、dissent 四块，模型在结构压力下把 poem 省了。
     这里输出上限 300 token，除了一首诗没有别的地方可省。
 
-    研判为空也照发：页面那时本来就是坏的，但宁可让它按「今日无研判」挑一首，
-    也不要因为拼不出 brief 就退回留空。
+    盘面事实与四段研判都拿不到时返回 ``None``，调用方就不发这个请求：那时挑任何
+    一首都是「不顾盘面给一首」，正是这条规则要防的。只要有一样在，就照发。
     """
+    facts = _poem_facts(payload)
     brief = "\n".join(
         f"{section.get('h') or '研判'}：{str(section.get('p') or '').strip()}"
         for section in (read.get("sections") or [])
         if isinstance(section, dict) and str(section.get("p") or "").strip()
-    )[:1800]
-    if not brief:
-        brief = "（当日四段研判缺失，按当日指数与涨跌家数自行判断气质。）"
+    )[:1500]
+    if not facts and not brief:
+        # 没有盘面事实也没有研判，挑任何一首都是「不顾盘面给一首」，
+        # 那正是这条规则要防的。宁可留空并留痕。
+        return None
+    parts = []
+    if facts:
+        parts.append(f"当日盘面事实：\n{facts}")
+    if brief:
+        parts.append(f"当日四段研判：\n{brief}")
     return {
         "model": body.get("model"),
         "messages": [
@@ -3231,7 +3267,7 @@ def _poem_only_body(
                     friday=_friday_poem_rule(_payload_date(payload))
                 ),
             },
-            {"role": "user", "content": brief},
+            {"role": "user", "content": "\n\n".join(parts)},
         ],
         "temperature": 0.5,
         "max_tokens": 300,
@@ -3384,8 +3420,11 @@ def llm_read(
     # 宁可这一期没有引子，也不能替模型编一句，更不能把别人的句子署成周鼎。
     if not _clean_poem(read.get("poem")):
         print("poem: 模型未返回 poem 字段，改用独立短请求补一首", file=sys.stderr)
+        poem_body = _poem_only_body(body, read, payload)
         try:
-            doc3 = _post(_poem_only_body(body, read, payload))
+            if poem_body is None:
+                raise ValueError("盘面事实与研判都缺，不硬挑")
+            doc3 = _post(poem_body)
             read3 = _parse_read(str(doc3["choices"][0]["message"]["content"] or ""))
         except Exception as exc:  # noqa: BLE001 - 重试失败就保留首次结果
             print(f"poem: 补诗重试失败: {exc}", file=sys.stderr)
