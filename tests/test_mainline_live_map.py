@@ -43,9 +43,12 @@ def test_effective_map_is_none_when_the_board_has_no_rows(tmp_path):
 
 
 def test_effective_map_is_none_when_nothing_resolves(tmp_path):
+    # prior_path 必须指向不存在的文件：传 None 会回落到真实的
+    # data/mainline_map.json，那里「酿酒」行的成员会被当成 prior 边带进来，
+    # 用例就变成在读仓库而不是在读构造样本。
     snap = _write(tmp_path, "snap.json", {"dates": ["12-07"], "lines": {"酿酒": {"12-07": 4}}})
     pool = _write(tmp_path, "pool.json", {"themes": {"不相干题材": {}}})
-    assert mr.load_effective_map(snap, None, pool, None) is None
+    assert mr.load_effective_map(snap, str(tmp_path / "none.json"), pool, None) is None
 
 
 def test_an_explicit_path_still_reads_that_file():
@@ -90,7 +93,21 @@ def test_default_read_beats_what_the_stored_map_can_reach_today(tmp_path, monkey
     stored = load_line_map(os.path.join(ROOT, "data", "mainline_map.json"))
     reachable = {t for t, lines in stored.items() if rows & set(lines)}
     computed = load_line_map()
+    # 两个量取自同一份当天数据，比的是相对覆盖，不钉具体行名：
+    # 盘面行按热度重排、行名会消失，钉行名等于让盘面数据决定用例红绿。
     assert len(computed) > len(reachable)
-    # 酿酒只能靠别名表上卷，静态表里根本没有
-    assert "白酒" in computed
     assert "白酒" not in stored
+
+
+def test_alias_layer_lifts_the_rollup_the_pool_does_not_carry(tmp_path):
+    """酿酒只能靠别名表上卷：池子里只有 白酒/非白酒 这类碎片，静态表也没有。
+
+    固定在构造样本上。真实矩阵的行名随盘面消失（2026-12-10 的快照就没有
+    「酿酒」行），拿它断言等于把用例的成败交给当天数据。
+    """
+    snap = _write(tmp_path, "snap.json", {"dates": ["12-07"], "lines": {"酿酒": {"12-07": 4}}})
+    pool = _write(tmp_path, "pool.json", {"themes": {"白酒": {}, "非白酒": {}}})
+    alias = _write(tmp_path, "alias.json", {"lines": {"酿酒": ["白酒", "非白酒"]}})
+    got = mr.load_effective_map(snap, str(tmp_path / "none.json"), pool, alias)
+    assert got["lines"] == {"酿酒": ["白酒", "非白酒"]}
+    assert got["version"] == "resolved"

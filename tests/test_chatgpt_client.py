@@ -275,7 +275,9 @@ def test_chatgpt_drives_classification_scoring_enrichment_and_digest(tmp_path, m
 
 @pytest.mark.parametrize("stage", ["analysis", "enrichment"])
 @pytest.mark.parametrize("concurrency", [1, 2])
-def test_plan_exhaustion_stops_batch_without_per_item_retries(stage, concurrency, monkeypatch):
+def test_plan_exhaustion_stops_batch_without_per_item_retries(
+    stage, concurrency, monkeypatch, offline_focus_stage
+):
     from src.ai.analyzer import ContentAnalyzer
     from src.ai.enricher import ContentEnricher
     from src.models import ClassificationResult, ContentAnalysis, ContentItem, ProcessingResult, SourceType

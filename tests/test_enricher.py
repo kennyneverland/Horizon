@@ -548,7 +548,7 @@ def test_enrichment_rejects_empty_required_block():
         )
 
 
-def test_enrichment_batch_reports_failure_without_discarding_successes():
+def test_enrichment_batch_reports_failure_without_discarding_successes(offline_focus_stage):
     async def complete(**kwargs):
         raise RuntimeError("AI unavailable")
 

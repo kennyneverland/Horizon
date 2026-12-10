@@ -58,6 +58,16 @@ def guard_repo_data_dir():
     )
 
 
+@pytest.fixture
+def offline_focus_stage(monkeypatch):
+    # focus stage 是 enrich_batch 的第一件事，走线程池去拉一百多只票的 K 线
+    # （腾讯 501 退新浪），单次几秒到几十秒。测配额和批次逻辑的用例不该被
+    # 真实行情拖住：本地网络快慢会直接决定用例红绿，CI 与本机跑的也不是一条链。
+    from src.ai.enricher import ContentEnricher
+
+    monkeypatch.setattr(ContentEnricher, "_refresh_focus_stage", lambda self: None)
+
+
 @pytest.fixture(autouse=True)
 def isolate_member_cache(tmp_path, monkeypatch):
     # 成员画像缓存与题材退役计数默认落在 data/member_profiles（相对 cwd），
