@@ -217,16 +217,19 @@ async def filter_items_with_cross_group_dedup(
         candidates = [item for item in deduped if _enabled(item)]
         untouched = [item for item in deduped if not _enabled(item)]
         candidates.sort(key=_score_of, reverse=True)
-        candidates = _trim_for_dedup(orchestrator, candidates)
-        merged = await orchestrator.merge_topic_duplicates(candidates, log=log)
-        removed = len(candidates) - len(merged)
-        # 被并走的条目留一份：它们的主题和别组重复，但属于本组，配额空着时
-        # 由 _fill_group_quotas 按分数取回。
-        kept_ids = {id(item) for item in merged}
-        dropped = [item for item in candidates if id(item) not in kept_ids]
-        dropped.sort(key=_score_of, reverse=True)
-        deduped = untouched + merged
-        deduped.sort(key=_score_of, reverse=True)
+        # 候选为空时不要发起去重：既浪费一次 AI 调用，也会让「本组全部关闭
+        # 去重」这种情况看起来像真的去重过一遍。
+        if candidates:
+            candidates = _trim_for_dedup(orchestrator, candidates)
+            merged = await orchestrator.merge_topic_duplicates(candidates, log=log)
+            removed = len(candidates) - len(merged)
+            # 被并走的条目留一份：它们的主题和别组重复，但属于本组，配额空着时
+            # 由 _fill_group_quotas 按分数取回。
+            kept_ids = {id(item) for item in merged}
+            dropped = [item for item in candidates if id(item) not in kept_ids]
+            dropped.sort(key=_score_of, reverse=True)
+            deduped = untouched + merged
+            deduped.sort(key=_score_of, reverse=True)
 
     if log and removed:
         orchestrator.console.print(

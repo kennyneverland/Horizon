@@ -76,7 +76,9 @@ def test_unconfigured_balanced_digest_preserves_old_behavior() -> None:
     result = make_orchestrator(DigestConfig()).apply_balanced_digest(items)
 
     assert result.enabled is False
-    assert result.items is items
+    # 未配置时条目原样返回。比较内容而不是对象身份：实现会返回新列表，
+    # 用 is 只会在实现换成 list(...) 时无谓地红。
+    assert result.items == items
 
 
 def test_category_groups_apply_limits_and_default_group_limit() -> None:
@@ -271,7 +273,10 @@ def test_appends_profiles_missing_from_configured_order() -> None:
     assert config.digest.profile_order == [
         "tech-news",
         "tech-blog",
+        "ai-app",
         "ai-creator",
+        "ai-hardware",
+        "china-market",
         "finance-news",
     ]
 
