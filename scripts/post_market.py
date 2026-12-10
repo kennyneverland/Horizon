@@ -3148,6 +3148,49 @@ def _parse_read(text: str) -> Dict[str, Any]:
     return {"headline": "", "sections": [{"h": "", "p": p} for p in paras], "dissent": {"checks": [], "summary": ""}}
 
 
+# 诗句留痕：每次调用把每一次尝试写进 log/poem.json，只留最近 POEM_LOG_KEEP 次。
+POEM_LOG = Path("log") / "poem.json"
+POEM_LOG_KEEP = 200
+
+
+def _write_poem_log(day: str, trace: List[Dict[str, Any]], banned: Any) -> None:
+    """把这次调用里诗句的每一次尝试追加进 ``log/poem.json``。
+
+    12-08、12-09 连续两天页面没有开篇引子，手上只有一条 warning，分不清是
+    模型主动留空、还是重试时 poem_from 空被 ``if got2 and`` 挡掉。这里只记
+    事实——每次拿到的 poem / poem_from / poem_by、落在哪一步、当时禁用了哪些
+    题名——不做判断，也不改写任何东西。写不了不报错：留痕不该拖垮晚报。
+    """
+    try:
+        path = POEM_LOG
+        path.parent.mkdir(parents=True, exist_ok=True)
+        rows: List[Any] = []
+        if path.exists():
+            try:
+                loaded = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                # 文件坏了就当没有：留痕不值得为一行旧记录停下来。
+                loaded = None
+            if isinstance(loaded, list):
+                rows = loaded
+        rows.append(
+            {
+                "date": day,
+                "at": datetime.now(timezone(timedelta(hours=8))).strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                ),
+                "banned": sorted(str(item) for item in (banned or ())),
+                "trace": list(trace),
+            }
+        )
+        path.write_text(
+            json.dumps(rows[-POEM_LOG_KEEP:], ensure_ascii=False, indent=1),
+            encoding="utf-8",
+        )
+    except Exception as exc:  # noqa: BLE001 - 留痕写不了不影响出报
+        print(f"poem: 留痕写不了: {exc}", file=sys.stderr)
+
+
 def llm_read(
     payload: Dict[str, Any],
     conf: Dict[str, Any],
@@ -3231,6 +3274,24 @@ def llm_read(
     # 12-03 复用了《酬乐天扬州初逢席上见赠》，重复用诗本身就是硬凑，宁可这一期
     # 没有引子。留空不影响页面，卡不住流程。
     banned = {f"《{t}》" for t in recent_titles}
+    trace: List[Dict[str, Any]] = []
+
+    def _note(attempt: str, doc_read: Dict[str, Any], verdict: str) -> None:
+        trace.append(
+            {
+                "attempt": attempt,
+                "verdict": verdict,
+                "poem": _clean_poem(doc_read.get("poem")),
+                "poem_from": _clean_poem_from(doc_read.get("poem_from")),
+                "poem_by": _clean_poem_by(doc_read.get("poem_by")),
+            }
+        )
+
+    _note(
+        "first",
+        read,
+        "banned" if _clean_poem_from(read.get("poem_from")) in banned else "ok",
+    )
     if banned:
         got = _clean_poem_from(read.get("poem_from"))
         if got in banned:
@@ -3248,6 +3309,11 @@ def llm_read(
             else:
                 read2 = _parse_read(str(text2 or ""))
                 got2 = _clean_poem_from(read2.get("poem_from"))
+                _note(
+                    "banned-retry",
+                    read2,
+                    "used" if got2 and got2 not in banned else "still-banned",
+                )
                 if got2 and got2 not in banned:
                     read = read2
                     print(f"poem: 重试改用 {got2}", file=sys.stderr)
@@ -3283,6 +3349,11 @@ def llm_read(
         else:
             got3 = _clean_poem(read3.get("poem"))
             src3 = _clean_poem_from(read3.get("poem_from"))
+            _note(
+                "empty-retry",
+                read3,
+                "used" if got3 and src3 not in banned else "empty",
+            )
             if got3 and src3 not in banned:
                 read = read3
                 print(f"poem: 重试取到 {src3 or '(empty)'}", file=sys.stderr)
@@ -3298,6 +3369,8 @@ def llm_read(
                 file=sys.stdout,
                 flush=True,
             )
+    _note("final", read, "printed" if _clean_poem(read.get("poem")) else "blank")
+    _write_poem_log(_payload_date(payload), trace, banned)
     _prune_focus_lhb(read, payload)
     # 周五要求自创，模型仍引了现成诗句时只留痕，不改写：把别人的句子署成自己的
     # 名字比少一首诗糟得多，宁可让日志暴露这件事。

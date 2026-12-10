@@ -3626,3 +3626,25 @@ all names present
 
 ANT 要等它过 3% 门槛才能验第 2、4 项，没有样本就继续等。
 
+## 2026-12-10 诗句留痕落地（第 5 条验收的第一步）
+
+按「二」里那三步走，先做第 1 步：`scripts/post_market.py` 的 `llm_read()` 现在把
+每一次尝试追加进 `log/poem.json`——`attempt`（first / banned-retry / empty-retry /
+final）、`verdict`、该次拿到的 `poem` / `poem_from` / `poem_by`，连同当时的 30 天
+禁用题名清单。只留最近 200 次；写不了打一行 stderr，不拖垮晚报。
+
+**为什么要它**：12-08、12-09 连续两天页面没有开篇引子，手上只有一条 warning，
+分不清是模型主动留空、还是重试时 `poem_from` 空被那个 `if got2 and` 挡掉。
+这个文件就是用来分这两种的。
+
+**workflow 同步改了一处**：`post-market.yml` 的「Record the market history」那步
+只暂存 `data/...` 几个路径，`log/poem.json` 不提交就等于只在 runner 上留了一份，
+第二天照样查不到。已把它加进 `$paths`（路径不存在时按原逻辑跳过，不会像 12-03 那样
+因 pathspec 整步退出 128）。
+
+第 2 步（独立兜底请求）与第 3 步（prompt 末尾写明必填）**没做**：本机没有
+`DASHSCOPE_API_KEY`，改了无法验证，盲改生产 prompt 的风险大于收益。先看今晚这次
+留痕能不能指出到底是哪一种，再决定要不要动 prompt。
+
+`tests/test_poem_log.py` 4 条：追加带 trace、两次跑不覆盖、只留最近 N、旧文件坏了照写。
+
