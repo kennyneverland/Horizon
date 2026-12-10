@@ -37,7 +37,12 @@ import statistics
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from .theme_key import normalize_theme_name
-from .ths_members import concept_stats, judge as judge_level, resolve_concept
+from .ths_members import (
+    M_SMALL_DENOM,
+    concept_stats,
+    judge as judge_level,
+    resolve_concept,
+)
 
 # 「其他」是聚合项，不是题材，算连续强度没有意义。
 _AGGREGATE_NAMES = {"其他", "其它", "未分类"}
@@ -252,6 +257,10 @@ def compute_streaks(
                     "board_pct": pct,
                     "board_pct_rel": rel,
                     "net": flow.get("net"),
+                    # 行业口径印的是「占当日已归类涨停」。分母偏小时占比不可跨日
+                    # 比较，这里按全市场涨停家数打标，与 A 的 M>=60 同一条线。
+                    "market_total": market_total,
+                    "share_comparable": market_total >= M_SMALL_DENOM,
                 }
             )
 
@@ -333,6 +342,7 @@ def compute_streaks(
                     "latest_limit_up": latest["limit_up"],
                     "latest_share_pct": round(latest["share_pct"], 1),
                     "latest_share_comparable": latest["share_comparable"],
+                    "latest_market_total": latest.get("market_total"),
                     "latest_in_concept_rate": round(latest["rate_pct"], 2),
                     "latest_board_pct": latest["board_pct"],
                     "latest_board_pct_rel": latest["board_pct_rel"],
@@ -359,8 +369,38 @@ def compute_streaks(
             )
 
     # 行业口径：把 acc 里累积的 series 收成 streak。
+    doc_dates = [d for d, _c, _t in day_totals]
+    day_market_total = {d: t for d, _c, t in day_totals}
     for key, slot in acc.items():
-        series = slot["series"]
+        # 行业口径的 series 只在 lianban 当天归类了才有这个点：题材某天没被归类，
+        # 那一天是整行缺失，不是 ok=False。不补空点，连续就不会断——12-03 之后
+        # 再没出现过的题材会带着 12-03 的数字和「连续 1 天」留在 12-10 的页面上
+        # （实测 基础建设(民用爆破) 就是这样混进观察区的，数字比当日早 5 个交易日）。
+        # 按交易日补齐空点，缺一天就断一天。
+        by_date = {point["date"]: point for point in slot["series"]}
+        series = [
+            by_date.get(
+                day,
+                {
+                    "date": day,
+                    "limit_up": 0,
+                    "share_pct": 0.0,
+                    "rate_pct": None,
+                    "caliber": "industry",
+                    "level": "none",
+                    "concept": None,
+                    "concept_members": 0,
+                    "ok": False,
+                    "board_pct": None,
+                    "board_pct_rel": None,
+                    "net": None,
+                    "market_total": day_market_total.get(day),
+                    "share_comparable": (day_market_total.get(day) or 0)
+                    >= M_SMALL_DENOM,
+                },
+            )
+            for day in doc_dates
+        ]
         run = 0
         for point in reversed(series):
             if point["ok"]:
@@ -387,6 +427,8 @@ def compute_streaks(
                 "concept_members": 0,
                 "latest_limit_up": latest["limit_up"],
                 "latest_share_pct": round(latest["share_pct"], 1),
+                "latest_share_comparable": latest.get("share_comparable"),
+                "latest_market_total": latest.get("market_total"),
                 "latest_in_concept_rate": None,
                 "latest_board_pct": latest["board_pct"],
                 "latest_board_pct_rel": latest["board_pct_rel"],

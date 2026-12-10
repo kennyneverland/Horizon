@@ -284,6 +284,14 @@ def _build_from_rules(
     streaks = (streaks_doc or {}).get("streaks") or []
     items = load_pool(news_dir, days=news_days)
     news_available = bool(items)
+    # 当日全市场涨停家数：占比可不可比只由它决定，页面据此标 *。
+    totals = (streaks_doc or {}).get("day_totals") or []
+    market_total: Optional[int] = None
+    if totals:
+        try:
+            market_total = int(totals[-1].get("limit_up"))
+        except (TypeError, ValueError, AttributeError):
+            market_total = None
 
     resonated: List[Dict[str, Any]] = []
     strong_only: List[Dict[str, Any]] = []
@@ -301,6 +309,7 @@ def _build_from_rules(
             "latest_share_pct": s.get("latest_share_pct"),
             "latest_in_concept_rate": s.get("latest_in_concept_rate"),
             "latest_share_comparable": s.get("latest_share_comparable"),
+            "latest_market_total": s.get("latest_market_total"),
             "caliber": s.get("caliber"),
             "level": s.get("level"),
             "concept": s.get("concept"),
@@ -369,6 +378,7 @@ def _build_from_rules(
         "news_available": news_available,
         "news_days": news_days,
         "news_total": len(items),
+        "market_total": market_total,
         "require_flow_positive": require_flow_positive,
         "resonated": resonated[:limit],
         "strong_only": strong_only[:limit],
@@ -424,6 +434,7 @@ def _merge_judge(
                 "latest_share_pct",
                 "latest_in_concept_rate",
                 "latest_share_comparable",
+                "latest_market_total",
                 "caliber",
                 "level",
                 "concept",
@@ -489,6 +500,7 @@ def _merge_judge(
         "news_available": legacy.get("news_available"),
         "news_days": legacy.get("news_days"),
         "news_total": legacy.get("news_total"),
+        "market_total": legacy.get("market_total"),
         "require_flow_positive": legacy.get("require_flow_positive"),
         "resonated": resonated[:limit],
         "strong_only": strong_only[:limit],
@@ -500,6 +512,22 @@ def _merge_judge(
             "dropped_by_flow": len(legacy.get("dropped_by_flow") or []),
         },
     }
+
+
+def _log_caliber(res: Dict[str, Any]) -> None:
+    """判定来源与口径分布打一行日志。
+
+    2026-12-10 那次跑完，日志里既没有 judge failed 也没有 judged_by，
+    只能靠页面文案反推走了模型还是规则。判定来源属于运行时事实，
+    必须自己说出来，不能留给读者猜。
+    """
+    counts = res.get("counts") or {}
+    print(
+        f"  resonance: judged_by={res.get('judged_by')}"
+        f" · 共振 {counts.get('resonated', 0)}"
+        f" · 观察 {counts.get('strong_only', 0)}"
+        f" · 当日涨停 {res.get('market_total')}"
+    )
 
 
 def build_resonance(
@@ -530,6 +558,9 @@ def build_resonance(
     )
     if not judge or not (judge.get("themes")):
         legacy["judged_by"] = "rules"
+        _log_caliber(legacy)
         return legacy
 
-    return _merge_judge(legacy, judge, limit=limit)
+    merged = _merge_judge(legacy, judge, limit=limit)
+    _log_caliber(merged)
+    return merged

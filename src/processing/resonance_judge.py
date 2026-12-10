@@ -272,9 +272,12 @@ def judge_resonance(
         try:
             out_dir = Path(out_dir)
             out_dir.mkdir(parents=True, exist_ok=True)
-            (out_dir / f"{date}.json").write_text(
+            path = out_dir / f"{date}.json"
+            path.write_text(
                 json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
             )
+            # 判定留痕不落日志，次日就只能靠页面反推走了模型还是规则。
+            print(f"  resonance judge: 落盘 {path} ({path.stat().st_size} B)")
         except OSError as exc:  # 落盘失败不影响本期页面
             print(f"resonance judge: 落盘失败 {exc}", file=sys.stderr)
     return result

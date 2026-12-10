@@ -718,6 +718,15 @@ def _pullback_summary_html(rows, pos):
     )
 
 
+def _share_star(row: Dict[str, Any]) -> str:
+    """全市场涨停不足 60 家时占比不可跨日比较，标 * 并在块说明里统一解释。
+
+    口径只写了「A 只在 M>=60 时可比」，没写怎么让读者看见不可比。
+    不标，读者会把退潮日的 10.2% 和放量日的 10.2% 当成同一件事。
+    """
+    return "" if row.get("latest_share_comparable") else "*"
+
+
 def _resonance_html(payload: Dict[str, Any]) -> str:
     """题材与新闻共振。独立成块，不占主线、活跃、补涨任何块的名额。
 
@@ -741,6 +750,13 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             if link
             else _esc(title)
         )
+        # 标题里没有完整题材名时说一句。读者看到「芯片级抗量子」挂在量子科技下，
+        # 会以为是这条新闻推的，其实只是命中了「量子」两个字。
+        miss_html = (
+            f"<span class='sub'>（标题未出现「{_esc(row.get('name'))}」全名）</span>"
+            if title and str(row.get("name") or "") not in title
+            else ""
+        )
         days_txt = "、".join(str(d)[5:] for d in (row.get("news_days") or [])[:3])
         # 过热是共振最强的形态，不是取消共振的理由，所以照常列出、只加标记。
         hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
@@ -752,12 +768,13 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
                 f"概念 <b>{row.get('concept_members')}</b> 只成分股中 "
                 f"<b>{row.get('latest_limit_up')}</b> 只涨停 · "
                 f"概念内涨停率 <b>{row.get('latest_in_concept_rate')}%</b> · "
-                f"占当日涨停 {row.get('latest_share_pct')}% · "
+                f"占当日涨停 {row.get('latest_share_pct')}%{_share_star(row)} · "
             )
         else:
             metric = (
                 f"涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
-                f"占当日涨停 {row.get('latest_share_pct')}% · "
+                f"占当日已归类涨停 {row.get('latest_share_pct')}%"
+                f"{_share_star(row)} · "
                 f"（行业口径，暂无成分表）· "
             )
         parts.append(
@@ -771,7 +788,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"{('（' + when_txt + '）') if when_txt else ''}"
             f"{(' · 另有 ' + str(row.get('news_down_count')) + ' 条反向消息') if row.get('news_down_count') else ''}"
             f"</div>"
-            f"<div class='line-n'>{title_html}</div></li>"
+            f"<div class='line-n'>{title_html}{miss_html}</div></li>"
         )
     resonated_html = (
         "<ul class='lines'>" + "".join(parts) + "</ul>" if parts else ""
@@ -806,6 +823,11 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             if r_link
             else _esc(r_title)
         )
+        r_miss = (
+            f"<span class='sub'>（标题未出现「{_esc(row.get('name'))}」全名）</span>"
+            if r_title and str(row.get("name") or "") not in r_title
+            else ""
+        )
         if row.get("caliber") == "concept":
             weak_metric = (
                 f"概念 <b>{row.get('concept_members')}</b> 只成分股中 "
@@ -820,7 +842,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"{tag}{hot_tag}</div>"
             f"<div class='line-n'>连续 {row.get('days')} 天 · {weak_metric}"
             f"比全市场板块中位数 {_esc(rel_txt)}</div>"
-            + (f"<div class='line-n'>{r_html}</div>" if r_html else "")
+            + (f"<div class='line-n'>{r_html}{r_miss}</div>" if r_html else "")
             + "</li>"
         )
     weak_html = (
@@ -834,6 +856,18 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         else ""
     )
 
+    market_total = res.get("market_total")
+    starred = [
+        r
+        for r in (res.get("resonated") or []) + (res.get("strong_only") or [])
+        if not r.get("latest_share_comparable")
+    ]
+    star_note = (
+        f"带 * 的占比：当日全市场涨停 {market_total} 家，不足 60 家，"
+        f"分母偏小，不可跨日比较。"
+        if starred and market_total
+        else ""
+    )
     if not res.get("news_available"):
         head_note = (
             "新闻候选池尚无当前窗口内容，本块只印盘面侧，"
@@ -846,7 +880,9 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"看的是这条新闻讲的事能不能解释这个题材今天为什么涨。"
             f"有同花顺成分表的题材按概念口径判：概念内涨停率＝概念内涨停家数 "
             f"÷ 该概念成分股数，分母固定，不受全市场涨停家数波动影响；"
-            f"其余题材暂无成分表，仍按行业口径（占当日已归类涨停）列示，仅供参照。"
+            f"其余题材暂无成分表，算不出概念内涨停率，判定看连续天数与新闻，"
+            f"占比按「占当日已归类涨停」列示。"
+            f"{star_note}"
         )
     counts = res.get("counts") or {}
     return (
