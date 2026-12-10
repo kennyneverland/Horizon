@@ -3821,3 +3821,43 @@ P1-15：三星 DRAM「较 2025Q4 累计 3.74 倍」被写成「同比」。
 - 验收第 1 条改写：`data/asia_closed/` 空目录不是缺陷——`asia_open.py` 第 453 行 rows 与 closed
   都空时提前 `return None`，走不到 `_save_closed()`；「closed 是 []」只在 rows 有值时才成立。
 - 异动结论更正与诗句裁定记入文档，见上文两节。
+
+## 2026-12-10 上午 10:44 出了一份盘中晚报（已查、已修，未推送）
+
+`Post Market Brief #49` 在 10:44 启动，7m46s 跑完，页面发布、微信两轮推送成功、
+`market_history` / `zt_pool` / `focus_themes` / `verify` / `signals` 全部落盘。
+问题是那份「收盘报」用的是 `status=active` 的盘中数据。
+
+原因两层：
+
+1. **schedule 被压了 14h44m**。12-09 12:00 UTC 的兜底 cron 到点进队列，直到 12-10 02:44
+   才拿到 runner；`mainline-map-watch` 同样被压 14h43m。两条 cron 在远端 main 上都还是
+   `0 12` / `10 12`，不是配错。同类延迟 12-09 07:24 已经发生过一次（11h30m）。
+2. **workflow 无条件传 `--date`，把脚本的收盘闸绕过了**。`post_market.py` 里
+   `if not args.date:` 才判墙钟，而 `--date "$TARGET"` 永远非空，闸从没生效。
+
+顺带查到 `Mainline Map Watch` 10:53 启动 3 秒后 `ModuleNotFoundError: pydantic`：
+该 workflow 只 `setup-python`，从没装依赖；`src/processing/__init__.py` 引入 profiles
+之后这条链路就没有可用环境，今天只是第一次跑到它。
+
+修复（`826e382` 文档、`e6d9b88` 代码）：
+
+- `post-market.yml`：`--date` 只在 dispatch 显式填了 date 时传。
+- `post_market.py`：判据抽成 `_late_backfill_date()`，边界 15:00 → 15:05；新增
+  `_export_target()` 把最终日期写回 `GITHUB_ENV`，后续步骤不再用猜的 TARGET。
+- `mainline-map-watch.yml`：补 `pip install pydantic`。
+- `tests/test_post_market_entry_gate.py` 8 条；全量 1289 条 0 失败。
+
+影响与后续：
+
+- 12-10 的落盘与页面是盘中值，18:30 重跑会覆盖（`write_text` 覆盖写）。
+- 18:30 是 Worker `workflow_dispatch`，`dispatch_guard.py` 对非 schedule 一律放行，
+  **不会被上午那份页面挡住**；但如果 Worker 没起来，20:00 的兜底 cron 会因页面已在线
+  而跳过，今天就没有正确的晚报。
+- 微信今天已用 4 条（2 地址 × 文字+长图），18:30 再 4 条，第 2 个地址（免费版 5 条/天）
+  可能 40001。
+- **12-09 的晚报从未生成**：12-09 20:00 的 run 被压到今天 10:44，又被 `--date` 绕过
+  backfill，直接去出 12-10 的报。要补得手动 dispatch `date=2026-12-09`。
+- 修复未推送，今晚 18:30 与 20:10 仍走远端旧代码。
+
+细节见 `docs/INCIDENT_2026-12-10_intraday_brief.md`。
