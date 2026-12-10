@@ -745,13 +745,27 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         # 过热是共振最强的形态，不是取消共振的理由，所以照常列出、只加标记。
         hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
         when_txt = f"最近 {days_txt}" if days_txt else ""
+        # 两个口径分母不同，不能都印「占当日涨停」：概念口径印成分股分母，
+        # 行业口径没有成分股，只能印占当日涨停，且要标出来。
+        if row.get("caliber") == "concept":
+            metric = (
+                f"概念 <b>{row.get('concept_members')}</b> 只成分股中 "
+                f"<b>{row.get('latest_limit_up')}</b> 只涨停 · "
+                f"概念内涨停率 <b>{row.get('latest_in_concept_rate')}%</b> · "
+                f"占当日涨停 {row.get('latest_share_pct')}% · "
+            )
+        else:
+            metric = (
+                f"涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
+                f"占当日涨停 {row.get('latest_share_pct')}% · "
+                f"（行业口径，暂无成分表）· "
+            )
         parts.append(
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
             f"<span class='tag up'>共振 {row.get('days')} 天</span>"
             f"{hot_tag}</div>"
-            f"<div class='line-n'>涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
-            f"占当日涨停 {row.get('latest_share_pct')}% · "
+            f"<div class='line-n'>{metric}"
             f"比全市场板块中位数 <b>{_esc(rel_txt)}</b> · "
             f"事件性新闻 {row.get('news_count')} 条"
             f"{('（' + when_txt + '）') if when_txt else ''}"
@@ -772,7 +786,13 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         # 「量子」这类核心词、证明不了就是这条新闻推的。混成一句「无新闻」
         # 会让读者以为候选池里真没有，也让上面的共振判断无从对照。
         related = row.get("news_related") or []
-        if row.get("news_conflict"):
+        is_concept_watch = (
+            row.get("caliber") == "concept" and row.get("level") != "resonance"
+        )
+        if is_concept_watch:
+            # 档位是盘面判出来的，不是新闻判出来的，优先说这一层。
+            tag = "<span class='tag mute'>观察档·未达共振线</span>"
+        elif row.get("news_conflict"):
             tag = "<span class='tag mute'>新闻方向相反</span>"
         elif related:
             tag = "<span class='tag mute'>有报道但不成因果</span>"
@@ -786,20 +806,29 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             if r_link
             else _esc(r_title)
         )
+        if row.get("caliber") == "concept":
+            weak_metric = (
+                f"概念 <b>{row.get('concept_members')}</b> 只成分股中 "
+                f"<b>{row.get('latest_limit_up')}</b> 只涨停 · "
+                f"概念内涨停率 <b>{row.get('latest_in_concept_rate')}%</b> · "
+            )
+        else:
+            weak_metric = f"涨停 {row.get('latest_limit_up')} 家 · "
         weak.append(
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
             f"{tag}{hot_tag}</div>"
-            f"<div class='line-n'>连续 {row.get('days')} 天 · "
-            f"涨停 {row.get('latest_limit_up')} 家 · "
+            f"<div class='line-n'>连续 {row.get('days')} 天 · {weak_metric}"
             f"比全市场板块中位数 {_esc(rel_txt)}</div>"
             + (f"<div class='line-n'>{r_html}</div>" if r_html else "")
             + "</li>"
         )
     weak_html = (
-        "<p class='note'>以下盘面连续走强，但新闻侧找不到够格的催化——"
-        "要么近期没有相关报道，要么报道讲的是跌价、砍单、裁员这类反向消息。"
-        "都按纯资金驱动看：</p>"
+        "<p class='note'>以下盘面在走强，但都没进共振，原因有两类："
+        "一类是概念内涨停率还没到共振线（观察档），盘面强度不够；"
+        "另一类是新闻侧找不到够格的催化——近期没有相关报道，"
+        "或报道讲的是跌价、砍单、裁员这类反向消息。"
+        "两类都不作共振结论，只把盘面和新闻原样摆出来供判断。</p>"
         "<ul class='lines'>" + "".join(weak) + "</ul>"
         if weak
         else ""
@@ -812,10 +841,12 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         )
     else:
         head_note = (
-            f"盘面连续达标且跑赢全市场板块涨幅中位数；新闻侧回查近 "
+            f"盘面连续走强的题材；新闻侧回查近 "
             f"{res.get('news_days')} 天候选池（{res.get('news_total')} 条），"
             f"看的是这条新闻讲的事能不能解释这个题材今天为什么涨。"
-            f"占比＝该题材涨停家数 ÷ 当日已归类到题材的涨停家数。"
+            f"有同花顺成分表的题材按概念口径判：概念内涨停率＝概念内涨停家数 "
+            f"÷ 该概念成分股数，分母固定，不受全市场涨停家数波动影响；"
+            f"其余题材暂无成分表，仍按行业口径（占当日已归类涨停）列示，仅供参照。"
         )
     counts = res.get("counts") or {}
     return (

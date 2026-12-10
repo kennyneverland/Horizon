@@ -61,6 +61,7 @@ from src.processing import (  # noqa: E402
     session,
     theme_alias,
     theme_streak,
+    ths_members,
     zt_pool,
 )
 from src.processing.theme_key import normalize_theme_name  # noqa: E402
@@ -6098,7 +6099,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             )
         print(f"  resonance: 同义表 {len(_alias)} 个题材名")
         _overheat = _overheat_map(payload)
-        _streaks = theme_streak.compute_streaks(theme_streak.load_history(HISTORY_DIR))
+        _streaks = theme_streak.compute_streaks(
+            theme_streak.load_history(HISTORY_DIR),
+            members_doc=ths_members.load_members(),
+            theme_map=ths_members.load_theme_map(),
+            limit_up_pools=ths_members.load_limit_up_pools(),
+            dedupe_map=ths_members.load_dedupe(),
+        )
         # 共振判定交给模型：代码只给盘面数字和召回后的标题，判不判、算不算由模型说。
         # 与早报的新闻评级是两套判断，这里不读也不写它的分数。
         # 模型不可用（没 key、超时、输出不合结构）就回落旧规则，整块照常出。

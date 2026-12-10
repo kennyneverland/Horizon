@@ -21,13 +21,20 @@ def _item(title, day="2026-12-10", url="", source=""):
     return {"date": day, "title": title, "excerpt": "", "url": url, "source": source}
 
 
-def _streak(name, days=3, up=6, share=10.0, rel=1.5):
+def _streak(
+    name, days=3, up=6, share=10.0, rel=1.5,
+    caliber=None, level=None, concept_members=None, in_concept_rate=None,
+):
     return {
         "key": name,
         "name": name,
         "days": days,
         "latest_limit_up": up,
         "latest_share_pct": share,
+        "latest_in_concept_rate": in_concept_rate,
+        "caliber": caliber,
+        "level": level,
+        "concept_members": concept_members,
         "latest_board_pct": 2.0,
         "latest_board_pct_rel": rel,
         "flow_conflict_days": [],
@@ -215,13 +222,17 @@ def test_judge_no_goes_to_strong_only(tmp_path):
 
 
 def test_flow_blocked_theme_stays_out_even_if_model_says_yes(tmp_path):
-    """板块跑输中位数的线不进共振——这是盘面条件，模型说 yes 也不改。"""
+    """显式开启盘面闸门时，板块跑输的线仍不进共振——闸门是可选开关。
+
+    2026-12-11 起该闸门默认关闭：盘面只作并列事实，不作题材成立的决定因素。
+    这里保留测试，是为了确保开关打开时行为没退化。
+    """
     pool = _pool(tmp_path, ["存储芯片合约价上涨"])
     streaks = {"date": "2026-12-10", "streaks": [_streak("芯片", rel=-2.0)]}
     judge = _judge(
         "芯片", True, "up", [{"idx": 0, "title": "存储芯片合约价上涨", "date": "2026-12-10"}]
     )
-    res = build_resonance(streaks, pool, judge=judge)
+    res = build_resonance(streaks, pool, require_flow_positive=True, judge=judge)
     assert res["resonated"] == []
     assert res["strong_only"] == []
     assert [r["name"] for r in res["dropped_by_flow"]] == ["芯片"]
@@ -243,3 +254,68 @@ def test_shadow_records_divergence(tmp_path):
     res = build_resonance(streaks, pool, judge=judge)
     assert res["shadow"]["legacy_resonated"] == ["芯片"]
     assert res["shadow"]["model_resonated"] == []
+
+
+# ── 口径 v2：概念档位是硬条件 ──────────────────────────────────
+def test_flow_gate_off_by_default(tmp_path):
+    """盘面涨幅落后不再默认剔除：盘面不作题材成立的决定因素。"""
+    pool = _pool(tmp_path, ["存储芯片合约价上涨"])
+    streaks = {"date": "2026-12-10", "streaks": [_streak("芯片", rel=-2.0)]}
+    res = build_resonance(streaks, pool)
+    assert res["require_flow_positive"] is False
+    assert res["dropped_by_flow"] == []
+
+
+def test_concept_watch_not_upgraded_by_model(tmp_path):
+    """概念内涨停率在观察档，模型说 yes 也不进共振——档位由盘面判，不由新闻判。"""
+    pool = _pool(tmp_path, ["量子密钥分发获突破"])
+    streaks = {
+        "date": "2026-12-10",
+        "streaks": [
+            _streak(
+                "量子科技", caliber="concept", level="watch",
+                concept_members=117, in_concept_rate=5.13, up=6,
+            )
+        ],
+    }
+    judge = _judge(
+        "量子科技", True, "up",
+        [{"idx": 0, "title": "量子密钥分发获突破", "date": "2026-12-10"}],
+    )
+    res = build_resonance(streaks, pool, judge=judge)
+    assert res["resonated"] == []
+    assert [r["name"] for r in res["strong_only"]] == ["量子科技"]
+    assert res["strong_only"][0]["level"] == "watch"
+    assert res["strong_only"][0]["caliber"] == "concept"
+
+
+def test_concept_resonance_passes_with_caliber_numbers(tmp_path):
+    """概念达共振档时正常进共振，数字回填的是 C 口径，不是行业占比。"""
+    pool = _pool(tmp_path, ["量子密钥分发获突破"])
+    streaks = {
+        "date": "2026-12-10",
+        "streaks": [
+            _streak(
+                "量子科技", caliber="concept", level="resonance",
+                concept_members=117, in_concept_rate=10.26, up=12,
+            )
+        ],
+    }
+    judge = _judge(
+        "量子科技", True, "up",
+        [{"idx": 0, "title": "量子密钥分发获突破", "date": "2026-12-10"}],
+    )
+    res = build_resonance(streaks, pool, judge=judge)
+    assert [r["name"] for r in res["resonated"]] == ["量子科技"]
+    row = res["resonated"][0]
+    assert row["concept_members"] == 117
+    assert row["latest_in_concept_rate"] == 10.26
+    assert row["caliber"] == "concept"
+
+
+def test_industry_caliber_has_no_c_rate(tmp_path):
+    """行业口径算不出 C，字段留空，不能拿行业占比冒充。"""
+    pool = _pool(tmp_path, ["存储芯片合约价上涨"])
+    streaks = {"date": "2026-12-10", "streaks": [_streak("芯片", caliber="industry", level="watch")]}
+    res = build_resonance(streaks, pool)
+    assert res["resonated"][0]["latest_in_concept_rate"] is None

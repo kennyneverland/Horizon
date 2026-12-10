@@ -27,6 +27,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set
 
 MEMBERS_PATH = Path("data/ths_concept_members.json")
 THEME_MAP_PATH = Path("data/ths_theme_map.json")
+ZT_POOL_DIR = Path("data/zt_pool")
 
 # strength 为空时归入 unknown；标注后可用 core/related/nominal 分档做呈现
 STRENGTH_LEVELS = ("core", "related", "nominal", "unknown")
@@ -61,6 +62,22 @@ def load_theme_map(path: Optional[Path] = None) -> Dict[str, str]:
     with p.open("r", encoding="utf-8") as fh:
         doc = json.load(fh)
     mapping = doc.get("map") if isinstance(doc, dict) else None
+    return dict(mapping or {})
+
+
+def load_dedupe(path: Optional[Path] = None) -> Dict[str, str]:
+    """读取「仅用于呈现去重」的别名表；缺失时返回空表。
+
+    与 ``map`` 分开：``map`` 参与口径换算（把 lianban 家数换成概念口径），
+    ``dedupe`` 只在概念条目已覆盖该题材时，避免同一批票以行业口径再出现一次。
+    两者混在一起会把行业名当成概念名，所以物理隔离。
+    """
+    p = Path(path) if path else THEME_MAP_PATH
+    if not p.exists():
+        return {}
+    with p.open("r", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    mapping = doc.get("dedupe") if isinstance(doc, dict) else None
     return dict(mapping or {})
 
 
@@ -184,3 +201,26 @@ def strength_breakdown(
     for level in STRENGTH_LEVELS:
         out[level] = concept_stats(concept, members_doc, limit_up_codes, levels=(level,))
     return out
+
+
+def load_limit_up_pools(zt_dir: Optional[Path] = None) -> Dict[str, Set[str]]:
+    """逐日读涨停池，返回 {日期: 当日涨停代码集合}。
+
+    概念口径的 m 靠「成分股 ∩ 涨停代码」算，不靠 lianban 的题材归类家数，
+    所以必须拿到代码集合；缺某天就少一天，不补 0——补 0 会把「当天没采到」
+    误读成「当天零家涨停」，把连续走势凭空打断。
+    """
+    root = Path(zt_dir) if zt_dir else ZT_POOL_DIR
+    pools: Dict[str, Set[str]] = {}
+    if not root.is_dir():
+        return pools
+    for path in sorted(root.glob("*.json")):
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        date = str(doc.get("date") or path.stem)
+        codes = limit_up_code_set(doc.get("rows") or [])
+        if date and codes:
+            pools[date] = codes
+    return pools

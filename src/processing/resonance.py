@@ -270,7 +270,7 @@ def _build_from_rules(
     news_dir: Path,
     *,
     news_days: int = DEFAULT_NEWS_DAYS,
-    require_flow_positive: bool = True,
+    require_flow_positive: bool = False,
     alias_map: Optional[Dict[str, List[str]]] = None,
     overheat: Optional[Dict[str, List[str]]] = None,
     limit: int = 8,
@@ -299,6 +299,12 @@ def _build_from_rules(
             "days": s.get("days"),
             "latest_limit_up": s.get("latest_limit_up"),
             "latest_share_pct": s.get("latest_share_pct"),
+            "latest_in_concept_rate": s.get("latest_in_concept_rate"),
+            "latest_share_comparable": s.get("latest_share_comparable"),
+            "caliber": s.get("caliber"),
+            "level": s.get("level"),
+            "concept": s.get("concept"),
+            "concept_members": s.get("concept_members"),
             "latest_board_pct": s.get("latest_board_pct"),
             "latest_board_pct_rel": rel,
             "latest_net": s.get("latest_net"),
@@ -319,6 +325,18 @@ def _build_from_rules(
         strict = [h for h in hits if h.get("match_kind") == "full"]
         forward = [h for h in strict if h.get("direction") != "down"]
         backward = [h for h in strict if h.get("direction") == "down"]
+        # 概念口径只有「共振档」才算盘面达标。观察档（5%~10%，或比例够但家数不足）
+        # 即使新闻命中也不进共振块——口径 v2 把档位定在 C 上，新闻不能替它升级。
+        # 但新闻照旧列出来：读者要能看到「盘面差一点、新闻有哪些」。
+        # 行业口径没有成分股分母、算不出 C，沿用旧判据（能进 streaks 即已达标）。
+        if s.get("caliber") == "concept" and s.get("level") != "resonance":
+            base["reason"] = "概念内涨停率未达共振线，属观察档"
+            base["news_count"] = 0
+            base["news_loose_count"] = len(hits)
+            if strict:
+                base["news_related"] = strict[:3]
+            strong_only.append(base)
+            continue
         if forward:
             base["news_count"] = len(forward)
             base["news_days"] = sorted({h["date"] for h in forward}, reverse=True)
@@ -343,8 +361,8 @@ def _build_from_rules(
                 base["news_related"] = hits[:3]
             strong_only.append(base)
 
-    resonated.sort(key=lambda x: (-(x.get("days") or 0), -(x.get("latest_share_pct") or 0)))
-    strong_only.sort(key=lambda x: (-(x.get("days") or 0), -(x.get("latest_share_pct") or 0)))
+    resonated.sort(key=lambda x: (-(x.get("latest_in_concept_rate") or 0), -(x.get("days") or 0)))
+    strong_only.sort(key=lambda x: (-(x.get("latest_in_concept_rate") or 0), -(x.get("days") or 0)))
 
     return {
         "date": (streaks_doc or {}).get("date") or "",
@@ -404,6 +422,12 @@ def _merge_judge(
                 "days",
                 "latest_limit_up",
                 "latest_share_pct",
+                "latest_in_concept_rate",
+                "latest_share_comparable",
+                "caliber",
+                "level",
+                "concept",
+                "concept_members",
                 "latest_board_pct",
                 "latest_board_pct_rel",
                 "latest_net",
@@ -414,6 +438,14 @@ def _merge_judge(
         row["judge_reason"] = t.get("reason")
         row["judge_direction"] = t.get("direction")
         evidence = t.get("evidence") or []
+        # 盘面档位是硬条件：概念内涨停率没到共振线，模型说 yes 也不升级。
+        # 与上面 flow_blocked 同理——这是盘面条件，不是新闻条件。
+        if base.get("caliber") == "concept" and base.get("level") != "resonance":
+            row["news_count"] = len(evidence)
+            row["news_related"] = evidence[:3]
+            row["judge_reason"] = "概念内涨停率未达共振线，盘面属观察档"
+            strong_only.append(row)
+            continue
         if t.get("resonance") and t.get("direction") != "down" and evidence:
             row["news_count"] = len(evidence)
             row["news"] = evidence[:3]
@@ -431,8 +463,8 @@ def _merge_judge(
             row["news_count"] = 0
             strong_only.append(row)
 
-    resonated.sort(key=lambda x: (-(x.get("days") or 0), -(x.get("latest_share_pct") or 0)))
-    strong_only.sort(key=lambda x: (-(x.get("days") or 0), -(x.get("latest_share_pct") or 0)))
+    resonated.sort(key=lambda x: (-(x.get("latest_in_concept_rate") or 0), -(x.get("days") or 0)))
+    strong_only.sort(key=lambda x: (-(x.get("latest_in_concept_rate") or 0), -(x.get("days") or 0)))
     shadow = {
         "legacy_resonated": [r.get("name") for r in legacy.get("resonated") or []],
         "legacy_strong_only": [r.get("name") for r in legacy.get("strong_only") or []],
@@ -475,7 +507,7 @@ def build_resonance(
     news_dir: Path,
     *,
     news_days: int = DEFAULT_NEWS_DAYS,
-    require_flow_positive: bool = True,
+    require_flow_positive: bool = False,
     alias_map: Optional[Dict[str, List[str]]] = None,
     overheat: Optional[Dict[str, List[str]]] = None,
     limit: int = 8,

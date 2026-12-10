@@ -2,18 +2,18 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 296,780 | `8e681cbc` |
-| `scripts/post_market_page.py` | 69,775 | `53be8ded` |
-| `scripts/lianban_extra.py` | 83,051 | `177bac9e` |
+| `scripts/post_market.py` | 316,470 | `260f90d3` |
+| `scripts/post_market_page.py` | 76,451 | `586c9dbb` |
+| `scripts/lianban_extra.py` | 84,143 | `25106799` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
-| `scripts/long_image.py` | 32,847 | `2a132b29` |
+| `scripts/long_image.py` | 32,794 | `455709fa` |
 | `scripts/dispatch_guard.py` | 6,373 | `8cfb75a7` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
-| `src/ai/enricher.py` | 60,843 | `47c87b2d` |
-| `src/ai/summarizer.py` | 65,655 | `0b5a31d2` |
+| `src/ai/enricher.py` | 64,853 | `0eeb7ffc` |
+| `src/ai/summarizer.py` | 69,829 | `99bfe2e4` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
-| `src/processing/next_day.py` | 23,900 | `5bd0fdd3` |
+| `src/processing/next_day.py` | 32,468 | `23a7b564` |
 | `src/processing/asia_open.py` | 20,795 | `4c1a24f9` |
 | `src/processing/opening.py` | 33,388 | `3e0fa918` |
 | `src/processing/overnight.py` | 11,010 | `13a851ee` |
@@ -23,12 +23,12 @@
 | `src/processing/theme_weight.py` | 10,783 | `c6bbe238` |
 | `src/processing/eastmoney.py` | 14,526 | `2ae87e8c` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
-| `src/processing/digest_rules.py` | 23,723 | `993cfae1` |
+| `src/processing/digest_rules.py` | 23,959 | `1628334b` |
 | `src/processing/focus_ledger.py` | 11,938 | `18aa9aee` |
-| `src/processing/focus_history.py` | 23,438 | `438a006c` |
+| `src/processing/focus_history.py` | 23,504 | `3c07f5c9` |
 | `src/processing/price_stage.py` | 10,153 | `272f9282` |
-| `.github/workflows/daily-summary.yml` | 18,513 | `8696f0dc` |
-| `.github/workflows/post-market.yml` | 23,631 | `242c48a3` |
+| `.github/workflows/daily-summary.yml` | 18,854 | `d3158b62` |
+| `.github/workflows/post-market.yml` | 24,325 | `2ba40ac1` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
 | `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |

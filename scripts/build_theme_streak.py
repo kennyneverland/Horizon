@@ -17,6 +17,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
+from src.processing import ths_members  # noqa: E402
 from src.processing.theme_streak import (  # noqa: E402
     DEFAULT_MIN_DAYS,
     DEFAULT_MIN_LIMIT_UP,
@@ -49,6 +50,10 @@ def main() -> int:
         min_days=args.min_days,
         min_limit_up=args.min_limit_up,
         min_share_pct=args.min_share_pct,
+        members_doc=ths_members.load_members(),
+        theme_map=ths_members.load_theme_map(),
+        limit_up_pools=ths_members.load_limit_up_pools(REPO_ROOT / "data" / "zt_pool"),
+        dedupe_map=ths_members.load_dedupe(),
     )
 
     print(
@@ -63,16 +68,26 @@ def main() -> int:
         )
     )
     for row in result["streaks"]:
-        print(
-            "  %-16s %d 天  最新 %d 家/%.1f%%  峰值 %.1f%%"
-            % (
+        rate = row.get("latest_in_concept_rate")
+        if row.get("caliber") == "concept":
+            head = "  概念 %-10s 成员%3d 只  m=%2d  C=%5.2f%%  A=%5.2f%%  连%d天  %s" % (
                 row["name"],
+                row.get("concept_members") or 0,
+                row["latest_limit_up"],
+                rate or 0.0,
+                row["latest_share_pct"],
                 row["days"],
+                row.get("level"),
+            )
+        else:
+            head = "  行业 %-10s 涨停%2d 家  占比%5.1f%%  连%d天  %s" % (
+                row["name"],
                 row["latest_limit_up"],
                 row["latest_share_pct"],
-                row["peak_share_pct"],
+                row["days"],
+                row.get("level"),
             )
-        )
+        print(head)
 
     if args.dry_run:
         print("(--dry-run，未写入)")

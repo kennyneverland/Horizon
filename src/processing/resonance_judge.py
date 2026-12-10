@@ -38,7 +38,7 @@ MAX_THEMES = 8
 JUDGE_PROMPT = """你是 A 股晚报的「题材—新闻共振」判定器。只做一件事：判断给定题材今天为什么涨，能不能在给定新闻里找到解释它的那件事。
 
 输入是一个 JSON：
-- themes：今天盘面在动的题材。limit_up 是当日涨停家数，share_pct 是占当日已归类涨停的百分比，board_rel 是板块涨幅减去当日全部板块涨幅中位数（正数=跑赢大多数板块），conflict_days 是「涨停多但板块跑输」的天数。
+- themes：今天盘面在动的题材。caliber=concept 表示该题材有同花顺成分表：in_concept_rate 是概念内涨停率（概念内涨停家数÷成分股数，分母固定），limit_up 是概念内涨停家数，concept_members 是成分股数，level 是盘面档位（resonance=已达共振线，watch=观察档）。caliber=industry 表示暂无成分表：limit_up 是当日涨停家数，share_pct 是占当日已归类涨停的百分比。board_rel 是板块涨幅减去当日全部板块涨幅中位数（正数=跑赢大多数板块），conflict_days 是「涨停多但板块跑输」的天数。
 - news：每个题材名下，从最近 7 天新闻池按题材名召回的全部标题，idx 全局唯一。
 
 对每个题材输出一条判断：
@@ -100,6 +100,10 @@ def collect_candidates(
                 "days": s.get("days"),
                 "limit_up": s.get("latest_limit_up"),
                 "share_pct": s.get("latest_share_pct"),
+                "caliber": s.get("caliber"),
+                "level": s.get("level"),
+                "in_concept_rate": s.get("latest_in_concept_rate"),
+                "concept_members": s.get("concept_members"),
                 "board_rel": s.get("latest_board_pct_rel"),
                 "conflict_days": len(s.get("flow_conflict_days") or []),
             }

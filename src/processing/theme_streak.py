@@ -37,6 +37,7 @@ import statistics
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from .theme_key import normalize_theme_name
+from .ths_members import concept_stats, judge as judge_level, resolve_concept
 
 # 「其他」是聚合项，不是题材，算连续强度没有意义。
 _AGGREGATE_NAMES = {"其他", "其它", "未分类"}
@@ -52,7 +53,15 @@ DEFAULT_MIN_LIMIT_UP = 2      # 单票涨停不算题材走强
 # 冰点日（涨停 <40）里 2 家票仍会过线（12-04 农业、并购重组各 2 家 5.4%），这是占比法
 # 的固有形状，不靠加条件去修——把「2 家」原样标给读者，比再叠一层判定更可信。
 DEFAULT_MIN_SHARE_PCT = 5.0
-DEFAULT_MIN_DAYS = 2          # 至少连续两天，第一天不判断
+DEFAULT_MIN_DAYS = 1          # 2026-12-11 起不要求连续：连续性交给回验统计，不进准入
+
+# 共振口径 v2（见 docs/DECISION_2026-12-11_resonance_caliber.md）：
+# 能映射到同花顺概念的题材，分母换成成分股数，免疫全市场涨停家数波动。
+# 10% 与 8 家来自量子科技 11-27~12-10 九日回放：12-03 首波高潮 C=13.68%/16 家、
+# 12-09 二波 C=10.26%/12 家过线；11-27 搭车日 8.55%/10 家落观察；
+# 12-07、12-08、12-10 退潮日 5.13%/6 家落观察。阈值按季度校准，人工确认后改。
+C_MIN_RATE_PCT = 10.0
+C_MIN_LIMIT_UP = 8
 
 
 def _strength_map(doc: Dict[str, Any]) -> Tuple[Dict[str, Dict[str, Any]], Optional[float]]:
@@ -155,17 +164,34 @@ def compute_streaks(
     min_limit_up: int = DEFAULT_MIN_LIMIT_UP,
     min_share_pct: float = DEFAULT_MIN_SHARE_PCT,
     min_days: int = DEFAULT_MIN_DAYS,
+    members_doc: Optional[Dict[str, Any]] = None,
+    theme_map: Optional[Dict[str, str]] = None,
+    limit_up_pools: Optional[Dict[str, set]] = None,
+    dedupe_map: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     """把多天的 market_history 文档算成题材连续强度表。
 
     ``docs`` 按日期升序传入。返回可直接落盘的 dict。
+
+    口径 v2（2026-12-11）：能映射到同花顺概念的题材，用「概念内涨停率」
+    C = 涨停家数 / 成分股数 判定——分母固定，免疫全市场涨停家数波动；
+    映射不到的回落旧口径（占当日已归类涨停），并在 ``caliber`` 标 industry。
+    两套口径不可相加、不可互相比较，下游按 caliber 分开呈现。
     """
     docs = [d for d in docs if isinstance(d, dict)]
     docs = sorted(docs, key=lambda d: str(d.get("date") or ""))
     if window and len(docs) > window:
         docs = docs[-window:]
 
-    # key -> {"display": 最新一天的原名, "series": [(date, count, share, pct, net)]}
+    members = (members_doc or {}).get("concepts") or {}
+    tmap = theme_map or {}
+    pools = limit_up_pools or {}
+    dedupe = dedupe_map or {}
+    # 概念侧能否接管：要有成员表，且当日有涨停代码可交集。
+    # 只有成员表没有代码时算不出 m，硬算会把「lianban 没归类」误读成「0 家涨停」。
+    concept_ready = bool(members) and bool(pools)
+
+    streaks: List[Dict[str, Any]] = []
     acc: Dict[str, Dict[str, Any]] = {}
     day_totals: List[Tuple[str, int, int]] = []
     for doc in docs:
@@ -176,6 +202,21 @@ def compute_streaks(
         for name, count in rows:
             if name in _AGGREGATE_NAMES:
                 continue
+            concept = resolve_concept(name, tmap) if tmap else None
+            # 能映射到有成员表的概念、且当天有涨停代码：交给下面的概念扫描按 C 口径出结论，
+            # 这里不再用 lianban 归类家数算一遍，否则同一条线会出现两个数。
+            if concept_ready and concept and concept in members and pools.get(date):
+                continue
+            # 去重：该题材是某概念的 lianban 别名（如「数字经济」之于「量子科技」），
+            # 概念条目已覆盖同一批票时，行业口径不再重复出现。
+            alias_of = dedupe.get(name)
+            if (
+                concept_ready
+                and alias_of
+                and alias_of in members
+                and pools.get(date)
+            ):
+                continue
             key = normalize_theme_name(name)
             if not key:
                 continue
@@ -183,40 +224,153 @@ def compute_streaks(
             flow = _match_strength(name, strength) or {}
             pct = flow.get("pct")
             # 相对中位数的强弱：正数才是跑赢当日大部分板块。
+            # 只作并列事实记录，不参与共振判定（盘面不决定题材成不成立）。
             rel = (
                 round(float(pct) - float(median), 2)
                 if isinstance(pct, (int, float)) and median is not None
                 else None
             )
+            # 行业口径：没有成分股分母，算不出 C，因此 latest_in_concept_rate 留空，
+            # 不能拿 share 冒充——两者分母不同，混排会骗人。
+            caliber = "industry"
+            rate: Optional[float] = None
+            ok = count >= min_limit_up and share >= min_share_pct
+
             slot = acc.setdefault(key, {"display": name, "series": []})
             slot["display"] = name  # 最新的名字优先，用作展示
-            slot["series"].append((date, count, share, pct, flow.get("net"), rel))
+            slot["series"].append(
+                {
+                    "date": date,
+                    "limit_up": count,
+                    "share_pct": share,
+                    "rate_pct": rate,
+                    "caliber": caliber,
+                    "level": "watch" if ok else "none",
+                    "concept": None,
+                    "concept_members": 0,
+                    "ok": ok,
+                    "board_pct": pct,
+                    "board_pct_rel": rel,
+                    "net": flow.get("net"),
+                }
+            )
 
-    streaks: List[Dict[str, Any]] = []
+    # ── 概念侧扫描 ────────────────────────────────────────────────
+    # 不看 lianban 归不归类：只要成员表里有这个概念、当天有涨停代码，
+    # 就用「成分股 ∩ 涨停」算 m。这样 lianban 漏归类的日子（如 12-08 量子）
+    # 不会把连续走势打断，也是 C 口径免疫归类覆盖率的实现方式。
+    if concept_ready:
+        for concept in members:
+            block = members.get(concept) or {}
+            n_members = int(
+                block.get("member_count") or len(block.get("members") or [])
+            )
+            if not n_members:
+                continue
+            points: List[Dict[str, Any]] = []
+            for doc in docs:
+                date = str(doc.get("date") or "")
+                codes = pools.get(date)
+                if not date or not codes:
+                    continue
+                stat = concept_stats(concept, members_doc, codes)
+                level = judge_level(stat)["level"]
+                strength, median = _strength_map(doc)
+                flow = _match_strength(concept, strength) or {}
+                pct = flow.get("pct")
+                rel = (
+                    round(float(pct) - float(median), 2)
+                    if isinstance(pct, (int, float)) and median is not None
+                    else None
+                )
+                m = int(stat.get("matched") or 0)
+                points.append(
+                    {
+                        "date": date,
+                        "limit_up": m,
+                        "share_pct": 100.0 * stat.get("market_share", 0.0),
+                        "rate_pct": 100.0 * stat.get("in_concept_rate", 0.0),
+                        "caliber": "concept",
+                        "level": level,
+                        "concept": concept,
+                        "concept_members": n_members,
+                        "market_total": stat.get("market_total"),
+                        "share_comparable": stat.get("market_share_comparable"),
+                        "ok": level != "none",
+                        "board_pct": pct,
+                        "board_pct_rel": rel,
+                        "net": flow.get("net"),
+                    }
+                )
+            if not points:
+                continue
+            # 连续在观察线以上（level != none）的天数；跌破 5% 即断。
+            run = 0
+            for point in reversed(points):
+                if point["ok"]:
+                    run += 1
+                else:
+                    break
+            if run < min_days:
+                continue
+            hit = points[-run:]
+            latest = hit[-1]
+            conflicts = [
+                x["date"]
+                for x in hit
+                if isinstance(x["board_pct_rel"], (int, float))
+                and x["board_pct_rel"] < 0
+            ]
+            streaks.append(
+                {
+                    "key": "concept:" + concept,
+                    "name": concept,
+                    "days": run,
+                    "caliber": "concept",
+                    "level": latest["level"],
+                    "concept": concept,
+                    "concept_members": latest["concept_members"],
+                    "latest_limit_up": latest["limit_up"],
+                    "latest_share_pct": round(latest["share_pct"], 1),
+                    "latest_share_comparable": latest["share_comparable"],
+                    "latest_in_concept_rate": round(latest["rate_pct"], 2),
+                    "latest_board_pct": latest["board_pct"],
+                    "latest_board_pct_rel": latest["board_pct_rel"],
+                    "latest_net": latest["net"],
+                    "peak_share_pct": max(round(x["share_pct"], 1) for x in hit),
+                    "peak_in_concept_rate": max(
+                        round(x["rate_pct"], 2) for x in hit
+                    ),
+                    "flow_conflict_days": conflicts,
+                    "series": [
+                        {
+                            "date": x["date"],
+                            "limit_up": x["limit_up"],
+                            "share_pct": round(x["share_pct"], 1),
+                            "in_concept_rate": round(x["rate_pct"], 2),
+                            "level": x["level"],
+                            "board_pct": x["board_pct"],
+                            "board_pct_rel": x["board_pct_rel"],
+                            "net": x["net"],
+                        }
+                        for x in hit
+                    ],
+                }
+            )
+
+    # 行业口径：把 acc 里累积的 series 收成 streak。
     for key, slot in acc.items():
         series = slot["series"]
-        # 从最新一天往前数连续满足条件的天数
         run = 0
-        for _date, count, share, _pct, _net, _rel in reversed(series):
-            if count >= min_limit_up and share >= min_share_pct:
+        for point in reversed(series):
+            if point["ok"]:
                 run += 1
             else:
                 break
         if run < min_days:
             continue
-        hit = [
-            {
-                "date": d,
-                "limit_up": c,
-                "share_pct": round(s, 1),
-                "board_pct": p,
-                "board_pct_rel": r,
-                "net": n,
-            }
-            for d, c, s, p, n, r in series[-run:]
-        ]
-        # 涨停家数达标、但板块在跌或资金在跑的日子——这是「高位分化」的形状，
-        # 不是「走强」。单独数出来，交给下游决定怎么用。
+        hit = series[-run:]
+        latest = hit[-1]
         conflicts = [
             x["date"]
             for x in hit
@@ -227,33 +381,60 @@ def compute_streaks(
                 "key": key,
                 "name": slot["display"],
                 "days": run,
-                "latest_limit_up": hit[-1]["limit_up"],
-                "latest_share_pct": hit[-1]["share_pct"],
-                "latest_board_pct": hit[-1]["board_pct"],
-                "latest_board_pct_rel": hit[-1]["board_pct_rel"],
-                "latest_net": hit[-1]["net"],
-                "peak_share_pct": max(x["share_pct"] for x in hit),
+                "caliber": "industry",
+                "level": "watch",
+                "concept": None,
+                "concept_members": 0,
+                "latest_limit_up": latest["limit_up"],
+                "latest_share_pct": round(latest["share_pct"], 1),
+                "latest_in_concept_rate": None,
+                "latest_board_pct": latest["board_pct"],
+                "latest_board_pct_rel": latest["board_pct_rel"],
+                "latest_net": latest["net"],
+                "peak_share_pct": max(round(x["share_pct"], 1) for x in hit),
                 "flow_conflict_days": conflicts,
-                "series": hit,
+                "series": [
+                    {
+                        "date": x["date"],
+                        "limit_up": x["limit_up"],
+                        "share_pct": round(x["share_pct"], 1),
+                        "in_concept_rate": None,
+                        "board_pct": x["board_pct"],
+                        "board_pct_rel": x["board_pct_rel"],
+                        "net": x["net"],
+                    }
+                    for x in hit
+                ],
             }
         )
 
-    streaks.sort(key=lambda s: (-s["days"], -s["latest_share_pct"]))
+    # concept 口径优先，同一口径内「共振」先于「观察」，再按概念内涨停率、连续天数。
+    # 不按 days 优先：口径 v2 已不要求连续，单日爆发也要排得上来。
+    level_order = {"resonance": 0, "watch": 1, "none": 2}
+    streaks.sort(
+        key=lambda s: (
+            0 if s["caliber"] == "concept" else 1,
+            level_order.get(s.get("level"), 9),
+            -(s["latest_in_concept_rate"] or 0),
+            -(s["days"] or 0),
+        )
+    )
     days_available = len(day_totals)
     return {
         "date": day_totals[-1][0] if day_totals else "",
         "window": window,
         "days_available": days_available,
-        # 「连续 N 天」至少要 N+1 天才验得了：只有 2 天时，run=2 分不清是刚开
-        # 始还是已经持续很久，下游要把结论当观察项。
-        "enough_history": days_available > min_days,
+        "enough_history": days_available > max(min_days, 1),
         "params": {
             "min_limit_up": min_limit_up,
             "min_share_pct": min_share_pct,
             "min_days": min_days,
+            "c_min_rate_pct": C_MIN_RATE_PCT,
+            "c_min_limit_up": C_MIN_LIMIT_UP,
         },
-        # classified 是分母（已归类家数），limit_up 是当日全部涨停家数；
-        # 两者差额就是没进任何题材的票，下游可据此判断当天占比的可信度。
+        # classified 是旧口径分母（已归类家数），limit_up 是当日全部涨停家数；
+        # 两者差额就是没进任何题材的票，下游可据此判断当天旧口径占比的可信度。
+        # concept 口径不用这两个分母。
         "day_totals": [
             {"date": d, "classified": c, "limit_up": t} for d, c, t in day_totals
         ],
