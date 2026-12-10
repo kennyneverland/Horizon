@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import re
+import statistics
 from typing import Dict, Iterable, List, Optional, Tuple
 
 # 前一日已涨停：不剔除，排到本组末尾并标出来。读者要知道它昨天已经封板，
@@ -145,3 +146,55 @@ def order(
 
 # 台账分组用同一个切名口径，不另写一份。
 _key = base_name
+
+
+def board_stats(
+    names: List[str], stages: Dict[str, Optional[dict]]
+) -> Dict[str, object]:
+    """一组票昨日的盘面回执：几家上涨、中位数、是否全跌。
+
+    2026-12-10 的评估指出：当天四组题材全跌，早报只印「积极影响 + 名单」，
+    读者看不出这组昨天根本没走出来。回执只陈述昨日盘面，不参与方向判定——
+    把昨日涨跌当成「今天这条新闻算不算数」的前提是本末倒置，昨日涨、今日
+    利空的线会被瞒掉，这一点用户已明确否掉。
+    """
+    pcts: List[float] = []
+    for name in names:
+        value = (stages.get(name) or {}).get("today_num")
+        if isinstance(value, (int, float)):
+            pcts.append(float(value))
+    if not pcts:
+        return {}
+    up = sum(1 for pct in pcts if pct > 0)
+    return {
+        "n": len(names),
+        "priced": len(pcts),
+        "up": up,
+        "median": round(statistics.median(pcts), 2),
+        "all_down": up == 0,
+    }
+
+
+def lead_of(
+    title: str, names: List[str], codes: Optional[Dict[str, str]] = None
+) -> Tuple[Optional[str], str]:
+    """新闻主体是不是本组里的某只票；不在组里的，指出它是谁。
+
+    2026-12-10 的「中无人机 37 亿合同」是反例：签约方是它自己，映射里五只
+    外围票全跌，正主一个没有。规则要求主体是上市公司时先列它，或写清
+    「主体非上市/已剔除」。
+
+    返回 ``(本组里的主体, 组外的主体)``。组外只认长度 ≥4 的名字：三字名
+    太容易撞上标题里的普通词，宁可不指认。
+    """
+    text = str(title or "")
+    if not text:
+        return None, ""
+    for name in names:
+        plain = base_name(name)
+        if len(plain) >= 3 and plain in text:
+            return plain, ""
+    for name in codes or {}:
+        if len(str(name)) >= 4 and str(name) in text:
+            return None, str(name)
+    return None, ""

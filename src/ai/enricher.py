@@ -267,6 +267,8 @@ class ContentEnricher:
         # 本 run 已经上过场的票：{名字: 出现次数}。跨条目、跨题材都要算，
         # 否则同一只票会在三条新闻里各点一次。
         self._used_tickers: dict[str, int] = {}
+        # 正主识别要拿全市场名字表比标题，只读一次盘。
+        self._name_codes: dict = {}
         self._theme_picker = ThemePicker(ai_client, mainline=self._mainline)
         self._validate_profile_tools()
 
@@ -297,6 +299,12 @@ class ContentEnricher:
                     out.setdefault(self._ticker_key(name), code)
         logger.warning("Focus stage: 题材池映射 %d 条", len(out))
         return out
+
+    def _name_code_map(self) -> dict:
+        """名字 → 代码，一次加载反复用。"""
+        if not self._name_codes:
+            self._name_codes = self._load_name_codes()
+        return self._name_codes
 
     def _refresh_focus_stage(self) -> None:
         """早报侧：用前一交易日收盘刷新池内票的 60 日位置。
@@ -844,13 +852,18 @@ class ContentEnricher:
             on_mainline = bool(state) and int(state.get("sum10") or 0) > 0
             theme["focus_applied"] = on_mainline
             carry: dict[str, str] = {}
+            board: dict[str, object] = {}
             theme["members"] = await self._rank_members(
                 item,
                 str(theme.get("name") or ""),
                 members,
                 focus_stocks=(theme.get("focus_stocks") or []) if on_mainline else [],
                 carry=carry,
+                board=board,
             )
+            # 盘面回执与正主：正文每组带一行「几家上涨、中位多少」，
+            # 读者一眼能看出这组昨天有没有走出来。只陈述，不判定。
+            theme["board"] = board
             # 「资金承载」只记指标：标出哪只是靠资金与情绪待在这条线上，
             # 不改入选、不改排序。先跑一段看误伤，再决定要不要写进正文。
             theme["carry"] = carry
@@ -987,18 +1000,39 @@ class ContentEnricher:
         members: list[str],
         focus_stocks: Optional[list[dict]] = None,
         carry: Optional[dict] = None,
+        board: Optional[dict] = None,
     ) -> list[str]:
         """取股第 4、5 步：先按新闻选出这一行，再过护栏、按 gain10 重排。
 
         ``carry`` 收「资金承载」标注（name → 主营/资金），只记不排序。
+        ``board`` 收这一行的盘面回执与正主：昨日涨跌统计、新闻主体是谁。
+        回执只陈述事实，不参与任何取舍——把昨日盘面当成「这条新闻算不算数」
+        的前提会瞒掉「昨日涨、今日利空」的线，用户已明确否掉这条路。
         """
         line = await self._rank_members_raw(
             item, theme_name, members, focus_stocks, carry
         )
-        return self._finalize_line(line, focus_stocks)
+        final = self._finalize_line(line, focus_stocks, board)
+        # 正主优先：新闻主体是本组某只票时，它必须排在首位。2026-12-10 的
+        # 「中无人机 37 亿合同」里，签约方是它自己，映射却只有五只外围票，
+        # 而且全跌——读者会以为这条线只有外围在动。
+        lead, outside = pick_rules.lead_of(
+            str(getattr(item, "title", "") or ""), final, self._name_code_map()
+        )
+        if board is not None:
+            board["lead"] = lead or ""
+            board["lead_missing"] = outside
+        if lead:
+            head = [n for n in final if pick_rules.base_name(n) == lead]
+            rest = [n for n in final if pick_rules.base_name(n) != lead]
+            final = head + rest
+        return final
 
     def _finalize_line(
-        self, names: list[str], focus_stocks: Optional[list[dict]] = None
+        self,
+        names: list[str],
+        focus_stocks: Optional[list[dict]] = None,
+        board: Optional[dict] = None,
     ) -> list[str]:
         """护栏硬剔，再按 gain10 降序；前一日涨停的排末尾。
 
@@ -1027,6 +1061,8 @@ class ContentEnricher:
             for stock in (focus_stocks or [])
             if isinstance(stock, dict)
         )
+        if board is not None:
+            board.update(pick_rules.board_stats(kept, stages))
         return pick_rules.order(kept, stages, head_keys)
 
     async def _rank_members_raw(

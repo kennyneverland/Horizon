@@ -5,7 +5,7 @@ import html
 import json
 import logging
 import re
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from dataclasses import dataclass
 from typing import Dict, List, Optional
@@ -276,6 +276,48 @@ def _chunked_line(head: str, bits: list, per: int = 3) -> str:
     return "\n\n".join(lines)
 
 
+# 收盘时间用固定 +08:00：早报只在京时间跑，不引时区库。
+_CN_TZ = timezone(timedelta(hours=8))
+
+
+def _priced_after_close(item: object) -> bool:
+    """新闻是否在收盘后发布：那时的涨跌还没反映这条消息。"""
+    stamp = getattr(item, "published_at", None)
+    if not isinstance(stamp, datetime):
+        return False
+    try:
+        local = stamp.astimezone(_CN_TZ)
+    except (ValueError, OSError):
+        return False
+    return (local.hour, local.minute) >= (15, 0)
+
+
+def _board_line(theme: dict, item: object = None) -> str:
+    """题材行下面那行「盘面回执」：这组票昨天到底怎么走的。
+
+    2026-12-10 的评估指出四组题材当天全跌，正文却只有「积极影响 + 名单」，
+    读者看不出这组昨天根本没走出来。回执只陈述昨日盘面，不改方向判定——
+    拿昨日涨跌当「这条新闻算不算数」的前提会瞒掉「昨日涨、今日利空」的线。
+    只有全组下跌、且新闻是收盘后才发的，才补一句「次日定价」，因为那种
+    情况下「昨天没涨」本来就不能当市场否定的证据。
+    """
+    board = theme.get("board") or {}
+    n = int(board.get("n") or 0)
+    priced = int(board.get("priced") or 0)
+    if not n or not priced:
+        return ""
+    bits = [f"{int(board.get('up') or 0)}/{n} 上涨"]
+    median = board.get("median")
+    if isinstance(median, (int, float)):
+        bits.append(f"中位 {median:+.2f}%")
+    if priced < n:
+        bits.append(f"{n - priced} 只无行情")
+    text = "盘面回执：" + "，".join(bits)
+    if board.get("all_down") and _priced_after_close(item):
+        text += "；次日定价，收盘后才发布，昨日跌不代表市场否定这条消息"
+    return "  - " + text
+
+
 def _carrier_line(theme: dict, members: list, brief_doc: object) -> str:
     """题材行下面那行「市场载体」：晚报说这条线今天真被买了哪些票。
 
@@ -337,6 +379,13 @@ def _theme_key(theme: dict) -> str:
     return re.sub(r"(概念|板块|指数)$", "", re.sub(r"\s+", "", name))
 
 
+def _plain_member(member: object) -> str:
+    """「中无人机（600760）」→「中无人机」。正主比较要用纯名。"""
+    raw = _member_name(member)
+    hit = _TICKER_RE.match(raw)
+    return hit.group(1).strip() if hit else raw.split("（")[0].strip()
+
+
 def _member_name(member: object) -> str:
     if isinstance(member, dict):
         return str(member.get("name") or "").strip()
@@ -378,7 +427,13 @@ def _remember_theme(theme: dict, seen: dict, index: int) -> None:
     seen.setdefault(key, {"index": index, "members": set()})["members"] |= names
 
 
-def _render_theme_annotation(themes: list, brief_doc: object = None, seen: dict = None, index: int = 0) -> str:
+def _render_theme_annotation(
+    themes: list,
+    brief_doc: object = None,
+    seen: dict = None,
+    index: int = 0,
+    item: object = None,
+) -> str:
     """One heading per direction, one line per theme, one disclaimer at the end.
 
     Before, three brackets shared a single paragraph — ticker, reason,
@@ -410,10 +465,27 @@ def _render_theme_annotation(themes: list, brief_doc: object = None, seen: dict 
             if reason:
                 parts.append(reason)
             members = theme.get("members") or []
+            board = theme.get("board") or {}
+            lead = str(board.get("lead") or "")
             if members:
-                parts.append("、".join(_member_label(m) for m in members))
+                labels = []
+                for member in members:
+                    label = _member_label(member)
+                    if lead and _plain_member(member) == lead:
+                        label += "（正主）"
+                    labels.append(label)
+                parts.append("、".join(labels))
             lines.append("- " + " · ".join(parts))
             _remember_theme(theme, seen, index)
+            board_line = _board_line(theme, item)
+            if board_line:
+                lines.append(board_line)
+            if board.get("lead_missing"):
+                lines.append(
+                    "  - 主体 "
+                    + _escape_markdown(str(board["lead_missing"]))
+                    + " 不在本组（已剔除或非本题材成员）"
+                )
             carrier_line = _carrier_line(theme, members, brief_doc)
             if carrier_line:
                 lines.append(carrier_line)
@@ -1412,6 +1484,7 @@ class DailySummarizer:
                 getattr(self, "_brief_doc", None),
                 seen=self.__dict__.setdefault("_theme_seen", {}),
                 index=index,
+                item=item,
             )
             if theme_block:
                 lines.extend(["", theme_block])
