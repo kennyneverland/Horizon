@@ -104,3 +104,29 @@ if published_at is None:
   `test_mcp_adapter` 1 个，共 **3 个**。
 - 改动前就红：**8 个**。
 - 合计 20 个，与全量结果一致。
+
+## 五、12-10 修复结果
+
+已修 9 个，全量失败由 **20 降到 11**。
+
+| 用例 | 修法 | 提交 |
+|---|---|---|
+| `test_enricher` 计数 3 个 | 期望改为 6/5/7，注明含题材挑选两次调用 | a08f786 |
+| `test_enricher` 批次状态 | 降级条目仍计入 `failures`，状态回到 `partial_failure` | a08f786 |
+| `test_rss` 无日期 | 条目保留并打标 `date_source="fallback_now"`，用例改为断言打标 | a08f786 |
+| `test_rss` 日志条数 | 按 logger 名过滤后再计数 | a08f786 |
+| `test_setup_wizard` 2 个 | `wizard` 去掉硬编码斜杠，测试用 `Path` 构造期望值 | a08f786 |
+| `test_webhook` 3 个 | 断言跟随实现；3xx 用例桩掉 `safe_request` | 5092a27 |
+
+剩余 11 个：
+
+- **既有红 8 个**：`test_balanced_digest` 3、`test_fetch_reporting` 2、
+  `test_mainline_live_map` 2、`test_summarizer` 1（本地网络）。
+- **间歇 2 个**：`test_chatgpt_client::test_plan_exhaustion_*`，本轮有一次全量里是绿的，
+  需单独复现再定性。
+- **待确认 1 个**：`test_mcp_adapter` 缺 `insightintochina`，要确认是默认关闭还是漏配。
+
+### 关于 `test_rss` 日志条数
+
+该用例此前时红时绿：`source_caps` 的汇总 warning 是否出现取决于 cap 是否触发。
+按 logger 名过滤后不再受它影响。
