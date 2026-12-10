@@ -306,7 +306,7 @@ class FocusWindow:
     def stage_of(self, name: str) -> Dict[str, Any]:
         """这只票的前收位置：优先用早报刷新过的，没有就退回台账记的值。"""
         hit = self._stage.get(name)
-        if hit:
+        if hit and not hit.get("short_history"):
             return hit
         last = self._last.get(name) or {}
         return {
@@ -371,7 +371,7 @@ class FocusWindow:
                 skipped += 1
                 continue
             hit = fetch(name)
-            if hit:
+            if hit and not hit.get("short_history"):
                 self._stage[name] = hit
                 ok += 1
             else:

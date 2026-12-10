@@ -98,7 +98,15 @@ def _sort_group(
             out.append(_tagged(name, HOT_TAG))
         else:
             out.append(name)
-    out.extend(_tagged(name, SHORT_TAG) for _index, name in unscored)
+    # 没数据分两种：确实不足 11 根 K 线，和根本没取到（501、网络错误）。
+    # 前者要标，否则次新股会被当成涨幅 0 混在中间；后者不能标，
+    # 把「取不到」写成「数据不足」是另一回事，读者会以为这只票上市不久。
+    out.extend(
+        _tagged(name, SHORT_TAG)
+        if (stages.get(name) or {}).get("short_history")
+        else name
+        for _index, name in unscored
+    )
     return out
 
 

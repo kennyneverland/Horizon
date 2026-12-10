@@ -314,7 +314,12 @@ class ContentEnricher:
             code = m.group(1) if m else codes.get(self._ticker_key(text))
             if not code:
                 return None
-            hit, _reason = price_stage.stage(code)
+            hit, reason = price_stage.stage(code)
+            if hit is None and reason == "short_history":
+                # 上市不满 61 个交易日，本来就没有 60 日口径。返回一个只带标记的
+                # 空壳，让排序那边标成「10 日数据不足」；取不到（net_error /
+                # bad_code）仍返回 None，不标注——K 线 501 不等于数据不足。
+                return {"short_history": True}
             return hit
 
         self._stage_lookup = fetch
