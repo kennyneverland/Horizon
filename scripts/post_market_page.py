@@ -754,7 +754,9 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"占当日涨停 {row.get('latest_share_pct')}% · "
             f"比全市场板块中位数 <b>{_esc(rel_txt)}</b> · "
             f"事件性新闻 {row.get('news_count')} 条"
-            f"{('（' + when_txt + '）') if when_txt else ''}</div>"
+            f"{('（' + when_txt + '）') if when_txt else ''}"
+            f"{(' · 另有 ' + str(row.get('news_down_count')) + ' 条反向消息') if row.get('news_down_count') else ''}"
+            f"</div>"
             f"<div class='line-n'>{title_html}</div></li>"
         )
     resonated_html = (
@@ -770,11 +772,12 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         # 「量子」这类核心词、证明不了就是这条新闻推的。混成一句「无新闻」
         # 会让读者以为候选池里真没有，也让上面的共振判断无从对照。
         related = row.get("news_related") or []
-        tag = (
-            "<span class='tag mute'>仅关联词命中</span>"
-            if related
-            else "<span class='tag mute'>近期无新闻</span>"
-        )
+        if row.get("news_conflict"):
+            tag = "<span class='tag mute'>新闻方向相反</span>"
+        elif related:
+            tag = "<span class='tag mute'>仅关联词命中</span>"
+        else:
+            tag = "<span class='tag mute'>近期无新闻</span>"
         first = related[0] if related else {}
         r_title = str(first.get("title") or "").strip()
         r_link = str(first.get("url") or "").strip()
@@ -796,7 +799,8 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
     weak_html = (
         "<p class='note'>以下盘面连续走强，但新闻侧没有够格的催化——"
         "要么近期没有相关新闻，要么只命中「量子」这类核心词、证明不了"
-        "就是这条新闻在推。都按纯资金驱动看：</p>"
+        "就是这条新闻在推，要么命中的新闻讲的是跌价、砍单、裁员这类反向消息。"
+        "都按纯资金驱动看：</p>"
         "<ul class='lines'>" + "".join(weak) + "</ul>"
         if weak
         else ""

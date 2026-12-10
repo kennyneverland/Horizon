@@ -145,7 +145,7 @@ PANEL_MARKERS = (
     "涨停", "跌停", "连板", "翻倍", "封板", "炸板", "打板", "首板", "晋级",
     "换手", "成交额", "主力资金", "净流入", "净流出", "涨幅", "跌幅", "指数",
     "板块", "概念股", "股价", "市值", "市盈率", "北向", "融资余额",
-    "涨停潮", "新高", "新低",
+    "涨停潮", "新高", "新低", "下挫", "相关股", "个股",
 )
 
 # 机构评级与观点：说明「别人怎么看」，不是「发生了什么」。
@@ -168,6 +168,45 @@ STRONG_EVENT_MARKERS = (
 NEWS_FACT = "fact"
 NEWS_PANEL = "panel"
 NEWS_RATING = "rating"
+
+# ── 新闻方向 ───────────────────────────────────────────────────
+# 共振是「盘面在买」与「消息在推」同向。2026-12-10 芯片那 10 条里，
+# 「存储芯片合约价近两年首跌」「台积电、三星暂停部分中国客户的先进制程
+# 车规芯片项目」「奥迪将再裁员 12500 人」讲的都是这条线的景气在往下走，
+# 列成共振证据等于拿利空证明利多。所以按标题极性分正反两组：只有正向
+# （含中性事实）构成共振，反向单独标出来给读者看。
+#
+# 只按标题里的动作与状态词判，不猜因果；同时出现正反两面的记 mixed，
+# 和没有任何极性词的 flat 一样，都不算反向，但也不当成强利好。
+UP_MARKERS = (
+    "涨价", "提价", "上涨", "增长", "超预期", "创新高", "中标", "订单", "签约",
+    "获批", "批准", "量产", "扩产", "投产", "交付", "装机", "并网", "突破",
+    "增持", "回购", "紧缺", "供不应求", "放量", "补贴", "试点", "支持", "加码",
+    "大增", "提升", "上调", "翻倍", "首发", "下线", "上线", "发布",
+)
+DOWN_MARKERS = (
+    "下跌", "下调", "首跌", "跌价", "降价", "亏损", "预亏", "下滑", "缩减",
+    "暂停", "裁员", "减产", "停产", "砍单", "退单", "取消", "处罚", "立案",
+    "调查", "召回", "裂痕", "过剩", "走弱", "遇冷", "萎缩", "退坡", "禁令",
+    "加征", "反倾销", "抛售", "关停", "破产", "违约", "延期", "不及预期",
+    "低于预期", "承压", "腰斩", "退市", "警示", "减少", "裁撤",
+    "下挫", "跌",
+)
+
+
+def news_direction(title: str) -> str:
+    """标题对该题材的方向：up / down / mixed / flat。"""
+    t = str(title or "")
+    up = any(m in t for m in UP_MARKERS)
+    down = any(m in t for m in DOWN_MARKERS)
+    if up and down:
+        return "mixed"
+    if down:
+        return "down"
+    if up:
+        return "up"
+    return "flat"
+
 
 
 def classify_news(title: str) -> str:
@@ -219,6 +258,7 @@ def match_news(
             hit["match_kind"] = strength
             hit["in_title"] = True
             hit["news_kind"] = kind
+            hit["direction"] = news_direction(title)
             hits.append(hit)
             break
     hits.sort(key=lambda x: (x.get("date") or "", x.get("published_at") or ""), reverse=True)
@@ -276,12 +316,24 @@ def build_resonance(
         # 证明相关，不证明就是这条新闻推的——2026-12-10 页面上印着
         # 「新闻 1 条（其中 0 条原名命中）」却仍判共振，就是拿 loose 当了硬证据。
         strict = [h for h in hits if h.get("match_kind") == "full"]
-        if strict:
-            base["news_count"] = len(strict)
-            base["news_days"] = sorted({h["date"] for h in strict}, reverse=True)
-            base["news"] = strict[:3]
+        forward = [h for h in strict if h.get("direction") != "down"]
+        backward = [h for h in strict if h.get("direction") == "down"]
+        if forward:
+            base["news_count"] = len(forward)
+            base["news_days"] = sorted({h["date"] for h in forward}, reverse=True)
+            base["news"] = forward[:3]
             base["news_loose_count"] = len(hits) - len(strict)
+            if backward:
+                base["news_down_count"] = len(backward)
+                base["news_down"] = backward[:2]
             resonated.append(base)
+        elif strict:
+            # 全名命中但方向全反：盘面在涨、消息在说变差，这恰恰不是共振。
+            base["news_count"] = 0
+            base["news_conflict"] = True
+            base["news_related"] = strict[:3]
+            base["news_loose_count"] = len(hits) - len(strict)
+            strong_only.append(base)
         else:
             base["news_count"] = 0
             base["news_loose_count"] = len(hits)

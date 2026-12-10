@@ -119,3 +119,35 @@ def test_recap_does_not_make_resonance(tmp_path):
         {"date": "2026-12-10", "streaks": [_streak("量子科技")]}, pool
     )
     assert res["counts"]["resonated"] == 0
+
+
+# ── 方向 ──────────────────────────────────────────────────
+def test_direction_words():
+    from src.processing.resonance import news_direction
+
+    assert news_direction("手机存储芯片合约价近两年首跌") == "down"
+    assert news_direction("台积电、三星暂停部分中国客户的先进制程车规芯片项目") == "down"
+    assert news_direction("奥迪未来几年将再裁员12500人") == "down"
+    assert news_direction("博通上季芯片营收接近翻倍再创新高") == "up"
+    assert news_direction("工信部印发量子科技产业发展规划") == "flat"
+    assert news_direction("营收增长但毛利率下滑") == "mixed"
+
+
+def test_negative_news_alone_is_conflict_not_resonance(tmp_path):
+    pool = _pool(tmp_path, ["彭博社：手机存储芯片合约价近两年首跌"])
+    res = build_resonance({"date": "2026-12-10", "streaks": [_streak("芯片")]}, pool)
+    assert res["counts"]["resonated"] == 0
+    assert res["counts"]["strong_only"] == 1
+    assert res["strong_only"][0]["news_conflict"] is True
+
+
+def test_negative_news_does_not_count_as_evidence(tmp_path):
+    pool = _pool(
+        tmp_path,
+        ["博通上季芯片营收接近翻倍再创新高", "手机存储芯片合约价近两年首跌"],
+    )
+    res = build_resonance({"date": "2026-12-10", "streaks": [_streak("芯片")]}, pool)
+    row = res["resonated"][0]
+    assert row["news_count"] == 1
+    assert row["news_down_count"] == 1
+    assert "首跌" in row["news_down"][0]["title"]
