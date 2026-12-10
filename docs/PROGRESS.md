@@ -3709,3 +3709,115 @@ MSTR +8.85%、COIN +8.84%、RIVN −8.70%、NBIS +8.19%，另加两只三倍杠�
 
 一整片 `null` 不算「有事实」：`trimmed` 只收有值的字段，`date` 也剔除——日期不是
 盘面气质，只剩日期等于没有盘面。这一点有测试锁住。
+
+## 2026-12-10 工程批次台账：测试 20→0，及其余七项
+
+按性质分批提交，全部未推送。每条写清现象、根因、改法、验证状态。
+
+### 1. 测试 20 → 0（本轮最重的一条）
+
+全量 `uv run --with pytest python -m pytest tests -q`：**1281 passed, 0 failed**。
+数字链 **20 → 11 → 5 → 0**，四批走完：
+`a08f786` / `5092a27` → `5862091` / `6d67b9d` / `2a85f50` / `a8e380b` → `a6594f9` / `c9adbad`。
+
+这 20 个不是一类东西，先定性再动手：
+
+| 性质 | 数量 | 处置 | 例子 |
+|---|---|---|---|
+| 改动前就红，与本次无关 | 8 | 先记录，不在这批修 | `test_balanced_digest` 3、`test_fetch_reporting` 2、`test_mainline_live_map` 2、`test_summarizer` 1 |
+| 断言绑定旧实现，测试本意未变 | 9 | 期望跟随实现，注明日期与原因 | `test_enricher` 计数 3、`test_rss` 日志条数 1、`test_setup_wizard` 2、`test_webhook` 3 |
+| 行为语义变了，需先确认口径 | 3 | 先定口径再改 | `test_enricher` 批次状态、`test_rss` 无日期、`test_mcp_adapter` |
+| 产品侧真实边界缺陷（不在 20 内，另发） | 1 | 修代码，不动断言 | `test_twitter` 预算耗尽后多轮一次（300 次里 2 次） |
+
+最后 5 个的定性（全部是 C 类「测试依赖了不该依赖的外部状态」，不是算法变化）：
+
+1. `test_mainline_live_map::test_effective_map_is_none_when_nothing_resolves`——
+   用例传 `prior_path=None`，回落到真实的 `data/mainline_map.json`，「酿酒」行的成员被当 prior 边带进来。
+   改成传一个不存在的 prior 路径做隔离，断言不动。
+2. `test_mainline_live_map::test_default_read_beats_what_the_stored_map_can_reach_today`——
+   断言钉住当天矩阵还有「酿酒」行，12-10 快照没有这一行。真实数据上只留
+   `len(computed) > len(reachable)`，「别名层能上卷」另立构造样本用例。
+3. `test_chatgpt_client` 2 个——`enrich_batch` 第一步 `asyncio.to_thread(_refresh_focus_stage)`
+   真去拉一百多只票 K 线（腾讯 501 退新浪），超过 `wait_for(…, 5)`。`conftest` 加
+   `offline_focus_stage` 桩，两处共用一份。
+4. `test_summarizer::test_render_does_not_touch_network`——Windows 的 ProactorEventLoop
+   构造时用 `socket.socketpair()`，其 fallback 内部要 `connect`，被自己桩掉的 `socket.connect` 误伤。
+   先建 loop 再打桩，闸门不放松。
+
+**一处重要更正**：第一版把 `test_mainline_live_map` 定性为「主线映射算法变化，需单独查」，是错的。
+解析三层逻辑没改，是用例没隔离真实仓库文件和当天盘面。这类错误会去动本来正确的算法。
+
+**一处产品修复**：`_wait_for_run` 的 deadline 用 `time.monotonic()`，单次超时用 `asyncio.timeout()`
+走 `loop.time()`，差几毫秒时预算耗尽仍多轮一次（探针 300 次里 2 次，时间戳 `[0.047, 0.063]`，
+deadline 0.05）。改为捕获 `TimeoutError` 直接 `break`；修后 300 次全部单次取消。
+
+**跑法**：必须 `uv run --with pytest python -m pytest`。`uv run pytest` 会命中全局 pytest，
+报 `ModuleNotFoundError: openai`，那不是代码问题。
+
+明细与分诊方法见 `docs/FIX_2026-12-10_test_triage.md` 第六节，方法论见 `docs/LESSONS.md` 第十七条。
+
+### 2. 渲染侧：日期是猜的，印「日期未知」（a663d73）
+
+无日期 feed（GitHub Trending 一类）在抓取侧被赋值为「此刻」并打标
+`metadata["date_source"]="fallback_now"`，渲染层却照旧把这个时刻印成发布时间，读者分不出
+「真新」和「日期是猜的」，7 天硬闸门也挡不住这种洗新。现在按标记分支：中文写「日期未知」、
+英文写 "date unknown"，不再输出具体时刻。两个用例锁两个方向——打了标必须标注、
+正常条目不得出现该标注（防止判断写反把所有条目变成日期未知）。
+
+同批还修了 `test_render_does_not_touch_network` 的 Windows 必红，见上。
+
+### 3. 抓取侧两条
+
+**RSS 整源被拒要出声（1974eb4）**：Tech in Asia、More Than Moore 长期 403，之前只在
+`FetchResult.failures` 里留一条，日志看不出是哪个源、什么状态码，整源没进来没人发现。
+改为在 `except` 分支识别 `httpx.HTTPStatusError`，带源名与状态码打 warning。
+判断放在异常侧而不是 `response.status_code`——后者在测试桩里是 MagicMock，拿它比大小会
+TypeError，会把 23 个现有用例一起打红（本轮踩过）。
+
+**K 线取不到不再打「10 日数据不足」（b168ad1）**：`_sort_group` 对「没有 gain10 数据」
+一律打标，把「取不到」（501、网络错误）写成「数据不足」，读者会以为这只票上市不久。
+12-10 有 9 只票因 K 线 501 缺数：688416、300990、301399、600202、002441、300042、
+600517、600446、600390。现在只有 `price_stage` 明确返回 `short_history` 的才标，
+其余保持原序、不标注、不填默认值。新增 `tests/test_pick_rules.py` 三条。
+
+### 4. 提示词两条，效果待验（3e92703）
+
+P0-1：11 月出口同比 +23.4%（前 11 月 +18.1%）被写成「约增长三分之一」，高估约 10 个百分点。
+P1-15：三星 DRAM「较 2025Q4 累计 3.74 倍」被写成「同比」。
+在 `profiles/china-market/enrichment.md` 的 Profile writing rules 加两条：精确值照写、
+不得改写成约数或分数；两个数不是相邻年份同一期间不许叫同比。
+**这是写作规则，要等下一份早报才能验，本轮不算已验证。**
+
+### 5. 快照按交易日归档（d8de744）——P0-2 回放的前提
+
+`mainline_snapshot.json` 每次 refresh 都被覆盖，只剩当天一份，导致 P0-2（量子科技漏判、
+长虹美菱板数错）无法回放。新增 `_archive_snapshot()`：写 `data/mainline_snapshot_<MM-DD>.json`，
+同日只留第一份、不覆盖，配 4 条用例（含「同日第二次不覆盖」）。
+**归档从今天起生效，12-08 的样本补不回来**，P0-2 本体仍缺样本。
+
+### 6. 「资金承载」标注（53aa67d）——P0-3/P0-4 的落地方式
+
+溯源结论：方大炭素、星源材质、天娱数科在池子里各挂 5–8 个题材，`norm` 都是原名，
+成员来源 `src` 全是 `seg` / `jsonld`——上游题材页自己就把它们列进去了，不是我们归一化或别名表并错。
+`DeepSeek概念` 254 只、`锂电池概念` 279 只，这个量级说明源页收的是「沾边」不是「主营」。
+
+方向定为**不收紧主营剔除，改为标注**：`member_profile.py` 新增 `carry_mark()` / `carry_marks()`，
+按主营画像把每只票标成「主营」或「资金」；`enricher` 在取股最后回填 `theme["carry"]`，
+并打一行「资金承载 X: n/m 只 | 画像缺 k 只（名字…）」。
+判据是主营占比 < 0.30（`FUNDS_CARRIED_STRENGTH`，首轮取值，跑一周看误伤再定）；
+只剩「其他」的画像落在 `RESIDUAL_ONLY_STRENGTH` 0.10，记为资金。
+**画像取不到记「未知」，不记「资金」**——那是缺数据，不是判断。
+入选、剔除、排序一概未动，正文暂不写这个标。6 条用例在 `tests/test_member_carry.py`。
+
+### 7. P1-12 对账日志（1df0582）
+
+613 vs 594 不是写错：报告统计行的 N 是 `len(all_items)`，在 `drop_stale_items` 与
+`merge_cross_source_duplicates` 之前；news_pool 的「候选」是分析去重后进池的那批。
+两者时点不同，差额本来就不该为零。已在 `orchestrator` 统计行之前加一行
+`Counts: 抓取 A | 去重后 B | 分析后 C | 入报 D`，**下一份早报四个数一对再定文案，在此之前不改文案**。
+
+### 8. 文档侧两笔（0d53fe5、97b76bd）
+
+- 验收第 1 条改写：`data/asia_closed/` 空目录不是缺陷——`asia_open.py` 第 453 行 rows 与 closed
+  都空时提前 `return None`，走不到 `_save_closed()`；「closed 是 []」只在 rows 有值时才成立。
+- 异动结论更正与诗句裁定记入文档，见上文两节。

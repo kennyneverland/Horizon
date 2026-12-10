@@ -168,3 +168,84 @@ if published_at is None:
 
 `test_twitter` 那条顺带修掉一个真实的产品边界：`_MAX_WAIT` 是 180 秒，
 预算耗尽后多打一次请求不影响结果，但「墙钟预算」这条语义不严格。修的是代码不是用例。
+
+
+## 六、复盘：这 20 个为什么红，下次怎么分诊
+
+结果：全量 `uv run --with pytest python -m pytest tests -q` **1281 passed, 0 failed**。
+数字链 20 → 11 → 5 → 0，分四批走完（`a08f786` / `5092a27` → `5862091` / `6d67b9d` /
+`2a85f50` / `a8e380b` → `a6594f9` / `c9adbad`）。
+
+### 6.1 先定性，再动手
+
+这 20 个不是一类东西。**8 个在改动前就红**，如果一律当成「我改坏了」，会去改本来正确的断言，
+把真正的缺陷一起盖住。判别用一句话：**这个红，是我这次改出来的，还是它一直在那儿？**
+
+判断方法不靠记忆：`git show HEAD:<path>` 把被测文件覆盖回旧版，重跑同一批用例。
+（不用 `git stash`，会把未提交的文档改动一起卷进去。）
+
+### 6.2 四类性质与各自的处置
+
+| 性质 | 判别问句 | 处置 | 本例 |
+|---|---|---|---|
+| A 平台/环境差异 | 同一份代码在 Linux CI 上会不会红？ | 改测试的构造方式，不放松闸门 | `test_setup_wizard` 的 `data/presets.json` vs `data\presets.json`；`test_summarizer` 的 ProactorEventLoop |
+| B 实现有意变更、测试没跟 | `git log` 里这个行为是有意改的吗？ | 期望值跟随实现，用例里注明日期与原因 | `test_webhook` 3 个（空行、标题模板、3xx 改域名校验）、`test_enricher` 计数 +2 |
+| C 测试依赖了不该依赖的外部状态 | 把输入换成固定样本，用例还成立吗？ | 注入路径 / 打桩，断言不动 | `test_mainline_live_map` 依赖当天矩阵行、`test_chatgpt_client` 真拉行情 |
+| D 产品侧真实边界缺陷 | 换台机器、多跑几百次，还偶发吗？ | 修代码，不改断言 | `test_twitter` 预算耗尽后多轮一次（300 次里 2 次） |
+
+**C 类是这批的主因**，也最容易被误判成 B 类。判据是：把当天数据换成一个构造样本，
+如果用例立刻稳定，那它本来就是 C 类——它测的不是行为，是「今天恰好长这样」。
+
+### 6.3 逐条原因与解法
+
+| 用例 | 数量 | 原因 | 解法 | 提交 |
+|---|---|---|---|---|
+| `test_enricher` 三个计数 | 3 | 新增题材链接抽取 + 题材挑选两个 LLM 阶段，总数 +2（4→6、3→5、5→7） | 期望改为 6/5/7，注释写明含哪两次调用 | a08f786 |
+| `test_enricher` 批次状态 | 1 | 单条失败已改为「保留摘要降级」，降级条目原先没计入 `failures` | 降级条目仍计入 `failures`，状态回到 `partial_failure`（代码） | a08f786 |
+| `test_rss` 无日期条目 | 1 | `rss.py:162-163` 把无日期条目赋值为「此刻」，必然过闸门 | 保留条目并打标 `date_source="fallback_now"`，用例改断言打标；7 天硬闸门另加 `drop_stale_items` | a08f786 / a8e380b |
+| `test_rss` 日志条数 | 1 | `source_caps` 的汇总 warning 是否出现取决于 cap 是否触发，时红时绿 | 按 logger 名过滤后再计数 | a08f786 |
+| `test_setup_wizard` | 2 | 测试写死 POSIX 分隔符，Windows 上必红 | `wizard` 去掉硬编码斜杠，测试用 `Path` 构造期望值 | a08f786 |
+| `test_webhook` | 3 | 渲染空行、标题模板、3xx 改为域名校验，实现有意改过 | 断言跟随实现；3xx 用例桩掉 `safe_request` | 5092a27 |
+| `test_mcp_adapter` | 1 | `get_enabled_sources()` 比 `SOURCE_REGISTRY` 少 `insightintochina` | fixture 补该源；产品侧默认 `enabled=False` 不改 | 5862091 |
+| `test_balanced_digest` | 3 | 未配置时的比较方式、`profile_order` 缺三个 profile、空候选仍发起 AI 去重 | 未配置用 `==`；补 ai-app / ai-hardware / china-market；空候选不发请求（代码） | 6d67b9d |
+| `test_fetch_reporting` | 2 | fixture 缺 `insightintochina`，触发 AttributeError | fixture 补齐 | 2a85f50 |
+| `test_mainline_live_map` | 2 | 见 6.4，**不是算法变化** | 隔离 + 构造样本 | a6594f9 |
+| `test_chatgpt_client` | 2（间歇） | `enrich_batch` 第一步 `asyncio.to_thread(_refresh_focus_stage)` 真去拉一百多只票 K 线，超过 `wait_for(…, 5)` | `conftest` 加 `offline_focus_stage` 桩，两处共用一份 | a6594f9 |
+| `test_summarizer` | 1 | Windows ProactorEventLoop 构造时用 `socket.socketpair()`，其 fallback 内部要 `connect`，被自己桩掉的 `socket.connect` 误伤 | 先建 loop 再打桩，闸门不放松 | a6594f9 |
+| `test_twitter` | 1（另发） | `asyncio.timeout` 走 `loop.time()`，deadline 走 `time.monotonic()`，差几毫秒时预算耗尽仍多轮一次 | 捕获 `TimeoutError` 直接 `break`（代码） | c9adbad |
+
+### 6.4 两个容易误判的，单独写清楚
+
+**`test_mainline_live_map` 那两条不是主线映射算法变了。** 解析三层逻辑没动，两条各自的问题都在用例侧：
+
+1. `test_effective_map_is_none_when_nothing_resolves`：用例传 `prior_path=None`，
+   `load_effective_map` 回落到真实的 `data/mainline_map.json`，「酿酒」行的成员被当成 prior 边带进来。
+   → 传一个不存在的 prior 路径做隔离，断言不动。
+2. `test_default_read_beats_what_the_stored_map_can_reach_today`：`assert "白酒" in computed`
+   依赖当天矩阵还有「酿酒」行；12-10 的快照没有这一行，别名表 note 也写明「行不在了就不生效」。
+   → 真实数据上只留相对比较 `len(computed) > len(reachable)`；「别名层能上卷」改成构造样本用例
+   `test_alias_layer_lifts_the_rollup_the_pool_does_not_carry`。
+
+第一版定性写成「属主线映射算法变化，需单独查」，是错的；查清后已在本文件第五节更正。
+这类错误的方向是**把用例的环境缺陷读成产品回归**，比改错断言更危险——会去动本来正确的算法。
+
+**`test_twitter` 那条顺带修掉一个真实的产品边界。** `_MAX_WAIT` 是 180 秒，
+预算耗尽后多打一次请求不影响结果，但「墙钟预算」这条语义不严格。修的是代码不是用例。
+
+### 6.5 为什么这些红能潜伏这么久
+
+1. **只在 Windows 本机红。** CI 是 Linux，且 `ci.yml` 只跑 12 个测试文件，
+   不含 `test_enrichment_publication.py` 这类边界文件。
+2. **C 类红是「间歇绿」。** 依赖当天盘面或真实仓库文件的用例，在数据恰好对上的那天是绿的，
+   于是被当成 flaky 忽略，一年也不会有人修。
+3. **8 个既有红长期没人清。** 基线一直在 20 附近，新红混进去看不出来。
+
+### 6.6 防复发
+
+1. 新用例不许读仓库内真实数据文件、不许依赖当天盘面、不许真发网络请求；`conftest` 提供离线桩。
+2. 每批改动前先跑一次全量拿基线，把「既有红」写进当天的 FIX 文件，再动手。
+3. 一次只改一类，每批重跑全量记数字（20→11→5→0），不要攒 20 个改完再跑。
+4. 修测试与修产品分开提交，提交信息写明「修的是代码还是断言」。
+5. 跑法统一 `uv run --with pytest python -m pytest`；`uv run pytest` 会命中全局 pytest，
+   报 `ModuleNotFoundError: openai`，那不是代码问题。
+6. 跑完看 `git status`（LESSONS 第十五条），测试写真实仓库同样会伪装成「全绿」。
