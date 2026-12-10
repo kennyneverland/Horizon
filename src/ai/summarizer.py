@@ -940,7 +940,9 @@ class DailySummarizer:
                     "summary": str(getattr(analysis, "summary", "") or ""),
                 }
             )
-        result = next_day.cross(doc, themes, articles)
+        # today 传早报自己的日期：判定层要读当天开盘窗口的快照，
+        # 那是「今天封没封」，与晚报来源日期不是一回事。
+        result = next_day.cross(doc, themes, articles, today=date)
         rows = result.get("rows") or []
         if not rows:
             logger.info("Cross matrix: 晚报三类桶为空，跳过（早报题材 %d 个）", len(themes))

@@ -325,12 +325,16 @@ def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
                 continue
             names: List[str] = []
             roles: List[str] = []
+            tags: List[str] = []
             for s in row.get("stocks") or []:
                 name = str(s.get("name") if isinstance(s, dict) else s).strip()
                 if not name:
                     continue
                 names.append(name)
                 roles.append(str(s.get("role") or "").strip() if isinstance(s, dict) else "")
+                # 晚报给每只票写了状态（「8天6板 · 量子科技」「首板 · 液冷服务器」），
+                # 这是判断「条件成不成立」唯一的现成读数，过去整条丢掉了。
+                tags.append(str(s.get("tag") or "").strip() if isinstance(s, dict) else "")
             rows.append(
                 {
                     "theme": theme,
@@ -340,6 +344,10 @@ def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
                     # 主线内部的主攻／补涨，与 stocks 一一对齐。旧页面没有这一列，
                     # 缺省补空串，渲染时按主攻处理。
                     "roles": roles,
+                    "tags": tags,
+                    # 晚报给这条线写的成立条件（「首板晋级率提升至20%以上且板块
+                    # 净流入」）。它一直在块里，是 cross 没往下传，读者才只看得到票。
+                    "signal": str(row.get("signal") or "").strip(),
                 }
             )
         if rows:
@@ -352,6 +360,79 @@ def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
 # 一条都没标。2026-12-10 的评估里，11 只关注票有 6 只前一日已涨停，全排在组首
 # 或组中，读者会当成今天的新推荐去追高。
 ZT_POOL_DIR = "zt_pool"
+# 早报当天 09:50 前的封板快照。src/processing/opening.py 每跑一次写一份，
+# 早报 09:50 后才成文，所以读它就是在读「今天开盘这半小时」。
+OPENING_DIR = "opening"
+
+
+def opening_snapshot(day: str, data_dir: Optional[Any] = None) -> Optional[Dict[str, Any]]:
+    """早报当天开盘窗口的封板快照，取不到就是 None。
+
+    ``day`` 是早报自己的日期，不是晚报那天。文件缺失（早报没跑到那一步、
+    非交易日）时返回 None，判定层退回「待盘中验证」，而不是把全部票当成没封。
+    """
+    if not day:
+        return None
+    base = Path(data_dir) if data_dir else Path("data")
+    key = str(day).replace("-", "")
+    path = base / OPENING_DIR / f"{key}.json"
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return document if isinstance(document, dict) else None
+
+
+def _early_sealed(snapshot: Optional[Dict[str, Any]]) -> Optional[Dict[str, int]]:
+    """早盘已封板的票 → 连板数。快照缺失返回 None，不是空表。
+
+    快照的 ``top_boards`` 只收 2 板以上的票（首板不进这个列表），所以
+    「不在表里」对昨日未涨停的票说明不了任何事——那类票一律不判。
+    """
+    if snapshot is None:
+        return None
+    today = snapshot.get("today")
+    if not isinstance(today, dict) or "max_board" not in today:
+        return None
+    out: Dict[str, int] = {}
+    for row in today.get("top_boards") or []:
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get("name") or "").strip()
+        try:
+            boards = int(row.get("lbc") or 0)
+        except (TypeError, ValueError):
+            boards = 0
+        if name and boards >= 2:
+            out[name] = boards
+    return out
+
+
+def _early_note(
+    names: List[str],
+    marks: Dict[str, int],
+    sealed: Optional[Dict[str, int]],
+    signal: str,
+) -> str:
+    """早盘回执：这条线里昨日涨停的票，今早封没封。
+
+    只判「票在不在板上」这一类，因为它有直接读数。条件里的首板晋级率、
+    板块净流入、是否大幅低开、有没有第二只涨停股，快照里都没有对应字段，
+    一律写「待盘中验证」——不拿别的东西顶替，也不假装判过了。
+    """
+    if not signal:
+        return ""
+    if sealed is None:
+        return "待盘中验证"
+    watched = [n for n in names if marks.get(n)]
+    if not watched:
+        return "待盘中验证"
+    def _prev(n: str) -> str:
+        return "昨首板" if marks[n] <= 1 else f"昨 {marks[n]} 板"
+
+    bits = [f"{n} 已封 {sealed[n]} 板" for n in watched if n in sealed]
+    bits += [f"{n} 断板（{_prev(n)}）" for n in watched if n not in sealed]
+    return "早盘 " + "、".join(bits) if bits else "待盘中验证"
 
 
 def limit_up_marks(day: str, data_dir: Optional[Any] = None) -> Dict[str, int]:
@@ -383,20 +464,21 @@ def limit_up_marks(day: str, data_dir: Optional[Any] = None) -> Dict[str, int]:
 
 
 def _defer_limit_up(
-    names: List[str], roles: List[str], marks: Dict[str, int]
-) -> "tuple[List[str], List[str]]":
+    names: List[str], roles: List[str], tags: List[str], marks: Dict[str, int]
+) -> "tuple[List[str], List[str], List[str]]":
     """涨停票挪到组末，其余保持晚报给的次序。
 
-    roles 与 names 一一对齐，重排必须带着走，否则「补涨」标注会挂到别人头上。
-    稳定排序：两组内部都保持原顺序。
+    roles、tags 与 names 一一对齐，重排必须带着走，否则「补涨」标注和票的状态
+    会挂到别人头上。稳定排序：两组内部都保持原顺序。
     """
-    pairs = list(zip(names, roles))
+    padded = list(tags) + [""] * (len(names) - len(tags))
+    pairs = list(zip(names, roles, padded))
     if not marks or not pairs:
-        return names, roles
-    cool = [(n, r) for n, r in pairs if n not in marks]
-    hot = [(n, r) for n, r in pairs if n in marks]
+        return names, roles, padded
+    cool = [p for p in pairs if p[0] not in marks]
+    hot = [p for p in pairs if p[0] in marks]
     ordered = cool + hot
-    return [n for n, _ in ordered], [r for _, r in ordered]
+    return [p[0] for p in ordered], [p[1] for p in ordered], [p[2] for p in ordered]
 
 
 def cross(
@@ -404,6 +486,7 @@ def cross(
     morning_themes: Iterable[str],
     articles: Optional[Iterable[Any]] = None,
     data_dir: Optional[Any] = None,
+    today: str = "",
 ) -> Dict[str, Any]:
     """Cross the brief's buckets with the themes the digest actually matched.
 
@@ -415,23 +498,28 @@ def cross(
     """
     themes = [str(t).strip() for t in morning_themes if str(t).strip()]
     marks = limit_up_marks(str((doc or {}).get("_source_date") or ""), data_dir)
+    # 早报 09:50 后才成文，开盘窗口的封板快照这时已经在手上。
+    sealed = _early_sealed(opening_snapshot(today, data_dir))
     rows: List[Dict[str, Any]] = []
     claimed: set[str] = set()
     for bucket in BUCKET_ORDER:
         for row in buckets(doc).get(bucket) or []:
             hit = [t for t in themes if _related(row["theme"], t)]
             claimed.update(hit)
-            names, roles = _defer_limit_up(
-                row["stocks"], row.get("roles") or [], marks
+            names, roles, tags = _defer_limit_up(
+                row["stocks"], row.get("roles") or [], row.get("tags") or [], marks
             )
             rows.append(
                 {
                     "bucket": bucket,
                     "theme": row["theme"],
                     "badge": row["badge"],
+                    "signal": row.get("signal") or "",
                     "stocks": names,
                     "roles": roles,
+                    "tags": tags,
                     "limit_up": [marks.get(name, 0) for name in names],
+                    "early": _early_note(names, marks, sealed, row.get("signal")),
                     "matched": hit,
                     "stories": len(hit),
                 }
@@ -510,7 +598,9 @@ def _watch_note(result: Dict[str, Any]) -> str:
     return "**观察点** " + "；".join(bits) + "。" + tail + "。"
 
 
-def _stock_cell(name: str, role: str, boards: int, tier: str) -> str:
+def _stock_cell(
+    name: str, role: str, boards: int, tier: str, tag: str = ""
+) -> str:
     """一只关注票的写法：补涨、前一日涨停、普通。
 
     涨停标注紧跟在票名后面。只靠排到组末不够——一组常常只有三四只票，末尾
@@ -518,6 +608,12 @@ def _stock_cell(name: str, role: str, boards: int, tier: str) -> str:
     """
     if role == "补涨":
         return f"{name}（{tier}补涨）"
+    if tag:
+        # 晚报原文的状态（「首板 · 液冷服务器」「8天6板 · 量子科技」），
+        # 不改一个字：读者要判断条件成不成立，靠的就是这个读数。
+        # 它优先于「昨涨停 N 板」——两边板数口径不同（晚报是 8 天内 6 次，
+        # 涨停池是连续板），并列会打架，读者不知道该信哪个。
+        return f"{name}（{tag}）"
     if boards > 1:
         return f"{name}（昨涨停 {boards} 板）"
     if boards:
@@ -557,6 +653,9 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
     # 这一块讲的是「上一场收盘之后该怎么看」，不是今天盘面的读数。固定写明来源是
     # 前一交易日的晚报；不写具体日期，读者要知道的是「这不是今天的盘面」。
     lines.extend(["*基于前一交易日 Kenny's Horizon 晚报盘面分析*", ""])
+    # 条件与票的状态都是晚报原文。成立与否要用当日盘面验证，早报在开盘前生成，
+    # 这里只交代判据，不代替当日盘面下结论。
+    lines.extend(["*条件与票状态引自晚报原文，成立与否以当日盘面为准*", ""])
     order = ["主线", "活跃", "潜伏"]
     grouped: Dict[str, List[Dict[str, Any]]] = {name: [] for name in order}
     for row in rows:
@@ -576,17 +675,29 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             parts = [f"**{_cell(theme)}**"]
             # matched 里与题材同名的剔除：行内再写一遍「（脑机接口）」是重复，
             # 读者从标题已经知道这是哪条线。
-            news = "/".join(t for t in (row.get("matched") or []) if t != theme)
+            # 与行标题同名的题材不再括注一遍。比较用未经 badge 改写的原值，
+            # 否则「机器人概念（14 家涨停）」与「机器人概念」对不上，会重复印。
+            news = "/".join(
+                t for t in (row.get("matched") or []) if t != row["theme"]
+            )
             if news:
                 parts.append("（" + _cell(news) + "）")
+            # 条件放在票前面：读者先知道这条线要满足什么，再看票。
+            if row.get("signal"):
+                parts.append("条件 " + _cell(row["signal"]))
+            if row.get("early"):
+                parts.append(_cell(row["early"]))
             names = row.get("stocks") or []
             roles = row.get("roles") or []
             roles = list(roles) + [""] * (len(names) - len(roles))
             marks = list(row.get("limit_up") or [])
             marks = marks + [0] * (len(names) - len(marks))
+            tags = list(row.get("tags") or [])
+            tags = tags + [""] * (len(names) - len(tags))
             tier = BUCKET_LABELS.get(bucket, bucket)
             stocks = "、".join(
-                _stock_cell(n, r, b, tier) for n, r, b in zip(names, roles, marks)
+                _stock_cell(n, r, b, tier, t)
+                for n, r, b, t in zip(names, roles, marks, tags)
             )
             if stocks:
                 parts.append(_cell(stocks))

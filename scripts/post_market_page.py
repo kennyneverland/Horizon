@@ -1017,6 +1017,36 @@ def _tomorrow_html(items: List[Dict[str, Any]], pos: Dict[str, Dict[str, Any]]) 
     )
 
 
+def _recap_html(read: Dict[str, Any]) -> str:
+    """昨日观点回检：昨天写下的观察点，今天兑现了没有。
+
+    2026-12-10 审计第 3、4 条：晚报从不回顾自己前一日的判断，早报的开盘
+    异动也只停在事实呈现。这一段把两件事收在一处，判定由模型给，判据是
+    prior_watch 里带过来的早盘与收盘读数。
+
+    只收三态齐全的条目：没有 verdict、或 verdict 不在那三个词里的，宁可不
+    印，也不印一条读者没法用的判断。
+    """
+    parts = []
+    for item in read.get("review") or []:
+        if not isinstance(item, dict):
+            continue
+        cond = str(item.get("if") or "").strip()
+        verdict = str(item.get("verdict") or "").strip()
+        if not cond or verdict not in ("成立", "未成立", "无法判定"):
+            continue
+        then = str(item.get("then") or "").strip()
+        evidence = str(item.get("evidence") or "").strip()
+        head = cond + ("，则 " + then if then else "")
+        body = f" —— <b>{_esc(verdict)}</b>"
+        if evidence:
+            body += "：" + _esc(evidence)
+        parts.append(f"<p><b>{_esc(head)}</b>{body}</p>")
+    if not parts:
+        return ""
+    return f"<h2>昨日观点回检</h2><div class='read'>{''.join(parts)}</div>"
+
+
 def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
     """写给明早早报读的 ``next-day-brief`` JSON 块。
 
@@ -1138,10 +1168,30 @@ def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
             }
         )
 
+    # 观察点与明日风险。它们一直只写在「趋势展望」的正文段落里，次日早报
+    # 要逐条回检时读不到，等于没写。只收有条件的：判不了的不往下传。
+    watch = []
+    for item in read.get("watch") or []:
+        if not isinstance(item, dict):
+            continue
+        cond = str(item.get("if") or "").strip()
+        then = str(item.get("then") or "").strip()
+        if not cond or not then:
+            continue
+        watch.append(
+            {
+                "kind": str(item.get("kind") or "观察点").strip(),
+                "if": cond,
+                "then": then,
+                "metric": str(item.get("metric") or "其他").strip(),
+            }
+        )
+
     doc = {
         "version": 1,
         "date": str((payload.get("kpi") or {}).get("date") or ""),
         "buckets": buckets,
+        "watch": watch,
         "leaders": leaders,
         "movers": movers,
         "blocked": [],
@@ -1436,6 +1486,8 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
     insight_html = ""
     dissent_html = ""
     focus_html = ""
+    # 昨日观点回检排在盘后洞察之后：先看完今天的判断，再看昨天那句话兑现没有。
+    recap_html = _recap_html(read)
     if read.get("sections"):
         parts = []
         sections = list(read["sections"])
@@ -1535,6 +1587,7 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
 {extra['overseas']}
 {extra['signals']}
 {insight_html}
+{recap_html}
 {extra['review']}
 {dissent_html}
 {extra['flows']}
