@@ -1345,7 +1345,11 @@ class DailySummarizer:
             source_parts.append(_escape_markdown(meta["feed_name"]))
         else:
             source_parts.append(_escape_markdown(item.author or "unknown"))
-        if item.published_at:
+        # 有些 feed 不带日期字段，抓取侧按「现在」计入并打了 date_source 标记。
+        # 这里必须说出来：那个时刻是抓取时间，不是发布时间，读者要能分清。
+        if meta.get("date_source") == "fallback_now":
+            source_parts.append("日期未知" if language == "zh" else "date unknown")
+        elif item.published_at:
             if language == "zh":
                 source_parts.append(
                     f"{item.published_at.month}月{item.published_at.day}日 "

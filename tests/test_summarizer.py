@@ -510,13 +510,51 @@ def test_render_does_not_touch_network(monkeypatch):
     def _boom(*args, **kwargs):
         raise AssertionError("渲染链不该发起网络连接")
 
-    monkeypatch.setattr(socket.socket, "connect", _boom)
-    result = _run_async(
+    # 事件循环必须先建：Windows 的 ProactorEventLoop 构造时用 socket.socketpair()，
+    # 其 fallback 实现内部会调 connect，先打桩就会被自己误伤（2026-12-10 本机复现，
+    # 与渲染链是否联网无关）。先建 loop 只桩住渲染执行期间，闸门不放松。
+    loop = asyncio.new_event_loop()
+    try:
+        monkeypatch.setattr(socket.socket, "connect", _boom)
+        result = loop.run_until_complete(
+            DailySummarizer().generate_summary(
+                [_make_item(1)], date="2026-04-25", total_fetched=1, language="zh"
+            )
+        )
+    finally:
+        loop.close()
+    assert "从 1 条内容中筛选出 1 条重要资讯" in result
+
+def test_render_marks_a_guessed_date_as_unknown():
+    """RSS 没有日期字段时抓取侧按「现在」计入，渲染必须说明这不是发布时间。"""
+    item = _make_item(1).model_copy(
+        update={"metadata": {"feed_name": "GitHub Trending", "date_source": "fallback_now"}}
+    )
+    zh = _run_async(
         DailySummarizer().generate_summary(
-            [_make_item(1)], date="2026-04-25", total_fetched=1, language="zh"
+            [item], date="2026-04-25", total_fetched=1, language="zh"
         )
     )
-    assert "从 1 条内容中筛选出 1 条重要资讯" in result
+    assert "日期未知" in zh
+    assert "4月25日 08:00" not in zh
+    en = _run_async(
+        DailySummarizer().generate_summary(
+            [item], date="2026-04-25", total_fetched=1, language="en"
+        )
+    )
+    assert "date unknown" in en
+
+
+def test_render_keeps_a_real_date_off_the_unknown_marker():
+    item = _make_item(1)
+    out = _run_async(
+        DailySummarizer().generate_summary(
+            [item], date="2026-04-25", total_fetched=1, language="zh"
+        )
+    )
+    assert "日期未知" not in out
+    assert "4月25日 08:00" in out
+
 
 def test_merge_indices_prepends_phlx():
     """早盘页没有费城半导体，从新浪补一根排在最前。"""
