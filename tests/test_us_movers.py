@@ -146,8 +146,17 @@ def test_fresh_universe_is_reused_without_refetch(monkeypatch, tmp_path):
 
     path = tmp_path / "universe.json"
     today = datetime.now(um.CST).strftime("%Y-%m-%d")
+    # names 键是「新格式」的一部分：缺了它按旧格式处理会重建，
+    # 这条测的是「新鲜就不重抓」，样本必须是完整的新格式。
     path.write_text(
-        json.dumps({"built_at": today, "nasdaq": ["cached1"], "nyse": ["cached2"]}),
+        json.dumps(
+            {
+                "built_at": today,
+                "nasdaq": ["cached1"],
+                "nyse": ["cached2"],
+                "names": {"cached1": "Cached Corp"},
+            }
+        ),
         encoding="utf-8",
     )
     monkeypatch.setattr(um, "UNIVERSE_PATH", path)
@@ -385,3 +394,39 @@ def test_etf_codes_ignore_case():
     kinds = {r["code"]: r["kind"] for r in out}
     assert kinds["SOXL"] == "etf"
     assert kinds["nvda"] == "stock"
+
+def test_a_cache_without_names_is_rebuilt(monkeypatch, tmp_path):
+    """有 codes 没 names 也算旧格式，否则注入的检索词全是股票代码。
+
+    2026-12-08 那份缓存就是这样：``nasdaq``/``nyse`` 都在、日期也新，
+    只有 ``names`` 键缺失，于是 ``load_names()`` 一直是空表，美光被拿
+    ``MU`` 去英文源搜。
+    """
+    import asyncio, json
+    from datetime import datetime
+
+    path = tmp_path / "universe.json"
+    today = datetime.now(um.CST).strftime("%Y-%m-%d")
+    path.write_text(
+        json.dumps({"built_at": today, "nasdaq": ["old1"], "nyse": ["old2"]}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(um, "UNIVERSE_PATH", path)
+
+    async def _auto(client):
+        return ["nd1"], ["ny1"], 1, {"nd1": "Nova Corp"}
+
+    monkeypatch.setattr(um, "_fetch_universe", _auto)
+    codes = asyncio.run(um.load_universe(client=None))
+    assert "nd1" in codes and "old1" not in codes
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    assert doc["names"] == {"nd1": "Nova Corp"}
+
+
+def test_an_empty_names_table_is_not_rebuilt_every_day():
+    """判的是「键在不在」：源站真不给 name 时不该每天翻 46 页重建。"""
+    from datetime import datetime
+
+    today = datetime.now(um.CST).strftime("%Y-%m-%d")
+    doc = {"built_at": today, "nasdaq": ["a"], "nyse": ["b"], "names": {}}
+    assert um._universe_fresh(doc) is True

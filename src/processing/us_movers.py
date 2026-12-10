@@ -175,8 +175,17 @@ def _read_universe() -> Optional[Dict[str, Any]]:
 
 
 def _universe_fresh(doc: Optional[Dict[str, Any]]) -> bool:
-    """旧格式（只有 codes）当过期处理，让它按新口径重建。"""
+    """旧格式（只有 codes）当过期处理，让它按新口径重建。
+
+    ``names`` 键缺失也算旧格式：2026-12-08 那份缓存有 codes 没有 names，
+    于是 ``load_names()`` 一直是空表，注入的检索词全成了股票代码（``MU``、
+    ``COIN``），拿去英文源搜召回极差。只判日期的话要等 TTL 七天才会重建，
+    这七天就白跑。注意判的是「键在不在」，不是「表空不空」：源站真不给
+    name 时不该每天翻 46 页重建一次。
+    """
     if not doc or not doc.get("nasdaq") or not doc.get("nyse"):
+        return False
+    if "names" not in doc:
         return False
     try:
         built = datetime.strptime(str(doc.get("built_at") or ""), "%Y-%m-%d").date()

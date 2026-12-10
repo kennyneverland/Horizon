@@ -154,7 +154,10 @@ jobs:
           # 完全一致。提交前先清一遍，让「行数 = 唯一键数」不依赖两个任务谁先跑。
           python3 scripts/gate_shadow.py --dedupe || echo "::warning::gate_shadow 去重失败"
           paths=""
-          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json log/gate_shadow.jsonl data/news_pool data/asia_closed; do
+          # data/us_movers_hits 是美股异动的召回率账：只写在 runner 上不提交，第二天
+          # 就只剩「没有这个目录」，会被误读成「当天没有异动」。2026-12-10 查过一次，
+          # 317 只报价里 10 只过 3% 门槛，异动一直有，是这个列表漏了它。
+          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json log/gate_shadow.jsonl data/news_pool data/asia_closed data/us_movers_hits; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ]; then
