@@ -155,12 +155,14 @@ class RSSScraper(BaseScraper):
             if len(result.items) >= cap:
                 break
             try:
-                published_at = self._parse_date(entry)
+                published_at, date_source = self._parse_date(entry)
                 # Some feeds (e.g. GitHub Trending) publish entries without any
                 # date field. Treat those as fresh instead of silently dropping
-                # every item from the feed.
+                # every item from the feed, but record that the date is a guess:
+                # the digest has to tell a real timestamp from a fallback one.
                 if published_at is None:
                     published_at = datetime.now(timezone.utc)
+                    date_source = "fallback_now"
                 if published_at < feed_since:
                     continue
 
@@ -191,6 +193,7 @@ class RSSScraper(BaseScraper):
                         "feed_name": source.name,
                         "category": source.category,
                         "tags": [tag.term for tag in entry.get("tags", [])],
+                        "date_source": date_source,
                     },
                 ))
             except Exception as exc:
@@ -210,14 +213,16 @@ class RSSScraper(BaseScraper):
         result.successful = int(bool(result.items) or not result.failures)
         return result
 
-    def _parse_date(self, entry: dict) -> datetime:
+    def _parse_date(self, entry: dict) -> tuple[datetime | None, str | None]:
         """Parse publication date from feed entry.
 
         Args:
             entry: Feed entry data
 
         Returns:
-            datetime: Parsed publication date or None
+            (datetime, field): Parsed date plus which field it came from, so a
+            caller can tell a real publication time from a modified time.
+            ``(None, None)`` when no date field could be parsed.
         """
         # Try different date fields
         for field in ["published", "updated", "created"]:
@@ -227,17 +232,17 @@ class RSSScraper(BaseScraper):
                     if f"{field}_parsed" in entry and entry[f"{field}_parsed"]:
                         return datetime.fromtimestamp(
                             calendar.timegm(entry[f"{field}_parsed"]), tz=timezone.utc
-                        )
+                        ), field
                     # Fallback to string parsing
                     date_str = entry[field]
                     parsed_date = parsedate_to_datetime(date_str)
                     if parsed_date.tzinfo is None:
                         parsed_date = parsed_date.replace(tzinfo=timezone.utc)
-                    return parsed_date
+                    return parsed_date, field
                 except Exception:
                     continue
 
-        return None
+        return None, None
 
     def _extract_content(self, entry: dict) -> str:
         """Extract text content from feed entry.

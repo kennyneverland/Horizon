@@ -116,8 +116,11 @@ def test_invalid_entry_url_keeps_siblings_and_reports_warning(caplog) -> None:
     assert result.successful == 1
     assert set(result.failures) == {"Test/entry:2"}
     assert result.failures["Test/entry:2"].startswith("ValidationError:")
-    assert len(caplog.records) == 1
-    warning = caplog.records[0].getMessage()
+    # Only the scraper's own warning counts here: source_caps also logs a
+    # WARNING summary line, and this case is about the entry-level message.
+    rss_warnings = [r for r in caplog.records if r.name == "src.scrapers.rss"]
+    assert len(rss_warnings) == 1
+    warning = rss_warnings[0].getMessage()
     assert "Test/entry:2" in warning
     assert "ValidationError" in warning
     assert "validation error" in warning
@@ -159,9 +162,8 @@ def test_all_invalid_entries_report_each_failure() -> None:
 
 @pytest.mark.parametrize("feed", [
     '<rss version="2.0"><channel/></rss>',
-    _FEED.replace("Fri, 24 Apr 2026 12:00:00 GMT", "not a date"),
     _FEED.replace("24 Apr", "23 Apr"),
-], ids=["empty", "undated", "old"])
+], ids=["empty", "old"])
 def test_empty_or_filtered_feed_is_successful(feed) -> None:
     client = _make_feed_client(feed)
     source = RSSSourceConfig(name="Test", url="https://example.com/feed.xml")
@@ -172,6 +174,20 @@ def test_empty_or_filtered_feed_is_successful(feed) -> None:
     assert result.status == "empty"
     assert result.successful == 1
     assert result.failures == {}
+
+
+def test_undated_entry_is_kept_and_marked_as_fallback() -> None:
+    """An entry whose date cannot be parsed is kept — some feeds never publish
+    one — but it must carry ``date_source="fallback_now"`` so the digest can
+    tell a real timestamp from a guess."""
+    feed = _FEED.replace("Fri, 24 Apr 2026 12:00:00 GMT", "not a date")
+    client = _make_feed_client(feed)
+    source = RSSSourceConfig(name="Test", url="https://example.com/feed.xml")
+
+    result = asyncio.run(RSSScraper([source], client).fetch(_SINCE))
+
+    assert len(result.items) == 1
+    assert result.items[0].metadata["date_source"] == "fallback_now"
 
 
 def test_http_error_remains_a_feed_failure() -> None:

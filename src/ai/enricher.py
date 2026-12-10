@@ -409,7 +409,10 @@ class ContentEnricher:
                                 item.id,
                                 theme_exc,
                             )
-                        return item.id, None
+                        # The item keeps its analysis summary and still ships,
+                        # but the enriched blocks are missing, so the batch must
+                        # not read as a clean run: report it as a failure.
+                        return item.id, exc
                     return item.id, exc
                 finally:
                     progress.advance(task_id)

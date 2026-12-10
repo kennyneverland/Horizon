@@ -437,7 +437,7 @@ def main():
     try:
         presets_path = Path(args.data_dir) / "presets.json"
         if not presets_path.exists():
-            presets_path = Path("data/presets.json")
+            presets_path = Path("data") / "presets.json"
         presets = load_presets(presets_path=str(presets_path), prefer_api=True)
         offline = os.environ.get("HORIZON_OFFLINE", "").lower() in ("1", "true", "yes")
         if offline:

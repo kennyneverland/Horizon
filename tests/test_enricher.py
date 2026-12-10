@@ -160,7 +160,9 @@ def test_enrichment_generates_blocks_and_validated_sources():
     assert artifact.blocks[1].primary is False
     assert artifact.blocks[-1].source_refs == ["tool-1-1"]
     assert artifact.sources[0].url == "https://docs.example.com/project"
-    assert len(requests) == 4
+    # Planning, generation, repair, source validation, plus the two theme-picker
+    # calls (link extraction + theme choice) that run after the blocks are built.
+    assert len(requests) == 6
     assert "explicitly mentioned in the item" in requests[0]["system"]
     assert "Treat the source item as the primary account" in requests[1]["system"]
     assert "Simplified Chinese (language tag `zh`)" in requests[1]["system"]
@@ -297,7 +299,8 @@ def test_enrichment_repairs_malformed_tool_plan_once():
 
     asyncio.run(enricher._enrich_item(item))
 
-    assert len(requests) == 3
+    # Planning, generation, repair, plus the two theme-picker calls.
+    assert len(requests) == 5
     assert all(request["temperature"] == 0 for request in requests)
     assert requests[1]["temperature"] == 0
     assert item.processing.artifacts["en"].blocks[0].id == "summary"
@@ -617,8 +620,9 @@ def test_history_search_reuses_one_call_for_both_languages(tmp_path, monkeypatch
 
     assert len(tool_calls) == 1
     assert tool_calls[0]["current_item"] is item
-    # One existing planning call, then base and background generation per language.
-    assert len(requests) == 5
+    # One planning call, then base and background generation per language,
+    # plus the two theme-picker calls (link extraction + theme choice).
+    assert len(requests) == 7
     for language in ("en", "zh"):
         artifact = item.processing.artifacts[language]
         assert artifact.sources[0].url == "https://example.com/preview"
