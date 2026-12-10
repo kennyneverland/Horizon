@@ -85,3 +85,40 @@ def test_export_target_writes_github_env(post_market, tmp_path, monkeypatch):
 def test_export_target_is_a_noop_outside_actions(post_market, monkeypatch):
     monkeypatch.delenv("GITHUB_ENV", raising=False)
     post_market._export_target("2026-12-09")  # 不抛就是通过
+
+
+class _FakeResp:
+    def __init__(self, status):
+        self.status = status
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_page_online_true_only_for_200(post_market, monkeypatch):
+    """线上探测只认 200：404 与网络异常都必须当「没有」，否则该补的报会被跳过。"""
+    import urllib.request
+
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda req, timeout=10: _FakeResp(200)
+    )
+    assert post_market._page_online("https://example.com/x.html") is True
+
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda req, timeout=10: _FakeResp(404)
+    )
+    assert post_market._page_online("https://example.com/x.html") is False
+
+
+def test_page_online_swallows_network_errors(post_market, monkeypatch):
+    """探测炸了不能把整个 run 带下去，只能当「没有」。"""
+    import urllib.request
+
+    def boom(req, timeout=10):
+        raise OSError("network down")
+
+    monkeypatch.setattr(urllib.request, "urlopen", boom)
+    assert post_market._page_online("https://example.com/x.html") is False

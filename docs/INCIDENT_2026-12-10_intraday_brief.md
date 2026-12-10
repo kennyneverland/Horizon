@@ -79,7 +79,7 @@ post-market 装了（`pip install playwright pydantic httpx`），watch 没装�
 | 12-10 页面 | 用 10:45 盘中数据生成，已发布 | 18:30 重跑会覆盖 |
 | 12-10 落盘 | market_history / zt_pool / focus_themes / verify / signals / renqi 全是盘中值 | 18:30 重跑覆盖（`write_text` 覆盖写） |
 | 微信 | 已推 4 条（2 地址 × 文字+长图） | 18:30 再推 4 条，第 2 个地址（免费版 5 条/天）可能 40001 |
-| 12-09 晚报 | 12-09 20:00 的 run 被压到 12-10 10:44，且被 `--date` 绕过 backfill，**12-09 的报从未生成** | 需要手动 dispatch `date=2026-12-09` 补 |
+| 12-09 晚报 | **正常出版**（线上页面在：53 涨停 / 15 连板 / 情绪降温期）。被压到今天 10:44 的是 12-09 20:00 的兜底 cron，它探的是 12-10 的页面所以放行 | 无需补 |
 | mainline 映射 | 今天没跑成，新行名没进 `mainline_map.json` | 修依赖后手动 dispatch 一次 |
 
 ### 18:30 那次会不会被挡住

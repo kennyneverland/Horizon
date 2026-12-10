@@ -5700,6 +5700,24 @@ def _export_target(date: str) -> None:
         print(f"could not export TARGET: {exc}", file=sys.stderr)
 
 
+def _page_online(url: str, timeout: int = 10) -> bool:
+    """HEAD 一次线上页面，200 才算已经出过。
+
+    晚报页面只发布在 gh-pages 分支，main 工作区里从来没有 ``docs/post-market/<date>.html``。
+    2026-12-10 之前 backfill 判的是本地路径，CI 上恒为「不存在」，等于没判——
+    延迟的 run 会重发前一天的报、覆盖页面、再推一次微信。改成探线上。
+    探测失败一律当「没有」：宁可重写一次页面，也不能因为网络抖动把该补的报跳过。
+    """
+    req = urllib.request.Request(
+        url, method="HEAD", headers={"User-Agent": "horizon-post-market"}
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return getattr(resp, "status", 0) == 200
+    except Exception:  # noqa: BLE001 - 探不到就当没有
+        return False
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Post-close brief: matrix, screens, written read")
     parser.add_argument("--out-dir", default="docs/post-market")
@@ -5744,11 +5762,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             "instead of building today's brief before the close",
             file=sys.stderr,
         )
-        # 前一天已经出过稿就不重写：准点那次很可能已经成功了。
-        existing = Path(args.out_dir) / f"{args.date}.html"
-        if existing.exists():
+        # 延迟补发不推微信：前一天那份大概率已经发过，再推一次是打扰，
+        # 也白烧 Server酱 的日额度。页面照写，数据照落。
+        args.no_push = True
+        # 页面只在 gh-pages 上，main 里没有这个文件——判「有没有出过」只能探线上。
+        # 2026-12-10 之前这里判的是本地路径，CI 上恒为不存在，等于没判。
+        existing_url = f"{args.base_url.rstrip('/')}/{args.date}.html"
+        if _page_online(existing_url):
             print(
-                f"backfill skipped: {existing} already exists",
+                f"backfill skipped: {existing_url} already online",
                 file=sys.stderr,
             )
             return 0
