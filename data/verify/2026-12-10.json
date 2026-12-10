@@ -186,6 +186,28 @@
    "vol_ratio": "",
    "turnover": "",
    "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "千禾味业",
+   "code": "603027",
+   "bucket": "活跃",
+   "net": "+6711 万",
+   "net_pct_fmcap": "+0.66%",
+   "vol_ratio": "4.52",
+   "turnover": "5.70%",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "二六三",
+   "code": "002467",
+   "bucket": "活跃",
+   "net": "+7660 万",
+   "net_pct_fmcap": "+0.99%",
+   "vol_ratio": "3.30",
+   "turnover": "16.48%",
+   "theme_flag": "概念外溢（不作推荐依据）"
   }
  ]
 }

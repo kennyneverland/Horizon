@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-10",
+  "generated_at": "2026-12-10T16:20:34",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "量子科技",
+      "机器人概念",
+      "芯片",
+      "旅游",
+      "酿酒",
+      "食品饮料",
+      "虚拟人"
+    ],
+    "news_counts": {
+      "量子科技": 5,
+      "机器人概念": 21,
+      "芯片": 14,
+      "旅游": 0,
+      "酿酒": 0,
+      "食品饮料": 0,
+      "虚拟人": 0
+    }
+  },
+  "themes": [
+    {
+      "name": "量子科技",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 0,
+          "why": "芯片级抗量子安全底座落地，技术进展",
+          "title": "芯片级抗量子安全底座来了！科技巨头呼吁的密码升级，国内已有公司跑通底层固件",
+          "date": "2026-12-09",
+          "source": "rss",
+          "url": "https://www.qbitai.com/2026/12/515980.html"
+        }
+      ],
+      "reason": "国内公司跑通底层固件，技术突破构成实质催化"
+    },
+    {
+      "name": "机器人概念",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 21,
+          "why": "DeepSeek投资机器人公司，产业布局",
+          "title": "DeepSeek再投一家机器人公司，大模型厂商集体盯上具身智能 - 财联社",
+          "date": "2026-12-10",
+          "source": "google_news/财联社",
+          "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE5DWk1hbmI2cEtlbFBXSnpaV0ZWYUdQNGp5NWVMUmd2TWZfWnNDVkw0Um9xa3ptdUtHN1NtakJHOGU2VWdoQVFoNg?oc=5"
+        },
+        {
+          "idx": 24,
+          "why": "上海推进机器人千亿产业集群建设",
+          "title": "布局具身智能新赛道 上海宝山推进机器人千亿产业集群建设 - 中国科技网",
+          "date": "2026-12-10",
+          "source": "google_news/中国科技网",
+          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE14aFMxREprNDk2NFpMd2I2X2huSThhWlQ1cTZHb0JOeXBnR3JQOUZHRjFHQzdNcml2VGxiSmk4MUR5czRrUm9jQlo5Z0dwYnFxbVdOOGZhTXVOYVhnQjFrM29iYkNfc2k5Tm94STJGM3Y?oc=5"
+        }
+      ],
+      "reason": "头部AI厂商投资及地方产业政策支持形成共振"
+    },
+    {
+      "name": "芯片",
+      "resonance": false,
+      "direction": "down",
+      "evidence": [
+        {
+          "idx": 39,
+          "why": "存储芯片合约价下跌，景气度下行",
+          "title": "彭博社：手机存储芯片合约价近两年首跌，AI 内存超级周期现裂痕",
+          "date": "2026-12-10",
+          "source": "telegram",
+          "url": "https://www.bloomberg.com/news/articles/2026-12-08/cracks-emerge-in-memory-supercycle-after-threats-to-ai-demand"
+        }
+      ],
+      "reason": "核心新闻指向价格下跌与周期裂痕，属反向信号"
+    },
+    {
+      "name": "旅游",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "酿酒",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "食品饮料",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "虚拟人",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    }
+  ],
+  "rejected": []
+}
