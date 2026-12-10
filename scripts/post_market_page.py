@@ -744,6 +744,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         days_txt = "、".join(str(d)[5:] for d in (row.get("news_days") or [])[:3])
         # 过热是共振最强的形态，不是取消共振的理由，所以照常列出、只加标记。
         hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
+        when_txt = f"最近 {days_txt}" if days_txt else ""
         parts.append(
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
@@ -752,8 +753,8 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"<div class='line-n'>涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
             f"占当日涨停 {row.get('latest_share_pct')}% · "
             f"比全市场板块中位数 <b>{_esc(rel_txt)}</b> · "
-            f"新闻 {row.get('news_count')} 条"
-            f"（其中 {row.get('news_strict_count', 0)} 条原名命中；{days_txt}）</div>"
+            f"事件性新闻 {row.get('news_count')} 条"
+            f"{('（' + when_txt + '）') if when_txt else ''}</div>"
             f"<div class='line-n'>{title_html}</div></li>"
         )
     resonated_html = (
@@ -765,17 +766,37 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         rel = row.get("latest_board_pct_rel")
         rel_txt = f"{rel:+.2f}pct" if isinstance(rel, (int, float)) else "—"
         hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
+        # 两种「不够格」要分开说：一条相关新闻都没有，和有新闻但只命中
+        # 「量子」这类核心词、证明不了就是这条新闻推的。混成一句「无新闻」
+        # 会让读者以为候选池里真没有，也让上面的共振判断无从对照。
+        related = row.get("news_related") or []
+        tag = (
+            "<span class='tag mute'>仅关联词命中</span>"
+            if related
+            else "<span class='tag mute'>近期无新闻</span>"
+        )
+        first = related[0] if related else {}
+        r_title = str(first.get("title") or "").strip()
+        r_link = str(first.get("url") or "").strip()
+        r_html = (
+            f"<a href='{_esc(r_link)}' target='_blank' rel='noopener'>{_esc(r_title)}</a>"
+            if r_link
+            else _esc(r_title)
+        )
         weak.append(
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
-            f"<span class='tag mute'>无新闻</span>"
-            f"{hot_tag}</div>"
+            f"{tag}{hot_tag}</div>"
             f"<div class='line-n'>连续 {row.get('days')} 天 · "
             f"涨停 {row.get('latest_limit_up')} 家 · "
-            f"比全市场板块中位数 {_esc(rel_txt)}</div></li>"
+            f"比全市场板块中位数 {_esc(rel_txt)}</div>"
+            + (f"<div class='line-n'>{r_html}</div>" if r_html else "")
+            + "</li>"
         )
     weak_html = (
-        "<p class='note'>以下盘面连续走强但新闻侧没有命中，属纯资金驱动：</p>"
+        "<p class='note'>以下盘面连续走强，但新闻侧没有够格的催化——"
+        "要么近期没有相关新闻，要么只命中「量子」这类核心词、证明不了"
+        "就是这条新闻在推。都按纯资金驱动看：</p>"
         "<ul class='lines'>" + "".join(weak) + "</ul>"
         if weak
         else ""
@@ -790,7 +811,8 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         head_note = (
             f"盘面连续达标且跑赢全市场板块涨幅中位数，"
             f"新闻侧回查近 {res.get('news_days')} 天候选池"
-            f"（{res.get('news_total')} 条）。"
+            f"（{res.get('news_total')} 条），只认标题命中，"
+            f"并已剔除盘面播报（收评、异动、涨幅榜这类）和机构评级观点。"
         )
     counts = res.get("counts") or {}
     return (
@@ -1321,17 +1343,21 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
         if l["today"] == 0 and l["prev"] == 0:
             continue
         if l["today"] == 0:
-            # 昨日有、今日归零：不是今天的主线，单独放「今日 0 涨停」，
+            # 昨日有、今日归零：不是今天的主线，单独放「今天断档」一栏，
             # 不让 0 家涨停的行混进主线表被读成今日主线。
+            # 标签只写「今日 0 涨停」是事实，读者看不出该干什么，所以标签
+            # 和行尾都要给读法：接力断了，别按昨天强度追，等重新出现涨停再看。
             faded_rows.append(
                 "<li class='line faded'>"
                 f"<div class='line-h'><b>{_esc(l['line'])}</b>"
-                "<span class='tag mute'>今日 0 涨停</span></div>"
+                "<span class='tag mute'>今日 0 家 · 断档</span></div>"
                 f"<div class='line-n'>昨日 {l['prev']} 家 → 今日 <b>0</b> 家"
                 f"{' · 显著降温' if l['prev'] >= 5 else ''} · "
                 f"当日涨停数<span class='down'>{l['delta1']:+d}</span> · "
                 f"3日涨停数<span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "
-                f"连续 {l['streak']} 天</div></li>"
+                f"连续 {l['streak']} 天</div>"
+                f"<div class='line-n'>读法：今天这条线没有资金接力，"
+                f"别按昨天的强度去追；等它重新出现涨停再回上面主线表看。</div></li>"
             )
             continue
         line_rows.append(
@@ -1435,7 +1461,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
         "各行相加小于全市场涨停总数；「3日涨停数」是较前三个交易日均值的差。"
     )
     if faded_rows:
-        lines_hint += "今日归零的线移到下方「今日 0 涨停」，不算今日主线。"
+        lines_hint += "今天没有涨停的线移到下方「今天断档」，不算今日主线。"
     lines_section = (
         f"<h2>主线追踪</h2><p class='hint'>{_esc(lines_hint)}</p>"
         f"<ul class=\"lines\">{''.join(line_rows)}</ul>"
@@ -1445,7 +1471,13 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
 
     if faded_rows:
         lines_section += (
-            f"<h2>今日 0 涨停</h2><p class='note'>这条线昨日还有涨停、今天一家都没有。归零只说明今天没接力，不代表这条线就此结束，所以不算今日主线、也不进主线强度排序。</p><ul class=\"lines\">{''.join(faded_rows)}</ul>"
+            f"<h2>今天断档的线（昨日有涨停、今日 0 家）</h2>"
+            f"<p class='note'>这几条线昨天还有涨停，今天一家都没有。"
+            f"对读者的意思：资金今天没在这条线上接力，昨天那种强度不能照搬，"
+            f"所以不算今日主线、也不进主线强度排序；但断一天不等于这条线结束，"
+            f"等它重新出现涨停（哪怕只有 1 家）再回上面的主线表看。"
+            f"连续两天以上为 0 的，暂时不用盯。</p>"
+            f"<ul class='lines'>{''.join(faded_rows)}</ul>"
         )
 
     # The model returns verdicts, not prose blocks: a headline that states the

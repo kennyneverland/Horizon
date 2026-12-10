@@ -38,10 +38,18 @@ GENERIC_SUFFIXES = (
 )  # 太短的词会满屏匹配（「电子」两字）
 
 
-def _tokens_of(name: str) -> List[str]:
-    """题材名 -> 可用于文本匹配的词。
+def _token_kinds(
+    name: str, extra_tokens: Optional[Iterable[str]] = None
+) -> List[Any]:
+    """题材名 -> [(词, 强度)]。整词命中记 full，剥后缀的核心词记 loose。
 
-    「智算中心（AIDC）」这类带括号的，主名和括号内容都算；两个字的概念名\n    （「军工」「金融」）在新闻里几乎篇篇都有，不具区分度，只保留三字以上。
+    整词包括原名、括号里的名字、去掉括号后的主名，以及同义表里的别名：
+    读者看到「量子科技」四个字出现在标题里，就是这条新闻在讲这个题材。
+    只命中「量子」两个字不算——那可能是量子计算、抗量子密码，也可能只是
+    「量子」被别的行业借去用，它比原名宽，必须单独标出来。
+
+    两个字的概念名（「军工」「金融」）保留：它们本身就是题材名，整词命中
+    仍然精确，只是不能再靠剥后缀放宽。
     """
     raw = str(name or "").strip()
     if not raw:
@@ -53,22 +61,32 @@ def _tokens_of(name: str) -> List[str]:
         head = re.sub(r"[（(][^）)]+[）)]", "", raw).strip()
         if head:
             parts.append(head)
-    out: List[str] = []
+    for extra in extra_tokens or []:
+        extra = str(extra or "").strip()
+        if extra:
+            parts.append(extra)
+    full: List[str] = []
     for p in parts:
         p = p.strip()
-        if len(p) >= MIN_TOKEN_LEN and p not in out:
-            out.append(p)
+        if len(p) >= MIN_TOKEN_LEN and p not in full:
+            full.append(p)
+    pairs: List[Any] = [(p, "full") for p in full]
     # 剥通用后缀得核心词：量子科技 -> 量子。
-    # 东财体系里没有「量子计算」「量子通信」这些名字，新闻写这些词就命中不了原名，
-    # 只能靠核心词兜住。它比原名宽，命中时要单独记一个标记。
+    # 东财体系里没有「量子计算」「量子通信」这些名字，新闻写这些词就命中不了
+    # 原名，只能靠核心词兜住。它比原名宽，命中时只能算 loose。
     core = raw
     for suf in GENERIC_SUFFIXES:
         if core.endswith(suf) and len(core) - len(suf) >= MIN_TOKEN_LEN:
             core = core[: -len(suf)]
             break
-    if core != raw and core not in out:
-        out.append(core)
-    return out
+    if core != raw and core not in full:
+        pairs.append((core, "loose"))
+    return pairs
+
+
+def _tokens_of(name: str) -> List[str]:
+    """题材名 -> 可用于文本匹配的词（只要词，不要强度）。"""
+    return [tok for tok, _ in _token_kinds(name)]
 
 
 def load_pool(out_dir: Path, *, days: int = DEFAULT_NEWS_DAYS) -> List[Dict[str, Any]]:
@@ -103,13 +121,67 @@ def load_pool(out_dir: Path, *, days: int = DEFAULT_NEWS_DAYS) -> List[Dict[str,
     return rows
 
 
-# 盘面复盘类标题不是事实性新闻：它复述的是当天涨跌，不是「发生了什么」。
-# 2026-12-10 数字经济（量子科技）的共振证据是「A股收评：创业板指缩量跌超1%，
-# 量子科技概念逆势走强」——这是盘面消息，不是催化，不能当共振。
-MARKET_RECAP_MARKERS = (
-    "收评", "午评", "早评", "盘前", "复盘", "异动", "涨停分析",
-    "龙虎榜", "资金流向", "快讯", "收盘",
+# ── 新闻类型闸门 ───────────────────────────────────────────────
+# 共振要回答的是「这个题材最近有没有能解释它为什么涨的事」。所以新闻侧
+# 必须先过类型闸门：盘面播报（谁涨了多少）和机构评级观点都不是「发生了
+# 什么」，不能当催化。
+#
+# 2026-12-10 数字经济（量子科技）的共振证据是「A股收评：创业板指缩量跌超
+# 1%，量子科技概念逆势走强」；改成只认标题后，它换成了「量子科技板块首只
+# 翻倍股出炉！龙头已五连板」——换了一条，病没变：标题里有题材名就算共振，
+# 盘面报道永远能混进来。所以判定按「先排除、后放行」：明确是盘面播报或
+# 评级观点的剔掉，其余放行。反过来用事件词表做正向准入，实测 1721 条
+# 候选池里 84% 落不进任何事件类，会把「芯片级抗量子安全底座来了」这类
+# 真进展一起误杀。
+PANEL_MARKERS = (
+    # 栏目名：这些标题复述的是当天涨跌，不是发生了什么
+    "收评", "午评", "早评", "盘前", "盘中", "尾盘", "收盘", "开盘", "复盘",
+    "异动", "快讯", "龙虎榜", "资金流向", "涨幅榜", "跌幅榜",
+    # 盘面动词
+    "走强", "走弱", "拉升", "跳水", "领涨", "领跌", "逆势", "爆发", "大涨",
+    "大跌", "飙升", "暴涨", "暴跌", "冲高", "回落", "收涨", "收跌", "震荡",
+    "回调", "反弹", "活跃", "强势",
+    # 盘面名词
+    "涨停", "跌停", "连板", "翻倍", "封板", "炸板", "打板", "首板", "晋级",
+    "换手", "成交额", "主力资金", "净流入", "净流出", "涨幅", "跌幅", "指数",
+    "板块", "概念股", "股价", "市值", "市盈率", "北向", "融资余额",
+    "涨停潮", "新高", "新低",
 )
+
+# 机构评级与观点：说明「别人怎么看」，不是「发生了什么」。
+RATING_MARKERS = (
+    "评级", "目标价", "机构称", "分析师", "研报", "点评", "展望", "预测",
+    "预计", "有望", "或将", "看好", "维持买入", "上调", "下调",
+)
+
+# 少数强事件词：出现即算事实，即便标题同时带盘面词。
+# 「证监会部署活跃资本市场」含「活跃」、「某公司中标后股价涨停」含「涨停」，
+# 这两类都是真事件被盘面词连带，不能因为盘面词就丢掉。
+STRONG_EVENT_MARKERS = (
+    "政策", "印发", "发文", "部署", "条例", "法案", "规划", "意见", "方案",
+    "通知", "试点", "补贴", "降准", "降息", "出口管制", "制裁", "关税",
+    "中标", "订单", "合同", "签约", "投产", "量产", "扩产", "获批", "批准",
+    "过会", "并购", "重组", "财报", "业绩", "营收", "净利", "涨价", "提价",
+    "降价", "召回", "停产", "立案", "处罚", "罚没", "专利", "突破",
+)
+
+NEWS_FACT = "fact"
+NEWS_PANEL = "panel"
+NEWS_RATING = "rating"
+
+
+def classify_news(title: str) -> str:
+    """标题 -> fact / panel / rating。空标题按 panel 处理（没有信息量）。"""
+    t = str(title or "")
+    if not t:
+        return NEWS_PANEL
+    if any(m in t for m in STRONG_EVENT_MARKERS):
+        return NEWS_FACT
+    if any(m in t for m in PANEL_MARKERS):
+        return NEWS_PANEL
+    if any(m in t for m in RATING_MARKERS):
+        return NEWS_RATING
+    return NEWS_FACT
 
 
 def match_news(
@@ -117,37 +189,36 @@ def match_news(
     theme_name: str,
     extra_tokens: Optional[Iterable[str]] = None,
 ) -> List[Dict[str, Any]]:
-    """在候选池里找这个题材的新闻，最新的排前。"""
-    tokens = _tokens_of(theme_name)
-    # 同义表里的别名（半导体<->芯片 这类成员不重合的）。
-    # 别名不是原名，命中一律算 loose。
-    for extra in extra_tokens or []:
-        extra = str(extra or "").strip()
-        if len(extra) >= MIN_TOKEN_LEN and extra not in tokens:
-            tokens.append(extra)
-    if not tokens:
+    """在候选池里找这个题材的事实性新闻，最新的排前。
+
+    三道闸门，缺一不可：
+      1. 只认标题命中——正文里带一句题材名太常见，2026-12-10 虎牙那条
+         罚没新闻就是靠正文里的「旅游」混进共振的；
+      2. 标题必须是事实性事件——盘面播报与机构评级观点都不算催化，
+         拿「A股收评…量子科技概念逆势走强」当共振就是错在这里；
+      3. 命中强度分两级——整词命中记 full，剥后缀的核心词记 loose。
+         loose 只证明「相关」，不证明「就是这条新闻推的」，去留由
+         build_resonance 决定。
+    """
+    pairs = _token_kinds(theme_name, extra_tokens)
+    if not pairs:
         return []
     hits: List[Dict[str, Any]] = []
-    name = str(theme_name or "").strip()
     for item in items:
-        title = (item.get("title") or "")
-        excerpt = (item.get("excerpt") or "")
-        if not title and not excerpt:
+        title = str(item.get("title") or "")
+        if not title:
             continue
-        # 只认标题命中：正文里带一句题材名太常见，虎牙那条罚没新闻就是靠正文
-        # 里的「旅游」混进共振的。宁可不列，也不拿无关新闻充数。
-        if any(marker in title for marker in MARKET_RECAP_MARKERS):
+        kind = classify_news(title)
+        if kind != NEWS_FACT:
             continue
-        for token in tokens:
-            in_title = token in title
-            if not in_title:
+        for token, strength in pairs:
+            if token not in title:
                 continue
             hit = dict(item)
             hit["matched"] = token
-            # 标题命中可能是硬证据；正文命中一律 loose。
-            # 正文里提一句“量子科技”很常见，不能当硬证据。
-            hit["match_kind"] = "full" if (in_title and token == name) else "loose"
-            hit["in_title"] = bool(in_title)
+            hit["match_kind"] = strength
+            hit["in_title"] = True
+            hit["news_kind"] = kind
             hits.append(hit)
             break
     hits.sort(key=lambda x: (x.get("date") or "", x.get("published_at") or ""), reverse=True)
@@ -201,16 +272,22 @@ def build_resonance(
             continue
         aliases = (alias_map or {}).get(theme_name) or []
         hits = match_news(items, theme_name, aliases)
-        if hits:
-            base["news_count"] = len(hits)
-            base["news_strict_count"] = sum(
-                1 for h in hits if h.get("match_kind") == "full"
-            )
-            base["news_days"] = sorted({h["date"] for h in hits}, reverse=True)
-            base["news"] = hits[:3]
+        # 只有整词命中才算共振证据。loose（「量子」这种剥后缀的核心词）只
+        # 证明相关，不证明就是这条新闻推的——2026-12-10 页面上印着
+        # 「新闻 1 条（其中 0 条原名命中）」却仍判共振，就是拿 loose 当了硬证据。
+        strict = [h for h in hits if h.get("match_kind") == "full"]
+        if strict:
+            base["news_count"] = len(strict)
+            base["news_days"] = sorted({h["date"] for h in strict}, reverse=True)
+            base["news"] = strict[:3]
+            base["news_loose_count"] = len(hits) - len(strict)
             resonated.append(base)
         else:
             base["news_count"] = 0
+            base["news_loose_count"] = len(hits)
+            if hits:
+                # 有新闻但没命中全名：列给读者自己看，不当共振结论。
+                base["news_related"] = hits[:3]
             strong_only.append(base)
 
     resonated.sort(key=lambda x: (-(x.get("days") or 0), -(x.get("latest_share_pct") or 0)))
