@@ -3860,3 +3860,23 @@ P1-15：三星 DRAM「较 2025Q4 累计 3.74 倍」被写成「同比」。
 - 修复未推送，今晚 18:30 与 20:10 仍走远端旧代码。
 
 细节见 `docs/INCIDENT_2026-12-10_intraday_brief.md`。
+
+## 2026-12-10 下午：P0-5 设计、updated 洗新、分享卡片结论
+
+三件并行推进，docs 与代码分两批提交。
+
+1. **P0-5 + 8 条延伸设计落地**（`docs/DESIGN_2026-12-10_p05_overseas_linkage.md`）。
+   查清一件事：核验所需数据早已存在——`focus_ledger.verify()` 已做次日回填、
+   `scripts/morning_eval.py` 已把「新闻→题材→个股」的次日涨跌写进 `morning_history`
+   的 `eval`，缺的只是早报正文没把结果印出来。所以 A 期（晚报核验块）不依赖新数据。
+   8 条按 5 条金融叙事（F1 美债利率、F2 美元人民币、F3 大宗、F4 费半存储、F5 美联储路径）
+   + 3 条外围情景（S1 美股 AI 资本开支、S2 日韩台半导体、S3 地缘运价）写清因子、映射、
+   内圈玩法、落点与降级。新增取数 4 项（10Y、DXY、USDCNH、金铜油）标注**未验**，
+   落地前逐项打真实请求确认字段，不确认就走降级分支。
+2. **P1-6/7/8 最后一项 `updated` 洗新已修**。抓取层加整批指纹：同一 feed 内 ≥3 条
+   只有 `updated` 且相差 ≤5 分钟 → `date_source="updated_burst"`（feed 生成时间），
+   单条保持 `updated`。渲染层 `updated` 印「更新于」、`updated_burst` 与 `fallback_now`
+   印「日期未知」。5 条新用例；全量 `pytest tests` 退出码 0。
+3. **分享卡片结论**（`docs/DISCUSS_2026-12-10_share_card.md`）：推荐 A（页面链接加回长图
+   推送正文），附两处小缺陷（`thumb_url` 无效参数与错误注释、`Kenny's Horizon` 品牌名）。
+   非必要事项，等一句话确认再动代码。
