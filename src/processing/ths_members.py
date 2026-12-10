@@ -8,10 +8,15 @@
 - 关联强度（strength）当前一律为空：关键词规则实测 76/117 未命中，
   核心票也漏（三未信安、电科网安、格尔软件），自动分档会制造假精度。
   标注由人工或模型另行完成，标注前所有统计按全量成员计算。
+  强度只用于呈现层分档，不参与共振判定。
 
-口径说明（分母不同，不可相加、不可互换）：
-- in_concept_rate = 概念内当日涨停家数 / 该概念成分股数
-- market_share    = 概念内当日涨停家数 / 当日全市场涨停家数
+口径说明（两个指标分母不同，不可相加、不可互换）：
+- in_concept_rate（C）= 概念内当日涨停家数 / 该概念成分股数
+  分母固定，与全市场情绪无关，不同宽窄的概念可比 -> 用于横向排序
+- market_share（A）= 概念内当日涨停家数 / 当日全市场涨停家数
+  反映当日资金集中度，但受全市场涨停家数波动带偏 -> 只在 M >= 60 时可比
+
+共振口径 v2 见 docs/DECISION_2026-12-11_resonance_caliber.md。
 """
 
 from __future__ import annotations
@@ -23,8 +28,18 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set
 MEMBERS_PATH = Path("data/ths_concept_members.json")
 THEME_MAP_PATH = Path("data/ths_theme_map.json")
 
-# strength 为空时归入 unknown；标注后可用 core/related/nominal 分档统计
+# strength 为空时归入 unknown；标注后可用 core/related/nominal 分档做呈现
 STRENGTH_LEVELS = ("core", "related", "nominal", "unknown")
+
+# 共振口径 v2 阈值（季度校准，人工确认后改，不自动调）
+C_RESONANCE = 0.10   # 概念内涨停率 >= 10%
+C_WATCH = 0.05       # 5% ~ 10% 记观察
+M_FLOOR = 8          # 家数下限，防止小概念靠低基数骗过比例
+M_SMALL_DENOM = 60   # 全市场涨停低于此数时，A 口径只作参考不作判据
+
+LEVEL_RESONANCE = "resonance"
+LEVEL_WATCH = "watch"
+LEVEL_NONE = "none"
 
 
 def load_members(path: Optional[Path] = None) -> Dict[str, Any]:
@@ -118,6 +133,41 @@ def concept_stats(
         "market_total": market_total,
         "in_concept_rate": (len(hit) / member_count) if member_count else 0.0,
         "market_share": (len(hit) / market_total) if market_total else 0.0,
+        "market_share_comparable": market_total >= M_SMALL_DENOM,
+    }
+
+
+def judge(stat: Dict[str, Any]) -> Dict[str, Any]:
+    """按共振口径 v2 判定档位。
+
+    只看 C 口径与家数下限，A 口径不参与判定（分母波动会带偏）。
+    返回档位、触发条件与不达标的理由，便于落 shadow 与人工核对。
+    """
+    m = int(stat.get("matched") or 0)
+    n = int(stat.get("member_count") or 0)
+    c = stat.get("in_concept_rate") or 0.0
+
+    if not n:
+        return {"level": LEVEL_NONE, "reason": "概念成员表缺失"}
+
+    if c >= C_RESONANCE and m >= M_FLOOR:
+        return {
+            "level": LEVEL_RESONANCE,
+            "reason": f"概念内涨停率 {c*100:.2f}% ≥ {C_RESONANCE*100:.0f}% 且 {m} 家 ≥ {M_FLOOR}",
+        }
+    if c >= C_RESONANCE and m < M_FLOOR:
+        return {
+            "level": LEVEL_WATCH,
+            "reason": f"比例达标但家数不足（{m} < {M_FLOOR}）",
+        }
+    if c >= C_WATCH:
+        return {
+            "level": LEVEL_WATCH,
+            "reason": f"概念内涨停率 {c*100:.2f}% 在 {C_WATCH*100:.0f}%~{C_RESONANCE*100:.0f}% 之间",
+        }
+    return {
+        "level": LEVEL_NONE,
+        "reason": f"概念内涨停率 {c*100:.2f}% < {C_WATCH*100:.0f}%",
     }
 
 
@@ -126,7 +176,10 @@ def strength_breakdown(
     members_doc: Dict[str, Any],
     limit_up_codes: Set[str],
 ) -> Dict[str, Dict[str, Any]]:
-    """按关联强度分档统计；strength 未标注时全部落在 unknown 档。"""
+    """按关联强度分档统计；strength 未标注时全部落在 unknown 档。
+
+    只用于呈现层分档，不参与共振判定。
+    """
     out: Dict[str, Dict[str, Any]] = {}
     for level in STRENGTH_LEVELS:
         out[level] = concept_stats(concept, members_doc, limit_up_codes, levels=(level,))

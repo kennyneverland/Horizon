@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""回放：同花顺概念成员 vs 当日涨停，看占比形状。
+"""回放：同花顺概念成员 vs 当日涨停，按共振口径 v2 判定并看形状。
 
 只读，不写任何 data 产物（除非 --write）。
-对比三套口径：
-  A 同花顺概念全量成员 ∩ 当日涨停（占全市场涨停）
-  B 东财 F10 题材同名当日家数（theme_from_limitup；该日无文件记「无数据」，
-    不得当作 0 家，否则会把数据缺口误读成"东财没挂这个题材"）
-  C 概念内涨停率（A 家数 / 成分股数）
-并给出 A 与 B 的差集，用于核对两边成员口径差异。
+输出三套口径：
+  m  同花顺概念当日涨停家数
+  C  概念内涨停率 = m / 成分股数（主判据，分母固定）
+  A  占全市场涨停 = m / 当日全市场涨停（仅 M >= 60 时可比）
+以及 v2 判定档位，和东财 F10 同名题材家数作对照（该日无文件记「无数据」，
+不得当作 0 家，否则会把数据缺口误读成"东财没挂这个题材"）。
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, ".")
 from src.processing.ths_members import (  # noqa: E402
     concept_stats,
+    judge,
     limit_up_code_set,
     load_members,
     load_theme_map,
@@ -30,6 +31,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 ZT_DIR = Path("data/zt_pool")
 THEME_DIR = Path("data/theme_from_limitup")
+
+LEVEL_CN = {"resonance": "共振", "watch": "观察", "none": "不共振"}
 
 
 def load_json(p: Path):
@@ -65,8 +68,9 @@ def main() -> int:
 
     dates = sorted(p.stem for p in ZT_DIR.glob("*.json"))
     out = []
-    print(f"题材 {args.theme} -> 同花顺概念 {concept}（成员 {members_doc['concepts'][concept]['member_count']} 只）")
-    print(f"{'日期':<12}{'全市场':>6}{'A同花顺':>8}{'A占比':>8}{'C概念内':>9}{'B东财':>7}{'B占比':>8}")
+    n_members = members_doc["concepts"][concept]["member_count"]
+    print(f"题材 {args.theme} -> 同花顺概念 {concept}（成员 {n_members} 只）")
+    print(f"{'日期':<12}{'全市场':>6}{'m':>4}{'C':>8}{'A':>8}{'判定':>7}{'东财':>7}")
 
     for date in dates:
         zt = load_json(ZT_DIR / f"{date}.json")
@@ -77,15 +81,16 @@ def main() -> int:
         if not codes:
             continue
         st = concept_stats(concept, members_doc, codes)
+        verdict = judge(st)
         em_count, em_stocks, has_data = eastmoney_theme(date, args.theme)
         total = len(codes)
-        em_cell = f"{em_count}" if has_data else "无数据"
-        em_pct = f"{em_count/total*100:.2f}%" if has_data else "—"
+        a_cell = f"{st['market_share']*100:.2f}%" + ("" if st["market_share_comparable"] else "*")
 
         print(
-            f"{date:<12}{total:>6}{st['matched']:>8}"
-            f"{st['market_share']*100:>7.2f}%{st['in_concept_rate']*100:>8.2f}%"
-            f"{em_cell:>7}{em_pct:>8}"
+            f"{date:<12}{total:>6}{st['matched']:>4}"
+            f"{st['in_concept_rate']*100:>7.2f}%{a_cell:>8}"
+            f"{LEVEL_CN[verdict['level']]:>7}"
+            f"{(str(em_count) if has_data else '无数据'):>7}"
         )
 
         em_names = set(em_stocks)
@@ -94,19 +99,16 @@ def main() -> int:
             "date": date,
             "market_total": total,
             "ths": st,
+            "verdict": verdict,
             "eastmoney": {"count": em_count, "has_data": has_data, "stocks": sorted(em_names)},
             "ths_only": sorted(ths_names - em_names) if has_data else [],
             "eastmoney_only": sorted(em_names - ths_names) if has_data else [],
         })
 
-    print()
+    print("\n* 表示当日全市场涨停 < 60，A 口径分母偏小，仅作参考不参与判定")
+    print("\n判定依据：")
     for rec in out:
-        if not rec["eastmoney"]["has_data"]:
-            print(f"{rec['date']} 东财题材无数据，不做差集")
-            continue
-        if rec["ths_only"] or rec["eastmoney_only"]:
-            print(f"{rec['date']} 同花顺多出: {rec['ths_only']}")
-            print(f"{rec['date']} 东财多出: {rec['eastmoney_only']}")
+        print(f"  {rec['date']} {LEVEL_CN[rec['verdict']['level']]:<4} {rec['verdict']['reason']}")
 
     if args.write:
         Path(args.write).parent.mkdir(parents=True, exist_ok=True)
