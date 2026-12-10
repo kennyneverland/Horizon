@@ -3234,7 +3234,7 @@ def _poem_facts(payload: Dict[str, Any]) -> str:
 def _poem_only_body(
     body: Dict[str, Any], read: Dict[str, Any], payload: Dict[str, Any]
 ) -> Optional[Dict[str, Any]]:
-    """空 poem 时的兜底：只给当日盘面事实与四段研判，别的字段一个不要，别的字段一个不要。
+    """空 poem 时的兜底：只给当日盘面事实与四段研判，别的字段一个不要。
 
     重复同一份长 prompt 拿不到的东西，重复第三次也拿不到——那份 prompt 要同时
     填 sections、watchlist、focus、dissent 四块，模型在结构压力下把 poem 省了。
