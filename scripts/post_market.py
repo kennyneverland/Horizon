@@ -5653,6 +5653,53 @@ def _publish_closed(args: argparse.Namespace, day: str, reason: str) -> int:
     return 0 if ok else 1
 
 
+def _late_backfill_date(now: datetime, args_date: Optional[str]) -> Optional[str]:
+    """收盘前跑起来时该补哪一天；返回 None 表示按当天出报。
+
+    晚报是收盘后的产品。15:05 之前（盘前、盘中、午休）跑起来，手上只有盘中数，
+    照常出今天的报就是把半天的行情当成收盘。这时补上一个工作日，而不是拿
+    昨天的数硬出一份今天的。
+
+    判据只看墙钟，不看 ``status``：站点在 18:30 仍是 ``active``（final 要到 21:30），
+    用 status 当闸门会把准点那次也挡掉。
+
+    两次真实事故：
+    - 2026-12-09 07:24：UTC 12:00 的 schedule 在队列里压了 11 个半小时，跑到盘前。
+    - 2026-12-10 10:44：同一类延迟，压了 14h44m，跑到盘中，把 active 数据出了报。
+      那一次 workflow 无条件传 ``--date``，这段闸被绕过；现在 workflow 只在显式
+      回补时传 ``--date``。
+
+    用 ``--date`` 显式回补的不受影响：那是人在指定历史日期，不是被延迟的定时任务。
+    """
+    if args_date:
+        return None
+    cutoff = now.replace(hour=15, minute=5, second=0, microsecond=0)
+    if now >= cutoff:
+        return None
+    back = (now - timedelta(days=1)).date()
+    while back.weekday() >= 5:
+        back -= timedelta(days=1)
+    return back.strftime("%Y-%m-%d")
+
+
+def _export_target(date: str) -> None:
+    """把最终归档日期交给 workflow 的后续步骤。
+
+    workflow 在 Build 之前按「今天或 dispatch 输入」算了一个 TARGET，但脚本可能在
+    收盘前把它改成上一个工作日。后面的步骤拿 TARGET 去取
+    ``data/market_history/<date>.json``、写 commit message，猜错就会读空文件、
+    把补发的报记成今天的。GITHUB_ENV 后写覆盖先写，这里覆盖一次。
+    """
+    env_path = os.environ.get("GITHUB_ENV")
+    if not env_path:
+        return
+    try:
+        with open(env_path, "a", encoding="utf-8") as fh:
+            fh.write(f"TARGET={date}\n")
+    except OSError as exc:  # noqa: BLE001 - 写不了不该挡住出报
+        print(f"could not export TARGET: {exc}", file=sys.stderr)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Post-close brief: matrix, screens, written read")
     parser.add_argument("--out-dir", default="docs/post-market")
@@ -5685,44 +5732,26 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 页面会盖掉那天自己的文件，推送也会把昨天的判断再发一遍。这一闸排在
     # collect() 之前，省掉一整套取数，也避免把上一交易日的题材写进概念缓存。
     today = args.date or _shanghai_today()
-    # 收盘前不跑。
-    #
-    # 2026-12-09 07:24 跑过一次：post-market.yml 的兜底 cron 是 UTC 12:00
-    # （北京 20:00），GitHub 把那次 schedule 在队列里压了 11 个半小时才执行。
-    # 它跑到盘前，涨停池是空的，_closed() 判成休市，于是推了一条休市提示。
-    #
-    # 光改 _closed() 不够：那样会拿上一交易日的数硬出一份今天的晚报。
-    # 晚报是收盘后的产品，没到 15:00 就不该跑，直接在入口退出。
-    # 用 --date 补历史不受影响。
-    if not args.date:
-        now = datetime.now(timezone(timedelta(hours=8)))
-        if now.hour < 15:
-            # 盘前跑起来，说明这是被 GitHub 延迟的兜底 cron，不是准点那次。
-            #
-            # 2026-12-09 07:24 就是这样：UTC 12:00 的 schedule 在队列里压了
-            # 11 个半小时。那次直接拒跑，等于兜底在最需要它的时候变哑弹——
-            # Worker 挂了的时候，晚报当天就真没了。
-            #
-            # 所以不拒跑，改成「认领前一天」：补发上一个工作日，
-            # 而不是拿昨天的数硬出一份今天的。准点那次（18:30 / 20:00）
-            # 走的是 hour >= 15 这条路，不受影响。
-            back = (now - timedelta(days=1)).date()
-            while back.weekday() >= 5:
-                back -= timedelta(days=1)
-            args.date = back.strftime("%Y-%m-%d")
+    # 收盘前跑起来，说明这是被 GitHub 延迟的兜底 cron，不是准点那次。
+    # 该补哪一天、为什么不能出今天的报，判据与两次事故都写在 _late_backfill_date 里。
+    backfill = _late_backfill_date(
+        datetime.now(timezone(timedelta(hours=8))), args.date
+    )
+    if backfill:
+        args.date = backfill
+        print(
+            f"late run; backfilling {args.date} "
+            "instead of building today's brief before the close",
+            file=sys.stderr,
+        )
+        # 前一天已经出过稿就不重写：准点那次很可能已经成功了。
+        existing = Path(args.out_dir) / f"{args.date}.html"
+        if existing.exists():
             print(
-                f"late run at {now:%Y-%m-%d %H:%M}; backfilling {args.date} "
-                "instead of building today's brief before the close",
+                f"backfill skipped: {existing} already exists",
                 file=sys.stderr,
             )
-            # 前一天已经出过稿就不重写：准点那次很可能已经成功了。
-            existing = Path(args.out_dir) / f"{args.date}.html"
-            if existing.exists():
-                print(
-                    f"backfill skipped: {existing} already exists",
-                    file=sys.stderr,
-                )
-                return 0
+            return 0
     if not args.ignore_holiday:
         closed, reason = _closed(today)
         if closed:
@@ -5741,6 +5770,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("no date from any source; aborting", file=sys.stderr)
         return 2
     payload["date"] = date
+    _export_target(date)
     # 主线强度只算一次：页面和推送都读 extra["strength_em"]，两边的名字、涨跌幅
     # 和条长才是同一份数。接口没通时返回 None，保留连板网抓下来的那份兜底。
     _strength = _concept_strength(payload)

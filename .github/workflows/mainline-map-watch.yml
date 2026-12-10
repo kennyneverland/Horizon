@@ -32,6 +32,12 @@ jobs:
         with:
           python-version: '3.11'
 
+      # src/processing/__init__.py 会 import profiles，profiles 依赖 pydantic。
+      # 这个 workflow 只装了 Python，从来没有装依赖；2026-12-10 10:53 那次
+      # 在 maintain_mainline_map.py 的第一行 import 上就死了（3 秒，exit 1）。
+      - name: Install the one dependency the map scripts import
+        run: pip install --disable-pip-version-check pydantic
+
       # apply 会把新行写进正式表，先存一份原表，后面才分得清哪些行是今天变的。
       - name: Snapshot the map before applying
         run: cp data/mainline_map.json /tmp/map_before.json

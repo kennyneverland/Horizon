@@ -218,7 +218,14 @@ jobs:
           if [ "${{ github.event.inputs.no_push }}" = "true" ]; then
             EXTRA="--no-push"
           fi
-          python scripts/post_market.py --out-dir docs/post-market --date "$TARGET" --save-concepts $EXTRA
+          # --date 只在显式回补时传。传了它就是「人在指定历史日期」，脚本里
+          # 「收盘前跑起来就补上一个工作日」那道闸会被绕过——2026-12-10 10:44 的
+          # 盘中报就是这么出来的：延迟的 schedule 拿到 TARGET=今天，闸没生效。
+          DATE_ARG=""
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            DATE_ARG="--date ${{ github.event.inputs.date }}"
+          fi
+          python scripts/post_market.py --out-dir docs/post-market $DATE_ARG --save-concepts $EXTRA
         # continue-on-error above keeps a dead build from blocking the deploy of a
       # page that does exist — but it also reports green when no page was written
       # at all: run #9 showed every step success while the deploy was skipped for
