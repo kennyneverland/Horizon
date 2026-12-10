@@ -1577,6 +1577,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 禁止复述页面上已有的表格。
 - poem 是开篇引子，**字数按体裁定**：七言取同一首诗里**相连的两句**（14 字，第 1–2 句或第 3–4 句）；五言必须取**完整的四句**（20 字，五绝全首）——五言两句只有 10 字，撑不住开篇。只给诗句本身，不加作者、不加书名号、不加解释。两句必须相连，不许从两首诗里各取一句拼起来，也不许把不相连的句子拼在一起。诗句连写，句间只用原诗的逗号句号，不要换行。出处拆成三项：poem_from 是《诗名》（带书名号）、poem_year 是创作年份（四位数字，拿不准就留空，绝对不许猜或编）、poem_by 是「诗人（朝代）」，例如 杜甫（唐）。
 - 选句的依据是你自己写的那四段：从盘面总结、重点信号、变动归因、趋势展望里体现的涨跌结构、资金去向、情绪阶段、市场宽度中，找出当天的内在气质，再按这个气质去找相符的一首——取出的两句或四句要和这四段的判断站在一起，不能与你自己写的盘面结论相反。退潮、普涨、分化、缩量各有各的句子，不要用放之四海皆可的励志句。优先用现成的真实诗句，一个字都不许改，并且尽量挑没在最近 30 天出现过的；实在找不到气质相符的，就自己写两句七言（每句七个字，第二句押韵），仍须贴合上面四段的判断，不要写成通用励志句。自创时 poem_from 固定写 《无题》、poem_by 固定写 周鼎（今）、poem_year 留空，不许署别的名字，也不许写成「佚名」。{friday}
+- **poem 是必填项，任何情况下都不许返回空字符串。** 中国诗存量足够覆盖任何一种盘面气质，「找不到」不是理由：先按当日最突出的那一种找（普涨、分化、退潮、缩量、放量、低位磨底各有一批），那一首不合适就换一个相邻气质再找，直到找到站得住的为止。换一首可以，交白卷不行。但也不许编——必须是真实存在的诗，字句照原样，署真名真朝代，拿不准年份就留空。
 {recent}
 - 禁止编造样本量、命中率、历史概率与形态统计；除了 next_day_base_rate 与 pct_rank_60d，任何统计数字都不许出现在正文里。
 - 输入里没有的东西就写"数据未提供"，不要用推测补齐，也不要把"没有这个消息"写成"没有催化"。
@@ -3191,6 +3192,54 @@ def _write_poem_log(day: str, trace: List[Dict[str, Any]], banned: Any) -> None:
         print(f"poem: 留痕写不了: {exc}", file=sys.stderr)
 
 
+POEM_ONLY_PROMPT = """你是给 A 股晚报挑开篇引子的人。给你当日的四段研判，选一首诗的一到四句作引子。
+
+规则：
+- poem 是必填项，任何情况下不许返回空字符串。中国诗存量足够覆盖任何一种盘面气质：先按最突出的那种找，不合适就换一个相邻气质再找，直到站得住为止。换一首可以，交白卷不行。
+- 必须是真实存在的诗，字句照原样一个字都不许改；署真名真朝代，年份拿不准就留空。不许编，不许把两首诗各取一句拼起来，不许改字凑气质。
+- 七言取同一首里相连的两句（14 字）；五言取完整的四句（20 字）。只给诗句本身，句间用原诗标点连写，不加作者、不加书名号、不换行。
+- 优先挑没在最近 30 天用过的。{friday}
+
+只返回 JSON：{{"poem": "…", "poem_from": "《诗名》", "poem_year": "767", "poem_by": "杜甫（唐）"}}"""
+
+
+def _poem_only_body(
+    body: Dict[str, Any], read: Dict[str, Any], payload: Dict[str, Any]
+) -> Dict[str, Any]:
+    """空 poem 时的兜底：只给当日四段研判和诗句规则，别的字段一个不要。
+
+    重复同一份长 prompt 拿不到的东西，重复第三次也拿不到——那份 prompt 要同时
+    填 sections、watchlist、focus、dissent 四块，模型在结构压力下把 poem 省了。
+    这里输出上限 300 token，除了一首诗没有别的地方可省。
+
+    研判为空也照发：页面那时本来就是坏的，但宁可让它按「今日无研判」挑一首，
+    也不要因为拼不出 brief 就退回留空。
+    """
+    brief = "\n".join(
+        f"{section.get('h') or '研判'}：{str(section.get('p') or '').strip()}"
+        for section in (read.get("sections") or [])
+        if isinstance(section, dict) and str(section.get("p") or "").strip()
+    )[:1800]
+    if not brief:
+        brief = "（当日四段研判缺失，按当日指数与涨跌家数自行判断气质。）"
+    return {
+        "model": body.get("model"),
+        "messages": [
+            {
+                "role": "system",
+                "content": POEM_ONLY_PROMPT.format(
+                    friday=_friday_poem_rule(_payload_date(payload))
+                ),
+            },
+            {"role": "user", "content": brief},
+        ],
+        "temperature": 0.5,
+        "max_tokens": 300,
+        "enable_thinking": False,
+        "response_format": {"type": "json_object"},
+    }
+
+
 def llm_read(
     payload: Dict[str, Any],
     conf: Dict[str, Any],
@@ -3334,15 +3383,9 @@ def llm_read(
     # 空了就重试一次，仍空则打 ::warning:: 让 Actions 日志顶出来。不补写诗句——
     # 宁可这一期没有引子，也不能替模型编一句，更不能把别人的句子署成周鼎。
     if not _clean_poem(read.get("poem")):
-        print("poem: 模型未返回 poem 字段，重试一次", file=sys.stderr)
+        print("poem: 模型未返回 poem 字段，改用独立短请求补一首", file=sys.stderr)
         try:
-            retry_body = json.loads(json.dumps(body, ensure_ascii=False))
-            retry_body["messages"][0]["content"] += (
-                "\n\n- **上一次输出的 poem 字段是空的。** 开篇引子是本页固定栏目，"
-                "必须按上面的规则返回非空 poem、poem_from、poem_by 三项；"
-                "周五写自创的四句七言，署《无题》·周鼎。"
-            )
-            doc3 = _post(retry_body)
+            doc3 = _post(_poem_only_body(body, read, payload))
             read3 = _parse_read(str(doc3["choices"][0]["message"]["content"] or ""))
         except Exception as exc:  # noqa: BLE001 - 重试失败就保留首次结果
             print(f"poem: 补诗重试失败: {exc}", file=sys.stderr)

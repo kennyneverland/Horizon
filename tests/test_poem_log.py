@@ -81,3 +81,28 @@ def test_a_broken_file_does_not_stop_the_run(post_market, tmp_path, monkeypatch)
     rows = _read_log(tmp_path)
     assert len(rows) == 1
     assert rows[0]["date"] == "2026-12-10"
+
+def test_the_fallback_asks_for_one_poem_only(post_market):
+    """补诗请求只带四段研判：字段越少，模型越没有省掉 poem 的余地。"""
+    body = post_market._poem_only_body(
+        {"model": "qwen-test"},
+        {
+            "sections": [
+                {"h": "盘面总结", "p": "沪指微跌，成交缩到七千亿"},
+                {"h": "重点信号", "p": "连板高度降到三板"},
+            ]
+        },
+        {"kpi": {"date": "2026-12-10"}},
+    )
+    assert body["model"] == "qwen-test"
+    assert body["max_tokens"] == 300
+    assert len(body["messages"]) == 2
+    assert "沪指微跌" in body["messages"][1]["content"]
+    assert "必填" in body["messages"][0]["content"]
+
+
+def test_the_fallback_still_asks_when_the_read_is_empty(post_market):
+    """四段研判缺失也照发：那时页面本来就坏，但不是留空的理由。"""
+    body = post_market._poem_only_body({}, {}, {"kpi": {"date": "2026-12-10"}})
+    assert body["messages"][1]["content"].strip()
+    assert "缺失" in body["messages"][1]["content"]
