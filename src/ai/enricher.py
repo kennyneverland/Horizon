@@ -51,7 +51,9 @@ from ..processing.ashare_themes import (
 )
 from ..processing.mainline import format_state, load_state as load_mainline_state
 from ..processing.member_profile import (
+    CARRY_FUNDS,
     MemberProfiles,
+    carry_marks,
     diversify,
     rank_candidates,
     render_listing,
@@ -838,12 +840,17 @@ class ContentEnricher:
             state = theme.get("mainline") or {}
             on_mainline = bool(state) and int(state.get("sum10") or 0) > 0
             theme["focus_applied"] = on_mainline
+            carry: dict[str, str] = {}
             theme["members"] = await self._rank_members(
                 item,
                 str(theme.get("name") or ""),
                 members,
                 focus_stocks=(theme.get("focus_stocks") or []) if on_mainline else [],
+                carry=carry,
             )
+            # 「资金承载」只记指标：标出哪只是靠资金与情绪待在这条线上，
+            # 不改入选、不改排序。先跑一段看误伤，再决定要不要写进正文。
+            theme["carry"] = carry
         # 题材页已下架的线要整条拿掉，不能只把成员清空：留着它，这条线还会
         # 出现在题材坐标和推荐池里，读者看到的是一个连页面都没有的题材。
         # 2026-12-08 的「国产芯片」就是这样，页早已消失，却靠 11-23 的旧名单
@@ -976,10 +983,14 @@ class ContentEnricher:
         theme_name: str,
         members: list[str],
         focus_stocks: Optional[list[dict]] = None,
+        carry: Optional[dict] = None,
     ) -> list[str]:
-        """取股第 4、5 步：先按新闻选出这一行，再过护栏、按 gain10 重排。"""
+        """取股第 4、5 步：先按新闻选出这一行，再过护栏、按 gain10 重排。
+
+        ``carry`` 收「资金承载」标注（name → 主营/资金），只记不排序。
+        """
         line = await self._rank_members_raw(
-            item, theme_name, members, focus_stocks
+            item, theme_name, members, focus_stocks, carry
         )
         return self._finalize_line(line, focus_stocks)
 
@@ -1021,6 +1032,7 @@ class ContentEnricher:
         theme_name: str,
         members: list[str],
         focus_stocks: Optional[list[dict]] = None,
+        carry: Optional[dict] = None,
     ) -> list[str]:
         """Rank a theme's members against this story.
 
@@ -1112,6 +1124,20 @@ class ContentEnricher:
             theme_name,
             "、".join(final),
             positions,
+        )
+        # 资金承载：这一行里哪几只不是靠主营待在这条线上。只打日志与回填
+        # 字段，不参与上面的任何一步取舍——先跑一段，看标注准不准。
+        marks = carry_marks(final, profiles)
+        if carry is not None:
+            carry.update(marks)
+        funds = [name for name in final if marks.get(name) == CARRY_FUNDS]
+        logger.warning(
+            "资金承载 %s: %d/%d 只 | 画像缺 %d 只%s",
+            theme_name,
+            len(funds),
+            len(final),
+            sum(1 for name in final if name not in marks),
+            f"（{'、'.join(funds)}）" if funds else "",
         )
         return final
 

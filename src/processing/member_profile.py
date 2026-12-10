@@ -495,6 +495,43 @@ def segment_of(profile: str) -> str:
     return ""
 
 
+# 主营占比低于此，说明这只票不是靠主营待在这个题材里，而是靠资金与情绪。
+# 只用来标注，绝不用来剔除：A 股炒的是预期，主营不沾边但资金真在里面的票
+# 正是早报要看见的东西（docs/TODO_2026-12-10.md 的 P0-3/P0-4 裁决）。
+# 0.30 是首轮取值，跑一周看误伤率再定，不当作行业标准。
+FUNDS_CARRIED_STRENGTH = 0.30
+
+CARRY_BUSINESS = "主营"
+CARRY_FUNDS = "资金"
+
+
+def carry_mark(profile: str) -> str:
+    """这只票在题材里靠主营还是靠资金承载，读不出画像时返回空串。
+
+    空画像不能算「资金」：画像是取不到，不是主营小。把「取不到」写成
+    「靠资金」，等于拿缺数据造判断——2026-12-10 那批 K 线 501 失败被误标
+    「10 日数据不足」是同一个错。
+    """
+    if not (profile or "").strip():
+        return ""
+    if business_strength(profile) < FUNDS_CARRIED_STRENGTH:
+        return CARRY_FUNDS
+    return CARRY_BUSINESS
+
+
+def carry_marks(members: List[str], profiles: Dict[str, str]) -> Dict[str, str]:
+    """逐只标，返回 ``{name: 主营/资金}``；读不出画像的不进这个字典。
+
+    纯标注：不改 ``members`` 的顺序，也不参与入选。
+    """
+    marks: Dict[str, str] = {}
+    for member in members:
+        mark = carry_mark(profiles.get(member, ""))
+        if mark:
+            marks[member] = mark
+    return marks
+
+
 def rank_candidates(
     members: List[str], profiles: Dict[str, str], limit: int = SHORTLIST_LIMIT
 ) -> List[str]:
