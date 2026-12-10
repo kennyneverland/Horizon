@@ -38,6 +38,35 @@ from .processing import opening
 from .ai.analyzer import ContentAnalyzer
 from .ai.summarizer import DailySummarizer
 from .ai.enricher import ContentEnricher, EnrichmentBatchResult
+
+# 硬闸门：超期条目不进当日要闻。抓取窗口是 24 小时，但 feed 会回填旧稿、
+# 或把 updated 当发布时间，老稿仍能穿过来。AUDIT 2026-12-09 的验收标准
+# 是「事件日期超 7 天不入当日要闻」，在这里落地。
+STALE_ITEM_DAYS = 7
+
+
+def drop_stale_items(items, *, days: int = STALE_ITEM_DAYS, now=None):
+    """Return ``(kept, dropped_count)`` after removing items older than ``days``.
+
+    Items without a publish time are kept: we cannot prove they are stale, and
+    dropping them would silently empty the feeds that never publish a date.
+    """
+    moment = now or datetime.now(timezone.utc)
+    cutoff = moment - timedelta(days=days)
+    kept = []
+    dropped = 0
+    for item in items:
+        published = getattr(item, "published_at", None)
+        if published is None:
+            kept.append(item)
+            continue
+        if published.tzinfo is None:
+            published = published.replace(tzinfo=timezone.utc)
+        if published < cutoff:
+            dropped += 1
+            continue
+        kept.append(item)
+    return kept, dropped
 from .ai.tokens import get_usage_snapshot
 from .processing import ProfileRegistry
 from .processing.content import COMMENTS_MARKER, split_content
@@ -350,6 +379,14 @@ class HorizonOrchestrator:
             self.console.print(
                 f"{self.icons['fetched']} Fetched {len(all_items)} items from all sources\n"
             )
+
+            # 2.5 硬闸门：超 7 天的条目不进当日要闻
+            all_items, stale_dropped = drop_stale_items(all_items)
+            if stale_dropped:
+                self.console.print(
+                    f"{self.icons['cleanup']} Dropped {stale_dropped} items older "
+                    f"than {STALE_ITEM_DAYS} days\n"
+                )
 
             if self.last_fetch_report and self.last_fetch_report.all_failed:
                 raise RuntimeError(self.last_fetch_report.failure_message())
