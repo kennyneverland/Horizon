@@ -615,3 +615,43 @@ def test_unmapped_ticker_is_labelled_not_bare():
     from src.ai.summarizer import LABELS
 
     assert LABELS["zh"]["overnight_unmapped"]
+
+def test_render_says_updated_instead_of_claiming_a_publish_time():
+    """只有 updated 的条目，那个时刻不是发布时间，页面要写「更新于」。"""
+    item = _make_item(1).model_copy(
+        update={"metadata": {"feed_name": "Blog", "date_source": "updated"}}
+    )
+    zh = _run_async(
+        DailySummarizer().generate_summary(
+            [item], date="2026-04-25", total_fetched=1, language="zh"
+        )
+    )
+    assert "更新于" in zh
+    assert "日期未知" not in zh
+    en = _run_async(
+        DailySummarizer().generate_summary(
+            [item], date="2026-04-25", total_fetched=1, language="en"
+        )
+    )
+    assert "updated Apr 25" in en
+    assert "date unknown" not in en
+
+
+def test_render_marks_a_feed_generation_timestamp_as_unknown():
+    """整批挤在同一 updated 的条目，日期按未知处理，不印那个时刻。"""
+    item = _make_item(1).model_copy(
+        update={"metadata": {"feed_name": "Blog", "date_source": "updated_burst"}}
+    )
+    zh = _run_async(
+        DailySummarizer().generate_summary(
+            [item], date="2026-04-25", total_fetched=1, language="zh"
+        )
+    )
+    assert "日期未知" in zh
+    assert "4月25日" not in zh
+    en = _run_async(
+        DailySummarizer().generate_summary(
+            [item], date="2026-04-25", total_fetched=1, language="en"
+        )
+    )
+    assert "date unknown" in en

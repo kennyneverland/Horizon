@@ -1347,8 +1347,22 @@ class DailySummarizer:
             source_parts.append(_escape_markdown(item.author or "unknown"))
         # 有些 feed 不带日期字段，抓取侧按「现在」计入并打了 date_source 标记。
         # 这里必须说出来：那个时刻是抓取时间，不是发布时间，读者要能分清。
-        if meta.get("date_source") == "fallback_now":
+        date_source = meta.get("date_source")
+        if date_source in ("fallback_now", "updated_burst"):
             source_parts.append("日期未知" if language == "zh" else "date unknown")
+        elif date_source == "updated" and item.published_at:
+            # ``updated`` 是条目最后修改时间，也可能是整个 feed 重新生成的时刻，
+            # 都不是发布时间。照实写「更新于」，不拿它冒充发布。
+            if language == "zh":
+                source_parts.append(
+                    f"更新于 {item.published_at.month}月{item.published_at.day}日 "
+                    f"{item.published_at:%H:%M}"
+                )
+            else:
+                day = item.published_at.strftime("%d").lstrip("0")
+                source_parts.append(
+                    item.published_at.strftime(f"updated %b {day}, %H:%M")
+                )
         elif item.published_at:
             if language == "zh":
                 source_parts.append(

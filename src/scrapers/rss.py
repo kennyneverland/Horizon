@@ -43,6 +43,13 @@ RATE_LIMIT_RETRIES = 3
 RATE_LIMIT_BACKOFF_SEC = 15.0
 RATE_LIMIT_MAX_WAIT_SEC = 60.0
 
+# A feed that regenerates rewrites every entry's ``updated`` to the same
+# moment, so a batch of them sharing one timestamp is the feed talking, not
+# the publishers. Those entries keep their slot in the window but must not
+# pass that time off as a publication time.
+UPDATED_BURST_MIN_ITEMS = 3
+UPDATED_BURST_WINDOW = timedelta(minutes=5)
+
 
 def _rate_limit_delay(response: httpx.Response, attempt: int) -> float:
     """Seconds to wait before retry number ``attempt`` (1-based)."""
@@ -217,8 +224,38 @@ class RSSScraper(BaseScraper):
             logger.warning("RSS feed %s: 0 items in window", source.name)
 
         # A feed with only rejected entries is not a successful empty response.
+        self._flag_updated_burst(result.items, source.name)
+
         result.successful = int(bool(result.items) or not result.failures)
         return result
+
+    def _flag_updated_burst(self, items: list, feed_name: str) -> None:
+        """Relabel entries whose ``updated`` is a feed-generation timestamp.
+
+        A feed that rebuilds itself stamps every entry with the same moment.
+        One entry carrying only ``updated`` may well have been published then,
+        so it keeps that reading; a batch sharing one timestamp is the feed
+        speaking, and calling it a publish time is how a stale story comes back
+        looking fresh. Those entries are marked ``updated_burst`` and the digest
+        prints them as an unknown date instead.
+        """
+        stamped = [
+            item for item in items
+            if (item.metadata or {}).get("date_source") == "updated"
+            and item.published_at is not None
+        ]
+        if len(stamped) < UPDATED_BURST_MIN_ITEMS:
+            return
+        times = [item.published_at for item in stamped]
+        if max(times) - min(times) > UPDATED_BURST_WINDOW:
+            return
+        for item in stamped:
+            item.metadata["date_source"] = "updated_burst"
+        logger.warning(
+            "RSS feed %s: %d entries share one updated timestamp (%s); "
+            "read as the feed's generation time, not a publish time",
+            feed_name, len(stamped), min(times).isoformat(),
+        )
 
     def _parse_date(self, entry: dict) -> tuple[datetime | None, str | None]:
         """Parse publication date from feed entry.

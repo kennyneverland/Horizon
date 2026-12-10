@@ -499,3 +499,77 @@ def test_extractor_still_overrides_longest_feed_content(extracted) -> None:
     assert result.status == "success"
     assert result.items[0].content == (extracted if extracted is not None else _FULL_CONTENT)
     extractor.extract.assert_awaited_once_with("https://example.com/item-1", client)
+
+_ATOM_ONLY_UPDATED = """<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Test</title><id>https://example.com/</id>
+  <updated>2026-04-24T12:00:00Z</updated>
+  <entry>
+    <id>entry-1</id><title>Item 1</title>
+    <link href="https://example.com/item-1"/>
+    <updated>2026-04-24T12:00:00Z</updated>
+    <summary>Short summary from feed.</summary>
+  </entry>
+</feed>
+"""
+
+
+def _burst_atom(count: int, stamps) -> str:
+    entries = "".join(
+        f"""
+  <entry>
+    <id>entry-{i}</id><title>Item {i}</title>
+    <link href="https://example.com/item-{i}"/>
+    <updated>{stamp}</updated>
+    <summary>Short summary from feed.</summary>
+  </entry>"""
+        for i, stamp in enumerate(stamps, start=1)
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<feed xmlns="http://www.w3.org/2005/Atom">'
+        "<title>Test</title><id>https://example.com/</id>"
+        f"<updated>{stamps[0]}</updated>{entries}</feed>"
+    )
+
+
+def test_a_lone_updated_entry_keeps_the_updated_reading() -> None:
+    """一条只有 updated 的条目，那个时间可能就是发布时刻，照记 updated。
+
+    只有整批挤在同一时刻才说明是 feed 自己在生成时间。
+    """
+    client = _make_feed_client(_ATOM_ONLY_UPDATED)
+    source = RSSSourceConfig(name="Test", url="https://example.com/feed.xml")
+
+    result = asyncio.run(RSSScraper([source], client).fetch(_SINCE))
+
+    assert len(result.items) == 1
+    assert result.items[0].metadata["date_source"] == "updated"
+
+
+def test_a_batch_sharing_one_updated_timestamp_is_not_a_publish_time(caplog) -> None:
+    """三条 entry 的 updated 完全相同 = feed 重新生成的时刻，不能当发布时间。"""
+    feed = _burst_atom(3, ["2026-04-24T12:00:00Z"] * 3)
+    client = _make_feed_client(feed)
+    source = RSSSourceConfig(name="Test", url="https://example.com/feed.xml")
+
+    with caplog.at_level(logging.WARNING):
+        result = asyncio.run(RSSScraper([source], client).fetch(_SINCE))
+
+    assert len(result.items) == 3
+    assert [item.metadata["date_source"] for item in result.items] == ["updated_burst"] * 3
+    assert "generation time" in caplog.text
+
+
+def test_a_batch_spread_over_time_is_left_alone() -> None:
+    """updated 分散在不同时刻，就不是整批重生成的指纹，保持 updated。"""
+    feed = _burst_atom(
+        3,
+        ["2026-04-24T12:00:00Z", "2026-04-24T09:30:00Z", "2026-04-24T08:00:00Z"],
+    )
+    client = _make_feed_client(feed)
+    source = RSSSourceConfig(name="Test", url="https://example.com/feed.xml")
+
+    result = asyncio.run(RSSScraper([source], client).fetch(_SINCE))
+
+    assert [item.metadata["date_source"] for item in result.items] == ["updated"] * 3
