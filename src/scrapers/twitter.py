@@ -141,6 +141,13 @@ class TwitterScraper(BaseScraper):
                 if status in ("FAILED", "ABORTED", "TIMED-OUT"):
                     logger.error(f"Apify run {run_id} ended with status: {status}")
                     return False
+            except TimeoutError:
+                # 单次请求吃满了剩余预算，说明预算已经用完，不再轮询。
+                # 不加这一条会多打一次请求：asyncio.timeout 走 loop.time()，
+                # 上面的 deadline 走 time.monotonic()，两个时钟源差几毫秒，
+                # 取消在 deadline 前几毫秒完成时 remaining 仍是正的
+                # （2026-12-10 实测 300 次里有 2 次，多跑一轮）。
+                break
             except Exception as exc:
                 logger.warning(f"Error polling Apify run {run_id}: {exc}")
             remaining = deadline - time.monotonic()
