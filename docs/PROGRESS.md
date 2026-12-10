@@ -3880,3 +3880,18 @@ P1-15：三星 DRAM「较 2025Q4 累计 3.74 倍」被写成「同比」。
 3. **分享卡片结论**（`docs/DISCUSS_2026-12-10_share_card.md`）：推荐 A（页面链接加回长图
    推送正文），附两处小缺陷（`thumb_url` 无效参数与错误注释、`Kenny's Horizon` 品牌名）。
    非必要事项，等一句话确认再动代码。
+
+### 三批提交与推送（12-10 傍晚）
+
+- `7624574` docs：P0-5 与 8 条延伸设计、分享卡片结论
+- `1907c33` fix(rss)：`updated` 整批同刻视为 feed 生成时间，渲染不再冒充发布时间
+- `aa8e78e` feat(share)：长图推送正文挂页面链接、页面与长图去掉 Kenny 品牌前缀
+
+推送时远端已被 `ed210a7`（Action 每日题材池轮转）占用，rebase 后推送；
+远端 main = 本地 HEAD = `aa8e78e`。回读远端字节确认：`docs/_config.yml` 的 title 已是
+「Horizon 新闻精选早报」、`_layouts/default.html` 的 tagline 为 Horizon、
+`scripts/long_image.py` 有 `if link:` 与 `[网页版]({link})`、请求体不再有 `thumb_url` 参数。
+
+分享卡片还剩一半没做：推送标题（`post_market.py` 的 `title`、`webhook.py` 的
+`message_title`）与早报正文 header 仍写 `Kenny's Horizon`，受 32 字符上限与既有卡片文案
+牵动，另起一批。
