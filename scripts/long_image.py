@@ -393,8 +393,8 @@ BRAND_JS = """() => {
     // 这两句是常量，不需要解析成标签，也就没有转义风险。
     const h = document.querySelector('.page-header') || document.querySelector('header');
     if (!h || h.querySelector('.hz-brand')) return;
-    // 晚报的标题里已经写死日期（Kenny's Horizon 2026-12-06 盘后洞察晚报），
-    // 早报的 header 只有「Kenny's Horizon」。早报的日期取 URL 里的 /YYYY/MM/DD/，
+    // 晚报的标题里已经写死日期（Horizon 2026-12-06 盘后洞察晚报），
+    // 早报的 header 只有「Horizon」。早报的日期取 URL 里的 /YYYY/MM/DD/，
     // 那正是这期早报发布的那天，与晚报「生成当天」是同一口径。已带日期的不重复追加。
     const tagline = h.querySelector('.project-tagline');
     if (tagline) {
@@ -611,8 +611,11 @@ def push_image(
         return False
     urls = [image_urls] if isinstance(image_urls, str) else list(image_urls)
     desc = "\n\n".join(f"![长图]({u})" for u in urls)
-    # 不再在长图下面挂「网页版」链接：读者要的是这张图，多一行蓝字只是把
-    # 注意力从图上带走。link 参数保留，调用方不用改。
+    # 长图是正文主体，链接放最后一行。收件人从这条链接进我们的页面，转发该页面
+    # 才有标题和封面图——Server酱 的转发页是 React 空壳，微信抓不到 og 信息，
+    # 卡片只能是一片空白。这条链接是卡片能显示内容的唯一入口。
+    if link:
+        desc = f"{desc}\n\n[网页版]({link})"
     banners = _load_banners(banners_path) if banners_path else []
     print(f"push: {len(ends)} endpoints, {len(banners)} banners")
     delivered = 0
@@ -627,10 +630,7 @@ def push_image(
                 "title": title[:32],
                 "desp": body,
                 "short": _card_line(title, summary),
-                # 微信卡片的缩略图只认 thumb_url。只传 desp 里的 Markdown
-                # 图片，点开是长图，但转发出去的消息卡片是空白一块——2026-12-09
-                # 实测：图能公网取到、Server酱 也收下了，卡片仍无图。
-                "thumb_url": urls[0] if urls else "",
+                # 不传 thumb_url：它不在 Server酱 的参数表里，传了也不生效。
             }
         ).encode()
         req = urllib.request.Request(endpoint, data=data, method="POST")

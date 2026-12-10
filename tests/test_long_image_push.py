@@ -1,0 +1,74 @@
+"""长图推送正文的两条硬约束：页面链接在，``thumb_url`` 不在。
+
+卡片问题不在推送侧能解——Server酱 的转发页是 React 空壳，微信抓不到 og。
+能做的只有把我们的页面链接放进正文，收件人从链接进页面、转发页面才有卡片。
+``thumb_url`` 不在官方参数表里，传了也不生效，所以它必须消失。
+"""
+
+from __future__ import annotations
+
+import urllib.parse
+import urllib.request
+
+from scripts.long_image import push_image
+
+_ENDPOINT = "https://sctapi.ftqq.com/KEY.send"
+_PAGE = "https://kennyneverland.github.io/Horizon/post-market/2026-12-10.html"
+
+
+class _Resp:
+    def __init__(self, body: bytes) -> None:
+        self._body = body
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _capture(monkeypatch) -> list:
+    sent: list = []
+
+    def fake_urlopen(req, timeout=0):
+        sent.append(req.data)
+        return _Resp(b'{"code": 0, "message": "ok"}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    return sent
+
+
+def test_body_carries_the_page_link_and_no_thumb_url(monkeypatch) -> None:
+    sent = _capture(monkeypatch)
+
+    ok = push_image(
+        _ENDPOINT,
+        "Horizon 12月10日 盘后洞察晚报",
+        ["https://cdn.example.com/1.png"],
+        link=_PAGE,
+    )
+
+    assert ok is True
+    assert len(sent) == 1
+    body = urllib.parse.parse_qs(sent[0].decode())
+    assert "[网页版](" in body["desp"][0]
+    assert _PAGE in body["desp"][0]
+    assert "thumb_url" not in body
+
+
+def test_without_a_link_the_body_is_only_the_image(monkeypatch) -> None:
+    sent = _capture(monkeypatch)
+
+    ok = push_image(
+        _ENDPOINT,
+        "Horizon 12月10日 盘后洞察晚报",
+        ["https://cdn.example.com/1.png"],
+    )
+
+    assert ok is True
+    body = urllib.parse.parse_qs(sent[0].decode())
+    assert "[网页版]" not in body["desp"][0]
+    assert "![长图](https://cdn.example.com/1.png)" in body["desp"][0]

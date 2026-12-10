@@ -1175,7 +1175,7 @@ def _closed_html(payload: Dict[str, Any], page_url: str, closed: Dict[str, Any])
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kenny's Horizon {_esc(date)} 休市提示 | Kenny's Horizon</title>
+<title>Horizon {_esc(date)} 休市提示 | Horizon</title>
 <meta name="description" content="{_esc(desc)}">
 <meta property="og:title" content="Horizon 休市提示：{_esc(date)}">
 <meta property="og:description" content="{_esc(desc)}">
@@ -1191,7 +1191,7 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
   font-size:12px;line-height:1.8;color:#98a2b3}}
 </style></head><body>
 <header class="page-header">
-<h1 class="project-name">Kenny's Horizon {_esc(date)} 休市提示</h1>
+<h1 class="project-name">Horizon {_esc(date)} 休市提示</h1>
 </header>
 <main>
 <div class='read poem-block'><p class='poem'>「{_esc(line)}」</p></div>
@@ -1199,7 +1199,7 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
 {overseas}
 {renqi}
 <footer>
-本报告由 Kenny’s Horizon 智能体基于市场信息自动生成，不构成任何投资建议。
+本报告由 Horizon 智能体基于市场信息自动生成，不构成任何投资建议。
 </footer>
 </main></body></html>"""
 
@@ -1506,7 +1506,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kenny's Horizon {_esc(date)} 盘后洞察晚报 | Kenny's Horizon</title>
+<title>Horizon {_esc(date)} 盘后洞察晚报 | Horizon</title>
 <meta name="description" content="{_esc(card_desc)}">
 <meta property="og:title" content="Horizon 盘后洞察晚报：{_esc(date)}">
 <meta property="og:description" content="{_esc(card_desc)}">
@@ -1522,7 +1522,7 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
   font-size:12px;line-height:1.8;color:#98a2b3}}
 </style></head><body>
 <header class="page-header">
-<h1 class="project-name">Kenny's Horizon {_esc(date)} 盘后洞察晚报</h1>
+<h1 class="project-name">Horizon {_esc(date)} 盘后洞察晚报</h1>
 </header>
 <main>
 {poem_html}
@@ -1548,7 +1548,7 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
 {pick_section}
 {renqi_section}
 <footer>
-本报告由 Kenny’s Horizon 智能体基于市场信息自动生成，不构成任何投资建议。
+本报告由 Horizon 智能体基于市场信息自动生成，不构成任何投资建议。
 </footer>
 </main>
 {next_day}</body></html>"""
