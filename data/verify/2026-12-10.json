@@ -65,6 +65,94 @@
    "vol_ratio": "",
    "turnover": "",
    "theme_flag": ""
+  },
+  {
+   "date": "2026-12-10",
+   "name": "西麦食品",
+   "code": "002956",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "福斯达",
+   "code": "603173",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-10",
+   "name": "科达制造",
+   "code": "600499",
+   "bucket": "潜伏",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "华东重机",
+   "code": "002685",
+   "bucket": "主线",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-10",
+   "name": "天娱数科",
+   "code": "002354",
+   "bucket": "活跃",
+   "net": "+3.98 亿",
+   "net_pct_fmcap": "+3.37%",
+   "vol_ratio": "2.98",
+   "turnover": "23.54%",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-10",
+   "name": "冰山冷热",
+   "code": "000530",
+   "bucket": "活跃",
+   "net": "+3.41 亿",
+   "net_pct_fmcap": "+3.45%",
+   "vol_ratio": "1.08",
+   "turnover": "32.93%",
+   "theme_flag": ""
+  },
+  {
+   "date": "2026-12-10",
+   "name": "贝因美",
+   "code": "002570",
+   "bucket": "活跃",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "桂林旅游",
+   "code": "000978",
+   "bucket": "活跃",
+   "net": "",
+   "net_pct_fmcap": "",
+   "vol_ratio": "",
+   "turnover": "",
+   "theme_flag": "概念外溢（不作推荐依据）"
   }
  ]
 }

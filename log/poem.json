@@ -1,0 +1,44 @@
+[
+ {
+  "date": "2026-12-10",
+  "at": "2026-12-10 18:34:52",
+  "banned": [
+   "《次北固山下》",
+   "《登高》",
+   "《白雪歌送武判官归京》",
+   "《行路难》",
+   "《酬乐天扬州初逢席上见赠》",
+   "《雁门太守行》"
+  ],
+  "trace": [
+   {
+    "attempt": "first",
+    "verdict": "banned",
+    "poem": "沉舟侧畔千帆过，病树前头万木春",
+    "poem_from": "《酬乐天扬州初逢席上见赠》",
+    "poem_by": "刘禹锡（唐）"
+   },
+   {
+    "attempt": "banned-retry",
+    "verdict": "still-banned",
+    "poem": "沉舟侧畔千帆过，病树前头万木春",
+    "poem_from": "《酬乐天扬州初逢席上见赠》",
+    "poem_by": "刘禹锡（唐）"
+   },
+   {
+    "attempt": "empty-retry",
+    "verdict": "empty",
+    "poem": "黑云压城城欲摧，甲光向日金鳞开",
+    "poem_from": "《雁门太守行》",
+    "poem_by": "李贺（唐）"
+   },
+   {
+    "attempt": "final",
+    "verdict": "blank",
+    "poem": "",
+    "poem_from": "",
+    "poem_by": ""
+   }
+  ]
+ }
+]
