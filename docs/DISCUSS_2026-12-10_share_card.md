@@ -22,12 +22,12 @@
 | 位置 | 问题 | 处置 |
 | --- | --- | --- |
 | `scripts/long_image.py` 第 633 行 | `thumb_url` 不在官方参数表（Turbo 与 Server酱³ 两处文档只列 `title`/`desp`/`short`/`tags`/`noip`/`channel`/`openid`），代码旁三行注释称「微信卡片的缩略图只认 thumb_url」，是无依据的断言 | 删参数与注释，不留「以后可能有用」的说明 |
-| 页面 `<title>` 与 `og:site_name` | 含 `Kenny's Horizon`，品牌标识应为 `Horizon` | 改模板里的站点名；`og:title` 已干净，不受影响 |
+| 品牌名 | `Kenny's Horizon` 是品牌名组成部分，不得去掉 Kenny | 不改；2026-12-10 用户裁定，此前的「品牌标识应为 Horizon」是助手自行写下、无依据的判断，已撤 |
 
 ## 判据
 
 - A 落地后，从推送正文点进页面，用微信转发该页面，卡片应有标题与封面图（人工验一次）。
-- 小缺陷改完，页面 `<title>` 与 `og:site_name` 不再出现 `Kenny`，推送请求体不再含 `thumb_url`。
+- 小缺陷改完，推送请求体不再含 `thumb_url`；页面品牌名保持 `Kenny's Horizon` 不动。
 - 三项都不影响早报晚报交付；任一未做，不阻塞其他待办。
 
 ## 不做什么

@@ -393,8 +393,8 @@ BRAND_JS = """() => {
     // 这两句是常量，不需要解析成标签，也就没有转义风险。
     const h = document.querySelector('.page-header') || document.querySelector('header');
     if (!h || h.querySelector('.hz-brand')) return;
-    // 晚报的标题里已经写死日期（Horizon 2026-12-06 盘后洞察晚报），
-    // 早报的 header 只有「Horizon」。早报的日期取 URL 里的 /YYYY/MM/DD/，
+    // 晚报的标题里已经写死日期（Kenny's Horizon 2026-12-06 盘后洞察晚报），
+    // 早报的 header 只有「Kenny's Horizon」。早报的日期取 URL 里的 /YYYY/MM/DD/，
     // 那正是这期早报发布的那天，与晚报「生成当天」是同一口径。已带日期的不重复追加。
     const tagline = h.querySelector('.project-tagline');
     if (tagline) {
