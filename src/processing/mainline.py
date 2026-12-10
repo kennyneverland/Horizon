@@ -389,6 +389,24 @@ def reset_state() -> None:
     _STATE = None
 
 
+def _archive_snapshot(target: Path, payload: str, day: str) -> None:
+    """按矩阵日期另存一份快照，供日后回放。
+
+    主文件每次 refresh 都被覆盖，过一天就查不到前一天的盘面了：2026-12-10 想
+    回放 12-08 的量子科技漏判，发现快照只剩当天一份，回放不了。
+
+    文件名用矩阵的 ``dates[0]``（交易日）而不是运行日——回放是按交易日找的，
+    周末跑出来的快照不该占用一个交易日的位置。同一天多次 refresh 只留第一次，
+    不覆盖：先写进来的那份才是当天开盘时的样子。
+    """
+    if not day:
+        return
+    archive = target.parent / f"{SNAPSHOT_PATH.stem}_{day}.json"
+    if archive.exists():
+        return
+    archive.write_text(payload, encoding="utf-8")
+
+
 def refresh(data_dir: Optional[Path] = None) -> Optional[Dict[str, Any]]:
     """Fetch the page, write the snapshot, and reset the cached state."""
     target = (Path(data_dir) / SNAPSHOT_PATH.name) if data_dir else SNAPSHOT_PATH
@@ -403,10 +421,9 @@ def refresh(data_dir: Optional[Path] = None) -> Optional[Dict[str, Any]]:
         return None
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")),
-            encoding="utf-8",
-        )
+        payload = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"))
+        target.write_text(payload, encoding="utf-8")
+        _archive_snapshot(target, payload, str(snapshot["dates"][0]))
     except OSError as exc:
         logger.warning("Mainline snapshot not written: %s", exc)
     # Build the state from what was just parsed rather than re-reading the file:
