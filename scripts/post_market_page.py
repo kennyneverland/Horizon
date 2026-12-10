@@ -786,7 +786,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         )
     else:
         head_note = (
-            f"盘面连续达标且板块跑赢当日中位数，"
+            f"盘面连续达标且板块跑赢当日中位数（板块超额＝该题材当日涨幅减全市场板块涨幅中位数），"
             f"新闻侧回查近 {res.get('news_days')} 天候选池"
             f"（{res.get('news_total')} 条）。"
         )
@@ -1443,7 +1443,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
 
     if faded_rows:
         lines_section += (
-            f"<h2>今日 0 涨停</h2><ul class=\"lines\">{''.join(faded_rows)}</ul>"
+            f"<h2>今日 0 涨停</h2><p class='note'>这条线昨日还有涨停、今天一家都没有。归零只说明今天没接力，不代表这条线就此结束，所以不算今日主线、也不进主线强度排序。</p><ul class=\"lines\">{''.join(faded_rows)}</ul>"
         )
 
     # The model returns verdicts, not prose blocks: a headline that states the

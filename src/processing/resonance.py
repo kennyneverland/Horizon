@@ -103,6 +103,15 @@ def load_pool(out_dir: Path, *, days: int = DEFAULT_NEWS_DAYS) -> List[Dict[str,
     return rows
 
 
+# 盘面复盘类标题不是事实性新闻：它复述的是当天涨跌，不是「发生了什么」。
+# 2026-12-10 数字经济（量子科技）的共振证据是「A股收评：创业板指缩量跌超1%，
+# 量子科技概念逆势走强」——这是盘面消息，不是催化，不能当共振。
+MARKET_RECAP_MARKERS = (
+    "收评", "午评", "早评", "盘前", "复盘", "异动", "涨停分析",
+    "龙虎榜", "资金流向", "快讯", "收盘",
+)
+
+
 def match_news(
     items: Iterable[Dict[str, Any]],
     theme_name: str,
@@ -125,9 +134,13 @@ def match_news(
         excerpt = (item.get("excerpt") or "")
         if not title and not excerpt:
             continue
+        # 只认标题命中：正文里带一句题材名太常见，虎牙那条罚没新闻就是靠正文
+        # 里的「旅游」混进共振的。宁可不列，也不拿无关新闻充数。
+        if any(marker in title for marker in MARKET_RECAP_MARKERS):
+            continue
         for token in tokens:
             in_title = token in title
-            if not in_title and token not in excerpt:
+            if not in_title:
                 continue
             hit = dict(item)
             hit["matched"] = token
