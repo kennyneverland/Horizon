@@ -149,3 +149,22 @@ if published_at is None:
 - `test_summarizer::test_render_does_not_touch_network` 1 个：本地网络环境相关，
   CI 上应为绿。
 
+
+### 12-10 收尾（5 → 0）
+
+全量 `pytest tests` 已 0 失败。这 5 个的性质都不是「断言写错了」，按根因分三类：
+
+| 用例 | 根因 | 修法 |
+|---|---|---|
+| `test_mainline_live_map::test_effective_map_is_none_when_nothing_resolves` | 用例传 `prior_path=None`，`load_effective_map` 回落到真实的 `data/mainline_map.json`，「酿酒」行的成员被当成 prior 边带进来 | 用例传一个不存在的 prior 路径做隔离，断言不动 |
+| `test_mainline_live_map::test_default_read_beats_what_the_stored_map_can_reach_today` | `assert "白酒" in computed` 依赖当天矩阵还有「酿酒」行。12-10 的快照没有这一行，别名表 note 也写明「行不在了就不生效」 | 真实数据上只留相对比较 `len(computed) > len(reachable)`；「别名层能上卷」改成构造样本用例 `test_alias_layer_lifts_the_rollup_the_pool_does_not_carry` |
+| `test_chatgpt_client::test_plan_exhaustion_*[*-enrichment]` | `enrich_batch` 第一步 `asyncio.to_thread(_refresh_focus_stage)` 会真去拉一百多只票的 K 线（腾讯 501 退新浪），本机耗时超过 `wait_for(…, 5)` | `conftest` 加 `offline_focus_stage` 桩，`test_chatgpt_client` 与 `test_enricher` 两处共用一份 |
+| `test_summarizer::test_render_does_not_touch_network` | 桩掉 `socket.connect` 之后，Windows 的 ProactorEventLoop 在构造时用 `socket.socketpair()`，其 fallback 内部要 `connect`，被自己的桩误伤 | 先建 loop 再打桩，闸门不放松 |
+| `test_twitter::test_poll_wall_clock_budget_cancels_a_blocked_request` | 产品侧边界：`asyncio.timeout` 走 `loop.time()`，deadline 走 `time.monotonic()`，两者差几毫秒时预算耗尽后仍会多轮一次。300 次实测 2 次，时间戳 `[0.047, 0.063]` | `_wait_for_run` 捕获 `TimeoutError` 直接 `break`，不再 sleep 重试 |
+
+**结论：`test_mainline_live_map` 那两个不是主线映射算法变化。** 解析三层逻辑没改，
+是盘面行名和真实仓库文件在用例里没被隔离。已按 LESSONS 第十五条（测试不写真实仓库）
+把依赖当天数据的那条断言换成构造样本。
+
+`test_twitter` 那条顺带修掉一个真实的产品边界：`_MAX_WAIT` 是 180 秒，
+预算耗尽后多打一次请求不影响结果，但「墙钟预算」这条语义不严格。修的是代码不是用例。
