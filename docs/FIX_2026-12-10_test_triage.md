@@ -1,0 +1,106 @@
+# 既有测试失败定性（2026-12-10）
+
+全量 `uv run --with pytest python -m pytest -q` 结果：**20 个失败**。
+本文件只做定性，不改断言。判定原则：测试本意未变、仅绑定旧实现细节的才改；
+行为语义真的变了的，先确认想要哪个行为。
+
+## 一、改动前就红，与本次工作无关（8 个）
+
+| 用例 | 数量 | 说明 |
+|---|---|---|
+| `test_balanced_digest` | 3 | 12-09 已在 HEAD 上复现 |
+| `test_fetch_reporting` | 2 | 同上 |
+| `test_mainline_live_map` | 2 | 同上 |
+| `test_summarizer::test_render_does_not_touch_network` | 1 | 本地网络环境相关，CI 上应为绿 |
+
+`test_chatgpt_client` 2 个此前记录为红，本次已通过；原因未查（疑与网络或依赖版本有关），
+不据此下结论。
+
+## 二、断言绑定旧实现，测试本意未变（可改）
+
+### test_enricher 三个计数（请求次数）
+
+| 用例 | 期望 | 实际 |
+|---|---|---|
+| `test_enrichment_generates_blocks_and_validated_sources` | 4 | 6 |
+| `test_enrichment_repairs_malformed_tool_plan_once` | 3 | 5 |
+| `test_history_search_reuses_one_call_for_both_languages` | 5 | 7 |
+
+三个都是 **+2**，日志里对应新增的题材挑选阶段：
+
+```
+WARNING src.ai.theme_picker:theme_picker.py:332 Theme link extraction failed: ...
+WARNING src.processing.ashare_themes:ashare_themes.py:1042 Theme model picker failed: ...
+```
+
+即每个条目多两次 LLM 调用（题材链接抽取 + 题材挑选）。测试数的是「全部请求」，
+新增阶段自然把数字顶上去。修法：把计数断言收窄到工具规划阶段的请求，
+或按阶段分别计数，而不是数总请求数——否则以后每加一个阶段都要改一次。
+
+### test_rss 日志条数
+
+`test_invalid_entry_url_keeps_siblings_and_reports_warning` 期望 `len(caplog.records) == 1`，
+实际 2 条，多出来的是 `src.processing.source_caps` 的
+`RSS per-source caps: 1 feed(s), 0 reached their cap`。
+测试本意是「无效 URL 只报一条 warning」，不是「全模块只能有一条日志」。
+修法：按 logger 名过滤后再计数。
+
+### test_setup_wizard 两个（Windows 路径分隔符）
+
+期望 `data/presets.json`，实际 `data\presets.json`。测试写死了 POSIX 分隔符，
+在 Windows 上必红。修法：断言前用 `Path(...).as_posix()` 或 `os.path.join` 归一化，
+测试本意（默认路径指向 data 目录）不变。
+
+### test_webhook 三个（文案与格式已改）
+
+| 用例 | 期望 | 实际 |
+|---|---|---|
+| `test_post_request_with_dict_body` | `## News\nLine 1` | `## News\n\nLine 1`（标题后多一空行） |
+| `test_summary_delivery_zh_lang` | `Horizon 2026-04-24 日报` | `Kenny's Horizon 周五新闻早报-4月24日` |
+| `test_3xx_redirect_prints_warning` | 输出含 `redirect` | `Webhook URL is invalid: Could not resolve hostname: new-url.com` |
+
+三个都是实现侧有意改过（渲染空行、标题模板、3xx 处理改为域名校验），测试没跟。
+修法：按当前实现更新期望值，并在用例里注明改动日期与原因。
+
+## 三、行为语义变了，不能擅自改断言（需确认）
+
+### test_enricher::test_enrichment_batch_reports_failure_without_discarding_successes
+
+期望 `partial_failure`，实际 `success`。日志：
+
+```
+ERROR src.ai.enricher:enricher.py:397 Error enriching item rss:test:failed: AI unavailable
+WARNING src.ai.enricher:enricher.py:399 Kept item rss:test:failed with its analysis summary only
+```
+
+行为从「单条失败即整批 partial_failure」改成「保留摘要降级、仍算 success」。
+哪个对取决于业务口径：如果「缺 enriched blocks 的条目仍会发出去」应当被看见，
+就该保留 partial_failure；如果降级是设计好的容错，就该改测试。**先确认再动。**
+
+### test_rss::test_empty_or_filtered_feed_is_successful[undated]
+
+期望 `items == []`，实际 1 条。根因是 `src/scrapers/rss.py:162-163`：
+
+```python
+if published_at is None:
+    published_at = datetime.now(timezone.utc)
+```
+
+无日期条目被当作「此刻」，必然通过 24 小时闸门。注释说明这是为 GitHub Trending
+这类无日期源不整源丢弃。这条与 P1-7 直接相关，处置见
+`docs/INVESTIGATE_2026-12-10_news_timeliness.md`。
+
+### test_mcp_adapter::test_mcp_filter_and_reporting_support_every_registered_source
+
+`get_enabled_sources(config)` 比 `SOURCE_REGISTRY` 少 `insightintochina`。
+新增源已注册但默认配置未启用。需确认是有意默认关闭，还是漏配；
+确认后要么补配置、要么把断言改成「注册表里的源必须可被显式启用」。
+
+## 四、小结
+
+- 可直接改：`test_enricher` 计数 3 个、`test_rss` 日志条数 1 个、
+  `test_setup_wizard` 2 个、`test_webhook` 3 个，共 **9 个**。
+- 需先确认口径：`test_enricher` 批次状态 1 个、`test_rss` 无日期 1 个、
+  `test_mcp_adapter` 1 个，共 **3 个**。
+- 改动前就红：**8 个**。
+- 合计 20 个，与全量结果一致。
