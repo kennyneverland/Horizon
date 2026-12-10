@@ -781,6 +781,7 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
     codes = _name_code_map(payload)
     focus = (read or {}).get("focus") or {}
     flagged = []
+    moves = []
     for bucket, rows in focus.items():
         for item in rows or []:
             if not isinstance(item, dict):
@@ -805,7 +806,30 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
                     st["theme_flag"] = ""
                 else:
                     st["theme_flag"] = "概念外溢（不作推荐依据）"
+                    st["overflow_from"] = theme
                     flagged.append(f"{name}→{theme}")
+                    sector = str(st.get("sector") or "").strip() or str(
+                        hit.get("sector") or ""
+                    ).strip()
+                    if sector and sector != theme:
+                        moves.append((bucket, item, st, sector))
+    # 只打标记不够：读者看到「酿酒 → 贝因美」会以为推荐理由是酿酒。挪到这只票
+    # 自己的板块下，票后面写「外溢自 酿酒」，两件事都留着，读者才知道它靠什么被选。
+    for bucket, item, st, sector in moves:
+        rows = focus.get(bucket) or []
+        stocks = item.get("stocks") or []
+        if st in stocks:
+            stocks.remove(st)
+        target = next(
+            (x for x in rows if str(x.get("theme") or "").strip() == sector), None
+        )
+        if target is None:
+            target = {"theme": sector, "signal": "", "stocks": []}
+            rows.append(target)
+            focus[bucket] = rows
+        target.setdefault("stocks", []).append(st)
+    for bucket in list(focus):
+        focus[bucket] = [x for x in focus[bucket] if x.get("stocks")]
     if flagged:
         print("theme gate: 标注概念外溢 " + " · ".join(flagged), file=sys.stderr)
 

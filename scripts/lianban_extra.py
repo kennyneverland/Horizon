@@ -357,15 +357,39 @@ def _overseas_get(url: str, headers: Optional[Dict[str, str]] = None, timeout: f
     """
     hdrs = headers or {"User-Agent": UA}
     if httpx is not None:
-        with httpx.Client(timeout=timeout, headers=hdrs) as client:
+        # follow_redirects：2026-12-10 push2 把亚太四个指数整体 302 到 push2delay，
+        # 不跟就直接空手回来，亚太只剩台湾一格。
+        with httpx.Client(
+            timeout=timeout, headers=hdrs, follow_redirects=True
+        ) as client:
             resp = client.get(url)
             resp.raise_for_status()
             return resp.text
     request = urllib.request.Request(url, headers=hdrs)
-    with urllib.request.urlopen(request, timeout=timeout) as resp:
-        body = resp.read()
-        if resp.headers.get("Content-Encoding") == "gzip":
-            body = gzip.decompress(body)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as resp:
+            body = resp.read()
+            if resp.headers.get("Content-Encoding") == "gzip":
+                body = gzip.decompress(body)
+    except OSError as exc:  # HTTPError/URLError 都是 OSError 子类
+        # 同 path 换域即可，参数一个不用改；只跟一次，避免环回。
+        code = getattr(exc, "code", None)
+        loc = ""
+        headers_obj = getattr(exc, "headers", None)
+        if headers_obj is not None:
+            loc = headers_obj.get("Location") or ""
+        if code not in (301, 302, 303, 307, 308) or not loc:
+            raise
+        if loc.startswith("//"):
+            loc = "https:" + loc
+        elif loc.startswith("/"):
+            loc = "https://push2.eastmoney.com" + loc
+        with urllib.request.urlopen(
+            urllib.request.Request(loc, headers=hdrs), timeout=timeout
+        ) as resp:
+            body = resp.read()
+            if resp.headers.get("Content-Encoding") == "gzip":
+                body = gzip.decompress(body)
     return body.decode("utf-8", "replace")
 
 

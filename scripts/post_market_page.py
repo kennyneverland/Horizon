@@ -611,7 +611,9 @@ def _focus_html(
                     bits.append(high_position(hit["from_high"]))
                 if st.get("note"):
                     bits.append(st["note"])
-                if st.get("theme_flag"):
+                if st.get("overflow_from"):
+                    bits.append(f"外溢自{st['overflow_from']}（不作推荐理由）")
+                elif st.get("theme_flag"):
                     bits.append(st["theme_flag"])
                 if st.get("fund_note"):
                     bits.append(st["fund_note"])
@@ -749,7 +751,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"{hot_tag}</div>"
             f"<div class='line-n'>涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
             f"占当日涨停 {row.get('latest_share_pct')}% · "
-            f"板块超额 <b>{_esc(rel_txt)}</b> · "
+            f"比全市场板块中位数 <b>{_esc(rel_txt)}</b> · "
             f"新闻 {row.get('news_count')} 条"
             f"（其中 {row.get('news_strict_count', 0)} 条原名命中；{days_txt}）</div>"
             f"<div class='line-n'>{title_html}</div></li>"
@@ -770,7 +772,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"{hot_tag}</div>"
             f"<div class='line-n'>连续 {row.get('days')} 天 · "
             f"涨停 {row.get('latest_limit_up')} 家 · "
-            f"板块超额 {_esc(rel_txt)}</div></li>"
+            f"比全市场板块中位数 {_esc(rel_txt)}</div></li>"
         )
     weak_html = (
         "<p class='note'>以下盘面连续走强但新闻侧没有命中，属纯资金驱动：</p>"
@@ -786,7 +788,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         )
     else:
         head_note = (
-            f"盘面连续达标且板块跑赢当日中位数（板块超额＝该题材当日涨幅减全市场板块涨幅中位数），"
+            f"盘面连续达标且跑赢全市场板块涨幅中位数，"
             f"新闻侧回查近 {res.get('news_days')} 天候选池"
             f"（{res.get('news_total')} 条）。"
         )
