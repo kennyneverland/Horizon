@@ -730,7 +730,7 @@ class TestWebhookNotifier:
             body_str = call_kwargs["content"].decode("utf-8")
             parsed = json.loads(body_str)
             assert parsed["card"]["header"]["title"] == "Horizon 2026-04-24"
-            assert parsed["card"]["body"]["elements"][0]["content"] == "## News\nLine 1"
+            assert parsed["card"]["body"]["elements"][0]["content"] == "## News\n\nLine 1"
         del os.environ[_TEST_URL_ENV]
 
     def test_post_request_with_dict_body_and_special_chars(self):
@@ -955,7 +955,7 @@ class TestSendDailySummary:
                 )
             )
             vars = mock_notify.call_args[0][0]
-            assert vars["message_title"] == "Horizon 2026-04-24 日报"
+            assert vars["message_title"] == "Kenny's Horizon 周五新闻早报-4月24日"
             assert vars["language"] == "zh"
         del os.environ[_TEST_URL_ENV]
 
@@ -1625,7 +1625,15 @@ class TestHTTPStatusHandling:
             mock_client_cls.return_value = mock_client
 
             notifier.console = mock_console
-            _run_async(notifier.notify({"date": "2026-04-24"}))
+            # safe_request resolves the hostname before sending, so a fake
+            # location like new-url.com never reaches the 3xx branch. Stub the
+            # request itself: this case is about how a redirect status is
+            # reported, not about DNS.
+            with patch(
+                "src.services.webhook.safe_request",
+                new=AsyncMock(return_value=mock_response),
+            ):
+                _run_async(notifier.notify({"date": "2026-04-24"}))
 
             printed = " ".join(str(c) for c in mock_console.print.call_args_list)
             assert "redirect" in printed.lower()
