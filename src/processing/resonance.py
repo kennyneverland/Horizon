@@ -265,7 +265,7 @@ def match_news(
     return hits
 
 
-def build_resonance(
+def _build_from_rules(
     streaks_doc: Dict[str, Any],
     news_dir: Path,
     *,
@@ -275,10 +275,11 @@ def build_resonance(
     overheat: Optional[Dict[str, List[str]]] = None,
     limit: int = 8,
 ) -> Dict[str, Any]:
-    """把盘面连续表和新闻候选池合成共振候选。
+    """旧判定：词表 + 正则。现在只作影子对照，以及模型调用失败时的降级路径。
 
-    返回直接可落盘／可渲染的 dict。新闻池不存在时不报错，
-    返回 ``news_available: false``，让下游只印盘面侧。
+    2026-12-11 起读者看到的共振结论由 ``build_resonance`` 的模型判定决定，
+    这个函数不再单独决定页面。保留它只做两件事：模型不可用时整块还能出；
+    以及每天把两套判定的分歧写进 ``shadow``，供回验。
     """
     streaks = (streaks_doc or {}).get("streaks") or []
     items = load_pool(news_dir, days=news_days)
@@ -361,3 +362,142 @@ def build_resonance(
             "dropped_by_flow": len(dropped_by_flow),
         },
     }
+
+
+# ── 模型判定 ───────────────────────────────────────────────────
+# 判定交给模型，代码只做两件不属于判断的事：把盘面数字回填进结论行、
+# 把模型给的证据下标换回候选池里的原文标题。模型改不了数字，也改不了标题。
+
+
+def _merge_judge(
+    legacy: Dict[str, Any], judge: Dict[str, Any], *, limit: int = 8
+) -> Dict[str, Any]:
+    """用模型判定重排 legacy 的盘面字段，产出页面要的结构。"""
+    pool: Dict[str, Dict[str, Any]] = {}
+    flow_blocked = set()
+    for bucket in ("resonated", "strong_only", "dropped_by_flow"):
+        for row in legacy.get(bucket) or []:
+            name = str(row.get("name") or "")
+            if not name:
+                continue
+            pool.setdefault(name, dict(row))
+            if bucket == "dropped_by_flow":
+                flow_blocked.add(name)
+
+    resonated: List[Dict[str, Any]] = []
+    strong_only: List[Dict[str, Any]] = []
+    for t in judge.get("themes") or []:
+        name = str(t.get("name") or "")
+        base = pool.get(name)
+        if base is None:
+            # 模型给了名单外的题材：校验层已挡过一次，这里再挡一次不猜。
+            continue
+        if name in flow_blocked:
+            # 盘面侧判「涨停多但板块跑输中位数」的线不进共振，这是盘面条件，
+            # 不是新闻条件；模型说 yes 也不改。
+            continue
+        row = {
+            k: base.get(k)
+            for k in (
+                "key",
+                "name",
+                "days",
+                "latest_limit_up",
+                "latest_share_pct",
+                "latest_board_pct",
+                "latest_board_pct_rel",
+                "latest_net",
+                "flow_conflict_days",
+                "hot",
+            )
+        }
+        row["judge_reason"] = t.get("reason")
+        row["judge_direction"] = t.get("direction")
+        evidence = t.get("evidence") or []
+        if t.get("resonance") and t.get("direction") != "down" and evidence:
+            row["news_count"] = len(evidence)
+            row["news"] = evidence[:3]
+            row["news_days"] = sorted(
+                {e.get("date") for e in evidence if e.get("date")}, reverse=True
+            )
+            resonated.append(row)
+        elif evidence:
+            # 模型找到了相关新闻但判不成共振（方向相反，或讲的是别的事）。
+            row["news_count"] = 0
+            row["news_conflict"] = t.get("direction") == "down"
+            row["news_related"] = evidence[:3]
+            strong_only.append(row)
+        else:
+            row["news_count"] = 0
+            strong_only.append(row)
+
+    resonated.sort(key=lambda x: (-(x.get("days") or 0), -(x.get("latest_share_pct") or 0)))
+    strong_only.sort(key=lambda x: (-(x.get("days") or 0), -(x.get("latest_share_pct") or 0)))
+    shadow = {
+        "legacy_resonated": [r.get("name") for r in legacy.get("resonated") or []],
+        "legacy_strong_only": [r.get("name") for r in legacy.get("strong_only") or []],
+        "model_resonated": [r.get("name") for r in resonated],
+        "model_strong_only": [r.get("name") for r in strong_only],
+        "model_rejected": judge.get("rejected") or [],
+        # 被盘面条件挡掉、但召回里有新闻的题材：模型没机会判，这里留痕。
+        # 2026-12-10 机器人概念就是这样——召回 21 条、含 DeepSeek 投机器人公司，
+        # 板块涨幅落后中位数，旧规则整条剔除。是否该让模型也判，待实跑后定。
+        "flow_blocked_with_news": [
+            {
+                "name": name,
+                "recalled": ((judge.get("input") or {}).get("news_counts") or {}).get(name, 0),
+            }
+            for name in sorted(flow_blocked)
+        ],
+    }
+    return {
+        "date": legacy.get("date") or "",
+        "judged_by": "model",
+        "shadow": shadow,
+        "news_available": legacy.get("news_available"),
+        "news_days": legacy.get("news_days"),
+        "news_total": legacy.get("news_total"),
+        "require_flow_positive": legacy.get("require_flow_positive"),
+        "resonated": resonated[:limit],
+        "strong_only": strong_only[:limit],
+        "dropped_by_flow": (legacy.get("dropped_by_flow") or [])[:limit],
+        "counts": {
+            "streaks": (legacy.get("counts") or {}).get("streaks", 0),
+            "resonated": len(resonated),
+            "strong_only": len(strong_only),
+            "dropped_by_flow": len(legacy.get("dropped_by_flow") or []),
+        },
+    }
+
+
+def build_resonance(
+    streaks_doc: Dict[str, Any],
+    news_dir: Path,
+    *,
+    news_days: int = DEFAULT_NEWS_DAYS,
+    require_flow_positive: bool = True,
+    alias_map: Optional[Dict[str, List[str]]] = None,
+    overheat: Optional[Dict[str, List[str]]] = None,
+    limit: int = 8,
+    judge: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """把盘面连续表和模型判定合成共振结论。
+
+    ``judge`` 是 ``resonance_judge.judge_resonance`` 的返回值。给了就用模型的
+    判断，没给（或模型没跑起来）就回落 ``_build_from_rules``——整块不能因为
+    模型不可用而消失。两套判定的分歧写进 ``shadow``，只落盘、不上页面。
+    """
+    legacy = _build_from_rules(
+        streaks_doc,
+        news_dir,
+        news_days=news_days,
+        require_flow_positive=require_flow_positive,
+        alias_map=alias_map,
+        overheat=overheat,
+        limit=limit,
+    )
+    if not judge or not (judge.get("themes")):
+        legacy["judged_by"] = "rules"
+        return legacy
+
+    return _merge_judge(legacy, judge, limit=limit)

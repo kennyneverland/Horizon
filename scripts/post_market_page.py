@@ -775,9 +775,9 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         if row.get("news_conflict"):
             tag = "<span class='tag mute'>新闻方向相反</span>"
         elif related:
-            tag = "<span class='tag mute'>仅关联词命中</span>"
+            tag = "<span class='tag mute'>有报道但不成因果</span>"
         else:
-            tag = "<span class='tag mute'>近期无新闻</span>"
+            tag = "<span class='tag mute'>未找到相关报道</span>"
         first = related[0] if related else {}
         r_title = str(first.get("title") or "").strip()
         r_link = str(first.get("url") or "").strip()
@@ -797,9 +797,8 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             + "</li>"
         )
     weak_html = (
-        "<p class='note'>以下盘面连续走强，但新闻侧没有够格的催化——"
-        "要么近期没有相关新闻，要么只命中「量子」这类核心词、证明不了"
-        "就是这条新闻在推，要么命中的新闻讲的是跌价、砍单、裁员这类反向消息。"
+        "<p class='note'>以下盘面连续走强，但新闻侧找不到够格的催化——"
+        "要么近期没有相关报道，要么报道讲的是跌价、砍单、裁员这类反向消息。"
         "都按纯资金驱动看：</p>"
         "<ul class='lines'>" + "".join(weak) + "</ul>"
         if weak
@@ -813,10 +812,10 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         )
     else:
         head_note = (
-            f"盘面连续达标且跑赢全市场板块涨幅中位数，"
-            f"新闻侧回查近 {res.get('news_days')} 天候选池"
-            f"（{res.get('news_total')} 条），只认标题命中，"
-            f"并已剔除盘面播报（收评、异动、涨幅榜这类）和机构评级观点。"
+            f"盘面连续达标且跑赢全市场板块涨幅中位数；新闻侧回查近 "
+            f"{res.get('news_days')} 天候选池（{res.get('news_total')} 条），"
+            f"看的是这条新闻讲的事能不能解释这个题材今天为什么涨。"
+            f"占比＝该题材涨停家数 ÷ 当日已归类到题材的涨停家数。"
         )
     counts = res.get("counts") or {}
     return (

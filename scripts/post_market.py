@@ -57,6 +57,7 @@ from src.processing import (  # noqa: E402
     next_day,
     price_stage,
     resonance,
+    resonance_judge,
     session,
     theme_alias,
     theme_streak,
@@ -6097,11 +6098,29 @@ def main(argv: Optional[List[str]] = None) -> int:
             )
         print(f"  resonance: 同义表 {len(_alias)} 个题材名")
         _overheat = _overheat_map(payload)
+        _streaks = theme_streak.compute_streaks(theme_streak.load_history(HISTORY_DIR))
+        # 共振判定交给模型：代码只给盘面数字和召回后的标题，判不判、算不算由模型说。
+        # 与早报的新闻评级是两套判断，这里不读也不写它的分数。
+        # 模型不可用（没 key、超时、输出不合结构）就回落旧规则，整块照常出。
+        _judge = None
+        if not args.no_llm:
+            try:
+                _judge = resonance_judge.judge_resonance(
+                    _streaks,
+                    resonance.load_pool(Path("data/news_pool")),
+                    date=_payload_date(payload),
+                    conf=_load_ai_conf(Path(args.config)),
+                    alias_map=_alias,
+                    out_dir=Path("data/resonance_judge"),
+                )
+            except Exception as exc:  # noqa: BLE001 - 判定失败不该挡页面
+                print(f"  resonance judge failed: {exc}", file=sys.stderr)
         payload["resonance"] = resonance.build_resonance(
-            theme_streak.compute_streaks(theme_streak.load_history(HISTORY_DIR)),
+            _streaks,
             Path("data/news_pool"),
             alias_map=_alias,
             overheat=_overheat,
+            judge=_judge,
         )
     except Exception as exc:  # noqa: BLE001
         payload.setdefault("errors", []).append(f"resonance: {exc}")

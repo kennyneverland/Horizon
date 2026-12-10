@@ -19,8 +19,14 @@ PQC 案例里那个陷阱：11-27 三未信安 +13.20% 但当天大盘普涨，�
 而板块叫「量子科技」，归一化后对不上。所以先按归一化名精确匹配，匹配不到再用
 原始名做子串匹配（括号里的那个别名往往才是板块名）。
 
-阈值是初值，尚未用真实数据验证：本地只有两个交易日的历史，而「连续 N 天」至少要
-N+1 天才验得了。下游拿到 ``enough_history=false`` 时应把结论当观察项。
+**占比阈值是「扩散确认」，不是「启动识别」。** 2026-12-06 的抗量子密码（PQC）案例
+实测：量子科技在 11-23 至 12-03 的涨停家数连续为 0，12-04 才第一次出现 11 家（占当日
+已归类涨停 29.7%）。启动日（11-27 资金首次介入、11-30 首板）这条线在占比表上根本不
+存在，任何阈值都看不见它。阈值能做的只有「已经扩散成涨停潮之后，确认它是不是当日
+最集中的方向」。下游不得把「今天没上榜」读成「没有题材在启动」。
+
+阈值 5% 的依据写在 DEFAULT_MIN_SHARE_PCT 的注释里。``enough_history=false`` 时
+「连续 N 天」分不清是刚开始还是已持续很久，下游应把结论当观察项。
 """
 
 from __future__ import annotations
@@ -37,7 +43,15 @@ _AGGREGATE_NAMES = {"其他", "其它", "未分类"}
 
 DEFAULT_WINDOW = 10
 DEFAULT_MIN_LIMIT_UP = 2      # 单票涨停不算题材走强
-DEFAULT_MIN_SHARE_PCT = 5.0   # 占当日涨停总数 5% 以上，过滤普涨日的噪声
+# 5% 是拿 2026-12-03~12-10 六个交易日、三档阈值回放定下来的（分母＝当日已归类涨停）：
+#   3%：六天放行 61 条，12-07 一天就放行 15 个题材（当日题材全过），等于不筛；
+#       2 家票在 46 家涨停的冰点日也算「走强」，噪声最大。
+#   8%：六天放行 23 条，会挡掉 12-07 华为（3 家、6.5%、已连续 7 天）、12-03 芯片
+#       （6 家、6.8%）这类真在延续的线，误杀代价高于噪声代价。
+#   5%：六天放行 36 条，挡住 4.3% 以下的普涨噪声，保留 3 家以上且占比够的线。
+# 冰点日（涨停 <40）里 2 家票仍会过线（12-04 农业、并购重组各 2 家 5.4%），这是占比法
+# 的固有形状，不靠加条件去修——把「2 家」原样标给读者，比再叠一层判定更可信。
+DEFAULT_MIN_SHARE_PCT = 5.0
 DEFAULT_MIN_DAYS = 2          # 至少连续两天，第一天不判断
 
 
@@ -99,15 +113,24 @@ def _match_strength(
 
 def _themes_of_doc(
     doc: Dict[str, Any]
-) -> Tuple[str, int, List[Tuple[str, int]], Dict[str, Dict[str, Any]], Optional[float]]:
-    """取一份 market_history 里的 (日期, 涨停总数, [(名字, 家数), ...], 板块表现, 板块中位数)。"""
+) -> Tuple[
+    str, int, List[Tuple[str, int]], Dict[str, Dict[str, Any]], Optional[float], int
+]:
+    """取一份 market_history 里的
+    (日期, 分母, [(名字, 家数), ...], 板块表现, 板块中位数, 当日涨停总数)。
+
+    分母是「当日已归类涨停家数」，即 ``kpi._themes`` 各条家数之和，不是
+    ``kpi.limit_up``。分子只从 ``_themes`` 里取，两边必须同源：2026-12-08 实测
+    kpi.limit_up=108 而 _themes 合计只有 92，16 家涨停没有题材归类；拿 108 当分母，
+    当天所有题材的占比会被凭空压低 15%，同一条线跨日就不可比了。
+    """
     date = str(doc.get("date") or "")
     kpi = doc.get("kpi") or {}
-    total = kpi.get("limit_up")
+    market_total = kpi.get("limit_up")
     try:
-        total = int(total) if total is not None else 0
+        market_total = int(market_total) if market_total is not None else 0
     except (TypeError, ValueError):
-        total = 0
+        market_total = 0
     rows: List[Tuple[str, int]] = []
     for item in kpi.get("_themes") or []:
         if not isinstance(item, dict):
@@ -120,8 +143,9 @@ def _themes_of_doc(
         except (TypeError, ValueError):
             count = 0
         rows.append((name, count))
+    total = sum(count for _name, count in rows)
     strength, median = _strength_map(doc)
-    return date, total, rows, strength, median
+    return date, total, rows, strength, median, market_total
 
 
 def compute_streaks(
@@ -143,12 +167,12 @@ def compute_streaks(
 
     # key -> {"display": 最新一天的原名, "series": [(date, count, share, pct, net)]}
     acc: Dict[str, Dict[str, Any]] = {}
-    day_totals: List[Tuple[str, int]] = []
+    day_totals: List[Tuple[str, int, int]] = []
     for doc in docs:
-        date, total, rows, strength, median = _themes_of_doc(doc)
+        date, total, rows, strength, median, market_total = _themes_of_doc(doc)
         if not date:
             continue
-        day_totals.append((date, total))
+        day_totals.append((date, total, market_total))
         for name, count in rows:
             if name in _AGGREGATE_NAMES:
                 continue
@@ -228,7 +252,11 @@ def compute_streaks(
             "min_share_pct": min_share_pct,
             "min_days": min_days,
         },
-        "day_totals": [{"date": d, "limit_up": t} for d, t in day_totals],
+        # classified 是分母（已归类家数），limit_up 是当日全部涨停家数；
+        # 两者差额就是没进任何题材的票，下游可据此判断当天占比的可信度。
+        "day_totals": [
+            {"date": d, "classified": c, "limit_up": t} for d, c, t in day_totals
+        ],
         "streaks": streaks,
     }
 
