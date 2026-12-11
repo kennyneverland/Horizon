@@ -181,6 +181,16 @@ def _theme_seen(
     return False
 
 
+# 题材别名：模型写下的说法 → 盘面分类里可能的名字。
+# 只放已经确认过的等价关系，不做同义词扩展：映射越宽，越多不相干的题材会被判成
+# 「对得上」，那比判成「尚需对齐」更糟。键与值都按 _norm 归一后的写法。
+# 2026-12-12 用户确认：虚拟人就是数字人，属同一条线；题材库里没有这两个名字，
+# 最贴近的条目是「元宇宙概念」「AIGC概念」。
+_THEME_ALIASES = {
+    "虚拟人": ("数字人", "虚拟数字人", "元宇宙", "AIGC"),
+    "数字人": ("虚拟人", "虚拟数字人", "元宇宙", "AIGC"),
+}
+
 # 题材库就是盘面分类的名单：名字在里面找不到，拿这条线去比涨停池本来就比不出
 # 结果。这里只读名单，不读成员（成员每天在变，名单相对稳定）。
 _POOL_PATH = Path(__file__).resolve().parents[2] / "data" / "theme_pool" / "pool.json"
@@ -204,18 +214,35 @@ def _theme_pool_norms() -> Optional[List[str]]:
     return _POOL_NORMS
 
 
+def _theme_keys(theme: Any) -> List[str]:
+    """题材名的候选集合：原名 + 已确认的别名，都按 _norm 归一。"""
+    key = _norm(theme)
+    if not key:
+        return []
+    keys = [key]
+    for alias in _THEME_ALIASES.get(key, ()):
+        alias_key = _norm(alias)
+        if alias_key and alias_key not in keys:
+            keys.append(alias_key)
+    return keys
+
+
 def _name_aligned(theme: Any) -> Optional[bool]:
     """这条题材的名字，在题材库里有没有对应物。
 
     判 no_sample 时，「成员票没涨停」是确定的；但名字本身对不上分类时，
     「今天没炒」就不成立——是没得比。返回 None 表示取不到题材库，调用方
     不写这个字段，页面回落原来的说法，不猜 True。
+
+    别名只在这里用，不动 _theme_seen()：那边问的是「当天数据里有没有这条线
+    的痕迹」，把别名塞进去会把「元宇宙进主线追踪」算成「虚拟人有痕迹」，从而
+    把状态从 no_sample 改成 miss——那是判定逻辑变更，另立事项。
     """
-    key = _norm(theme)
+    keys = _theme_keys(theme)
     norms = _theme_pool_norms()
-    if not key or not norms:
+    if not keys or not norms:
         return None
-    return any(key in name or name in key for name in norms)
+    return any(k in name or name in k for k in keys for name in norms)
 
 
 def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) -> Optional[Path]:

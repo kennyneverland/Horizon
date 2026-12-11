@@ -298,6 +298,17 @@ def test_prior_result_html_no_extra_hint_when_all_fit():
     assert "全部兑现" in html
 
 
+def test_name_aligned_maps_virtual_human_to_same_line():
+    """虚拟人就是数字人这条线：库里没有这两个名字，映射到元宇宙/AIGC 就对得上。
+
+    依赖 data/theme_pool/pool.json 的当期名单；名单改名时这条会红，属预期。
+    """
+    assert focus_ledger._name_aligned("虚拟人") is True
+    assert focus_ledger._name_aligned("数字人") is True
+    # 没有别名、库里也没有的名字，仍判对不上。
+    assert focus_ledger._name_aligned("一带一路") is False
+
+
 def test_prior_result_html_splits_unaligned_names():
     """名字在题材库里找不到对应物的，不并进「没炒」，单独写「尚需对齐」。"""
     html = _prior_result_html(
