@@ -49,7 +49,7 @@ def main() -> int:
             continue
         rows = got.get("rows") or []
         count = int(got.get("count") or 0)
-        n = zt_pool.save(rows, date, out)
+        n = zt_pool.save(rows, date, out, source="eastmoney")
         flag = "" if n == count else f"  \u26a0 \u62ff\u5230 {len(rows)} \u884c\uff0c\u5e94\u6709 {count}"
         print(f"{date}: \u6da8\u505c {count} \u53ea\uff0c\u5199\u5165 {n} \u6761{flag}")
     return 0

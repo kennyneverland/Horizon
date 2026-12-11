@@ -104,8 +104,24 @@ uv run --with thsdk python scripts/build_ths_members.py 乳业
 
 ---
 
-## 六、待办
+## 六、这处依赖的留痕（12-11 已补）
 
-- `data/zt_pool/*.json` 只有 `date` 与 `rows`，**没有 `source` 字段**，
-  看不出是哪家源写的。按「输入必须留痕」，写入侧应补 `source` 与 `fetched_at`。
-  当前 9 个文件（11-27 ~ 12-10）都缺。
+原来 `data/zt_pool/*.json` 只有 `date` 与 `rows`，看不出是哪家源写的。
+12-11 已在写入侧补齐：
+
+- `src/processing/zt_pool.py` 的 `save()` 新增 `source` / `fetched_at` 两个
+  keyword 参数，`fetched_at` 缺省取写入时刻；
+- 两个调用点显式传源：`scripts/post_market.py` 的 `_save_zt_pool`
+  与 `scripts/backfill_zt_pool.py`，都传 `source="eastmoney"`。
+
+**历史 9 个文件（11-27 ~ 12-10）不回填 `source`。** 代码里写入路径只有东财
+两处，但那是现在的推断，不是当时的记录；按「证据须与结论同源」，推断值
+不写进数据文件。缺 `source` 就读作「未记录来源」，不要当成「无来源」。
+
+### 换源时的约定
+
+`save()` 的 `source` 是自由字符串，换到东财以外的源时传新值即可，
+读取侧不需要改。但换源前要先确认一件事：**不同源的「涨停」定义可能不同**
+（是否含 ST、是否含新股首日、是否按收盘价判定），换源会在 `m` 上造成
+口径跳变，与「同一指标一个来源」这条冲突。所以换源要留切换日，
+并在那天的文件里体现 `source` 变化，回验时按源分段看。

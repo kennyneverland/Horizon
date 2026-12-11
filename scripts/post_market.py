@@ -2650,7 +2650,7 @@ def _save_zt_pool(payload: Dict[str, Any], date: str) -> None:
     if not date or not rows:
         return
     try:
-        zt_pool.save(rows, date, ZT_DIR)
+        zt_pool.save(rows, date, ZT_DIR, source="eastmoney")
     except OSError as exc:
         print(f"zt pool: 写不进去（{exc}），今天这一天缺档", file=sys.stderr)
 

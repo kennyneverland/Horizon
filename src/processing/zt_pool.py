@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
 
@@ -55,14 +56,36 @@ def normalize_rows(rows: Iterable[Any]) -> List[Dict[str, Any]]:
     return slim
 
 
-def save(payload_rows: Iterable[Any], date: str, out_dir: Path) -> int:
-    """\u5199\u4e00\u5929\u7684\u6da8\u505c\u6c60\uff0c\u8fd4\u56de\u5199\u5165\u6761\u6570\u3002\u91cd\u8dd1\u8986\u76d6\u3002"""
+def save(
+    payload_rows: Iterable[Any],
+    date: str,
+    out_dir: Path,
+    *,
+    source: str = "",
+    fetched_at: str = "",
+) -> int:
+    """\u5199\u4e00\u5929\u7684\u6da8\u505c\u6c60\uff0c\u8fd4\u56de\u5199\u5165\u6761\u6570\u3002\u91cd\u8dd1\u8986\u76d6\u3002
+
+    ``source`` / ``fetched_at`` \u662f\u7559\u75d5\u5b57\u6bb5\u3002\u6982\u5ff5\u4fa7 m \u9760\u300c\u6210\u5206\u80a1 \u2229 \u6da8\u505c\u4ee3\u7801\u300d
+    \u7b97\uff0c\u8fd9\u4efd\u4ee3\u7801\u96c6\u5408\u662f\u5171\u632f\u5757\u552f\u4e00\u7684\u57fa\u7840\u6570\u636e\u4f9d\u8d56\u2014\u2014\u6362\u6e90\u65f6\u5fc5\u987b\u770b\u5f97\u51fa\u54ea\u5929\u7684
+    \u6587\u4ef6\u662f\u54ea\u5bb6\u7ed9\u7684\u3001\u4ec0\u4e48\u65f6\u5019\u53d6\u7684\uff0c\u5426\u5219\u53e3\u5f84\u53d8\u5316\u65e0\u6cd5\u5f52\u56e0\u3002
+
+    \u4e24\u6761\u523b\u610f\u7684\u53d6\u820d\uff1a
+    - \u7a7a ``source`` \u4e0d\u843d\u8fd9\u4e2a\u5b57\u6bb5\u3002\u5386\u53f2\u6587\u4ef6\u672c\u6765\u5c31\u6ca1\u6709\u6765\u6e90\u8bb0\u5f55\uff0c\u4e0d\u62ff\u63a8\u65ad\u503c
+      \u56de\u586b\uff08\u4ee3\u7801\u91cc\u5199\u5165\u8def\u5f84\u53ea\u6709\u4e1c\u8d22\u4e24\u5904\uff0c\u4f46\u90a3\u662f\u63a8\u65ad\uff0c\u4e0d\u662f\u5f53\u65f6\u7684\u8bb0\u5f55\uff09\u3002
+    - ``fetched_at`` \u7f3a\u7701\u53d6\u5199\u5165\u65f6\u523b\uff0c\u8fd9\u662f\u53ef\u89c2\u6d4b\u4e8b\u5b9e\uff0c\u4e0d\u7b97\u7f16\u9020\u3002
+    """
     slim = normalize_rows(payload_rows)
     if not date or not slim:
         return 0
     out_dir.mkdir(parents=True, exist_ok=True)
+    doc: Dict[str, Any] = {"date": date}
+    if source:
+        doc["source"] = source
+    doc["fetched_at"] = fetched_at or datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+    doc["rows"] = slim
     (out_dir / f"{date}.json").write_text(
-        json.dumps({"date": date, "rows": slim}, ensure_ascii=False, indent=1),
+        json.dumps(doc, ensure_ascii=False, indent=1),
         encoding="utf-8",
     )
     return len(slim)
