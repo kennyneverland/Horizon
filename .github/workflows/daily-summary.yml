@@ -46,6 +46,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GUARD_WORKFLOW_FILE: daily-summary.yml
           GUARD_PRODUCT_URL: "https://kennyneverland.github.io/Horizon/{ymd}/summary-zh.html"
+          # 兜底 cron 只在早报窗口内跑。GitHub 的 schedule 会压 11~15 小时，
+          # 压过零点后 horizon 用 UTC 日期、收尾用北京日期，必然差一天
+          # （2026-12-11 00:56 实测空跑 47 分钟）。北京 08:00 起两者同日。
+          GUARD_WINDOW: "8-12"
         run: |
           if [ -f scripts/dispatch_guard.py ]; then
             python3 scripts/dispatch_guard.py

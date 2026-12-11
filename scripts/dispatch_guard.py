@@ -56,6 +56,28 @@ def _probe(url: str, timeout: int = 20) -> int | str:
         return f"err:{type(e).__name__}"
 
 
+def _now() -> datetime:
+    """当前北京时间。测试替换它来固定时钟。"""
+    return datetime.now(SH)
+
+
+def _in_window(now: datetime, window: str) -> bool | None:
+    """`GUARD_WINDOW` 形如 `8-12`（小时，左闭右开）。
+
+    解析不出来返回 None，调用方据此不启用时间窗。
+    """
+    try:
+        start_s, end_s = window.split("-", 1)
+        start_h, end_h = int(start_s), int(end_s)
+    except (ValueError, AttributeError):
+        return None
+    if not (0 <= start_h <= 23 and 0 <= end_h <= 24):
+        return None
+    if start_h <= end_h:
+        return start_h <= now.hour < end_h
+    return now.hour >= start_h or now.hour < end_h
+
+
 def _sh_date(iso: str) -> date:
     return (
         datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ")
@@ -74,13 +96,31 @@ def main() -> int:
     product_tpl = os.environ.get("GUARD_PRODUCT_URL", "").strip()
     artifact = os.environ.get("GUARD_ARTIFACT", "").strip()
 
-    today = datetime.now(SH).date()
+    now = _now()
+    today = now.date()
     today_s = today.isoformat()
 
     # 只有替补 cron 才需要这道闸
     if event != "schedule":
         print(f"event={event or '?'} -> guard bypassed (只有 schedule 需要去重)")
         return emit(False)
+
+    # 时间窗：GitHub 的 schedule 在这个仓库会压 11~15 小时才放出来
+    # （docs/INCIDENT_2026-12-10_intraday_brief.md 的 14h44m/14h43m，
+    # 2026-12-11 早报那次 14h36m）。早报的兜底 cron 一旦被压过零点，
+    # horizon 按 UTC 日期写文件、收尾按北京日期找文件，必然差一天；
+    # 北京 08:00 起两者才同日，所以窗口下限取 8。
+    window = os.environ.get("GUARD_WINDOW", "").strip()
+    if window:
+        in_window = _in_window(now, window)
+        if in_window is None:
+            print(f"GUARD_WINDOW={window} 无法解析 -> 不启用时间窗")
+        elif not in_window:
+            print(
+                f"now={now:%Y-%m-%d %H:%M} (Asia/Shanghai) 不在 {window} 窗口 "
+                "-> guard: SKIP（延迟的 schedule 已跨过目标日）"
+            )
+            return emit(True)
 
     if not token or not repo:
         print("GH_TOKEN / GITHUB_REPOSITORY 缺失 -> 放行")
