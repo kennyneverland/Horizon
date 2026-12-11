@@ -5595,14 +5595,59 @@ def _lhb_lines(payload: Dict[str, Any], limit: int = 8) -> List[str]:
     return out
 
 
-def _regulatory_lines(payload: Dict[str, Any], limit: int = 8) -> List[str]:
+def _regulatory_prior(payload: Dict[str, Any], window: int = 10) -> Dict[str, str]:
+    """近 window 个交易日里，每只票最后一次出现在监管异动名单上的日期。
+
+    只做标注，不删行：展示块按口径给完整名单，读者要能分清「今天新触发」与
+    「连着几天挂在名单上」。选股侧的 10 日硬剔除在 ``focus_history``，两处口径
+    各自独立——展示要全，选股要干净，不能拿同一个筛子两头用。
+    """
+    date = str(payload.get("date") or "")
+    out: Dict[str, str] = {}
+    try:
+        docs = theme_streak.load_history(HISTORY_DIR, window=window + 1)
+    except Exception:  # noqa: BLE001 - 历史读不到就全部按新触发，不挡整块
+        return out
+    for doc in docs:
+        day = str((doc or {}).get("date") or "")
+        if not day or day == date:
+            continue
+        for item in (doc or {}).get("regulatory") or []:
+            name = str((item or {}).get("name") or "").strip()
+            if name and (name not in out or day > out[name]):
+                out[name] = day
+    return out
+
+
+def _regulatory_lines(payload: Dict[str, Any]) -> List[str]:
+    """监管异动：当日名单全量列出，不截断、不按历史去重。
+
+    站点这份名单是当日快照（``parse_alerts`` 已按今年连板数重排），本身就是
+    「今天被交易所点名的所有票」。原先 ``limit=8`` 把 2026-12-11 的 19 只截成
+    8 只，读者会以为那就是全部；用户 2026-12-11 定口径：展示块用完整名单。
+    近 10 日出现过的票加一句日期标注，让「新触发」与「延续」可分，但重复出现
+    不隐藏——去重只在选股侧做。
+    """
     items = (payload.get("regulatory") or {}).get("items") or []
-    out = []
-    for it in items[:limit]:
+    if not items:
+        return []
+    prior = _regulatory_prior(payload)
+    out: List[str] = []
+    repeated = 0
+    for it in items:
+        name = str(it.get("name") or "").strip()
         bits = _join([str(it.get("kind") or ""),
                       f"今年 {it['boards']} 板" if it.get("boards") else ""])
+        day = prior.get(name)
+        if day:
+            repeated += 1
+            bits = _join([bits, f"{day[5:]} 已在名单"])
         out.append(f"- **{it.get('name')}**" + (f" {bits}" if bits else ""))
-    return out
+    if repeated:
+        head = f"共 {len(items)} 只，其中 {repeated} 只近 10 日已出现过（带日期的几条）"
+    else:
+        head = f"共 {len(items)} 只，均为今日新触发"
+    return [head] + out
 
 
 def _review_lines(payload: Dict[str, Any]) -> List[str]:
