@@ -1202,11 +1202,11 @@ def _recap_html(read: Dict[str, Any]) -> str:
 
 
 def _prior_result_html(payload: Dict[str, Any]) -> str:
-    """昨日推荐兑现：前一晚点的三类题材，今天兑现了几条、没兑现的错在哪。
+    """昨日推荐兑现：前一晚推荐的题材，今天兑现了几个、没兑现的错在哪。
 
     与上面「昨日观点回检」分工不同：那一段核的是晚报写下的条件式观察点
-    （如果……则……），这一段核的是三类题材推荐本身——题材进没进主线追踪、
-    成员有没有涨停。数字全部来自台账回填，这一段不重新判断，也不重新取数；
+    （如果……则……），这一段核的是题材推荐本身——题材进没进主线追踪、
+    成员有没有涨停。数字全部来自前一晚写下的那份推荐，这一段不重新判断，也不重新取数；
     取不到就不印。
     """
     data = payload.get("prior_result") or {}
@@ -1229,17 +1229,17 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
 
     src_date = str(data.get("source_date") or "")
     head = f"{src_date[5:]} 晚报" if len(src_date) >= 10 else "前一晚晚报"
-    line = f"<p><b>{_esc(head)}</b> 推荐 {ledger_total} 条题材，今天 {judged_total} 条能验证"
+    line = f"<p><b>{_esc(head)}</b> 推荐 {ledger_total} 个题材，今天 {judged_total} 个能看出结果"
     if judged_total:
-        line += "，全部成立" if hit_total >= judged_total else f"，{hit_total} 条成立"
+        line += "，全部兑现" if hit_total >= judged_total else f"，{hit_total} 个兑现"
     if no_sample:
-        line += f"；另 {len(no_sample)} 条今天盘面上没出现"
+        line += f"；另 {len(no_sample)} 个今天盘面上没出现"
     parts = [line + "。</p>"]
 
     miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
     if miss:
         rows = []
-        for v in miss[:4]:
+        for v in miss:
             tail = []
             signal = str(v.get("signal") or "").strip()
             if signal:
@@ -1262,8 +1262,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
                 tail.append("成员 " + "、".join(stocks[:2]))
             theme = _esc(str(v.get("theme") or ""))
             rows.append(f"<b>{theme}</b>（{'，'.join(tail)}）" if tail else f"<b>{theme}</b>")
-        more = f"，另有 {len(miss) - 4} 条" if len(miss) > 4 else ""
-        parts.append(f"<p><b>没兑现</b>：{'；'.join(rows)}{more}</p>")
+        parts.append(f"<p><b>没兑现</b>：{'；'.join(rows)}</p>")
 
     if no_sample:
         # 全部点名，不再「另有 N 条」：12-11 验收偏差 5 就是第 5 条被截断后没影了。
@@ -1271,8 +1270,8 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         # 「无法验证」不是「判断错了」：题材名今天既没进主线追踪、也不在题材明细里，
         # 是盘面没给出可核对的对象。这句必须写出来，否则读者会把两者混成一件事。
         parts.append(
-            f"<p><b>今天无法验证</b>：{names}。"
-            "这几条不是判断错了，是今天盘面上没有可核对的对象。</p>"
+            f"<p><b>今天看不出结果</b>：{names}。"
+            "这几个今天盘面没给出可核对的对象，不是判断错了。</p>"
         )
     return f"<h2>昨日推荐兑现</h2><div class='read'>{''.join(parts)}</div>"
 

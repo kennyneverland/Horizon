@@ -208,11 +208,11 @@ def test_prior_result_html_renders_numbers():
         }
     )
     assert "昨日推荐兑现" in html
-    # 分母是台账全量（6 条有样本 + 1 条没样本），不是「今天能验证的 6 条」。
-    assert "推荐 7 条题材" in html
-    assert "今天 6 条能验证" in html
-    assert "4 条成立" in html
-    assert "另 1 条今天盘面上没出现" in html
+    # 总数是前一晚推荐的全部（6 个看得出结果 + 1 个没出现），不是只算看得出结果的那 6 个。
+    assert "推荐 7 个题材" in html
+    assert "今天 6 个能看出结果" in html
+    assert "4 个兑现" in html
+    assert "另 1 个今天盘面上没出现" in html
     assert "无法判断" not in html
     assert "信创" in html and "前排股不出现大幅低开" in html
     assert "龙虎榜净买入" in html
@@ -247,16 +247,17 @@ def test_prior_result_html_counts_whole_ledger():
             }
         }
     )
-    assert "推荐 9 条题材" in html
-    assert "今天 4 条能验证" in html
-    assert "全部成立" in html
-    assert "另 5 条今天盘面上没出现" in html
+    assert "推荐 9 个题材" in html
+    assert "今天 4 个能看出结果" in html
+    assert "全部兑现" in html
+    assert "另 5 个今天盘面上没出现" in html
     # 第 5 条要单独点名，不能只写「另有 1 条」。
     assert "一带一路" in html
     assert "另有" not in html
     assert "不是判断错了" in html
     # 读者看不懂的统计词与内部叫法都不许出现。
-    assert "分母" not in html and "台账" not in html and "三类" not in html
+    for word in ("台账", "分母", "三类", "样本", "口径", "验证"):
+        assert word not in html, word
 
 
 def test_prior_result_html_no_extra_hint_when_all_fit():
@@ -274,6 +275,6 @@ def test_prior_result_html_no_extra_hint_when_all_fit():
         }
     )
     assert "另有" not in html
+    assert "看不出结果" not in html
     assert "无法判断" not in html
-    assert "无法验证" not in html
-    assert "全部成立" in html
+    assert "全部兑现" in html

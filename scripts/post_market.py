@@ -3527,17 +3527,17 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     """
     prev = focus_ledger.latest_before(day)
     if not prev:
-        print(f"prior result: {day} 之前没有台账，整块不印", file=sys.stderr)
+        print(f"prior result: {day} 之前没有晚报推荐记录，整块不印", file=sys.stderr)
         return {}
     verify = prev.get("verify") or {}
     verdicts = verify.get("verdicts") or []
     if not verdicts:
-        print(f"prior result: {prev.get('date')} 台账无回填，整块不印", file=sys.stderr)
+        print(f"prior result: {prev.get('date')} 那份推荐没有兑现结果，整块不印", file=sys.stderr)
         return {}
     checked_on = str(verify.get("checked_on") or "")
     if checked_on != day:
         print(
-            f"prior result: {prev.get('date')} 的回填日期是 {checked_on or '空'}，"
+            f"prior result: {prev.get('date')} 的兑现结果记在 {checked_on or '空'}，"
             f"不是 {day}，整块不印",
             file=sys.stderr,
         )
@@ -3607,8 +3607,9 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     total = sum(x["total"] for x in buckets.values())
     hit = sum(x["hit"] for x in buckets.values())
     print(
-        f"prior result: {prev.get('date')} 晚报三类 {hit}/{total}，"
-        f"未成立 {len(miss)} 条，无样本 {len(no_sample)} 条",
+        f"prior result: {prev.get('date')} 晚报推荐 {total + len(no_sample)} 个题材："
+        f"{total} 个看得出结果、兑现 {hit} 个，{len(miss)} 个没兑现，"
+        f"{len(no_sample)} 个今天盘面上没出现",
         file=sys.stderr,
     )
     return {
