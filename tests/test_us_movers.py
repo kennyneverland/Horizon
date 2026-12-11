@@ -481,12 +481,13 @@ def test_etf_groups_are_three_rows_with_names():
     """三组各一行：半导体三倍、富时中国50三倍、沪深300（2026-12-11 用户拍定）。"""
     titles = [title for title, _codes in um.ETF_GROUPS]
     assert titles == ["半导体三倍", "富时中国50三倍", "沪深300"]
-    assert um.ETF_CODES == {"soxl", "soxs", "yinn", "yang", "chau"}
+    assert um.ETF_CODES == {"soxl", "soxs", "yinn", "yang", "chau", "chad"}
     for code, title in (
         ("soxl", "半导体三倍"),
         ("soxs", "半导体三倍"),
         ("yinn", "富时中国50三倍"),
         ("chau", "沪深300"),
+        ("chad", "沪深300"),
     ):
         assert um.ETF_GROUP_OF[code] == title
         assert code in um.CURATED

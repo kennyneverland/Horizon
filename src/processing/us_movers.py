@@ -111,14 +111,14 @@ def is_index_etf(code: str, name: str = "") -> bool:
 # 三组各一行：
 # - 半导体三倍（SOXL/SOXS）：A 股半导体板块情绪的现成参照；
 # - 富时中国50三倍（YINN/YANG）：标的是在港上市的 50 只中资股，不是 A 股；
-# - 沪深300（CHAU）：唯一贴 A 股宽基的一只，但杠杆是 2 倍不是 3 倍——
-#   名字里带倍数，读者不会把它当成对称的一对。
+# - 沪深300（CHAU 2 倍做多 / CHAD 1 倍做空）：唯一贴 A 股宽基的一对，
+#   但杠杆不对称（2 倍 vs 1 倍），名称里保留倍数，不让读者当成对称的一对。
 #
 # 组内顺序就是声明顺序，不按当天涨跌重排：位置每天一样，才好和昨天比。
 ETF_GROUPS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("半导体三倍", ("soxl", "soxs")),
     ("富时中国50三倍", ("yinn", "yang")),
-    ("沪深300", ("chau",)),
+    ("沪深300", ("chau", "chad")),
 )
 ETF_CODES: frozenset = frozenset(code for _title, codes in ETF_GROUPS for code in codes)
 ETF_GROUP_OF: Dict[str, str] = {code: title for title, codes in ETF_GROUPS for code in codes}
@@ -138,11 +138,12 @@ CURATED: Tuple[str, ...] = (
     "sndk", "wdc", "stx", "arm", "crdo", "alab", "anet", "fn", "cohr",
     # 半导体 ETF（A 股半导体板块情绪的现成参照）
     "soxl", "soxs",
-    # 中国方向杠杆（YINN/YANG/CHAU）：YINN、YANG 标的是富时中国50（在港上市的
-    # 50 只中资股），不是富时中国A50；CHAU 标的是沪深300，2 倍做多。
+    # 中国方向杠杆（YINN/YANG/CHAU/CHAD）：YINN、YANG 标的是富时中国50（在港
+    # 上市的 50 只中资股），不是富时中国A50；CHAU/CHAD 标的是沪深300，
+    # 分别 2 倍做多、1 倍做空。
     # 2026-12-11 用户要求进「外盘重要ETF」块，名称按新浪原文印，
     # 不改成「A50」这种会误导标的的简称。
-    "yinn", "yang", "chau",
+    "yinn", "yang", "chau", "chad",
     # 算力硬件
     "vrt", "smci", "dell",
     # 核电与新能源车
