@@ -1222,10 +1222,21 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
 
     src_date = str(data.get("source_date") or "")
     head = f"{src_date[5:]} 晚报三类" if len(src_date) >= 10 else "前一日晚报三类"
-    parts = [
+    # 台账总条数 = 有样本的条数 + 今天无法判定的条数。只印「合计 4/4」等于把分母
+    # 缩到有样本那几条，读者数不出台账一共几条（2026-12-11 验收偏差 5）。
+    no_sample = [v for v in data.get("no_sample") or [] if isinstance(v, dict)]
+    try:
+        judged_total = int(data.get("total") or 0)
+    except (TypeError, ValueError):
+        judged_total = 0
+    ledger_total = judged_total + len(no_sample)
+    line = (
         f"<p><b>{_esc(head)}</b> —— {' · '.join(bits)}，"
-        f"合计 {data.get('hit', 0)}/{data.get('total')}</p>"
-    ]
+        f"合计 {data.get('hit', 0)}/{data.get('total')}"
+    )
+    if no_sample:
+        line += f"；台账共 {ledger_total} 条，其中 {len(no_sample)} 条今天无法判定"
+    parts = [line + "</p>"]
 
     miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
     if miss:
@@ -1256,11 +1267,12 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         more = f"，另有 {len(miss) - 4} 条" if len(miss) > 4 else ""
         parts.append(f"<p><b>没走出来</b>：{'；'.join(rows)}{more}</p>")
 
-    no_sample = [v for v in data.get("no_sample") or [] if isinstance(v, dict)]
     if no_sample:
         names = "、".join(_esc(str(v.get("theme") or "")) for v in no_sample[:4])
+        # 第 5 条起原先静默丢掉：读者看到 4 个名字，以为就这 4 条。
+        more = f"，另有 {len(no_sample) - 4} 条" if len(no_sample) > 4 else ""
         parts.append(
-            f"<p><b>今天对不上</b>：{names}"
+            f"<p><b>今天对不上</b>：{names}{more}"
             "（今天的数据里没有这条线，不计入分母）</p>"
         )
     return f"<h2>昨日晚报核验</h2><div class='read'>{''.join(parts)}</div>"

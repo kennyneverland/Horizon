@@ -217,3 +217,49 @@ def test_prior_result_html_is_empty_without_data():
     assert _prior_result_html({}) == ""
     assert _prior_result_html({"prior_result": {}}) == ""
     assert _prior_result_html({"prior_result": {"total": 0}}) == ""
+
+def test_prior_result_html_counts_whole_ledger():
+    """台账 9 条 = 4 条有样本 + 5 条无法判定，头条要把 9 与 5 都写出来。
+
+    2026-12-11 验收偏差 5：页面只印「合计 4/4」，读者数不出台账一共几条。
+    """
+    html = _prior_result_html(
+        {
+            "prior_result": {
+                "source_date": "2026-12-10",
+                "buckets": {"主线": {"hit": 3, "total": 3}, "活跃": {"hit": 1, "total": 1}},
+                "hit": 4,
+                "total": 4,
+                "miss": [],
+                "no_sample": [
+                    {"theme": "酿酒"},
+                    {"theme": "虚拟人"},
+                    {"theme": "休闲食品"},
+                    {"theme": "氢能源"},
+                    {"theme": "一带一路"},
+                ],
+            }
+        }
+    )
+    assert "合计 4/4" in html
+    assert "台账共 9 条，其中 5 条今天无法判定" in html
+    # 第 5 条不能再被静默丢掉。
+    assert "另有 1 条" in html
+
+
+def test_prior_result_html_no_extra_hint_when_all_fit():
+    """4 条以内不写「另有」，也不写无法判定那半句。"""
+    html = _prior_result_html(
+        {
+            "prior_result": {
+                "source_date": "2026-12-10",
+                "buckets": {"主线": {"hit": 1, "total": 1}},
+                "hit": 1,
+                "total": 1,
+                "miss": [],
+                "no_sample": [],
+            }
+        }
+    )
+    assert "另有" not in html
+    assert "无法判定" not in html
