@@ -104,7 +104,7 @@ def test_no_star_between_40_and_60():
     assert "带 * 的占比" not in html
 
 
-def test_title_without_full_name_is_flagged():
+def test_page_no_longer_flags_title_by_word_match():
     page = _page()
     html = page._resonance_html(
         {
@@ -138,7 +138,10 @@ def test_title_without_full_name_is_flagged():
             }
         }
     )
-    assert "标题未出现「量子科技」全名" in html
+    # 2026-12-11 改：这句提示本身是词表逻辑，等于用字符串包含推翻模型已经判过的
+    # 共振结论。抗量子密码是量子科技下的密码方向（成员表里就有三未信安、格尔软件、
+    # 吉大正元），不是「只命中量子两个字」。判断归 resonance_judge，页面不再加话。
+    assert "标题未出现" not in html
 
 
 def test_industry_share_carries_comparability_flag():

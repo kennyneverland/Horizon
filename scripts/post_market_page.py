@@ -750,13 +750,6 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             if link
             else _esc(title)
         )
-        # 标题里没有完整题材名时说一句。读者看到「芯片级抗量子」挂在量子科技下，
-        # 会以为是这条新闻推的，其实只是命中了「量子」两个字。
-        miss_html = (
-            f"<span class='sub'>（标题未出现「{_esc(row.get('name'))}」全名）</span>"
-            if title and str(row.get("name") or "") not in title
-            else ""
-        )
         days_txt = "、".join(str(d)[5:] for d in (row.get("news_days") or [])[:3])
         # 过热是共振最强的形态，不是取消共振的理由，所以照常列出、只加标记。
         hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
@@ -799,7 +792,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"{('（' + when_txt + '）') if when_txt else ''}"
             f"{(' · 另有 ' + str(row.get('news_down_count')) + ' 条反向消息') if row.get('news_down_count') else ''}"
             f"</div>"
-            f"<div class='line-n'>{title_html}{miss_html}</div></li>"
+            f"<div class='line-n'>{title_html}</div></li>"
         )
     resonated_html = (
         "<ul class='lines'>" + "".join(parts) + "</ul>" if parts else ""
@@ -834,11 +827,6 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             if r_link
             else _esc(r_title)
         )
-        r_miss = (
-            f"<span class='sub'>（标题未出现「{_esc(row.get('name'))}」全名）</span>"
-            if r_title and str(row.get("name") or "") not in r_title
-            else ""
-        )
         if row.get("caliber") == "concept":
             weak_metric = (
                 f"概念 <b>{row.get('concept_members')}</b> 只成分股中 "
@@ -853,7 +841,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"{tag}{hot_tag}</div>"
             f"<div class='line-n'>连续 {row.get('days')} 天 · {weak_metric}"
             f"比全市场板块中位数 {_esc(rel_txt)}</div>"
-            + (f"<div class='line-n'>{r_html}{r_miss}</div>" if r_html else "")
+            + (f"<div class='line-n'>{r_html}</div>" if r_html else "")
             + "</li>"
         )
     weak_html = (
