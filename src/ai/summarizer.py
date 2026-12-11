@@ -68,6 +68,17 @@ def _escape_markdown(value: object) -> str:
     return _MARKDOWN_BLOCK_START.sub(r"\1\\\2", escaped)
 
 
+def _signed(value: float, digits: int, suffix: str = "") -> str:
+    """带符号的数字，零不挂符号。
+
+    2026-12-11 端到端跑出来的第一版是「美元指数 +0.00%」——读者会以为取数坏了，
+    或者以为美元在涨。四舍五入后落在零上的值直接写「0.00」，不带正负号。
+    """
+    if abs(value) < 0.5 * (10 ** -digits):
+        return f"{0:.{digits}f}{suffix}"
+    return f"{value:+.{digits}f}{suffix}"
+
+
 def _pct_value(raw: object) -> float:
     """``"-16.1%"`` 与 ``-16.1`` 都读成 ``-16.1``：两个源一个给字符串一个给浮点。"""
     try:
@@ -1211,10 +1222,11 @@ class DailySummarizer:
             # 也要知道「-3.8bp」这个变动，单给百分比读不出变化量级。
             if x.get("bp") is not None and x.get("value") is not None:
                 parts.append(
-                    f"{x.get('name')} {float(x['value']):.3f}% {float(x['bp']):+.1f}bp"
+                    f"{x.get('name')} {float(x['value']):.3f}% "
+                    f"{_signed(float(x['bp']), 1, 'bp')}"
                 )
             else:
-                parts.append(f"{x.get('name')} {float(x['pct']):+.2f}%")
+                parts.append(f"{x.get('name')} {_signed(float(x['pct']), 2, '%')}")
         head = f"外部因子：{' · '.join(parts)}"
         stamp = str(macro.get("as_of") or "").strip()
         if stamp:
@@ -1245,7 +1257,7 @@ class DailySummarizer:
         items = [x for x in (chain.get("items") or []) if x.get("pct") is not None]
         if not items:
             return ""
-        parts = [f"{x['name']} {float(x['pct']):+.2f}%" for x in items]
+        parts = [f"{x['name']} {_signed(float(x['pct']), 2, '%')}" for x in items]
         head = f"AI 链：{' · '.join(parts)}"
         stamp = str(chain.get("as_of") or "").strip()
         if stamp:

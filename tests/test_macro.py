@@ -225,6 +225,26 @@ def test_overnight_block_reads_factors_from_overnight_payload(monkeypatch):
     assert summarizer._macro_payload["items"][0]["key"] == "sox"
 
 
+def test_zero_move_carries_no_sign():
+    """四舍五入到零的因子不挂正负号：2026-12-11 真实跑出过「美元指数 +0.00%」。"""
+    payload = _payload(
+        items=[{"key": "dxy", "name": "美元指数", "pct": -0.004}],
+    )
+    head, _maps = DailySummarizer._macro_lines(payload)
+    assert "美元指数 0.00%" in head
+    assert "+0.00%" not in head
+    assert "-0.00%" not in head
+
+
+def test_zero_bp_carries_no_sign():
+    payload = _payload(
+        items=[{"key": "us10y", "name": "美债10年", "value": 4.929, "pct": 0.0, "bp": -0.02}],
+    )
+    head, _maps = DailySummarizer._macro_lines(payload)
+    assert "美债10年 4.929% 0.0bp" in head
+    assert "-0.0bp" not in head
+
+
 def test_macro_lines_empty_without_data():
     assert DailySummarizer._macro_lines(None) == ("", "")
     assert DailySummarizer._macro_lines({}) == ("", "")
