@@ -1233,8 +1233,33 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
     if judged_total:
         line += "，全部兑现" if hit_total >= judged_total else f"，{hit_total} 个兑现"
     if no_sample:
-        line += f"；另 {len(no_sample)} 个在今天的涨停股里找不到对应的票"
+        # 名单直接写在头条里（12-11 用户要求）：只给「另 5 个」读者还得往下找是谁。
+        miss_names = "、".join(_esc(str(v.get("theme") or "")) for v in no_sample)
+        line += (
+            f"；另 {len(no_sample)} 个题材（{miss_names}）今天未出现明显资金炒作迹象"
+        )
     parts = [line + "。</p>"]
+
+    # 兑现的也要点名并给依据（12-11 用户要求）：只说「4 个兑现」，读者不知道是哪 4 个、
+    # 凭什么算兑现。依据来自逐条判定写下的 why，本段只做排版，不重新判断。
+    def _plain(text: Any) -> str:
+        s = str(text or "").strip()
+        for a, b in (("（", " "), ("）", " "), ("(", " "), (")", " ")):
+            s = s.replace(a, b)
+        return _esc(" ".join(s.split()))
+
+    hits = [
+        v
+        for v in data.get("items") or []
+        if isinstance(v, dict) and str(v.get("status") or "") == "hit"
+    ]
+    if hits:
+        rows = []
+        for v in hits:
+            theme = _esc(str(v.get("theme") or ""))
+            why = _plain(v.get("why"))
+            rows.append(f"<b>{theme}</b>（{why}）" if why else f"<b>{theme}</b>")
+        parts.append(f"<p><b>兑现</b>：{'；'.join(rows)}</p>")
 
     miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
     if miss:
@@ -1265,15 +1290,11 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         parts.append(f"<p><b>没兑现</b>：{'；'.join(rows)}</p>")
 
     if no_sample:
-        # 全部点名，不再「另有 N 条」：12-11 验收偏差 5 就是第 5 条被截断后没影了。
-        names = "、".join(_esc(str(v.get("theme") or "")) for v in no_sample)
-        # 「盘面上没出现」有歧义（2026-12-11 用户反馈）：读者会读成「这个题材今天没涨」，
-        # 而判定其实是「当天涨停股里没有归到这个题材的票」——既不在主线追踪里，也不在
-        # 涨停题材明细里。所以这句要写清是哪张表里没有，并把「没炒」与「名字对不上」
-        # 两种可能都摆出来，再说清不算判断错。
+        # 名字已在头条列出，这里只交代为什么不下结论：题材名与盘面归类可能对不上，
+        # 「名字没对上」不等于「判断错了」，这句必须写，否则读者会当成判断失误。
         parts.append(
-            f"<p><b>今天看不出结果</b>：{names}——可能当天没炒，"
-            "也可能是题材名和盘面归类对不上，所以不下结论，也不是判断错了。</p>"
+            "<p>这几个题材今天既没进主线追踪、也不在涨停题材明细里，"
+            "题材名和盘面归类也可能对不上，所以不下结论，也不是判断错了。</p>"
         )
     return f"<h2>昨日推荐兑现</h2><div class='read'>{''.join(parts)}</div>"
 

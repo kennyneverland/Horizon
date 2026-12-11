@@ -200,6 +200,9 @@ def test_prior_result_html_renders_numbers():
                 "buckets": {"主线": {"hit": 3, "total": 3}, "活跃": {"hit": 1, "total": 3}},
                 "hit": 4,
                 "total": 6,
+                "items": [
+                    {"theme": "芯片", "status": "hit", "why": "进主线追踪（2 家涨停）"},
+                ],
                 "miss": [
                     {"theme": "信创", "signal": "前排股不出现大幅低开", "stock_pct": []}
                 ],
@@ -212,10 +215,11 @@ def test_prior_result_html_renders_numbers():
     assert "推荐 7 个题材" in html
     assert "今天 6 个能看出结果" in html
     assert "4 个兑现" in html
-    assert "另 1 个在今天的涨停股里找不到对应的票" in html
-    assert "无法判断" not in html
+    # 名单写在头条里，读者不用往下找；说法要给出「对读者意味着什么」。
+    assert "另 1 个题材（龙虎榜净买入）今天未出现明显资金炒作迹象" in html
+    # 兑现的也要点名并给依据。
+    assert "兑现" in html and "进主线追踪 2 家涨停" in html
     assert "信创" in html and "前排股不出现大幅低开" in html
-    assert "龙虎榜净买入" in html
 
 
 def test_prior_result_html_is_empty_without_data():
@@ -225,10 +229,7 @@ def test_prior_result_html_is_empty_without_data():
 
 
 def test_prior_result_html_counts_whole_ledger():
-    """台账 9 条 = 4 条有样本 + 5 条无法判定，头条要把 9 与 5 都写出来。
-
-    2026-12-11 验收偏差 5：页面只印「合计 4/4」，读者数不出台账一共几条。
-    """
+    """9 个题材全列：4 个兑现（带依据）、5 个今天没出现炒作迹象（点名）。"""
     html = _prior_result_html(
         {
             "prior_result": {
@@ -236,6 +237,12 @@ def test_prior_result_html_counts_whole_ledger():
                 "buckets": {"主线": {"hit": 3, "total": 3}, "活跃": {"hit": 1, "total": 1}},
                 "hit": 4,
                 "total": 4,
+                "items": [
+                    {"theme": "芯片", "status": "hit", "why": "进主线追踪（2 家涨停）"},
+                    {"theme": "旅游", "status": "hit", "why": "进主线追踪（4 家涨停）"},
+                    {"theme": "数字经济(量子科技)", "status": "hit", "why": "进主线追踪（3 家涨停）"},
+                    {"theme": "机器人概念", "status": "hit", "why": "进主线追踪（6 家涨停）"},
+                ],
                 "miss": [],
                 "no_sample": [
                     {"theme": "酿酒"},
@@ -250,17 +257,21 @@ def test_prior_result_html_counts_whole_ledger():
     assert "推荐 9 个题材" in html
     assert "今天 4 个能看出结果" in html
     assert "全部兑现" in html
-    assert "另 5 个在今天的涨停股里找不到对应的票" in html
-    # 第 5 条要单独点名，不能只写「另有 1 条」。
-    assert "一带一路" in html
+    # 5 个没出现炒作迹象的，名字直接写在头条里。
+    assert "另 5 个题材（酿酒、虚拟人、休闲食品、氢能源、一带一路）今天未出现明显资金炒作迹象" in html
+    # 4 个兑现的都要点名，并带上依据。
+    for theme in ("芯片", "旅游", "数字经济(量子科技)", "机器人概念"):
+        assert theme in html, theme
+    assert "进主线追踪 6 家涨停" in html
+    # 第 5 条不能再被静默丢掉，也不许出现「另有」。
     assert "另有" not in html
     assert "不是判断错了" in html
     # 读者看不懂的统计词与内部叫法都不许出现。
     for word in ("台账", "分母", "三类", "样本", "口径", "验证"):
         assert word not in html, word
-    # 「没出现」有歧义（12-11 用户反馈），不许再回来。
+    # 省略出处的「没出现」不许回来，两种成因要说清。
     assert "盘面上没出现" not in html
-    assert "可能当天没炒" in html and "题材名和盘面归类对不上" in html
+    assert "题材名和盘面归类也可能对不上" in html
 
 
 def test_prior_result_html_no_extra_hint_when_all_fit():
@@ -280,4 +291,5 @@ def test_prior_result_html_no_extra_hint_when_all_fit():
     assert "另有" not in html
     assert "看不出结果" not in html
     assert "无法判断" not in html
+    assert "未出现明显资金炒作迹象" not in html
     assert "全部兑现" in html
