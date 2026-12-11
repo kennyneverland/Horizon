@@ -213,7 +213,7 @@ def test_leveraged_etf_does_not_take_a_stock_slot():
 
 
 def test_etf_listed_after_stocks():
-    """ETF 排在个股之后，且自身按 |涨跌幅| 降序。"""
+    """ETF 排在个股之后；位置按声明顺序固定，不按当天涨跌重排。"""
     rows = _rows(
         soxs=("三倍做空", +12.99),
         soxl=("三倍做多", -12.67),
@@ -221,13 +221,26 @@ def test_etf_listed_after_stocks():
     )
     out = um.rank_movers(rows, {})
     assert [r["kind"] for r in out] == ["stock", "etf", "etf"]
-    assert [r["code"] for r in out[1:]] == ["soxs", "soxl"]
+    # 做多在前、做空在后：即使做空那只涨得更多也不换位，读者不必每天重新认左右。
+    assert [r["code"] for r in out[1:]] == ["soxl", "soxs"]
 
 
-def test_etf_below_threshold_is_dropped_too():
-    rows = _rows(soxl=("三倍做多", -1.2), nvda=("英伟达", -5.0))
+def test_etf_ignores_threshold_and_is_always_printed():
+    """2026-12-11 用户拍定：外盘 ETF 不受涨跌幅限制，始终出现。
+
+    12-08 那版是 ETF 与个股同一 3% 门槛，动 1.2% 就整行消失。固定参照不该
+    因为当天没动就不印——「今天没怎么动」本身就是要看的事实。
+    """
+    rows = _rows(
+        soxl=("三倍做多", -1.2),
+        chau=("二倍做多沪深300", +0.4),
+        nvda=("英伟达", -2.0),
+    )
     out = um.rank_movers(rows, {})
-    assert [r["code"] for r in out] == ["nvda"]
+    codes = [r["code"] for r in out]
+    # 个股 nvda 只有 2%，仍被门槛挡掉；两只 ETF 照印
+    assert "nvda" not in codes
+    assert codes == ["soxl", "chau"]
 
 
 def test_index_etf_is_recognised():
@@ -445,6 +458,7 @@ def test_china_leveraged_etfs_are_curated_not_dropped():
     ):
         assert code in um.ETF_CODES
         assert code in um.CURATED
+        assert um.ETF_GROUP_OF[code] == "富时中国50三倍"
         assert not um.is_index_etf(code, name)
 
 
@@ -459,5 +473,38 @@ def test_china_leveraged_etfs_do_not_take_stock_slots():
     kinds = {r["code"]: r["kind"] for r in out}
     assert kinds["yinn"] == "etf" and kinds["yang"] == "etf"
     assert kinds["nvda"] == "stock"
-    # ETF 排个股之后，自身按 |涨跌幅| 降序：yang 3.87 在 yinn 3.76 前
-    assert [r["code"] for r in out[1:]] == ["yang", "yinn"]
+    # 位置按声明顺序：做多在前、做空在后
+    assert [r["code"] for r in out[1:]] == ["yinn", "yang"]
+
+
+def test_etf_groups_are_three_rows_with_names():
+    """三组各一行：半导体三倍、富时中国50三倍、沪深300（2026-12-11 用户拍定）。"""
+    titles = [title for title, _codes in um.ETF_GROUPS]
+    assert titles == ["半导体三倍", "富时中国50三倍", "沪深300"]
+    assert um.ETF_CODES == {"soxl", "soxs", "yinn", "yang", "chau"}
+    for code, title in (
+        ("soxl", "半导体三倍"),
+        ("soxs", "半导体三倍"),
+        ("yinn", "富时中国50三倍"),
+        ("chau", "沪深300"),
+    ):
+        assert um.ETF_GROUP_OF[code] == title
+        assert code in um.CURATED
+
+
+def test_etf_rows_carry_group_and_keep_group_order():
+    """输出的组名要能还原三行，跨组不混排，且小动也照印。"""
+    rows = _rows(
+        chau=("二倍做多沪深300(Direxion)", -0.4),
+        soxl=("半导体ETF-Direxion Daily三倍做多", -1.2),
+        yang=("三倍做空富时中国ETF-Direxion", +0.9),
+    )
+    out = um.rank_movers(rows, {})
+    assert [(r["code"], r["group"]) for r in out] == [
+        ("soxl", "半导体三倍"),
+        ("yang", "富时中国50三倍"),
+        ("chau", "沪深300"),
+    ]
+    assert all(r["kind"] == "etf" for r in out)
+    # 三只都不到 3%，仍全部在列——免门槛生效
+    assert all(abs(r["pct"]) < um.MIN_ABS_PCT for r in out)

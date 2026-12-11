@@ -105,11 +105,28 @@ def is_index_etf(code: str, name: str = "") -> bool:
     return "ETF" in (name or "").upper()
 
 
-# 杠杆 ETF 不参与个股排序（2026-12-08 用户拍定）。
-# 它们自带 3 倍放大，半导体跌 4% 它就跌 12%，排在个股前面是必然的，
-# 但那不说明哪家公司出了事。印出来有用（能当 A 股半导体情绪的现成参照），
-# 占掉前 8 里两个位置就没用了。所以单列一行，不占异动名额。
-ETF_CODES: frozenset = frozenset({"soxl", "soxs", "yinn", "yang"})
+# 外盘重要 ETF：不参与个股排序（2026-12-08 用户拍定），也不设涨跌幅门槛
+# （2026-12-11 用户拍定「三组分列三行，不受涨跌幅限制，始终出现」）。
+#
+# 三组各一行：
+# - 半导体三倍（SOXL/SOXS）：A 股半导体板块情绪的现成参照；
+# - 富时中国50三倍（YINN/YANG）：标的是在港上市的 50 只中资股，不是 A 股；
+# - 沪深300（CHAU）：唯一贴 A 股宽基的一只，但杠杆是 2 倍不是 3 倍——
+#   名字里带倍数，读者不会把它当成对称的一对。
+#
+# 组内顺序就是声明顺序，不按当天涨跌重排：位置每天一样，才好和昨天比。
+ETF_GROUPS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
+    ("半导体三倍", ("soxl", "soxs")),
+    ("富时中国50三倍", ("yinn", "yang")),
+    ("沪深300", ("chau",)),
+)
+ETF_CODES: frozenset = frozenset(code for _title, codes in ETF_GROUPS for code in codes)
+ETF_GROUP_OF: Dict[str, str] = {code: title for title, codes in ETF_GROUPS for code in codes}
+ETF_ORDER: Dict[str, Tuple[int, int]] = {
+    code: (gi, ci)
+    for gi, (_title, codes) in enumerate(ETF_GROUPS)
+    for ci, code in enumerate(codes)
+}
 
 # 手工精选池：市值不够大、但对 A 股映射意义大的票。
 # 费城半导体里进不了纳斯达克前 200 的中小票、半导体 ETF、几只热门中概。
@@ -121,10 +138,11 @@ CURATED: Tuple[str, ...] = (
     "sndk", "wdc", "stx", "arm", "crdo", "alab", "anet", "fn", "cohr",
     # 半导体 ETF（A 股半导体板块情绪的现成参照）
     "soxl", "soxs",
-    # 中国方向三倍杠杆（YINN/YANG）：标的是富时中国50（在港上市的 50 只中资股），
-    # 不是富时中国A50，也不是沪深300。2026-12-11 用户要求进「外盘重要ETF」块，
-    # 名称按新浪原文印，不改成「A50」这种会误导标的的简称。
-    "yinn", "yang",
+    # 中国方向杠杆（YINN/YANG/CHAU）：YINN、YANG 标的是富时中国50（在港上市的
+    # 50 只中资股），不是富时中国A50；CHAU 标的是沪深300，2 倍做多。
+    # 2026-12-11 用户要求进「外盘重要ETF」块，名称按新浪原文印，
+    # 不改成「A50」这种会误导标的的简称。
+    "yinn", "yang", "chau",
     # 算力硬件
     "vrt", "smci", "dell",
     # 核电与新能源车
@@ -437,11 +455,15 @@ def rank_movers(rows: Dict[str, Dict[str, Any]], mapping: Dict[str, List[str]]) 
             pct = float(row.get("pct") or 0.0)
         except (TypeError, ValueError):
             continue
-        if abs(pct) < MIN_ABS_PCT:
+        key = str(code).lower()
+        # ETF 是固定参照，不设涨跌幅门槛（2026-12-11 用户拍定）：它们每天都该在，
+        # 动 1% 也是当天的事实。个股仍按 MIN_ABS_PCT 筛异动。
+        if key not in ETF_CODES and abs(pct) < MIN_ABS_PCT:
             continue
-        (etfs if str(code).lower() in ETF_CODES else stocks).append((code, row))
+        (etfs if key in ETF_CODES else stocks).append((code, row))
     stocks.sort(key=lambda item: abs(float(item[1]["pct"])), reverse=True)
-    etfs.sort(key=lambda item: abs(float(item[1]["pct"])), reverse=True)
+    # ETF 不按涨跌重排：位置每天固定（做多在前、做空在后），读者不用重新认左右。
+    etfs.sort(key=lambda item: ETF_ORDER.get(str(item[0]).lower(), (99, 99)))
 
     out: List[Dict[str, Any]] = []
     for kind, bucket, limit in (("stock", stocks, TOP_N), ("etf", etfs, None)):
@@ -452,6 +474,8 @@ def rank_movers(rows: Dict[str, Dict[str, Any]], mapping: Dict[str, List[str]]) 
                     "code": code,
                     "pct": float(row["pct"]),
                     "kind": kind,
+                    # 分组只对 ETF 有意义：渲染层据此把三组拆成三行。
+                    "group": ETF_GROUP_OF.get(str(code).lower(), "") if kind == "etf" else "",
                     "themes": [{"name": name, "rank": 0} for name in mapping.get(str(code).lower(), [])],
                 }
             )
@@ -484,11 +508,15 @@ async def fetch_us_movers() -> Optional[List[Dict[str, Any]]]:
 
     mapping = _load_map()
     movers = rank_movers(rows, mapping)
+    # 门槛只对个股生效（ETF 是固定参照，免门槛），所以分开报数：
+    # 只写「N 条过门槛」会把免门槛进来的 ETF 也算进去，事后看不出是哪条路径。
     logger.warning(
-        "US movers: %d quoted, %d past the %.1f%% gate",
+        "US movers: %d quoted, %d out (%d stocks gated at %.1f%%, %d ETFs ungated)",
         len(rows),
         len(movers),
+        sum(1 for m in movers if m["kind"] == "stock"),
         MIN_ABS_PCT,
+        sum(1 for m in movers if m["kind"] == "etf"),
     )
     if movers:
         missing = [m["us"] for m in movers if m["kind"] == "stock" and not m["themes"]]

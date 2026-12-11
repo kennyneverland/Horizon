@@ -1092,13 +1092,14 @@ class DailySummarizer:
         if mapping:
             heat = _theme_heat()
             rows = []
-            etf_bits = []
+            etf_bits: dict = {}
             for row in mapping:
                 label = f"{_escape_markdown(row['us'])} {_pct_value(row['pct']):+.2f}%"
                 # 杠杆 ETF 单列一行：它自带 3 倍放大，半导体跌 4% 它就跌 12%，
                 # 排进个股榜是必然的，但那不说明哪家公司出了事（2026-12-08 用户拍定）。
                 if row.get("kind") == "etf":
-                    etf_bits.append(label)
+                    # 分组顺序由 us_movers.ETF_GROUPS 决定，这里只按组归拢。
+                    etf_bits.setdefault(str(row.get("group") or "其他"), []).append(label)
                     continue
                 themes = "、".join(
                     f"{_escape_markdown(theme['name'])}·热度{theme['rank'] or heat.get(theme['name'])}"
@@ -1113,7 +1114,10 @@ class DailySummarizer:
             if rows:
                 movers_line = _chunked_line(labels["overnight_map"], rows)
             if etf_bits:
-                etf_line = _chunked_line("外盘重要ETF", etf_bits)
+                # 三组各一行（2026-12-11 用户拍定）：标题只出一次，组名当行首，
+                # 空行分段与其余块一致；组顺序沿用上游，不在这里重排。
+                parts = [f"{group}：" + " ｜ ".join(bits) for group, bits in etf_bits.items()]
+                etf_line = "\n\n".join(["**外盘重要ETF**"] + parts)
 
         # 顺序按时间走：隔夜美股 → 个股映射 → 美东收盘那句注 → 今早亚太开盘。
         # 亚太压到最后，因为它是这一屏里唯一「正在发生」的数据，紧挨着正文更好找。
