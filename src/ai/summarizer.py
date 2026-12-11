@@ -1150,7 +1150,7 @@ class DailySummarizer:
         if asia_line:
             lines.append(asia_line)
             # S2 必须在亚太行之后：它引用的是那一行刚报的开盘价。
-            s2_line = self._s2_line(asia)
+            s2_line = self._s2_line(asia, (sina or {}).get("kr_semis"))
             if s2_line:
                 lines.append(s2_line)
         return "\n\n".join(lines) + "\n\n---\n\n"
@@ -1268,17 +1268,30 @@ class DailySummarizer:
         return f"{head}；{cls._S1_MAP}"
 
     @classmethod
-    def _s2_line(cls, asia: Optional[dict]) -> str:
-        """S2：韩台开盘对 A 股哪条线有意义。
+    def _s2_line(cls, asia: Optional[dict], kr: Optional[dict] = None) -> str:
+        """S2：韩台半导体链。
 
-        数字在亚太那一行已经有了，这里只补映射，不重复报数。
-        韩国KOSPI 与台湾加权都没开出来时整句不印。
+        有三星与海力士时给「因子 + 映射」；没有就只给映射——亚太那一行已经有
+        韩国KOSPI 与台湾加权的开盘价，不重复报数。
+
+        这两只标「首尔盘中」：早报 09:02 起跑时首尔才 10:02，日线最后一根还在走，
+        与亚太那一行的开盘价不是同一口径，混在一起读者会以为收盘跌了这么多。
         """
         if not asia:
             return ""
         names = {str(row.get("name")) for row in (asia.get("rows") or [])}
         if not names.intersection(cls._S2_MARKETS):
             return ""
+        bits = [
+            f"{x['name']} {_signed(float(x['pct']), 2, '%')}"
+            for x in ((kr or {}).get("items") or [])[:2]
+            if x.get("pct") is not None
+        ]
+        if bits:
+            return f"韩台半导体：{' · '.join(bits)}（首尔盘中）；{cls._S2_MAP}"
+        missing = [n for n in ((kr or {}).get("missing_names") or []) if n]
+        if missing:
+            return f"映射：{cls._S2_MAP}（未取到 {'、'.join(missing)}）"
         return f"映射：{cls._S2_MAP}"
 
     @classmethod

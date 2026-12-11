@@ -74,6 +74,65 @@ def test_ai_chain_line_empty_without_items():
     assert DailySummarizer._ai_chain_line({"items": [], "missing_names": ["英伟达"]}) == ""
 
 
+# --- 韩股两只 -----------------------------------------------------------
+
+
+def test_kr_semis_reads_last_two_closes(monkeypatch):
+    """用日线最后两根，不用 meta.chartPreviousClose——那是 range 起点前的前收。"""
+    monkeypatch.setattr(scenarios, "_yahoo_last_two", lambda symbol, timeout=10.0: (-5.3, 177000.0))
+    out = scenarios.fetch_kr_semis()
+    assert [x["key"] for x in out["items"]] == ["samsung", "hynix"]
+    assert out["items"][0]["pct"] == -5.3
+    assert out["missing_names"] == []
+
+
+def test_kr_semis_names_missing_stock(monkeypatch):
+    def fake(symbol, timeout=10.0):
+        if symbol == "000660.KS":
+            raise OSError("network down")
+        return (-5.3, 177000.0)
+
+    monkeypatch.setattr(scenarios, "_yahoo_last_two", fake)
+    out = scenarios.fetch_kr_semis()
+    assert out["missing_names"] == ["SK海力士"]
+    assert len(out["items"]) == 1
+
+
+def test_kr_semis_whole_failure_is_empty(monkeypatch):
+    def boom(symbol, timeout=10.0):
+        raise OSError("network down")
+
+    monkeypatch.setattr(scenarios, "_yahoo_last_two", boom)
+    out = scenarios.fetch_kr_semis()
+    assert out["items"] == []
+    assert out["missing_names"] == ["三星电子", "SK海力士"]
+
+
+def test_s2_line_carries_kr_semis_with_intraday_note():
+    """早报 09:02 起跑时首尔才 10:02，标「首尔盘中」才不会与开盘价混淆。"""
+    asia = {"rows": [{"name": "韩国KOSPI", "pct": -3.95}], "closed": []}
+    kr = {"items": [{"key": "samsung", "name": "三星电子", "pct": -5.3},
+                    {"key": "hynix", "name": "SK海力士", "pct": -7.49}],
+          "missing_names": []}
+    line = DailySummarizer._s2_line(asia, kr)
+    assert "三星电子 -5.30%" in line
+    assert "SK海力士 -7.49%" in line
+    assert "首尔盘中" in line
+    assert "存储、面板" in line
+
+
+def test_s2_line_falls_back_to_map_only_without_kr():
+    asia = {"rows": [{"name": "台湾加权", "pct": -2.88}], "closed": []}
+    assert DailySummarizer._s2_line(asia, None) == "映射：存储、面板、半导体材料跟韩台开盘走"
+
+
+def test_s2_line_says_missing_kr():
+    asia = {"rows": [{"name": "韩国KOSPI", "pct": -3.95}], "closed": []}
+    kr = {"items": [], "missing_names": ["三星电子", "SK海力士"]}
+    line = DailySummarizer._s2_line(asia, kr)
+    assert "未取到 三星电子、SK海力士" in line
+
+
 def test_s2_line_needs_korea_or_taiwan():
     asia = {"rows": [{"name": "日经225", "pct": -0.8}, {"name": "韩国KOSPI", "pct": -1.4}],
             "closed": []}

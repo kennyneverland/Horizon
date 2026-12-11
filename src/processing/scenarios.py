@@ -15,18 +15,24 @@ S1 美股 AI 资本开支链 → 算力 / 光模块 / 服务器
 S2 日韩台半导体链 → 存储 / 面板 / 材料
 
 - 因子：复用早报已有的亚太开盘（``asia_open`` 的韩国KOSPI、台湾加权），不另取。
-- 降级：三星（005930.KS）与海力士（000660.KS）在新浪没有代码，2026-12-11 实测
-  ``gb_005930`` / ``gb_000660`` 都返回空，所以只写指数，不写这两家公司。
+- 因子：韩国KOSPI 与台湾加权复用 ``asia_open``；三星与海力士走雅虎日线
+  （``005930.KS`` / ``000660.KS``，2026-12-11 本机实测可用）。新浪没有韩股代码
+  （``gb_005930`` / ``gb_000660`` 返回空），不要在那里找。
+- 口径：两只取日线最后两根收盘价算涨跌，与 10Y 的算法一致。早报 09:02 起跑时
+  首尔是 10:02，最后一根还是进行中的日线，所以文案标「首尔盘中」，不与亚太那一行的
+  开盘价混为一谈。
 
 S3 地缘与运价（SCFI/BDI）没有可用源，不在本模块——见 ``docs/TODO_2026-12-11.md``。
 """
 
 from __future__ import annotations
 
+import json
 import sys
+import urllib.request
 from typing import Any, Dict, List
 
-from .macro import _get, _sox
+from .macro import UA_BROWSER, _get, _sox
 
 # key -> (显示名, 新浪代码)。顺序即叙事顺序：设计、代工、定制芯片。
 AI_CHAIN = (
@@ -34,6 +40,54 @@ AI_CHAIN = (
     ("avgo", "博通", "gb_avgo"),
     ("tsm", "台积电", "gb_tsm"),
 )
+
+
+KR_SEMIS = (
+    ("samsung", "三星电子", "005930.KS"),
+    ("hynix", "SK海力士", "000660.KS"),
+)
+
+
+def _yahoo_last_two(symbol: str, timeout: float = 10.0):
+    """日线最后两根 → (涨跌%, 最新价)。取不到返回 ``None``。
+
+    不用 ``meta.chartPreviousClose``：那个是 range 起点之前的前收（5d 就是五天前），
+    拿它算出来的是周涨跌，不是日涨跌。
+    """
+    url = (
+        "https://query1.finance.yahoo.com/v8/finance/chart/"
+        f"{symbol}?range=5d&interval=1d"
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": UA_BROWSER})
+    payload = json.loads(
+        urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "replace")
+    )
+    result = payload["chart"]["result"][0]
+    closes = [c for c in (result["indicators"]["quote"][0].get("close") or []) if c is not None]
+    if len(closes) < 2:
+        return None
+    last, prev = float(closes[-1]), float(closes[-2])
+    if prev <= 0:
+        return None
+    return round((last / prev - 1) * 100, 2), last
+
+
+def fetch_kr_semis(timeout: float = 10.0) -> Dict[str, Any]:
+    """S2 的三星与海力士。取不到的进 ``missing_names``，调用方写「未取到 X」。"""
+    items: List[Dict[str, Any]] = []
+    missing_names: List[str] = []
+    for key, name, symbol in KR_SEMIS:
+        try:
+            got = _yahoo_last_two(symbol, timeout=timeout)
+        except Exception as exc:  # noqa: BLE001 - 单只坏不拖垮整句
+            print(f"scenarios: {key} fetch failed ({exc})", file=sys.stderr)
+            missing_names.append(name)
+            continue
+        if not got:
+            missing_names.append(name)
+            continue
+        items.append({"key": key, "name": name, "pct": got[0], "value": got[1]})
+    return {"items": items, "missing_names": missing_names}
 
 
 def fetch_ai_chain(timeout: float = 12.0) -> Dict[str, Any]:
@@ -89,3 +143,4 @@ if __name__ == "__main__":  # 手动核一次：python -m src.processing.scenari
 
     sys.stdout.reconfigure(encoding="utf-8")
     print(json.dumps(fetch_ai_chain(), ensure_ascii=False, indent=1))
+    print(json.dumps(fetch_kr_semis(), ensure_ascii=False, indent=1))

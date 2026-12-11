@@ -245,6 +245,13 @@ async def fetch_overnight(url: str = SINA_URL) -> Optional[Dict[str, Any]]:
         ai_chain = await asyncio.to_thread(fetch_ai_chain)
     except Exception as exc:  # noqa: BLE001 - 可选块
         logger.warning("AI chain unavailable: %s", exc)
+    kr_semis: Dict[str, Any] = {}
+    try:
+        from .scenarios import fetch_kr_semis
+
+        kr_semis = await asyncio.to_thread(fetch_kr_semis)
+    except Exception as exc:  # noqa: BLE001 - 可选块
+        logger.warning("KR semis unavailable: %s", exc)
     brief = {
         "indices": indices,
         "close_date": _close_date(stamp),
@@ -252,6 +259,7 @@ async def fetch_overnight(url: str = SINA_URL) -> Optional[Dict[str, Any]]:
         "holiday": holiday,
         "macro": macro,
         "ai_chain": ai_chain,
+        "kr_semis": kr_semis,
     }
     logger.warning(
         "Overnight tape %s: %d indices, stamp %s, holiday %s",
