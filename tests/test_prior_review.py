@@ -216,7 +216,7 @@ def test_prior_result_html_renders_numbers():
     assert "今天 6 个能看出结果" in html
     assert "4 个兑现" in html
     # 名单写在头条里，读者不用往下找；说法要给出「对读者意味着什么」。
-    assert "另 1 个题材（龙虎榜净买入）今天没有出现涨停炒作" in html
+    assert "另 1 个题材（龙虎榜净买入）今天未出现明显资金炒作迹象，题材成员无涨停" in html
     # 兑现的也要点名并给依据。
     assert "兑现" in html and "进主线追踪 2 家涨停" in html
     assert "信创" in html and "前排股不出现大幅低开" in html
@@ -258,7 +258,7 @@ def test_prior_result_html_counts_whole_ledger():
     assert "今天 4 个能看出结果" in html
     assert "全部兑现" in html
     # 5 个没出现炒作迹象的，名字直接写在头条里。
-    assert "另 5 个题材（酿酒、虚拟人、休闲食品、氢能源、一带一路）今天没有出现涨停炒作" in html
+    assert "另 5 个题材（酿酒、虚拟人、休闲食品、氢能源、一带一路）今天未出现明显资金炒作迹象，题材成员无涨停" in html
     # 4 个兑现的都要点名，并带上依据。
     for theme in ("芯片", "旅游", "数字经济(量子科技)", "机器人概念"):
         assert theme in html, theme
@@ -294,5 +294,5 @@ def test_prior_result_html_no_extra_hint_when_all_fit():
     assert "另有" not in html
     assert "看不出结果" not in html
     assert "无法判断" not in html
-    assert "没有出现涨停炒作" not in html
+    assert "未出现明显资金炒作迹象" not in html
     assert "全部兑现" in html

@@ -1235,7 +1235,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
     if no_sample:
         # 名单直接写在头条里（12-11 用户要求）：只给「另 5 个」读者还得往下找是谁。
         miss_names = "、".join(_esc(str(v.get("theme") or "")) for v in no_sample)
-        line += f"；另 {len(no_sample)} 个题材（{miss_names}）今天没有出现涨停炒作"
+        line += f"；另 {len(no_sample)} 个题材（{miss_names}）今天未出现明显资金炒作迹象，题材成员无涨停"
     parts = [line + "。</p>"]
 
     # 兑现的也要点名并给依据（12-11 用户要求）：只说「4 个兑现」，读者不知道是哪 4 个、
