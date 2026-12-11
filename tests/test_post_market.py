@@ -226,3 +226,52 @@ def test_ai_trace_without_read_writes_nothing(tmp_path, post_market, monkeypatch
     payload["kpi"]["date"] = "2026-12-11"
     post_market._save_ai_trace(payload, {})
     assert not (tmp_path / "data" / "ai_trace").exists()
+
+# ---------------------------------------------------------------------------
+# 块级覆盖：整份模型输入都要能回答「这块被用了吗」。
+# 某块长期 0 命中就是白喂，得能在优化时看见，而不是靠人逐期翻正文。
+# ---------------------------------------------------------------------------
+
+
+def test_input_coverage_flags_silent_blocks(post_market):
+    """被引用的块命中率高、没人理的块 0 命中，且按命中率升序排。"""
+    model_input = {
+        "breadth": {"limit_up": 352, "up_ratio_pct": 18.7, "lianban": 15},
+        "lhb": {"items": [{"name": "某票", "net": 12345}]},
+    }
+    body = "涨停 352 家，涨跌比 18.7%，连板 15 家。"
+    rows = {r["key"]: r for r in post_market._input_coverage(model_input, body)}
+    # 三个数都在正文里：352、18.7、15（15 是两位整数，不算数字指纹，所以是 2/2）。
+    assert rows["breadth"]["numbers_hit"] == rows["breadth"]["numbers"] == 2
+    assert rows["breadth"]["names"] == 0  # 这块没有字符串值，退回数字口径
+    # lhb 的名称是「某票」，正文没提——名称优先，直接判 0 命中。
+    assert rows["lhb"]["names_hit"] == 0 and rows["lhb"]["ratio"] == 0
+    # 升序：0 命中的排最前，直接就是这一期最被忽略的块。
+    assert post_market._input_coverage(model_input, body)[0]["key"] == "lhb"
+
+
+def test_fingerprints_skip_short_integers(post_market):
+    """一位两位整数满地都是，拿它比对等于必然命中，必须排除。"""
+    assert post_market._fingerprints('{"a": 1, "b": 15, "c": 352, "d": 18.7}') == ["352", "18.7"]
+
+
+def test_ai_trace_keeps_the_whole_model_input(tmp_path, post_market, monkeypatch):
+    """底稿要存整份输入：没有它，覆盖率对不上号，也没法复盘当时看到了什么。"""
+    monkeypatch.setattr(post_market, "_AI_TRACE_DIR", (str(tmp_path / "trace"),))
+    payload = _payload([])
+    payload["kpi"]["date"] = "2026-12-11"
+    model_input = {
+        "date": "2026-12-11",
+        "breadth": {"limit_up": 352, "up_ratio_pct": 18.7},
+        "catalysts": [],
+    }
+    read = {"sections": [{"h": "盘面总结", "p": "涨停 352 家，涨跌比 18.7%。"}], "risk": "", "watch": []}
+    post_market._save_ai_trace(payload, read, model_input)
+
+    doc = json.loads((tmp_path / "trace" / "2026-12-11.json").read_text(encoding="utf-8"))
+    assert doc["model_input"] == model_input
+    assert doc["input_bytes"] > 0
+    rows = {r["key"]: r for r in doc["input_coverage"]}
+    assert rows["breadth"]["numbers_hit"] == 2
+    assert rows["catalysts"]["numbers"] == 0  # 空块没有指纹，记 None 不是 0%
+    assert rows["catalysts"]["ratio"] is None

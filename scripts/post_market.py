@@ -871,6 +871,96 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
 
 _AI_TRACE_DIR = ("data", "ai_trace")
 
+# 一位两位的整数满地都是（0、1、5、13），拿它们比对等于必然命中，覆盖率就废了。
+# 带小数的、三位以上的整数才有辨识度：352 家涨停、18.7%、4.873。
+_FINGERPRINT_RE = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def _fingerprints(text: str, limit: int = 60) -> List[str]:
+    """从一块输入里抽可核对的数字指纹，按出现顺序去重。"""
+    out: List[str] = []
+    for m in _FINGERPRINT_RE.finditer(text or ""):
+        tok = m.group(0)
+        head = tok.lstrip("-")
+        if "." not in head and len(head) < 3:
+            continue
+        if tok not in out:
+            out.append(tok)
+        if len(out) >= limit:
+            break
+    return out
+
+
+# 日期、时刻、纯数字串不作名称指纹：它们出现在正文里也说明不了用了哪一块。
+_SKIP_NAME_RE = re.compile(r"^[\d\-:/.\s]+$")
+
+
+def _names(value: Any, limit: int = 40) -> List[str]:
+    """一块输入里的名称指纹：题材名、个股名、板块名、阶段名这类字符串值。
+
+    名称比数字可靠得多：正文写「机器人线」「费城半导体」就是用了那一块，而
+    「涨停 9 家」里的 9 是一位数，拿它比对等于必然命中。键名不算，只取值。
+    """
+    out: List[str] = []
+
+    def walk(v: Any) -> None:
+        if len(out) >= limit:
+            return
+        if isinstance(v, str):
+            t = v.strip()
+            if len(t) >= 2 and not _SKIP_NAME_RE.match(t) and t not in out:
+                out.append(t)
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+
+    walk(value)
+    return out
+
+
+def _input_coverage(model_input: Dict[str, Any], body: str) -> List[Dict[str, Any]]:
+    """每一块输入被模型正文用到了多少：名称优先，数字补充。
+
+    这是「模型对某一块保持静默」的可观测抓手：某块长期 0 命中，说明它要么没被
+    读到、要么被判定无关——两种情况都该在优化时看一眼，而不是继续白喂。
+
+    只做字符串比对，不下结论，也不能当精确使用率看：
+    - 名称命中是较强的证据（正文点了这个题材/个股/因子名）；
+    - 数字命中较弱（模型常把 4.877 写成 4.87，或只写方向不写数）；
+    - 主命中率把两者合起来算，两列明细仍分开印：只按名称算会把「名称没提、
+      数字提了」的块误标成 0 命中（如板块强度那块只写了涨幅）。
+    按命中率升序排，最靠前的就是这一期最被忽略的块。
+    """
+    rows: List[Dict[str, Any]] = []
+    for key, value in (model_input or {}).items():
+        if str(key).startswith("_"):
+            continue
+        # 标量块（date、settled 这类元信息）没有可核对的实体，永远 0 命中，
+        # 留在表里只会污染「哪块被忽略」的判断。
+        if not isinstance(value, (dict, list)):
+            continue
+        names = _names(value)
+        nums = _fingerprints(json.dumps(value, ensure_ascii=False))
+        nh = sum(1 for t in names if t in body)
+        mh = sum(1 for t in nums if t in body)
+        total = len(names) + len(nums)
+        ratio: Optional[float] = round((nh + mh) / total, 3) if total else None
+        rows.append(
+            {
+                "key": key,
+                "names": len(names),
+                "names_hit": nh,
+                "numbers": len(nums),
+                "numbers_hit": mh,
+                "ratio": ratio,
+            }
+        )
+    rows.sort(key=lambda r: (r["ratio"] if r["ratio"] is not None else -1.0))
+    return rows
+
 
 def _macro_hits(body: str, macro: Dict[str, Any]) -> List[Dict[str, Any]]:
     """输入里的外部因子，在模型正文里出现了没有：只做字符串比对，不下判断。
@@ -903,7 +993,9 @@ def _macro_hits(body: str, macro: Dict[str, Any]) -> List[Dict[str, Any]]:
     return hits
 
 
-def _save_ai_trace(payload: Dict[str, Any], read: Any) -> None:
+def _save_ai_trace(
+    payload: Dict[str, Any], read: Any, model_input: Optional[Dict[str, Any]] = None
+) -> None:
     """把这一期喂进去的外部因子和模型写出来的四段一起落盘，供事后核对。
 
     2026-12-11 加：外部因子改成「只作参考输入」之后，模型用不用它没有任何记录，
@@ -924,6 +1016,7 @@ def _save_ai_trace(payload: Dict[str, Any], read: Any) -> None:
     body += " " + str(read.get("risk") or "")
     body += " " + json.dumps(read.get("watch") or [], ensure_ascii=False)
     hits = _macro_hits(body, macro_in)
+    coverage = _input_coverage(model_input or {}, body)
     try:
         folder = os.path.join(*_AI_TRACE_DIR)
         os.makedirs(folder, exist_ok=True)
@@ -934,6 +1027,13 @@ def _save_ai_trace(payload: Dict[str, Any], read: Any) -> None:
                     "date": date,
                     "external_macro": macro_in,
                     "macro_hits": hits,
+                    "input_bytes": len(
+                        json.dumps(model_input or {}, ensure_ascii=False)
+                    ),
+                    "input_coverage": coverage,
+                    # 整份输入原样留一份：没有它，覆盖率对不上号，也没法复盘
+                    # 「当时它到底看到了什么」。一天约 13 KB，250 天 3 MB 量级。
+                    "model_input": model_input or {},
                     "headline": read.get("headline") or "",
                     "sections": sections,
                     "risk": read.get("risk") or "",
@@ -948,8 +1048,12 @@ def _save_ai_trace(payload: Dict[str, Any], read: Any) -> None:
         return
     named = sum(1 for x in hits if x["named"])
     valued = sum(1 for x in hits if x["value_hit"])
+    silent = [r["key"] for r in coverage if r["ratio"] == 0]
     print(
-        f"ai trace: {path} (外部因子 {len(hits)} 项，名称命中 {named}，数值命中 {valued})",
+        f"ai trace: {path} (外部因子 {len(hits)} 项，名称命中 {named}，数值命中 {valued}；"
+        f"输入 {len(coverage)} 块，0 命中 {len(silent)} 块"
+        + (f"：{'、'.join(silent[:6])}" if silent else "")
+        + ")",
         file=sys.stderr,
     )
 
@@ -3738,6 +3842,7 @@ def llm_read(
     conf: Dict[str, Any],
     timeout: float = 420.0,
     page_base: str = "",
+    out_input: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Ask the model for the written read. A failure costs the page only that block."""
     key_env = conf.get("api_key_env") or "DASHSCOPE_API_KEY"
@@ -3750,6 +3855,10 @@ def llm_read(
     _attach_lhb_strength(payload)
     _sort_lhb_by_ratio(payload)
     recent_titles = _recent_poems(_payload_date(payload), page_base)
+    # 发出去的就是这一份：留痕与请求共用同一个对象，不各算一遍。
+    model_input = build_model_input(payload)
+    if out_input is not None:
+        out_input.update(model_input)
     body = {
         "model": conf.get("model") or "qwen3.8-flash",
         "messages": [
@@ -3758,7 +3867,7 @@ def llm_read(
                     friday=_friday_poem_rule(_payload_date(payload)),
                     recent=_recent_poem_rule(_payload_date(payload), page_base, used=recent_titles),
                 )},
-            {"role": "user", "content": json.dumps(build_model_input(payload), ensure_ascii=False)},
+            {"role": "user", "content": json.dumps(model_input, ensure_ascii=False)},
         ],
         "temperature": 0.4,
         "max_tokens": 4200,
@@ -6496,9 +6605,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     summary: Dict[str, Any] = {}
+    trace_input: Dict[str, Any] = {}
     if not args.no_llm:
         summary = llm_read(
-            payload, _load_ai_conf(Path(args.config)), page_base=args.base_url
+            payload,
+            _load_ai_conf(Path(args.config)),
+            page_base=args.base_url,
+            out_input=trace_input,
         )
 
     page_url = f"{args.base_url.rstrip('/')}/{date}.html"
@@ -6512,8 +6625,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     _mark_theme_overflow(payload, summary)
     _attach_fund_note(payload, summary)
     _save_verify_rows(payload, summary)
-    # 外部因子用没用的核对底稿：只存事实，不影响页面。
-    _save_ai_trace(payload, summary)
+    # 输入用没用的核对底稿：整份输入、块级覆盖、外部因子命中。只存事实。
+    _save_ai_trace(payload, summary, trace_input)
     _save_headline(date, summary)
     # signal 点到的票必须在本条票池里（12-02「光迅科技」写进了「光通信/芯片」的
     # 标题，下面挂的却是华工科技）。校验排在票池定稿之后、台账记录之前。
