@@ -100,9 +100,17 @@ guard 的判据是「今天有没有出过」，**不认「这次 schedule 本�
 
 ## 七、未做与待办
 
-1. **日期口径统一**（未做）：`Stamp summary build marker` 仍自己算「今天」。
-   更稳的做法是用 horizon 实际写出的文件名取日期，而不是并行算一次。
-   这属于行为改动，留到有基线后单独做。
+1. **日期口径统一**（2026-12-11 已处理）：`Stamp summary build marker` 原来自己算
+   「今天」，与 horizon 写文件用的日期是两个来源，跨零点必然劈叉。已改为读本次运行
+   实际写出的文件名（`scripts/stamp_build_marker.py` 的 `written_summary_zh()`，取
+   `git status --porcelain -uall -- docs/_posts`）：日期只剩一个来源。三条判据不变——
+   周日 notice + `SUMMARY_SKIPPED=1`；该出报却没写出文件 → 红并报出仓库里最新一份；
+   文件在但 front matter 不是 `---` 开头 → 红。另收紧两点：只给本期写出的文件打标，
+   不碰历史 summary（否则 checkout 里任何一份没打过标的旧文件都会被写成当前 build，
+   长图那道 marker 闸就分不清新图与旧图）；未跟踪文件必须带 `-uall`，否则 `docs/_posts`
+   会折叠成一行目录名，连文件名都拿不到，只能退回去自己算日期。
+   回归：`tests/test_stamp_build_marker.py` 9 项（跨零点、缺文件、坏 front matter、
+   重跑不重复打标、周日跳过、历史文件不被污染、`-uall` 已传）。
 2. **`data/news_pool/2026-12-10.json`**（2026-12-11 已处理）：被重写后没有自动修复。
    已确认下游会读：`resonance.load_pool()` 取最近 7 个日档，12-10 这一档
    参与过 12-11 的共振判定。两版只重叠 68 条——原版 578 条
