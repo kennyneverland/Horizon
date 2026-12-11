@@ -244,3 +244,19 @@ N ≤ 160 才可能达标，取 `N_MAX_FOR_C = 150`。
 
 - 全量 `pytest tests` 通过，无失败；
 - `version_table.py --write` 已同步（34 行），`--check` 无差异。
+
+### 10.9 人气榜东财源连续两次不可用（观测，未改代码）
+
+| 日期 | 报错 | 结果 |
+|---|---|---|
+| 12-10 | `renqi source failed: eastmoney quotes: HTTP Error 502` | 仍出 10 只（ths+em） |
+| 12-11 | `renqi source failed: eastmoney quotes: RemoteDisconnected: Remote end closed connection without response` | 仍出 10 只，两列排名都在 |
+
+两次都是服务端断连／网关错误，没有 429、没有封禁文案，**不是限流特征**。
+按原定方针不加重试降级（重试与失败同样计数），继续 ths 兜底；若连续一周仍如此，再考虑换通道。
+
+### 10.10 还没闭环的两条观察项
+
+- **行业口径条目占比**：要看 12-11 晚报页面（本地工作区不保留 `docs/post-market`，
+  gh-pages 上才有），明天从页面数概念条目与行业条目的比例。
+- **新闻召回词面误挂**：页面已加「标题未出现全称」提示，召回本身未收紧，按原计划看几天再定。
