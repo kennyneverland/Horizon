@@ -1287,17 +1287,10 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             rows.append(f"<b>{theme}</b>（{'，'.join(tail)}）" if tail else f"<b>{theme}</b>")
         parts.append(f"<p><b>没兑现</b>：{'；'.join(rows)}</p>")
 
-    if no_sample:
-        # 这里给结论，不写「可能……也可能……」（2026-12-11 用户反馈：留「可能」等于没结论）。
-        # 依据是代码层面的硬事实：focus_ledger.verify() 判 no_sample 之前，先拿本条推荐的
-        # 成员票去比当日涨停池（见 ``verify()`` 里 ``ups`` 那段），只要有一只涨停就记成
-        # 「题材内涨停 X」并判兑现。所以走到 no_sample 的，成员票必定一只没涨停，
-        # 题材也必定没进主线追踪——不是「名字没对上」，是当天确实没炒起来。
-        parts.append(
-            "<p>本报告算不算炒起来，只看两条：题材进入主线追踪，或推荐的成员票涨停。"
-            "这几个题材今天两条都不成立——成员票一只没涨停，题材也没进主线追踪，"
-            "所以记为没有兑现。</p>"
-        )
+    # 不再追加解释段（2026-12-11 用户裁定）：头条已经写了「未出现明显资金炒作迹象，
+    # 题材成员无涨停」，结论与依据都在那一句里，再解释一遍是重复。
+    # 事实来源仍是 focus_ledger.verify()：判 no_sample 前先拿本条推荐的成员票比当日涨停池，
+    # 有票涨停就记「题材内涨停 X」并判兑现，所以 no_sample 必然意味着成员票没涨停。
     return f"<h2>昨日推荐兑现</h2><div class='read'>{''.join(parts)}</div>"
 
 

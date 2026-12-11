@@ -265,10 +265,8 @@ def test_prior_result_html_counts_whole_ledger():
     assert "进主线追踪 6 家涨停" in html
     # 第 5 条不能再被静默丢掉，也不许出现「另有」。
     assert "另有" not in html
-    # 给结论，不留「可能……也可能……」：成员票没涨停是 no_sample 的硬事实。
-    assert "记为没有兑现" in html
-    assert "成员票一只没涨停" in html
-    assert "可能当天没炒" not in html
+    # 结论与依据都写在头条那一句里，末段不再解释（12-11 用户裁定删掉）。
+    assert "记为没有兑现" not in html
     assert "可能" not in html
     # 读者看不懂的统计词与内部叫法都不许出现。
     for word in ("台账", "分母", "三类", "样本", "口径", "验证"):
