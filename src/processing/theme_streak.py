@@ -285,7 +285,11 @@ def compute_streaks(
                     # 行业口径印的是「占当日已归类涨停」。分母偏小时占比不可跨日
                     # 比较，这里按全市场涨停家数打标，线在 M_STAR_DENOM（40）。
                     "market_total": market_total,
-                    "share_comparable": market_total >= M_STAR_DENOM,
+                    # 星号说的是「这个占比的分母偏小」，所以判据必须用占比自己的分母
+                    # （当日已归类涨停 total），不能用 kpi.limit_up——12-07 是 46 vs 51、
+                    # 12-08 是 92 vs 108，用后者判会和页面上印的分母打架。
+                    "classified_total": total,
+                    "share_comparable": total >= M_STAR_DENOM,
                     "wide_concept": concept if concept_wide else None,
                     "wide_concept_members": concept_n if concept_wide else None,
                 }
@@ -375,6 +379,7 @@ def compute_streaks(
                     "latest_share_pct": round(latest["share_pct"], 1),
                     "latest_share_comparable": latest["share_comparable"],
                     "latest_market_total": latest.get("market_total"),
+                    "latest_classified_total": latest.get("market_total"),
                     "latest_wide_concept": None,
                     "latest_wide_concept_members": None,
                     "latest_in_concept_rate": round(latest["rate_pct"], 2),
@@ -405,6 +410,8 @@ def compute_streaks(
     # 行业口径：把 acc 里累积的 series 收成 streak。
     doc_dates = [d for d, _c, _t in day_totals]
     day_market_total = {d: t for d, _c, t in day_totals}
+    # 空点那天该题材没被归类，但当日全市场已归类合计仍在，用它判可比性。
+    day_classified = {d: c for d, c, _t in day_totals}
     for key, slot in acc.items():
         # 行业口径的 series 只在 lianban 当天归类了才有这个点：题材某天没被归类，
         # 那一天是整行缺失，不是 ok=False。不补空点，连续就不会断——12-03 之后
@@ -429,7 +436,8 @@ def compute_streaks(
                     "board_pct_rel": None,
                     "net": None,
                     "market_total": day_market_total.get(day),
-                    "share_comparable": (day_market_total.get(day) or 0)
+                    "classified_total": day_classified.get(day),
+                    "share_comparable": (day_classified.get(day) or 0)
                     >= M_STAR_DENOM,
                     "wide_concept": None,
                     "wide_concept_members": None,
@@ -465,6 +473,7 @@ def compute_streaks(
                 "latest_share_pct": round(latest["share_pct"], 1),
                 "latest_share_comparable": latest.get("share_comparable"),
                 "latest_market_total": latest.get("market_total"),
+                "latest_classified_total": latest.get("classified_total"),
                 "latest_wide_concept": latest.get("wide_concept"),
                 "latest_wide_concept_members": latest.get("wide_concept_members"),
                 "latest_in_concept_rate": None,

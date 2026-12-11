@@ -32,20 +32,61 @@ MARKET = {"USHA": "SH", "USZA": "SZ", "USTM": "BJ"}
 PAGE = 100
 
 
+def _norm_row(item) -> tuple[str, str, str]:
+    """thsdk 2.0.2 返回 DataFrame、2.0.3 返回 SecuritiesResult(securities=[SecurityCandidate])，
+    两种都把 code/name/market 摊平成 (6 位代码, 名称, 市场前缀)。"""
+    if isinstance(item, dict):
+        code = item.get("code") or item.get("code_display") or ""
+        name = item.get("name") or ""
+        mkt = item.get("market") or item.get("market_display") or ""
+    else:
+        name = getattr(item, "name", None) or ""
+        # SecurityItem 只给 full_code（如 USZA002346），市场前缀与代码从这里拆。
+        raw = getattr(item, "full_code", None) or getattr(item, "ths_code", None) or ""
+        if raw:
+            raw = str(raw).strip()
+            mkt, code = raw[:4], raw[4:]
+        else:
+            code = getattr(item, "code_display", None) or getattr(item, "code", None) or ""
+            mkt = getattr(item, "market_display", None) or getattr(item, "market", None) or ""
+    return str(code).strip(), str(name).strip(), str(mkt).strip()
+
+
+def _page(res) -> tuple[list, int]:
+    """取一页成分股，返回 (原始条目列表, 总数)。"""
+    if res is None:
+        return [], 0
+    secs = getattr(res, "securities", None)
+    if secs is not None:
+        return list(secs), int(getattr(res, "total_count", 0) or 0)
+    if hasattr(res, "empty") and res.empty:
+        return [], 0
+    if hasattr(res, "to_dict"):
+        try:
+            return list(res.to_dict("records")), len(res)
+        except TypeError:
+            return [], 0
+    return [], 0
+
+
 def fetch(thsdk, concept: str) -> list[dict]:
     block = thsdk.resolve_block(name=concept)
-    block_id = block.get("id") if isinstance(block, dict) else None
+    # thsdk 2.0.2 返回 dict、2.0.3 返回 Block 对象，两种都要能吃。
+    block_id = block.get("id") if isinstance(block, dict) else getattr(block, "id", None)
     if not block_id:
         raise SystemExit(f"未找到同花顺概念：{concept}")
 
-    rows: list[dict] = []
+    rows: list = []
     start = 0
+    total = None
     while True:
-        df = thsdk.block_constituents(block_id, start=start, count=PAGE)
-        if df is None or df.empty:
+        page, n_total = _page(thsdk.block_constituents(block_id, start=start, count=PAGE))
+        if not page:
             break
-        rows.extend(df.to_dict("records"))
-        if len(df) < PAGE:
+        rows.extend(page)
+        if total is None:
+            total = n_total
+        if len(page) < PAGE or (total and len(rows) >= total):
             break
         start += PAGE
 
@@ -53,9 +94,8 @@ def fetch(thsdk, concept: str) -> list[dict]:
     seen: set[str] = set()
     members: list[dict] = []
     for r in rows:
-        code = str(r.get("code") or "").strip()
-        name = str(r.get("name") or "").strip()
-        suffix = MARKET.get(str(r.get("market") or "").strip())
+        code, name, mkt = _norm_row(r)
+        suffix = MARKET.get(mkt)
         if not code or not suffix:
             continue
         full = f"{code}.{suffix}"

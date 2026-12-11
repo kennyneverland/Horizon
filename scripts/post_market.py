@@ -702,7 +702,7 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
     known = _known_stock_names(payload, read)
     if not known:
         return
-    dropped: List[str] = []
+    dropped: List[Dict[str, Any]] = []
     for bucket, rows in focus.items():
         for item in rows or []:
             if not isinstance(item, dict):
@@ -718,17 +718,49 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
             hits = [n for n in known if n in signal and n not in own]
             if not hits:
                 continue
+            before = signal
             for name in hits:
                 signal = signal.replace(name, "")
             item["signal"] = _tidy_signal(signal)
             theme = str(item.get("theme") or "").strip() or bucket
-            dropped.append(f"{theme}→{'/'.join(hits)}")
+            dropped.append(
+                {
+                    "bucket": bucket,
+                    "theme": theme,
+                    "names": hits,
+                    "signal_before": before,
+                    "signal_after": item["signal"],
+                }
+            )
     if dropped:
         print(
             f"focus: signal 点到的票不在本条票池，已剔名 {len(dropped)} 处 "
-            + "、".join(dropped),
+            + "、".join(f"{d['theme']}→{'/'.join(d['names'])}" for d in dropped),
             file=sys.stderr,
         )
+        _save_focus_prune(payload, dropped)
+
+
+def _save_focus_prune(payload: Dict[str, Any], dropped: List[Dict[str, Any]]) -> None:
+    """剔名留痕：写 ``data/focus_prune/<date>.json``。
+
+    剔名只动 signal、不动 stocks，页面与 Markdown 上都看不出剔掉了谁。
+    2026-12-10 的日志只有一句「已剔名 4 处」，事后无从核对剔掉的到底是不是
+    真不在票池——所以把原句、被剔的票、剔后剩下的句子一起落盘。
+    写不了只告警，不拖垮晚报。
+    """
+    day = _payload_date(payload)
+    if not day:
+        return
+    path = Path("data") / "focus_prune" / f"{day}.json"
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps({"date": day, "dropped": dropped}, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf-8",
+        )
+    except OSError as exc:  # noqa: BLE001 - 留痕写不了不该拖垮晚报
+        print(f"focus: 剔名留痕写不了: {exc}", file=sys.stderr)
 
 
 def _attach_fund_note(payload: Dict[str, Any], read: Any) -> None:
@@ -3498,10 +3530,13 @@ def llm_read(
         )
     read = _parse_read(str(text or ""))
     # 禁令写在 prompt 里，但模型不一定听：2026-12-02 的《次北固山下》就在当日禁用
-    # 清单上。命中就重试一次（只多一次调用）；第二次仍重复就整首留空并留痕——
-    # 12-03 复用了《酬乐天扬州初逢席上见赠》，重复用诗本身就是硬凑，宁可这一期
-    # 没有引子。留空不影响页面，卡不住流程。
+    # 清单上。命中就先重试一次长 prompt；仍重复则改用「只问诗」的短请求换一首
+    # （2026-12-10 之前是直接留空，读者连着两期看不到开篇）。两次换诗都不成，才留空
+    # 并打 ::warning::——留空不影响页面，卡不住流程。
     banned = {f"《{t}》" for t in recent_titles}
+    # 这一期引子为什么可能空：empty=模型没给，banned=换了两首都在禁用清单里。
+    # 两种情形走同一个「只问诗」短请求，但日志文案要分开，否则事后分不清。
+    blank_reason = "empty"
     trace: List[Dict[str, Any]] = []
 
     def _note(attempt: str, doc_read: Dict[str, Any], verdict: str) -> None:
@@ -3546,15 +3581,20 @@ def llm_read(
                     read = read2
                     print(f"poem: 重试改用 {got2}", file=sys.stderr)
                 else:
-                    # 两次都落在 30 天禁用清单里：按「宁可留空不硬凑」处理，
-                    # 清掉整首引子，页面照常出。
+                    # 两次都落在 30 天禁用清单里：不再直接留空。清掉整首引子，把刚撞的
+                    # 这首也加进禁用清单，交给下面「只问诗」的短请求换一首。
+                    # 2026-12-10 实测撞库后直接清空，读者连着两期看不到开篇；
+                    # 换诗只多一次 300 token 的调用，比空着划算。
                     read = dict(read)
                     read["poem"] = ""
                     read["poem_from"] = ""
                     read["poem_year"] = ""
                     read["poem_by"] = ""
+                    if got2:
+                        banned.add(got2)
+                    blank_reason = "banned"
                     print(
-                        f"poem: 重试仍是 {got2 or '(empty)'}，本期留空",
+                        f"poem: 重试仍是 {got2 or '(empty)'}，改用只问诗的短请求换一首",
                         file=sys.stderr,
                     )
     # 2026-12-04 晚报整篇没有引子：模型返回的 poem 是空串，_poem_markdown 按
@@ -3562,8 +3602,13 @@ def llm_read(
     # 空了就重试一次，仍空则打 ::warning:: 让 Actions 日志顶出来。不补写诗句——
     # 宁可这一期没有引子，也不能替模型编一句，更不能把别人的句子署成周鼎。
     if not _clean_poem(read.get("poem")):
-        print("poem: 模型未返回 poem 字段，改用独立短请求补一首", file=sys.stderr)
-        poem_body = _poem_only_body(body, read, payload, recent_titles)
+        if blank_reason == "banned":
+            print("poem: 撞库后换诗，改用只问诗的短请求", file=sys.stderr)
+        else:
+            print("poem: 模型未返回 poem 字段，改用独立短请求补一首", file=sys.stderr)
+        # 禁用清单传 banned，不传 recent_titles：后者是站点上的历史题名，
+        # 缺了本次刚撞的这一首，换诗会再撞一次。
+        poem_body = _poem_only_body(body, read, payload, sorted(banned))
         try:
             if poem_body is None:
                 raise ValueError("盘面事实与研判都缺，不硬挑")
@@ -3575,22 +3620,28 @@ def llm_read(
             got3 = _clean_poem(read3.get("poem"))
             src3 = _clean_poem_from(read3.get("poem_from"))
             _note(
-                "empty-retry",
+                "swap-retry" if blank_reason == "banned" else "empty-retry",
                 read3,
                 "used" if got3 and src3 not in banned else "empty",
             )
             if got3 and src3 not in banned:
-                read = read3
+                # 只并入诗的四项：read3 来自「只问诗」的短请求，sections / focus /
+                # watchlist 全为空，整体替换会把正文四段一起清掉。
+                read = _merge_poem(read, read3)
                 print(f"poem: 重试取到 {src3 or '(empty)'}", file=sys.stderr)
             else:
                 print(
-                    f"poem: 重试仍为空（{src3 or '(empty)'}），本期无引子",
+                    f"poem: 换诗后仍不可用（{src3 or '(empty)'}），本期无引子",
                     file=sys.stderr,
                 )
         if not _clean_poem(read.get("poem")):
+            reason = (
+                "换诗两次仍落在 30 天禁用清单里"
+                if blank_reason == "banned"
+                else "模型未返回 poem 字段，重试一次仍为空"
+            )
             print(
-                "::warning title=post-market poem::模型未返回 poem 字段，"
-                "重试一次仍为空，本期页面无开篇引子",
+                f"::warning title=post-market poem::{reason}，本期页面无开篇引子",
                 file=sys.stdout,
                 flush=True,
             )
@@ -3888,6 +3939,19 @@ def _clean_poem_by(raw: Any) -> str:
     text = re.sub(r"^[-—–~\s]+", "", text)
     text = text.replace("(", "（").replace(")", "）")
     return text[:20]
+
+
+def _merge_poem(read: Dict[str, Any], poem_read: Dict[str, Any]) -> Dict[str, Any]:
+    """把「只问诗」短请求的结果并进主 read：只取诗的四项，其余字段原样保留。
+
+    ``poem_read`` 来自只问诗的 prompt，sections / focus / watchlist 全为空。
+    2026-12-11 之前这里写的是 ``read = read3``，等于把正文四段、明日关注、
+    对照与回检一起清掉——只在「首次没给诗」时触发，所以一直没被看见。
+    """
+    merged = dict(read or {})
+    for key in ("poem", "poem_from", "poem_year", "poem_by"):
+        merged[key] = str((poem_read or {}).get(key) or "")
+    return merged
 
 
 def _focus_markdown(

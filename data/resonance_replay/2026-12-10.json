@@ -1,0 +1,1669 @@
+{
+ "generated_at": "2026-12-11T10:50:50",
+ "window": {
+  "start": "2026-11-27",
+  "end": "2026-12-10",
+  "days": 10
+ },
+ "horizon": 5,
+ "bars": {
+  "hit": 8,
+  "false_alarm": 4,
+  "miss": 12
+ },
+ "caliber": {
+  "c_resonance": 0.1,
+  "c_watch": 0.05,
+  "n_max_for_c": 150
+ },
+ "missing_days": [
+  "2026-12-01"
+ ],
+ "items": [
+  {
+   "concept": "人形机器人",
+   "theme": "机器人概念",
+   "n_members": 502,
+   "wide": true,
+   "records": [
+    {
+     "date": "2026-11-27",
+     "has_data": true,
+     "market_total": 304,
+     "m": 48,
+     "n": 502,
+     "c": 0.095618,
+     "a": 0.157895,
+     "a_comparable": true,
+     "level": "watch",
+     "reason": "概念内涨停率 9.56% 在 5%~10% 之间",
+     "matched_names": [
+      "飞亚达",
+      "深圳华强",
+      "模塑科技",
+      "夏厦精密",
+      "智微智能",
+      "宁波华翔",
+      "科华数据",
+      "东山精密",
+      "爱仕达",
+      "江海股份",
+      "新时达",
+      "光洋股份",
+      "中坚科技",
+      "科达利",
+      "科瑞技术",
+      "雷赛智能",
+      "盛视科技",
+      "兆威机电",
+      "征和工业",
+      "润和软件",
+      "胜蓝股份",
+      "鸿富瀚",
+      "天亿马",
+      "软通动力",
+      "东睦股份",
+      "亨通光电",
+      "电科数字",
+      "长飞光纤",
+      "北特科技",
+      "鹿山新材",
+      "浙江荣泰",
+      "移远通信",
+      "旭升集团",
+      "杰克科技",
+      "骏亚科技",
+      "五洲新春",
+      "晶华新材",
+      "泰晶科技",
+      "能科科技",
+      "天永智能",
+      "永创智能",
+      "兆易创新",
+      "麦迪科技",
+      "立昂微",
+      "德邦科技",
+      "云天励飞",
+      "裕太微-U",
+      "华丰科技"
+     ],
+     "wide": true,
+     "following": [
+      "2026-11-30",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+     ],
+     "following_with_data": [
+      "2026-11-30",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+     ],
+     "complete": true,
+     "max_next_m": 57,
+     "max_next_date": "2026-11-30",
+     "next_m": 57,
+     "next_date": "2026-11-30"
+    },
+    {
+     "date": "2026-11-30",
+     "has_data": true,
+     "market_total": 226,
+     "m": 57,
+     "n": 502,
+     "c": 0.113546,
+     "a": 0.252212,
+     "a_comparable": true,
+     "level": "resonance",
+     "reason": "概念内涨停率 11.35% ≥ 10% 且 57 家 ≥ 8",
+     "matched_names": [
+      "飞亚达",
+      "深圳华强",
+      "万向钱潮",
+      "模塑科技",
+      "秦川机床",
+      "夏厦精密",
+      "智微智能",
+      "宁波华翔",
+      "宁波东力",
+      "东山精密",
+      "爱仕达",
+      "江海股份",
+      "光洋股份",
+      "埃斯顿",
+      "中坚科技",
+      "科瑞技术",
+      "博杰股份",
+      "雷赛智能",
+      "盛视科技",
+      "兆威机电",
+      "征和工业",
+      "长盈精密",
+      "润和软件",
+      "拓斯达",
+      "雷迪克",
+      "兆丰股份",
+      "胜蓝股份",
+      "海晨股份",
+      "恒而达",
+      "斯菱智驱",
+      "东睦股份",
+      "旭光电子",
+      "亨通光电",
+      "均胜电子",
+      "长飞光纤",
+      "北特科技",
+      "鹿山新材",
+      "浙江荣泰",
+      "移远通信",
+      "日盈电子",
+      "杰克科技",
+      "骏亚科技",
+      "五洲新春",
+      "晶华新材",
+      "鸣志电器",
+      "豪能股份",
+      "瑞芯微",
+      "兆易创新",
+      "麦迪科技",
+      "长华集团",
+      "嵘泰股份",
+      "立昂微",
+      "华依科技",
+      "三未信安",
+      "华丰科技",
+      "朗信电气",
+      "鼎智科技"
+     ],
+     "wide": true,
+     "following": [
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08"
+     ],
+     "following_with_data": [
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08"
+     ],
+     "complete": true,
+     "max_next_m": 18,
+     "max_next_date": "2026-12-08",
+     "next_m": 10,
+     "next_date": "2026-12-02"
+    },
+    {
+     "date": "2026-12-01",
+     "has_data": false
+    },
+    {
+     "date": "2026-12-02",
+     "has_data": true,
+     "market_total": 85,
+     "m": 10,
+     "n": 502,
+     "c": 0.01992,
+     "a": 0.117647,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 1.99% < 5%",
+     "matched_names": [
+      "深圳华强",
+      "新亚制程",
+      "新时达",
+      "长飞光纤",
+      "鹿山新材",
+      "金帝股份",
+      "骏亚科技",
+      "捷昌驱动",
+      "上海沿浦",
+      "泛亚微透"
+     ],
+     "wide": true,
+     "following": [
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09"
+     ],
+     "following_with_data": [
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09"
+     ],
+     "complete": true,
+     "max_next_m": 18,
+     "max_next_date": "2026-12-08",
+     "next_m": 7,
+     "next_date": "2026-12-03"
+    },
+    {
+     "date": "2026-12-03",
+     "has_data": true,
+     "market_total": 88,
+     "m": 7,
+     "n": 502,
+     "c": 0.013944,
+     "a": 0.079545,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 1.39% < 5%",
+     "matched_names": [
+      "深圳华强",
+      "广电运通",
+      "启明信息",
+      "新亚制程",
+      "捷昌驱动",
+      "泰晶科技",
+      "三未信安"
+     ],
+     "wide": true,
+     "following": [
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": true,
+     "max_next_m": 18,
+     "max_next_date": "2026-12-08",
+     "next_m": 3,
+     "next_date": "2026-12-04"
+    },
+    {
+     "date": "2026-12-04",
+     "has_data": true,
+     "market_total": 37,
+     "m": 3,
+     "n": 502,
+     "c": 0.005976,
+     "a": 0.081081,
+     "a_comparable": false,
+     "level": "none",
+     "reason": "概念内涨停率 0.60% < 5%",
+     "matched_names": [
+      "长华集团",
+      "三未信安",
+      "成都华微"
+     ],
+     "wide": true,
+     "following": [
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 18,
+     "max_next_date": "2026-12-08",
+     "next_m": 5,
+     "next_date": "2026-12-07"
+    },
+    {
+     "date": "2026-12-07",
+     "has_data": true,
+     "market_total": 51,
+     "m": 5,
+     "n": 502,
+     "c": 0.00996,
+     "a": 0.098039,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 1.00% < 5%",
+     "matched_names": [
+      "深圳华强",
+      "夏厦精密",
+      "岩山科技",
+      "盛视科技",
+      "恒而达"
+     ],
+     "wide": true,
+     "following": [
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 18,
+     "max_next_date": "2026-12-08",
+     "next_m": 18,
+     "next_date": "2026-12-08"
+    },
+    {
+     "date": "2026-12-08",
+     "has_data": true,
+     "market_total": 108,
+     "m": 18,
+     "n": 502,
+     "c": 0.035857,
+     "a": 0.166667,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 3.59% < 5%",
+     "matched_names": [
+      "三联锻造",
+      "夏厦精密",
+      "宁波东力",
+      "欧菲光",
+      "光洋股份",
+      "兆丰股份",
+      "华辰装备",
+      "祥明智能",
+      "士兰微",
+      "龙溪股份",
+      "上海机电",
+      "北特科技",
+      "鹿山新材",
+      "金帝股份",
+      "风语筑",
+      "瑞芯微",
+      "麦迪科技",
+      "海天瑞声"
+     ],
+     "wide": true,
+     "following": [
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 9,
+     "max_next_date": "2026-12-09",
+     "next_m": 9,
+     "next_date": "2026-12-09"
+    },
+    {
+     "date": "2026-12-09",
+     "has_data": true,
+     "market_total": 53,
+     "m": 9,
+     "n": 502,
+     "c": 0.017928,
+     "a": 0.169811,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 1.79% < 5%",
+     "matched_names": [
+      "宁波东力",
+      "欧菲光",
+      "征和工业",
+      "同星科技",
+      "东睦股份",
+      "爱柯迪",
+      "华新精科",
+      "友升股份",
+      "伟创电气"
+     ],
+     "wide": true,
+     "following": [
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 6,
+     "max_next_date": "2026-12-10",
+     "next_m": 6,
+     "next_date": "2026-12-10"
+    },
+    {
+     "date": "2026-12-10",
+     "has_data": true,
+     "market_total": 59,
+     "m": 6,
+     "n": 502,
+     "c": 0.011952,
+     "a": 0.101695,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 1.20% < 5%",
+     "matched_names": [
+      "云南旅游",
+      "天娱数科",
+      "中京电子",
+      "福达股份",
+      "华新精科",
+      "春秋电子"
+     ],
+     "wide": true,
+     "following": [],
+     "following_with_data": [],
+     "complete": false,
+     "max_next_m": null,
+     "max_next_date": null,
+     "next_m": null,
+     "next_date": null
+    }
+   ],
+   "eastmoney_compare": [
+    {
+     "date": "2026-11-27",
+     "eastmoney_count": 62,
+     "eastmoney_listed": true,
+     "ths_m": 48,
+     "ths_only": [
+      "东山精密",
+      "云天励飞",
+      "兆易创新",
+      "北特科技",
+      "天亿马",
+      "德邦科技",
+      "杰克科技",
+      "永创智能",
+      "江海股份",
+      "深圳华强",
+      "科华数据",
+      "立昂微",
+      "胜蓝股份",
+      "能科科技",
+      "软通动力",
+      "长飞光纤",
+      "飞亚达",
+      "骏亚科技",
+      "鹿山新材"
+     ],
+     "eastmoney_only": [
+      "三佳科技",
+      "东方嘉盛",
+      "中电鑫龙",
+      "云天励飞-U",
+      "克来机电",
+      "全筑股份",
+      "兴业科技",
+      "兴森科技",
+      "华之杰",
+      "华工科技",
+      "君逸数码",
+      "国机精工",
+      "大族激光",
+      "天源迪科",
+      "威派格",
+      "宏达高科",
+      "山鹰国际",
+      "弘讯科技",
+      "拓维信息",
+      "新洁能",
+      "新疆火炬",
+      "易德龙",
+      "昭衍新药",
+      "永新光学",
+      "泰坦股份",
+      "洁美科技",
+      "神州数码",
+      "继峰股份",
+      "联诚精密",
+      "证通电子",
+      "钶锐锶",
+      "风华高科",
+      "飞龙股份"
+     ]
+    },
+    {
+     "date": "2026-11-30",
+     "eastmoney_count": 64,
+     "eastmoney_listed": true,
+     "ths_m": 57,
+     "ths_only": [
+      "三未信安",
+      "东山精密",
+      "兆丰股份",
+      "兆易创新",
+      "北特科技",
+      "恒而达",
+      "日盈电子",
+      "旭光电子",
+      "朗信电气",
+      "杰克科技",
+      "江海股份",
+      "深圳华强",
+      "立昂微",
+      "胜蓝股份",
+      "长飞光纤",
+      "雷迪克",
+      "飞亚达",
+      "骏亚科技",
+      "鹿山新材",
+      "鼎智科技"
+     ],
+     "eastmoney_only": [
+      "三佳科技",
+      "三晖电气",
+      "中电鑫龙",
+      "九阳股份",
+      "全筑股份",
+      "兴森科技",
+      "华工科技",
+      "国机精工",
+      "大族激光",
+      "天源迪科",
+      "威派格",
+      "山东威达",
+      "恒为科技",
+      "拓维信息",
+      "新坐标",
+      "新疆火炬",
+      "永新光学",
+      "永达股份",
+      "神州数码",
+      "福龙马",
+      "科力尔",
+      "科森科技",
+      "证通电子",
+      "钶锐锶",
+      "锋龙股份",
+      "顺景科技",
+      "飞龙股份"
+     ]
+    },
+    {
+     "date": "2026-12-02",
+     "eastmoney_count": 16,
+     "eastmoney_listed": true,
+     "ths_m": 10,
+     "ths_only": [
+      "上海沿浦",
+      "新亚制程",
+      "深圳华强",
+      "长飞光纤",
+      "骏亚科技",
+      "鹿山新材"
+     ],
+     "eastmoney_only": [
+      "东方嘉盛",
+      "中威电子",
+      "佳都科技",
+      "兴森科技",
+      "北矿科技",
+      "华工科技",
+      "山东威达",
+      "恒为科技",
+      "拓维信息",
+      "新疆火炬",
+      "神州数码",
+      "证通电子"
+     ]
+    },
+    {
+     "date": "2026-12-03",
+     "eastmoney_count": 11,
+     "eastmoney_listed": true,
+     "ths_m": 7,
+     "ths_only": [
+      "三未信安",
+      "启明信息",
+      "新亚制程",
+      "深圳华强"
+     ],
+     "eastmoney_only": [
+      "国机精工",
+      "壶化股份",
+      "建设工业",
+      "昆船智能",
+      "易普力",
+      "欧克科技",
+      "江南化工",
+      "绿能慧充"
+     ]
+    },
+    {
+     "date": "2026-12-04",
+     "eastmoney_count": 6,
+     "eastmoney_listed": true,
+     "ths_m": 3,
+     "ths_only": [
+      "三未信安"
+     ],
+     "eastmoney_only": [
+      "东方嘉盛",
+      "中电鑫龙",
+      "山东威达",
+      "江南化工"
+     ]
+    },
+    {
+     "date": "2026-12-07",
+     "eastmoney_count": 8,
+     "eastmoney_listed": true,
+     "ths_m": 5,
+     "ths_only": [
+      "恒而达",
+      "深圳华强"
+     ],
+     "eastmoney_only": [
+      "华翔股份",
+      "天元智能",
+      "新坐标",
+      "新疆火炬",
+      "昆船智能"
+     ]
+    },
+    {
+     "date": "2026-12-08",
+     "eastmoney_count": 19,
+     "eastmoney_listed": true,
+     "ths_m": 18,
+     "ths_only": [
+      "三联锻造",
+      "兆丰股份",
+      "北特科技",
+      "华辰装备",
+      "士兰微",
+      "风语筑",
+      "鹿山新材"
+     ],
+     "eastmoney_only": [
+      "华翔股份",
+      "天元智能",
+      "新坐标",
+      "新疆火炬",
+      "欧克科技",
+      "瑞鹄模具",
+      "襄阳轴承",
+      "银宝山新"
+     ]
+    },
+    {
+     "date": "2026-12-09",
+     "eastmoney_count": 14,
+     "eastmoney_listed": true,
+     "ths_m": 9,
+     "ths_only": [],
+     "eastmoney_only": [
+      "东方嘉盛",
+      "大豪科技",
+      "快克智能",
+      "新坐标",
+      "银宝山新"
+     ]
+    },
+    {
+     "date": "2026-12-10",
+     "eastmoney_count": 6,
+     "eastmoney_listed": true,
+     "ths_m": 6,
+     "ths_only": [
+      "云南旅游",
+      "天娱数科",
+      "春秋电子"
+     ],
+     "eastmoney_only": [
+      "北纬科技",
+      "快克智能",
+      "银宝山新"
+     ]
+    }
+   ]
+  },
+  {
+   "concept": "旅游概念",
+   "theme": "旅游",
+   "n_members": 146,
+   "wide": false,
+   "records": [
+    {
+     "date": "2026-11-27",
+     "has_data": true,
+     "market_total": 304,
+     "m": 5,
+     "n": 146,
+     "c": 0.034247,
+     "a": 0.016447,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 3.42% < 5%",
+     "matched_names": [
+      "东华软件",
+      "豪尔赛",
+      "宏景科技",
+      "京投发展",
+      "灵动股份"
+     ],
+     "wide": false,
+     "following": [
+      "2026-11-30",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+     ],
+     "following_with_data": [
+      "2026-11-30",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+     ],
+     "complete": true,
+     "max_next_m": 3,
+     "max_next_date": "2026-12-02",
+     "next_m": 2,
+     "next_date": "2026-11-30"
+    },
+    {
+     "date": "2026-11-30",
+     "has_data": true,
+     "market_total": 226,
+     "m": 2,
+     "n": 146,
+     "c": 0.013699,
+     "a": 0.00885,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 1.37% < 5%",
+     "matched_names": [
+      "凡拓数创",
+      "灵动股份"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08"
+     ],
+     "following_with_data": [
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08"
+     ],
+     "complete": true,
+     "max_next_m": 3,
+     "max_next_date": "2026-12-02",
+     "next_m": 3,
+     "next_date": "2026-12-02"
+    },
+    {
+     "date": "2026-12-01",
+     "has_data": false
+    },
+    {
+     "date": "2026-12-02",
+     "has_data": true,
+     "market_total": 85,
+     "m": 3,
+     "n": 146,
+     "c": 0.020548,
+     "a": 0.035294,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 2.05% < 5%",
+     "matched_names": [
+      "东华软件",
+      "大众交通",
+      "天润科技"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09"
+     ],
+     "following_with_data": [
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09"
+     ],
+     "complete": true,
+     "max_next_m": 4,
+     "max_next_date": "2026-12-09",
+     "next_m": 1,
+     "next_date": "2026-12-03"
+    },
+    {
+     "date": "2026-12-03",
+     "has_data": true,
+     "market_total": 88,
+     "m": 1,
+     "n": 146,
+     "c": 0.006849,
+     "a": 0.011364,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 0.68% < 5%",
+     "matched_names": [
+      "东华软件"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": true,
+     "max_next_m": 7,
+     "max_next_date": "2026-12-10",
+     "next_m": 1,
+     "next_date": "2026-12-04"
+    },
+    {
+     "date": "2026-12-04",
+     "has_data": true,
+     "market_total": 37,
+     "m": 1,
+     "n": 146,
+     "c": 0.006849,
+     "a": 0.027027,
+     "a_comparable": false,
+     "level": "none",
+     "reason": "概念内涨停率 0.68% < 5%",
+     "matched_names": [
+      "华升股份"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 7,
+     "max_next_date": "2026-12-10",
+     "next_m": 0,
+     "next_date": "2026-12-07"
+    },
+    {
+     "date": "2026-12-07",
+     "has_data": true,
+     "market_total": 51,
+     "m": 0,
+     "n": 146,
+     "c": 0.0,
+     "a": 0.0,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 0.00% < 5%",
+     "matched_names": [],
+     "wide": false,
+     "following": [
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 7,
+     "max_next_date": "2026-12-10",
+     "next_m": 2,
+     "next_date": "2026-12-08"
+    },
+    {
+     "date": "2026-12-08",
+     "has_data": true,
+     "market_total": 108,
+     "m": 2,
+     "n": 146,
+     "c": 0.013699,
+     "a": 0.018519,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 1.37% < 5%",
+     "matched_names": [
+      "风语筑",
+      "海天瑞声"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 7,
+     "max_next_date": "2026-12-10",
+     "next_m": 4,
+     "next_date": "2026-12-09"
+    },
+    {
+     "date": "2026-12-09",
+     "has_data": true,
+     "market_total": 53,
+     "m": 4,
+     "n": 146,
+     "c": 0.027397,
+     "a": 0.075472,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 2.74% < 5%",
+     "matched_names": [
+      "平潭发展",
+      "峨眉山Ａ",
+      "西藏旅游",
+      "灵动股份"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 7,
+     "max_next_date": "2026-12-10",
+     "next_m": 7,
+     "next_date": "2026-12-10"
+    },
+    {
+     "date": "2026-12-10",
+     "has_data": true,
+     "market_total": 59,
+     "m": 7,
+     "n": 146,
+     "c": 0.047945,
+     "a": 0.118644,
+     "a_comparable": true,
+     "level": "none",
+     "reason": "概念内涨停率 4.79% < 5%",
+     "matched_names": [
+      "张家界",
+      "峨眉山Ａ",
+      "桂林旅游",
+      "云南旅游",
+      "西域旅游",
+      "舍得酒业",
+      "西藏旅游"
+     ],
+     "wide": false,
+     "following": [],
+     "following_with_data": [],
+     "complete": false,
+     "max_next_m": null,
+     "max_next_date": null,
+     "next_m": null,
+     "next_date": null
+    }
+   ],
+   "eastmoney_compare": [
+    {
+     "date": "2026-11-27",
+     "eastmoney_count": 0,
+     "eastmoney_listed": false,
+     "ths_m": 5,
+     "ths_only": [
+      "东华软件",
+      "京投发展",
+      "宏景科技",
+      "灵动股份",
+      "豪尔赛"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-11-30",
+     "eastmoney_count": 0,
+     "eastmoney_listed": false,
+     "ths_m": 2,
+     "ths_only": [
+      "凡拓数创",
+      "灵动股份"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-02",
+     "eastmoney_count": 0,
+     "eastmoney_listed": false,
+     "ths_m": 3,
+     "ths_only": [
+      "东华软件",
+      "大众交通",
+      "天润科技"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-03",
+     "eastmoney_count": 0,
+     "eastmoney_listed": false,
+     "ths_m": 1,
+     "ths_only": [
+      "东华软件"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-04",
+     "eastmoney_count": 0,
+     "eastmoney_listed": false,
+     "ths_m": 1,
+     "ths_only": [
+      "华升股份"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-07",
+     "eastmoney_count": 0,
+     "eastmoney_listed": false,
+     "ths_m": 0,
+     "ths_only": [],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-08",
+     "eastmoney_count": 0,
+     "eastmoney_listed": false,
+     "ths_m": 2,
+     "ths_only": [
+      "海天瑞声",
+      "风语筑"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-09",
+     "eastmoney_count": 0,
+     "eastmoney_listed": false,
+     "ths_m": 4,
+     "ths_only": [
+      "峨眉山Ａ",
+      "平潭发展",
+      "灵动股份",
+      "西藏旅游"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-10",
+     "eastmoney_count": 0,
+     "eastmoney_listed": false,
+     "ths_m": 7,
+     "ths_only": [
+      "云南旅游",
+      "峨眉山Ａ",
+      "张家界",
+      "桂林旅游",
+      "舍得酒业",
+      "西域旅游",
+      "西藏旅游"
+     ],
+     "eastmoney_only": []
+    }
+   ]
+  },
+  {
+   "concept": "量子科技",
+   "theme": "量子科技",
+   "n_members": 117,
+   "wide": false,
+   "records": [
+    {
+     "date": "2026-11-27",
+     "has_data": true,
+     "market_total": 304,
+     "m": 10,
+     "n": 117,
+     "c": 0.08547,
+     "a": 0.032895,
+     "a_comparable": true,
+     "level": "watch",
+     "reason": "概念内涨停率 8.55% 在 5%~10% 之间",
+     "matched_names": [
+      "华工科技",
+      "科华数据",
+      "东方中科",
+      "润建股份",
+      "楚天龙",
+      "ST科蓝",
+      "亨通光电",
+      "长飞光纤",
+      "中科曙光",
+      "艾融软件"
+     ],
+     "wide": false,
+     "following": [
+      "2026-11-30",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+     ],
+     "following_with_data": [
+      "2026-11-30",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+     ],
+     "complete": true,
+     "max_next_m": 16,
+     "max_next_date": "2026-12-03",
+     "next_m": 12,
+     "next_date": "2026-11-30"
+    },
+    {
+     "date": "2026-11-30",
+     "has_data": true,
+     "market_total": 226,
+     "m": 12,
+     "n": 117,
+     "c": 0.102564,
+     "a": 0.053097,
+     "a_comparable": true,
+     "level": "resonance",
+     "reason": "概念内涨停率 10.26% ≥ 10% 且 12 家 ≥ 8",
+     "matched_names": [
+      "华工科技",
+      "电科网安",
+      "光迅科技",
+      "润建股份",
+      "吉大正元",
+      "ST科蓝",
+      "天通股份",
+      "亨通光电",
+      "长飞光纤",
+      "格尔软件",
+      "腾景科技",
+      "三未信安"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08"
+     ],
+     "following_with_data": [
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08"
+     ],
+     "complete": true,
+     "max_next_m": 16,
+     "max_next_date": "2026-12-03",
+     "next_m": 8,
+     "next_date": "2026-12-02"
+    },
+    {
+     "date": "2026-12-01",
+     "has_data": false
+    },
+    {
+     "date": "2026-12-02",
+     "has_data": true,
+     "market_total": 85,
+     "m": 8,
+     "n": 117,
+     "c": 0.068376,
+     "a": 0.094118,
+     "a_comparable": true,
+     "level": "watch",
+     "reason": "概念内涨停率 6.84% 在 5%~10% 之间",
+     "matched_names": [
+      "华工科技",
+      "光迅科技",
+      "启明星辰",
+      "先锋电子",
+      "大唐电信",
+      "长飞光纤",
+      "格尔软件",
+      "山石网科"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09"
+     ],
+     "following_with_data": [
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09"
+     ],
+     "complete": true,
+     "max_next_m": 16,
+     "max_next_date": "2026-12-03",
+     "next_m": 16,
+     "next_date": "2026-12-03"
+    },
+    {
+     "date": "2026-12-03",
+     "has_data": true,
+     "market_total": 88,
+     "m": 16,
+     "n": 117,
+     "c": 0.136752,
+     "a": 0.181818,
+     "a_comparable": true,
+     "level": "resonance",
+     "reason": "概念内涨停率 13.68% ≥ 10% 且 16 家 ≥ 8",
+     "matched_names": [
+      "神州信息",
+      "东信和平",
+      "星光股份",
+      "恒宝股份",
+      "电科网安",
+      "先锋电子",
+      "吉大正元",
+      "楚天龙",
+      "科大国创",
+      "大唐电信",
+      "格尔软件",
+      "国盾量子",
+      "山石网科",
+      "纬德信息",
+      "三未信安",
+      "盛邦安全"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": true,
+     "max_next_m": 12,
+     "max_next_date": "2026-12-04",
+     "next_m": 12,
+     "next_date": "2026-12-04"
+    },
+    {
+     "date": "2026-12-04",
+     "has_data": true,
+     "market_total": 37,
+     "m": 12,
+     "n": 117,
+     "c": 0.102564,
+     "a": 0.324324,
+     "a_comparable": false,
+     "level": "resonance",
+     "reason": "概念内涨停率 10.26% ≥ 10% 且 12 家 ≥ 8",
+     "matched_names": [
+      "中国长城",
+      "长虹美菱",
+      "神州信息",
+      "电科网安",
+      "浙江东方",
+      "大唐电信",
+      "信雅达",
+      "华立股份",
+      "格尔软件",
+      "兴图新科",
+      "三未信安",
+      "成都华微"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 12,
+     "max_next_date": "2026-12-09",
+     "next_m": 6,
+     "next_date": "2026-12-07"
+    },
+    {
+     "date": "2026-12-07",
+     "has_data": true,
+     "market_total": 51,
+     "m": 6,
+     "n": 117,
+     "c": 0.051282,
+     "a": 0.117647,
+     "a_comparable": true,
+     "level": "watch",
+     "reason": "概念内涨停率 5.13% 在 5%~10% 之间",
+     "matched_names": [
+      "长虹美菱",
+      "神州信息",
+      "星光股份",
+      "电科网安",
+      "华立股份",
+      "格尔软件"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 12,
+     "max_next_date": "2026-12-09",
+     "next_m": 6,
+     "next_date": "2026-12-08"
+    },
+    {
+     "date": "2026-12-08",
+     "has_data": true,
+     "market_total": 108,
+     "m": 6,
+     "n": 117,
+     "c": 0.051282,
+     "a": 0.055556,
+     "a_comparable": true,
+     "level": "watch",
+     "reason": "概念内涨停率 5.13% 在 5%~10% 之间",
+     "matched_names": [
+      "长虹美菱",
+      "电科网安",
+      "东方中科",
+      "航天电子",
+      "华立股份",
+      "瑞斯康达"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-09",
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 12,
+     "max_next_date": "2026-12-09",
+     "next_m": 12,
+     "next_date": "2026-12-09"
+    },
+    {
+     "date": "2026-12-09",
+     "has_data": true,
+     "market_total": 53,
+     "m": 12,
+     "n": 117,
+     "c": 0.102564,
+     "a": 0.226415,
+     "a_comparable": true,
+     "level": "resonance",
+     "reason": "概念内涨停率 10.26% ≥ 10% 且 12 家 ≥ 8",
+     "matched_names": [
+      "中国长城",
+      "长虹美菱",
+      "神州信息",
+      "东信和平",
+      "星光股份",
+      "电科网安",
+      "吉大正元",
+      "飞天诚信",
+      "浙江东方",
+      "大唐电信",
+      "大豪科技",
+      "设计总院"
+     ],
+     "wide": false,
+     "following": [
+      "2026-12-10"
+     ],
+     "following_with_data": [
+      "2026-12-10"
+     ],
+     "complete": false,
+     "max_next_m": 6,
+     "max_next_date": "2026-12-10",
+     "next_m": 6,
+     "next_date": "2026-12-10"
+    },
+    {
+     "date": "2026-12-10",
+     "has_data": true,
+     "market_total": 59,
+     "m": 6,
+     "n": 117,
+     "c": 0.051282,
+     "a": 0.101695,
+     "a_comparable": true,
+     "level": "watch",
+     "reason": "概念内涨停率 5.13% 在 5%~10% 之间",
+     "matched_names": [
+      "东信和平",
+      "恒宝股份",
+      "声迅股份",
+      "电子城",
+      "设计总院",
+      "盛邦安全"
+     ],
+     "wide": false,
+     "following": [],
+     "following_with_data": [],
+     "complete": false,
+     "max_next_m": null,
+     "max_next_date": null,
+     "next_m": null,
+     "next_date": null
+    }
+   ],
+   "eastmoney_compare": [
+    {
+     "date": "2026-11-27",
+     "eastmoney_count": 7,
+     "eastmoney_listed": true,
+     "ths_m": 10,
+     "ths_only": [
+      "ST科蓝",
+      "中科曙光",
+      "润建股份",
+      "艾融软件",
+      "长飞光纤"
+     ],
+     "eastmoney_only": [
+      "张江高科",
+      "电科数字"
+     ]
+    },
+    {
+     "date": "2026-11-30",
+     "eastmoney_count": 10,
+     "eastmoney_listed": true,
+     "ths_m": 12,
+     "ths_only": [
+      "ST科蓝",
+      "润建股份",
+      "长飞光纤"
+     ],
+     "eastmoney_only": [
+      "福晶科技"
+     ]
+    },
+    {
+     "date": "2026-12-02",
+     "eastmoney_count": 4,
+     "eastmoney_listed": true,
+     "ths_m": 8,
+     "ths_only": [
+      "先锋电子",
+      "大唐电信",
+      "山石网科",
+      "长飞光纤"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-03",
+     "eastmoney_count": 12,
+     "eastmoney_listed": true,
+     "ths_m": 16,
+     "ths_only": [
+      "东信和平",
+      "先锋电子",
+      "大唐电信",
+      "山石网科"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-04",
+     "eastmoney_count": 9,
+     "eastmoney_listed": true,
+     "ths_m": 12,
+     "ths_only": [
+      "兴图新科",
+      "华立股份",
+      "大唐电信",
+      "长虹美菱"
+     ],
+     "eastmoney_only": [
+      "张江高科"
+     ]
+    },
+    {
+     "date": "2026-12-07",
+     "eastmoney_count": 4,
+     "eastmoney_listed": true,
+     "ths_m": 6,
+     "ths_only": [
+      "华立股份",
+      "长虹美菱"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-08",
+     "eastmoney_count": 4,
+     "eastmoney_listed": true,
+     "ths_m": 6,
+     "ths_only": [
+      "华立股份",
+      "长虹美菱"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-09",
+     "eastmoney_count": 7,
+     "eastmoney_listed": true,
+     "ths_m": 12,
+     "ths_only": [
+      "东信和平",
+      "大唐电信",
+      "设计总院",
+      "长虹美菱",
+      "飞天诚信"
+     ],
+     "eastmoney_only": []
+    },
+    {
+     "date": "2026-12-10",
+     "eastmoney_count": 4,
+     "eastmoney_listed": true,
+     "ths_m": 6,
+     "ths_only": [
+      "东信和平",
+      "设计总院"
+     ],
+     "eastmoney_only": []
+    }
+   ]
+  }
+ ],
+ "summary": [
+  {
+   "concept": "旅游概念",
+   "n_members": 146,
+   "resonance_days": 0,
+   "hit": 0,
+   "false_alarm": 0,
+   "none_days": 4,
+   "miss": 0,
+   "hit_rate": null,
+   "false_rate": null,
+   "miss_rate": 0.0
+  },
+  {
+   "concept": "量子科技",
+   "n_members": 117,
+   "resonance_days": 2,
+   "hit": 2,
+   "false_alarm": 0,
+   "none_days": 0,
+   "miss": 0,
+   "hit_rate": 1.0,
+   "false_rate": 0.0,
+   "miss_rate": null
+  }
+ ]
+}

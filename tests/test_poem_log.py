@@ -119,4 +119,53 @@ def test_the_fallback_carries_the_days_market_facts(post_market):
 def test_no_facts_and_no_read_means_no_poem(post_market):
     """盘面与研判都没有时不发：此时挑任何一首都是「不顾盘面给一首」。"""
     assert post_market._poem_only_body({}, {}, {"kpi": {"date": "2026-12-10"}}) is None
-    assert post_market._poem_only_body({}, {}, {}) is None
+    assert post_market._poem_only_body({}, {}, {}) is None
+
+
+def test_swap_merges_only_the_poem_fields(post_market):
+    """换诗只并入诗的四项：正文四段、明日关注、回检不能被清掉。
+
+    2026-12-11 之前这里是 ``read = read3``，而 read3 来自只问诗的短请求，
+    sections / focus / watchlist 全为空——补诗成功等于把整篇正文清空。
+    """
+    read = {
+        "poem": "",
+        "poem_from": "",
+        "poem_year": "",
+        "poem_by": "",
+        "headline": "缩量分化",
+        "sections": [{"h": "盘面总结", "p": "沪指微跌"}],
+        "watch": [{"if": "明天早盘封板回到 40 家", "then": "题材延续"}],
+        "watchlist": [{"theme": "量子科技", "stocks": [{"name": "电科网安"}]}],
+        "focus": {"主线": [{"theme": "量子科技", "stocks": [{"name": "电科网安"}]}]},
+    }
+    swapped = post_market._merge_poem(
+        read,
+        {
+            "poem": "无边落木萧萧下，不尽长江滚滚来。",
+            "poem_from": "《登高》",
+            "poem_year": "767年",
+            "poem_by": "杜甫（唐）",
+        },
+    )
+    assert swapped["poem_from"] == "《登高》"
+    assert swapped["poem_year"] == "767年"
+    assert swapped["sections"] == read["sections"]
+    assert swapped["watch"] == read["watch"]
+    assert swapped["watchlist"] == read["watchlist"]
+    assert swapped["focus"] == read["focus"]
+    assert swapped["headline"] == "缩量分化"
+
+
+def test_swap_with_empty_result_keeps_the_body(post_market):
+    """换诗仍失败时只清诗，正文照旧——页面少的是引子，不是四段。"""
+    read = {
+        "poem": "",
+        "sections": [{"h": "盘面总结", "p": "沪指微跌"}],
+        "focus": {"主线": []},
+    }
+    swapped = post_market._merge_poem(read, {})
+    assert swapped["poem"] == ""
+    assert swapped["poem_from"] == ""
+    assert swapped["sections"] == read["sections"]
+    assert swapped["focus"] == read["focus"]

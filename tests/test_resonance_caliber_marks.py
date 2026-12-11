@@ -60,7 +60,7 @@ def test_share_is_starred_when_market_too_small():
         }
     )
     assert "占当日已归类涨停 16.9%*" in html
-    assert "带 * 的占比：当日全市场涨停 38 家，家数偏少" in html
+    assert "带 * 的占比：当日已归类涨停 38 家，家数偏少" in html
     # 行业口径不能印成「占当日涨停」——分母不同
     assert "占当日涨停 16.9%" not in html
 
@@ -144,28 +144,43 @@ def test_title_without_full_name_is_flagged():
 def test_industry_share_carries_comparability_flag():
     from src.processing.theme_streak import compute_streaks
 
-    def _docs(market_total):
+    def _docs(classified, market_total):
+        """classified = _themes 合计（占比分母），market_total = kpi.limit_up。"""
         return [
             {"date": d, "kpi": {"limit_up": market_total,
-                                "_themes": [{"name": "芯片", "limit_up": 6}]},
+                                "_themes": [{"name": "芯片", "limit_up": 6},
+                                            {"name": "化工", "limit_up": classified - 6}]},
              "strength_all": []}
             for d in ("2026-12-08", "2026-12-09", "2026-12-10")
         ]
 
-    res = compute_streaks(
-        _docs(38), members_doc={"concepts": {}}, theme_map={}, limit_up_pools={}
-    )
-    row = [s for s in res["streaks"] if s["name"] == "芯片"][0]
+    def _chip(classified, market_total):
+        res = compute_streaks(
+            _docs(classified, market_total),
+            members_doc={"concepts": {}},
+            theme_map={},
+            limit_up_pools={},
+        )
+        return [s for s in res["streaks"] if s["name"] == "芯片"][0]
+
+    # 占比分母 38 < 40：不可比
+    row = _chip(38, 38)
     assert row["latest_market_total"] == 38
+    assert row["latest_classified_total"] == 38
     assert row["latest_share_comparable"] is False
 
-    # 59 家在 40 线之上，占比可跨日比较，不打星
-    res = compute_streaks(
-        _docs(59), members_doc={"concepts": {}}, theme_map={}, limit_up_pools={}
-    )
-    row = [s for s in res["streaks"] if s["name"] == "芯片"][0]
-    assert row["latest_market_total"] == 59
+    # 12-08 实况：kpi 108 但已归类只有 92。判据看 92（>=40 可比），
+    # 不是看 108——用 kpi 判会和页面上「占当日已归类涨停」的分母打架。
+    row = _chip(92, 108)
+    assert row["latest_market_total"] == 108
+    assert row["latest_classified_total"] == 92
     assert row["latest_share_comparable"] is True
+
+    # 反过来：kpi 很大但归类很少，仍按占比分母判不可比
+    row = _chip(38, 108)
+    assert row["latest_market_total"] == 108
+    assert row["latest_classified_total"] == 38
+    assert row["latest_share_comparable"] is False
 
 
 def test_theme_missing_on_latest_day_is_dropped():

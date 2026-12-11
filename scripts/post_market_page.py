@@ -873,9 +873,20 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         for r in (res.get("resonated") or []) + (res.get("strong_only") or [])
         if not r.get("latest_share_comparable")
     ]
+    # 星号讲的是「这个占比的分母偏小」，所以说明里的数必须是占比自己的分母
+    # （当日已归类涨停），不是全市场涨停——12-07 是 46 vs 51、12-08 是 92 vs 108，
+    # 印全市场数会和页面上「占当日已归类涨停」的分母打架。缺字段时回落旧值。
+    star_total = next(
+        (
+            r.get("latest_classified_total")
+            for r in starred
+            if r.get("latest_classified_total")
+        ),
+        None,
+    ) or market_total
     star_note = (
-        f"带 * 的占比：当日全市场涨停 {market_total} 家，家数偏少，不可跨日比较。"
-        if starred and market_total
+        f"带 * 的占比：当日已归类涨停 {star_total} 家，家数偏少，不可跨日比较。"
+        if starred and star_total
         else ""
     )
     if not res.get("news_available"):
