@@ -75,7 +75,7 @@
 | data/verify/ 首份样本 + 三组统计 | 未生成，目录不存在 | 实测 |
 | 晚报端到端真跑 | 从未真跑，from_high／题材闸门／fund_note／verify 四行日志无真实输出 | 无样本 |
 | 主营／行业一级闸门 | 已定稿（四档、主导行业 50%/3），2026-12-05 已接入早报选股流程，影子模式只记不拦 | §18、§19、docs/HANDOFF_GATE.md |
-| 推荐票六字段落盘 | 已闭环，已有 net_pct_fmcap／seat_kind／turnover／vol_ratio／vol_today／vol_ma20／vol_vs_ma20／seat_buy_pct，2026-12-04 实测六项齐（000158 量 515.1 万手、20 日均量 78.6 万手、倍数 6.55、席位占比 2.78%） | 对照要求 |
+| 推荐票六字段落盘 | **2026-12-11 更正：原记「已闭环」不成立。** 当时样本 000158 是龙虎榜票，四个字段一律从 lhb 条目取，非上榜票全空——12-11 的 12 只推荐票里 7 只四项全空，12-10 是 19 只里 6 只有值，同一模式。现按两类口径回填：行情类（turnover／vol_ratio／vol_vs_ma20）与业绩类（rev_yoy／profit_yoy／gross_margin）对每只推荐票都有，龙虎榜类（net／net_pct_fmcap／seat_kind／seat_buy_pct）只给上榜票、未上榜写 null 并标 lhb_listed=false（`bab0106`）。**待下一份晚报实测复验** | 对照要求、ACCEPT_2026-12-11 偏差 2 |
 | data/focus_themes/<date>.json | 已完成 0646342，C1／C6 的数据基础 | 见第 7 节 |
 
 ## 6. 未闭环单列
