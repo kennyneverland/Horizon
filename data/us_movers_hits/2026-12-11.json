@@ -8,27 +8,7 @@
       "in_window": 5,
       "kept": 2
     },
-    "IQ": {
-      "recalled": 5,
-      "in_window": 5,
-      "kept": 2
-    },
-    "XPEV": {
-      "recalled": 5,
-      "in_window": 5,
-      "kept": 2
-    },
     "Symbotic": {
-      "recalled": 5,
-      "in_window": 5,
-      "kept": 2
-    },
-    "Strategy": {
-      "recalled": 5,
-      "in_window": 5,
-      "kept": 2
-    },
-    "NIO": {
       "recalled": 5,
       "in_window": 5,
       "kept": 2
@@ -38,7 +18,27 @@
       "in_window": 5,
       "kept": 2
     },
-    "Coinbase Global": {
+    "SMR": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Applied Materials": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Entegris": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Sandisk": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Strategy": {
       "recalled": 5,
       "in_window": 5,
       "kept": 2
