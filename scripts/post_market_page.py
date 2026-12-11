@@ -956,7 +956,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
 
 
 def _lhb_html(payload: Dict[str, Any]) -> str:
-    """龙虎榜净买额前 15，每只票后面挂它倒查出来的题材。
+    """站点给的净买额前 15 只（本地已按净买/流通市值重排），每只票后面挂题材。
 
     The board is the one place a name appears with no theme attached: the site
     explains why a stock was disclosed (a 7% move, a 20% turnover), never what it
@@ -994,7 +994,7 @@ def _lhb_html(payload: Dict[str, Any]) -> str:
         )
     return (
         "<h2>龙虎榜 · 题材归属</h2>"
-        "<p class='hint'>净买额前 15</p>"
+        "<p class='hint'>按净买 / 流通市值从高到低；样本是站点给出的净买额前 15 只</p>"
         "<table><colgroup><col><col style='width:66px'><col style='width:78px'></colgroup>"
         "<thead><tr><th>个股 / 所属题材</th><th>涨跌</th><th>净额</th></tr></thead>"
         "<tbody>" + "".join(rows) + "</tbody></table>"
