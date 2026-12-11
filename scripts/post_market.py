@@ -6750,7 +6750,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         # 上面那段统一打印在 ledger 之前，这里追加的永远看不到。
         # 台账静默失败过三个交易日（12-04 起），必须当场吐出来。
         print(f"source failed: ledger: {exc}", file=sys.stderr)
-    # 昨日晚报核验块：台账回填刚写完，立刻读出来交给页面。
+    # 昨日推荐兑现块：台账回填刚写完，立刻读出来交给页面。
     # 读不到（前一天没跑晚报、或今天没回填）就整块不印，日志里留一行。
     try:
         payload["prior_result"] = _prior_result(payload, date)

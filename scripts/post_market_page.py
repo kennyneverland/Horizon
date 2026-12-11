@@ -1202,41 +1202,39 @@ def _recap_html(read: Dict[str, Any]) -> str:
 
 
 def _prior_result_html(payload: Dict[str, Any]) -> str:
-    """昨日晚报核验：前一晚写下的三类判断，今天兑现了几条、没兑现的错在哪。
+    """昨日推荐兑现：前一晚点的三类题材，今天兑现了几条、没兑现的错在哪。
 
     与上面「昨日观点回检」分工不同：那一段核的是晚报写下的条件式观察点
-    （如果……则……），这一段核的是三类推荐本身——题材进没进主线追踪、成员有没有
-    涨停。数字全部来自台账回填，这一段不重新判断，也不重新取数；取不到就不印。
+    （如果……则……），这一段核的是三类题材推荐本身——题材进没进主线追踪、
+    成员有没有涨停。数字全部来自台账回填，这一段不重新判断，也不重新取数；
+    取不到就不印。
     """
     data = payload.get("prior_result") or {}
     if not isinstance(data, dict) or not data or not data.get("total"):
         return ""
-    buckets = data.get("buckets") or {}
-    bits = []
-    for name in ("主线", "活跃", "潜伏"):
-        cell = buckets.get(name) or {}
-        if cell.get("total"):
-            bits.append(f"{name} {cell.get('hit', 0)}/{cell['total']}")
-    if not bits:
-        return ""
-
-    src_date = str(data.get("source_date") or "")
-    head = f"{src_date[5:]} 晚报三类" if len(src_date) >= 10 else "前一日晚报三类"
-    # 台账总条数 = 有样本的条数 + 今天无法判定的条数。只印「合计 4/4」等于把分母
-    # 缩到有样本那几条，读者数不出台账一共几条（2026-12-11 验收偏差 5）。
-    no_sample = [v for v in data.get("no_sample") or [] if isinstance(v, dict)]
     try:
         judged_total = int(data.get("total") or 0)
     except (TypeError, ValueError):
         judged_total = 0
+    try:
+        hit_total = int(data.get("hit") or 0)
+    except (TypeError, ValueError):
+        hit_total = 0
+    no_sample = [v for v in data.get("no_sample") or [] if isinstance(v, dict)]
+    if not judged_total and not no_sample:
+        return ""
+    # 分母是台账全部条数，不是「今天能验证的那几条」：只印「4/4」读者会当成全中，
+    # 实际还有 5 条根本没验证（2026-12-11 用户反馈：整块看不懂）。
     ledger_total = judged_total + len(no_sample)
-    line = (
-        f"<p><b>{_esc(head)}</b> —— {' · '.join(bits)}，"
-        f"合计 {data.get('hit', 0)}/{data.get('total')}"
-    )
+
+    src_date = str(data.get("source_date") or "")
+    head = f"{src_date[5:]} 晚报" if len(src_date) >= 10 else "前一晚晚报"
+    line = f"<p><b>{_esc(head)}</b> 推荐 {ledger_total} 条题材，今天 {judged_total} 条能验证"
+    if judged_total:
+        line += "，全部成立" if hit_total >= judged_total else f"，{hit_total} 条成立"
     if no_sample:
-        line += f"；台账共 {ledger_total} 条，其中 {len(no_sample)} 条今天无法判定"
-    parts = [line + "</p>"]
+        line += f"；另 {len(no_sample)} 条今天盘面上没出现"
+    parts = [line + "。</p>"]
 
     miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
     if miss:
@@ -1249,7 +1247,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             sector_pct = v.get("sector_pct")
             if sector_pct is not None:
                 try:
-                    tail.append(f"今日板块 {float(sector_pct):+.1f}%")
+                    tail.append(f"今天板块 {float(sector_pct):+.1f}%")
                 except (TypeError, ValueError):
                     pass
             stocks = []
@@ -1265,17 +1263,18 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             theme = _esc(str(v.get("theme") or ""))
             rows.append(f"<b>{theme}</b>（{'，'.join(tail)}）" if tail else f"<b>{theme}</b>")
         more = f"，另有 {len(miss) - 4} 条" if len(miss) > 4 else ""
-        parts.append(f"<p><b>没走出来</b>：{'；'.join(rows)}{more}</p>")
+        parts.append(f"<p><b>没兑现</b>：{'；'.join(rows)}{more}</p>")
 
     if no_sample:
-        names = "、".join(_esc(str(v.get("theme") or "")) for v in no_sample[:4])
-        # 第 5 条起原先静默丢掉：读者看到 4 个名字，以为就这 4 条。
-        more = f"，另有 {len(no_sample) - 4} 条" if len(no_sample) > 4 else ""
+        # 全部点名，不再「另有 N 条」：12-11 验收偏差 5 就是第 5 条被截断后没影了。
+        names = "、".join(_esc(str(v.get("theme") or "")) for v in no_sample)
+        # 「无法验证」不是「判断错了」：题材名今天既没进主线追踪、也不在题材明细里，
+        # 是盘面没给出可核对的对象。这句必须写出来，否则读者会把两者混成一件事。
         parts.append(
-            f"<p><b>今天对不上</b>：{names}{more}"
-            "（今天的数据里没有这条线，不计入分母）</p>"
+            f"<p><b>今天无法验证</b>：{names}。"
+            "这几条不是判断错了，是今天盘面上没有可核对的对象。</p>"
         )
-    return f"<h2>昨日晚报核验</h2><div class='read'>{''.join(parts)}</div>"
+    return f"<h2>昨日推荐兑现</h2><div class='read'>{''.join(parts)}</div>"
 
 
 def _next_day_block(payload: Dict[str, Any], read: Any) -> str:

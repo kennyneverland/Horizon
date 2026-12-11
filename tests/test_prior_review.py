@@ -106,7 +106,7 @@ def test_recap_is_empty_without_review():
     assert _recap_html({"review": []}) == ""
 
 
-# --- 昨日晚报核验（P0-5 A 期）：三类判断的结论，次日晚报印出来 -------------
+# --- 昨日推荐兑现（P0-5 A 期）：三类判断的结论，次日晚报印出来 -------------
 
 
 def _ledger_entry(checked_on="2026-12-10", legacy=False):
@@ -207,8 +207,13 @@ def test_prior_result_html_renders_numbers():
             }
         }
     )
-    assert "昨日晚报核验" in html
-    assert "主线 3/3" in html and "4/6" in html
+    assert "昨日推荐兑现" in html
+    # 分母是台账全量（6 条有样本 + 1 条没样本），不是「今天能验证的 6 条」。
+    assert "推荐 7 条题材" in html
+    assert "今天 6 条能验证" in html
+    assert "4 条成立" in html
+    assert "另 1 条今天盘面上没出现" in html
+    assert "无法判断" not in html
     assert "信创" in html and "前排股不出现大幅低开" in html
     assert "龙虎榜净买入" in html
 
@@ -217,6 +222,7 @@ def test_prior_result_html_is_empty_without_data():
     assert _prior_result_html({}) == ""
     assert _prior_result_html({"prior_result": {}}) == ""
     assert _prior_result_html({"prior_result": {"total": 0}}) == ""
+
 
 def test_prior_result_html_counts_whole_ledger():
     """台账 9 条 = 4 条有样本 + 5 条无法判定，头条要把 9 与 5 都写出来。
@@ -241,14 +247,20 @@ def test_prior_result_html_counts_whole_ledger():
             }
         }
     )
-    assert "合计 4/4" in html
-    assert "台账共 9 条，其中 5 条今天无法判定" in html
-    # 第 5 条不能再被静默丢掉。
-    assert "另有 1 条" in html
+    assert "推荐 9 条题材" in html
+    assert "今天 4 条能验证" in html
+    assert "全部成立" in html
+    assert "另 5 条今天盘面上没出现" in html
+    # 第 5 条要单独点名，不能只写「另有 1 条」。
+    assert "一带一路" in html
+    assert "另有" not in html
+    assert "不是判断错了" in html
+    # 读者看不懂的统计词与内部叫法都不许出现。
+    assert "分母" not in html and "台账" not in html and "三类" not in html
 
 
 def test_prior_result_html_no_extra_hint_when_all_fit():
-    """4 条以内不写「另有」，也不写无法判定那半句。"""
+    """全部有样本时，不写「另有」，也不写无法验证那半句。"""
     html = _prior_result_html(
         {
             "prior_result": {
@@ -262,4 +274,6 @@ def test_prior_result_html_no_extra_hint_when_all_fit():
         }
     )
     assert "另有" not in html
-    assert "无法判定" not in html
+    assert "无法判断" not in html
+    assert "无法验证" not in html
+    assert "全部成立" in html
