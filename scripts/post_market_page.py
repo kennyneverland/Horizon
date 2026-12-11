@@ -1266,7 +1266,9 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             theme = _esc(str(v.get("theme") or ""))
             why = _plain(v.get("why"))
             rows.append(f"<b>{theme}</b>（{why}）" if why else f"<b>{theme}</b>")
-        parts.append(f"<p><b>兑现</b>：{'；'.join(rows)}</p>")
+        # 段首带上条数（12-12 用户两次以为兑现清单没了）：头条说「4 个能看出结果」，
+        # 这一段就该从「兑现 4 个」起头，读者一眼知道名单在下面、条数对得上。
+        parts.append(f"<p><b>兑现 {len(hits)} 个</b>：{'；'.join(rows)}</p>")
 
     miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
     if miss:

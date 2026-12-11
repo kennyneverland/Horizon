@@ -263,6 +263,8 @@ def test_prior_result_html_counts_whole_ledger():
     for theme in ("芯片", "旅游", "数字经济(量子科技)", "机器人概念"):
         assert theme in html, theme
     assert "进主线追踪 6 家涨停" in html
+    # 段首写明条数，与头条的「4 个能看出结果」对上（12-12 加）。
+    assert "兑现 4 个" in html
     # 第 5 条不能再被静默丢掉，也不许出现「另有」。
     assert "另有" not in html
     # 结论与依据都写在头条那一句里，末段不再解释（12-11 用户裁定删掉）。
