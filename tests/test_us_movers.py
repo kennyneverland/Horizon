@@ -430,3 +430,34 @@ def test_an_empty_names_table_is_not_rebuilt_every_day():
     today = datetime.now(um.CST).strftime("%Y-%m-%d")
     doc = {"built_at": today, "nasdaq": ["a"], "nyse": ["b"], "names": {}}
     assert um._universe_fresh(doc) is True
+
+
+def test_china_leveraged_etfs_are_curated_not_dropped():
+    """YINN/YANG 是富时中国50三倍，2026-12-11 进「外盘重要ETF」块。
+
+    名字带 ETF 字样：必须先被 ETF_CODES 认下，否则会被指数 ETF 规则当一篮子踢掉；
+    也得进 CURATED，否则根本不会出现在请求的代码表里。
+    标的写清是富时中国50（在港上市的 50 只中资股），不简称成 A50。
+    """
+    for code, name in (
+        ("yinn", "三倍做多富时中国ETF"),
+        ("yang", "三倍做空富时中国ETF-Direxion"),
+    ):
+        assert code in um.ETF_CODES
+        assert code in um.CURATED
+        assert not um.is_index_etf(code, name)
+
+
+def test_china_leveraged_etfs_do_not_take_stock_slots():
+    """与 SOXL/SOXS 同规矩：单列在个股之后，不占个股名额。"""
+    rows = _rows(
+        yinn=("三倍做多富时中国ETF", -3.76),
+        yang=("三倍做空富时中国ETF-Direxion", +3.87),
+        nvda=("英伟达", -5.0),
+    )
+    out = um.rank_movers(rows, {})
+    kinds = {r["code"]: r["kind"] for r in out}
+    assert kinds["yinn"] == "etf" and kinds["yang"] == "etf"
+    assert kinds["nvda"] == "stock"
+    # ETF 排个股之后，自身按 |涨跌幅| 降序：yang 3.87 在 yinn 3.76 前
+    assert [r["code"] for r in out[1:]] == ["yang", "yinn"]

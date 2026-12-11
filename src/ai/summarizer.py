@@ -1113,7 +1113,7 @@ class DailySummarizer:
             if rows:
                 movers_line = _chunked_line(labels["overnight_map"], rows)
             if etf_bits:
-                etf_line = _chunked_line("半导体杠杆ETF", etf_bits)
+                etf_line = _chunked_line("外盘重要ETF", etf_bits)
 
         # 顺序按时间走：隔夜美股 → 个股映射 → 美东收盘那句注 → 今早亚太开盘。
         # 亚太压到最后，因为它是这一屏里唯一「正在发生」的数据，紧挨着正文更好找。

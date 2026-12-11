@@ -109,7 +109,7 @@ def is_index_etf(code: str, name: str = "") -> bool:
 # 它们自带 3 倍放大，半导体跌 4% 它就跌 12%，排在个股前面是必然的，
 # 但那不说明哪家公司出了事。印出来有用（能当 A 股半导体情绪的现成参照），
 # 占掉前 8 里两个位置就没用了。所以单列一行，不占异动名额。
-ETF_CODES: frozenset = frozenset({"soxl", "soxs"})
+ETF_CODES: frozenset = frozenset({"soxl", "soxs", "yinn", "yang"})
 
 # 手工精选池：市值不够大、但对 A 股映射意义大的票。
 # 费城半导体里进不了纳斯达克前 200 的中小票、半导体 ETF、几只热门中概。
@@ -121,6 +121,10 @@ CURATED: Tuple[str, ...] = (
     "sndk", "wdc", "stx", "arm", "crdo", "alab", "anet", "fn", "cohr",
     # 半导体 ETF（A 股半导体板块情绪的现成参照）
     "soxl", "soxs",
+    # 中国方向三倍杠杆（YINN/YANG）：标的是富时中国50（在港上市的 50 只中资股），
+    # 不是富时中国A50，也不是沪深300。2026-12-11 用户要求进「外盘重要ETF」块，
+    # 名称按新浪原文印，不改成「A50」这种会误导标的的简称。
+    "yinn", "yang",
     # 算力硬件
     "vrt", "smci", "dell",
     # 核电与新能源车
