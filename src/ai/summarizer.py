@@ -881,6 +881,19 @@ class DailySummarizer:
             except Exception as exc:  # noqa: BLE001 - 拿不到晚报不该拖垮早报
                 logger.warning("Next-day brief unavailable: %s", exc)
         nextday = await self._next_day_block(items, date) if language == "zh" else ""
+        # 第三句个股要等题材段才有题材与成员，所以在这里回填到隔夜块末尾。
+        # 顺序仍是「因子 → 映射 → 个股」，插在分隔线之前，不单起一段。
+        if language == "zh" and premarket:
+            stock_line = self._macro_stock_line(
+                (brief or {}).get("macro"), getattr(self, "_nextday_rows", None)
+            )
+            if stock_line:
+                trimmed = premarket.rstrip()
+                if trimmed.endswith("---"):
+                    body = trimmed[: trimmed.rfind("---")].rstrip()
+                    premarket = f"{body}\n\n{stock_line}\n\n---\n\n"
+                else:
+                    premarket = f"{trimmed}\n\n{stock_line}\n\n"
         # 前缀辅助内容（今日日历、开盘异动、今日建议关注题材）连续排在新闻正文
         # 之前，与五个板块之间用一条分隔线断开：它们回答「今天要注意什么」，
         # 板块回答「发生了什么」，读者先扫前者再进正文。
@@ -944,6 +957,9 @@ class DailySummarizer:
         # 那是「今天封没封」，与晚报来源日期不是一回事。
         result = next_day.cross(doc, themes, articles, today=date)
         rows = result.get("rows") or []
+        # 隔夜块先于题材段生成，个股那句要等这里才有料，所以把行留在实例上，
+        # 由 generate_summary 回填——不在 _overnight_block 里再拉一次晚报。
+        self._nextday_rows = rows
         if not rows:
             logger.info("Cross matrix: 晚报三类桶为空，跳过（早报题材 %d 个）", len(themes))
             return ""
@@ -1093,6 +1109,10 @@ class DailySummarizer:
             lines.append(macro_line)
         if macro_map:
             lines.append(macro_map)
+        # S1 紧跟传导句：它解释的是「费半为什么跌」，三只权重比指数更直观。
+        ai_line = self._ai_chain_line((brief or {}).get("ai_chain"))
+        if ai_line:
+            lines.append(ai_line)
 
         asia_line = self._asia_line(asia, labels, date)
         if not lines and not asia_line:
@@ -1107,6 +1127,10 @@ class DailySummarizer:
         # 所以这行给的是各市场今日的开盘价，是全天唯一当日的数据。
         if asia_line:
             lines.append(asia_line)
+            # S2 必须在亚太行之后：它引用的是那一行刚报的开盘价。
+            s2_line = self._s2_line(asia)
+            if s2_line:
+                lines.append(s2_line)
         return "\n\n".join(lines) + "\n\n---\n\n"
 
     # 因子 → A 股方向。写的是这条链条通常怎么传，不是今天的判断；
@@ -1128,9 +1152,36 @@ class DailySummarizer:
             "人民币走贬，出口链相对占优，航空与造纸承压",
             "人民币走强，航空与造纸受益，出口链承压",
         ),
+        # F1：长端利率是估值锚。券商按设计文档「只在成交额同步放大时才提」，
+        # 早报手上没有当日成交额，所以两句都不带券商，免得读者以为在推荐。
+        "us10y": (
+            "长端利率上行，高估值成长承压，银行与红利相对占优",
+            "长端利率下行，高估值成长与创新药相对占优",
+        ),
     }
     # 小于这个量级在 A 股开盘前没有解释力，写出来只是噪声。
     _MACRO_MIN_PCT = 1.0
+    # 收益率不能拿百分比比大小：-0.77% 看着不起眼，其实是 3.8bp。
+    # 10bp 是设计文档给 F1 的显著线，这里直接用它，不另立一套。
+    _MACRO_MIN_BP = 10.0
+
+    # S1 / S2 的映射与上面那张表同一个口径：写链条通常怎么传，不是当天判断。
+    # S2 不重复亚太那一行的数字——它补的是「这些开盘价对 A 股哪条线有意义」。
+    _S1_MAP = "算力、光模块、服务器按海外资本开支节奏定价"
+    _S2_MAP = "存储、面板、半导体材料跟韩台开盘走"
+    _S2_MARKETS = ("韩国KOSPI", "台湾加权")
+
+    # 因子 → 可能承接的 A 股题材名（含子串匹配）。只用来在晚报三类桶里找票，
+    # 不做题材判定：找不到就不印个股句，不拿别的题材的票顶替。
+    _MACRO_THEME_WORDS = {
+        "sox": ("半导体", "芯片", "存储", "设备", "封装", "光刻"),
+        "us10y": ("算力", "创新药", "次新", "银行", "红利", "券商"),
+        "gold": ("黄金", "贵金属"),
+        "copper": ("铜", "有色"),
+        "oil": ("石油", "油气", "油服", "石化", "化工"),
+        "dxy": ("出口", "家电", "纺服"),
+        "usdcnh": ("出口", "航空", "造纸"),
+    }
 
     @classmethod
     def _macro_lines(cls, macro: Optional[dict]) -> tuple:
@@ -1143,7 +1194,16 @@ class DailySummarizer:
         items = [x for x in (macro.get("items") or []) if x.get("pct") is not None]
         if not items:
             return "", ""
-        parts = [f"{x.get('name')} {float(x['pct']):+.2f}%" for x in items]
+        parts = []
+        for x in items:
+            # 收益率带小数三位 + bp 两个量纲一起给：读者要知道「4.891%」这个水平，
+            # 也要知道「-3.8bp」这个变动，单给百分比读不出变化量级。
+            if x.get("bp") is not None and x.get("value") is not None:
+                parts.append(
+                    f"{x.get('name')} {float(x['value']):.3f}% {float(x['bp']):+.1f}bp"
+                )
+            else:
+                parts.append(f"{x.get('name')} {float(x['pct']):+.2f}%")
         head = f"外部因子：{' · '.join(parts)}"
         stamp = str(macro.get("as_of") or "").strip()
         if stamp:
@@ -1152,17 +1212,125 @@ class DailySummarizer:
         if missing:
             head += f"；未取到 {'、'.join(missing)}"
 
-        moved = sorted(
-            (x for x in items if abs(float(x["pct"])) >= cls._MACRO_MIN_PCT),
-            key=lambda x: -abs(float(x["pct"])),
-        )
         maps = []
-        for x in moved[:2]:
+        for x in cls._macro_moved(macro)[:3]:
             pair = cls._MACRO_DIRECTION.get(str(x.get("key") or ""))
             if not pair:
                 continue
-            maps.append(pair[0] if float(x["pct"]) > 0 else pair[1])
+            # 收益率的方向看 bp，不能看 pct：-0.77% 是下行，符号一致但量纲不同。
+            rising = float(x["bp"]) > 0 if x.get("bp") is not None else float(x["pct"]) > 0
+            maps.append(pair[0] if rising else pair[1])
         return head, (f"传导：{'；'.join(maps)}" if maps else "")
+
+    @classmethod
+    def _ai_chain_line(cls, chain: Optional[dict]) -> str:
+        """S1：美股 AI 资本开支链的一句。
+
+        只写股价与映射。财报季的 capex 指引要读财报原文，早报不抓财报，
+        所以不写「资本开支超预期」——那是没有证据的判断。
+        """
+        if not chain:
+            return ""
+        items = [x for x in (chain.get("items") or []) if x.get("pct") is not None]
+        if not items:
+            return ""
+        parts = [f"{x['name']} {float(x['pct']):+.2f}%" for x in items]
+        head = f"AI 链：{' · '.join(parts)}"
+        stamp = str(chain.get("as_of") or "").strip()
+        if stamp:
+            head += f"（{stamp}）"
+        missing = [n for n in (chain.get("missing_names") or []) if n]
+        if missing:
+            head += f"；未取到 {'、'.join(missing)}"
+        return f"{head}；{cls._S1_MAP}"
+
+    @classmethod
+    def _s2_line(cls, asia: Optional[dict]) -> str:
+        """S2：韩台开盘对 A 股哪条线有意义。
+
+        数字在亚太那一行已经有了，这里只补映射，不重复报数。
+        韩国KOSPI 与台湾加权都没开出来时整句不印。
+        """
+        if not asia:
+            return ""
+        names = {str(row.get("name")) for row in (asia.get("rows") or [])}
+        if not names.intersection(cls._S2_MARKETS):
+            return ""
+        return f"映射：{cls._S2_MAP}"
+
+    @classmethod
+    def _macro_moved(cls, macro: Optional[dict]) -> list:
+        """显著因子，按折算幅度降序。
+
+        两套量纲要折算到同一个尺度才能排序：百分比因子直接用 |pct|，收益率用
+        |bp| / 10（10bp 与 1% 同档）。不折算的话 10Y 永远排在最后——它一天走
+        10bp 已经是大行情，pct 却只有 0.2%。
+        """
+        if not macro:
+            return []
+        scored = []
+        for x in macro.get("items") or []:
+            if x.get("pct") is None:
+                continue
+            if x.get("bp") is not None:
+                if abs(float(x["bp"])) < cls._MACRO_MIN_BP:
+                    continue
+                weight = abs(float(x["bp"])) / cls._MACRO_MIN_BP
+            else:
+                if abs(float(x["pct"])) < cls._MACRO_MIN_PCT:
+                    continue
+                weight = abs(float(x["pct"])) / cls._MACRO_MIN_PCT
+            scored.append((weight, x))
+        scored.sort(key=lambda pair: -pair[0])
+        return [x for _w, x in scored]
+
+    @classmethod
+    def _macro_stock_line(cls, macro: Optional[dict], rows: Optional[list]) -> str:
+        """第三句：映射到的题材里，昨日谁在被做、什么形态。
+
+        数据来自晚报三类桶（题材 + 成员）与 ``zt_pool`` 的连板数，都是收盘数据，
+        所以句末标「昨日」——早报 09:02 起跑，这一刻拿不到今天的封板。
+
+        只认涨停/连板：没有封板就没有形态可写，硬写「谁在被做」就是编。
+        某个映射题材在晚报里没出现、或出现了但昨日无票封板，都不印那一条；
+        一条都凑不齐就整句不印，不拿别的题材的票顶替。
+        """
+        if not macro or not rows:
+            return ""
+        picked: list = []
+        used: set = set()
+        for factor in cls._macro_moved(macro)[:3]:
+            words = cls._MACRO_THEME_WORDS.get(str(factor.get("key") or ""))
+            if not words:
+                continue
+            for row in rows:
+                theme = str(row.get("theme") or "").strip()
+                if not theme or theme in used:
+                    continue
+                if not any(word in theme for word in words):
+                    continue
+                names = list(row.get("stocks") or [])
+                marks = list(row.get("limit_up") or [])
+                pairs = [
+                    (name, int(mark))
+                    for name, mark in zip(names, marks)
+                    if name and mark
+                ]
+                if not pairs:
+                    continue
+                pairs.sort(key=lambda pair: -pair[1])
+                bits = "、".join(
+                    f"{name} {mark}连板" if mark > 1 else f"{name} 首板"
+                    for name, mark in pairs[:2]
+                )
+                picked.append(f"{theme}（{bits}）")
+                used.add(theme)
+                break
+            if len(picked) >= 2:
+                break
+        if not picked:
+            return ""
+        return f"个股：{'；'.join(picked)}（昨日收盘）"
 
     @staticmethod
     def _asia_line(asia: Optional[dict], labels: dict, date: str) -> str:

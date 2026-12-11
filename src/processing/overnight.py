@@ -236,12 +236,22 @@ async def fetch_overnight(url: str = SINA_URL) -> Optional[Dict[str, Any]]:
         macro = await asyncio.to_thread(fetch_macro)
     except Exception as exc:  # noqa: BLE001 - 可选块
         logger.warning("Macro factors unavailable: %s", exc)
+    # S1 的三只权重股（英伟达、博通、台积电）不在 us_movers 的映射池里，
+    # 另取一次；拿不到就不印那一句，同样不挡上面几行。
+    ai_chain: Dict[str, Any] = {}
+    try:
+        from .scenarios import fetch_ai_chain
+
+        ai_chain = await asyncio.to_thread(fetch_ai_chain)
+    except Exception as exc:  # noqa: BLE001 - 可选块
+        logger.warning("AI chain unavailable: %s", exc)
     brief = {
         "indices": indices,
         "close_date": _close_date(stamp),
         "stamp": stamp,
         "holiday": holiday,
         "macro": macro,
+        "ai_chain": ai_chain,
     }
     logger.warning(
         "Overnight tape %s: %d indices, stamp %s, holiday %s",

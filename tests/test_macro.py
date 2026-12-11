@@ -15,8 +15,31 @@ RAW = {
 }
 
 
+TEN_YEAR = {
+    "key": "us10y",
+    "name": "美债10年",
+    "value": 4.891,
+    "pct": -0.77,
+    "bp": -3.8,
+    "unit": "%",
+    "time": "23:04",
+    "date": "2026-12-10",
+    "source": "cnbc",
+}
+
+
+def _stub_10y(monkeypatch, value=TEN_YEAR):
+    """10Y 不在新浪那条链路上，``_get`` 的 mock 管不到它，得单独钉住。
+
+    不钉住时用例会真去敲 CNBC——本机能通，CI 也可能通，于是
+    ``test_whole_request_failure`` 里「新浪全挂」的前提被悄悄绕过。
+    """
+    monkeypatch.setattr(macro, "_fetch_us10y", lambda timeout=10.0: value)
+
+
 def test_fetch_returns_all_six_in_narrative_order(monkeypatch):
     monkeypatch.setattr(macro, "_get", lambda codes, timeout=12.0: RAW)
+    _stub_10y(monkeypatch)
     out = macro.fetch_macro()
     assert out["missing"] == []
     assert [x["key"] for x in out["items"]] == list(macro.ORDER)
@@ -27,13 +50,41 @@ def test_fetch_returns_all_six_in_narrative_order(monkeypatch):
     assert by_key["oil"]["pct"] == -2.10
     assert by_key["dxy"]["pct"] == -0.03
     assert by_key["usdcnh"]["pct"] == 0.0
+    assert by_key["us10y"]["bp"] == -3.8
+    # 10Y 排在费半之后、大宗之前：利率是估值锚，比商品更靠前。
+    assert [x["key"] for x in out["items"]][:2] == ["sox", "us10y"]
+    # 10Y 的日期是美东 12-10，不能让它把行尾日期拉到与其余六项不同的体系上。
     assert out["as_of"] == "2026-12-11"
+
+
+def test_as_of_ignores_us10y_eastern_date(monkeypatch):
+    rows = dict(RAW)
+    rows.pop("hf_GC")
+    rows.pop("hf_CAD")
+    rows.pop("hf_CL")
+    rows.pop("DINIW")
+    rows.pop("fx_susdcnh")
+    monkeypatch.setattr(macro, "_get", lambda codes, timeout=12.0: rows)
+    _stub_10y(monkeypatch)
+    out = macro.fetch_macro()
+    # 只剩费半（北京 12-11）与 10Y（美东 12-10）时，as_of 仍是北京日期。
+    assert out["as_of"] == "2026-12-11"
+
+
+def test_us10y_missing_is_named(monkeypatch):
+    monkeypatch.setattr(macro, "_get", lambda codes, timeout=12.0: RAW)
+    _stub_10y(monkeypatch, None)
+    out = macro.fetch_macro()
+    assert "us10y" in out["missing"]
+    assert "美债10年" in out["missing_names"]
+    assert all(x["key"] != "us10y" for x in out["items"])
 
 
 def test_missing_factor_is_named_not_zeroed(monkeypatch):
     rows = dict(RAW)
     rows.pop("hf_CL")
     monkeypatch.setattr(macro, "_get", lambda codes, timeout=12.0: rows)
+    _stub_10y(monkeypatch)
     out = macro.fetch_macro()
     assert "oil" in out["missing"]
     assert all(x["key"] != "oil" for x in out["items"])
@@ -43,6 +94,7 @@ def test_factor_without_prev_close_counts_as_missing(monkeypatch):
     rows = dict(RAW)
     rows["hf_GC"] = "3673.335,,3674.200,3674.600,3712.600,3663.100,11:31:20,0,3704.900,0,1,1,2026-12-11,纽约黄金,0"
     monkeypatch.setattr(macro, "_get", lambda codes, timeout=12.0: rows)
+    _stub_10y(monkeypatch)
     out = macro.fetch_macro()
     assert "gold" in out["missing"]
 
@@ -52,6 +104,7 @@ def test_whole_request_failure_keeps_every_key_missing(monkeypatch):
         raise OSError("network down")
 
     monkeypatch.setattr(macro, "_get", boom)
+    _stub_10y(monkeypatch, None)
     out = macro.fetch_macro()
     assert out["items"] == []
     assert out["missing"] == list(macro.ORDER)
@@ -113,3 +166,136 @@ def test_macro_lines_say_missing_instead_of_zero():
 def test_macro_lines_empty_without_data():
     assert DailySummarizer._macro_lines(None) == ("", "")
     assert DailySummarizer._macro_lines({}) == ("", "")
+
+
+def test_us10y_renders_level_and_bp_not_percent():
+    """收益率要写「4.891% -3.8bp」，写「-0.77%」读者读不出量级。"""
+    payload = _payload(
+        items=[
+            {"key": "sox", "name": "费城半导体", "pct": -4.69},
+            {"key": "us10y", "name": "美债10年", "value": 4.891, "pct": -0.77, "bp": -3.8},
+        ]
+    )
+    head, maps = DailySummarizer._macro_lines(payload)
+    assert "美债10年 4.891% -3.8bp" in head
+    assert "-0.77%" not in head
+    # 3.8bp 没到 10bp 的显著线，不进传导。
+    assert "长端利率" not in maps
+
+
+def test_us10y_enters_map_at_ten_bp():
+    payload = _payload(
+        items=[
+            {"key": "us10y", "name": "美债10年", "value": 5.02, "pct": 0.3, "bp": 12.0},
+        ]
+    )
+    _head, maps = DailySummarizer._macro_lines(payload)
+    assert "长端利率上行" in maps
+
+
+def test_us10y_down_uses_downward_wording():
+    payload = _payload(
+        items=[
+            {"key": "us10y", "name": "美债10年", "value": 4.8, "pct": -1.5, "bp": -15.0},
+        ]
+    )
+    _head, maps = DailySummarizer._macro_lines(payload)
+    assert "长端利率下行" in maps
+
+
+def test_map_takes_three_moves_in_magnitude_order():
+    """用户 2026-12-11 拍定：传导放到三条，今天金 -2.05% 不该被油挤掉。"""
+    payload = _payload(
+        items=[
+            {"key": "sox", "name": "费城半导体", "pct": -4.69},
+            {"key": "oil", "name": "纽约原油", "pct": -2.26},
+            {"key": "gold", "name": "纽约黄金", "pct": -2.05},
+            {"key": "copper", "name": "伦铜", "pct": -1.31},
+            {"key": "dxy", "name": "美元指数", "pct": -0.02},
+        ]
+    )
+    _head, maps = DailySummarizer._macro_lines(payload)
+    assert maps.count("；") == 2
+    assert "半导体、存储、设备承压" in maps
+    assert "油气承压" in maps
+    assert "黄金股承压" in maps
+    # 铜 -1.31% 也过了 1%，但只取三条，它排第四。
+    assert "铜矿" not in maps
+
+
+def test_us10y_competes_on_bp_scale():
+    """-15bp 的权重是 1.5，比 -1.31% 的 1.31 大，应挤进前三条。"""
+    payload = _payload(
+        items=[
+            {"key": "sox", "name": "费城半导体", "pct": -4.69},
+            {"key": "oil", "name": "纽约原油", "pct": -2.26},
+            {"key": "us10y", "name": "美债10年", "value": 4.8, "pct": -1.5, "bp": -15.0},
+            {"key": "copper", "name": "伦铜", "pct": -1.31},
+        ]
+    )
+    _head, maps = DailySummarizer._macro_lines(payload)
+    assert "长端利率下行" in maps
+    assert "铜矿" not in maps
+
+
+# --- 第三句：个股 -------------------------------------------------------
+
+ROWS = [
+    {"theme": "半导体", "stocks": ["中芯国际", "华虹公司", "北方华创"], "limit_up": [0, 2, 1]},
+    {"theme": "存储芯片", "stocks": ["兆易创新"], "limit_up": [1]},
+    {"theme": "黄金", "stocks": ["山东黄金"], "limit_up": [0]},
+    {"theme": "油气开采", "stocks": ["中海油服"], "limit_up": [1]},
+]
+
+
+def test_stock_line_names_sealed_stocks_with_boards():
+    payload = _payload(
+        items=[
+            {"key": "sox", "name": "费城半导体", "pct": -4.69},
+            {"key": "oil", "name": "纽约原油", "pct": -2.26},
+        ]
+    )
+    line = DailySummarizer._macro_stock_line(payload, ROWS)
+    assert line.startswith("个股：")
+    assert "华虹公司 2连板" in line
+    # 同一题材取连板最高的两只，北方华创首板在后。
+    assert line.index("华虹公司") < line.index("北方华创")
+    assert "中芯国际" not in line  # 昨日没封板，不进这句
+    assert "油气开采（中海油服 首板）" in line
+    assert "昨日收盘" in line
+
+
+def test_stock_line_skips_theme_without_any_seal():
+    payload = _payload(items=[{"key": "gold", "name": "纽约黄金", "pct": -2.05}])
+    assert DailySummarizer._macro_stock_line(payload, ROWS) == ""
+
+
+def test_stock_line_empty_without_rows_or_macro():
+    payload = _payload()
+    assert DailySummarizer._macro_stock_line(payload, None) == ""
+    assert DailySummarizer._macro_stock_line(payload, []) == ""
+    assert DailySummarizer._macro_stock_line(None, ROWS) == ""
+
+
+def test_stock_line_matches_theme_by_substring():
+    rows = [{"theme": "光刻机与半导体设备", "stocks": ["上海新阳"], "limit_up": [3]}]
+    payload = _payload(items=[{"key": "sox", "name": "费城半导体", "pct": -4.69}])
+    line = DailySummarizer._macro_stock_line(payload, rows)
+    assert "上海新阳 3连板" in line
+
+
+def test_stock_line_caps_at_two_themes():
+    rows = [
+        {"theme": "半导体", "stocks": ["甲"], "limit_up": [1]},
+        {"theme": "存储芯片", "stocks": ["乙"], "limit_up": [1]},
+        {"theme": "油气开采", "stocks": ["丙"], "limit_up": [1]},
+    ]
+    payload = _payload(
+        items=[
+            {"key": "sox", "name": "费城半导体", "pct": -4.69},
+            {"key": "oil", "name": "纽约原油", "pct": -2.26},
+        ]
+    )
+    line = DailySummarizer._macro_stock_line(payload, rows)
+    # 两个题材 = 一个分号；句末「（昨日收盘）」不是题材。
+    assert line.count("；") == 1
