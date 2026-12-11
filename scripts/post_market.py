@@ -3609,7 +3609,7 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     print(
         f"prior result: {prev.get('date')} 晚报推荐 {total + len(no_sample)} 个题材："
         f"{total} 个看得出结果、兑现 {hit} 个，{len(miss)} 个没兑现，"
-        f"{len(no_sample)} 个今天盘面上没出现",
+        f"{len(no_sample)} 个在今天的涨停股里找不到对应的票",
         file=sys.stderr,
     )
     return {

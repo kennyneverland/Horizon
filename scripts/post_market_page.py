@@ -1233,7 +1233,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
     if judged_total:
         line += "，全部兑现" if hit_total >= judged_total else f"，{hit_total} 个兑现"
     if no_sample:
-        line += f"；另 {len(no_sample)} 个今天盘面上没出现"
+        line += f"；另 {len(no_sample)} 个在今天的涨停股里找不到对应的票"
     parts = [line + "。</p>"]
 
     miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
@@ -1267,11 +1267,13 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
     if no_sample:
         # 全部点名，不再「另有 N 条」：12-11 验收偏差 5 就是第 5 条被截断后没影了。
         names = "、".join(_esc(str(v.get("theme") or "")) for v in no_sample)
-        # 「无法验证」不是「判断错了」：题材名今天既没进主线追踪、也不在题材明细里，
-        # 是盘面没给出可核对的对象。这句必须写出来，否则读者会把两者混成一件事。
+        # 「盘面上没出现」有歧义（2026-12-11 用户反馈）：读者会读成「这个题材今天没涨」，
+        # 而判定其实是「当天涨停股里没有归到这个题材的票」——既不在主线追踪里，也不在
+        # 涨停题材明细里。所以这句要写清是哪张表里没有，并把「没炒」与「名字对不上」
+        # 两种可能都摆出来，再说清不算判断错。
         parts.append(
-            f"<p><b>今天看不出结果</b>：{names}。"
-            "这几个今天盘面没给出可核对的对象，不是判断错了。</p>"
+            f"<p><b>今天看不出结果</b>：{names}——可能当天没炒，"
+            "也可能是题材名和盘面归类对不上，所以不下结论，也不是判断错了。</p>"
         )
     return f"<h2>昨日推荐兑现</h2><div class='read'>{''.join(parts)}</div>"
 

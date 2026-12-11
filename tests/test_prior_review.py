@@ -212,7 +212,7 @@ def test_prior_result_html_renders_numbers():
     assert "推荐 7 个题材" in html
     assert "今天 6 个能看出结果" in html
     assert "4 个兑现" in html
-    assert "另 1 个今天盘面上没出现" in html
+    assert "另 1 个在今天的涨停股里找不到对应的票" in html
     assert "无法判断" not in html
     assert "信创" in html and "前排股不出现大幅低开" in html
     assert "龙虎榜净买入" in html
@@ -250,7 +250,7 @@ def test_prior_result_html_counts_whole_ledger():
     assert "推荐 9 个题材" in html
     assert "今天 4 个能看出结果" in html
     assert "全部兑现" in html
-    assert "另 5 个今天盘面上没出现" in html
+    assert "另 5 个在今天的涨停股里找不到对应的票" in html
     # 第 5 条要单独点名，不能只写「另有 1 条」。
     assert "一带一路" in html
     assert "另有" not in html
@@ -258,6 +258,9 @@ def test_prior_result_html_counts_whole_ledger():
     # 读者看不懂的统计词与内部叫法都不许出现。
     for word in ("台账", "分母", "三类", "样本", "口径", "验证"):
         assert word not in html, word
+    # 「没出现」有歧义（12-11 用户反馈），不许再回来。
+    assert "盘面上没出现" not in html
+    assert "可能当天没炒" in html and "题材名和盘面归类对不上" in html
 
 
 def test_prior_result_html_no_extra_hint_when_all_fit():
