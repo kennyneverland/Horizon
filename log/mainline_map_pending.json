@@ -1,40 +1,126 @@
 {
- "updated": "2026-12-08T23:28:36",
- "snapshot_built": "12-07",
+ "updated": "2026-12-11T05:47:27",
+ "snapshot_built": "12-10",
  "unmapped": [
   "事件驱动",
-  "地产链",
+  "华为概念(华为昇腾)",
+  "旅游",
   "未归类",
-  "烟草制品"
+  "虚拟人",
+  "金融概念(资产管理)"
  ],
  "rows": [
   {
    "line": "事件驱动",
-   "hot_days": 10,
-   "fingerprint": "none",
-   "strong": [],
-   "weak": []
-  },
-  {
-   "line": "地产链",
-   "hot_days": 2,
-   "fingerprint": "none",
-   "strong": [],
-   "weak": []
-  },
-  {
-   "line": "未归类",
    "hot_days": 11,
    "fingerprint": "none",
    "strong": [],
    "weak": []
   },
   {
-   "line": "烟草制品",
+   "line": "华为概念(华为昇腾)",
    "hot_days": 1,
    "fingerprint": "none",
    "strong": [],
    "weak": []
+  },
+  {
+   "line": "旅游",
+   "hot_days": 3,
+   "fingerprint": "none",
+   "strong": [
+    {
+     "theme": "旅游概念",
+     "conf": 1.0,
+     "rule": "name",
+     "tier": 4
+    },
+    {
+     "theme": "旅游及景区",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
+    },
+    {
+     "theme": "旅游酒店",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
+    }
+   ],
+   "weak": [
+    {
+     "theme": "社会服务",
+     "conf": 0.562,
+     "rule": "members",
+     "tier": 0
+    },
+    {
+     "theme": "文娱消费",
+     "conf": 0.479,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
+  },
+  {
+   "line": "未归类",
+   "hot_days": 14,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": []
+  },
+  {
+   "line": "虚拟人",
+   "hot_days": 1,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": []
+  },
+  {
+   "line": "金融概念(资产管理)",
+   "hot_days": 1,
+   "fingerprint": "none",
+   "strong": [
+    {
+     "theme": "互联网金融",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
+    },
+    {
+     "theme": "多元金融",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
+    },
+    {
+     "theme": "金融控股",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
+    },
+    {
+     "theme": "非银金融",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
+    }
+   ],
+   "weak": [
+    {
+     "theme": "券商概念",
+     "conf": 0.327,
+     "rule": "members",
+     "tier": 0
+    },
+    {
+     "theme": "证券",
+     "conf": 0.307,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
   }
  ]
 }
