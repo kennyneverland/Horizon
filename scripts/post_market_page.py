@@ -1235,9 +1235,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
     if no_sample:
         # 名单直接写在头条里（12-11 用户要求）：只给「另 5 个」读者还得往下找是谁。
         miss_names = "、".join(_esc(str(v.get("theme") or "")) for v in no_sample)
-        line += (
-            f"；另 {len(no_sample)} 个题材（{miss_names}）今天未出现明显资金炒作迹象"
-        )
+        line += f"；另 {len(no_sample)} 个题材（{miss_names}）今天没有出现涨停炒作"
     parts = [line + "。</p>"]
 
     # 兑现的也要点名并给依据（12-11 用户要求）：只说「4 个兑现」，读者不知道是哪 4 个、
@@ -1290,11 +1288,15 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         parts.append(f"<p><b>没兑现</b>：{'；'.join(rows)}</p>")
 
     if no_sample:
-        # 名字已在头条列出，这里只交代为什么不下结论：题材名与盘面归类可能对不上，
-        # 「名字没对上」不等于「判断错了」，这句必须写，否则读者会当成判断失误。
+        # 这里给结论，不写「可能……也可能……」（2026-12-11 用户反馈：留「可能」等于没结论）。
+        # 依据是代码层面的硬事实：focus_ledger.verify() 判 no_sample 之前，先拿本条推荐的
+        # 成员票去比当日涨停池（见 ``verify()`` 里 ``ups`` 那段），只要有一只涨停就记成
+        # 「题材内涨停 X」并判兑现。所以走到 no_sample 的，成员票必定一只没涨停，
+        # 题材也必定没进主线追踪——不是「名字没对上」，是当天确实没炒起来。
         parts.append(
-            "<p>这几个题材今天既没进主线追踪、也不在涨停题材明细里，"
-            "题材名和盘面归类也可能对不上，所以不下结论，也不是判断错了。</p>"
+            "<p>本报告算不算炒起来，只看两条：题材进入主线追踪，或推荐的成员票涨停。"
+            "这几个题材今天两条都不成立——成员票一只没涨停，题材也没进主线追踪，"
+            "所以记为没有兑现。</p>"
         )
     return f"<h2>昨日推荐兑现</h2><div class='read'>{''.join(parts)}</div>"
 
