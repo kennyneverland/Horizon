@@ -1062,8 +1062,17 @@ def _save_ai_trace(
 def _save_verify_rows(payload: Dict[str, Any], read: Any) -> None:
     """把明日关注的票落盘到 data/verify/<date>.json，供次日回验。
 
-    只记事实字段，不写判断：净额、净买/流通市值、量比、换手率、题材标注。
-    同一天重复跑按 (code, date) 去重，不会重复累积。
+    六类字段分两种口径（2026-12-11 验收偏差 2）：
+
+    * 行情类（换手率、量比、今日量/20 日均量）与业绩类（营收同比、净利同比、
+      毛利率）按代码取，对**每只**推荐票都回填——它们与是否上龙虎榜无关。原先
+      一律从 ``lhb`` 条目取，12-11 的 12 只推荐票里 7 只四项全空；
+    * 龙虎榜类（净额、净买/流通市值、席位类型、席位买入占比）只有上榜票才有。
+      未上榜写 ``null`` 并标 ``lhb_listed=false``，不写空字符串：读者要能分清
+      「没有这个数」与「数是 0」。
+
+    取不到的行情或业绩写 ``null``，不填 0、不拿别的票的值顶替。同一天重复跑按
+    (code, date) 去重，不会重复累积。
     """
     date = _payload_date(payload)
     if not date:
@@ -1073,7 +1082,8 @@ def _save_verify_rows(payload: Dict[str, Any], read: Any) -> None:
     for x in (payload.get("lhb") or {}).get("items") or []:
         if isinstance(x, dict):
             lhb[str(x.get("code") or "")] = x
-    rows = []
+
+    picked: List[Tuple[str, str, str, Dict[str, Any]]] = []
     seen = set()
     for bucket, items in ((read or {}).get("focus") or {}).items():
         for item in items or []:
@@ -1087,23 +1097,66 @@ def _save_verify_rows(payload: Dict[str, Any], read: Any) -> None:
                 if len(code) != 6 or code in seen:
                     continue
                 seen.add(code)
-                ref = lhb.get(code) or {}
-                rows.append(
-                    {
-                        "date": date,
-                        "name": name,
-                        "code": code,
-                        "bucket": bucket,
-                        "net": ref.get("net") or "",
-                        "net_pct_fmcap": ref.get("net_pct_fmcap") or "",
-                        "vol_ratio": ref.get("vol_ratio") or "",
-                        "turnover": ref.get("turnover") or "",
-                        "theme_flag": st.get("theme_flag") or "",
-                    }
-                )
-    if not rows:
-        print("verify: 0 rows, focus 里没有可回验的票，data/verify/%s.json 未生成" % date, file=sys.stderr)
+                picked.append((bucket, name, code, st))
+    if not picked:
+        print(
+            "verify: 0 rows, focus 里没有可回验的票，data/verify/%s.json 未生成" % date,
+            file=sys.stderr,
+        )
         return
+
+    # 行情：一次批量取（每 40 只一个请求），非龙虎榜票也要有换手率与量比。
+    try:
+        quotes = _quote_extras([code for _, _, code, _ in picked]) or {}
+    except Exception as exc:  # noqa: BLE001 - 行情取不到就留空，不挡落盘
+        print(f"verify: 行情批量取失败 {exc}", file=sys.stderr)
+        quotes = {}
+    # 业绩：一次读全市场一期（fundamentals 自带缓存），取不到就是空。
+    try:
+        import fundamentals as _fund  # noqa: PLC0415 - 与 _fund_note 同一处局部导入
+
+        books = _fund.load_or_fetch() or {}
+    except Exception as exc:  # noqa: BLE001
+        print(f"verify: fundamentals 未就绪 {exc}", file=sys.stderr)
+        books = {}
+
+    rows = []
+    for bucket, name, code, st in picked:
+        q = quotes.get(code) or {}
+        ref = lhb.get(code) or {}
+        book = books.get(code) or {}
+        turnover = f"{q['turnover']:.2f}%" if q.get("turnover") is not None else None
+        vol_ratio = f"{q['vol_ratio']:.2f}" if q.get("vol_ratio") is not None else None
+        vol_vs_ma20 = None
+        hand = q.get("vol_hand")
+        if hand:
+            ma = _vol_ma20(code, str(q.get("date") or date))
+            if ma:
+                vol_vs_ma20 = f"{hand / ma:.2f}"
+        rows.append(
+            {
+                "date": date,
+                "name": name,
+                "code": code,
+                "bucket": bucket,
+                "theme_flag": st.get("theme_flag") or "",
+                # 龙虎榜类：未上榜写 null，并用 lhb_listed 说明是「没有这个数」。
+                "lhb_listed": bool(ref),
+                "net": ref.get("net") or None,
+                "net_pct_fmcap": ref.get("net_pct_fmcap") or None,
+                "seat_kind": ref.get("seat_kind") or None,
+                "seat_buy_pct": ref.get("seat_buy_pct") or None,
+                # 行情类：每只票都有，取不到才是 null。
+                "turnover": turnover,
+                "vol_ratio": vol_ratio,
+                "vol_vs_ma20": vol_vs_ma20,
+                # 业绩类：东财一期，report 标明哪一期，不拿别的期顶替。
+                "rev_yoy": book.get("ystz"),
+                "profit_yoy": book.get("sjltz"),
+                "gross_margin": book.get("xsmll"),
+                "report": book.get("report") or "",
+            }
+        )
     folder = os.path.join("data", "verify")
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, f"{date}.json")
@@ -1120,7 +1173,14 @@ def _save_verify_rows(payload: Dict[str, Any], read: Any) -> None:
     merged = old + [r for r in rows if (r.get("code"), r.get("date")) not in keep]
     with open(path, "w", encoding="utf-8") as fh:
         json.dump({"rows": merged}, fh, ensure_ascii=False, indent=1)
-    print(f"verify: 落盘 {len(rows)} 只 -> {path}", file=sys.stderr)
+    n_quote = sum(1 for r in rows if r.get("turnover") is not None)
+    n_book = sum(1 for r in rows if r.get("profit_yoy") is not None)
+    n_lhb = sum(1 for r in rows if r.get("lhb_listed"))
+    print(
+        f"verify: 落盘 {len(rows)} 只（行情 {n_quote}、业绩 {n_book}、"
+        f"龙虎榜 {n_lhb}） -> {path}",
+        file=sys.stderr,
+    )
 
 
 def _unify_from_high(payload: Dict[str, Any]) -> None:
