@@ -1561,7 +1561,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
                 f"<div class='line-n'>昨日 {l['prev']} 家 → 今日 <b>0</b> 家"
                 f"{' · 显著降温' if l['prev'] >= 5 else ''} · "
                 f"当日涨停数<span class='down'>{l['delta1']:+d}</span> · "
-                f"3日涨停数<span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "
+                f"较过去3天日均涨停数<span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "
                 f"连续 {l['streak']} 天</div>"
                 f"<div class='line-n'>读法：今天这条线没有资金接力，"
                 f"别按昨天的强度去追；等它重新出现涨停再回上面主线表看。</div></li>"
@@ -1573,7 +1573,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
             f"<span class='tag {_state_class(l['state'])}'>{_esc(l['state'])}</span></div>"
             f"<div class='line-n'>今日 <b>{l['today']}</b> 家涨停 · 昨日 {l['prev']} 家 · "
             f"当日涨停数<span class='{_pct_class(str(l['delta1']))}'>{l['delta1']:+d}</span> · "
-            f"3日涨停数<span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "
+            f"较过去3天日均涨停数<span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "
             f"连续 {l['streak']} 天</div></li>"
         )
 
@@ -1659,18 +1659,11 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
 
     renqi_section = _renqi_html(payload, seen_pick)
 
-    # 标题下面必须交代口径：读者看到「13 家涨停」会默认这是这条线的全部涨停，
-    # 实际是连板网按题材归位后的当日涨停股数——一只票只归一条线，未归类与事件
-    # 驱动两行不算产业线、都被剔掉，所以各行相加小于全市场涨停总数。「3日涨停数」
-    # 是较前三个交易日均值的差，不是较昨日，不写清楚会被读成「比昨天多了几家」。
-    lines_hint = (
-        "涨停家数按连板网题材归位统计，一只票只算一条线，未归类与事件驱动不列，"
-        "各行相加小于全市场涨停总数；「3日涨停数」是较前三个交易日均值的差。"
-    )
-    if faded_rows:
-        lines_hint += "今天没有涨停的线移到下方「今天断档」，不算今日主线。"
+    # 标题下面不印口径说明：读者要的是「这条线有多强」，不是「家数怎么归位的」。
+    # 「较过去 3 天日均涨停数」自带参照物，口径在标签里就说完了；断档的线由下方
+    # 那一栏的标题与读法交代，不必在这里再导一次航。
     lines_section = (
-        f"<h2>主线追踪</h2><p class='hint'>{_esc(lines_hint)}</p>"
+        f"<h2>主线追踪</h2>"
         f"<ul class=\"lines\">{''.join(line_rows)}</ul>"
         if line_rows
         else ""
