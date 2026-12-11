@@ -15,7 +15,7 @@ from .localization import normalize_language
 from ..models import ContentItem
 from ..processing.ashare_themes import NEGATIVE, NEUTRAL, POSITIVE, source_footer
 from ..processing.conduction import direction_note
-from ..processing import market_calendar, next_day, session, theme_verify
+from ..processing import fedwatch, market_calendar, next_day, session, theme_verify
 from ..processing.asia_open import OPEN_BELL as ASIA_OPEN_BELL, fetch_asia_open
 from ..processing.overnight import fetch_overnight
 from ..processing.us_movers import fetch_us_movers
@@ -1030,8 +1030,13 @@ class DailySummarizer:
         """
         # 亚太开盘与新浪互不依赖：一边断了，另一边照常。
         # 港股 09:30 开盘：早报 09:02 起跑，不等到这一刻就会印成「（未开盘）」。
-        asia, sina = await asyncio.gather(
-            fetch_asia_open(at=ASIA_OPEN_BELL), fetch_overnight(), return_exceptions=True
+        # FedWatch 走 urllib 主路 + 无头浏览器兜底（见 processing/fedwatch.py），
+        # 两种都是阻塞调用，塞进线程里跟另外两路一起等，不占事件循环。
+        asia, sina, fw = await asyncio.gather(
+            fetch_asia_open(at=ASIA_OPEN_BELL),
+            fetch_overnight(),
+            asyncio.to_thread(fedwatch.fetch_fedwatch),
+            return_exceptions=True,
         )
         if isinstance(asia, BaseException):
             logger.warning("Asia open tape failed: %s", asia)
@@ -1039,6 +1044,9 @@ class DailySummarizer:
         if isinstance(sina, BaseException):
             logger.warning("Overnight tape failed: %s", sina)
             sina = None
+        if isinstance(fw, BaseException):
+            logger.warning("FedWatch failed: %s", fw)
+            fw = None
 
         # 昨夜休市时，前一交易日的涨跌对今早没有任何增量信息：把它印出来再加
         # 一句「美东 11-25 收盘」，读者要先做一次日期换算才知道这条已经隔了一天。
@@ -1131,6 +1139,11 @@ class DailySummarizer:
             lines.append(macro_line)
         if macro_map:
             lines.append(macro_map)
+
+        # F5 排在因子行后面：它讲的是同一条「外部利率环境」，换了个时间尺度。
+        fed_line = self._fedwatch_line(None if holiday else fw)
+        if fed_line:
+            lines.append(fed_line)
         # S1 紧跟传导句：它解释的是「费半为什么跌」，三只权重比指数更直观。
         ai_line = self._ai_chain_line(None if holiday else (sina or {}).get("ai_chain"))
         if ai_line:
@@ -1244,6 +1257,68 @@ class DailySummarizer:
             rising = float(x["bp"]) > 0 if x.get("bp") is not None else float(x["pct"]) > 0
             maps.append(pair[0] if rising else pair[1])
         return head, (f"传导：{'；'.join(maps)}" if maps else "")
+
+    #: investing 的月份缩写。日期只用来印中文，不参与交易日判断。
+    _MONTHS = {
+        "Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
+        "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12,
+    }
+
+    @classmethod
+    def _cn_day(cls, text: str) -> str:
+        """``"Jan 27, 2027 01:00PM ET"`` → ``"2027年1月27日"``。解析不了返回空串。"""
+        m = re.search(r"([A-Z][a-z]{2})\s+(\d{1,2}),\s*(\d{4})", str(text or ""))
+        if not m or m.group(1) not in cls._MONTHS:
+            return ""
+        return f"{int(m.group(3))}年{cls._MONTHS[m.group(1)]}月{int(m.group(2))}日"
+
+    @classmethod
+    def _cn_stamp(cls, text: str) -> str:
+        """``"Dec 10, 2026 11:35PM EST"`` → ``"美东 12月10日 23:35"``。
+
+        标「美东」是因为这个更新时间跟早报的北京时间不是一回事，读者要能对上。
+        """
+        m = re.search(
+            r"([A-Z][a-z]{2})\s+(\d{1,2}),\s*(\d{4})\s+(\d{1,2}):(\d{2})\s*([AP])M",
+            str(text or ""),
+        )
+        if not m or m.group(1) not in cls._MONTHS:
+            return ""
+        hour = int(m.group(4)) % 12 + (12 if m.group(6) == "P" else 0)
+        return f"美东 {cls._MONTHS[m.group(1)]}月{int(m.group(2))}日 {hour:02d}:{m.group(5)}"
+
+    @classmethod
+    def _fedwatch_line(cls, fw: Optional[dict]) -> str:
+        """F5：下一次会议利率区间的市场定价。
+
+        「市场定价」四个字是口径的一部分——这是抄市场的定价，不是我们的预测。
+        只报概率最高的两个区间，不解释「是维持还是降息」：那是从区间位置推出来的
+        判断，页面没写，我们也不替它说。取不到整句不印，降级只留 10Y 与 DXY。
+        """
+        items = [x for x in (fw or {}).get("items") or [] if x.get("pct") is not None]
+        if not items:
+            return ""
+        day = cls._cn_day((fw or {}).get("meeting") or "")
+        if not day:
+            return ""
+        top = sorted(items, key=lambda x: -float(x["pct"]))[:2]
+        first = top[0]
+        parts = [
+            "利率落在 {}% 的概率 {:.1f}%".format(
+                str(first["range"]).replace(" - ", "%-"), float(first["pct"])
+            )
+        ]
+        for x in top[1:]:
+            parts.append(
+                "落在 {}% 的 {:.1f}%".format(
+                    str(x["range"]).replace(" - ", "%-"), float(x["pct"])
+                )
+            )
+        line = f"市场定价显示：{day}会议，" + "，".join(parts)
+        stamp = cls._cn_stamp((fw or {}).get("updated") or "")
+        if stamp:
+            line += f"（{stamp}）"
+        return line
 
     @classmethod
     def _ai_chain_line(cls, chain: Optional[dict]) -> str:

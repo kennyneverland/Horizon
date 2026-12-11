@@ -79,7 +79,24 @@ jobs:
           version: "0.11.26"
 
       - name: Install dependencies
-        run: uv sync
+        # fedwatch 是 F5 的可选依赖：urllib 被 Akamai 挡住时用无头浏览器兜底。
+        run: uv sync --extra fedwatch
+
+      # Chromium 每次 run 都要重下一遍（约 120 MB），playwright 又没锁版本，
+      # 上游一升级就可能换浏览器内核。版本写死在这里，缓存 key 跟着版本走：
+      # 版本不动直接命中，换版本时旧条目自然失效，不会拿到不匹配的内核。
+      # 长图那步本来就要装，这里只是把缓存与安装提到 Run Horizon 之前——
+      # 早报阶段 F5 的兜底要用同一份二进制。
+      - name: Cache the browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-1.65.2
+      # 装不上不中断：fedwatch.py 自己会退回 urllib，再不行整句不印（降级只留
+      # 10Y 与 DXY），不能让早报因为一个可选的利率路径起不来。
+      - name: Install chromium for FedWatch fallback
+        continue-on-error: true
+        run: uv run python -m playwright install chromium
 
       # 成员主营画像抓一次就复用；runner 每次都是全新的，只有 cache 能把它带过 run。
       - name: Restore member profile cache
@@ -270,14 +287,6 @@ jobs:
 
       # 长图版：必须在部署之后拍，拍的是已经上线的那一版；文字版推送在 Python 里，
       # 这一步只多发一条纯图消息，两条都落在微信里，可分别转发。
-      # Chromium 每次 run 都要重下一遍（约 120 MB），playwright 又没锁版本，
-      # 上游一升级就可能换浏览器内核。版本写死在这里，缓存 key 跟着版本走：
-      # 版本不动直接命中，换版本时旧条目自然失效，不会拿到不匹配的内核。
-      - name: Cache the browser
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-1.65.2
       - name: Push long image
         if: env.SUMMARY_SKIPPED != '1'
         env:

@@ -214,6 +214,9 @@ def test_overnight_block_reads_factors_from_overnight_payload(monkeypatch):
     monkeypatch.setattr("src.ai.summarizer.fetch_asia_open", _asia)
     monkeypatch.setattr("src.ai.summarizer.fetch_overnight", _overnight)
     monkeypatch.setattr("src.ai.summarizer.fetch_us_movers", _no_movers)
+    # F5 接进来后这里会真去抓 investing（urllib 主路 + 无头浏览器兜底），
+    # 用例必须挡住，否则红绿取决于本机/CI 能不能连上。
+    monkeypatch.setattr("src.ai.summarizer.fedwatch.fetch_fedwatch", lambda *a, **k: None)
 
     summarizer = DailySummarizer()
     out = asyncio.run(summarizer._overnight_block(LABELS["zh"], None, "2026-12-11"))
@@ -381,3 +384,132 @@ def test_stock_line_caps_at_two_themes():
     line = DailySummarizer._macro_stock_line(payload, rows)
     # 两个题材 = 一个分号；句末「（昨日收盘）」不是题材。
     assert line.count("；") == 1
+
+
+# --- F5：FedWatch 市场定价 ------------------------------------------------
+
+_FW = {
+    "meeting": "Jan 27, 2027 01:00PM ET",
+    "updated": "Dec 10, 2026 11:35PM EST",
+    "items": [
+        {"range": "4.00 - 4.25", "pct": 26.1, "prev_day": 26.1, "prev_week": 22.6},
+        {"range": "4.25 - 4.50", "pct": 73.9, "prev_day": 73.9, "prev_week": 73.8},
+    ],
+}
+
+
+def test_fedwatch_line_says_market_pricing():
+    """「市场定价」四个字是口径：抄市场的定价，不是我们的预测。"""
+    line = DailySummarizer._fedwatch_line(_FW)
+
+    assert "市场定价显示" in line
+    assert "2027年1月27日" in line
+    assert "4.25%-4.50%" in line and "73.9%" in line
+    assert "4.00%-4.25%" in line and "26.1%" in line
+    # 更新时间标「美东」，跟早报的北京时间不是一回事。
+    assert "美东 12月10日 23:35" in line
+
+
+def test_fedwatch_line_silent_without_data():
+    """取不到就整句不印；有行但日期解析不出来也不印半句。"""
+    assert DailySummarizer._fedwatch_line(None) == ""
+    assert DailySummarizer._fedwatch_line({}) == ""
+    assert DailySummarizer._fedwatch_line({"items": _FW["items"]}) == ""
+
+
+def test_fedwatch_line_picks_two_highest():
+    items = [
+        {"range": "4.00 - 4.25", "pct": 10.0},
+        {"range": "4.25 - 4.50", "pct": 70.0},
+        {"range": "4.50 - 4.75", "pct": 20.0},
+    ]
+    line = DailySummarizer._fedwatch_line({"meeting": _FW["meeting"], "items": items})
+
+    assert "70.0%" in line and "20.0%" in line
+    assert "10.0%" not in line
+
+
+def test_overnight_block_prints_fedwatch_after_factors(monkeypatch):
+    """F5 排在因子行之后：同一条外部利率环境，换了个时间尺度。"""
+    import asyncio
+
+    from src.ai.summarizer import LABELS
+
+    async def _premarket(*args, **kwargs):
+        return {
+            "snapshot": "2026-12-11",
+            "indices": [],
+            "mapping": [],
+            "news": [],
+            "events": "",
+            "calendar": [],
+        }
+
+    async def _asia(*args, **kwargs):
+        return None
+
+    async def _overnight(*args, **kwargs):
+        return {
+            "indices": [],
+            "close_date": "2026-12-10",
+            "stamp": "",
+            "holiday": {},
+            "macro": {
+                "as_of": "2026-12-11",
+                "items": [{"key": "dxy", "name": "美元指数", "pct": -0.04}],
+                "missing": [],
+                "missing_names": [],
+            },
+            "ai_chain": None,
+        }
+
+    async def _no_movers(*args, **kwargs):
+        return []
+
+    monkeypatch.setattr("src.ai.summarizer.fetch_premarket", _premarket)
+    monkeypatch.setattr("src.ai.summarizer.fetch_asia_open", _asia)
+    monkeypatch.setattr("src.ai.summarizer.fetch_overnight", _overnight)
+    monkeypatch.setattr("src.ai.summarizer.fetch_us_movers", _no_movers)
+    monkeypatch.setattr("src.ai.summarizer.fedwatch.fetch_fedwatch", lambda *a, **k: _FW)
+
+    out = asyncio.run(DailySummarizer()._overnight_block(LABELS["zh"], None, "2026-12-11"))
+
+    assert "外部因子" in out
+    assert "市场定价显示" in out
+    assert out.index("外部因子") < out.index("市场定价显示")
+
+
+def test_overnight_block_skips_fedwatch_on_us_holiday(monkeypatch):
+    """美股休市日不印利率路径：那天没有新的定价。"""
+    import asyncio
+
+    from src.ai.summarizer import LABELS
+
+    async def _premarket(*args, **kwargs):
+        return {"snapshot": "", "indices": [], "mapping": [], "news": [], "events": "", "calendar": []}
+
+    async def _asia(*args, **kwargs):
+        return None
+
+    async def _overnight(*args, **kwargs):
+        return {
+            "indices": [],
+            "close_date": "",
+            "stamp": "",
+            "holiday": {"zh": "圣诞节"},
+            "macro": None,
+            "ai_chain": None,
+        }
+
+    async def _no_movers(*args, **kwargs):
+        return []
+
+    monkeypatch.setattr("src.ai.summarizer.fetch_premarket", _premarket)
+    monkeypatch.setattr("src.ai.summarizer.fetch_asia_open", _asia)
+    monkeypatch.setattr("src.ai.summarizer.fetch_overnight", _overnight)
+    monkeypatch.setattr("src.ai.summarizer.fetch_us_movers", _no_movers)
+    monkeypatch.setattr("src.ai.summarizer.fedwatch.fetch_fedwatch", lambda *a, **k: _FW)
+
+    out = asyncio.run(DailySummarizer()._overnight_block(LABELS["zh"], None, "2026-12-25"))
+
+    assert "市场定价显示" not in out
