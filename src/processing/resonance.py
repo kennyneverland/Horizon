@@ -308,6 +308,7 @@ def _build_from_rules(
             "latest_limit_up": s.get("latest_limit_up"),
             "latest_share_pct": s.get("latest_share_pct"),
             "latest_in_concept_rate": s.get("latest_in_concept_rate"),
+            "gap_to_resonance": s.get("gap_to_resonance"),
             "latest_share_comparable": s.get("latest_share_comparable"),
             "latest_market_total": s.get("latest_market_total"),
             "latest_classified_total": s.get("latest_classified_total"),
@@ -436,6 +437,7 @@ def _merge_judge(
                 "latest_limit_up",
                 "latest_share_pct",
                 "latest_in_concept_rate",
+                "gap_to_resonance",
                 "latest_share_comparable",
                 "latest_market_total",
                 "latest_classified_total",
@@ -460,7 +462,10 @@ def _merge_judge(
         if base.get("caliber") == "concept" and base.get("level") != "resonance":
             row["news_count"] = len(evidence)
             row["news_related"] = evidence[:3]
+            # 盘面没到线，但新闻可能已经对上——两句话都要留，页面对读者
+            # 说「盘面差多少」和「新闻有没有对上」，不能只留前一句。
             row["judge_reason"] = "概念内涨停率未达共振线，盘面属观察档"
+            row["news_matched"] = bool(t.get("resonance"))
             strong_only.append(row)
             continue
         if t.get("resonance") and t.get("direction") != "down" and evidence:

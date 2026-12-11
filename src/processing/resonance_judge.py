@@ -29,17 +29,21 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
 DEFAULT_NEWS_DAYS = 7
 MAX_NEWS_PER_THEME = 40  # 单题材召回上限：再长模型会开始跳读，宁可截尾
 MAX_THEMES = 8
+# 早报池子召回不足这个数时，按题材名去外部检索补（news_search）。
+# 消费、周期类题材池子里常常一条都没有（12-10 旅游 7 家涨停、池内 0 条），
+# 不补就永远判「无新闻」。阈值取 10 是为了只在覆盖不足时花这次请求。
+SEARCH_MIN_TRIGGER = 10
 
 JUDGE_PROMPT = """你是 A 股晚报的「题材—新闻共振」判定器。只做一件事：判断给定题材今天为什么涨，能不能在给定新闻里找到解释它的那件事。
 
 输入是一个 JSON：
 - themes：今天盘面在动的题材。caliber=concept 表示该题材有同花顺成分表：in_concept_rate 是概念内涨停率（概念内涨停家数÷成分股数，分母固定），limit_up 是概念内涨停家数，concept_members 是成分股数，level 是盘面档位（resonance=已达共振线，watch=观察档）。caliber=industry 表示暂无成分表：limit_up 是当日涨停家数，share_pct 是占当日已归类涨停的百分比。board_rel 是板块涨幅减去当日全部板块涨幅中位数（正数=跑赢大多数板块），conflict_days 是「涨停多但板块跑输」的天数。
-- news：每个题材名下，从最近 7 天新闻池按题材名召回的全部标题，idx 全局唯一。
+- news：每个题材名下，从最近 7 天新闻池按题材名召回的全部标题，idx 全局唯一。source 以「东财搜索」开头的条目是按题材名定向检索补进来的，多为盘面播报，只在池子里找不到事件时作参考，同样不得当催化。
 
 对每个题材输出一条判断：
 - resonance：true 表示找到了能解释它上涨的事件，false 表示没有。
@@ -80,6 +84,7 @@ def collect_candidates(
     alias_map: Optional[Dict[str, List[str]]] = None,
     max_per_theme: int = MAX_NEWS_PER_THEME,
     max_themes: int = MAX_THEMES,
+    search_fn: Optional[Callable[..., List[Dict[str, Any]]]] = None,
 ) -> Dict[str, Any]:
     """把盘面题材和候选池新闻组成模型输入。
 
@@ -110,23 +115,48 @@ def collect_candidates(
         )
         tokens = _tokens_of(name, (alias_map or {}).get(name))
         rows: List[Dict[str, Any]] = []
+        seen_titles: set = set()
+
+        def _add(item: Dict[str, Any]) -> bool:
+            """分配全局 idx 并登记；空标题与重名直接丢。"""
+            title = str(item.get("title") or "").strip()
+            if not title or title in seen_titles:
+                return False
+            seen_titles.add(title)
+            idx = len(index)
+            index[idx] = dict(item)
+            rows.append(
+                {
+                    "idx": idx,
+                    "date": str(item.get("date") or ""),
+                    "title": title,
+                    "source": str(item.get("source") or ""),
+                    # 让模型看得到哪些是检索补的：这类多为盘面播报
+                    "from_search": bool(item.get("from_search")),
+                }
+            )
+            return True
+
         for item in news_items:
             title = str(item.get("title") or "")
             if not title:
                 continue
             if not any(tok and tok in title for tok in tokens):
                 continue
-            idx = len(index)
-            slim = {
-                "idx": idx,
-                "date": str(item.get("date") or ""),
-                "title": title,
-                "source": str(item.get("source") or ""),
-            }
-            index[idx] = dict(item)
-            rows.append(slim)
+            _add(item)
             if len(rows) >= max_per_theme:
                 break
+        # 池子覆盖不到的题材按名定向检索补一次：只补召回，判不判仍由模型说。
+        if search_fn is not None and len(rows) < SEARCH_MIN_TRIGGER:
+            try:
+                extra = search_fn(name, (alias_map or {}).get(name)) or []
+            except Exception as exc:  # noqa: BLE001 - 检索失败不影响判定
+                print(f"  resonance search: 「{name}」失败 {exc}", file=sys.stderr)
+                extra = []
+            for item in extra:
+                if len(rows) >= max_per_theme:
+                    break
+                _add(item)
         rows.sort(key=lambda r: r["date"], reverse=True)
         news[name] = rows
     return {"themes": themes, "news": news, "index": index}
@@ -240,12 +270,23 @@ def judge_resonance(
     alias_map: Optional[Dict[str, List[str]]] = None,
     out_dir: Optional[Path] = None,
     timeout: float = 180.0,
+    search_news: bool = True,
 ) -> Optional[Dict[str, Any]]:
     """跑一次模型判定。失败返回 None，下游回落旧判定，不挡整份晚报。"""
     streaks = (streaks_doc or {}).get("streaks") or []
     if not streaks or not news_items:
         return None
-    built = collect_candidates(streaks, news_items, alias_map=alias_map)
+    search_fn = None
+    if search_news:
+        from .news_search import search_theme
+
+        def _search(name: str, extra=None):
+            return search_theme(name, extra_tokens=extra, today=date)
+
+        search_fn = _search
+    built = collect_candidates(
+        streaks, news_items, alias_map=alias_map, search_fn=search_fn
+    )
     if not built["themes"]:
         return None
 
@@ -264,6 +305,10 @@ def judge_resonance(
         "input": {
             "themes": [t["name"] for t in built["themes"]],
             "news_counts": {k: len(v) for k, v in built["news"].items()},
+            "search_counts": {
+                k: sum(1 for r in v if r.get("from_search"))
+                for k, v in built["news"].items()
+            },
         },
         "themes": parsed["themes"],
         "rejected": parsed["rejected"],

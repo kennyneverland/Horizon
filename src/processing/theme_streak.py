@@ -383,6 +383,12 @@ def compute_streaks(
                     "latest_wide_concept": None,
                     "latest_wide_concept_members": None,
                     "latest_in_concept_rate": round(latest["rate_pct"], 2),
+                    # 观察档离共振线还有多远：页面直接印这个数，不自己减阈值。
+                    "gap_to_resonance": round(
+                        max(0.0, C_MIN_RATE_PCT - latest["rate_pct"]), 2
+                    )
+                    if latest["level"] != "resonance"
+                    else 0.0,
                     "latest_board_pct": latest["board_pct"],
                     "latest_board_pct_rel": latest["board_pct_rel"],
                     "latest_net": latest["net"],

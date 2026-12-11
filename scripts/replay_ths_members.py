@@ -225,9 +225,14 @@ def summarize(items: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
         usable = [r for r in item["records"] if r.get("has_data") and r.get("complete")]
         reso = [r for r in usable if r["level"] == "resonance"]
         none = [r for r in usable if r["level"] == "none"]
+        # 观察档单独统计：它既不进漏报（读者已经看见），也不能当不存在——
+        # 「观察后走强率」高说明 5% 观察线挡掉的是真启动，是共振线该不该降的
+        # 唯一直接证据。漏报率只统计不共振日，看不到这一段。
+        watch = [r for r in usable if r["level"] == "watch"]
         hits = [r for r in reso if classify(r)["hit"]]
         fas = [r for r in reso if classify(r)["false_alarm"]]
         misses = [r for r in none if classify(r)["miss"]]
+        watch_strong = [r for r in watch if classify(r)["watch_strong"]]
         rows.append(
             {
                 "concept": item["concept"],
@@ -237,6 +242,9 @@ def summarize(items: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 "false_alarm": len(fas),
                 "none_days": len(none),
                 "miss": len(misses),
+                "watch_days": len(watch),
+                "watch_strong": len(watch_strong),
+                "watch_strong_rate": (len(watch_strong) / len(watch)) if watch else None,
                 "hit_rate": (len(hits) / len(reso)) if reso else None,
                 "false_rate": (len(fas) / len(reso)) if reso else None,
                 "miss_rate": (len(misses) / len(none)) if none else None,
@@ -387,16 +395,21 @@ def render_md(
     # 七、汇总
     lines.append("## 七、汇总（只统计回验视野完整的判定日）")
     lines.append("")
-    lines.append("| 概念 | 共振日 | 命中 | 误报 | 不共振日 | 漏报 | 命中率 | 误报率 | 漏报率 |")
-    lines.append("|---|---|---|---|---|---|---|---|---|")
+    lines.append(
+        "| 概念 | 共振日 | 命中 | 误报 | 不共振日 | 漏报 | 观察日 | 观察后走强 | 走强率 "
+        "| 命中率 | 误报率 | 漏报率 |"
+    )
+    lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for s in summary:
         lines.append(
             f"| {s['concept']} | {s['resonance_days']} | {s['hit']} | {s['false_alarm']} | "
-            f"{s['none_days']} | {s['miss']} | {pct(s['hit_rate'])} | {pct(s['false_rate'])} | "
+            f"{s['none_days']} | {s['miss']} | {s.get('watch_days', 0)} | "
+            f"{s.get('watch_strong', 0)} | {pct(s.get('watch_strong_rate'))} | "
+            f"{pct(s['hit_rate'])} | {pct(s['false_rate'])} | "
             f"{pct(s['miss_rate'])} |"
         )
     if not summary:
-        lines.append("| — | — | — | — | — | — | — | — | 无可判定概念 |")
+        lines.append("| — | — | — | — | — | — | — | — | — | — | — | 无可判定概念 |")
     lines.append("")
 
     # 八、口径与缺口
@@ -404,6 +417,10 @@ def render_md(
     lines.append("")
     lines.append("- 命中率、误报率分母＝共振日数；漏报率分母＝不共振日数。")
     lines.append("- 观察日不计入漏报：当天已在观察区出现，读者没有被蒙住。")
+    lines.append(
+        "- 观察后走强率＝观察日里后续冲到漏报线的比例。它高说明观察线挡掉的是真启动，"
+        "是「共振线该不该降」的直接证据；漏报率只统计不共振日，看不到这一段。"
+    )
     lines.append(
         f"- 窗口末尾回验视野不足 T+{horizon} 的判定日不进汇总，避免把「还没到验证时点」算成未命中。"
     )

@@ -819,6 +819,23 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             tag = "<span class='tag mute'>有报道但不成因果</span>"
         else:
             tag = "<span class='tag mute'>未找到相关报道</span>"
+        # 观察档不等于「没消息」：模型可能已判它对上了新闻，只是盘面差一点。
+        # 不写这一句，读者看到「观察档」会以为连新闻都没有——12-10 量子
+        # 就是这样：模型判 resonance=true，页面只印「未达共振线」。
+        if row.get("news_count"):
+            news_tag = (
+                "<span class='tag mute'>新闻反向</span>"
+                if row.get("judge_direction") == "down"
+                else "<span class='tag up'>新闻已对上</span>"
+            )
+        else:
+            news_tag = ""
+        gap = row.get("gap_to_resonance")
+        gap_txt = (
+            f" · 距共振线还差 {gap} 个点"
+            if isinstance(gap, (int, float)) and gap > 0
+            else ""
+        )
         first = related[0] if related else {}
         r_title = str(first.get("title") or "").strip()
         r_link = str(first.get("url") or "").strip()
@@ -838,9 +855,9 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         weak.append(
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
-            f"{tag}{hot_tag}</div>"
+            f"{tag}{news_tag}{hot_tag}</div>"
             f"<div class='line-n'>连续 {row.get('days')} 天 · {weak_metric}"
-            f"比全市场板块中位数 {_esc(rel_txt)}</div>"
+            f"比全市场板块中位数 {_esc(rel_txt)}{gap_txt}</div>"
             + (f"<div class='line-n'>{r_html}</div>" if r_html else "")
             + "</li>"
         )
