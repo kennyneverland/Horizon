@@ -52,36 +52,53 @@ _RE_FREQUENT = re.compile(r"(\d+)天(\d+)次上榜")
 # 板块标签里的当日涨停家数，如 "4家涨停"；读不到就留 None
 _RE_LIMIT_UP = re.compile(r"(\d+)家涨停")
 
-PRESENCE_PERSISTENT = "persistent"
-PRESENCE_RECURRING = "recurring"
-PRESENCE_EMERGING = "emerging"
-# 排序档位：数字小的优先。持续在榜压过间断上榜，首次上榜排最后。
+PRESENCE_FRESH = "fresh"
+PRESENCE_WARMING = "warming"
+PRESENCE_STALE = "stale"
+# 排序档位：数字小的优先。
+#
+# 判据是「新鲜度」，不是「在榜时长」。方向容易搞反，写在这里：
+# 共振往往从**常态之外**的题材里冒出来——一个新题材被资金和新闻同时点燃，
+# 才有新鲜感和热度。连续在榜几十上百天的板块（半导体、银行、证券这类）
+# 说明它已经被充分定价，热榜对它只是「一直在那儿」，不构成捕捉信号。
+# 所以连续天数多不是加分项，是减分项。
 PRESENCE_ORDER = {
-    PRESENCE_PERSISTENT: 0,
-    PRESENCE_RECURRING: 1,
-    PRESENCE_EMERGING: 2,
+    PRESENCE_FRESH: 0,
+    PRESENCE_WARMING: 1,
+    PRESENCE_STALE: 2,
 }
 
-# 判「持续在榜」的两条线：
-# - 连续上榜满 5 天，直接算持续（无需再算比例）；
-# - 窗口内上榜占比 >= 60%，且窗口不短于 5 天。
-# 加窗口下限是因为 "3天2次上榜" 占比 67%，但窗口太短，两次就能刷满比例，
-# 不足以说明持续性——与共振口径 v3 里「样本太小不做显著性判断」同一个道理。
-STREAK_MIN_DAYS = 5
-HITS_RATIO_MIN = 0.6
-WINDOW_MIN_DAYS = 5
+# age_days = 上榜历史长度：连续 N 天记 N，「M 天 N 次」记 M，无标签记 None（首次）。
+# 两种句式在这里被统一成同一个量，越小越新鲜：
+#   首次上榜        -> None（最新鲜）
+#   「5天4次上榜」   -> 5
+#   「10天9次上榜」  -> 10
+#   「连续41天上榜」 -> 41（老面孔）
+#   「连续985天上榜」-> 985（约等于榜单存在起就在）
+FRESH_MAX_AGE_DAYS = 5      # <= 5 天：新鲜
+WARMING_MAX_AGE_DAYS = 20   # 6~20 天：近期升温；> 20 天：常态在榜
+# 两个阈值都是初值、待多周样本回验，不要当成定论。
+
+
+def _presence_of(age_days: Optional[int]) -> str:
+    if age_days is None or age_days <= FRESH_MAX_AGE_DAYS:
+        return PRESENCE_FRESH
+    if age_days <= WARMING_MAX_AGE_DAYS:
+        return PRESENCE_WARMING
+    return PRESENCE_STALE
 
 
 def parse_hot_tag(tag: Optional[str]) -> Dict[str, Any]:
     """把 hot_tag 解析成结构化在榜历史；读不到的一律留 None，不补 0。
 
-    返回 streak_days / window_days / hits / presence 四个字段。
+    返回 streak_days / window_days / hits / age_days / presence。
     """
     out: Dict[str, Any] = {
         "streak_days": None,
         "window_days": None,
         "hits": None,
-        "presence": PRESENCE_EMERGING,
+        "age_days": None,
+        "presence": PRESENCE_FRESH,
     }
     text = str(tag or "").strip()
     if not text:
@@ -95,9 +112,8 @@ def parse_hot_tag(tag: Optional[str]) -> Dict[str, Any]:
         out["streak_days"] = days
         out["window_days"] = days
         out["hits"] = days
-        out["presence"] = (
-            PRESENCE_PERSISTENT if days >= STREAK_MIN_DAYS else PRESENCE_RECURRING
-        )
+        out["age_days"] = days
+        out["presence"] = _presence_of(days)
         return out
 
     m = _RE_FREQUENT.search(text)
@@ -105,16 +121,11 @@ def parse_hot_tag(tag: Optional[str]) -> Dict[str, Any]:
         window, hits = int(m.group(1)), int(m.group(2))
         out["window_days"] = window
         out["hits"] = hits
-        persistent = (
-            window >= WINDOW_MIN_DAYS
-            and window > 0
-            and hits / window >= HITS_RATIO_MIN
-        )
-        out["presence"] = PRESENCE_PERSISTENT if persistent else PRESENCE_RECURRING
+        out["age_days"] = window
+        out["presence"] = _presence_of(window)
         return out
 
-    # 出现没见过的句式：不猜，保留原文由调用方人工看。
-    out["presence"] = PRESENCE_RECURRING
+    # 出现没见过的句式：不猜新鲜度，留 None 并把原文交出去人工看。
     out["unparsed"] = text
     return out
 
@@ -182,7 +193,7 @@ def _order_key(row: Dict[str, Any]) -> int:
     return order if isinstance(order, int) else 999
 
 
-def sort_key(row: Dict[str, Any]) -> Tuple[int, int]:
+def sort_key(row: Dict[str, Any]) -> Tuple[int, int, int]:
     """扩容优先级排序键：先按在榜档位，再按同花顺热度排名。
 
     只用于「同样要补的若干概念，先补哪个」这一层，**不用于定义 Top N**。
@@ -190,8 +201,11 @@ def sort_key(row: Dict[str, Any]) -> Tuple[int, int]:
     （12-11 实测：按 presence 重排会把 order=4、当日 13 家涨停的
     DeepSeek概念 挤出前十，只因为它首次上榜、无在榜历史）。
     """
-    presence = row.get("presence") or PRESENCE_EMERGING
-    return (PRESENCE_ORDER.get(presence, 9), _order_key(row))
+    presence = row.get("presence") or PRESENCE_FRESH
+    age = row.get("age_days")
+    # 首次上榜没有 age，排在同一档最前（-1）。
+    age_key = age if isinstance(age, int) else -1
+    return (PRESENCE_ORDER.get(presence, 9), age_key, _order_key(row))
 
 
 def build_snapshot(
@@ -246,6 +260,7 @@ def compare_with_members(
             "order": r.get("order"),
             "hot_tag": r.get("hot_tag"),
             "presence": r.get("presence"),
+            "age_days": r.get("age_days"),
             "limit_up_count": r.get("limit_up_count"),
         }
         block = concepts.get(name)
