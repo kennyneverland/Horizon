@@ -73,7 +73,7 @@ def test_cache_for_another_date_is_ignored(tmp_path):
 
 
 def test_snapshot_without_the_backfilled_mark_is_not_used(tmp_path):
-    """存档那份是 09:40 实时快照，口径比回填低 6–7 只，不能当回填结果读回来。"""
+    """存档那份是 09:45 实时快照，口径比回填低 6–7 只，不能当回填结果读回来。"""
     cache = opening._backfill_path(tmp_path, "20261201")
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps({"date": "20261201", "sealed_open": 48}), encoding="utf-8")

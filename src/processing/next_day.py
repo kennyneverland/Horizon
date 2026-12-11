@@ -360,8 +360,8 @@ def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
 # 一条都没标。2026-12-10 的评估里，11 只关注票有 6 只前一日已涨停，全排在组首
 # 或组中，读者会当成今天的新推荐去追高。
 ZT_POOL_DIR = "zt_pool"
-# 早报当天 09:50 前的封板快照。src/processing/opening.py 每跑一次写一份，
-# 早报 09:50 后才成文，所以读它就是在读「今天开盘这半小时」。
+# 早报当天 09:45 前的封板快照。src/processing/opening.py 每跑一次写一份，
+# 早报 09:45 后才成文，所以读它就是在读「今天开盘这半小时」。
 OPENING_DIR = "opening"
 
 
@@ -498,7 +498,7 @@ def cross(
     """
     themes = [str(t).strip() for t in morning_themes if str(t).strip()]
     marks = limit_up_marks(str((doc or {}).get("_source_date") or ""), data_dir)
-    # 早报 09:50 后才成文，开盘窗口的封板快照这时已经在手上。
+    # 早报 09:45 后才成文，开盘窗口的封板快照这时已经在手上。
     sealed = _early_sealed(opening_snapshot(today, data_dir))
     rows: List[Dict[str, Any]] = []
     claimed: set[str] = set()

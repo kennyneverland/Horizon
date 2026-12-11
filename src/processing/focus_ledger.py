@@ -258,7 +258,7 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
             lianban[label] = rows
 
     # 监管异动：晚报当天已经从早盘页取到（parse_alerts），并带 snapshot 日期校验。
-    # 早报 09:40 跑的时候早盘页还没定版，只能读晚报这一份；落进台账，早报就不必
+    # 早报 09:45 跑的时候早盘页还没定版，只能读晚报这一份；落进台账，早报就不必
     # 再去外部信源查一遍。snapshot 对不上当天的一律不收——宁可这一栏空着，也不要
     # 把上一交易日的名单当成今天的。
     risk: List[Dict[str, Any]] = []

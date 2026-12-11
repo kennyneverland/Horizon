@@ -56,6 +56,7 @@ from src.processing import (  # noqa: E402
     macro,
     market_calendar,
     next_day,
+    opening,
     price_stage,
     resonance,
     resonance_judge,
@@ -1767,7 +1768,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   判定口径：只有两边结论方向相反才记「异」；结论一致、只是依据或措辞不同就记「同」；它没表态才记「它没说」。2026-12-03 中京电子那条两边都说「不能据个股席位判断板块资金」，结论一致，当时误标成「异」。它为空表示今天没有可取的第二意见，dissent.checks 与 dissent.summary 都留空。
 - strength_trend 是概念板块连续走强／走弱，只给两端各 8 个：strengthening 是连续收正且今天高于区间均值的板块，weakening 相反；run 是连续同向天数（正为涨、负为跌），gap 是今天涨幅减区间均值，net 是今天的主力净额（亿元，流入减流出），days 是实际有落盘的天数。days 少于 3 时不要写「连续几天」，只描述今天。判板块是走强还是走弱用它，它覆盖 387 个概念板块，比 money_flow 的 5+5 全。
 - mainline_10d 是每条产业线过去 10 个交易日的涨停家数：dates 与每条 counts 一一对应、最新在前，overheat_at 是连板网自己标的过热线（当日家数达到这个数就算过热），hot_days 是这 10 天里过热几天。给的是全量线，不只今天前八——一条线今天掉出前八，不代表它昨天没在主线上。判「主线是延续还是退潮」用它，别只看 industry_lines 那 8 条。
-- prior_watch 是前一个交易日晚报自己写下的观察点与明日风险，连同今天早盘与收盘的读数。逐条判它成不成立：morning 是早盘窗口（约 09:40）的封板快照，close 是收盘。两边口径不同，写的时候必须点明是「早盘」还是「收盘」，不许把早盘数当收盘数说。prior_watch 为空表示昨日没有可回检的条件（老页面只有正文、没有结构化观察点），这时 review 留空数组。
+- prior_watch 是前一个交易日晚报自己写下的观察点与明日风险，连同今天早盘与收盘的读数。逐条判它成不成立：morning 是早盘窗口（约 09:45）的封板快照，close 是收盘。两边口径不同，写的时候必须点明是「早盘」还是「收盘」，不许把早盘数当收盘数说。prior_watch 为空表示昨日没有可回检的条件（老页面只有正文、没有结构化观察点），这时 review 留空数组。
   形态字段已算好，直接用，不要自己从 counts 重数：active_run 是今天起连续有涨停的天数，zero_run 是连续挂零的天数，absent_days 是 10 天里一共几天为 0，peak_value 与 peak_day_offset 是 10 日峰值和它出现在第几天（0 = 今天），new_entrant 是今天有涨停而昨天为 0（新进），dropped 是昨天有而今天为 0（归零），rank_today 是今天按涨停家数的排名，off_list_not_zero 表示今天还有涨停但已跌出前八。「归零」按当天 0 家涨停算，不按跌出排名算；跌出前列但未归零的线还在，只是不热，不要写成退出。一条线归零只有连续两天（zero_run ≥ 2）才能写「退出主线」；只有一天的归零写「今日零家涨停」并给出前一日的家数。
 - flow_history 是最近十个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。缺某一天就是那天没跑到，不许补、不许当成 0。
 - flow_trend 把今日两组里的板块按日对齐成序列：count 是实际读到了几天（不到 10 天就只能写实有天数），series 是该板块新到旧的净额（null = 那天没进这两组，不是 0），in_streak 与 out_streak 是从今天往回数的连续净流入／净流出天数（遇 null 或反向即停），net_accel 是今日减昨日的净额差（正 = 流入加快或流出收窄，负 = 流出扩大或流入减弱），昨日缺失时为 null。判「连续几天净流出」「流出是不是越来越多」直接用这三个字段，不要自己从 series 重数。写连续时必须带实有天数：count 只有 3 天时，「连续三天净流出」能写，「一周持续净流出」不能写。null 不算中断也不算延续，遇到就只写能确认的那段。
@@ -3379,7 +3380,7 @@ def _prior_watch_input(payload: Dict[str, Any], date: str) -> Dict[str, Any]:
     if snap:
         early = snap.get("today") or {}
         morning = {
-            "window": snap.get("window") or "09:50",
+            "window": snap.get("window") or opening.CUT_LABEL,
             "sealed": early.get("sealed_open"),
             "broken": early.get("broken_open"),
             "max_board": early.get("max_board"),

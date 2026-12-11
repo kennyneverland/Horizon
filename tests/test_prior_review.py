@@ -44,7 +44,7 @@ def test_prior_watch_carries_both_windows(monkeypatch):
         pm.next_day,
         "opening_snapshot",
         lambda day: {
-            "window": "09:50",
+            "window": "09:45",
             "today": {
                 "sealed_open": 23,
                 "broken_open": 5,

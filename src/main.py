@@ -164,7 +164,7 @@ class _SourceCappedOrchestrator(HorizonOrchestrator):
         AI 评分上不去、也落不到题材词上，最后只能挤在「要闻补充」小字块里。拿
         标题去检索，把它补成一篇可评分的完整报道，才有资格进中国股市板块。
 
-        这里读的是此刻页面上的快讯（不等 09:25 定稿）：早报 09:40 要出，等不起。
+        这里读的是此刻页面上的快讯（不等 09:25 定稿）：早报 09:45 要出，等不起。
         定稿那份由 summarizer 自己再读一次，两处互不影响。
         """
         sources = self.config.sources.google_news

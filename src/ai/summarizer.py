@@ -781,7 +781,7 @@ class DailySummarizer:
         # 这一段的格式（H1 与统计行引用块）被 tests/test_summarizer.py 断言住：
         # 改标题或统计行的写法，要在同一个 PR 里同步改那里的断言。
         if language == "zh":
-            # 标题只写日期与星期：早报 09:02 起跑、数据到 09:40 才齐，
+            # 标题只写日期与星期：早报 09:02 起跑、数据到 09:45 才齐，
             # 写任何固定时刻都会与正文对不上。
             header = (
                 f"# 新闻早报 {date} {_weekday_cn(date, long=True)}\n\n"
@@ -1564,8 +1564,8 @@ class DailySummarizer:
         if len(compact) != 8:
             return ""
         try:
-            # snapshot 缺席（任务创建失败）时才走这里，同样按 09:40 读。
-            data = await opening.fetch_opening(compact, at=(9, 40))
+            # snapshot 缺席（任务创建失败）时才走这里，同样按 09:45 读。
+            data = await opening.fetch_opening(compact, at=(9, 45))
         except Exception as exc:  # noqa: BLE001 - 少一块不该让早报失败
             logger.warning("Opening block unavailable: %s", exc)
             return ""

@@ -124,7 +124,7 @@ def _quote(
     """The opening print measured against yesterday's close, or ``None``.
 
     No live fallback on purpose: the header promises today's open, and a print
-    read at 09:40 is not the number the bell produced. A market without an
+    read at 09:45 is not the number the bell produced. A market without an
     opening print gets no row rather than a number that misreads the label.
     """
     open_price = _scaled(open_raw, decimals)

@@ -354,15 +354,15 @@ class HorizonOrchestrator:
             self.email_manager.check_subscriptions(self.storage)
 
         try:
-            # 0. 开盘异动按 09:40 读，而任务是 09:35 触发的。
-            # 这里只起一个任务让它睡到 09:40 再抓，抓新闻、打分照常并行；等到
+            # 0. 开盘异动按 09:45 读，而任务是 09:35 触发的。
+            # 这里只起一个任务让它睡到 09:45 再抓，抓新闻、打分照常并行；等到
             # 组装摘要时才 await 它，那时早就回来了。串行等这五分钟会把推送整体
             # 再推后五分钟，而这五分钟本来就有别的事在做。
             self._opening_task = None
             try:
                 compact = datetime.now(timezone.utc).strftime("%Y%m%d")
                 self._opening_task = asyncio.create_task(
-                    opening.fetch_opening(compact, at=(9, 40), store=opening.STORE)
+                    opening.fetch_opening(compact, at=(9, 45), store=opening.STORE)
                 )
             except Exception:  # noqa: BLE001 - 开盘块可选，opening 内部已记日志
                 self._opening_task = None
@@ -600,15 +600,15 @@ class HorizonOrchestrator:
 
             # 7. Generate and save daily summaries for each configured language
             today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            # 开盘异动：走到这里已经是 09:50 以后，09:40 那份早回来了。
+            # 开盘异动：走到这里已经是 09:45 以后，09:45 那份早回来了。
             opening_snapshot = None
             if getattr(self, "_opening_task", None) is not None:
-                # 09:02 起跑、09:40 取数，这里可能要等到十点前。先说一声：日志
+                # 09:02 起跑、09:45 取数，这里可能要等到十点前。先说一声：日志
                 # 静默十几分钟很容易被当成卡死（2026-11-23 晚报就这样被手动
                 # 取消过一次），而这一段恰恰是在按设计等数据。
                 if not self._opening_task.done():
                     self.console.print(
-                        f"{self.icons['date']} Waiting for the 09:40 opening block…\n"
+                        f"{self.icons['date']} Waiting for the 09:45 opening block…\n"
                     )
                 try:
                     opening_snapshot = await self._opening_task

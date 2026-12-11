@@ -24,7 +24,7 @@ uses the *same* thresholds on its own close (see ``docs/risk-filters.md``):
     活跃    不筛
     监管名单 硬删除，四档全删
 
-The morning runs at 09:40 and may only use the **previous close**, so it asks
+The morning runs at 09:45 and may only use the **previous close**, so it asks
 ``price_stage`` for each pool name and applies the same numbers to that close.
 A name that fails is dropped from the pool — not demoted.
 """
