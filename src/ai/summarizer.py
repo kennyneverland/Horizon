@@ -758,6 +758,7 @@ class DailySummarizer:
         total_fetched: int,
         language: str = "en",
         opening_snapshot: Optional[Dict] = None,
+        event_note: str = "",
     ) -> str:
         """Generate daily summary in Markdown format.
 
@@ -873,7 +874,7 @@ class DailySummarizer:
                 )
         banner = self._closed_banner(labels, date, trading) if language == "zh" else ""
         premarket = (
-            await self._overnight_block(labels, brief, date) if language == "zh" else ""
+            await self._overnight_block(labels, brief, date, event_note) if language == "zh" else ""
         )
         opening_block = (
             await self._opening_block(labels, date, opening_snapshot)
@@ -1012,7 +1013,11 @@ class DailySummarizer:
         return "\n\n---\n\n" + block
 
     async def _overnight_block(
-        self, labels: dict, brief: Optional[dict] = None, date: str = ""
+        self,
+        labels: dict,
+        brief: Optional[dict] = None,
+        date: str = "",
+        event_note: str = "",
     ) -> str:
         """Overnight US tape as backdrop, printed above the table of contents.
 
@@ -1139,6 +1144,12 @@ class DailySummarizer:
             lines.append(macro_line)
         if macro_map:
             lines.append(macro_map)
+
+        # 隔夜事件一句，排在因子与传导之后：前面几行说的是「哪些数动了」，
+        # 这一行补的是「为什么动」。内容由模型从快讯候选里挑并写成一句，
+        # 代码只做了字面校验；没有值得写的事就不印，不拿行情播报顶替。
+        if event_note:
+            lines.append(f"隔夜要闻：{event_note}")
 
         # F5 排在因子行后面：它讲的是同一条「外部利率环境」，换了个时间尺度。
         fed_line = self._fedwatch_line(None if holiday else fw)

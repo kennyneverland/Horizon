@@ -653,6 +653,10 @@ class HorizonOrchestrator:
                 f"   Counts: 抓取 {len(all_items)} | 去重后 {len(merged_items)} "
                 f"| 分析后 {len(analyzed_items)} | 入报 {len(important_items)}"
             )
+            # 隔夜事件一句。只在中英双语里有中文时才需要，模型调用一次、两个
+            # 语言共用；取不到就空串，_overnight_block 少印一行。
+            event_note = await self._event_note() if "zh" in self.config.ai.languages else ""
+
             for lang in self.config.ai.languages:
                 language_items = [
                     item for item in important_items
@@ -668,6 +672,7 @@ class HorizonOrchestrator:
                     len(all_items),
                     language=lang,
                     opening_snapshot=opening_snapshot,
+                    event_note=event_note,
                 )
 
                 # Save to data/summaries/
@@ -1006,6 +1011,57 @@ class HorizonOrchestrator:
             merged.append(primary)
 
         return merged
+
+    async def _event_note(self) -> str:
+        """隔夜事件一句：代码召回候选，模型挑并写。
+
+        2026-12-11 用户裁定「先做提示，不带映射」，所以这里只产出一句事实，
+        不写传导方向、不推个股。
+
+        取不到候选、模型不可用、解析失败、写出来的话对不上候选——一律返回
+        空串，早报少印一行，不挡后面的流程，也不拿行情播报顶替。
+        """
+        from .processing.event_flash import fetch_event_flash, validate_note
+        from .ai.prompting.event_brief import EVENT_BRIEF_SYSTEM, EVENT_BRIEF_USER
+        from .ai.utils import parse_json_response
+
+        try:
+            brief = await asyncio.to_thread(fetch_event_flash)
+        except Exception as exc:  # noqa: BLE001 - 可选块，失败就不印
+            self.console.print(f"[yellow]Event flash skipped: {exc}[/yellow]")
+            return ""
+
+        candidates = (brief or {}).get("candidates") or []
+        if not candidates:
+            self.console.print("   Event flash: 无候选，跳过")
+            return ""
+
+        listing = "\n".join(
+            f"[{c['i']}] {c['time']} n={c['n']} {c['text']}" for c in candidates
+        )
+        try:
+            response = await self.ai_client.complete(
+                system=EVENT_BRIEF_SYSTEM,
+                user=EVENT_BRIEF_USER.format(items=listing),
+            )
+        except Exception as exc:  # noqa: BLE001 - 少一行不影响出报
+            self.console.print(f"[yellow]Event note skipped: {exc}[/yellow]")
+            return ""
+
+        result = parse_json_response(response)
+        if not isinstance(result, dict):
+            self.console.print("[yellow]Event note: 解析失败，跳过[/yellow]")
+            return ""
+
+        picks = result.get("picks")
+        note = validate_note(result.get("note"), picks, candidates)
+        if not note:
+            self.console.print(
+                f"[yellow]Event note 未通过校验（picks={picks!r}），跳过[/yellow]"
+            )
+            return ""
+        self.console.print(f"   Event note: picks={picks} → {note}")
+        return note
 
     async def merge_topic_duplicates(
         self,
