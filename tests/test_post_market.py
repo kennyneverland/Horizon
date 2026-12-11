@@ -109,3 +109,64 @@ def test_risk_text_truncates_on_a_sentence_boundary(post_market):
     out = post_market._risk_text(payload, {"risk": text})
     assert 0 < len(out) <= 220
     assert out.endswith("。")
+
+
+# ---------------------------------------------------------------------------
+# 外部因子：发报时点还在走的那几个数（10Y／美元／离岸人民币／金铜油／费半）。
+# 2026-12-11 用户裁定：不改版面、不加板块，只作次日推演的参考输入喂给模型。
+# 所以这里锁三件事——数值原样搬、缺项换成中文名、没取到时是空对象。
+# ---------------------------------------------------------------------------
+
+
+def test_external_macro_reaches_model_input_in_order(post_market):
+    """有数时按固定顺序搬，10Y 的 bp 单独带上（收益率不按百分比讲）。"""
+    payload = _payload([])
+    payload["macro"] = {
+        "as_of": "2026-12-11",
+        "items": [
+            {"name": "费城半导体", "value": 5123.4, "pct": 1.23, "unit": "点",
+             "time": "05:00:00", "date": "2026-12-11"},
+            {"name": "美债10年", "value": 4.891, "pct": -0.77, "unit": "%",
+             "bp": -3.8, "time": "16:20", "date": "2026-12-10"},
+            {"name": "美元指数", "value": 98.42, "pct": -0.21, "unit": "",
+             "time": "06:00:00", "date": "2026-12-11"},
+        ],
+        "missing": ["gold", "copper", "oil", "usdcnh"],
+        "missing_names": ["纽约黄金", "伦铜", "纽约原油", "离岸人民币"],
+    }
+    out = post_market.build_model_input(payload)["external_macro"]
+    assert out["as_of"] == "2026-12-11"
+    assert [x["name"] for x in out["items"]] == ["费城半导体", "美债10年", "美元指数"]
+    assert out["items"][1]["bp"] == -3.8
+    # 空单位不写：写成 "" 会让模型读成「无量纲的百分比」。
+    assert "unit" not in out["items"][2]
+    # 缺项给中文名，模型才能写「未取到纽约黄金」而不是自己补一个数。
+    assert out["missing"] == ["纽约黄金", "伦铜", "纽约原油", "离岸人民币"]
+
+
+def test_external_macro_is_empty_object_when_not_fetched(post_market):
+    """没取到时是空对象，不是 None、也不是缺键——prompt 按「空」判断这期别提。"""
+    out = post_market.build_model_input(_payload([]))["external_macro"]
+    assert out == {}
+
+
+def test_external_macro_drops_rows_without_pct(post_market):
+    """半条（有价无涨跌幅）不许进：pct 是唯一判断「取到没有」的口径。"""
+    payload = _payload([])
+    payload["macro"] = {
+        "as_of": "",
+        "items": [{"name": "伦铜", "value": 9000, "pct": None}],
+        "missing": ["copper"],
+        "missing_names": ["伦铜"],
+    }
+    assert post_market.build_model_input(payload)["external_macro"] == {}
+
+
+def test_prompt_states_macro_is_reference_only(post_market):
+    """prompt 里必须写明这组数只是参考、不许当涨跌原因，否则模型会拿它编因果。"""
+    text = post_market.SUMMARY_PROMPT.format(
+        rule=post_market.ROTATION_RULE, friday="", recent=""
+    )
+    assert "external_macro 是发报时点" in text
+    assert "只作趋势展望的参考输入" in text
+    assert "不许拿它解释今天 A 股的涨跌" in text

@@ -53,6 +53,7 @@ from mainline_matrix import build as build_matrix  # noqa: E402
 from src.processing import (  # noqa: E402
     eastmoney,
     focus_ledger,
+    macro,
     market_calendar,
     next_day,
     price_stage,
@@ -1586,6 +1587,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 
 - 题材级（today_themes）与产业线级（industry_lines）是两套口径，数量不可相加、不可互相换算。today_themes 的条目若带 fallback=industry_lines，表示页面当日题材块尚未发布，这里给的是当日产业线（与 industry_lines 是同一批数字的另一种视角），不要重复计数，也不要为它们编造驱动逻辑或龙头。
 - catalysts 是当日 09:15–15:05 的政策与产业快讯，按发布时间排列，最多 8 条；boards 是正文里点到名的板块与它当日涨幅，空数组表示正文没点任何板块名。它是线索，不是证据：一条消息出现在这里，不等于它造成了当天的涨跌。提到它只能写「12:22 国常会…」，不许写成「国常会带动…」「受消息刺激…」。
+- external_macro 是发报时点（约 18:30）外部因子的最新读数：美债10年（带 bp，收益率用基点讲，不写百分比）、美元指数、离岸人民币、纽约黄金、伦铜、纽约原油、费城半导体。它们和今天 A 股收盘不在同一时点，明早开盘前还会继续走；as_of 是其中六项的数据日期，10Y 的日期是美东，比 as_of 早一天，不要混成同一天。这一组只作趋势展望的参考输入——你本来就在拿当日盘面做次日推演，这些是「明早见分晓」的外部变量，用不用、写不写、写进哪一段，你自己判断。三条边界：不许拿它解释今天 A 股的涨跌（那是 catalysts 与资金面的事），不许由它推点位或涨跌幅，items 里没有的项就是没取到（missing 列出缺哪些），不许自己补一个数。external_macro 为空对象表示这一期没取到，正文一个字都不要提它。
 - 跌停家数与昨日的变化必须在盘面总结里单独交代一句：跌停从 0 增到 15 只这类跃升不能只写「抛压极轻」，要说清增量来自哪类票（高位股、ST 还是个别板块），并据此调整语气。
 - 引用板块涨幅只能用 industry_lines 或主线强度表里的数字，不许自己另取一个近似值：2026-12-03 盘面变动归因写「数字经济涨 1.2%」，同一页强度表是 +1.3%。
 - 涨停家数只说明资金今天在买什么，不能证明某条新闻驱动了它。
@@ -2818,6 +2820,46 @@ def _mainline_10d(matrix: Dict[str, Any]) -> Dict[str, Any]:
     return {"dates": dates, "overheat_at": OVERHEAT_LIMIT, "lines": rows}
 
 
+def _external_macro_input(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """发报时点的外部因子读数，只作次日推演的参考输入。
+
+    晚报的主体是已经收完的今天；这一组到 18:30 还在走（美债、美元、离岸人民币、
+    金铜油、费半），决定明早估值锚的正是它们。用户 2026-12-11 裁定：不加板块、
+    不改版面，只把数喂给模型当辅助信息，用不用由模型自己判断。
+
+    所以这里只做三件事：按固定顺序搬 items、带上 as_of、把缺项换成中文名。
+    不做方向映射（涨＝利多哪条线），那是模型的事——代码一旦映射，就会替它下结论。
+    取不到就返回空 dict，输入里是空对象，模型据此知道这期没有，不许自己补数。
+    """
+    raw = payload.get("macro") or {}
+    items: List[Dict[str, Any]] = []
+    for x in raw.get("items") or []:
+        if not isinstance(x, dict) or x.get("pct") is None:
+            continue
+        row: Dict[str, Any] = {
+            "name": x.get("name"),
+            "pct": x.get("pct"),
+            "value": x.get("value"),
+        }
+        if x.get("unit"):
+            row["unit"] = x.get("unit")
+        # 10Y 走独立通道，带基点；其余六项没有这个字段，不要补。
+        if x.get("bp") is not None:
+            row["bp"] = x.get("bp")
+        if x.get("time"):
+            row["time"] = x.get("time")
+        if x.get("date"):
+            row["date"] = x.get("date")
+        items.append(row)
+    if not items:
+        return {}
+    return {
+        "as_of": raw.get("as_of") or "",
+        "items": items,
+        "missing": raw.get("missing_names") or [],
+    }
+
+
 def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
     """The day's numbers arranged as relations, not as a list of facts.
 
@@ -3096,6 +3138,8 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         "money_flow": flows,
         "candidates": screeners,
         "overseas": overseas,
+        # 发报时点的外部因子：参考输入，不出版面（2026-12-11）。
+        "external_macro": _external_macro_input(payload),
         "next_day_base_rate": extra.get("forecast") or {},
         "lhb": {"header": lhb_raw.get("header") or "", "items": lhb_rows},
         "third_party_review": third_party,
@@ -3970,6 +4014,7 @@ def collect(
         "lhb": {},
         "regulatory": {},
         "concepts": {},
+        "macro": {},
         "errors": [],
     }
     try:
@@ -3997,6 +4042,13 @@ def collect(
             payload["extra"] = collect_extra(date=date)
         except Exception as exc:  # noqa: BLE001
             payload["errors"].append(f"browser: {exc}")
+    # 外部因子（10Y／美元／离岸人民币／金铜油／费半）：晚报不印这一块，
+    # 只作次日推演的参考输入。取不到就留空，模型输入里 external_macro 为空
+    # 对象，prompt 已写明「空表示这期没取到，正文不要提」。
+    try:
+        payload["macro"] = macro.fetch_macro()
+    except Exception as exc:  # noqa: BLE001 - 少这一组不挡晚报
+        payload["errors"].append(f"macro: {exc}")
     # 个股题材归属：先查本地索引，索引里没有的票现抓（限速 ~2.3s/只），
     # 抓不到的留空，不借邻座的题材。
     try:
