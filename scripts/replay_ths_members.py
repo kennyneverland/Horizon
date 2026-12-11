@@ -38,10 +38,13 @@ sys.path.insert(0, ".")
 from src.processing.ths_members import (  # noqa: E402
     C_RESONANCE,
     C_WATCH,
+    E_RESONANCE,
     M_FLOOR,
     N_MAX_FOR_C,
+    Z_RESONANCE,
     concept_stats,
     judge,
+    judge_v3,
     limit_up_code_set,
     load_members,
     load_theme_map,
@@ -178,6 +181,10 @@ def evaluate(
                 "a_comparable": st["market_share_comparable"],
                 "level": verdict["level"],
                 "reason": verdict["reason"],
+                # 口径 v3 并列读数：只记录，不参与本节任何一张表
+                "enr": st.get("enrichment"),
+                "z": st.get("z_score"),
+                "level_v3": judge_v3(st)["level"],
                 "matched_names": list(st["matched_names"]),
                 "wide": wide,
                 "following": following,
@@ -255,6 +262,64 @@ def summarize(items: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 def pct(v: Optional[float]) -> str:
     return "—" if v is None else f"{v*100:.0f}%"
+
+
+def _fmt_num(value: Any) -> str:
+    return "—" if value is None else f"{value:.2f}"
+
+
+def render_v3_section(items: Sequence[Dict[str, Any]]) -> List[str]:
+    """口径 v3 的逐日对照：只列两套判据分歧的日子，不做统计结论。
+
+    影子期的目的不是证明 v3 更好，而是把「换成规模无关判据后哪几天结论不同」
+    摆出来，两周后连同后续走势一起看。所以这里不算命中率、不算漏报率——
+    那些线本身还是家数口径，套到 v3 上会同时惩罚它的规模无关性。
+    """
+    lines: List[str] = []
+    lines.append("## 九、口径 v3 逐日对照（影子，不参与任何判定）")
+    lines.append("")
+    lines.append(
+        f"v2＝C=m/N 与 {M_FLOOR} 家下限；v3＝富集倍数 enr=(m/N)/(M/S) 与超几何 z，"
+        f"判据 enr≥{E_RESONANCE:.1f} 且 z≥{Z_RESONANCE:.1f} 且 m≥3 且 N≥20。"
+        "两列并列，只列分歧日。"
+    )
+    lines.append("")
+    lines.append("| 概念 | N | v2 共振日 | v3 共振日 | 分歧日 |")
+    lines.append("|---|---|---|---|---|")
+    for item in items:
+        recs = [r for r in item["records"] if r.get("has_data")]
+        if not recs:
+            continue
+        v2n = sum(1 for r in recs if r.get("level") == "resonance")
+        v3n = sum(1 for r in recs if r.get("level_v3") == "resonance")
+        diff = sum(1 for r in recs if r.get("level") != r.get("level_v3"))
+        lines.append(
+            f"| {item['concept']} | {item['n_members']} | {v2n} | {v3n} | {diff} |"
+        )
+    lines.append("")
+    lines.append("| 概念 | N | 日期 | m | 当日涨停 | C | v2 | enr | z | v3 |")
+    lines.append("|---|---|---|---|---|---|---|---|---|---|")
+    total = 0
+    for item in items:
+        for r in item["records"]:
+            if not r.get("has_data") or r.get("level") == r.get("level_v3"):
+                continue
+            total += 1
+            lines.append(
+                f"| {item['concept']} | {item['n_members']} | {r['date']} | {r['m']} | "
+                f"{r['market_total']} | {r['c']*100:.2f}% | {LEVEL_CN.get(r['level'], r['level'])} | "
+                f"{_fmt_num(r.get('enr'))} | {_fmt_num(r.get('z'))} | "
+                f"{LEVEL_CN.get(r.get('level_v3'), r.get('level_v3'))} |"
+            )
+    if not total:
+        lines.append("| — | — | — | — | — | — | — | — | — | 窗口内两套判据完全一致 |")
+    lines.append("")
+    lines.append(
+        "宽概念（N > N_MAX_FOR_C）在 v2 里不进任何一张表，在 v3 里照常判定——"
+        "上表的分歧有一类就是「v2 根本看不见、v3 看得见」。"
+    )
+    lines.append("")
+    return lines
 
 
 def render_md(
@@ -429,6 +494,8 @@ def render_md(
         lines.append(f"- 缺 zt_pool 的交易日：{'、'.join(missing)}（保留位置，不计入统计）。")
     else:
         lines.append("- 窗口内每个交易日都有 zt_pool。")
+    lines.append("")
+    lines.extend(render_v3_section(items))
     return "\n".join(lines) + "\n"
 
 
@@ -514,6 +581,8 @@ def main() -> int:
                 "c_resonance": C_RESONANCE,
                 "c_watch": C_WATCH,
                 "n_max_for_c": N_MAX_FOR_C,
+                "e_resonance": E_RESONANCE,
+                "z_resonance": Z_RESONANCE,
             },
             "missing_days": [d for d in days if not pools.get(d)],
             "items": items,
