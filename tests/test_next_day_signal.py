@@ -84,8 +84,10 @@ def test_render_prints_condition_and_state(tmp_path):
     # 2026-12-11 用户拍定：判据单独一行，标签改「重点观察：」
     assert "  重点观察：首板晋级率提升至20%以上" in out
     assert "条件 " not in out
-    # 票后印晚报原文状态，不是早报自己算的板数
-    assert "同星科技（首板 · 液冷服务器）" in out
+    # 票后只印晚报的概念标签；「首板」这类昨日涨停标签不进早报——
+    # 早报讲今天，昨天的板数由早盘回执那一行负责，两处都说会互相打架。
+    assert "同星科技（液冷服务器）" in out
+    assert "（首板" not in out
 
 
 def test_early_note_reports_sealed_and_broken(tmp_path):
@@ -110,8 +112,13 @@ def test_early_note_reports_sealed_and_broken(tmp_path):
         doc, ["机器人概念"], data_dir=str(tmp_path), today="2026-12-10"
     )
     out = next_day.render_matrix(result)
-    assert "同星科技 已封 2 板" in out
-    assert "迈赫股份 断板（昨 3 板）" in out
+    assert "同星科技 已封 2 板（液冷服务器）" in out
+    # 标签并进同一个括号（2026-12-11 用户拍定）：不再另起一处重复说这只票。
+    # 「首板」这类与连板数重复的标签段会被剔掉，不会拼成「（昨首板·首板）」。
+    assert "迈赫股份 断板（昨 3 板·未在涨停池·智能装备）" in out
+    assert "迈赫股份（主线补涨）" not in out
+    # 昨日涨停标签（「首板」「2板」）不进早报：会和回执的「断板」打架。
+    assert "（首板" not in out and "· 首板" not in out
 
 
 def test_missing_snapshot_is_not_a_broken_board(tmp_path):

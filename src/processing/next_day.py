@@ -408,31 +408,75 @@ def _early_sealed(snapshot: Optional[Dict[str, Any]]) -> Optional[Dict[str, int]
     return out
 
 
+def _strip_board_label(tag: str) -> str:
+    """剔掉标签里表示「昨日几板」的那一段，概念段保留。
+
+    早报讲的是今天。晚报的涨停标签（「首板」「2板」「3连板」）落到早报里，
+    会和早盘回执的「断板」正面冲突：同一只票前面说断板、后面说首板，读者
+    没法判断今天到底封没封（2026-12-11 用户指出，属严重误解）。所以这类
+    段一律不进早报，无论它出现在回执括号还是票后面。
+    """
+    parts = [p.strip() for p in str(tag or "").split("·") if p.strip()]
+
+    def _is_board_label(part: str) -> bool:
+        if not part.endswith("板"):
+            return False
+        head = part[:-1].replace("连", "")
+        return head.isdigit() or head == "首"
+
+    return "·".join(p for p in parts if not _is_board_label(p))
+
+
+
 def _early_note(
     names: List[str],
     marks: Dict[str, int],
     sealed: Optional[Dict[str, int]],
     signal: str,
-) -> str:
-    """早盘回执：这条线里昨日涨停的票，今早封没封。
+    tags: Optional[List[str]] = None,
+):
+    """早盘回执：这条线里昨日涨停的票，今早封没封。返回 (文本, 被点名的票)。
 
     只判「票在不在板上」这一类，因为它有直接读数。条件里的首板晋级率、
     板块净流入、是否大幅低开、有没有第二只涨停股，快照里都没有对应字段，
     一律写「待盘中验证」——不拿别的东西顶替，也不假装判过了。
+
+    票的角色/资金标签并进同一个括号（2026-12-11 用户拍定）：原来回执写
+    「华东重机 断板（昨首板）」、票单里又写「华东重机（首板·GPU）」，同一只票
+    两处各说一次，读者只会问「到底封没封」。标签里与连板数重复的那一段
+    （「首板」「2板」）要剔掉，否则会拼成「（昨首板·首板·GPU）」。
     """
     if not signal:
-        return ""
+        return "", []
     if sealed is None:
-        return "待盘中验证"
+        return "待盘中验证", []
     watched = [n for n in names if marks.get(n)]
     if not watched:
-        return "待盘中验证"
+        return "待盘中验证", []
+
+    tag_of = {n: (tags[i] if tags and i < len(tags) else "") for i, n in enumerate(names)}
+
     def _prev(n: str) -> str:
         return "昨首板" if marks[n] <= 1 else f"昨 {marks[n]} 板"
 
-    bits = [f"{n} 已封 {sealed[n]} 板" for n in watched if n in sealed]
-    bits += [f"{n} 断板（{_prev(n)}）" for n in watched if n not in sealed]
-    return "、".join(bits) if bits else "待盘中验证"
+    def _extra(n: str) -> str:
+        return _strip_board_label(tag_of.get(n) or "")
+
+    bits = []
+    for n in watched:
+        if n in sealed:
+            state = f"已封 {sealed[n]} 板"
+        else:
+            state = f"断板（{_prev(n)}）"
+        extra = _extra(n)
+        if extra:
+            if state.endswith("）"):
+                state = state[:-1] + "·" + extra + "）"
+            else:
+                state = f"{state}（{extra}）"
+        bits.append(f"{n} {state}")
+    return "、".join(bits), watched
+
 
 
 def limit_up_marks(day: str, data_dir: Optional[Any] = None) -> Dict[str, int]:
@@ -509,6 +553,9 @@ def cross(
             names, roles, tags = _defer_limit_up(
                 row["stocks"], row.get("roles") or [], row.get("tags") or [], marks
             )
+            early_text, early_names = _early_note(
+                names, marks, sealed, row.get("signal") or "", tags
+            )
             rows.append(
                 {
                     "bucket": bucket,
@@ -519,7 +566,9 @@ def cross(
                     "roles": roles,
                     "tags": tags,
                     "limit_up": [marks.get(name, 0) for name in names],
-                    "early": _early_note(names, marks, sealed, row.get("signal")),
+                    "early": early_text,
+                    # 已被回执点名的票不再进「另可关注」，避免同一只票说两遍。
+                    "early_names": early_names,
                     "matched": hit,
                     "stories": len(hit),
                 }
@@ -601,24 +650,22 @@ def _watch_note(result: Dict[str, Any]) -> str:
 def _stock_cell(
     name: str, role: str, boards: int, tier: str, tag: str = ""
 ) -> str:
-    """一只关注票的写法：补涨、前一日涨停、普通。
+    """票名加一个括号，括号只说「为什么值得看」，不说昨天几板。
 
-    涨停标注紧跟在票名后面。只靠排到组末不够——一组常常只有三四只票，末尾
-    也是读者会读到位置，标注才是那句「这票昨天已经封板」的交代。
+    「首板」「2板」这类昨日涨停标签不进早报：早报是开盘前给的，读者关心的是
+    今天，昨天的板数由早盘回执那一行负责（已封/断板），这里再说一次只会打架。
     """
     if role == "补涨":
         return f"{name}（{tier}补涨）"
+    tag = _strip_board_label(tag)
     if tag:
-        # 晚报原文的状态（「首板 · 液冷服务器」「8天6板 · 量子科技」），
-        # 不改一个字：读者要判断条件成不成立，靠的就是这个读数。
-        # 它优先于「昨涨停 N 板」——两边板数口径不同（晚报是 8 天内 6 次，
-        # 涨停池是连续板），并列会打架，读者不知道该信哪个。
         return f"{name}（{tag}）"
     if boards > 1:
         return f"{name}（昨涨停 {boards} 板）"
     if boards:
         return f"{name}（昨涨停）"
     return name
+
 
 
 def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = None) -> str:
@@ -700,6 +747,16 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             # 「条件」改叫「重点观察」：它说的是今天该盯什么，不是筛选条件。
             signal = _cell(row.get("signal") or "")
             early = _cell(row.get("early") or "")
+            named = set(row.get("early_names") or [])
+            # 回执已经点过名的票不再重复；剩下的才进「另可关注」。
+            others = "、".join(
+                cell
+                for cell in (
+                    _stock_cell(n, r, b, tier, t)
+                    for n, r, b, t in zip(names, roles, marks, tags)
+                )
+                if cell and cell.split("（")[0] not in named
+            )
             if not signal and not early:
                 # 既没判据也没回执：票就跟在题材后面，不拆成只有票名的一行。
                 if stocks:
@@ -710,11 +767,11 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
                 if signal:
                     lines.append("  重点观察：" + signal)
                 if early:
-                    # 票跟在早盘回执后面：那一行讲的正是这些票今早封没封。
-                    tail = early if not stocks else early + " · " + _cell(stocks)
-                    lines.append("  早盘动向：" + tail)
-                elif stocks:
-                    lines.append("  " + _cell(stocks))
+                    lines.append("  早盘动向：" + early)
+                if others:
+                    # 没被回执点名的票（多为晚报推荐名单）单独一行，
+                    # 混在回执行后面读者分不清哪只是今早断板的。
+                    lines.append("  另可关注：" + others)
         lines.append("")
     note = _watch_note(result)
     if note:
