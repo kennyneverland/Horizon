@@ -174,9 +174,16 @@ def fetch_macro(timeout: float = 12.0) -> Dict[str, Any]:
 
     stamps = [x["date"] for x in items if x.get("date")]
     as_of = max(stamps) if stamps else ""
+    names = {key: name for key, name, _code, _unit in _FACTORS}
     if missing:
         print(f"macro: missing {', '.join(missing)}", file=sys.stderr)
-    return {"as_of": as_of, "items": items, "missing": missing}
+    return {
+        "as_of": as_of,
+        "items": items,
+        "missing": missing,
+        # 渲染端要写「未取到 X」，X 得是中文名；缺失项不在 items 里，只能这里给。
+        "missing_names": [names[k] for k in missing if k in names],
+    }
 
 
 if __name__ == "__main__":  # 手动核一次：python -m src.processing.macro

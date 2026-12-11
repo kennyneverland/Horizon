@@ -1086,6 +1086,13 @@ class DailySummarizer:
             lines.append(movers_line)
         if etf_line:
             lines.append(etf_line)
+        # 指数只说涨跌，因子才说传导：费半 -4.69% 要落到「半导体承压」上，
+        # 读者才知道今天开盘该盯哪条线。缺项写「未取到」，不补 0。
+        macro_line, macro_map = self._macro_lines((brief or {}).get("macro"))
+        if macro_line:
+            lines.append(macro_line)
+        if macro_map:
+            lines.append(macro_map)
 
         asia_line = self._asia_line(asia, labels, date)
         if not lines and not asia_line:
@@ -1101,6 +1108,61 @@ class DailySummarizer:
         if asia_line:
             lines.append(asia_line)
         return "\n\n".join(lines) + "\n\n---\n\n"
+
+    # 因子 → A 股方向。写的是这条链条通常怎么传，不是今天的判断；
+    # 今天的强弱由题材段按盘面自己说。涨跌两个方向分开写，避免「关注 X」这种
+    # 不表态的句子。
+    _MACRO_DIRECTION = {
+        "sox": (
+            "半导体、存储、设备偏强，设备端弹性更大",
+            "半导体、存储、设备承压，先看设备端估值",
+        ),
+        "gold": ("黄金股偏强", "黄金股承压"),
+        "oil": (
+            "油气开采、油服偏强，化工成本端有压力",
+            "油气承压，化工成本端减压",
+        ),
+        "copper": ("铜矿与加工偏强", "铜矿与加工承压"),
+        "dxy": ("美元走强，外资敏感与出口链承压", "美元走弱，外资敏感与出口链相对占优"),
+        "usdcnh": (
+            "人民币走贬，出口链相对占优，航空与造纸承压",
+            "人民币走强，航空与造纸受益，出口链承压",
+        ),
+    }
+    # 小于这个量级在 A 股开盘前没有解释力，写出来只是噪声。
+    _MACRO_MIN_PCT = 1.0
+
+    @classmethod
+    def _macro_lines(cls, macro: Optional[dict]) -> tuple:
+        """外部因子一行 + 显著项的传导一句。
+
+        只报取到的项；缺项在行尾写「未取到 X」，不补 0、不拿别的因子顶替。
+        """
+        if not macro:
+            return "", ""
+        items = [x for x in (macro.get("items") or []) if x.get("pct") is not None]
+        if not items:
+            return "", ""
+        parts = [f"{x.get('name')} {float(x['pct']):+.2f}%" for x in items]
+        head = f"外部因子：{' · '.join(parts)}"
+        stamp = str(macro.get("as_of") or "").strip()
+        if stamp:
+            head += f"（{stamp}）"
+        missing = [n for n in (macro.get("missing_names") or []) if n]
+        if missing:
+            head += f"；未取到 {'、'.join(missing)}"
+
+        moved = sorted(
+            (x for x in items if abs(float(x["pct"])) >= cls._MACRO_MIN_PCT),
+            key=lambda x: -abs(float(x["pct"])),
+        )
+        maps = []
+        for x in moved[:2]:
+            pair = cls._MACRO_DIRECTION.get(str(x.get("key") or ""))
+            if not pair:
+                continue
+            maps.append(pair[0] if float(x["pct"]) > 0 else pair[1])
+        return head, (f"传导：{'；'.join(maps)}" if maps else "")
 
     @staticmethod
     def _asia_line(asia: Optional[dict], labels: dict, date: str) -> str:

@@ -17,6 +17,7 @@ main line while saying nothing about it.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -225,11 +226,22 @@ async def fetch_overnight(url: str = SINA_URL) -> Optional[Dict[str, Any]]:
 
     stamp = next((rows[code]["stamp"] for _, code in INDICES if code in rows), "")
     holiday = last_night_holiday(datetime.now(CST).date())
+    # 外部因子（费半、金铜油、美元、离岸人民币）走新浪另一个接口，单独取。
+    # 它是「隔夜外盘」的下半段：指数只说涨跌，因子才说传导。取不到就空着，
+    # 不挡上面那几行，也不拿别的因子顶替。
+    macro: Dict[str, Any] = {}
+    try:
+        from .macro import fetch_macro
+
+        macro = await asyncio.to_thread(fetch_macro)
+    except Exception as exc:  # noqa: BLE001 - 可选块
+        logger.warning("Macro factors unavailable: %s", exc)
     brief = {
         "indices": indices,
         "close_date": _close_date(stamp),
         "stamp": stamp,
         "holiday": holiday,
+        "macro": macro,
     }
     logger.warning(
         "Overnight tape %s: %d indices, stamp %s, holiday %s",

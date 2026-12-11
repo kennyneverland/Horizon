@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from src.ai.summarizer import DailySummarizer
 from src.processing import macro
 
 RAW = {
@@ -62,3 +63,53 @@ def test_usdcnh_uses_change_amount_not_percent():
     parsed = macro._cnh(fields)
     assert parsed["value"] == 6.6821
     assert abs(parsed["pct"]) < 0.01
+
+
+# --- 早报渲染：因子行 + 传导句 -------------------------------------------
+
+
+def _payload(**over):
+    base = {
+        "as_of": "2026-12-11",
+        "items": [
+            {"key": "sox", "name": "费城半导体", "pct": -4.69},
+            {"key": "gold", "name": "纽约黄金", "pct": -2.08},
+            {"key": "dxy", "name": "美元指数", "pct": -0.04},
+        ],
+        "missing": [],
+        "missing_names": [],
+    }
+    base.update(over)
+    return base
+
+
+def test_macro_lines_report_values_with_stamp():
+    head, maps = DailySummarizer._macro_lines(_payload())
+    assert "费城半导体 -4.69%" in head
+    assert "2026-12-11" in head
+    # 美元 -0.04% 没到 1%，不进传导句
+    assert "美元" not in maps
+
+
+def test_macro_lines_map_only_significant_moves():
+    """只有 |涨跌| ≥ 1% 的因子才给传导，最多两条，按幅度取。"""
+    _head, maps = DailySummarizer._macro_lines(_payload())
+    assert "半导体、存储、设备承压" in maps
+    assert "黄金股承压" in maps
+    assert maps.count("；") == 1
+
+
+def test_macro_lines_say_missing_instead_of_zero():
+    head, _maps = DailySummarizer._macro_lines(
+        _payload(items=[], missing=["oil"], missing_names=["纽约原油"])
+    )
+    assert head == ""
+    head2, _maps2 = DailySummarizer._macro_lines(
+        _payload(missing=["oil"], missing_names=["纽约原油"])
+    )
+    assert "未取到 纽约原油" in head2
+
+
+def test_macro_lines_empty_without_data():
+    assert DailySummarizer._macro_lines(None) == ("", "")
+    assert DailySummarizer._macro_lines({}) == ("", "")
