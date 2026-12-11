@@ -203,6 +203,7 @@ def compute_streaks(
     theme_map: Optional[Dict[str, str]] = None,
     limit_up_pools: Optional[Dict[str, set]] = None,
     dedupe_map: Optional[Dict[str, str]] = None,
+    concept_merge: Optional[Dict[str, Dict[str, Any]]] = None,
     limit_up_rows: Optional[Dict[str, List[Dict[str, Any]]]] = None,
 ) -> Dict[str, Any]:
     """把多天的 market_history 文档算成题材连续强度表。
@@ -223,6 +224,7 @@ def compute_streaks(
     tmap = theme_map or {}
     pools = limit_up_pools or {}
     dedupe = dedupe_map or {}
+    cmerge = concept_merge or {}
     rows_by_date = limit_up_rows or {}
     # 概念侧能否接管：要有成员表，且当日有涨停代码可交集。
     # 只有成员表没有代码时算不出 m，硬算会把「lianban 没归类」误读成「0 家涨停」。
@@ -336,6 +338,12 @@ def compute_streaks(
             )
             if not n_members:
                 continue
+            # 同源概念合并：从属概念（如「机器人概念」1234 只）与主口径
+            # （「人形机器人」502 只）成员交集 434 只、占后者 86.5%，
+            # 两条线会把同一次抱团各报一遍。这里只做标记：v3 影子点照算，
+            # 留作「不去重会报什么」的对照；v2 与页面条目在下面统一跳过。
+            merge_info = cmerge.get(concept) or {}
+            merged_into = str(merge_info.get("primary") or "") or None
             # 过宽的概念不走 C：分母太大，10% 线要几十家同日涨停，判出来永远是
             # 「不共振」，还会把行业口径那条挤掉（行业侧见到有成员表就让位）。
             # 交给行业口径，由它带出概念名与规模。v3 没有这条上界，影子照样算。
@@ -423,9 +431,15 @@ def compute_streaks(
                         "latest_z": last3["z"],
                         # 同日 v2 判成什么，供回验直接看两套判据的分歧
                         "latest_level_v2": last3["level_v2"],
+                        # 非空表示这条线已并入主口径，不再单独出条目
+                        "merged_into": merged_into,
                         "series": hit3,
                     }
                 )
+            if merged_into:
+                # 同源从属概念：v3 影子点已记（带 merged_into），不再产出 v2 条目。
+                # 不这么做的话，「人形机器人」与「机器人概念」会在同一天各报一次。
+                continue
             if not points:
                 continue
             # 连续在观察线以上（level != none）的天数；跌破 5% 即断。

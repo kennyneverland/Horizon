@@ -6568,6 +6568,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             theme_map=ths_members.load_theme_map(),
             limit_up_pools=ths_members.load_limit_up_pools(),
             dedupe_map=ths_members.load_dedupe(),
+            concept_merge=ths_members.load_concept_merge(),
             # 筹码质量（换手/封单/首封/开板/连板）只并列呈现，不参与判定
             limit_up_rows=ths_members.load_limit_up_rows(),
         )

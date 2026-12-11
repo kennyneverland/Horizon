@@ -117,6 +117,35 @@ def load_dedupe(path: Optional[Path] = None) -> Dict[str, str]:
     return dict(mapping or {})
 
 
+def load_concept_merge(path: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
+    """读取「同源概念合并」表：从属概念 -> {primary, reason, overlap}。
+
+    与 ``map``／``dedupe`` 三者语义各不相同，物理放在同一文件的不同键：
+
+      · ``map``：lianban 题材名 -> 同花顺概念名，参与口径换算；
+      · ``dedupe``：该题材的盘面结论已由概念覆盖时，行业口径条目不再重复出现；
+      · ``concept_merge``：两个同花顺概念本身同源（机器人概念 1234 只与人形机器人
+        502 只交集 434 只），概念侧只出主口径一条线。
+
+    混用会把「同一批票的两个口径」当成两个独立题材，所以单独一个键、单独一个加载器。
+    """
+    p = Path(path) if path else THEME_MAP_PATH
+    if not p.exists():
+        return {}
+    with p.open("r", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    mapping = doc.get("concept_merge") if isinstance(doc, dict) else None
+    if not isinstance(mapping, dict):
+        return {}
+    out: Dict[str, Dict[str, Any]] = {}
+    for key, val in mapping.items():
+        if isinstance(val, dict) and val.get("primary"):
+            out[str(key)] = dict(val)
+        elif isinstance(val, str) and val:
+            out[str(key)] = {"primary": val}
+    return out
+
+
 def resolve_concept(theme_name: str, theme_map: Dict[str, str]) -> Optional[str]:
     """把 lianban 题材名解析到同花顺概念名；解析不到返回 None（不做模糊匹配）。"""
     if not theme_name:

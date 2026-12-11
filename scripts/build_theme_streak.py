@@ -54,6 +54,7 @@ def main() -> int:
         theme_map=ths_members.load_theme_map(),
         limit_up_pools=ths_members.load_limit_up_pools(REPO_ROOT / "data" / "zt_pool"),
         dedupe_map=ths_members.load_dedupe(),
+        concept_merge=ths_members.load_concept_merge(),
     )
 
     print(
