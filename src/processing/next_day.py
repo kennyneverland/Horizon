@@ -699,10 +699,11 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
     lines = [f"### {title}", ""]
     # 这一块讲的是「上一场收盘之后该怎么看」，不是今天盘面的读数。固定写明来源是
     # 前一交易日的晚报；不写具体日期，读者要知道的是「这不是今天的盘面」。
-    lines.extend(["*基于前一交易日 Kenny's Horizon 晚报盘面分析*", ""])
-    # 条件与票的状态都是晚报原文。成立与否要用当日盘面验证，早报在开盘前生成，
-    # 这里只交代判据，不代替当日盘面下结论。
-    lines.extend(["*重点观察与票状态引自晚报原文，成立与否以当日盘面为准*", ""])
+    # 「成立与否以当日盘面为准」并进同一句：判据来自晚报、结论看今天，一句话说完，
+    # 不再单独占一行。早报在开盘前生成，这里只交代判据，不代替当日盘面下结论。
+    lines.extend(
+        ["*基于前一交易日 Kenny's Horizon 晚报盘面分析，成立与否以当日盘面为准*", ""]
+    )
     order = ["主线", "活跃", "潜伏"]
     grouped: Dict[str, List[Dict[str, Any]]] = {name: [] for name in order}
     for row in rows:

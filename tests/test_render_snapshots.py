@@ -76,9 +76,7 @@ RESULT = {
 
 EXPECTED = """### 今日建议关注题材
 
-*基于前一交易日 Kenny's Horizon 晚报盘面分析*
-
-*重点观察与票状态引自晚报原文，成立与否以当日盘面为准*
+*基于前一交易日 Kenny's Horizon 晚报盘面分析，成立与否以当日盘面为准*
 
 **主线：**
 - **芯片（116 家涨停）** · （半导体设备/AI算力）
@@ -266,7 +264,7 @@ def test_pipes_and_newlines_are_neutralized():
 def test_source_line_is_fixed_not_date_dependent():
     """来源句固定为「前一交易日」：不写具体日期，读者要知道的是「这不是今天的盘面」。"""
     out = next_day.render_matrix(dict(RESULT, source_date="2026-12-01"))
-    assert "*基于前一交易日 Kenny's Horizon 晚报盘面分析*" in out
+    assert "*基于前一交易日 Kenny's Horizon 晚报盘面分析，成立与否以当日盘面为准*" in out
     assert "12-01" not in out
 
 
