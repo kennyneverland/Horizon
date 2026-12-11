@@ -13,6 +13,7 @@ payload 的两行——``build_model_input`` 的 ``:1288`` 取值与 ``:1488/:14
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -170,3 +171,58 @@ def test_prompt_states_macro_is_reference_only(post_market):
     assert "external_macro 是发报时点" in text
     assert "只作趋势展望的参考输入" in text
     assert "不许拿它解释今天 A 股的涨跌" in text
+
+
+# ---------------------------------------------------------------------------
+# 核对底稿：模型用没用这组数，事后要能查。只存事实（输入、四段、命中），
+# 不参与取舍；落盘失败也不能挡出报。
+# ---------------------------------------------------------------------------
+
+
+def test_ai_trace_records_input_and_body(tmp_path, post_market, monkeypatch):
+    """底稿里输入与四段都在，命中按「名称」「数值」分开记。"""
+    monkeypatch.setattr(post_market, "_AI_TRACE_DIR", (str(tmp_path / "data" / "ai_trace"),))
+    payload = _payload([])
+    payload["kpi"]["date"] = "2026-12-11"
+    payload["macro"] = {
+        "as_of": "2026-12-11",
+        "items": [
+            {"name": "美债10年", "value": 4.873, "pct": -1.14, "unit": "%", "bp": -5.6},
+            {"name": "纽约黄金", "value": 3671.592, "pct": -1.98, "unit": "美元/盎司"},
+        ],
+        "missing": [],
+        "missing_names": [],
+    }
+    read = {
+        "headline": "缩量修复",
+        "sections": [
+            {"h": "趋势展望", "p": "美债10年收益率 4.87%，较前值下行 5.6 个基点，明早看它能否守住。"},
+            {"h": "盘面总结", "p": "指数普跌，成交额较前一日下降 6.3%。"},
+        ],
+        "risk": "",
+        "watch": [],
+    }
+    post_market._save_ai_trace(payload, read)
+
+    doc = json.loads(
+        (tmp_path / "data" / "ai_trace" / "2026-12-11.json").read_text(encoding="utf-8")
+    )
+    assert doc["external_macro"]["as_of"] == "2026-12-11"
+    assert [s["h"] for s in doc["sections"]] == ["趋势展望", "盘面总结"]
+    hits = {h["name"]: h for h in doc["macro_hits"]}
+    # 4.873 被写成 4.87，两位小数与 bp 都要认出来。
+    assert hits["美债10年"]["named"] is True
+    assert "4.87" in hits["美债10年"]["value_hit"]
+    assert "5.6" in hits["美债10年"]["value_hit"]
+    # 黄金只在输入里、正文没提：两列都空，不能算「用了」。
+    assert hits["纽约黄金"]["named"] is False
+    assert hits["纽约黄金"]["value_hit"] == []
+
+
+def test_ai_trace_without_read_writes_nothing(tmp_path, post_market, monkeypatch):
+    """没有 read（--no-llm）时不落盘，避免留一份空底稿误导核对。"""
+    monkeypatch.setattr(post_market, "_AI_TRACE_DIR", (str(tmp_path / "data" / "ai_trace"),))
+    payload = _payload([])
+    payload["kpi"]["date"] = "2026-12-11"
+    post_market._save_ai_trace(payload, {})
+    assert not (tmp_path / "data" / "ai_trace").exists()

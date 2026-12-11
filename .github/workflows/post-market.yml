@@ -365,7 +365,7 @@ jobs:
           paths=""
           # log/poem.json 是诗句留痕：只写在 runner 上、不提交，第二天就查不到
           # 「模型是主动留空还是重试被挡掉」。它随这批一起提交。
-          for p in data/market_history data/zt_pool data/morning_history data/stock_codes.json data/verify data/focus_prune data/news_pool data/resonance_judge log/poem.json; do
+          for p in data/market_history data/zt_pool data/morning_history data/stock_codes.json data/verify data/focus_prune data/news_pool data/resonance_judge data/ai_trace log/poem.json; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ] || [ -z "$(git status --porcelain $paths 2>/dev/null)" ]; then
@@ -385,7 +385,7 @@ jobs:
               echo "market history: 远端已包含这一份"
               exit 0
             fi
-            git commit -q -m "chore(history): 落盘 ${TARGET} 主线矩阵、板块强度、涨停池、早报命中率与诗句留痕"
+            git commit -q -m "chore(history): 落盘 ${TARGET} 主线矩阵、板块强度、涨停池、早报命中率、外部因子核对底稿与诗句留痕"
             if git push -q origin HEAD:main; then
               echo "market history: 已提交 $(git rev-parse --short HEAD)"
               exit 0

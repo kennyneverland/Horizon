@@ -869,6 +869,91 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
         print("theme gate: 标注概念外溢 " + " · ".join(flagged), file=sys.stderr)
 
 
+_AI_TRACE_DIR = ("data", "ai_trace")
+
+
+def _macro_hits(body: str, macro: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """输入里的外部因子，在模型正文里出现了没有：只做字符串比对，不下判断。
+
+    这是「模型到底用没用这组数」唯一可靠的机械抓手：4.873、-5.6 这种数它编不
+    出来，出现就是读到了输入那一项。反过来「没出现」不等于「没用」——模型可能
+    只写方向（「美债收益率继续走低」）不写数值，那正是要人看一眼的地方，所以
+    名称与数值分开记两列，别合成一个布尔值。
+    """
+    hits: List[Dict[str, Any]] = []
+    for x in macro.get("items") or []:
+        name = str(x.get("name") or "")
+        prints: List[str] = []
+        value = x.get("value")
+        if isinstance(value, (int, float)):
+            # 两位小数与原文都试：模型常把 8794.9454 写成 8794.95。
+            prints.append(f"{value:.2f}")
+            prints.append(str(value))
+        elif value is not None:
+            prints.append(str(value))
+        if x.get("bp") is not None:
+            prints.append(f"{abs(float(x['bp'])):.1f}")
+        hits.append(
+            {
+                "name": name,
+                "named": bool(name) and name in body,
+                "value_hit": [t for t in dict.fromkeys(prints) if t and t in body],
+            }
+        )
+    return hits
+
+
+def _save_ai_trace(payload: Dict[str, Any], read: Any) -> None:
+    """把这一期喂进去的外部因子和模型写出来的四段一起落盘，供事后核对。
+
+    2026-12-11 加：外部因子改成「只作参考输入」之后，模型用不用它没有任何记录，
+    事后只能从页面正文反推，而正文看不出「这个数是输入给的还是模型自己想的」。
+    这里只存事实——输入是什么、答了什么、输入的数值有没有出现在正文里——不参与
+    取舍，也不影响页面。落盘失败只告警：它是核对用的，不是产物。
+    """
+    date = _payload_date(payload)
+    if not date or not isinstance(read, dict) or not read:
+        return
+    macro_in = _external_macro_input(payload)
+    sections = [
+        {"h": x.get("h"), "p": x.get("p")}
+        for x in (read.get("sections") or [])
+        if isinstance(x, dict)
+    ]
+    body = " ".join(str(x.get("p") or "") for x in sections)
+    body += " " + str(read.get("risk") or "")
+    body += " " + json.dumps(read.get("watch") or [], ensure_ascii=False)
+    hits = _macro_hits(body, macro_in)
+    try:
+        folder = os.path.join(*_AI_TRACE_DIR)
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, f"{date}.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "date": date,
+                    "external_macro": macro_in,
+                    "macro_hits": hits,
+                    "headline": read.get("headline") or "",
+                    "sections": sections,
+                    "risk": read.get("risk") or "",
+                    "watch": read.get("watch") or [],
+                },
+                fh,
+                ensure_ascii=False,
+                indent=1,
+            )
+    except Exception as exc:  # noqa: BLE001 - 留痕失败不该挡出报
+        print(f"ai trace: 落盘失败 ({exc})", file=sys.stderr)
+        return
+    named = sum(1 for x in hits if x["named"])
+    valued = sum(1 for x in hits if x["value_hit"])
+    print(
+        f"ai trace: {path} (外部因子 {len(hits)} 项，名称命中 {named}，数值命中 {valued})",
+        file=sys.stderr,
+    )
+
+
 def _save_verify_rows(payload: Dict[str, Any], read: Any) -> None:
     """把明日关注的票落盘到 data/verify/<date>.json，供次日回验。
 
@@ -6427,6 +6512,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     _mark_theme_overflow(payload, summary)
     _attach_fund_note(payload, summary)
     _save_verify_rows(payload, summary)
+    # 外部因子用没用的核对底稿：只存事实，不影响页面。
+    _save_ai_trace(payload, summary)
     _save_headline(date, summary)
     # signal 点到的票必须在本条票池里（12-02「光迅科技」写进了「光通信/芯片」的
     # 标题，下面挂的却是华工科技）。校验排在票池定稿之后、台账记录之前。
