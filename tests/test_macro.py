@@ -163,6 +163,68 @@ def test_macro_lines_say_missing_instead_of_zero():
     assert "未取到 纽约原油" in head2
 
 
+def test_overnight_block_reads_factors_from_overnight_payload(monkeypatch):
+    """因子与 AI 链挂在 ``fetch_overnight()`` 的返回上，不在早盘页 brief 里。
+
+    2026-12-11 接 S1 时才发现这处取错来源：上一轮只手动调过 ``_macro_lines``，
+    整条链路其实一直印不出因子行——早盘页那份 brief 的结构是
+    indices/mapping/news/calendar，从来没有 macro 字段。这条用例钉住来源。
+    """
+    import asyncio
+
+    from src.ai.summarizer import LABELS, DailySummarizer
+
+    async def _premarket(*args, **kwargs):
+        # 与真实结构一致：没有 macro / ai_chain。
+        return {
+            "snapshot": "2026-12-11",
+            "indices": [],
+            "mapping": [],
+            "news": [],
+            "events": "",
+            "calendar": [],
+        }
+
+    async def _asia(*args, **kwargs):
+        return None
+
+    async def _overnight(*args, **kwargs):
+        return {
+            "indices": [{"name": "纳斯达克", "pct": -1.2}],
+            "close_date": "2026-12-10",
+            "stamp": "",
+            "holiday": {},
+            "macro": {
+                "as_of": "2026-12-11",
+                "items": [{"key": "sox", "name": "费城半导体", "pct": -4.69}],
+                "missing": [],
+                "missing_names": [],
+            },
+            "ai_chain": {
+                "as_of": "2026-12-11",
+                "items": [{"key": "nvda", "name": "英伟达", "pct": -5.46}],
+                "missing_names": [],
+            },
+        }
+
+    async def _no_movers(*args, **kwargs):
+        return []
+
+    monkeypatch.setattr("src.ai.summarizer.fetch_premarket", _premarket)
+    monkeypatch.setattr("src.ai.summarizer.fetch_asia_open", _asia)
+    monkeypatch.setattr("src.ai.summarizer.fetch_overnight", _overnight)
+    monkeypatch.setattr("src.ai.summarizer.fetch_us_movers", _no_movers)
+
+    summarizer = DailySummarizer()
+    out = asyncio.run(summarizer._overnight_block(LABELS["zh"], None, "2026-12-11"))
+    assert "外部因子" in out
+    assert "费城半导体 -4.69%" in out
+    assert "AI 链" in out
+    assert "英伟达 -5.46%" in out
+    # 回填个股句要复用同一份 payload，不能回头再读 brief。
+    assert summarizer._macro_payload["items"][0]["key"] == "sox"
+
+
 def test_macro_lines_empty_without_data():
     assert DailySummarizer._macro_lines(None) == ("", "")
     assert DailySummarizer._macro_lines({}) == ("", "")

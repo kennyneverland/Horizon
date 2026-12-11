@@ -885,7 +885,7 @@ class DailySummarizer:
         # 顺序仍是「因子 → 映射 → 个股」，插在分隔线之前，不单起一段。
         if language == "zh" and premarket:
             stock_line = self._macro_stock_line(
-                (brief or {}).get("macro"), getattr(self, "_nextday_rows", None)
+                getattr(self, "_macro_payload", None), getattr(self, "_nextday_rows", None)
             )
             if stock_line:
                 trimmed = premarket.rstrip()
@@ -930,6 +930,8 @@ class DailySummarizer:
         有新闻但晚报没点名。第三格是早报自己长出来的新苗头，缺了它，早报就退化
         成复述昨晚的结论。
         """
+        # 每次进来先清空：同一实例复用（测试、批量跑）时不能拿到上一轮的题材行。
+        self._nextday_rows = None
         themes: List[str] = []
         for item in items:
             for theme in (item.metadata or {}).get("ashare_themes") or []:
@@ -1104,13 +1106,22 @@ class DailySummarizer:
             lines.append(etf_line)
         # 指数只说涨跌，因子才说传导：费半 -4.69% 要落到「半导体承压」上，
         # 读者才知道今天开盘该盯哪条线。缺项写「未取到」，不补 0。
-        macro_line, macro_map = self._macro_lines((brief or {}).get("macro"))
+        # 因子挂在 ``fetch_overnight()`` 的返回（sina）上，不在 ``brief``——
+        # 后者是早盘页那份（indices/mapping/news/calendar），从来没有 macro 字段。
+        # 2026-12-11 接 S1 时才发现这处取错来源：上一轮只手动调过 ``_macro_lines``，
+        # 整条链路其实一直印不出因子行。这里连同 S1 一起改到 sina，并把 payload
+        # 留在实例上，供 generate_summary 回填个股句时复用。
+        # 昨夜美股休市时因子也一并跳过：那一段的规矩是「只报原因、不报数」，
+        # 商品与汇率虽然照常报价，混在休市说明下面会让读者以为美股也开了。
+        macro_payload = None if holiday else (sina or {}).get("macro")
+        self._macro_payload = macro_payload
+        macro_line, macro_map = self._macro_lines(macro_payload)
         if macro_line:
             lines.append(macro_line)
         if macro_map:
             lines.append(macro_map)
         # S1 紧跟传导句：它解释的是「费半为什么跌」，三只权重比指数更直观。
-        ai_line = self._ai_chain_line((brief or {}).get("ai_chain"))
+        ai_line = self._ai_chain_line(None if holiday else (sina or {}).get("ai_chain"))
         if ai_line:
             lines.append(ai_line)
 
