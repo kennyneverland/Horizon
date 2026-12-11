@@ -513,3 +513,28 @@ def test_overnight_block_skips_fedwatch_on_us_holiday(monkeypatch):
     out = asyncio.run(DailySummarizer()._overnight_block(LABELS["zh"], None, "2026-12-25"))
 
     assert "市场定价显示" not in out
+
+def test_fx_uses_lower_significance_threshold():
+    """汇率 0.4% 算显著，商品 0.4% 不算。
+
+    DESIGN 的 F2 写「汇率单日 > 0.3% 才算显著」，商品与指数用 1.0%：
+    两类资产日波动率差一个量级，共用一条线会让汇率永远进不了传导句。
+    """
+    macro = {
+        "items": [
+            {"key": "usdcnh", "name": "离岸人民币", "pct": 0.4, "value": None},
+            {"key": "copper", "name": "伦铜", "pct": 0.4, "value": None},
+        ]
+    }
+    moved = DailySummarizer._macro_moved(macro)
+    assert [x["key"] for x in moved] == ["usdcnh"]
+
+
+def test_fx_below_threshold_is_dropped():
+    """汇率 0.2% 仍不显著，不能因为阈值调低就什么都写。"""
+    macro = {
+        "items": [
+            {"key": "usdcnh", "name": "离岸人民币", "pct": 0.2, "value": None},
+        ]
+    }
+    assert DailySummarizer._macro_moved(macro) == []

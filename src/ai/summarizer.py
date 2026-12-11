@@ -1207,6 +1207,12 @@ class DailySummarizer:
     }
     # 小于这个量级在 A 股开盘前没有解释力，写出来只是噪声。
     _MACRO_MIN_PCT = 1.0
+    # 汇率是另一档：DESIGN 的 F2 写「单日 > 0.3% 才算显著」。商品与指数仍用
+    # 1.0%——金铜油一天动 0.3% 是常态噪声，写出来只是刷屏。两个阈值不是重复
+    # 口径，是两类资产的日波动率本来就差一个量级。2026-12-11 复核时发现设计
+    # 写 0.3%、代码统一用 1.0%，此处按设计分开。
+    _MACRO_MIN_PCT_FX = 0.3
+    _MACRO_FX_KEYS = ("dxy", "usdcnh")
     # 收益率不能拿百分比比大小：-0.77% 看着不起眼，其实是 3.8bp。
     # 10bp 是设计文档给 F1 的显著线，这里直接用它，不另立一套。
     _MACRO_MIN_BP = 10.0
@@ -1399,9 +1405,15 @@ class DailySummarizer:
                     continue
                 weight = abs(float(x["bp"])) / cls._MACRO_MIN_BP
             else:
-                if abs(float(x["pct"])) < cls._MACRO_MIN_PCT:
+                threshold = (
+                    cls._MACRO_MIN_PCT_FX
+                    if x.get("key") in cls._MACRO_FX_KEYS
+                    else cls._MACRO_MIN_PCT
+                )
+                if abs(float(x["pct"])) < threshold:
                     continue
-                weight = abs(float(x["pct"])) / cls._MACRO_MIN_PCT
+                # 分母跟着阈值走，否则 0.3% 的汇率会永远排在商品后面。
+                weight = abs(float(x["pct"])) / threshold
             scored.append((weight, x))
         scored.sort(key=lambda pair: -pair[0])
         return [x for _w, x in scored]
