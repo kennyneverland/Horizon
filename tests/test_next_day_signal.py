@@ -81,7 +81,9 @@ def test_render_prints_condition_and_state(tmp_path):
         today="2026-12-10",
     )
     out = next_day.render_matrix(result)
-    assert "条件 首板晋级率提升至20%以上" in out
+    # 2026-12-11 用户拍定：判据单独一行，标签改「重点观察：」
+    assert "  重点观察：首板晋级率提升至20%以上" in out
+    assert "条件 " not in out
     # 票后印晚报原文状态，不是早报自己算的板数
     assert "同星科技（首板 · 液冷服务器）" in out
 

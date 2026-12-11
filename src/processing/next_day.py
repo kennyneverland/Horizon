@@ -432,7 +432,7 @@ def _early_note(
 
     bits = [f"{n} 已封 {sealed[n]} 板" for n in watched if n in sealed]
     bits += [f"{n} 断板（{_prev(n)}）" for n in watched if n not in sealed]
-    return "早盘 " + "、".join(bits) if bits else "待盘中验证"
+    return "、".join(bits) if bits else "待盘中验证"
 
 
 def limit_up_marks(day: str, data_dir: Optional[Any] = None) -> Dict[str, int]:
@@ -655,7 +655,7 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
     lines.extend(["*基于前一交易日 Kenny's Horizon 晚报盘面分析*", ""])
     # 条件与票的状态都是晚报原文。成立与否要用当日盘面验证，早报在开盘前生成，
     # 这里只交代判据，不代替当日盘面下结论。
-    lines.extend(["*条件与票状态引自晚报原文，成立与否以当日盘面为准*", ""])
+    lines.extend(["*重点观察与票状态引自晚报原文，成立与否以当日盘面为准*", ""])
     order = ["主线", "活跃", "潜伏"]
     grouped: Dict[str, List[Dict[str, Any]]] = {name: [] for name in order}
     for row in rows:
@@ -682,11 +682,6 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             )
             if news:
                 parts.append("（" + _cell(news) + "）")
-            # 条件放在票前面：读者先知道这条线要满足什么，再看票。
-            if row.get("signal"):
-                parts.append("条件 " + _cell(row["signal"]))
-            if row.get("early"):
-                parts.append(_cell(row["early"]))
             names = row.get("stocks") or []
             roles = row.get("roles") or []
             roles = list(roles) + [""] * (len(names) - len(roles))
@@ -699,9 +694,27 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
                 _stock_cell(n, r, b, tier, t)
                 for n, r, b, t in zip(names, roles, marks, tags)
             )
-            if stocks:
-                parts.append(_cell(stocks))
-            lines.append("- " + " · ".join(parts))
+            # 2026-12-11 用户拍定：题材一行、重点观察一行、早盘动向一行，不再用
+            # 「 · 」把判据、盘面回执和票串成一条长句——那样在手机上折行后
+            # 分不清哪句是判据、哪句是已经发生的事。
+            # 「条件」改叫「重点观察」：它说的是今天该盯什么，不是筛选条件。
+            signal = _cell(row.get("signal") or "")
+            early = _cell(row.get("early") or "")
+            if not signal and not early:
+                # 既没判据也没回执：票就跟在题材后面，不拆成只有票名的一行。
+                if stocks:
+                    parts.append(_cell(stocks))
+                lines.append("- " + " · ".join(parts))
+            else:
+                lines.append("- " + " · ".join(parts))
+                if signal:
+                    lines.append("  重点观察：" + signal)
+                if early:
+                    # 票跟在早盘回执后面：那一行讲的正是这些票今早封没封。
+                    tail = early if not stocks else early + " · " + _cell(stocks)
+                    lines.append("  早盘动向：" + tail)
+                elif stocks:
+                    lines.append("  " + _cell(stocks))
         lines.append("")
     note = _watch_note(result)
     if note:
