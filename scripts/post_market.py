@@ -3606,10 +3606,15 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
 
     total = sum(x["total"] for x in buckets.values())
     hit = sum(x["hit"] for x in buckets.values())
+    # 名字对不上分类的那几条单独计数：日志要能区分「真没炒」与「没得比」。
+    unaligned = [v for v in no_sample if v.get("name_aligned") is False]
+    tail = f"{len(no_sample) - len(unaligned)} 个今天未出现明显资金炒作迹象、题材成员无涨停"
+    if unaligned:
+        tail += f"，{len(unaligned)} 个题材名与盘面分类尚需对齐、今日不做判断"
     print(
         f"prior result: {prev.get('date')} 晚报推荐 {total + len(no_sample)} 个题材："
         f"{total} 个看得出结果、兑现 {hit} 个，{len(miss)} 个没兑现，"
-        f"{len(no_sample)} 个今天未出现明显资金炒作迹象、题材成员无涨停",
+        f"{tail}",
         file=sys.stderr,
     )
     return {

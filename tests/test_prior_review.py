@@ -294,3 +294,56 @@ def test_prior_result_html_no_extra_hint_when_all_fit():
     assert "无法判断" not in html
     assert "未出现明显资金炒作迹象" not in html
     assert "全部兑现" in html
+
+
+def test_prior_result_html_splits_unaligned_names():
+    """名字在题材库里找不到对应物的，不并进「没炒」，单独写「尚需对齐」。"""
+    html = _prior_result_html(
+        {
+            "prior_result": {
+                "source_date": "2026-12-10",
+                "buckets": {"主线": {"hit": 1, "total": 1}},
+                "hit": 1,
+                "total": 1,
+                "items": [
+                    {"theme": "芯片", "status": "hit", "why": "进主线追踪（2 家涨停）"}
+                ],
+                "miss": [],
+                "no_sample": [
+                    {"theme": "酿酒", "name_aligned": True},
+                    {"theme": "虚拟人", "name_aligned": False},
+                    {"theme": "一带一路", "name_aligned": False},
+                ],
+            }
+        }
+    )
+    assert "另 1 个题材（酿酒）今天未出现明显资金炒作迹象，题材成员无涨停" in html
+    assert "虚拟人、一带一路因题材名与盘面分类尚需对齐，今日不做判断" in html
+    # 对不上的两条不许并进「没炒」那句。
+    quiet_part = html.split("今天未出现明显资金炒作迹象")[0]
+    assert "（酿酒）" in quiet_part
+    assert "虚拟人" not in quiet_part
+    assert "另有" not in html
+    for word in ("台账", "分母", "三类", "样本", "口径", "验证"):
+        assert word not in html, word
+
+
+def test_prior_result_html_falls_back_when_alignment_missing():
+    """老台账没有对齐字段：走原来的说法，不擅自改口。"""
+    html = _prior_result_html(
+        {
+            "prior_result": {
+                "source_date": "2026-12-10",
+                "buckets": {"主线": {"hit": 1, "total": 1}},
+                "hit": 1,
+                "total": 1,
+                "items": [
+                    {"theme": "芯片", "status": "hit", "why": "进主线追踪（2 家涨停）"}
+                ],
+                "miss": [],
+                "no_sample": [{"theme": "酿酒"}, {"theme": "虚拟人"}],
+            }
+        }
+    )
+    assert "另 2 个题材（酿酒、虚拟人）今天未出现明显资金炒作迹象，题材成员无涨停" in html
+    assert "尚需对齐" not in html

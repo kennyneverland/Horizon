@@ -1234,8 +1234,17 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         line += "，全部兑现" if hit_total >= judged_total else f"，{hit_total} 个兑现"
     if no_sample:
         # 名单直接写在头条里（12-11 用户要求）：只给「另 5 个」读者还得往下找是谁。
-        miss_names = "、".join(_esc(str(v.get("theme") or "")) for v in no_sample)
-        line += f"；另 {len(no_sample)} 个题材（{miss_names}）今天未出现明显资金炒作迹象，题材成员无涨停"
+        # 12-12 再拆一支：名字在题材库里找不到对应物的（name_aligned is False），
+        # 拿它比涨停池本来就比不出结果，说「没出现炒作迹象」是错判——单独写一句
+        # 「尚需对齐」，不并进「没炒」。字段缺失（老台账、取不到题材库）走原句。
+        quiet = [v for v in no_sample if v.get("name_aligned") is not False]
+        unaligned = [v for v in no_sample if v.get("name_aligned") is False]
+        if quiet:
+            names = "、".join(_esc(str(v.get("theme") or "")) for v in quiet)
+            line += f"；另 {len(quiet)} 个题材（{names}）今天未出现明显资金炒作迹象，题材成员无涨停"
+        if unaligned:
+            names = "、".join(_esc(str(v.get("theme") or "")) for v in unaligned)
+            line += f"；{names}因题材名与盘面分类尚需对齐，今日不做判断"
     parts = [line + "。</p>"]
 
     # 兑现的也要点名并给依据（12-11 用户要求）：只说「4 个兑现」，读者不知道是哪 4 个、

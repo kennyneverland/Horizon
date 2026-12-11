@@ -181,6 +181,43 @@ def _theme_seen(
     return False
 
 
+# 题材库就是盘面分类的名单：名字在里面找不到，拿这条线去比涨停池本来就比不出
+# 结果。这里只读名单，不读成员（成员每天在变，名单相对稳定）。
+_POOL_PATH = Path(__file__).resolve().parents[2] / "data" / "theme_pool" / "pool.json"
+_POOL_NORMS: Optional[List[str]] = None
+_POOL_TRIED = False
+
+
+def _theme_pool_norms() -> Optional[List[str]]:
+    """题材库里的题材名（已归一）。读不到返回 None，与「读到了但是空的」区分开。"""
+    global _POOL_NORMS, _POOL_TRIED
+    if _POOL_TRIED:
+        return _POOL_NORMS
+    _POOL_TRIED = True
+    try:
+        doc = json.loads(_POOL_PATH.read_text(encoding="utf-8"))
+        norms = [_norm(name) for name in (doc.get("themes") or {})]
+        _POOL_NORMS = [n for n in norms if n] or None
+    except Exception as exc:  # noqa: BLE001 - 名字对不齐只是少一个分支
+        logger.warning("Theme pool unavailable for name alignment: %s", exc)
+        _POOL_NORMS = None
+    return _POOL_NORMS
+
+
+def _name_aligned(theme: Any) -> Optional[bool]:
+    """这条题材的名字，在题材库里有没有对应物。
+
+    判 no_sample 时，「成员票没涨停」是确定的；但名字本身对不上分类时，
+    「今天没炒」就不成立——是没得比。返回 None 表示取不到题材库，调用方
+    不写这个字段，页面回落原来的说法，不猜 True。
+    """
+    key = _norm(theme)
+    norms = _theme_pool_norms()
+    if not key or not norms:
+        return None
+    return any(key in name or name in key for name in norms)
+
+
 def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) -> Optional[Path]:
     """落当天这一份：连板网三张表 + 模型三类。读不到模型输出也照落，留空即可。"""
     focus = (read or {}).get("focus") or {}
@@ -314,26 +351,31 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
                 status = "miss"
             else:
                 status = "no_sample"
-            verdicts.append(
-                {
-                    "bucket": bucket,
-                    "theme": theme,
-                    # 昨日晚报写下的「什么条件下才算启动」：核验时一并印出来，
-                    # 读者才知道未成立的是哪一句话没兑现，而不是只看到一个题材名。
-                    "signal": str(row.get("signal") or "").strip(),
-                    "stocks": [
-                        {
-                            "name": str(s.get("name") or "").strip(),
-                            "role": str(s.get("role") or "").strip(),
-                        }
-                        for s in row.get("stocks") or []
-                        if isinstance(s, dict) and str(s.get("name") or "").strip()
-                    ],
-                    "hit": bool(why),
-                    "status": status,
-                    "why": why,
-                }
-            )
+            verdict = {
+                "bucket": bucket,
+                "theme": theme,
+                # 昨日晚报写下的「什么条件下才算启动」：核验时一并印出来，
+                # 读者才知道未成立的是哪一句话没兑现，而不是只看到一个题材名。
+                "signal": str(row.get("signal") or "").strip(),
+                "stocks": [
+                    {
+                        "name": str(s.get("name") or "").strip(),
+                        "role": str(s.get("role") or "").strip(),
+                    }
+                    for s in row.get("stocks") or []
+                    if isinstance(s, dict) and str(s.get("name") or "").strip()
+                ],
+                "hit": bool(why),
+                "status": status,
+                "why": why,
+            }
+            if status == "no_sample":
+                # 名字对不上盘面分类时，拿它比涨停池本来就比不出结果：这不是
+                # 「今天没炒」，是「今天没得比」。取不到题材库就不写这个字段。
+                aligned = _name_aligned(theme)
+                if aligned is not None:
+                    verdict["name_aligned"] = aligned
+            verdicts.append(verdict)
     prev["verify"] = {"checked_on": day, "verdicts": verdicts}
     return _upsert(prev)
 
