@@ -130,8 +130,18 @@ def _theme_hit(
         return ""
     for line in lines:
         name = _norm(line.get("line"))
-        if name and (key in name or name in key):
-            return f"进主线追踪（{line.get('today')} 家涨停）"
+        if not name or not (key in name or name in key):
+            continue
+        # 主线追踪的口径是「当日涨停 ≥2 的那张表」。matrix 给的是全量产业线，
+        # 0～1 家的线今天没走出来，不能记命中——12-10 回放里「医药生物」当日
+        # 0 家涨停被记成命中，就是这个漏判。0～1 家继续往下查题材明细里的成员涨停。
+        try:
+            today = int(line.get("today") or 0)
+        except (TypeError, ValueError):
+            today = 0
+        if today < 2:
+            continue
+        return f"进主线追踪（{line.get('today')} 家涨停）"
     for card in members:
         card_theme = _norm(card.get("theme"))
         if not card_theme or not (key in card_theme or card_theme in key):
@@ -144,6 +154,31 @@ def _theme_hit(
         if ups:
             return "题材内涨停 " + "、".join(ups[:3])
     return ""
+
+
+def _theme_seen(
+    theme: Any,
+    lines: List[Dict[str, Any]],
+    members: List[Dict[str, Any]],
+) -> bool:
+    """今天的数据里有没有这条线的任何痕迹。
+
+    有痕迹而没命中，是「未成立」；连痕迹都没有（题材名今天压根不在主线追踪里、
+    也不在题材明细里），是「无样本」——把它算进未成立，会把改名、换口径造成的
+    对不上记成判断错了。
+    """
+    key = _norm(theme)
+    if not key:
+        return False
+    for line in lines:
+        name = _norm(line.get("line"))
+        if name and (key in name or name in key):
+            return True
+    for card in members:
+        card_theme = _norm(card.get("theme"))
+        if card_theme and (key in card_theme or card_theme in key):
+            return True
+    return False
 
 
 def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) -> Optional[Path]:
@@ -263,7 +298,8 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
     verdicts = []
     for bucket, rows in (prev.get("model") or {}).items():
         for row in rows:
-            why = _theme_hit(row.get("theme"), lines, zt_names, members)
+            theme = row.get("theme")
+            why = _theme_hit(theme, lines, zt_names, members)
             if not why:
                 ups = [
                     s.get("name")
@@ -272,11 +308,29 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
                 ]
                 if ups:
                     why = "题材内涨停 " + "、".join(ups[:3])
+            if why:
+                status = "hit"
+            elif _theme_seen(theme, lines, members):
+                status = "miss"
+            else:
+                status = "no_sample"
             verdicts.append(
                 {
                     "bucket": bucket,
-                    "theme": row.get("theme"),
+                    "theme": theme,
+                    # 昨日晚报写下的「什么条件下才算启动」：核验时一并印出来，
+                    # 读者才知道未成立的是哪一句话没兑现，而不是只看到一个题材名。
+                    "signal": str(row.get("signal") or "").strip(),
+                    "stocks": [
+                        {
+                            "name": str(s.get("name") or "").strip(),
+                            "role": str(s.get("role") or "").strip(),
+                        }
+                        for s in row.get("stocks") or []
+                        if isinstance(s, dict) and str(s.get("name") or "").strip()
+                    ],
                     "hit": bool(why),
+                    "status": status,
                     "why": why,
                 }
             )

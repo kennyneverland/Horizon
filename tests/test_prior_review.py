@@ -12,7 +12,8 @@
 from __future__ import annotations
 
 import scripts.post_market as pm
-from scripts.post_market_page import _recap_html
+from scripts.post_market_page import _prior_result_html, _recap_html
+from src.processing import focus_ledger
 
 
 def test_no_prior_brief_means_no_recap(monkeypatch):
@@ -103,3 +104,116 @@ def test_recap_drops_entries_without_a_verdict():
 def test_recap_is_empty_without_review():
     assert _recap_html({}) == ""
     assert _recap_html({"review": []}) == ""
+
+
+# --- 昨日晚报核验（P0-5 A 期）：三类判断的结论，次日晚报印出来 -------------
+
+
+def _ledger_entry(checked_on="2026-12-10", legacy=False):
+    verdicts = [
+        {"bucket": "主线", "theme": "机器人概念", "hit": True, "why": "进主线追踪（14 家涨停）"},
+        {"bucket": "主线", "theme": "芯片", "hit": True, "why": "进主线追踪（8 家涨停）"},
+        {"bucket": "活跃", "theme": "信创", "hit": False, "why": ""},
+        {"bucket": "活跃", "theme": "龙虎榜净买入", "hit": False, "why": ""},
+        {"bucket": "潜伏", "theme": "医药生物", "hit": True, "why": "题材内涨停 片仔癀"},
+    ]
+    if not legacy:
+        for v in verdicts:
+            v["status"] = "hit" if v["hit"] else "miss"
+            v["signal"] = f"{v['theme']}的信号"
+            v["stocks"] = [{"name": f"{v['theme']}龙头", "role": ""}]
+    return {
+        "date": "2026-12-09",
+        "rule_version": 1,
+        "model": {
+            "主线": [
+                {"theme": "机器人概念", "signal": "首板晋级率提升", "stocks": [{"name": "同星科技"}]},
+                {"theme": "芯片", "signal": "存储子线新首板", "stocks": [{"name": "奥普光电"}]},
+            ],
+            "活跃": [
+                {"theme": "信创", "signal": "前排股不出现大幅低开", "stocks": [{"name": "吉大正元"}]},
+                {"theme": "龙虎榜净买入", "signal": "次日开盘溢价超过3%", "stocks": [{"name": "福建水泥"}]},
+            ],
+            "潜伏": [
+                {"theme": "医药生物", "signal": "放量站上20日线", "stocks": [{"name": "片仔癀"}]},
+            ],
+        },
+        "verify": {"checked_on": checked_on, "verdicts": verdicts},
+    }
+
+
+def test_theme_hit_requires_two_limit_ups():
+    """主线追踪是「当日 ≥2 家」那张表：0 家涨停的线不能记命中。"""
+    lines = [{"line": "医药生物", "today": 0}, {"line": "芯片", "today": 2}]
+    assert focus_ledger._theme_hit("医药生物", lines, set(), []) == ""
+    assert "2 家" in focus_ledger._theme_hit("芯片", lines, set(), [])
+
+
+def test_theme_seen_separates_no_sample_from_miss():
+    """有痕迹但没走出来是未成立；连痕迹都没有是无样本。"""
+    lines = [{"line": "医药生物", "today": 0}]
+    assert focus_ledger._theme_seen("医药生物", lines, []) is True
+    assert focus_ledger._theme_seen("低空经济", lines, []) is False
+
+
+def test_prior_result_counts_buckets(monkeypatch):
+    monkeypatch.setattr(pm.focus_ledger, "latest_before", lambda day: _ledger_entry())
+    out = pm._prior_result({}, "2026-12-10")
+    assert out["source_date"] == "2026-12-09"
+    assert out["buckets"]["主线"] == {"hit": 2, "total": 2}
+    assert out["buckets"]["活跃"] == {"hit": 0, "total": 2}
+    assert (out["hit"], out["total"]) == (3, 5)
+    assert len(out["miss"]) == 2
+    assert out["miss"][0]["signal"] == "信创的信号"
+
+
+def test_prior_result_skips_when_not_checked_today(monkeypatch):
+    """回填日期不是今天的，说明这不是今天该印的那一份。"""
+    monkeypatch.setattr(
+        pm.focus_ledger, "latest_before", lambda day: _ledger_entry(checked_on="2026-12-09")
+    )
+    assert pm._prior_result({}, "2026-12-10") == {}
+
+
+def test_prior_result_skips_without_ledger(monkeypatch):
+    monkeypatch.setattr(pm.focus_ledger, "latest_before", lambda day: None)
+    assert pm._prior_result({}, "2026-12-10") == {}
+
+
+def test_prior_result_reads_legacy_verdicts(monkeypatch):
+    """12-11 之前回填的老记录只有 hit／why，缺 status 与 signal，仍要能印。"""
+    monkeypatch.setattr(
+        pm.focus_ledger, "latest_before", lambda day: _ledger_entry(legacy=True)
+    )
+    out = pm._prior_result({}, "2026-12-10")
+    assert (out["hit"], out["total"]) == (3, 5)
+    assert out["miss"][0]["status"] == "miss"
+    assert out["miss"][0]["signal"] == "前排股不出现大幅低开"
+
+
+def test_prior_result_html_renders_numbers():
+    html = _prior_result_html(
+        {
+            "prior_result": {
+                "source_date": "2026-12-09",
+                "checked_on": "2026-12-10",
+                "buckets": {"主线": {"hit": 3, "total": 3}, "活跃": {"hit": 1, "total": 3}},
+                "hit": 4,
+                "total": 6,
+                "miss": [
+                    {"theme": "信创", "signal": "前排股不出现大幅低开", "stock_pct": []}
+                ],
+                "no_sample": [{"theme": "龙虎榜净买入"}],
+            }
+        }
+    )
+    assert "昨日晚报核验" in html
+    assert "主线 3/3" in html and "4/6" in html
+    assert "信创" in html and "前排股不出现大幅低开" in html
+    assert "龙虎榜净买入" in html
+
+
+def test_prior_result_html_is_empty_without_data():
+    assert _prior_result_html({}) == ""
+    assert _prior_result_html({"prior_result": {}}) == ""
+    assert _prior_result_html({"prior_result": {"total": 0}}) == ""

@@ -1162,6 +1162,71 @@ def _recap_html(read: Dict[str, Any]) -> str:
     return f"<h2>昨日观点回检</h2><div class='read'>{''.join(parts)}</div>"
 
 
+def _prior_result_html(payload: Dict[str, Any]) -> str:
+    """昨日晚报核验：前一晚写下的三类判断，今天兑现了几条、没兑现的错在哪。
+
+    与上面「昨日观点回检」分工不同：那一段核的是晚报写下的条件式观察点
+    （如果……则……），这一段核的是三类推荐本身——题材进没进主线追踪、成员有没有
+    涨停。数字全部来自台账回填，这一段不重新判断，也不重新取数；取不到就不印。
+    """
+    data = payload.get("prior_result") or {}
+    if not isinstance(data, dict) or not data or not data.get("total"):
+        return ""
+    buckets = data.get("buckets") or {}
+    bits = []
+    for name in ("主线", "活跃", "潜伏"):
+        cell = buckets.get(name) or {}
+        if cell.get("total"):
+            bits.append(f"{name} {cell.get('hit', 0)}/{cell['total']}")
+    if not bits:
+        return ""
+
+    src_date = str(data.get("source_date") or "")
+    head = f"{src_date[5:]} 晚报三类" if len(src_date) >= 10 else "前一日晚报三类"
+    parts = [
+        f"<p><b>{_esc(head)}</b> —— {' · '.join(bits)}，"
+        f"合计 {data.get('hit', 0)}/{data.get('total')}</p>"
+    ]
+
+    miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
+    if miss:
+        rows = []
+        for v in miss[:4]:
+            tail = []
+            signal = str(v.get("signal") or "").strip()
+            if signal:
+                tail.append(f"晚报说「{_esc(signal)}」")
+            sector_pct = v.get("sector_pct")
+            if sector_pct is not None:
+                try:
+                    tail.append(f"今日板块 {float(sector_pct):+.1f}%")
+                except (TypeError, ValueError):
+                    pass
+            stocks = []
+            for s in v.get("stock_pct") or []:
+                if not isinstance(s, dict) or s.get("pct") is None:
+                    continue
+                try:
+                    stocks.append(f"{_esc(str(s.get('name') or ''))} {float(s['pct']):+.1f}%")
+                except (TypeError, ValueError):
+                    continue
+            if stocks:
+                tail.append("成员 " + "、".join(stocks[:2]))
+            theme = _esc(str(v.get("theme") or ""))
+            rows.append(f"<b>{theme}</b>（{'，'.join(tail)}）" if tail else f"<b>{theme}</b>")
+        more = f"，另有 {len(miss) - 4} 条" if len(miss) > 4 else ""
+        parts.append(f"<p><b>没走出来</b>：{'；'.join(rows)}{more}</p>")
+
+    no_sample = [v for v in data.get("no_sample") or [] if isinstance(v, dict)]
+    if no_sample:
+        names = "、".join(_esc(str(v.get("theme") or "")) for v in no_sample[:4])
+        parts.append(
+            f"<p><b>今天对不上</b>：{names}"
+            "（今天的数据里没有这条线，不计入分母）</p>"
+        )
+    return f"<h2>昨日晚报核验</h2><div class='read'>{''.join(parts)}</div>"
+
+
 def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
     """写给明早早报读的 ``next-day-brief`` JSON 块。
 
@@ -1713,6 +1778,7 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
 {extra['signals']}
 {insight_html}
 {recap_html}
+{_prior_result_html(payload)}
 {extra['review']}
 {dissent_html}
 {extra['flows']}

@@ -3177,6 +3177,159 @@ def _prior_watch_input(payload: Dict[str, Any], date: str) -> Dict[str, Any]:
     }
 
 
+def _theme_key(text: Any) -> str:
+    """题材名去括号与空白：``数字经济(量子科技)`` 与 ``数字经济`` 对得上。"""
+    raw = re.sub(r"[（(][^）)]*[）)]", "", str(text or ""))
+    return re.sub(r"\s+", "", raw)
+
+
+def _batch_pct(codes: Any, day: str) -> Dict[str, float]:
+    """当日涨跌幅（%），一次批量取。
+
+    只给「未成立」那几条补一个实际读数用。晚报跑在收盘后，行情就是当日收盘；
+    返回的日期不是今天、或者取不到，一律留空——把上一交易日的涨跌印成今天的，
+    比不印更糟。
+    """
+    out: Dict[str, float] = {}
+    uniq = [
+        c
+        for c in dict.fromkeys(str(x or "").strip() for x in codes or [])
+        if len(c) == 6 and c.isdigit()
+    ]
+    for i in range(0, len(uniq), 40):
+        query = ",".join(_sina_symbol(c) for c in uniq[i : i + 40])
+        try:
+            req = urllib.request.Request(
+                "https://qt.gtimg.cn/q=" + query, headers={"User-Agent": UA}
+            )
+            text = urllib.request.urlopen(req, timeout=12).read().decode("gbk", "replace")
+        except Exception as exc:  # noqa: BLE001 - 补一个读数，取不到不该挡出报
+            print(f"prior result quote failed: {exc}", file=sys.stderr)
+            continue
+        for line in text.split(";"):
+            if '"' not in line:
+                continue
+            fields = line.split('"')[1].split("~")
+            if len(fields) < 33:
+                continue
+            stamp = str(fields[30] or "")
+            if day and len(stamp) >= 8:
+                got = f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}"
+                if got != day:
+                    continue
+            try:
+                out[fields[2]] = float(fields[32])
+            except (TypeError, ValueError):
+                continue
+    return out
+
+
+def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
+    """前一交易日晚报的三类判断，今天逐条核验。
+
+    只读台账与当日行情，不重新判断：中没中由 ``focus_ledger.verify()`` 当晚写下，
+    这里负责把它印出来，并给未成立的那几条补一个实际涨跌。台账缺失、没回填、
+    或回填的不是今天，都整块不印并打一行日志——宁可少一段，也不印一份对不上的。
+    """
+    prev = focus_ledger.latest_before(day)
+    if not prev:
+        print(f"prior result: {day} 之前没有台账，整块不印", file=sys.stderr)
+        return {}
+    verify = prev.get("verify") or {}
+    verdicts = verify.get("verdicts") or []
+    if not verdicts:
+        print(f"prior result: {prev.get('date')} 台账无回填，整块不印", file=sys.stderr)
+        return {}
+    checked_on = str(verify.get("checked_on") or "")
+    if checked_on != day:
+        print(
+            f"prior result: {prev.get('date')} 的回填日期是 {checked_on or '空'}，"
+            f"不是 {day}，整块不印",
+            file=sys.stderr,
+        )
+        return {}
+
+    # 老台账（2026-12-11 之前回填的）只有 hit／why，没有 status、signal、stocks。
+    # 缺 status 时按 hit 推断：宁可把「无样本」算成未成立，也不让整块因为字段缺失
+    # 变成 0/0；缺 signal／stocks 时从同一份台账的 model 里按题材名补回来。
+    model_rows: Dict[str, Dict[str, Any]] = {}
+    for rows in (prev.get("model") or {}).values():
+        for row in rows or []:
+            if isinstance(row, dict) and row.get("theme"):
+                model_rows[_theme_key(row.get("theme"))] = row
+    for v in verdicts:
+        if not v.get("status"):
+            v["status"] = "hit" if v.get("hit") else "miss"
+        row = model_rows.get(_theme_key(v.get("theme"))) or {}
+        if not v.get("signal"):
+            v["signal"] = str(row.get("signal") or "").strip()
+        if not v.get("stocks"):
+            v["stocks"] = [
+                {
+                    "name": str(s.get("name") or "").strip(),
+                    "role": str(s.get("role") or "").strip(),
+                }
+                for s in row.get("stocks") or []
+                if isinstance(s, dict) and str(s.get("name") or "").strip()
+            ]
+
+    buckets: Dict[str, Dict[str, int]] = {}
+    for bucket in focus_ledger.BUCKETS:
+        judged = [
+            v
+            for v in verdicts
+            if v.get("bucket") == bucket and v.get("status") in ("hit", "miss")
+        ]
+        buckets[bucket] = {
+            "hit": sum(1 for v in judged if v.get("hit")),
+            "total": len(judged),
+        }
+
+    miss = [v for v in verdicts if v.get("status") == "miss"]
+    no_sample = [v for v in verdicts if v.get("status") == "no_sample"]
+
+    # 未成立条目补实际涨跌：个股走批量行情，板块用当日题材表里的板块涨幅。
+    codes = _name_code_map(payload)
+    wanted = [
+        codes.get(str(s.get("name") or ""))
+        for v in miss
+        for s in v.get("stocks") or []
+    ]
+    pct = _batch_pct([c for c in wanted if c], day)
+    sector = {
+        _theme_key(item.get("theme")): item.get("sector_strength_pct")
+        for item in payload.get("today_themes") or []
+        if item.get("sector_strength_pct") is not None
+    }
+    for v in miss:
+        rows = []
+        for s in v.get("stocks") or []:
+            name = str(s.get("name") or "")
+            code = codes.get(name)
+            rows.append({"name": name, "pct": pct.get(code) if code else None})
+        v["stock_pct"] = rows
+        v["sector_pct"] = sector.get(_theme_key(str(v.get("theme") or "")))
+
+    total = sum(x["total"] for x in buckets.values())
+    hit = sum(x["hit"] for x in buckets.values())
+    print(
+        f"prior result: {prev.get('date')} 晚报三类 {hit}/{total}，"
+        f"未成立 {len(miss)} 条，无样本 {len(no_sample)} 条",
+        file=sys.stderr,
+    )
+    return {
+        "source_date": prev.get("date"),
+        "rule_version": prev.get("rule_version"),
+        "checked_on": day,
+        "buckets": buckets,
+        "hit": hit,
+        "total": total,
+        "items": verdicts,
+        "miss": miss,
+        "no_sample": no_sample,
+    }
+
+
 def _parse_read(text: str) -> Dict[str, Any]:
     """Accept the JSON contract; fall back to paragraphs so a bad reply still prints.
 
@@ -6236,6 +6389,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         # 上面那段统一打印在 ledger 之前，这里追加的永远看不到。
         # 台账静默失败过三个交易日（12-04 起），必须当场吐出来。
         print(f"source failed: ledger: {exc}", file=sys.stderr)
+    # 昨日晚报核验块：台账回填刚写完，立刻读出来交给页面。
+    # 读不到（前一天没跑晚报、或今天没回填）就整块不印，日志里留一行。
+    try:
+        payload["prior_result"] = _prior_result(payload, date)
+    except Exception as exc:  # noqa: BLE001
+        payload.setdefault("errors", []).append(f"prior_result: {exc}")
+        print(f"source failed: prior_result: {exc}", file=sys.stderr)
     # 今日人气榜：同花顺 + 东方财富两源自建，不依赖连板网（它那份要登录）。
     # 放在模型调用之后、渲染之前——它不进模型输入，取不到就少一块，不挡整份。
     try:
