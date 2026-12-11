@@ -124,5 +124,47 @@
     "poem_by": ""
    }
   ]
+ },
+ {
+  "date": "2026-12-11",
+  "at": "2026-12-11 18:36:06",
+  "banned": [
+   "《次北固山下》",
+   "《登高》",
+   "《白雪歌送武判官归京》",
+   "《行路难》",
+   "《酬乐天扬州初逢席上见赠》",
+   "《雁门太守行》"
+  ],
+  "trace": [
+   {
+    "attempt": "first",
+    "verdict": "banned",
+    "poem": "欲渡黄河冰塞川，将登太行雪满山",
+    "poem_from": "《行路难》",
+    "poem_by": "李白（唐）"
+   },
+   {
+    "attempt": "banned-retry",
+    "verdict": "still-banned",
+    "poem": "欲渡黄河冰塞川，将登太行雪满山",
+    "poem_from": "《行路难》",
+    "poem_by": "李白（唐）"
+   },
+   {
+    "attempt": "swap-retry",
+    "verdict": "used",
+    "poem": "科创折翼落寒塘，钱移低位避锋芒。莫道宽基皆绿尽，且看金融守一方",
+    "poem_from": "《无题》",
+    "poem_by": "周鼎（今）"
+   },
+   {
+    "attempt": "final",
+    "verdict": "printed",
+    "poem": "科创折翼落寒塘，钱移低位避锋芒。莫道宽基皆绿尽，且看金融守一方",
+    "poem_from": "《无题》",
+    "poem_by": "周鼎（今）"
+   }
+  ]
  }
 ]

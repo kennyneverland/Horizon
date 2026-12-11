@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T10:34:51",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "乳业",
+      "机器人概念",
+      "食品饮料",
+      "农业",
+      "零售",
+      "烟草制品",
+      "人工智能(DeepSeek)",
+      "热力"
+    ],
+    "news_counts": {
+      "乳业": 13,
+      "机器人概念": 19,
+      "食品饮料": 10,
+      "农业": 11,
+      "零售": 12,
+      "烟草制品": 0,
+      "人工智能(DeepSeek)": 17,
+      "热力": 4
+    },
+    "search_counts": {
+      "乳业": 10,
+      "机器人概念": 0,
+      "食品饮料": 10,
+      "农业": 10,
+      "零售": 10,
+      "烟草制品": 0,
+      "人工智能(DeepSeek)": 10,
+      "热力": 4
+    }
+  },
+  "themes": [
+    {
+      "name": "乳业",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 8,
+          "why": "提及乳业政策出台及原奶周期向上",
+          "title": "乳业政策出台+原奶周期向上！食品ETF华夏（159151）持仓股一鸣食品2连板，乳业合计权重达20%",
+          "date": "2026-12-11",
+          "source": "东财搜索/每日经济新闻",
+          "url": "https://stock.eastmoney.com/a/202612113953321247.html"
+        }
+      ],
+      "reason": "新闻明确提及政策利好及行业周期反转，解释板块上涨。"
+    },
+    {
+      "name": "机器人概念",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 26,
+          "why": "银河通用发布全尺寸双足人形机器人",
+          "title": "银河通用 2026 生态大会：发布全尺寸双足人形机器人",
+          "date": "2026-12-10",
+          "source": "rss",
+          "url": "https://www.leiphone.com/category/ai/RGEmXtauJfqOo8Al.html"
+        },
+        {
+          "idx": 16,
+          "why": "宇树科技打新，产业链迎估值锚点",
+          "title": "中签率0.0181%！宇树科技今天打新，机器人产业链迎来估值锚点 - 财联社",
+          "date": "2026-12-08",
+          "source": "google_news/财联社",
+          "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE96ZThrT0VpQWN4MnpHMUlGaENJQTBTd3lpYjhLVTZ3a2RKVC1zcmw3Um1SLWtFVVVCa0tLZWhhSU83eWRZVGZtbw?oc=5"
+        }
+      ],
+      "reason": "新品发布与龙头IPO事件催化板块情绪。"
+    },
+    {
+      "name": "食品饮料",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻多为盘面播报或机构观点，无实质事件驱动。"
+    },
+    {
+      "name": "农业",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻多为个股异动或海外非直接关联事件，缺乏核心催化。"
+    },
+    {
+      "name": "零售",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 62,
+          "why": "商务部实施零售业创新提升工程",
+          "title": "商务部：实施零售业创新提升工程 加快培育服务消费增长点",
+          "date": "2026-12-11",
+          "source": "东财搜索/人民财讯",
+          "url": "https://finance.eastmoney.com/a/202612113953562133.html"
+        }
+      ],
+      "reason": "部委政策发布直接利好零售板块。"
+    },
+    {
+      "name": "烟草制品",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻数据。"
+    },
+    {
+      "name": "人工智能(DeepSeek)",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 70,
+          "why": "DeepSeek拟赴科创板上市，目标估值高",
+          "title": "消息称 DeepSeek 拟赴科创板上市，目标估值约 2500 亿美元",
+          "date": "2026-12-10",
+          "source": "telegram",
+          "url": "https://www.reuters.com/world/china/deepseek-weighs-250-billion-ipo-valuation-filing-by-early-february-people-say-2026-12-10/"
+        }
+      ],
+      "reason": "DeepSeek IPO传闻引发相关概念股重估。"
+    },
+    {
+      "name": "热力",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 83,
+          "why": "春城热力订立投资框架协议投建项目",
+          "title": "春城热力：订立投资框架协议，拟投建北部调峰热源项目",
+          "date": "2026-12-08",
+          "source": "东财搜索/财中社",
+          "url": "https://finance.eastmoney.com/a/202612083950151370.html"
+        }
+      ],
+      "reason": "头部企业签订重大投资协议带动板块关注。"
+    }
+  ],
+  "rejected": []
+}
