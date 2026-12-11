@@ -42,7 +42,7 @@ SEARCH_MIN_TRIGGER = 10
 JUDGE_PROMPT = """你是 A 股晚报的「题材—新闻共振」判定器。只做一件事：判断给定题材今天为什么涨，能不能在给定新闻里找到解释它的那件事。
 
 输入是一个 JSON：
-- themes：今天盘面在动的题材。caliber=concept 表示该题材有同花顺成分表：in_concept_rate 是概念内涨停率（概念内涨停家数÷成分股数，分母固定），limit_up 是概念内涨停家数，concept_members 是成分股数，level 是盘面档位（resonance=已达共振线，watch=观察档）。caliber=industry 表示暂无成分表：limit_up 是当日涨停家数，share_pct 是占当日已归类涨停的百分比。board_rel 是板块涨幅减去当日全部板块涨幅中位数（正数=跑赢大多数板块），conflict_days 是「涨停多但板块跑输」的天数。
+- themes：今天盘面在动的题材。caliber=concept 表示该题材有同花顺成分表：in_concept_rate 是概念内涨停率（概念内涨停家数÷成分股数，分母固定），limit_up 是概念内涨停家数，concept_members 是成分股数，level 是盘面档位（resonance=已达共振线，watch=观察档）。caliber=industry 表示暂无成分表：limit_up 是当日涨停家数，share_pct 是占当日已归类涨停的百分比。board_rel 是板块涨幅减去当日全部板块涨幅中位数（正数=跑赢大多数板块），conflict_days 是「涨停多但板块跑输」的天数。tape 是当日涨停股的封板质量白话描述（连板梯队、头部与尾部换手、几只开过板、半数何时封板）；limit_up_delta 是涨停家数较前一日的变化，limit_up_vs_peak5 是当日家数占近 5 日峰值的比例（小于 1 表示已从峰值回落），head_lost 是上一日头部票今天没再涨停的只数，head_turnover_vs_5d 是头部换手相对前 5 日均值的倍数。这些只用来判断这条线处在启动、加速还是退潮，不能替代新闻证据：退潮形态不会让「新闻能解释上涨」变成 false，加速形态也不会让没有新闻变成 true。
 - news：每个题材名下，从最近 7 天新闻池按题材名召回的全部标题，idx 全局唯一。source 以「东财搜索」开头的条目是按题材名定向检索补进来的，多为盘面播报，只在池子里找不到事件时作参考，同样不得当催化。
 
 对每个题材输出一条判断：
@@ -111,6 +111,13 @@ def collect_candidates(
                 "concept_members": s.get("concept_members"),
                 "board_rel": s.get("latest_board_pct_rel"),
                 "conflict_days": len(s.get("flow_conflict_days") or []),
+                # 筹码与动量：给模型判断「这条线是在启动、加速还是退潮」，
+                # 不改变它判的仍然是「新闻能否解释上涨」这件事。
+                "tape": s.get("latest_tape_note"),
+                "limit_up_delta": s.get("m_delta"),
+                "limit_up_vs_peak5": s.get("m_vs_peak5"),
+                "head_lost": s.get("head_lost"),
+                "head_turnover_vs_5d": s.get("head_turnover_vs_5d"),
             }
         )
         tokens = _tokens_of(name, (alias_map or {}).get(name))

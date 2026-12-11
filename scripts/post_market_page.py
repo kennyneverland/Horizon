@@ -727,6 +727,37 @@ def _share_star(row: Dict[str, Any]) -> str:
     return "" if row.get("latest_share_comparable") else "*"
 
 
+def _tape_line(row: Dict[str, Any]) -> str:
+    """当日涨停股的封板质量，一行白话。
+
+    文案在 theme_tape.describe 里生成，模型读的是同一段，不在页面另拼一份。
+    行业口径没有成分表、算不出筹码，这里自然为空，不占位。
+    """
+    note = str(row.get("latest_tape_note") or "").strip()
+    return f"<div class='line-n'>{_esc(note)}</div>" if note else ""
+
+
+def _momentum_line(row: Dict[str, Any]) -> str:
+    """涨停家数的变化：这条线在加速还是在退潮。
+
+    只印变化，不印「持平」——「较前一日 0」对读者没有信息量。
+    退潮的三件事分开说：家数少了多少、离峰值多远、上一日的头部票今天还在不在。
+    """
+    bits: List[str] = []
+    delta = row.get("m_delta")
+    if isinstance(delta, (int, float)) and delta:
+        bits.append(f"涨停家数较前一日 {delta:+.0f}")
+    peak = row.get("m_vs_peak5")
+    if isinstance(peak, (int, float)) and 0 < peak < 1:
+        bits.append(f"为近 5 日峰值的 {peak * 100:.0f}%")
+    lost = row.get("head_lost")
+    if isinstance(lost, int) and lost > 0:
+        bits.append(f"前一日头部 {lost} 只没再涨停")
+    if not bits:
+        return ""
+    return f"<div class='line-n'>{' · '.join(bits)}</div>"
+
+
 def _resonance_html(payload: Dict[str, Any]) -> str:
     """题材与新闻共振。独立成块，不占主线、活跃、补涨任何块的名额。
 
@@ -792,6 +823,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"{('（' + when_txt + '）') if when_txt else ''}"
             f"{(' · 另有 ' + str(row.get('news_down_count')) + ' 条反向消息') if row.get('news_down_count') else ''}"
             f"</div>"
+            f"{_tape_line(row)}{_momentum_line(row)}"
             f"<div class='line-n'>{title_html}</div></li>"
         )
     resonated_html = (
@@ -858,6 +890,8 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"{tag}{news_tag}{hot_tag}</div>"
             f"<div class='line-n'>连续 {row.get('days')} 天 · {weak_metric}"
             f"比全市场板块中位数 {_esc(rel_txt)}{gap_txt}</div>"
+            + _tape_line(row)
+            + _momentum_line(row)
             + (f"<div class='line-n'>{r_html}</div>" if r_html else "")
             + "</li>"
         )

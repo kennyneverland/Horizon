@@ -325,6 +325,13 @@ def _build_from_rules(
             # 过热是共振最强的形态，不是取消共振的理由。
             # 标上它，读者才知道“这条线走强但已充分交易”；不标，风险就被藏了。
             "hot": bool((overheat or {}).get(theme_name)),
+            # 筹码质量与动量：只并列呈现，不参与档位判定（判定仍在 level 上）。
+            "latest_tape_note": s.get("latest_tape_note"),
+            "latest_tape": s.get("latest_tape") or {},
+            "m_delta": s.get("m_delta"),
+            "m_vs_peak5": s.get("m_vs_peak5"),
+            "head_lost": s.get("head_lost"),
+            "head_turnover_vs_5d": s.get("head_turnover_vs_5d"),
         }
         if not flow_ok:
             base["reason"] = "板块涨幅落后于当日中位数，涨停家数不代表走强"

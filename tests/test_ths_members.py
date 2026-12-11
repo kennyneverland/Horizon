@@ -134,3 +134,102 @@ class TestLoading:
         assert block["member_count"] == len(block["members"])
         assert block["member_count"] > 100
         assert all(m["strength"] is None for m in block["members"])
+
+
+# ── 口径 v3：规模无关的富集判据 ────────────────────────────────────
+
+
+def _flat_concept(n):
+    """n 只成分股的概念；代码取 000000..，便于和涨停码直接对齐。"""
+    return {
+        "schema": 1,
+        "concepts": {
+            "测试概念": {
+                "ths_name": "测试概念",
+                "members": [
+                    {"code": f"{i:06d}.SZ", "name": f"票{i}", "strength": None}
+                    for i in range(n)
+                ],
+            }
+        },
+    }
+
+
+def _stat(n, m, market_total):
+    """n 只成分股里 m 只涨停、全市场 market_total 家涨停时的一份统计。"""
+    hit = {f"{i:06d}" for i in range(m)}
+    other = {f"9{i:05d}" for i in range(max(0, market_total - m))}
+    return tm.concept_stats("测试概念", _flat_concept(n), hit | other)
+
+
+class TestV3ScaleFree:
+    def test_enrichment_is_scale_free(self):
+        # 同样是 10% 的概念内涨停率，小概念和大概念的富集倍数应相同
+        small = _stat(50, 5, 100)
+        large = _stat(500, 50, 100)
+        assert small["enrichment"] == pytest.approx(large["enrichment"], rel=1e-3)
+
+    def test_enrichment_value(self):
+        st = _stat(100, 10, 100)
+        # 10% 除以全市场涨停率
+        assert st["enrichment"] == pytest.approx(
+            0.10 / (100 / tm.S_MARKET), rel=1e-3
+        )
+
+    def test_z_grows_with_sample_size(self):
+        # 同样比例，样本越大越显著——这正是 C 线看不见的那半个维度
+        assert _stat(500, 50, 100)["z_score"] > _stat(50, 5, 100)["z_score"]
+
+    def test_stats_expose_universe(self):
+        assert _stat(100, 10, 100)["market_universe"] == tm.S_MARKET
+
+    def test_zero_market_total_leaves_none(self):
+        st = tm.concept_stats("测试概念", _flat_concept(100), set())
+        assert st["enrichment"] is None
+        assert st["z_score"] is None
+
+
+class TestJudgeV3:
+    def test_resonance_on_real_quantum_day(self):
+        # 12-09 量子科技：n=117、m=12、全市场 53 家
+        assert tm.judge_v3(_stat(117, 12, 53))["level"] == tm.LEVEL_RESONANCE
+
+    def test_parking_day_is_not_resonance(self):
+        # 11-27 大盘普涨 304 家涨停、量子 10 家：富集只有 1.5 倍，是搭车不是共振
+        verdict = tm.judge_v3(_stat(117, 10, 304))
+        assert verdict["level"] == tm.LEVEL_WATCH
+
+    def test_wide_concept_now_visible(self):
+        # 人形机器人 11-30：n=502、m=57、全市场 226 家。
+        # v2 因 N > N_MAX_FOR_C 直接不适用，v3 判得出共振。
+        assert tm.judge_v3(_stat(502, 57, 226))["level"] == tm.LEVEL_RESONANCE
+
+    def test_small_concept_rejected(self):
+        verdict = tm.judge_v3(_stat(10, 3, 100))
+        assert verdict["level"] == tm.LEVEL_NONE
+        assert "样本不足" in verdict["reason"]
+
+    def test_two_limit_up_rejected(self):
+        verdict = tm.judge_v3(_stat(117, 2, 53))
+        assert verdict["level"] == tm.LEVEL_NONE
+        assert "绝对家数" in verdict["reason"]
+
+    def test_missing_members(self):
+        assert tm.judge_v3({"matched": 0, "member_count": 0})["level"] == tm.LEVEL_NONE
+
+    def test_zero_market_total(self):
+        st = tm.concept_stats("测试概念", _flat_concept(117), set())
+        assert tm.judge_v3(st)["level"] == tm.LEVEL_NONE
+
+    def test_v2_judge_is_independent(self):
+        # 两套判据物理独立：12-10 量子 v2 观察、v3 共振，互不影响
+        st = _stat(117, 6, 59)
+        assert tm.judge(st)["level"] == tm.LEVEL_WATCH
+        assert tm.judge_v3(st)["level"] == tm.LEVEL_RESONANCE
+
+    def test_v3_carries_raw_readings(self):
+        verdict = tm.judge_v3(_stat(117, 12, 53))
+        assert verdict["m"] == 12
+        assert verdict["n"] == 117
+        assert verdict["enr"] > 10
+        assert verdict["z"] > 10

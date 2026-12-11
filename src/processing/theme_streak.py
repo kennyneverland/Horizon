@@ -37,12 +37,16 @@ import statistics
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from .theme_key import normalize_theme_name
+from . import theme_tape
 from .ths_members import (
+    E_RESONANCE,
     M_SMALL_DENOM,
     M_STAR_DENOM,
     N_MAX_FOR_C,
+    Z_RESONANCE,
     concept_stats,
     judge as judge_level,
+    judge_v3,
     resolve_concept,
 )
 
@@ -164,6 +168,22 @@ def _themes_of_doc(
     return date, total, rows, strength, median, market_total
 
 
+def _norm(code: Any) -> str:
+    """代码归一成 6 位，与 zt_pool 对齐。"""
+    from .ths_members import _norm_code
+
+    return _norm_code(code)
+
+
+def tape_of(
+    rows: Optional[List[Dict[str, Any]]], codes: set
+) -> Dict[str, Any]:
+    """当日筹码质量；没有整行数据时返回空 dict（不是全 None 的假字段）。"""
+    if not rows or not codes:
+        return {}
+    return theme_tape.aggregate(rows, codes)
+
+
 def _member_count(members: Dict[str, Any], concept: Optional[str]) -> int:
     """概念块里的成分股数；概念不存在返回 0。"""
     if not concept:
@@ -183,6 +203,7 @@ def compute_streaks(
     theme_map: Optional[Dict[str, str]] = None,
     limit_up_pools: Optional[Dict[str, set]] = None,
     dedupe_map: Optional[Dict[str, str]] = None,
+    limit_up_rows: Optional[Dict[str, List[Dict[str, Any]]]] = None,
 ) -> Dict[str, Any]:
     """把多天的 market_history 文档算成题材连续强度表。
 
@@ -202,6 +223,7 @@ def compute_streaks(
     tmap = theme_map or {}
     pools = limit_up_pools or {}
     dedupe = dedupe_map or {}
+    rows_by_date = limit_up_rows or {}
     # 概念侧能否接管：要有成员表，且当日有涨停代码可交集。
     # 只有成员表没有代码时算不出 m，硬算会把「lianban 没归类」误读成「0 家涨停」。
     concept_ready = bool(members) and bool(pools)
@@ -299,6 +321,13 @@ def compute_streaks(
     # 不看 lianban 归不归类：只要成员表里有这个概念、当天有涨停代码，
     # 就用「成分股 ∩ 涨停」算 m。这样 lianban 漏归类的日子（如 12-08 量子）
     # 不会把连续走势打断，也是 C 口径免疫归类覆盖率的实现方式。
+    #
+    # 2026-12-11 起并列跑口径 v3（富集倍数 + 超几何显著性），结果只落
+    # ``shadow_v3``，**不进 streaks、不改页面任何档位**。v2 的 C 线只在
+    # N 属于 [80,150] 这条窄带里生效（见 ths_members.N_MAX_FOR_C 注释），
+    # 影子期的任务就是逐日记录「换成规模无关判据会怎么说」，两周后人工对照
+    # 命中/漏报再决定是否切换。
+    shadow_v3: List[Dict[str, Any]] = []
     if concept_ready:
         for concept in members:
             block = members.get(concept) or {}
@@ -309,10 +338,15 @@ def compute_streaks(
                 continue
             # 过宽的概念不走 C：分母太大，10% 线要几十家同日涨停，判出来永远是
             # 「不共振」，还会把行业口径那条挤掉（行业侧见到有成员表就让位）。
-            # 交给行业口径，由它带出概念名与规模。
-            if n_members > N_MAX_FOR_C:
-                continue
+            # 交给行业口径，由它带出概念名与规模。v3 没有这条上界，影子照样算。
+            wide = n_members > N_MAX_FOR_C
+            member_codes = {
+                _norm(m.get("code"))
+                for m in (block.get("members") or [])
+                if isinstance(m, dict)
+            }
             points: List[Dict[str, Any]] = []
+            v3_points: List[Dict[str, Any]] = []
             for doc in docs:
                 date = str(doc.get("date") or "")
                 codes = pools.get(date)
@@ -320,6 +354,20 @@ def compute_streaks(
                     continue
                 stat = concept_stats(concept, members_doc, codes)
                 level = judge_level(stat)["level"]
+                v3 = judge_v3(stat)
+                v3_points.append(
+                    {
+                        "date": date,
+                        "m": int(stat.get("matched") or 0),
+                        "enr": stat.get("enrichment"),
+                        "z": stat.get("z_score"),
+                        "level_v2": level,
+                        "level_v3": v3["level"],
+                    }
+                )
+                if wide:
+                    # v2 不适用，只积累影子点；行业口径那条照旧由上面产出。
+                    continue
                 strength, median = _strength_map(doc)
                 flow = _match_strength(concept, strength) or {}
                 pct = flow.get("pct")
@@ -339,12 +387,43 @@ def compute_streaks(
                         "level": level,
                         "concept": concept,
                         "concept_members": n_members,
+                        # 筹码质量：换手/封单/首封/开板/连板，只并列不判定
+                        **tape_of(rows_by_date.get(date), member_codes),
                         "market_total": stat.get("market_total"),
                         "share_comparable": stat.get("market_share_comparable"),
                         "ok": level != "none",
                         "board_pct": pct,
                         "board_pct_rel": rel,
                         "net": flow.get("net"),
+                    }
+                )
+            # v3 影子条目：连续在 v3 非 none 的天数。只记录，不参与排序与页面。
+            run3 = 0
+            for point in reversed(v3_points):
+                if point["level_v3"] != "none":
+                    run3 += 1
+                else:
+                    break
+            if run3 >= min_days:
+                hit3 = v3_points[-run3:]
+                last3 = hit3[-1]
+                shadow_v3.append(
+                    {
+                        "key": "v3:" + concept,
+                        "name": concept,
+                        "concept": concept,
+                        "concept_members": n_members,
+                        # wide=true 表示这条线 v2 根本进不了概念口径（N > 150），
+                        # 若 v3 判出档位，那就是纯粹的「v2 规模上限造成的漏报」。
+                        "wide": wide,
+                        "days_v3": run3,
+                        "level_v3": last3["level_v3"],
+                        "latest_m": last3["m"],
+                        "latest_enr": last3["enr"],
+                        "latest_z": last3["z"],
+                        # 同日 v2 判成什么，供回验直接看两套判据的分歧
+                        "latest_level_v2": last3["level_v2"],
+                        "series": hit3,
                     }
                 )
             if not points:
@@ -366,6 +445,23 @@ def compute_streaks(
                 if isinstance(x["board_pct_rel"], (int, float))
                 and x["board_pct_rel"] < 0
             ]
+            # 筹码质量与动量：只在概念口径算，全部是并列字段。
+            tape_series = [
+                {
+                    "m": x.get("limit_up"),
+                    "head_turnover": x.get("head_turnover"),
+                    "boards_max": x.get("boards_max"),
+                }
+                for x in hit
+            ]
+            prev_head = (hit[-2].get("head_codes") or []) if len(hit) >= 2 else []
+            today_codes = pools.get(latest["date"]) or set()
+            head_lost = len([c for c in prev_head if c not in today_codes])
+            head_turnover_5d = [
+                x.get("head_turnover")
+                for x in hit[-6:-1]
+                if isinstance(x.get("head_turnover"), (int, float))
+            ]
             streaks.append(
                 {
                     "key": "concept:" + concept,
@@ -383,6 +479,40 @@ def compute_streaks(
                     "latest_wide_concept": None,
                     "latest_wide_concept_members": None,
                     "latest_in_concept_rate": round(latest["rate_pct"], 2),
+                    # 动量与筹码：全部并列呈现，不参与 judge。
+                    "m_delta": theme_tape.delta_vs_prev(tape_series),
+                    "m_vs_peak5": theme_tape.vs_peak(tape_series),
+                    "head_lost": head_lost,
+                    "head_turnover_vs_5d": (
+                        round(
+                            float(latest["head_turnover"])
+                            / (sum(head_turnover_5d) / len(head_turnover_5d)),
+                            2,
+                        )
+                        if isinstance(latest.get("head_turnover"), (int, float))
+                        and head_turnover_5d
+                        else None
+                    ),
+                    "latest_tape": {
+                        k: latest.get(k)
+                        for k in (
+                            "boards_max",
+                            "boards_dist",
+                            "head_turnover",
+                            "tail_turnover",
+                            "head_amount",
+                            "open_times_mean",
+                            "first_seal_median",
+                            "seal_ratio_mean",
+                            "head_amount_share",
+                            "broken_ratio",
+                            "tail_head_ratio",
+                            "head_names",
+                        )
+                    },
+                    # 页面与模型共用的同一段话（theme_tape.describe），
+                    # 不在两处各拼一遍，免得数字对不上。
+                    "latest_tape_note": theme_tape.describe(latest),
                     # 观察档离共振线还有多远：页面直接印这个数，不自己减阈值。
                     "gap_to_resonance": round(
                         max(0.0, C_MIN_RATE_PCT - latest["rate_pct"]), 2
@@ -514,6 +644,13 @@ def compute_streaks(
             -(s["days"] or 0),
         )
     )
+    # 影子条目：共振档在前，同档按富集倍数降序（v3 的主序量）。
+    shadow_v3.sort(
+        key=lambda x: (
+            level_order.get(x.get("level_v3"), 9),
+            -(x.get("latest_enr") or 0),
+        )
+    )
     days_available = len(day_totals)
     return {
         "date": day_totals[-1][0] if day_totals else "",
@@ -526,6 +663,8 @@ def compute_streaks(
             "min_days": min_days,
             "c_min_rate_pct": C_MIN_RATE_PCT,
             "c_min_limit_up": C_MIN_LIMIT_UP,
+            "e_resonance": E_RESONANCE,
+            "z_resonance": Z_RESONANCE,
         },
         # classified 是旧口径分母（已归类家数），limit_up 是当日全部涨停家数；
         # 两者差额就是没进任何题材的票，下游可据此判断当天旧口径占比的可信度。
@@ -534,6 +673,9 @@ def compute_streaks(
             {"date": d, "classified": c, "limit_up": t} for d, c, t in day_totals
         ],
         "streaks": streaks,
+        # 口径 v3 影子（2026-12-11 起并列跑两周）。页面不读这个字段，
+        # 回验脚本用它对照「v2 漏报 / v2 误报 / 两套一致」。
+        "shadow_v3": shadow_v3,
     }
 
 

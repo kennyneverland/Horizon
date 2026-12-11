@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set
 
@@ -47,6 +48,31 @@ M_STAR_DENOM = 40
 # 反推，N <= 160 才可能靠现实家数达标，取 150 留余量。
 # 超过上界的概念不走 C，回落行业口径，由页面标明原因。
 N_MAX_FOR_C = 150
+
+# ── 共振口径 v3：规模无关的富集判据（影子并行，2026-12-11 起） ──────────
+# v2 的 C = m/N 有个绕不开的形状：C >= 10% 等价于 m >= 0.1N。
+# N < 80 时 8 家下限先起作用（C 线闲置），N > 150 时要 15 家以上同日涨停
+# （现实到不了，只能被排除），C 实际只在 N 属于 [80,150] 这条窄带里生效。
+# 这不是阈值调得不对，是「固定比例」本身带规模：同一份抱团强度，
+# 小概念的 C 天然高、大概念天然低。所以 v3 不再用比例当判据。
+#
+# v3 用两个规模无关量：
+#   enr（富集倍数）= (m/N) / (M/S)。S 为全市场股票数，M 为当日全市场涨停家数。
+#       随机选股时期望恰为 1，与 N 无关；enr=3 读作「该概念的涨停概率是随机
+#       选股的 3 倍」。11-27 大盘普涨 304 家涨停，量子 enr 只有 1.5，能识别搭车。
+#   z（超几何显著性）= (m - N*p0) / sqrt(N*p0*(1-p0)*(S-N)/(S-1))，p0 = M/S。
+#       回答「一个随机抽 N 只票的组合，出现 m 家涨停有多罕见」。
+# 两者互补，缺一不可：
+#   enr 免疫规模，但小样本会虚高（n=10 里 1 家涨停就是 10 倍）；
+#   z 自带样本量校正，但大概念容易「倍数平平却显著」（n=502 时 1.7 倍就有 z=3.9，
+#   那正是 11-27 的搭车日）。所以两个都要过，再加绝对家数下限。
+S_MARKET = 5457        # 全市场涨跌家数（2026-12-10 实测 4671+786）
+E_RESONANCE = 2.0      # 富集倍数线：涨停概率 >= 随机选股的 2 倍
+E_WATCH = 1.5
+Z_RESONANCE = 2.0      # 显著性线（单尾约 2.3%）
+Z_WATCH = 1.5
+M_MIN_FOR_Z = 3        # 绝对家数下限：1~2 家票撑不起「题材共振」
+N_MIN_FOR_Z = 20       # 概念太小不做显著性判断（样本不足，倍数会虚高）
 
 LEVEL_RESONANCE = "resonance"
 LEVEL_WATCH = "watch"
@@ -150,6 +176,27 @@ def concept_stats(
     member_count = len(codes)
     market_total = len(limit_up_codes)
 
+    # 口径 v3：富集倍数与超几何显著性。两者都以「随机选股」为基准，
+    # 所以与概念规模无关，可跨 N 比较；p0 用当日全市场涨停率。
+    p0 = (market_total / S_MARKET) if S_MARKET else 0.0
+    enrichment = None
+    z_score = None
+    p_value = None
+    if member_count and p0 > 0:
+        enrichment = round((len(hit) / member_count) / p0, 3)
+        mu = member_count * p0
+        # 超几何方差：无放回抽样比二项略窄，N 接近 S 时差别不可忽略
+        var = (
+            member_count
+            * p0
+            * (1.0 - p0)
+            * (S_MARKET - member_count)
+            / (S_MARKET - 1)
+        )
+        if var > 0:
+            z_score = round((len(hit) - mu) / math.sqrt(var), 2)
+            p_value = round(0.5 * math.erfc(z_score / math.sqrt(2)), 8)
+
     return {
         "concept": concept,
         "levels": "all" if levels is None else "+".join(sorted(levels)),
@@ -161,6 +208,11 @@ def concept_stats(
         "in_concept_rate": (len(hit) / member_count) if member_count else 0.0,
         "market_share": (len(hit) / market_total) if market_total else 0.0,
         "market_share_comparable": market_total >= M_STAR_DENOM,
+        # v3 并列量：不改任何既有字段的含义，只增加规模无关的读法
+        "market_universe": S_MARKET,
+        "enrichment": enrichment,
+        "z_score": z_score,
+        "p_value": p_value,
     }
 
 
@@ -198,6 +250,58 @@ def judge(stat: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def judge_v3(stat: Dict[str, Any]) -> Dict[str, Any]:
+    """共振口径 v3：规模无关的富集倍数 + 超几何显著性（影子并行）。
+
+    与 v2 的 ``judge`` 并列输出，**不替换**任何现有档位：先影子跑两周，
+    回验脚本逐日对照，确认不漏不炸再切页面。返回里的 ``enr``/``z`` 是
+    原始读数，页面与模型直接印，不在这里换算成别的单位。
+    """
+    m = int(stat.get("matched") or 0)
+    n = int(stat.get("member_count") or 0)
+    enr = stat.get("enrichment")
+    z = stat.get("z_score")
+    base = {"enr": enr, "z": z, "m": m, "n": n}
+
+    if not n:
+        return {"level": LEVEL_NONE, "reason": "概念成员表缺失", **base}
+    if n < N_MIN_FOR_Z:
+        return {
+            "level": LEVEL_NONE,
+            "reason": f"成分股 {n} 只 < {N_MIN_FOR_Z}，样本不足",
+            **base,
+        }
+    if m < M_MIN_FOR_Z:
+        return {
+            "level": LEVEL_NONE,
+            "reason": f"{m} 家涨停 < {M_MIN_FOR_Z}，绝对家数不够",
+            **base,
+        }
+    if not isinstance(enr, (int, float)) or not isinstance(z, (int, float)):
+        return {"level": LEVEL_NONE, "reason": "当日全市场无涨停，算不出基准", **base}
+
+    if enr >= E_RESONANCE and z >= Z_RESONANCE:
+        return {
+            "level": LEVEL_RESONANCE,
+            "reason": f"富集 {enr:.2f}× >= {E_RESONANCE:.1f}× 且 z={z:.2f} >= {Z_RESONANCE:.1f}",
+            **base,
+        }
+    if enr >= E_WATCH or z >= Z_WATCH:
+        return {
+            "level": LEVEL_WATCH,
+            "reason": (
+                f"富集 {enr:.2f}×（线 {E_RESONANCE:.1f}×）/ "
+                f"z={z:.2f}（线 {Z_RESONANCE:.1f}）未同时达标"
+            ),
+            **base,
+        }
+    return {
+        "level": LEVEL_NONE,
+        "reason": f"富集 {enr:.2f}× < {E_WATCH:.1f}× 且 z={z:.2f} < {Z_WATCH:.1f}",
+        **base,
+    }
+
+
 def strength_breakdown(
     concept: str,
     members_doc: Dict[str, Any],
@@ -210,6 +314,30 @@ def strength_breakdown(
     out: Dict[str, Dict[str, Any]] = {}
     for level in STRENGTH_LEVELS:
         out[level] = concept_stats(concept, members_doc, limit_up_codes, levels=(level,))
+    return out
+
+
+def load_limit_up_rows(
+    zt_dir: Optional[Path] = None,
+) -> Dict[str, List[Dict[str, Any]]]:
+    """逐日读涨停池的**完整行**（含换手、封单、首封、开板、连板）。
+
+    ``load_limit_up_pools`` 只留代码集合，够算 m；筹码质量要用字段，
+    所以另开一个入口，两边读同一批文件，不各自解析。
+    """
+    root = Path(zt_dir) if zt_dir else ZT_POOL_DIR
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    if not root.is_dir():
+        return out
+    for path in sorted(root.glob("*.json")):
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        date = str(doc.get("date") or path.stem)
+        rows = [r for r in (doc.get("rows") or []) if isinstance(r, dict)]
+        if date and rows:
+            out[date] = rows
     return out
 
 
