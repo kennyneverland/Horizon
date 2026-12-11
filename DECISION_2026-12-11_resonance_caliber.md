@@ -435,7 +435,24 @@
   （数字在亚太那一行已有）。三星（005930.KS）与海力士（000660.KS）新浪无代码，
   实测 `gb_005930` / `gb_000660` 返回空，所以只写指数。
 
-**五、未通：FedWatch 与 S3**
+**五、上一轮接线的缺陷（同日修复）**
+
+接 S1 时才发现：`_overnight_block` 读的是 `(brief or {}).get("macro")`，而 `brief`
+是**早盘页**那份（`indices` / `mapping` / `news` / `calendar`），从来没有 `macro` 字段——
+因子实际挂在 `fetch_overnight()` 的返回上。上一轮写的「实测输出」只是手动调
+`_macro_lines` 的结果，**整条链路一次都没印出过因子行**。
+
+修法：`macro` 与 `ai_chain` 都改从 `fetch_overnight()` 的返回取，并把 payload 存到
+`self._macro_payload`，供回填个股句时复用；昨夜美股休市时两块一并跳过——那一段的
+规矩是「只报原因、不报数」，商品与汇率虽然照常报价，混在休市说明下面会让读者以为美股也开了。
+
+新增用例 `test_overnight_block_reads_factors_from_overnight_payload`：早盘页 brief 按
+真实结构给（无 macro），因子只放在隔夜返回里，断言输出含「外部因子」。用例在修前会红。
+
+教训：手动调渲染函数不等于链路通。凡是「字段从 A 取、由 B 渲染」，验收必须走完整入口，
+否则测的是自己构造的输入。
+
+**六、未通：FedWatch 与 S3**
 
 | 项 | 试过的通道 | 结果 |
 |---|---|---|

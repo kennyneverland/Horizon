@@ -276,5 +276,7 @@ N ≤ 160 才可能达标，取 `N_MAX_FOR_C = 150`。
 - 第三句「个股」在题材段之后回填，只认昨日涨停/连板，凑不齐整句不印。
 - S1（英伟达/博通/台积电）与 S2（韩台开盘映射）已接早报。
 - FedWatch 五个 CME 端点全 403、S3 运价无源，均按降级处理，未造近似值。
+- **修复上一轮接线缺陷**：`_overnight_block` 从早盘页 brief 读 `macro`（该结构无此字段），
+  因子行其实从未印出；已改从 `fetch_overnight()` 的返回取，并加接线用例。
 - 用例：`tests/test_macro.py` 21 条、`tests/test_scenarios.py` 9 条，全量 0 失败。
 
