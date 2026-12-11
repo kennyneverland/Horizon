@@ -232,51 +232,15 @@ jobs:
         # 周日挡在 job 上会连回补与重跑一起挡掉。
         # 周日按 Asia/Shanghai 的 weekday 判；market_calendar 的表只收落在
         # 周一到周五的休市日，周末不进表，所以那里给不出「今天是周日」这个答案。
+        # 2026-12-11 修：日期不再自己算「今天」，改读本次运行实际写出的文件名
+        # （scripts/stamp_build_marker.py）。00:56 那次空跑就是延迟的 schedule 跨过
+        # 零点、horizon 按 runner 的 UTC 写成 12-10 的文件，而这里按北京时间找 12-11
+        # 必然找不到。日期只有一个来源，跨零点不会再劈叉。
         run: |
           set -euo pipefail
           BUILD="$(date -u +%Y%m%dT%H%M%SZ)"
           echo "BUILD=$BUILD" >> "$GITHUB_ENV"
-          python3 - "$BUILD" "$GITHUB_ENV" <<'PY'
-          import datetime, pathlib, sys
-          build, env_path = sys.argv[1], sys.argv[2]
-          cst = datetime.timezone(datetime.timedelta(hours=8))
-          today = datetime.datetime.now(cst).strftime("%Y-%m-%d")
-          posts = sorted(pathlib.Path("docs/_posts").glob("*-summary-zh.md"))
-          if datetime.date.fromisoformat(today).isoweekday() == 7:
-              print(f"::notice::{today} 是周日，不出报：跳过 build 标记、部署与长图")
-              with open(env_path, "a", encoding="utf-8") as fh:
-                  fh.write("SUMMARY_SKIPPED=1\n")
-              raise SystemExit(0)
-          today_posts = [path for path in posts if today in path.name]
-          if not today_posts:
-              raise SystemExit(
-                  f"::error::{today} 该出报，但 docs/_posts 下没有 {today}-summary-*.md：早报没生成"
-              )
-          stamped = 0
-          for path in posts:
-              text = path.read_text(encoding="utf-8")
-              if not text.startswith("---\n"):
-                  continue
-              head = text.split("\n---", 1)[0]
-              if "build:" in head:
-                  continue
-              path.write_text("---\n" + f"build: {build}\n" + text[4:], encoding="utf-8")
-              stamped += 1
-          print(f"build marker {build} stamped on {stamped} summary file(s)")
-          if stamped == 0:
-              stale = [
-                  path.name
-                  for path in today_posts
-                  if "build:" not in path.read_text(encoding="utf-8").split("\n---", 1)[0]
-              ]
-              if stale:
-                  raise SystemExit(
-                      f"::error::{today} 的 {len(stale)} 个 summary 没打上 build 标记"
-                      f"（front matter 不是以 --- 开头）：{', '.join(stale)}"
-                  )
-              print(f"::notice::{today} 的 summary 已带 build 标记（重跑），不重复打标")
-
-          PY
+          python3 scripts/stamp_build_marker.py "$BUILD" "$GITHUB_ENV"
 
       - name: Deploy to GitHub Pages
         if: env.SUMMARY_SKIPPED != '1'
