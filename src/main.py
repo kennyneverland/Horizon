@@ -212,7 +212,9 @@ class _SourceCappedOrchestrator(HorizonOrchestrator):
                 f"过窗口 {in_window} 条，最终 {final} 条，丢弃 {recalled - final} 条"
                 f"（每词召回上限 {RESULTS_PER_QUERY} 条、最多留 {MOVER_MAX_PER_QUERY} 条，"
                 f"故上限为召回 {len(stats) * RESULTS_PER_QUERY} 条 / 留 "
-                f"{len(stats) * MOVER_MAX_PER_QUERY} 条）[/dim]"
+                f"{len(stats) * MOVER_MAX_PER_QUERY} 条）"
+                f"{'，触顶：召回数等于上限，市场异动可能多于这个数' if recalled >= len(stats) * RESULTS_PER_QUERY else ''}"
+                f"[/dim]"
             )
         return kept
 

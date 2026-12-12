@@ -218,6 +218,9 @@ def write_analysis_log(
     lines: List[str] = []
     passed = 0
     themed = 0
+    # evidence=rumor 目前只记录、不拦截。先数一周有多少条进了正文，
+    # 再决定要不要给它也加封顶——没有这个数，讨论只能靠感觉。
+    rumor_passed = 0
     for item in items:
         profile = _profile_of(item, default_profile)
         threshold = _threshold_of(profile_settings.get(profile))
@@ -235,6 +238,8 @@ def write_analysis_log(
         themes = lookup(item) if lookup else []
         if cleared:
             passed += 1
+            if _evidence_of(item) == "rumor":
+                rumor_passed += 1
         if themes:
             themed += 1
         lines.append(
@@ -247,6 +252,11 @@ def write_analysis_log(
                     "source": _source_label(item),
                     "profile": profile,
                     "score": score,
+                    # 基线双记：闸门开着时，score_gated 是判定实际用的分，
+                    # score 是闸门关掉时会用的分。两者并排，一周后不必重跑
+                    # 就能算「闸门前后入选差异」，也不用为对照再等一个周期。
+                    "score_gated": capped,
+                    "gated": bool(tradability_gate and tradability == 0),
                     "penalty": penalty,
                     "threshold": threshold,
                     "passed": cleared,
@@ -268,6 +278,6 @@ def write_analysis_log(
     if console is not None:
         console.print(
             f"      评分埋点：{len(items)} 条 → {path.name}"
-            f"（过线 {passed}，落题材 {themed}）\n"
+            f"（过线 {passed}，落题材 {themed}，其中 rumor 过线 {rumor_passed}）\n"
         )
     return path

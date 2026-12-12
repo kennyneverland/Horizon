@@ -35,6 +35,7 @@ from .scrapers.insightintochina import InsightIntoChinaScraper
 from .ai.client import AIClient, create_ai_client
 from .ai.errors import AIProviderUnavailableError
 from .processing import opening
+from .processing.tradability import CAP as TRADABILITY_CAP
 from .processing.tradability import capped_score
 from .ai.analyzer import ContentAnalyzer
 from .ai.summarizer import DailySummarizer
@@ -1360,6 +1361,20 @@ class HorizonOrchestrator:
         # 此前没有任何代码侧校验，12-11 评估报告的三条反例就是这样进正文的。
         if self.config.processing.tradability_gate:
             score = capped_score(score, getattr(analysis, "tradability", None))
+            # 封顶只对「阈值高于 4.0」的板块有效。tech-blog 默认阈值就是 4.0，
+            # 4.0 封顶在那里等于没封。这不是崩溃点，但必须让人看见：打一次
+            # WARNING，记在跑日志里，免得日后以为闸门全板块生效。
+            if effective_threshold <= TRADABILITY_CAP:
+                warned = getattr(self, "_tradability_weak", None)
+                if warned is None:
+                    warned = set()
+                    self._tradability_weak = warned
+                if profile_id not in warned:
+                    warned.add(profile_id)
+                    self.console.print(
+                        f"[yellow]tradability 闸门对 {profile_id} 无效："
+                        f"阈值 {effective_threshold} 不高于封顶 {TRADABILITY_CAP}[/yellow]"
+                    )
         # 落标扣分只参与排序。判定用还原后的分，否则「不剔除、只扣 0.3」
         # 会在阈值这一步变成剔除，中国股市板块因此常年填不满配额。
         penalty = getattr(analysis, "landing_penalty", 0.0) or 0.0
