@@ -1,0 +1,12 @@
+=== 华为主线的子题材：共振口径与回验口径 ===
+  华为欧拉       map=None         成员表=False | 回验 source=pool       board=15    lb=15   
+  华为汽车       map=华为汽车         成员表=True  | 回验 source=ths        board=174   lb=113  
+  华为海思       map=None         成员表=False | 回验 source=pool       board=45    lb=45   
+  华为鲲鹏       map=None         成员表=False | 回验 source=pool       board=141   lb=141  
+  鸿蒙概念       map=None         成员表=False | 回验 source=pool       board=94    lb=94   
+  华为概念       map=None         成员表=False | 回验 source=unresolved board=0     lb=None 
+  华为         map=None         成员表=False | 回验 source=unresolved board=0     lb=None 
+
+=== 成员表里所有含「华为」或「鸿蒙」的概念 ===
+  华为昇腾         members=115
+  华为汽车         members=174

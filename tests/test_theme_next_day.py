@@ -72,6 +72,32 @@ class TestResolveMembers:
         assert r["board_members"] == 0
         assert r["lianban_members"] is None
 
+    def test_theme_name_is_concept_itself(self):
+        # 题材名直接就是成员表里的概念（人形机器人、DeepSeek应用、华为昇腾）：
+        # 不经过 map 也要能取到成员，否则「题材在动、回验取空」。
+        r = tnd.resolve_members("量子科技", **_resolved())
+        assert r["source"] == "ths"
+        assert r["concept"] == "量子科技"
+        assert r["board_members"] == 4
+        assert "题材名即成员表概念" in r["note"]
+
+    def test_map_wins_over_self_name(self):
+        # 名字本身在成员表，但 map 把它指向另一个概念时，仍以 map 为准
+        concepts = {
+            "甲概念": _members(["600100"]),
+            "乙概念": _members(["600200", "600201"]),
+        }
+        r = tnd.resolve_members(
+            "甲概念",
+            concepts=concepts,
+            theme_map={"甲概念": "乙概念"},
+            alias={},
+            pool={},
+        )
+        assert r["source"] == "ths"
+        assert r["concept"] == "乙概念"
+        assert r["board_members"] == 2
+
     def test_no_substring_matching(self):
         # 农业 与 农业种植 是不同物，不许包含匹配
         r = tnd.resolve_members("农业", **_resolved())
