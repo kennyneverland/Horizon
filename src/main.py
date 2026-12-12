@@ -29,6 +29,7 @@ from .processing.us_movers import (
     load_names,
 )
 from .processing import ashare_brief
+from .processing.weekend import weekend_notice
 from .processing.lianban_calendar import (
     archive_exists,
     calendar_note,
@@ -346,9 +347,7 @@ def _weekend_notice(now, *, allow_weekend: bool) -> str:
     推送在 ``uv run horizon`` 里就发出去了，收尾闸根本管不到——12-12 周六 09:46
     的早报就是这样发出去的。闸挪到这里：生成与推送都还没开始。
     """
-    if allow_weekend or now.isoweekday() < 6:
-        return ""
-    return f"{now:%Y-%m-%d} 是{'周六' if now.isoweekday() == 6 else '周日'}，不出报"
+    return weekend_notice(now, allow_weekend=allow_weekend)
 
 
 def main():

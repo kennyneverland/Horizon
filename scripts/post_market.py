@@ -67,6 +67,7 @@ from src.processing import (  # noqa: E402
     zt_pool,
 )
 from src.processing.theme_key import normalize_theme_name  # noqa: E402
+from src.processing.weekend import weekend_notice  # noqa: E402
 from lianban_extra import (  # noqa: E402
     _prev_value,
     _row_by_prefix,
@@ -5766,6 +5767,17 @@ def _shanghai_today() -> str:
     return _shanghai_now().strftime("%Y-%m-%d")
 
 
+def _weekend_notice(now, *, allow_weekend: bool) -> str:
+    """周末不出晚报时返回一句提示，否则返回空串。
+
+    2026-12-13 加。晚报此前没有这道闸：休市闸问的是「东财涨停池有没有今天的
+    数」，周日问不到就判休市，18:30 照推一份「休市提示」；东财答不上来时按
+    开市处理，用周五的盘面写一份周日的报。两种都不该发。
+    判定与早报同一处（``src.processing.weekend``），这里只换称呼。
+    """
+    return weekend_notice(now, allow_weekend=allow_weekend, noun="晚报")
+
+
 def _signal_fingerprint(rows: List[Dict[str, str]]) -> str:
     """只按内容算指纹：空白差异不算更新，改了字才算。"""
     norm = [
@@ -6462,12 +6474,33 @@ def main(argv: Optional[List[str]] = None) -> int:
         action="store_true",
         help="休市闸关掉：按交易日出稿（调试、补历史时用）",
     )
+    parser.add_argument(
+        "--allow-weekend",
+        action="store_true",
+        help="周六、周日也出晚报：只给回补与重跑用，定时任务不要带",
+    )
     args = parser.parse_args(argv)
 
-    # 今天开不开市，先答这一问。休市日按 date 取回来的每个数都是上一交易日的：
-    # 页面会盖掉那天自己的文件，推送也会把昨天的判断再发一遍。这一闸排在
-    # collect() 之前，省掉一整套取数，也避免把上一交易日的题材写进概念缓存。
     today = args.date or _shanghai_today()
+
+    # 周末不出晚报。这道闸必须排在休市闸前面：休市闸只会把周日判成「休市」，
+    # 然后照推一份「休市提示」；判不出来时还会按开市处理，用上一交易日的盘面
+    # 写一份周日的报。取数、生成、推送一律不做。
+    #
+    # 判据是「这份报的日期」，不是「现在几点」：周末手动回补周五那一期，today
+    # 是周五，不该被自己挡住。日期认不出来就不下结论，照常往下走。
+    try:
+        brief_day = datetime.strptime(today, "%Y-%m-%d")
+    except (TypeError, ValueError):
+        brief_day = None
+    notice = (
+        _weekend_notice(brief_day, allow_weekend=args.allow_weekend)
+        if brief_day is not None
+        else ""
+    )
+    if notice:
+        print(f"{notice}：跳过取数、生成与推送", file=sys.stderr)
+        return 0
     # 收盘前跑起来，说明这是被 GitHub 延迟的兜底 cron，不是准点那次。
     # 该补哪一天、为什么不能出今天的报，判据与两次事故都写在 _late_backfill_date 里。
     backfill = _late_backfill_date(
@@ -6492,6 +6525,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 file=sys.stderr,
             )
             return 0
+    # 今天开不开市，先答这一问。休市日按 date 取回来的每个数都是上一交易日的：
+    # 页面会盖掉那天自己的文件，推送也会把昨天的判断再发一遍。这一闸排在
+    # collect() 之前，省掉一整套取数，也避免把上一交易日的题材写进概念缓存。
     if not args.ignore_holiday:
         closed, reason = _closed(today)
         if closed:

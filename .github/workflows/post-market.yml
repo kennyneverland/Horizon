@@ -169,6 +169,15 @@ jobs:
           TARGET="${{ github.event.inputs.date }}"
           TARGET="${TARGET:-$TODAY}"
           echo "TARGET=$TARGET" >> "$GITHUB_ENV"
+          # 周末不出晚报（2026-12-13 加）。此前周日会走到下面「休市」那一支：
+          # 站点没有周日的页，东财涨停池也只答到周五，于是判成休市、放行，
+          # Python 出一份「休市提示」推给读者。判的是 TARGET 的星期——周末
+          # 手动回补周五那一期，TARGET 是周五，照常放行。
+          if [ "$(TZ=Asia/Shanghai date -d "$TARGET" +%u)" -ge 6 ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$TARGET 是周末，晚报不出"
+            exit 0
+          fi
           curl -sf -A 'Mozilla/5.0' https://lianban.net/opendata/latest.json -o latest.json
           STATE=$(python -c "import json;d=json.load(open('latest.json'));k=d.get('kpi') or {};print(k.get('date'),d.get('status'))")
           echo "lianban date/status=$STATE target=$TARGET today=$TODAY"
