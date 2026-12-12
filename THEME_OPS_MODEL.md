@@ -362,6 +362,39 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 | `.github/workflows/theme-pool-boost.yml` | 12-05 | `8d3b443` | 临时补抓任务，已删；题材池自此没有补抓兜底 |
 | `.cache/crosswalk_concepts.json` | 早于 12-03 | — | 桥接中间缓存，已迁到 `data/` |
 
+### 5.10 题材与成员表的落盘位置与恢复（2026-12-12 夜核实）
+
+九个关键文件全部在 git 里，本地仓库与 GitHub 双份。工作区干净时本地字节 = `origin/main` 字节；
+要单独核对某个文件，用 `git hash-object <文件>` 与 `git rev-parse origin/main:<文件>` 比 blob 值。
+
+| 文件 | 字节 | sha256 前 16 位 | 内容 |
+|---|---|---|---|
+| `data/theme_pool/pool.json` | 3885487 | `d7c4f81dee600228` | lianban 题材池（759 题材 + 成员） |
+| `data/ths_concept_members.json` | 3274165 | `bfc8285d97976022` | 同花顺成员表（327 块） |
+| `data/industry_theme_map.json` | 1788872 | `87a8c576a98cce62` | 行业 × 题材共现（6514 对） |
+| `data/theme_crosswalk.json` | 708261 | `f39286c9fee41da0` | 题材 × 概念共现（2144 对） |
+| `data/theme_keywords.json` | 112322 | `f4e915cfa221dd64` | 词表 633 组 |
+| `data/theme_keywords_manual.json` | 3188 | `7361d8fca472dfa7` | 人工词表 37 组 |
+| `data/ths_theme_map.json` | 22460 | `bf588859542fbd6e` | 题材→同花顺映射 67 条 |
+| `data/ths_block_catalog.json` | 21314 | `c8c34bd3cdbd0f0e` | 板块目录（概念 390 / 行业 90） |
+| `data/mainline_map.json` | 6107 | `a8182bbb5f21204d` | 主线矩阵 33 行 |
+
+**恢复**：任一文件误删或改坏，`git checkout origin/main -- <路径>` 即可回到最近一次推送的状态。
+表里的 sha256 只用于「拿到一份副本后确认是不是同一份」，不要求每次改动后回填。
+
+**三个被 gitignore 的数据**（不在版本控制里，本机独有，删了不能从 git 恢复）：
+
+| 文件 | 字节 | 性质 | 处置 |
+|---|---|---|---|
+| `data/priority_themes.json` | 4288 | 题材优先级 181 个，由 `mainline_map` + `market_history` 生成 | 含本机绝对路径，本身不入库；**已做脱敏副本** `cache_backup/priority_themes_2026-12-12.json`（3896 字节、181 题材），此后照此更新 |
+| `data/theme_streak.json` | 16557 | 题材连续强度，每日重算 | 可重算，不必备份 |
+| `data/fundamentals/` | — | 财务数据缓存 | 可重抓，不必备份 |
+
+`data/cache_backup/` 里是 12-05 的抓取备份（`industry_em` 2.9MB、`pool` 3.6MB、
+`member_profiles_audit` 等 7 份），属备份而非主链输入。恢复时优先用 git 版本，
+只有当主链文件被覆盖成错的内容、git 版本又不含该批次时才动这里。
+
+
 **结论**：`theme_keywords.json` 与 `theme_aliases.json` 的停更属于「写方已废、读方仍在」。
 处理方式不是「补个定时任务重跑」，而是先决定这两张表还要不要：
 
