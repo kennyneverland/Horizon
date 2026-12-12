@@ -344,3 +344,35 @@ def test_partial_missing_tradability_is_counted_only(tmp_path: Path):
     text = console.export_text()
     assert "tradability 缺失 1 条" in text
     assert "全部缺失" not in text
+
+
+def test_cross_check_prints_the_overall_baseline_next_to_the_gated_rate(
+    tmp_path: Path, monkeypatch
+):
+    """被拦条目的挂题材率要和整体挂题材率并排印，否则读不出分歧有多大。"""
+    import src.processing.analysis_log as log_mod
+
+    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    seen = {"a": ["AI硬件"], "b": ["算力"], "c": [], "d": [], "e": [], "f": []}
+    monkeypatch.setattr(
+        log_mod, "_theme_matcher", lambda: (lambda item: seen[item.id])
+    )
+
+    console = Console(record=True, width=220)
+    write_analysis_log(
+        [
+            make_item("a", 9.0, tradability=0),
+            make_item("b", 6.5, tradability=0),
+            make_item("c", 6.5, tradability=0),
+            make_item("d", 6.5, tradability=1),
+            make_item("e", 6.5, tradability=1),
+            make_item("f", 6.5, tradability=1),
+        ],
+        settings,
+        tmp_path,
+        today="20261213",
+        console=console,
+    )
+    text = console.export_text()
+    assert "被拦 3 条里落题材 2 条（67%）" in text
+    assert "整体 2/6（33%）" in text

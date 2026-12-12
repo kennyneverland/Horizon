@@ -290,14 +290,22 @@ class ContentEnricher:
             logger.warning("Focus stage: 题材池读取失败 %s", exc)
             return {}
         out: dict = {}
+        # 成员记录数要单独数：同一个名字会在多个题材下重复出现，len(out)
+        # 是归并后的键数。两个数都写，读日志的人不会把键数当成池子大小。
+        member_rows = 0
         for theme in (doc.get("themes") or {}).values():
             for member in theme.get("members") or []:
                 name = str(member.get("name") or "").strip()
                 code = str(member.get("code") or "").strip()
                 if name and code:
+                    member_rows += 1
                     out.setdefault(name, code)
                     out.setdefault(self._ticker_key(name), code)
-        logger.warning("Focus stage: 题材池映射 %d 条", len(out))
+        logger.warning(
+            "Focus stage: 题材池成员 %d 条 → 名字到代码字典 %d 个键",
+            member_rows,
+            len(out),
+        )
         return out
 
     def _name_code_map(self) -> dict:

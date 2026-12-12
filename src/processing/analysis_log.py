@@ -329,6 +329,14 @@ def write_analysis_log(
         # （匹配器把一切都挂上）或一条都没挂（题材表与被拦集合无交集）。
         # 3 是防单条样本的护栏，不是效果阈值；效果阈值等一周分布再定。
         if gated_count >= 3:
+            # 被拦条目的挂题材率要和整体挂题材率并排看。整体本来就有一部分
+            # 条目挂题材（12-12 是 86/564），被拦条目接近这个基线说明两份
+            # 判断没有分歧；偏离才值得查。比例只报不判，阈值等一周分布。
+            console.print(
+                f"      交叉校验：被拦 {gated_count} 条里落题材 {gated_themed} 条"
+                f"（{gated_themed / gated_count:.0%}），"
+                f"整体 {themed}/{len(items)}（{themed / len(items):.0%}）\n"
+            )
             if gated_themed == gated_count:
                 console.print(
                     f"[yellow]      交叉校验失效：被拦 {gated_count} 条全部挂上了题材，"
