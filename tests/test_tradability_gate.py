@@ -312,3 +312,35 @@ def test_cross_check_stays_quiet_on_a_single_gated_item(tmp_path: Path, monkeypa
     )
     text = console.export_text()
     assert "交叉校验" not in text
+
+
+def test_missing_tradability_is_reported_as_a_failure(tmp_path: Path):
+    """模型不产出 tradability 时，闸门条件永不成立，必须报成缺失而不是「拦掉 0」。"""
+    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    console = Console(record=True, width=220)
+    write_analysis_log(
+        [make_item(str(i), 6.5) for i in range(3)],
+        settings,
+        tmp_path,
+        today="20261213",
+        console=console,
+    )
+    text = console.export_text()
+    assert "tradability 全部缺失" in text
+    assert "闸门未生效" in text
+
+
+def test_partial_missing_tradability_is_counted_only(tmp_path: Path):
+    """部分缺失只报数，不升级成故障：旧数据混在新数据里是正常情况。"""
+    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    console = Console(record=True, width=220)
+    write_analysis_log(
+        [make_item("a", 6.5, tradability=1), make_item("b", 6.5)],
+        settings,
+        tmp_path,
+        today="20261213",
+        console=console,
+    )
+    text = console.export_text()
+    assert "tradability 缺失 1 条" in text
+    assert "全部缺失" not in text

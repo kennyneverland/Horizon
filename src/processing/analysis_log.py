@@ -233,12 +233,17 @@ def write_analysis_log(
     #     这类给 9 分、判 0 都合理；要看的是其中有没有明确 A 股主体。
     gated_themed = 0
     gated_high = 0
+    # tradability 缺失计数：模型不产出这个字段时，闸门条件永远不成立，
+    # 汇总行会一直显示「拦掉 0」——看起来像闸门宽松，实际是没生效。
+    trad_missing = 0
     for item in items:
         profile = _profile_of(item, default_profile)
         threshold = _threshold_of(profile_settings.get(profile))
         score = _score_of(item)
         penalty = _penalty_of(item)
         tradability = _tradability_of(item)
+        if tradability is None:
+            trad_missing += 1
         # tradability = 0 的条目分数封顶 4.0，与 passes_profile_filter 同一口径。
         # 少了这一步，埋点会说「过线」、判定却说「没过」，复盘时两个数对不上。
         gated_now = bool(
@@ -304,6 +309,15 @@ def write_analysis_log(
             f"tradability 拦掉 {gated_count}，其中原分≥8 的 {gated_high} 条、"
             f"落题材的 {gated_themed} 条）\n"
         )
+        # 全缺失要报成故障，不是报成 0 条被拦。
+        if trad_missing:
+            if trad_missing == len(items):
+                console.print(
+                    f"[yellow]      tradability 全部缺失（{trad_missing} 条）："
+                    f"模型未产出该字段，闸门未生效[/yellow]\n"
+                )
+            else:
+                console.print(f"      tradability 缺失 {trad_missing} 条\n")
         # 失效板块每次都报：只打一次的 WARNING 第二天就沉进滚动日志了。
         weak = [
             pid

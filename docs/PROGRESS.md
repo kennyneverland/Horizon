@@ -4882,23 +4882,31 @@ profile 分布、被拦条目的原始分分布（出现 9 分被拦要单独看
    `penalty` `profile` `score` `source` `themes` `threshold` `title` `url`。
    `tradability`、`gated`、`score_gated`、`evidence` 一个都没有。当前代码
    （`analysis_log.py`）会写这些键，所以这批文件不是当前代码产出的。
-2. **提示词里没有 tradability。** `src/models.py:82` 定义了
-   `tradability: Optional[int] = Field(default=None, ge=0, le=2)`，但七个 profile 的
-   `analysis.md` 全都没有要求模型输出这个字段。模型不被告知，就不会给，字段恒为
-   `None`。
-3. **闸门的判定条件是 `tradability == 0`。** `None` 不满足，`gated_now` 永远 False。
-   也就是说：闸门自上线以来，在真实运行里一条都没拦到——不是「拦得少」，是「没动过」。
+2. **提示词里有 tradability——这条最初判错了，就地更正。** 要求写在
+   `src/ai/prompting/analysis.py:36` 的输出契约里（`"tradability": <0、1 或 2 —
+   0 无 A 股供应链，1 间接，2 可直接映射>`），对所有 profile 生效。七个
+   `analysis.md` 里没有是正常的：它们只写板块政策，字段契约在公共提示词里。
+3. **闸门在真实运行里还没跑过，不是失效。** 落盘字段是 `ffda1de`（`score_gated`）与
+   `54444be`（`tradability`）加的，两者都在 12-12 下午；当天早报 09:46（北京）已经
+   跑完，产物自然是旧格式。所以 11 个文件的 G=0 说明的是「那时还没有这个字段」，
+   不是「闸门宽松」。
 
-所以「次日盘面硬校验未搭」这句话不准确：现在没有对象可校验，一条被拦条目都没有。交叉
-校验的 T、H 同理，两个数恒为 0 不是信号失效，是没有输入。
+结论改一次：`tradability` 的提示词要求一直在，产物缺字段是时间差。闸门第一次真正
+运行会是 12-14 周一早报；那天要确认两件事——`tradability` 非空，G 开始有数。
+为了不再靠事后翻 jsonl 才发现，本轮补了一道缺失告警：全缺失时报「闸门未生效」，
+部分缺失只报条数。
+
+所以「次日盘面硬校验未搭」这句话要修正：不是没搭，是闸门还没跑过，自然没有被拦条目
+可校验。交叉校验的 T、H 恒为 0 同理——不是信号失效，是闸门尚未产生输出。
 
 要动手的顺序（上游到下游）：
 
-1. 在七个 `analysis.md` 里加 `tradability` 的产出要求：0／1／2 的定义、必答、缺省时
-   怎么处理。这一步会真正开始拦截，改之前要确认。
+1. ~~在七个 `analysis.md` 里加 tradability 的产出要求~~——不需要，公共提示词里已有。
+   改的是另一件事：加缺失告警，让「模型没给」当场可见。
 2. 跑一次带新代码的出报或回放，确认 `data/analysis` 里出现 `tradability` 非 None 且
    G > 0，同时确认 `gated`／`score_gated`／`evidence` 落盘。
 3. 有了被拦样本，才谈 G / H / T 的分布，再搭次日盘面校验。
 
-另需确认：CI 上跑的代码版本。12-12 12:09 落盘的那份产物不含新字段，而 main 上
-`write_analysis_log` 早已写这些键，两者对不上，得查清是归档环节还是运行版本的问题。
+**那处对不上已查清（同日）**：不是归档环节，也不是版本旧。`git show
+996c6b8:src/processing/analysis_log.py` 里查不到 `score_gated`，说明早报跑的那一刻
+代码里还没有这些键；归档按原样提交，没有重写产物。
