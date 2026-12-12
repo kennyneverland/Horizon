@@ -4,6 +4,7 @@
 
     uv run --with thsdk python scripts/build_ths_members.py 人形机器人
     uv run --with thsdk python scripts/build_ths_members.py 人形机器人 --dry-run
+    uv run --with thsdk python scripts/build_ths_members.py 白酒 --block-id 48259
 
 替代原来的一次性 `_build_ths_members.py`（那个靠 iFinD 选股 CSV 手工导出，
 一次只能进一个概念）。本脚本走 thsdk 板块成分股接口，可反复跑、按概念增量合并，
@@ -71,12 +72,19 @@ def _page(res) -> tuple[list, int]:
     return [], 0
 
 
-def fetch(thsdk, concept: str) -> list[dict]:
-    block = thsdk.resolve_block(name=concept)
-    # thsdk 2.0.2 返回 dict、2.0.3 返回 Block 对象，两种都要能吃。
-    block_id = block.get("id") if isinstance(block, dict) else getattr(block, "id", None)
-    if not block_id:
-        raise SystemExit(f"未找到同花顺概念：{concept}")
+def fetch(thsdk, concept: str, block_id: int = 0) -> list[dict]:
+    if block_id:
+        # 行业板块（URFI881xxx）在 ResolveBlock 里没有身份：2026-12-12 实测 resolve_block
+        # 对 白酒 / 零售 / 小家电 / 影视院线 / 旅游及酒店 / 电力 一律返回 query_failed，
+        # 而概念（URFI885/886）正常。所以行业块只能按内部数字 id 直取；id 由
+        # block_memberships(种子股) 反查、再按 ths_block_catalog 的 URFI 码对齐得到。
+        print(f"{concept}: 按 block_id={block_id} 直取（跳过名称解析）")
+    else:
+        block = thsdk.resolve_block(name=concept)
+        # thsdk 2.0.2 返回 dict、2.0.3 返回 Block 对象，两种都要能吃。
+        block_id = block.get("id") if isinstance(block, dict) else getattr(block, "id", None)
+        if not block_id:
+            raise SystemExit(f"未找到同花顺概念：{concept}")
 
     rows: list = []
     start = 0
@@ -142,13 +150,14 @@ def main() -> int:
     ap.add_argument("concept", help="同花顺概念名，如 人形机器人")
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--fetched-at", default="")
+    ap.add_argument("--block-id", type=int, default=0, help="行业板块内部数字 id；给定时跳过名称解析")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
     import thsdk  # 延迟导入：--help 时不需要装
 
     thsdk.auth()
-    members = fetch(thsdk, args.concept)
+    members = fetch(thsdk, args.concept, args.block_id)
     if not members:
         raise SystemExit("成员为空，不写入")
 
