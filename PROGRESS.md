@@ -5202,3 +5202,79 @@ reference 只作参考、不进主读数排名。
   `resolve_concept` 对挂起项返回 None，回落 lianban 家数——已验证
 - `ths_concept_members.json` 未改动
 - 全量测试 **1669 项通过，0 失败 0 错误**
+
+## 2026-12-12 题材映射收尾：国产芯片的来源，与新增的 alias 层
+
+### 一、国产芯片不是同花顺的题材
+
+上一轮把它当「同花顺有、lianban 没有」处理，方向错了。查证结果：
+
+- 它是 **lianban 自己的题材**，题材页 `/ticai/gcxp-c95b.html` 已于 **2026-12-08 消失**；
+- 被「剔题阀」（连续 3 个交易日无成员 + 本轮怀疑数恰好一个）从 `pool.json` 下线，
+  所以 lianban 侧没有成员池；
+- 名字仍在用：`data/mainline_map.json`、`data/theme_aliases.json`、
+  `news_pool/2026-12-11.json` 都还带着它。
+
+处理方式因此改了：**保留 map 条目、标 `tier=suspended` 并写明下线原因**，不删。
+它继续为新闻侧与主线矩阵做名字解析，只是没有成员池、不参与次日盘面校验。
+`width_note.tier_meaning` 已补「题材页已下线」这一类。
+
+### 二、alias 层：key 对不上不全是下线
+
+新增巡检 `scripts/check_theme_map_keys.py`，比对 map 的键与 `pool.json` 题材表。
+首次运行报出 5 条，逐条核对后是两类完全不同的情况：
+
+| map 的键 | 性质 | 题材池当期叫法 | lianban 成员 | 实测覆盖率 |
+|---|---|---|---|---|
+| 数字经济(量子科技) | 叫法差异 | 量子科技 | 40 只 | 90.0%（概念 117 只，交集 36） |
+| 机器人概念 | 叫法差异 | 机器人 | 15 只 | 53.3%（概念「人形机器人」502 只，交集 8） |
+| 旅游 | 叫法差异 | 旅游概念 | 48 只 | 87.5%（概念 146 只，交集 42） |
+| 机场 | 叫法差异 | 航空机场 | 12 只 | 41.7%（概念「机场」仅 5 只，交集 5） |
+| 国产芯片 | 真下线 | — | 无 | — |
+
+前四条是同一件事的两种叫法，不该报成异常，也不该标 suspended。所以在
+`ths_theme_map.json` 新增顶层 `alias`（4 条）与 `alias_note`。
+
+`alias` 与既有三个键职责严格分开，物理放在同一文件的不同键：
+
+| 键 | 含义 | 谁在用 |
+|---|---|---|
+| `map` | 题材名 -> 同花顺概念名，参与口径换算 | `resolve_concept` |
+| `dedupe` | 概念已覆盖该题材时，行业口径条目不再重复出现 | `compute_streaks` |
+| `concept_merge` | 两个同花顺概念本身同源，概念侧只出主口径一条线 | `compute_streaks` |
+| `alias` | 题材名 -> 题材池当期叫法 | 按名取 lianban 成员池（次日校验回落、热度补全） |
+
+读取侧 `src/processing/ths_members.py` 新增 `load_alias()` 与 `resolve_pool_key()`，
+只做整名替换、不做模糊匹配；对不上就原样返回，由调用方按「池里没有」处理。
+
+### 三、修正 cover 里「机场」那条
+
+原记录 `lb=0、hit=0、verdict=无 lianban 样本`，其实是**名字对不上取不到成员**，
+不是真的没有样本——典型的「输入缺陷被当成结论」。经 alias 补齐后重算：
+
+- lianban「航空机场」12 只，同花顺「机场」概念 5 只，交集 5，覆盖率 **41.7%**
+- `tier` 仍为 `insufficient`（结论不变），但依据改成实测值，并留 `note` 记录修正原因
+
+同类问题在 cover 里可能还有，本轮只改这一条：其余条目的 `lb` 都非 0，不属同一缺陷。
+
+### 四、巡检判据
+
+`scripts/check_theme_map_keys.py` 三条硬判，任一不过即 exit 1：
+
+1. map 的键在 `pool.json` 题材表里 -> 正常；
+2. 不在，但 `alias` 指向池里的名字 -> 叫法差异，正常；
+3. 其余必须 `width_note.cover.<题材>.tier == "suspended"` -> 否则报错并列出名单。
+
+另外校验 `alias` 表自身：目标不能为空、不能指向自己、必须在 `pool.json` 里。
+当前运行结果：5 条不在池中（4 条 alias、1 条 suspended），exit 0。
+
+### 五、影响面与验证
+
+- `data/ths_theme_map.json`：map **59 → 60**（国产芯片回归），unmapped **4 → 3**，
+  新增 `alias` 4 条与 `alias_note`，`cover['机场']` 按实测改写
+- 读取方 `load_theme_map` 仍只读 `map` 键，`resolve_concept` 行为未变
+- 新增用例 10 项：`load_alias` / `resolve_pool_key` 4 项、巡检判据 6 项
+- 全量测试 **1679 项通过，0 失败 0 错误**（原 1669 + 10）
+- 待办：次日盘面校验取数逻辑（themes -> 板块成员 ∩ 次日 `zt_pool` 的 `code`），
+  alias 在那一层接管「按名取 lianban 成员池」；最早 12-14 收盘后校验
+
