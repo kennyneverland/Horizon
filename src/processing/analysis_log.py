@@ -26,6 +26,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from .tradability import CAP as TRADABILITY_CAP
+from .tradability import applies_to as tradability_applies
 from .tradability import capped_score
 
 logger = logging.getLogger(__name__)
@@ -221,6 +223,7 @@ def write_analysis_log(
     # evidence=rumor 目前只记录、不拦截。先数一周有多少条进了正文，
     # 再决定要不要给它也加封顶——没有这个数，讨论只能靠感觉。
     rumor_passed = 0
+    gated_count = 0
     for item in items:
         profile = _profile_of(item, default_profile)
         threshold = _threshold_of(profile_settings.get(profile))
@@ -229,9 +232,14 @@ def write_analysis_log(
         tradability = _tradability_of(item)
         # tradability = 0 的条目分数封顶 4.0，与 passes_profile_filter 同一口径。
         # 少了这一步，埋点会说「过线」、判定却说「没过」，复盘时两个数对不上。
-        capped = (
-            capped_score(score, tradability) if tradability_gate else score
+        gated_now = bool(
+            tradability_gate
+            and tradability == 0
+            and tradability_applies(profile)
         )
+        if gated_now:
+            gated_count += 1
+        capped = capped_score(score, tradability) if gated_now else score
         # 与 passes_profile_filter 同一个口径：扣分只排序，不决定去留。
         restored = None if capped is None else capped + penalty
         cleared = restored is not None and (threshold is None or restored >= threshold)
@@ -256,7 +264,7 @@ def write_analysis_log(
                     # score 是闸门关掉时会用的分。两者并排，一周后不必重跑
                     # 就能算「闸门前后入选差异」，也不用为对照再等一个周期。
                     "score_gated": capped,
-                    "gated": bool(tradability_gate and tradability == 0),
+                    "gated": gated_now,
                     "penalty": penalty,
                     "threshold": threshold,
                     "passed": cleared,
@@ -278,6 +286,19 @@ def write_analysis_log(
     if console is not None:
         console.print(
             f"      评分埋点：{len(items)} 条 → {path.name}"
-            f"（过线 {passed}，落题材 {themed}，其中 rumor 过线 {rumor_passed}）\n"
+            f"（过线 {passed}，落题材 {themed}，其中 rumor 过线 {rumor_passed}，" 
+            f"tradability 拦掉 {gated_count}）\n"
         )
+        # 失效板块每次都报：只打一次的 WARNING 第二天就沉进滚动日志了。
+        weak = [
+            pid
+            for pid, settings in (profile_settings or {}).items()
+            if tradability_applies(pid)
+            and (_threshold_of(settings) or 99) <= TRADABILITY_CAP
+        ]
+        if weak:
+            console.print(
+                f"[yellow]      tradability 闸门对 {', '.join(weak)} 无效："
+                f"阈值不高于封顶 {TRADABILITY_CAP}[/yellow]\n"
+            )
     return path

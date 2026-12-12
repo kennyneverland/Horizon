@@ -304,7 +304,10 @@ def _tradability_gated(orchestrator, item) -> bool:
     """这条是否被 tradability 闸门拦下（开关跟着 processing 配置走）。"""
     enabled = bool(getattr(orchestrator.config.processing, "tradability_gate", True))
     analysis = item.processing.analysis if item.processing else None
-    return gated(analysis, enabled=enabled)
+    profile_id = (
+        item.processing.classification.profile if item.processing else None
+    )
+    return gated(analysis, enabled=enabled, profile_id=profile_id)
 
 
 def _threshold_of(orchestrator, item) -> Optional[float]:

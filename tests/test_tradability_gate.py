@@ -183,8 +183,12 @@ def test_news_pool_keeps_the_three_judgement_fields(tmp_path: Path) -> None:
     assert row["tags"] == ["拍卖", "奢侈品"]
 
 
-def test_gate_warns_when_a_threshold_is_not_above_the_cap():
-    """tech-blog 默认阈值就是 4.0，4.0 封顶在那里等于没封，必须打出来。"""
+def test_tech_blog_is_out_of_scope():
+    """tech-blog 是工程深度长文，本来就不落 A 股，闸门不约束它。
+
+    它的默认阈值 4.0 正好等于封顶值——按作用域做白名单，这个板块根本不该进来，
+    不必再为「封顶无效」打补丁。
+    """
     orchestrator = HorizonOrchestrator.__new__(HorizonOrchestrator)
     orchestrator.config = SimpleNamespace(
         processing=ProcessingConfig(
@@ -194,13 +198,20 @@ def test_gate_warns_when_a_threshold_is_not_above_the_cap():
     )
     orchestrator.console = Console(record=True, width=200)
     item = make_item("blog", 4.5, tradability=0, profile="tech-blog")
-
-    # 封顶 4.0 恰好等于阈值，条目仍然过——闸门在这个板块确实无效。
     assert orchestrator.passes_profile_filter(item)
-    assert "无效" in orchestrator.console.export_text()
 
 
-def test_no_warning_when_every_threshold_clears_the_cap():
-    orchestrator = make_orchestrator()
-    orchestrator.passes_profile_filter(make_item("a", 6.5, tradability=0))
-    assert "无效" not in orchestrator.console.export_text()
+def test_in_scope_profile_below_the_cap_is_reported_every_run(tmp_path: Path):
+    """白名单内的板块阈值掉到封顶值以下时，每次运行都要在汇总里报出来。"""
+    settings = {"finance-news": ProfileSettingsConfig(threshold=4.0)}
+    console = Console(record=True, width=200)
+    write_analysis_log(
+        [make_item("a", 6.0, tradability=1)],
+        settings,
+        tmp_path,
+        today="20261213",
+        console=console,
+    )
+    text = console.export_text()
+    assert "无效" in text
+    assert "tradability 拦掉 0" in text
