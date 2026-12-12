@@ -1,1 +1,0 @@
-testsuite 节点数=1 合计 tests=1706 failures=0 errors=0 skipped=0
