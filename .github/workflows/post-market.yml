@@ -375,12 +375,17 @@ jobs:
           # 一直只有测试在算，没有当日基线。失败只告警：它是事后统计，
           # 不该挡住已经写好的页面。
           python3 scripts/build_theme_streak.py || echo "::warning::题材连续强度生成失败"
+          # 同花顺热榜：接口在 dq.10jqka.com.cn，带 UA/Referer 即可、无需登录态，
+          # 但它对海外 IP 是否放行只有真实跑一次才知道（runner 在美国）。
+          # 抓到就落 data/ths_hot_list/<date>.json；抓不到只告警——这份数据
+          # 只用来决定「要不要扩成员表」，绝不能用旧榜凑数，否则 rank_chg 是假的。
+          python3 scripts/fetch_ths_hot_list.py || echo "::warning::同花顺热榜抓取失败（可能是海外 IP 被拒）"
           # 2026-12-03：data/morning_history 当天没生成时，git add 因 pathspec 不存在
           # 整步退出 128，连 market_history 与 zt_pool 一起没提交。只暂存存在的路径。
           paths=""
           # log/poem.json 是诗句留痕：只写在 runner 上、不提交，第二天就查不到
           # 「模型是主动留空还是重试被挡掉」。它随这批一起提交。
-          for p in data/market_history data/zt_pool data/morning_history data/stock_codes.json data/verify data/focus_prune data/news_pool data/resonance_judge data/ai_trace data/theme_streak.json log/poem.json; do
+          for p in data/market_history data/zt_pool data/morning_history data/stock_codes.json data/verify data/focus_prune data/news_pool data/resonance_judge data/ai_trace data/theme_streak.json data/ths_hot_list log/poem.json; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ] || [ -z "$(git status --porcelain $paths 2>/dev/null)" ]; then
@@ -400,7 +405,7 @@ jobs:
               echo "market history: 远端已包含这一份"
               exit 0
             fi
-            git commit -q -m "chore(history): 落盘 ${TARGET} 主线矩阵、板块强度、涨停池、题材连续强度、早报命中率、外部因子核对底稿与诗句留痕"
+            git commit -q -m "chore(history): 落盘 ${TARGET} 主线矩阵、板块强度、涨停池、题材连续强度、同花顺热榜、早报命中率、外部因子核对底稿与诗句留痕"
             if git push -q origin HEAD:main; then
               echo "market history: 已提交 $(git rev-parse --short HEAD)"
               exit 0
