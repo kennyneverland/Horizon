@@ -342,6 +342,9 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 3. **成员表覆盖度只有约 18%**（本轮新增）：`ths_block_catalog.json` 有概念 390 个，
    `ths_concept_members.json` 只覆盖 72 个。修法：按「题材池当期是否用到」分层，先补进池的概念，
    再按需扩，不要一次抓 390 个（限流风险）。验收：题材池里出现的概念，成员表命中率 ≥ 95%。
+   **补抓名单不用猜**：热榜比对直接给出当期该补的——概念缺 华为概念 / 猪肉 / 算力租赁，
+   行业缺 旅游及酒店 / 零售 / 小家电 / 白酒 / 影视院线（2026-12-12 实测）。优先补这几个，
+   比按目录顺序扩更贴合当期盘面。
 4. **词表桥接停在 12-06**：题材池与成员表都已变化。修法：重跑 `build_theme_crosswalk.py` 与
    `build_industry_theme_map.py`，对比前后映射条数变化。验收：桥接 `built_at` 不早于最近一次
    题材池/成员表变更。
@@ -423,7 +426,7 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 | # | 事项 | 改哪里 | 验收 |
 |---|---|---|---|
 | 1 | 题材连续强度每日自动生成 | `post-market.yml` 的 `Record the market history` 增加一步，产物并入同一次提交 | **已做（2026-12-12）**：本地 `--dry-run` 出 9 个题材、DeepSeek 在列；契约测试与连续强度测试 15 项通过 |
-| 2 | 热榜抓取接每日任务 | 同一 workflow 增加 `fetch_ths_hot_list.py`，产物并入提交 | 连续 5 个交易日 `ths_hot_list/` 各一份；`rank_chg` 可自算 |
+| 2 | 热榜抓取接每日任务 | 同一 workflow 增加 `fetch_ths_hot_list.py`，产物并入提交 | **已接（2026-12-12）**：本地 dry-run 抓到概念 20 / 行业 20，三条基准样本都在榜；待验：连续 5 个交易日 `ths_hot_list/` 各一份 |
 | 3 | 词表桥接重跑 | 手动跑 `build_theme_crosswalk.py` + `build_industry_theme_map.py` | `built_at` 不早于最近一次题材池变更；映射条数前后对照写进进度 |
 
 ### 第二批：数据新鲜度（需要判断，逐条来）
