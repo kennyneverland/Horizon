@@ -5623,3 +5623,53 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
    应并入已豁免的四类标签。
 
 本轮只建文档，未改任何判据与数据，未跑全量测试。
+
+## 2026-12-12 深夜（十）：题材资产全量重扫——补四块遗漏，纠正三条判断
+
+上一节只盘了 `scripts/`。这一轮把 `data/`、`src/`、`docs/`、workflow 与 git 历史一起扫了一遍，
+回答「还有哪些过往题材工作和来源没被管起来」。
+
+### 一、重扫口径（实测，不是估）
+
+| 维度 | 数量 | 说明 |
+|---|---|---|
+| `scripts/` | 61 个，题材相关 33 | 运行时零引用 17（原记 16，补 `review_focus`） |
+| `data/` 题材相关文件 | 61 | 含分片与备份，原文档只记 24 |
+| `src/processing` 题材模块 | 21 | **此前完全没盘** |
+| workflow | 11，题材相关 5 | 另 6 个会碰题材产物 |
+| 题材相关测试 | 23 | — |
+
+### 二、补进文档的四块（THEME_OPS_MODEL 新增 5.6–5.9）
+
+1. **加工层 21 个模块**：9 个主流程直连、8 个只挂零引用脚本或测试、4 个零导入
+   （`concept_source` / `theme_alias` / `zt_pool` / `focus_ledger`）。
+2. **消费层与台账**：`focus_themes`、`focus_prune`、`focus_ledger`、`priority_themes`、
+   `theme_streak`——每天在更新，但不属于「抓取/映射/打标/下架/更名/桥接/权重」七环节，原先无归属。
+3. **人工补丁与分片**：`_code_supplement.tsv`（7 条补代码）、`_pcb_full.tsv`（PCB 手工成员表）、
+   `.p2/.p3/.p4`（**分片不是备份，删一片就读坏**）、`cache_backup/`。
+4. **已删资产**：`build_theme_keywords.py`（12-06，`b696c24`）、`theme-pool-boost.yml`
+   （12-05，`8d3b443`）、`.cache/crosswalk_concepts.json`。
+
+### 三、纠正三条此前判断
+
+1. **`theme_index.json.gz.b64` 停 12-06 不是断链**：`src/main.py` 在周日调 `theme_index_refresh`，
+   12-06 是上一个周日，下次 12-13。属正常周更，原判「待核」作废。
+2. **`theme_keywords.json` 停 12-05 不是漏接任务**：生成器已于 12-06 删除（提交说明
+   「drop broken legacy builder」）。真问题是「写方已废、读方仍在」（`gate_shadow` 等三处还在读）。
+   `theme_aliases.json` 同理，写入方 `theme_alias.py` 零导入。
+3. **题材权重不是「待核」**：`src/processing/theme_weight.py` 已被 orchestrator 导入并参与排序，
+   口径是十日落地阶梯（6/4/2 天 → 1.0/0.6/0.3，过热 2 日不给加成）。原记「无统一定义」作废。
+
+### 四、一条新的 P0
+
+**隔日回验与连续强度不在生产链**：`next_day.py`（含 `theme_verify` 三件套）只被 7 个测试导入，
+`theme_streak.py` 只被零引用的 `build_theme_streak.py` 拉起。用户验收里要求的「共振块与隔日回验
+必须捕捉到真实异动题材」，当前只有测试在跑。`theme_streak.json` 12-12 有更新，是手工跑的结果。
+
+### 五、一个覆盖度事实
+
+`ths_block_catalog.json`（12-12 15:14，thsdk 落盘）已有同花顺**行业 90 + 概念 390**，
+而 `ths_concept_members.json` 成员只覆盖 **72 个概念**（约 18%）。成员表长期靠手动维护，
+结构原因在这里，不是抓取质量问题。
+
+本轮只改文档，未改代码与数据，未跑全量测试。
