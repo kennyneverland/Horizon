@@ -202,15 +202,22 @@ lianban 改题材叫法时，`map` 的旧 key 保留（新闻侧与主线矩阵�
 |---|---|---|---|
 | `ths_hot_list/` | 12-11（仅 1 天） | `fetch_ths_hot_list`（零引用） | 热榜无法每日落盘，排名变化类判断无历史 |
 | `industry_theme_map.json` | 12-06 | `build_industry_theme_map`（零引用） | 行业×题材桥接落后于题材池 |
-| `theme_crosswalk.json` | 12-06 | `build_theme_crosswalk`（有 workflow） | **有任务却停更，需查 workflow 是否失败** |
+| `theme_crosswalk.json` | 12-06 | `build_theme_crosswalk`（月更，每月最后一个周日） | **不是失败**：12-06 是手动跑的，下次自动 12-27；真问题是底座用仓库旧索引（见下） |
 | `stock_concepts.json.gz.b64` | 12-04 | `build_stock_concepts`（零引用） | 个股概念索引落后，影响题材反查个股 |
 | `theme_keywords.json` | 12-05 | `build_theme_keywords`（**12-06 已删**，`b696c24`） | 生成器已废但读方仍在，属「读活写死」 |
 | `theme_aliases.json` | 12-03 | `src/processing/theme_alias.py`（**零导入**） | 写入方未接线，别名只读不写 |
 | `theme_index.json.gz.b64` | 12-06 | `src/main.py` 周日调 `theme_index_refresh` | **节奏正常**：12-06 是上一个周日，下次 12-13 |
 | `priority_themes.json` | 12-06 | `build_priority_themes`（在 theme-pool 里跑） | 优先级名单只在题材池任务时刷新 |
 
-**注意 `theme_crosswalk` 有定时任务但产物停 12-06**——这不是「没接任务」，是任务可能一直在失败。
-需要查 workflow 运行记录，不能按「补个任务」处理。
+**`theme_crosswalk` 停 12-06 已查清（2026-12-12 夜）**：它的节奏是**月更**（每周日触发、由 guard 判断
+「今天加 7 天是否跨月」，只在每月最后一个周日真跑），12-06 是手动跑的，下次自动是 12-27。
+所以「停更」不是失败，也不该补成日更。
+
+**但它的输入底座是旧的**：`build_theme_crosswalk.py` 读 `data/stock_concepts.json.gz.b64`，
+这份索引由晚报每天 `--save-concepts` 写进 actions/cache、**从不入仓库**，所以仓库副本是
+「最后一次有人手动跑」的版本（停在 12-04）。不恢复缓存，每月重建出来的对照表永远基于旧索引。
+已修：`theme-crosswalk.yml` 增加 restore `stock-concepts-` 缓存，取最新一次晚报的索引；
+没有缓存就退回仓库副本，行为与改前一致。
 
 ### 5.4 闲置但可能有用的能力
 
@@ -427,7 +434,7 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 |---|---|---|---|
 | 1 | 题材连续强度每日自动生成 | `post-market.yml` 的 `Record the market history` 增加一步，产物并入同一次提交 | **已做（2026-12-12）**：本地 `--dry-run` 出 9 个题材、DeepSeek 在列；契约测试与连续强度测试 15 项通过 |
 | 2 | 热榜抓取接每日任务 | 同一 workflow 增加 `fetch_ths_hot_list.py`，产物并入提交 | **已接（2026-12-12）**：本地 dry-run 抓到概念 20 / 行业 20，三条基准样本都在榜；待验：连续 5 个交易日 `ths_hot_list/` 各一份 |
-| 3 | 词表桥接重跑 | 手动跑 `build_theme_crosswalk.py` + `build_industry_theme_map.py` | `built_at` 不早于最近一次题材池变更；映射条数前后对照写进进度 |
+| 3 | 词表桥接：先修底座再重建 | `theme-crosswalk.yml` 恢复 `stock-concepts-` 缓存（**已做 2026-12-12**）；随后手动重建一次对照表 | 重建后的 `built_at` 晚于题材池 `built_at`；映射条数前后对照写进进度；行业侧仍受 `log/industry_em.json`（12-05）限制，另算 |
 
 ### 第二批：数据新鲜度（需要判断，逐条来）
 
