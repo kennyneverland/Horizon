@@ -335,7 +335,7 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 
 - `focus_themes` 的 `BUCKETS` 定义了四档（主线/活跃/潜伏/蓄势），12-11 实际只落三档，
   **蓄势为空**。是当天无蓄势票，还是分支没走到，未核。
-- `priority_themes.json` 的 `source` 字段写进了本机绝对路径（`C:\Users\kenny\...`），提交到
+- `priority_themes.json` 的 `source` 字段写进了本机绝对路径（`C:\Users\<用户名>\...`），提交到
   仓库等于把本地目录结构带出去，应改仓库相对路径。
 - `focus_themes` 与 `theme_verify` 都读 `focus_themes/`，但后者只读当天；跨日对比
   （「这个题材连续几天在主线档」）目前没有实现。
@@ -449,7 +449,7 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 
 7. `mainline_map.json` 的 `note` 写「固定 16 行」，实际 33 行。修法：更新 note，并说明扩行规则。
 8. 本文件「结构事实」表的新鲜度列需随每次抓取更新，避免又出现「文档说 A、产物是 B」。
-9. `priority_themes.json` 的 `source` 里带本机绝对路径（`C:\Users\kenny\...`）。修法：改仓库
+9. `priority_themes.json` 的 `source` 里带本机绝对路径（`C:\Users\<用户名>\...`）。修法：改仓库
    相对路径并重跑一次。验收：该文件里不再出现盘符路径。
 10. 4 个 `src` 模块零导入（`concept_source` / `theme_alias` / `zt_pool` / `focus_ledger`）：
     逐个判定「接线」还是「删除」。留着会让人以为它在跑，尤其 `concept_source` 的双源策略

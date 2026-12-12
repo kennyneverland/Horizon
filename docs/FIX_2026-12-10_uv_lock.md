@@ -36,7 +36,7 @@ error: The lockfile at `uv.lock` needs to be updated, but `--check` was provided
 
 ## 处置
 
-1. 升级本机 uv。它是 pip 装在 `C:\Users\kenny\AppData\Roaming\baidu\KuKu\sandbox-envs\python`
+1. 升级本机 uv。它是 pip 装在 `C:\Users\<用户名>\AppData\Roaming\baidu\KuKu\sandbox-envs\python`
    里的，`uv self update` 会拒绝（提示仅支持 standalone 安装），改用
    `python -m pip install --upgrade uv`，从 0.12.5 升到 **0.13.13**（2026-12-04，上游最新）。
 2. 还原 `uv.lock` 到 HEAD（revision 5），再用新 uv 跑一次 `uv lock`。

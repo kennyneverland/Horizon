@@ -103,7 +103,7 @@
 
 ## 六、本地环境（新会话必看，别再问路径）
 
-- **仓库根目录**：C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon
+- **仓库根目录**：C:\Users\<用户名>\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon
 - **git 不在 PATH**：用相对路径 ..\tools\git\cmd\git.exe（相对仓库根）
 - **python**：..\tools\python\python.exe；无 pydantic / pytest / pyyaml / pip
 - **本地工具名**：local_exec_command（用 RunTool 调用）；断连时返回「调用尚未执行」，不是脚本报错
