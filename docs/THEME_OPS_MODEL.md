@@ -49,7 +49,9 @@
 
 ## 四、环节现状
 
-### 4.1 抓取：四个源，两种节奏
+### 4.1 抓取：九类来源，两种节奏
+
+来源全表见 5.1。本节只讲有产物、有节奏的四类主源；其余五类的现状与断链见 5.1、5.6–5.9。
 
 **lianban 题材库**（每周日 9:00）：759 题材，字段含 `heat / total / ranked / ranked_miss /
 complete / miss_streak / members`。`complete=True` 仅 618 个，说明 141 个题材成员抓取不完整
@@ -76,6 +78,12 @@ complete / miss_streak / members`。`complete=True` 仅 618 个，说明 141 个
 | `concept_merge` | 两个同花顺概念同源，概念侧只出主口径一条线 | 1（机器人概念→人形机器人） |
 
 四者物理隔离在同一个文件的不同键下，混用会把行业名当概念名。判据见 `scripts/check_theme_map_keys.py`。
+
+**另有第五张映射表，不在 `ths_theme_map.json` 里**：`mainline_alias.json`（人工确认的挂载，
+如 地产链→产业地产/商业地产/房地产、食品饮料→预制菜概念/调味品概念/乳业、烟草制品→电子烟）。
+它的优先级高于 `mainline_map` 的自动声称，但行名仍要匹配当天矩阵，行不在了就不生效。
+两者不能互相替代：`mainline_map` 管「lianban 行业行 → 题材行」，`mainline_alias` 管
+「这个行业行今天叫这几个题材名」。此前本文件只登记了 `ths_theme_map` 的四个键，漏了这张。
 
 档位（`tier`）是处置档位，不是质量评分：`main` 正常参与；`reference` 只作参考不进主读数排名；
 `insufficient` 样本 < 20 只、覆盖率不可作判据；`suspended` 已挂起回落 lianban 口径。
@@ -104,38 +112,267 @@ lianban 改题材叫法时，`map` 的旧 key 保留（新闻侧与主线矩阵�
 
 后两张 6 天未更新，而期间题材池新增了题材、成员表扩了 22 个板块，桥接结果已落后于上游。
 
-### 4.7 题材权重：现状待核
+**另两张表是「读活写死」**（2026-12-12 夜核实）：
 
-`pool.json` 有 `heat / total / ranked / ranked_miss` 四个字段，热榜有 `order / rank_chg`。
-目前**没有统一的题材权重定义**，也没确认这些字段是否进入任何排序或筛选。在定义清楚之前，
-不新增权重计算，避免出现第二套口径。
+- `theme_aliases.json`（12-03）：读取方 `src/processing/ashare_themes.py` 与 `src/ai/theme_picker.py`
+  都在跑，但写入方 `src/processing/theme_alias.py` 没有任何生产导入（零引用），生成链已断。
+- `theme_keywords.json`（12-05）：`src/ai/gate_shadow.py`、`scripts/industry_audit.py`、
+  `scripts/theme_tier_audit.py` 仍在读，但原生成器 `scripts/build_theme_keywords.py` 已于 12-06
+  随 `b696c24` 删除（提交说明「drop broken legacy builder」），现存唯一写入者
+  `scripts/mine_theme_terms.py` 零引用。
 
-## 五、待办（按优先级）
+这两张表的内容只会停在旧版本，读方却以为它在更新。处置见 5.9。
 
-### P0：上游不同步（会让下游读到旧数据却不知道）
+### 4.7 题材权重：已有实现，口径是十日落地阶梯
 
-1. **概念成员表 `fetched_at` 未随 12-12 补录更新**：字段停 12-11，note 却写 12-12 补了 22 个板块。
-   修法：补录时同步刷新 `fetched_at`，或增加 `patched_at` 字段。验收：字段日期 = 最后一次改动日期。
-2. **词表桥接停在 12-06**：题材池与成员表都已变化。修法：重跑 `build_theme_crosswalk.py` 与
+**2026-12-12 夜核实，原记「现状待核」作废。** `src/processing/theme_weight.py` 已被
+`src/orchestrator.py` 导入并参与排序，口径写在模块头部：粗阶梯，不是拟合分。
+
+| 项 | 值 | 含义 |
+|---|---|---|
+| `LADDER` | (6,1.0) / (4,0.6) / (2,0.3) | 近十个交易日里出现涨停的**天数**档位 → 加成 |
+| `OVERHEAT_WINDOW` | 2 | 该线在 2 个交易日内被标记过热，说明仍在回落，不给加成 |
+| `SIGNAL_WEIGHT` | 1.0 | 订单/中标/合同可作「资金承载」证据，但不额外给权重 |
+| 数据来源 | `mainline_snapshot.json` + `mainline_map.json` | 只读已落盘文件，不额外请求 |
+
+设计意图写在模块里：一天涨停是轮动，十天里六天出现才是市场真正在买单；阶梯要能让读者自己
+核对（「这条线最近十天上过七天」是对盘面的陈述，不是模型输出）。
+
+**未并入的部分**：`pool.json` 的 `heat / total / ranked / ranked_miss` 与热榜
+`order / rank_chg` 不参与这套权重。两套数字目前互不相干——这正是 P2 要收口的地方：
+先确认 lianban 自带的 `heat` 是否并入，再决定要不要第二套计算。收口前不新增。
+
+## 五、全量清单与断链（2026-12-12 盘点）
+
+这一节回答「还有哪些题材工作和来源没被管起来」。盘点口径（2026-12-12 夜全量重扫）：
+`scripts/` 61 个脚本里 33 个与题材相关，按「是否被引用」分为主流程、链条、零引用三类；
+`data/` 下题材相关文件 61 个（含分片与备份）；`src/processing` 下题材模块 21 个；
+11 个 workflow 里题材相关 5 个。
+
+### 5.1 题材来源共 9 类，比原先记的多 5 类
+
+| # | 来源 | 落地脚本 | 产物 | 是否自动 |
+|---|---|---|---|---|
+| 1 | lianban 题材库 | `build_theme_pool.py` | `theme_pool/pool.json` | ✅ theme-pool.yml |
+| 2 | lianban 主线矩阵 | `mainline_matrix.py` + `maintain_mainline_map.py` | `mainline_snapshot.json` / `mainline_map.json` | ✅ 两个 workflow |
+| 3 | 同花顺概念库 | `build_ths_members.py` | `ths_concept_members.json` | ❌ 手动 |
+| 4 | 同花顺概念热榜 | `fetch_ths_hot_list.py` | `ths_hot_list/<date>.json` | ❌ **无调用方** |
+| 5 | 同花顺 F10 个股概念 | `build_stock_concepts.py` → `stock_concepts.py` | `stock_concepts.json.gz.b64` | ❌ 手动 |
+| 6 | 东财行业 | `fetch_industry_em.py` → `build_industry_theme_map.py` | `industry_theme_map.json` | ❌ **无调用方** |
+| 7 | 人气榜（同花顺+东财） | `renqi.py` | 人气榜产物 | ✅ post-market |
+| 8 | 涨停反推题材 | `build_theme_from_limitup.py` | `theme_from_limitup/` | ❌ **无调用方** |
+| 9 | 同花顺全量板块目录 | thsdk `industry_block_quotes` + `concept_block_quotes`（一次性落盘，无入库脚本） | `ths_block_catalog.json`（行业 90 / 概念 390） | ❌ 只有目录 |
+
+原先只记了 1–4 四类，漏了 5–9。其中 5（个股概念索引）和 6（行业桥接）是词表桥接的底座，
+8（涨停反推）是独立于 lianban 归类的题材识别能力，目前闲置。
+
+**第 9 类是本轮最大的覆盖度发现**：`ths_block_catalog.json`（12-12 15:14）已经落了同花顺
+**行业 90 个、概念 390 个**的全量目录，而 `ths_concept_members.json` 的成员只覆盖 **72 个概念**，
+覆盖率约 18%。目录在手、成员没抓，意味着「题材池里出现了某个概念、但拿不到它的成员」只能靠
+人工补抓——这正是成员表长期靠手动维护的结构原因。
+
+### 5.2 脚本三类，17 个零引用
+
+**主流程在用（4）**：`build_theme_pool`、`mainline_matrix`、`focus_themes`、`renqi`。
+（这里指「直接决定对外产物的入口」；若按「挂了 workflow」算则是 10 个，另有
+`build_priority_themes`、`build_theme_crosswalk`、`stock_concepts`、`maintain_mainline_map`、
+`audit_mainline_map`、`check_mainline_map`。）
+
+**链条中被引用（13）**：`build_priority_themes`、`build_theme_crosswalk`、`build_ths_members`、
+`maintain_mainline_map`、`audit_mainline_map`、`check_mainline_map`、`check_theme_map_keys`、
+`merge_concept_cache`、`stock_concepts`、`suggest_line_themes`、`align_mainline_lines`、
+`replay_ths_members`、`_build_ths_members`（旧版，已被 `build_ths_members` 取代）。
+
+**零引用（16）**，逐个核对过调用方为 0：
+
+`backfill_zt_pool`、`build_industry_theme_map`、`build_mainline_candidates`、
+`build_stock_concepts`、`build_theme_from_limitup`、`build_theme_streak`、
+`check_theme_next_day`、`collect_mainline_lines`、`fetch_industry`、`fetch_industry_em`、
+`fetch_member_profiles`、`fetch_ths_hot_list`、`industry_audit`、`mine_theme_terms`、
+`resolve_pool_unresolved`、`theme_tier_audit`、`review_focus`。
+
+口径：上列按「无 workflow、无 src 导入、无其他脚本调用、无测试」四条同时为空计算，
+12-12 夜已重算一遍（排除 `scripts/_*.py` 临时脚本与文档提及），共 17 个。
+
+### 5.3 断链后果：哪些产物因此停更
+
+零引用 + 无定时任务 = 产物不会自己更新。对照文件修改时间：
+
+| 产物 | 最后更新 | 生成脚本 | 后果 |
+|---|---|---|---|
+| `ths_hot_list/` | 12-11（仅 1 天） | `fetch_ths_hot_list`（零引用） | 热榜无法每日落盘，排名变化类判断无历史 |
+| `industry_theme_map.json` | 12-06 | `build_industry_theme_map`（零引用） | 行业×题材桥接落后于题材池 |
+| `theme_crosswalk.json` | 12-06 | `build_theme_crosswalk`（有 workflow） | **有任务却停更，需查 workflow 是否失败** |
+| `stock_concepts.json.gz.b64` | 12-04 | `build_stock_concepts`（零引用） | 个股概念索引落后，影响题材反查个股 |
+| `theme_keywords.json` | 12-05 | `build_theme_keywords`（**12-06 已删**，`b696c24`） | 生成器已废但读方仍在，属「读活写死」 |
+| `theme_aliases.json` | 12-03 | `src/processing/theme_alias.py`（**零导入**） | 写入方未接线，别名只读不写 |
+| `theme_index.json.gz.b64` | 12-06 | `src/main.py` 周日调 `theme_index_refresh` | **节奏正常**：12-06 是上一个周日，下次 12-13 |
+| `priority_themes.json` | 12-06 | `build_priority_themes`（在 theme-pool 里跑） | 优先级名单只在题材池任务时刷新 |
+
+**注意 `theme_crosswalk` 有定时任务但产物停 12-06**——这不是「没接任务」，是任务可能一直在失败。
+需要查 workflow 运行记录，不能按「补个任务」处理。
+
+### 5.4 闲置但可能有用的能力
+
+- `replay_ths_members.py`（603 行）：批量回放「概念成员 vs 当日涨停」，输出命中/误报/漏报。
+  这正是用户要的「漏捕可证」工具，目前只在测试里被引用，没进日常验收。
+- `theme_tier_audit.py`：离线审计成员主营与题材名是否匹配，可用于发现错归。
+- `fetch_member_profiles.py`：成员主营画像缓存，可续跑。
+- `mine_theme_terms.py`：从产品标签挖掘题材词，可用于自动扩词表。
+- `build_mainline_candidates.py`：用东财行业共现反推「题材→主线」候选，可辅助主线行名维护。
+- `resolve_pool_unresolved.py`：把题材池里「有名字没代码」的条目反查补回。
+
+### 5.5 定时任务现状（11 个 workflow，题材相关 5 个）
+
+`theme-pool.yml`、`mainline-matrix.yml`、`mainline-map-watch.yml`、`theme-crosswalk.yml`、
+`post-market.yml`（含 `--save-concepts`）。
+
+**没有定时任务的环节**：热榜抓取、成员表抓取、行业桥接、隔日回验、题材连续强度单跑、
+个股概念索引、题材词表与别名刷新（索引本身由主流程周日刷，不算缺口）。
+
+另有 6 个 workflow 与题材无关但会碰题材产物：`ci.yml`、`daily-summary.yml`、`deploy-docs.yml`、
+`data-size.yml`、`push-longimage.yml`、`us-movers-pool.yml`。
+
+**已删除的题材任务**：`theme-pool-boost.yml` 于 12-05 随 `8d3b443` 删除（临时补抓），
+现在题材池只有 `theme-pool.yml` 的三档 cron，没有补抓兜底。
+
+### 5.6 加工层：`src/processing` 里 21 个题材模块（原先只盘了 scripts）
+
+脚本只是入口，真正做换算、判定、影子计算的在这一层。按「有没有生产导入」分三类：
+
+**主流程直连（9）**：`ashare_themes`（orchestrator / enricher / summarizer / theme_direction /
+analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`、`theme_key`、
+`theme_weight`、`focus_history`、`china_focus`、`lianban_calendar`。
+
+**只挂零引用脚本或测试（8）**：`theme_next_day`、`theme_streak`、`theme_tape`、`theme_verify`、
+`theme_verify_brief`、`theme_verify_store`、`ths_hot_list`、`ths_members`。
+
+**没有任何导入（4，待核是否死代码）**：
+
+| 模块 | 本应承担的职责 | 现状 |
+|---|---|---|
+| `concept_source.py` | 个股→题材，东财 F10 主源 + 同花顺补漏（12-06 实测东财快 3.6 倍、两边交集低至 2/9） | 零导入，双源链没接上，`stock_concepts` 实际只走单源 |
+| `theme_alias.py` | 题材同义表两层：成员自举 + 人工显式表（每条须写依据） | 零导入，别名表因此只读不写（见 4.6） |
+| `zt_pool.py` | 涨停池读取与字段规整 | 零导入，`data/zt_pool/` 由 `post_market` 侧直接写 |
+| `focus_ledger.py` | 重点关注台账读写 | 零导入，台账逻辑内联在 `scripts/post_market.py` |
+
+**这条是本轮最该先修的结构问题**：承载「隔日回验」的 `next_day.py`（内含 `theme_verify` 三件套
+调用）只被 7 个测试导入，**没有任何生产入口**；承载「题材连续强度」的 `theme_streak.py` 只被
+零引用的 `build_theme_streak.py` 拉起。也就是说，用户在验收里要求的「共振块与隔日回验必须能
+捕捉到真实异动题材」，当前只有测试在跑，日常流程并不产出回验结论——`data/theme_streak.json`
+之所以 12-12 还在更新，是因为今天手工跑过一次。
+
+**`theme_tape.py` 是本轮新发现的能力**：把 `zt_pool` 里已采到却一直没用的字段（换手率、
+成交额、封单额、首封/最后封板时间、开板次数）算成筹码质量指标，输出进 streak 的并列字段。
+模块头部写明边界：**只算不判**，档位仍由 `ths_members.judge` 决定，字段缺失返回 `None` 不补 0。
+它解释了 `theme_streak.json` 里 `shadow_v3` 键的来源——题材从扩散到退潮的更早信号
+（头部换手放大、开板次数上升、首封时间后移）现在有地方算了，但还没进判定。
+
+### 5.7 消费层与台账：题材往下游走了哪些路
+
+这些产物每天都在更新，却不在「抓取/映射/打标/下架/更名/桥接/权重」七环节里，原先没有归属：
+
+| 产物 | 最新 | 写入方 | 用途 |
+|---|---|---|---|
+| `focus_themes/<date>.json` | 12-11 | `focus_themes.py`（post-market 内） | 当日「主线/活跃/潜伏」三档题材与个股，含 `cited_news` |
+| `focus_prune/<date>.json` | 12-11 | `post_market.py` | 被剔除的个股，以及把题材名从 `signal` 文本里剪掉的前后对照 |
+| `focus_ledger/2026-12.jsonl` | 12-11 | `post_market.py` | 每日推荐台账，含 `sector / gain60 / from_high60`，是隔日回验的输入 |
+| `priority_themes.json` | 12-06 | `build_priority_themes.py`（theme-pool 内跑） | 181 条优先级题材，源为 `mainline_map` 175 + `market_history` 11 |
+| `theme_streak.json` | 12-12 | `build_theme_streak.py`（零引用，手工跑） | 9 条连续强度 + `shadow_v3` 影子档位 |
+
+三个口径问题：
+
+- `focus_themes` 的 `BUCKETS` 定义了四档（主线/活跃/潜伏/蓄势），12-11 实际只落三档，
+  **蓄势为空**。是当天无蓄势票，还是分支没走到，未核。
+- `priority_themes.json` 的 `source` 字段写进了本机绝对路径（`C:\Users\kenny\...`），提交到
+  仓库等于把本地目录结构带出去，应改仓库相对路径。
+- `focus_themes` 与 `theme_verify` 都读 `focus_themes/`，但后者只读当天；跨日对比
+  （「这个题材连续几天在主线档」）目前没有实现。
+
+### 5.8 人工补丁、分片与备份：五个容易被误删或误判的东西
+
+| 文件 | 性质 | 注意 |
+|---|---|---|
+| `theme_pool/_code_supplement.tsv` | 7 条人工补的 name→code（北京银行、春立医疗、安杰思…） | `build_theme_pool.py` 会读它补代码，**不是临时文件** |
+| `theme_pool/_pcb_full.tsv` | PCB 题材完整成员表（name/code/rank，含光洋股份等） | 手工整理，**没有脚本读它**，来源与整理时间无记录 |
+| `theme_index.json.gz.b64` + `.p2/.p3/.p4` | **同一份数据的四个分片，不是四份备份** | `theme_index_refresh.write_parts` 按 `PART_COUNT=4` 切块，`read_index` 用字节拼接还原，**删任何一片都会读坏** |
+| `stock_concepts.json.gz.b64` + `.p2/.p3/.p4` | 同上（个股概念索引） | 同上，四片各 142599 字节，是切块不是副本 |
+| `cache_backup/` | 12-05 的抓取备份（`industry_em` 2.9MB、`industry_sina`、`theme_keywords` 等） | 备份用途，非主链输入；可清理，但需先确认无脚本回读 |
+
+前两项属「人工介入但没有记录」：谁补的、为什么补、什么时候补的都没写。题材池每周日重建，
+补丁文件本身不会被覆盖，但补了哪些、是否仍需要无从判断——这是下架/更名之外的第三个
+人工干预口子，目前没有登记表。
+
+### 5.9 已删除的资产与「读活写死」的处置
+
+| 资产 | 删除时间 | 提交 | 说明 |
+|---|---|---|---|
+| `scripts/build_theme_keywords.py` | 12-06 | `b696c24` | 提交说明「drop broken legacy builder」。所以 `theme_keywords.json` 停 12-05 **不是漏接任务，是生成器已废** |
+| `.github/workflows/theme-pool-boost.yml` | 12-05 | `8d3b443` | 临时补抓任务，已删；题材池自此没有补抓兜底 |
+| `.cache/crosswalk_concepts.json` | 早于 12-03 | — | 桥接中间缓存，已迁到 `data/` |
+
+**结论**：`theme_keywords.json` 与 `theme_aliases.json` 的停更属于「写方已废、读方仍在」。
+处理方式不是「补个定时任务重跑」，而是先决定这两张表还要不要：
+
+- 要 → 补回生成器：`mine_theme_terms.py` 已能写 keywords，接线即可；aliases 需把
+  `theme_alias.py` 接进 `build_theme_pool` 或 `post_market`。
+- 不要 → 把读方切到 `theme_index` 的 `themes` 行内词表（`ashare_themes` 已同时读两处），
+  然后停读，避免读一张永远停在 12-03 的表还以为它是新的。
+
+在此之前，任何「词表已更新」的说法都不成立。
+
+## 六、待办（按优先级）
+
+编号于 2026-12-12 夜重排：原第 6 条「题材权重定义缺失」已核实关闭（见 4.7），其余保留原意。
+
+### P0：会让下游读到旧数据，或让验收对象根本没在生产里跑
+
+1. **隔日回验与连续强度不在生产链**（本轮新增，最高优先）：`next_day.py` 承载的 `theme_verify`
+   三件套只被 7 个测试导入，`theme_streak.py` 只被零引用的 `build_theme_streak.py` 拉起。
+   后果是「共振块与隔日回验必须捕捉到真实异动题材」这条验收，日常流程并不产出结论；
+   `theme_streak.json` 12-12 还在更新，是因为手工跑过一次。
+   修法：`theme_streak` 接进 `post-market.yml`（收盘后读 `market_history` + `zt_pool`，只写
+   `theme_streak.json`）；`next_day` 的回验输出接进次日晚报的固定块。
+   验收：连续两个交易日不手工干预，两份产物都有当日结果，且 DeepSeek / 人形机器人 / 华为昇腾
+   三条基准样本都被解析到。
+2. **概念成员表 `fetched_at` 未随 12-12 补录更新**：字段停 12-11，note 却写 12-12 补了 22 个板块。
+   修法：补录时同步刷新 `fetched_at`，或增加 `patched_at`。验收：字段日期 = 最后一次改动日期。
+3. **成员表覆盖度只有约 18%**（本轮新增）：`ths_block_catalog.json` 有概念 390 个，
+   `ths_concept_members.json` 只覆盖 72 个。修法：按「题材池当期是否用到」分层，先补进池的概念，
+   再按需扩，不要一次抓 390 个（限流风险）。验收：题材池里出现的概念，成员表命中率 ≥ 95%。
+4. **词表桥接停在 12-06**：题材池与成员表都已变化。修法：重跑 `build_theme_crosswalk.py` 与
    `build_industry_theme_map.py`，对比前后映射条数变化。验收：桥接 `built_at` 不早于最近一次
    题材池/成员表变更。
-3. **热榜只有 1 天历史**：`rank_chg` 与「连续上榜」无法自算。修法：确认热榜每日抓取是否稳定落盘，
-   攒够 5 个交易日再启用排名变化类判断。
+5. **热榜只有 1 天历史，根因是抓取脚本没接任务**：`fetch_ths_hot_list.py` 零引用、无 workflow，
+   所以不是「攒 5 天」的问题，是根本不会自动跑。修法：接进每日定时任务，再攒够 5 个交易日
+   启用排名变化类判断。
+6. **两张表「读活写死」**（本轮新增）：`theme_keywords.json` 的生成器 12-06 已删、
+   `theme_aliases.json` 的写入方零导入，而读方仍在跑。修法见 5.9：要么补回生成器，要么停读并
+   切到 `theme_index` 行内词表。验收：不存在「读一张停更表却当它是新的」的路径。
 
 ### P1：文档与实现不一致
 
-4. `mainline_map.json` 的 `note` 写「固定 16 行」，实际 33 行。修法：更新 note，并说明扩行规则。
-5. 本文件「结构事实」表的新鲜度列需随每次抓取更新，避免又出现「文档说 A、产物是 B」。
+7. `mainline_map.json` 的 `note` 写「固定 16 行」，实际 33 行。修法：更新 note，并说明扩行规则。
+8. 本文件「结构事实」表的新鲜度列需随每次抓取更新，避免又出现「文档说 A、产物是 B」。
+9. `priority_themes.json` 的 `source` 里带本机绝对路径（`C:\Users\kenny\...`）。修法：改仓库
+   相对路径并重跑一次。验收：该文件里不再出现盘符路径。
+10. 4 个 `src` 模块零导入（`concept_source` / `theme_alias` / `zt_pool` / `focus_ledger`）：
+    逐个判定「接线」还是「删除」。留着会让人以为它在跑，尤其 `concept_source` 的双源策略
+    现在等于没生效。
 
 ### P2：口径缺口
 
-6. **题材权重定义缺失**（见 4.7）：先确认 `heat/total/ranked` 的语义与用途，再决定是否需要权重。
-7. **`complete=False` 的 141 个题材**：成员抓取不完整，会影响按题材池取成员的下游（活跃档）。
-   修法：先统计这些题材的成员缺失比例，判断是页面结构问题还是抓取中断。
-8. **新题材里混入分类标签**：12-12 新增「定增股」「控制权变更」，与已豁免的四类标签同性质。
-   修法：把这类标签并入批量豁免清单，避免每轮重新判断。
+11. **题材权重与 lianban `heat` 的合并口径**（原第 6 条改写）：权重已实现（4.7），但 `heat`
+    未并入。先确认 `heat` 语义，再决定合并还是分列。
+12. **`complete=False` 的 141 个题材**：成员抓取不完整，会影响按题材池取成员的下游（活跃档）。
+    修法：先统计缺失比例，判断是页面结构问题还是抓取中断。
+13. **新题材里混入分类标签**：12-12 新增「定增股」「控制权变更」，与已豁免的四类标签同性质。
+    修法：并入批量豁免清单，避免每轮重新判断。
+14. **`focus_themes` 蓄势档为空**：12-11 只落三档。先确认是当天无票，还是分支未走到。
+15. **人工补丁无登记**：`_code_supplement.tsv`、`_pcb_full.tsv` 没有来源与时间记录。
+    建议加 `theme_pool/_patches.md`，记谁补了什么、为什么、何时补，与下架/更名同等对待。
 
-## 六、验收标准与优化节奏
+## 七、验收标准与优化节奏
 
 **每次改动映射/成员表/词表后必须做**：
 
@@ -167,14 +404,14 @@ lianban 改题材叫法时，`map` 的旧 key 保留（新闻侧与主线矩阵�
 **改判据的门槛**（与共振侧一致）：先用真实数据回放命中/漏报/误伤，量化后再定松紧；
 样本不足只观察不改判据。影子先行，留开关。
 
-## 七、明确不做
+## 八、明确不做
 
 - **不为宽泛题材做合并口径**：数字经济、华为概念均已裁定不做（题材过宽，对共振与回验价值有限）。
 - **不自动改名**：改名会同时打断新闻关键词与主线矩阵行名绑定，只靠 alias 承接。
 - **不让未标注的 `strength` 参与权重**：空值当 0 参与运算会静默压低所有概念。
 - **不逐条补非题材标签**：约 692 个分类标签已批量豁免，不重复盘点。
 
-## 八、更新约定
+## 九、更新约定
 
 - 本文件只追加，不重写历史；作废结论保留并标注作废日期与原因。
 - 每次改动涉及的文件、生效条件、验证方式、失败兜底，写进「三、进度」对应行。
