@@ -24,6 +24,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -107,6 +109,34 @@ def fetch(thsdk, concept: str) -> list[dict]:
     return members
 
 
+def _today() -> str:
+    return datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%Y-%m-%d")
+
+
+def upsert_concept(doc: dict, concept: str, members: list, stamp: str) -> dict:
+    """写入一个概念块，并让顶层 fetched_at 跟随最新的那一块。
+
+    为什么每块要自己记日期：成员表是「一次抓一个概念」攒出来的，顶层
+    fetched_at 只有一个值，补录时不同步刷新就会出现「字段说 12-11、实际
+    12-12 补过」这种不可信的记录（2026-12-12 盘点时正是这样）。每块自带
+    fetched_at 之后，顶层只作汇总，永远等于最新那一块，不需要人工维护。
+    """
+    concepts = doc.setdefault("concepts", {})
+    old = concepts.get(concept) or {}
+    concepts[concept] = {
+        "ths_name": concept,
+        "member_count": len(members),
+        "fetched_at": stamp,
+        "members": members,
+    }
+    doc["source"] = doc.get("source") or "ths_ifind"
+    stamps = [c.get("fetched_at") or "" for c in concepts.values()]
+    latest = max([s for s in stamps if s] or [doc.get("fetched_at") or ""])
+    if latest:
+        doc["fetched_at"] = latest
+    return old
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="补同花顺概念成分表")
     ap.add_argument("concept", help="同花顺概念名，如 人形机器人")
@@ -124,16 +154,8 @@ def main() -> int:
 
     out = Path(args.out)
     doc = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"schema": 1, "concepts": {}}
-    concepts = doc.setdefault("concepts", {})
-    old = concepts.get(args.concept) or {}
-    concepts[args.concept] = {
-        "ths_name": args.concept,
-        "member_count": len(members),
-        "members": members,
-    }
-    doc["source"] = doc.get("source") or "ths_ifind"
-    if args.fetched_at:
-        doc["fetched_at"] = args.fetched_at
+    old = upsert_concept(doc, args.concept, members, args.fetched_at or _today())
+    concepts = doc["concepts"]
 
     if args.dry_run:
         print(f"(--dry-run) 概念数 {len(concepts)}，未写入")
