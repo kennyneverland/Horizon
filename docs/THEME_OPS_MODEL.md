@@ -615,6 +615,18 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 | 13 | 同花顺概念进模型候选 | 概念名作为**第二套候选**进 `theme_picker`，不动字面匹配层 | 新闻出现同花顺口径名时，候选里能看到对应概念 |
 | 14 | 别名表复活或注销 | `theme_aliases.json` 写方已废、读方仍在：补写方或从读方摘掉 | 二者一致，不留半死层 |
 | 15 | 东财行业缓存重抓 | `industry_em.json` 停 12-05，重抓后重建 `industry_theme_map.json`，前后条数对照 | `built_at` 晚于题材池；变化写进进度 |
+
+> **2026-12-13 更正：第 15 项已于 12-12 完成，上表「停 12-05」作废。**
+> `scripts/fetch_industry_em.py` 存在，走东财 `datacenter.eastmoney.com/api/data/v1/get`
+> （`RPT_F10_BASIC_ORGINFO`，pageSize 500，50 页）；`log/industry_em.json` 现为
+> **24,909 条、mtime 2026-12-12 23:03**，`industry_theme_map.json` 的 `built_at` 同为
+> `2026-12-12T23:03:44`，即重抓后已重建。下文 12 节 762 行已有「已做」记录，
+> 与本表原表述冲突，以本次更正为准。
+>
+> 同时记一条教训：12-13 复核时曾误判为「仓库缺抓取脚本、做不了」，
+> 原因是检索只搜了 `industry_em` 字样（命中 `gate_shadow.py` 读取处），
+> 没搜 `datacenter` / `RPT_F10` 这类接口关键字，而脚本内部不一定出现文件名。
+> 判定「能力缺失」前，应按「文件名 + 接口域名 + 报表名」三类线索各查一次。
 | 16 | 三源题材名对照表 | 东财 / 连板网 / 同花顺三套命名各一份做共现，标「同义/包含/无关」 | 表可查，供映射与改名时参考 |
 
 排序理由：11、12 是静默失败，先做；15 是已知旧账，一次重抓即可；13、14 动的是判断层，
