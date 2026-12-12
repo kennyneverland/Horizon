@@ -224,6 +224,13 @@ def write_analysis_log(
     # 再决定要不要给它也加封顶——没有这个数，讨论只能靠感觉。
     rumor_passed = 0
     gated_count = 0
+    # 验收不靠人工抽查：被拦条目与两个独立信号交叉校验。
+    #   gated_themed：落上了题材表里的题材——tradability 说「落不到 A 股」，
+    #     题材表说「落到了」，两者矛盾，最可能是误杀。
+    #   gated_high：原始分不低于 8 分——高分硬事实被拦，值得单独看，可能是
+    #     评分被「国际大事」带偏，也可能是 tradability 标错。
+    gated_themed = 0
+    gated_high = 0
     for item in items:
         profile = _profile_of(item, default_profile)
         threshold = _threshold_of(profile_settings.get(profile))
@@ -250,6 +257,11 @@ def write_analysis_log(
                 rumor_passed += 1
         if themes:
             themed += 1
+        if gated_now:
+            if themes:
+                gated_themed += 1
+            if score is not None and score >= 8.0:
+                gated_high += 1
         lines.append(
             json.dumps(
                 {
@@ -287,7 +299,8 @@ def write_analysis_log(
         console.print(
             f"      评分埋点：{len(items)} 条 → {path.name}"
             f"（过线 {passed}，落题材 {themed}，其中 rumor 过线 {rumor_passed}，" 
-            f"tradability 拦掉 {gated_count}）\n"
+            f"tradability 拦掉 {gated_count}，其中原分≥8 的 {gated_high} 条、"
+            f"落题材的 {gated_themed} 条）\n"
         )
         # 失效板块每次都报：只打一次的 WARNING 第二天就沉进滚动日志了。
         weak = [
@@ -296,6 +309,13 @@ def write_analysis_log(
             if tradability_applies(pid)
             and (_threshold_of(settings) or 99) <= TRADABILITY_CAP
         ]
+        # 误杀信号自动报警：被拦条目里超过两成落上了题材表，说明 tradability
+        # 与题材映射在打架，先修标注，不是修闸门。
+        if gated_count and gated_themed / gated_count > 0.2:
+            console.print(
+                f"[yellow]      tradability 疑似误杀：{gated_themed}/{gated_count} "
+                f"条被拦条目落上了题材表（超过 20%）[/yellow]\n"
+            )
         if weak:
             console.print(
                 f"[yellow]      tradability 闸门对 {', '.join(weak)} 无效："

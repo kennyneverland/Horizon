@@ -215,3 +215,47 @@ def test_in_scope_profile_below_the_cap_is_reported_every_run(tmp_path: Path):
     text = console.export_text()
     assert "无效" in text
     assert "tradability 拦掉 0" in text
+
+
+def test_gated_items_are_cross_checked_against_the_theme_table(tmp_path: Path, monkeypatch):
+    """验收自动化：被拦条目里落上题材表的比例超两成，自动报疑似误杀。"""
+    import src.processing.analysis_log as log_mod
+
+    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    # 题材匹配是独立信号，这里钉成「这条落上了题材表」。
+    monkeypatch.setattr(log_mod, "_theme_matcher", lambda: (lambda item: ["AI硬件"]))
+
+    console = Console(record=True, width=220)
+    write_analysis_log(
+        [
+            make_item("a", 9.0, tradability=0),
+            make_item("b", 6.5, tradability=0),
+        ],
+        settings,
+        tmp_path,
+        today="20261213",
+        console=console,
+    )
+    text = console.export_text()
+    assert "原分≥8 的 1 条" in text
+    assert "落题材的 2 条" in text
+    assert "疑似误杀" in text
+
+
+def test_no_false_alarm_when_gated_items_have_no_theme(tmp_path: Path, monkeypatch):
+    import src.processing.analysis_log as log_mod
+
+    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    monkeypatch.setattr(log_mod, "_theme_matcher", lambda: (lambda item: []))
+
+    console = Console(record=True, width=220)
+    write_analysis_log(
+        [make_item("a", 9.0, tradability=0)],
+        settings,
+        tmp_path,
+        today="20261213",
+        console=console,
+    )
+    text = console.export_text()
+    assert "落题材的 0 条" in text
+    assert "疑似误杀" not in text
