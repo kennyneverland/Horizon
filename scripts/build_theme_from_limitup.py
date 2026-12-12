@@ -37,6 +37,7 @@ _spec = importlib.util.spec_from_file_location(
 _mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_mod)
 fetch_eastmoney_raw = _mod.fetch_eastmoney_raw
+fetch_primary = _mod.fetch_primary
 filter_themes = _mod.filter_themes
 
 ZT_DIR = REPO_ROOT / "data" / "zt_pool"
@@ -88,7 +89,7 @@ def main() -> int:
         themes = (cache.get(code) or {}).get("themes")
         if themes is None and args.fetch_missing:
             try:
-                themes = fetch_eastmoney_raw(code)
+                themes = fetch_primary(code)
             except Exception as exc:  # noqa: BLE001
                 print(f"  \u73b0\u62d3\u5931\u8d25 {code} {name}: {exc}", file=sys.stderr)
                 failed.append({"code": code, "name": name})

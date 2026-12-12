@@ -112,3 +112,52 @@ def fetch_with_fallback(code: str, ths_fetch=None) -> List[str]:
         except Exception:
             return []
     return []
+
+
+_THS_AUTHED = False
+
+
+def _ths_authed(thsdk) -> None:
+    global _THS_AUTHED
+    if not _THS_AUTHED:
+        thsdk.auth()
+        _THS_AUTHED = True
+
+
+def fetch_ths_concepts(code: str) -> List[str]:
+    """同花顺板块成分口径的概念名（kind=3 且带 URFI885/886 索引）。
+
+    2026-12-12 影子对照（59 只涨停票）：同花顺 816 个标签命中成员块 57.0%，
+    东财 777 个命中 39.5%。thsdk 未进生产依赖，import 失败即返回空，
+    由 fetch_primary 回落东财，保证 CI 行为不变。
+    """
+    try:
+        import thsdk  # noqa: PLC0415
+    except Exception:
+        return []
+    head = "USHA" if code[:1] == "6" else ("USTM" if code[:2] in ("43", "83", "87", "88") else "USZA")
+    try:
+        _ths_authed(thsdk)
+        rows = thsdk.block_memberships(head + code)
+    except Exception:
+        return []
+    out: List[str] = []
+    for m in rows or []:
+        if getattr(m, "kind", "") != "3":
+            continue
+        idx = getattr(m, "index", None)
+        ths_code = getattr(idx, "ths_code", "") if idx else ""
+        if not ths_code.startswith(("URFI885", "URFI886")):
+            continue
+        name = str(getattr(getattr(m, "block", None), "name", "") or "").strip()
+        if name and name not in out:
+            out.append(name)
+    return out
+
+
+def fetch_primary(code: str) -> List[str]:
+    """同花顺为主、东财兜底。同花顺拿不到（无 thsdk／接口失败／空结果）时回落东财。"""
+    names = fetch_ths_concepts(code)
+    if names:
+        return names
+    return fetch_eastmoney_raw(code)
