@@ -18,6 +18,12 @@ import re
 THEME_NOISE_RE = re.compile(r"[（(][^）)]*[）)]|概念|板块|指数")
 
 
+# 「其他」是 lianban 的聚合项，不是题材：算连续强度、算次日兑现都没有意义。
+# 定义放在这里，theme_streak 与 theme_next_day 共用一份，避免两处各写一个集合后
+# 慢慢不一致（一个加了「其它」，另一个没加）。
+AGGREGATE_THEME_NAMES = frozenset({"其他", "其它", "未分类"})
+
+
 def normalize_theme_name(name: object) -> str:
     """去括号内容与「概念/板块/指数」后缀，再去空白。
 

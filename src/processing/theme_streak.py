@@ -36,7 +36,7 @@ import statistics
 
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from .theme_key import normalize_theme_name
+from .theme_key import AGGREGATE_THEME_NAMES, normalize_theme_name
 from . import theme_tape
 from .ths_members import (
     E_RESONANCE,
@@ -50,8 +50,9 @@ from .ths_members import (
     resolve_concept,
 )
 
-# 「其他」是聚合项，不是题材，算连续强度没有意义。
-_AGGREGATE_NAMES = {"其他", "其它", "未分类"}
+# 「其他」是聚合项，不是题材，算连续强度没有意义。定义在 theme_key，
+# 与 theme_next_day 共用一份。
+_AGGREGATE_NAMES = AGGREGATE_THEME_NAMES
 
 DEFAULT_WINDOW = 10
 DEFAULT_MIN_LIMIT_UP = 2      # 单票涨停不算题材走强
