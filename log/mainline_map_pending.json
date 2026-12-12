@@ -1,13 +1,14 @@
 {
- "updated": "2026-12-11T05:47:27",
- "snapshot_built": "12-10",
+ "updated": "2026-12-12T05:46:25",
+ "snapshot_built": "12-11",
  "unmapped": [
   "事件驱动",
-  "华为概念(华为昇腾)",
-  "旅游",
+  "人工智能(DeepSeek)",
+  "养老",
   "未归类",
-  "虚拟人",
-  "金融概念(资产管理)"
+  "烟草制品",
+  "热力",
+  "电力"
  ],
  "rows": [
   {
@@ -18,90 +19,100 @@
    "weak": []
   },
   {
-   "line": "华为概念(华为昇腾)",
+   "line": "人工智能(DeepSeek)",
    "hot_days": 1,
-   "fingerprint": "none",
-   "strong": [],
-   "weak": []
-  },
-  {
-   "line": "旅游",
-   "hot_days": 3,
    "fingerprint": "none",
    "strong": [
     {
-     "theme": "旅游概念",
+     "theme": "DeepSeek概念",
+     "conf": 0.95,
+     "rule": "inner",
+     "tier": 2
+    }
+   ],
+   "weak": []
+  },
+  {
+   "line": "养老",
+   "hot_days": 1,
+   "fingerprint": "none",
+   "strong": [
+    {
+     "theme": "养老概念",
      "conf": 1.0,
      "rule": "name",
      "tier": 4
     },
     {
-     "theme": "旅游及景区",
-     "conf": 0.9,
-     "rule": "contains",
-     "tier": 2
-    },
-    {
-     "theme": "旅游酒店",
+     "theme": "养老金",
      "conf": 0.9,
      "rule": "contains",
      "tier": 2
     }
    ],
-   "weak": [
+   "weak": []
+  },
+  {
+   "line": "未归类",
+   "hot_days": 15,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": []
+  },
+  {
+   "line": "烟草制品",
+   "hot_days": 2,
+   "fingerprint": "none",
+   "strong": [
     {
-     "theme": "社会服务",
-     "conf": 0.562,
-     "rule": "members",
-     "tier": 0
+     "theme": "电子烟",
+     "conf": 1.0,
+     "rule": "alias",
+     "tier": 3
+    }
+   ],
+   "weak": []
+  },
+  {
+   "line": "热力",
+   "hot_days": 1,
+   "fingerprint": "none",
+   "strong": [
+    {
+     "theme": "热力服务",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
     },
     {
-     "theme": "文娱消费",
-     "conf": 0.479,
+     "theme": "公用事业",
+     "conf": 1.0,
+     "rule": "members",
+     "tier": 1
+    },
+    {
+     "theme": "电力",
+     "conf": 1.0,
+     "rule": "members",
+     "tier": 1
+    }
+   ],
+   "weak": [
+    {
+     "theme": "节能环保",
+     "conf": 0.462,
      "rule": "members",
      "tier": 0
     }
    ]
   },
   {
-   "line": "未归类",
-   "hot_days": 14,
-   "fingerprint": "none",
-   "strong": [],
-   "weak": []
-  },
-  {
-   "line": "虚拟人",
-   "hot_days": 1,
-   "fingerprint": "none",
-   "strong": [],
-   "weak": []
-  },
-  {
-   "line": "金融概念(资产管理)",
-   "hot_days": 1,
-   "fingerprint": "none",
+   "line": "电力",
+   "hot_days": 2,
+   "fingerprint": "pool:电力",
    "strong": [
     {
-     "theme": "互联网金融",
-     "conf": 0.9,
-     "rule": "contains",
-     "tier": 2
-    },
-    {
-     "theme": "多元金融",
-     "conf": 0.9,
-     "rule": "contains",
-     "tier": 2
-    },
-    {
-     "theme": "金融控股",
-     "conf": 0.9,
-     "rule": "contains",
-     "tier": 2
-    },
-    {
-     "theme": "非银金融",
+     "theme": "绿色电力",
      "conf": 0.9,
      "rule": "contains",
      "tier": 2
@@ -109,14 +120,14 @@
    ],
    "weak": [
     {
-     "theme": "券商概念",
-     "conf": 0.327,
+     "theme": "风能",
+     "conf": 0.429,
      "rule": "members",
      "tier": 0
     },
     {
-     "theme": "证券",
-     "conf": 0.307,
+     "theme": "新能源",
+     "conf": 0.357,
      "rule": "members",
      "tier": 0
     }
