@@ -5471,3 +5471,40 @@ python scripts/check_theme_map_keys.py
   共 31 项通过
 - 全量测试 **1702 项通过，0 失败 0 错误**
 
+
+## 2026-12-12 深夜（五）：DeepSeek 映射改指派生池，补映射与共振收窄共用一套口径
+
+用户指出上一轮把 12-11 的 DeepSeek 收窄记成了 Kimi，并要求核查「今天补的映射是否与昨天主动收窄的决策打架」。
+逐条对撞结果：
+
+| # | 12-11 决策 | 落地形态 | 今天映射原状 | 判定 |
+|---|---|---|---|---|
+| 1 | DeepSeek 不并华为昇腾，归 AI 应用线 | 用户裁定，见 RESONANCE_MODEL 5.2 | 华为昇腾独立映射 | 一致 |
+| 2 | 方案 C：DeepSeek应用 365 只 | 成员表第 12 个概念，只跑 v3 影子 | map 指向 760 整板块 | **矛盾，已改** |
+| 3 | 同源合并：机器人概念 → 人形机器人 502 | concept_merge + map | map 一致指向人形机器人 | 一致；cover 缺该条记录 |
+| 4 | AI应用 549 替换路径否决（被方案 C 取代） | 未采用 | 未加映射 | 一致 |
+| 5 | Kimi 结论挂起、回落 lianban 16 只 | 但 Kimi应用 332 已入成员表 | 映射挂起 | **两侧并存，已补说明** |
+| 6 | dedupe：数字经济 → 量子科技 | 历史遗留 | map 无「数字经济」 | **错配（交集 3/154），本轮不动** |
+
+改动：
+
+- `map["DeepSeek概念"]`：`DeepSeek概念` → `DeepSeek应用`
+- `cover["DeepSeek概念"]` 重算：365 只 / hit 152 / cover 59.6% / 1.43x，tier 由 reference 提为 **main**，新增 `pool_type: derived`
+- `ratios`、`caliber_notes` 各补一条
+- `ths_concept_members.json` 的 `Kimi应用` 补 `source_note`：说明左项是 AI应用、Kimi 未进运算、映射侧仍回落 lianban 16 只；**成员与名称均未改动**
+
+判据说明：派生池覆盖率低是「主动收窄」的结果，与整板块映射的 cover 语义不同，故加 `pool_type=derived` 单列，
+不得按 `<0.6` 判跨语义。
+
+验证：
+
+- 12-11 回放 `--themes DeepSeek概念`：tier=main、来源 ths、板块 365 / lianban 255 / 1.43x、次日 5 家 / 前日 4 家 / **次日放大**；
+  与手算一致（12-11 涨停池 57 只，派生池命中 5 家全为软件/IT）
+- 同一回放 Kimi：suspended、回落 pool 16 只、不参与
+- `check_theme_map_keys.py --quiet` exit 0；map 63 / alias 7 / cover 29 / ratios 27 / caliber_notes 16
+- 全量测试 **1704 项通过，0 失败 0 错误**
+
+未做（按用户裁定）：
+
+- 数字经济不补映射、dedupe 保留原样——题材过宽、应用意义小，量子科技更重要
+- 机器人概念 → 人形机器人 那条不动，但 cover 里没有「机器人概念」的覆盖率记录，属存量漏检，下一轮补
