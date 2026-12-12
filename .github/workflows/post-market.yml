@@ -380,6 +380,10 @@ jobs:
           # 抓到就落 data/ths_hot_list/<date>.json；抓不到只告警——这份数据
           # 只用来决定「要不要扩成员表」，绝不能用旧榜凑数，否则 rank_chg 是假的。
           python3 scripts/fetch_ths_hot_list.py || echo "::warning::同花顺热榜抓取失败（可能是海外 IP 被拒）"
+          # 美股映射只读校验（第四批 11）：映射里的题材名必须与 pool.json 完全一致，
+          # 否则 us_movers.py 取热度时静默为空，页面上分不清「美股没动」还是「映射失效」。
+          # 只报不改、不写任何数据文件、退出码恒 0，不影响出报，也不改变当日输出。
+          python3 scripts/check_us_movers_map.py || echo "::warning::美股映射校验脚本异常"
           # 2026-12-03：data/morning_history 当天没生成时，git add 因 pathspec 不存在
           # 整步退出 128，连 market_history 与 zt_pool 一起没提交。只暂存存在的路径。
           paths=""
