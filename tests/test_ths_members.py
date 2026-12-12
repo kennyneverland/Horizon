@@ -233,3 +233,31 @@ class TestJudgeV3:
         assert verdict["n"] == 117
         assert verdict["enr"] > 10
         assert verdict["z"] > 10
+
+
+class TestAlias:
+    """alias 只做「题材名 -> 题材池当期叫法」，与 map 的职责分开。"""
+
+    def test_missing_file_returns_empty(self, tmp_path):
+        assert tm.load_alias(tmp_path / "nope.json") == {}
+
+    def test_reads_alias_key(self, tmp_path):
+        p = tmp_path / "m.json"
+        p.write_text(json.dumps({"alias": {"机场": "航空机场"}}, ensure_ascii=False),
+                     encoding="utf-8")
+        assert tm.load_alias(p) == {"机场": "航空机场"}
+
+    def test_ignores_map_key(self, tmp_path):
+        # 只有 map 时不能把同花顺概念名当成题材池叫法返回
+        p = tmp_path / "m.json"
+        p.write_text(json.dumps({"map": {"机场": "机场"}}, ensure_ascii=False),
+                     encoding="utf-8")
+        assert tm.load_alias(p) == {}
+
+    def test_resolve_pool_key(self):
+        alias = {"机场": "航空机场"}
+        assert tm.resolve_pool_key("机场", alias) == "航空机场"
+        assert tm.resolve_pool_key(" 旅游 ", alias) == "旅游"
+        assert tm.resolve_pool_key("机场", None) == "机场"
+        assert tm.resolve_pool_key("", alias) == ""
+

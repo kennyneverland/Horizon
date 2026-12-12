@@ -117,6 +117,41 @@ def load_dedupe(path: Optional[Path] = None) -> Dict[str, str]:
     return dict(mapping or {})
 
 
+def load_alias(path: Optional[Path] = None) -> Dict[str, str]:
+    """读取「题材名 -> 题材池当期叫法」的别名表；缺失时返回空表。
+
+    与 ``map``／``dedupe``／``concept_merge`` 四者语义各不相同：
+
+      · ``map``：lianban 题材名 -> 同花顺概念名，参与口径换算；
+      · ``dedupe``：概念已覆盖该题材时，行业口径条目不再重复出现；
+      · ``concept_merge``：两个同花顺概念本身同源，概念侧只出主口径一条线；
+      · ``alias``：题材名 -> ``data/theme_pool/pool.json`` 里的当期叫法。
+
+    ``alias`` 只服务「按题材名取 lianban 成员池」这一件事（次日盘面校验的
+    回落、热度补全）。``map`` 的键收的是题材名全集，含新闻侧与主线矩阵的
+    历史叫法，与题材池当期叫法不一定一致；对不上时直接按名字取成员池会取空，
+    ``alias`` 补这一层。它不参与同花顺板块解析——那是 ``map`` 的职责。
+    """
+    p = Path(path) if path else THEME_MAP_PATH
+    if not p.exists():
+        return {}
+    with p.open("r", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    mapping = doc.get("alias") if isinstance(doc, dict) else None
+    return dict(mapping or {})
+
+
+def resolve_pool_key(theme_name: str, alias_map: Optional[Dict[str, str]] = None) -> str:
+    """把题材名归一到题材池（pool.json）的当期叫法。
+
+    只做整名替换，不做模糊匹配：对不上就原样返回，由调用方按「池里没有」处理。
+    """
+    name = str(theme_name or "").strip()
+    if not name:
+        return ""
+    return (alias_map or {}).get(name, name)
+
+
 def load_concept_merge(path: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
     """读取「同源概念合并」表：从属概念 -> {primary, reason, overlap}。
 
