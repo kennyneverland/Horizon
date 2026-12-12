@@ -1177,6 +1177,10 @@ DeepSeek应用 = (DeepSeek概念 ∩ AI智能体) ∪ (DeepSeek概念 ∩ AI语�
 Kimi应用     = (AI应用     ∩ AI智能体) ∪ (AI应用     ∩ AI语料) ∪ (AI应用     ∩ 多模态AI)
 ```
 
+DeepSeek 侧的原始定义见 `docs/RESONANCE_MODEL.md` 5.6（12-11 用户提出）：「不换整板块，
+改用 DeepSeek 与三个应用层概念的交集并集」，左项恒为 DeepSeek；三段之和 499、并集去重 365。
+目的是把混入算力硬件的 DeepSeek 概念往应用层收窄，收窄对象是 DeepSeek 自己。
+
 差别全在左项，而左项决定了这个池子在讲哪个题材：
 
 | 派生池 | 左项 | 左项规模 | 收窄后 | 该题材是否参与运算 |
