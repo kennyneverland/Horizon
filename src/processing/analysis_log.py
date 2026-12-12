@@ -224,11 +224,13 @@ def write_analysis_log(
     # 再决定要不要给它也加封顶——没有这个数，讨论只能靠感觉。
     rumor_passed = 0
     gated_count = 0
-    # 验收不靠人工抽查：被拦条目与两个独立信号交叉校验。
-    #   gated_themed：落上了题材表里的题材——tradability 说「落不到 A 股」，
-    #     题材表说「落到了」，两者矛盾，最可能是误杀。
-    #   gated_high：原始分不低于 8 分——高分硬事实被拦，值得单独看，可能是
-    #     评分被「国际大事」带偏，也可能是 tradability 标错。
+    # 被拦条目与代码侧题材匹配交叉记录。themes 来自 ThemeIndex 词法匹配 +
+    # 传导闸门，是代码判断；tradability 是模型判断，两者来源不同，可以对照。
+    # 但两者都在回答「能不能落到 A 股」，语义并不独立：T 高只说明两份判断
+    # 打架，不说明闸门拦错——也可能题材匹配过宽。谁对由次日盘面判。
+    #   gated_themed：被拦条目里落上题材的条数，是矛盾计数，不是误杀计数。
+    #   gated_high：原始分不低于 8 的条数。高分被拦不等于误杀——美联储加息
+    #     这类给 9 分、判 0 都合理；要看的是其中有没有明确 A 股主体。
     gated_themed = 0
     gated_high = 0
     for item in items:
@@ -309,13 +311,20 @@ def write_analysis_log(
             if tradability_applies(pid)
             and (_threshold_of(settings) or 99) <= TRADABILITY_CAP
         ]
-        # 误杀信号自动报警：被拦条目里超过两成落上了题材表，说明 tradability
-        # 与题材映射在打架，先修标注，不是修闸门。
-        if gated_count and gated_themed / gated_count > 0.2:
-            console.print(
-                f"[yellow]      tradability 疑似误杀：{gated_themed}/{gated_count} "
-                f"条被拦条目落上了题材表（超过 20%）[/yellow]\n"
-            )
+        # 交叉校验只报数，不判误杀。两端退化才是信号失效：全部挂上题材
+        # （匹配器把一切都挂上）或一条都没挂（题材表与被拦集合无交集）。
+        # 3 是防单条样本的护栏，不是效果阈值；效果阈值等一周分布再定。
+        if gated_count >= 3:
+            if gated_themed == gated_count:
+                console.print(
+                    f"[yellow]      交叉校验失效：被拦 {gated_count} 条全部挂上了题材，"
+                    f"题材匹配可能过宽[/yellow]\n"
+                )
+            elif gated_themed == 0:
+                console.print(
+                    f"[yellow]      交叉校验空转：被拦 {gated_count} 条都没挂上题材，"
+                    f"题材表与被拦集合无交集[/yellow]\n"
+                )
         if weak:
             console.print(
                 f"[yellow]      tradability 闸门对 {', '.join(weak)} 无效："

@@ -217,19 +217,22 @@ def test_in_scope_profile_below_the_cap_is_reported_every_run(tmp_path: Path):
     assert "tradability 拦掉 0" in text
 
 
-def test_gated_items_are_cross_checked_against_the_theme_table(tmp_path: Path, monkeypatch):
-    """验收自动化：被拦条目里落上题材表的比例超两成，自动报疑似误杀。"""
+def test_cross_check_prints_counts_without_a_verdict(tmp_path: Path, monkeypatch):
+    """交叉校验只报数：T 既非 0 也不等于 G 时，不打退化提示，也不下误杀结论。"""
     import src.processing.analysis_log as log_mod
 
     settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
-    # 题材匹配是独立信号，这里钉成「这条落上了题材表」。
-    monkeypatch.setattr(log_mod, "_theme_matcher", lambda: (lambda item: ["AI硬件"]))
+    seen = {"a": ["AI硬件"], "b": [], "c": []}
+    monkeypatch.setattr(
+        log_mod, "_theme_matcher", lambda: (lambda item: seen[item.id])
+    )
 
     console = Console(record=True, width=220)
     write_analysis_log(
         [
             make_item("a", 9.0, tradability=0),
             make_item("b", 6.5, tradability=0),
+            make_item("c", 6.5, tradability=0),
         ],
         settings,
         tmp_path,
@@ -238,11 +241,62 @@ def test_gated_items_are_cross_checked_against_the_theme_table(tmp_path: Path, m
     )
     text = console.export_text()
     assert "原分≥8 的 1 条" in text
-    assert "落题材的 2 条" in text
-    assert "疑似误杀" in text
+    assert "落题材的 1 条" in text
+    assert "交叉校验失效" not in text
+    assert "交叉校验空转" not in text
+    assert "误杀" not in text
 
 
-def test_no_false_alarm_when_gated_items_have_no_theme(tmp_path: Path, monkeypatch):
+def test_cross_check_flags_a_matcher_that_themes_everything(tmp_path: Path, monkeypatch):
+    """被拦条目全部挂上题材：匹配器把一切都挂上，这个信号失去区分力。"""
+    import src.processing.analysis_log as log_mod
+
+    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    monkeypatch.setattr(log_mod, "_theme_matcher", lambda: (lambda item: ["AI硬件"]))
+
+    console = Console(record=True, width=220)
+    write_analysis_log(
+        [
+            make_item("a", 6.5, tradability=0),
+            make_item("b", 6.5, tradability=0),
+            make_item("c", 6.5, tradability=0),
+        ],
+        settings,
+        tmp_path,
+        today="20261213",
+        console=console,
+    )
+    text = console.export_text()
+    assert "交叉校验失效" in text
+    assert "交叉校验空转" not in text
+
+
+def test_cross_check_flags_a_signal_that_never_fires(tmp_path: Path, monkeypatch):
+    """被拦条目一条都没挂上题材：题材表与被拦集合没有交集，信号空转。"""
+    import src.processing.analysis_log as log_mod
+
+    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    monkeypatch.setattr(log_mod, "_theme_matcher", lambda: (lambda item: []))
+
+    console = Console(record=True, width=220)
+    write_analysis_log(
+        [
+            make_item("a", 9.0, tradability=0),
+            make_item("b", 6.5, tradability=0),
+            make_item("c", 6.5, tradability=0),
+        ],
+        settings,
+        tmp_path,
+        today="20261213",
+        console=console,
+    )
+    text = console.export_text()
+    assert "交叉校验空转" in text
+    assert "交叉校验失效" not in text
+
+
+def test_cross_check_stays_quiet_on_a_single_gated_item(tmp_path: Path, monkeypatch):
+    """单条被拦不做退化判断：样本太小，任何结论都不成立。"""
     import src.processing.analysis_log as log_mod
 
     settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
@@ -257,5 +311,4 @@ def test_no_false_alarm_when_gated_items_have_no_theme(tmp_path: Path, monkeypat
         console=console,
     )
     text = console.export_text()
-    assert "落题材的 0 条" in text
-    assert "疑似误杀" not in text
+    assert "交叉校验" not in text
