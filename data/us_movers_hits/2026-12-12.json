@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-12",
+  "window_hours": 24,
+  "max_per_query": 2,
+  "queries": {
+    "IQ": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Shopify": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Lattice": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Dell Technologies": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Rivian Automotive": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Broadcom": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Permian Resources": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "LI": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    }
+  },
+  "totals": {
+    "recalled": 40,
+    "in_window": 40,
+    "kept": 16
+  }
+}
