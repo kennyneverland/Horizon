@@ -766,6 +766,29 @@ lianban 侧用全量成员（不截前 15）。
 切换属判断层改动，按「一次只改一件事」需单独一轮，本轮只出对照结果，**未改生产代码**。
 对照数据未落盘进生产链，仅存于本节。
 
+**已做（2026-12-13 00:05）：切换落地，同花顺为主、东财兜底。**
+
+改动两个文件：
+
+- `src/processing/concept_source.py` 新增 `fetch_ths_concepts()`（取 `block_memberships` 里
+  kind=3 且带 URFI885/886 索引的概念名）与 `fetch_primary()`（同花顺优先，拿不到回落东财）。
+- `scripts/build_theme_from_limitup.py` 的取数从 `fetch_eastmoney_raw` 换成 `fetch_primary`。
+
+**生效条件**：环境里有 thsdk 才走同花顺；没有则 `fetch_ths_concepts` 返回空、自动回落东财，
+CI 行为不变。这一点是刻意设计——`pyproject.toml`、`uv.lock`、所有 workflow 都没有 thsdk，
+直接硬切会让生产报 ModuleNotFoundError。
+
+**验证（12-10 涨停 59 只）**：改后 `fetch_primary` **59 只全部走同花顺**；过滤噪声后
+722 个标签命中 465 个块（**64.4%**），有命中票 58/59。命中数与影子对照的 465 完全一致，
+分母从 816 降到 722 是因为噪声标签被 `filter_themes` 去掉，而这些标签本来就不命中块。
+无 thsdk 环境实测：`fetch_ths_concepts` 返回 `[]`，`fetch_primary` 回落东财返回 17 个板块名。
+契约检查一致（4 个文件），22 个测试通过。
+
+**失败兜底**：thsdk 未安装 → 空 → 东财；接口异常 → 空 → 东财；同花顺返回空 → 东财。
+
+**遗留**：thsdk 仍未进生产依赖，CI 目前仍走东财；要让 CI 也吃到同花顺，需把 thsdk 加进
+`pyproject.toml` 与 `uv.lock`，并确认 CI 环境能装（涉及私有源与账号，单独一轮评估）。
+
 ### 挂起不动：共振阈值与 v2/v3
 
 用户 12-12 裁定：**换完源之后再综合回顾共振口径参数与判断方法**，现有 v2/v3 不一定沿用。
