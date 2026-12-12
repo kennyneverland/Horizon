@@ -26,7 +26,15 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, List, Optional
 
-from .analysis_log import _profile_of, _raw_score_of, _score_of, _source_label
+from .analysis_log import (
+    _evidence_of,
+    _profile_of,
+    _raw_score_of,
+    _score_of,
+    _source_label,
+    _tags_of,
+    _tradability_of,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +80,13 @@ def _row_of(item: Any) -> dict:
         # 加权前的分，回查只用它。score 里有题材加权，而过热线不加权，
         # 拿 score 算命中率会把“新闻有但被降权”算成“新闻弱”。
         "score_raw": _raw_score_of(item),
+        # 筛选判定用到的三个模型字段。此前它们只活在内存里：同一批条目，
+        # 判定时看过 tradability，落盘后却查不到，被拦下的原因无从复盘。
+        # 它们与 score 同类，是判定输入而非「模型生成的背景/影响」，
+        # 存下来不会把二手结论混进事实字段。
+        "tradability": _tradability_of(item),
+        "evidence": _evidence_of(item),
+        "tags": _tags_of(item),
         "excerpt": _excerpt_of(item),
     }
 

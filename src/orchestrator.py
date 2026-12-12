@@ -35,6 +35,7 @@ from .scrapers.insightintochina import InsightIntoChinaScraper
 from .ai.client import AIClient, create_ai_client
 from .ai.errors import AIProviderUnavailableError
 from .processing import opening
+from .processing.tradability import capped_score
 from .ai.analyzer import ContentAnalyzer
 from .ai.summarizer import DailySummarizer
 from .ai.enricher import ContentEnricher, EnrichmentBatchResult
@@ -570,6 +571,7 @@ class HorizonOrchestrator:
                     self.config.processing.profile_settings,
                     self.storage.data_dir / "analysis",
                     default_profile=self.config.processing.default_profile,
+                    tradability_gate=self.config.processing.tradability_gate,
                     console=self.console,
                 )
             except Exception as exc:  # noqa: BLE001 - 埋点失败不影响出报
@@ -1353,6 +1355,11 @@ class HorizonOrchestrator:
         score = analysis.score
         if score is None:
             return False
+        # tradability = 0：模型自己判「这条新闻落不到 A 股任何标的」。分数封顶
+        # 4.0，低于所有板块阈值，等于拦在门外。规则写在提示词里，模型不遵守时
+        # 此前没有任何代码侧校验，12-11 评估报告的三条反例就是这样进正文的。
+        if self.config.processing.tradability_gate:
+            score = capped_score(score, getattr(analysis, "tradability", None))
         # 落标扣分只参与排序。判定用还原后的分，否则「不剔除、只扣 0.3」
         # 会在阈值这一步变成剔除，中国股市板块因此常年填不满配额。
         penalty = getattr(analysis, "landing_penalty", 0.0) or 0.0

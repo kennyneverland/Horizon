@@ -660,6 +660,11 @@ class ProcessingConfig(BaseModel):
     profiles_dir: str = "profiles"
     default_profile: str = "tech-news"
     profile_settings: Dict[str, ProfileSettingsConfig] = Field(default_factory=dict)
+    # tradability = 0 的条目分数封顶 4.0，低于所有板块阈值。2026-12-13 加，
+    # 依据是 12-11 的评估报告 P0-2：规则写在提示词里，模型不遵守时代码侧没有
+    # 任何校验，戴安娜王妃拍卖、本田换 CEO、瑞银下调评级三条当天都进了正文。
+    # 置 false 即回到「只记录、不拦截」，做对照实验用。
+    tradability_gate: bool = True
 
 
 class DisplayConfig(BaseModel):

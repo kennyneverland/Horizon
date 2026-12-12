@@ -1,0 +1,177 @@
+"""tradability = 0 的条目封顶 4.0：判定、开关、落盘三处同一口径。
+
+2026-12-11 的评估报告 P0-1/P0-2：tradability 从 12-04 起就产出，但过滤不看它、
+news_pool 不落它。三条当日反例（戴安娜王妃拍卖 6.0、本田换 CEO 7.0、瑞银下调
+评级 6.7）都是规则写在提示词里、模型没遵守、代码侧没有校验。
+
+这里锁住三件事：
+1. 封顶只对明确的 0 生效，缺字段按原分走（把 None 当 0 会误杀全部旧数据）；
+2. 判定与埋点用同一个封顶，否则「过线」与「没过」对不上；
+3. 落盘补 tradability / evidence / tags，被拦下的原因可复盘。
+"""
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+from rich.console import Console
+
+from src.models import (
+    ClassificationResult,
+    ContentAnalysis,
+    ContentItem,
+    ProcessingConfig,
+    ProcessingResult,
+    ProfileSettingsConfig,
+    SourceType,
+)
+from src.orchestrator import HorizonOrchestrator
+from src.processing.analysis_log import write_analysis_log
+from src.processing.digest_rules import _tradability_gated
+from src.processing.news_pool import write_news_pool
+from src.processing.tradability import CAP, capped_score, gated
+
+
+def make_item(
+    item_id: str,
+    score: float,
+    *,
+    tradability=None,
+    evidence=None,
+    tags=None,
+    profile: str = "finance-news",
+) -> ContentItem:
+    return ContentItem(
+        id=item_id,
+        source_type=SourceType.RSS,
+        title=item_id,
+        url=f"https://example.com/{item_id}",
+        published_at=datetime.now(timezone.utc),
+        metadata={"category": "finance"},
+        profile=profile,
+        processing=ProcessingResult(
+            classification=ClassificationResult(profile=profile, method="source_override"),
+            analysis=ContentAnalysis(
+                score=score,
+                reason="test",
+                summary=item_id,
+                tradability=tradability,
+                evidence=evidence,
+                tags=tags or [],
+            ),
+        ),
+    )
+
+
+def make_orchestrator(*, gate: bool = True) -> HorizonOrchestrator:
+    orchestrator = HorizonOrchestrator.__new__(HorizonOrchestrator)
+    orchestrator.config = SimpleNamespace(
+        processing=ProcessingConfig(
+            tradability_gate=gate,
+            profile_settings={"finance-news": ProfileSettingsConfig(threshold=6.0)},
+        ),
+    )
+    orchestrator.console = Console(record=True)
+    return orchestrator
+
+
+# ---- 纯函数 ---------------------------------------------------------------
+
+
+def test_zero_tradability_is_capped() -> None:
+    assert capped_score(9.0, 0) == CAP
+    assert capped_score(2.0, 0) == 2.0
+
+
+def test_only_explicit_zero_is_capped() -> None:
+    """1/2/缺字段都按原分走。缺字段当 0 会把 12-04 之前的旧数据全拦掉。"""
+    assert capped_score(9.0, 1) == 9.0
+    assert capped_score(9.0, 2) == 9.0
+    assert capped_score(9.0, None) == 9.0
+    assert capped_score(None, 0) is None
+
+
+def test_gated_needs_the_switch() -> None:
+    analysis = SimpleNamespace(tradability=0)
+    assert gated(analysis, enabled=True) is True
+    assert gated(analysis, enabled=False) is False
+    assert gated(None, enabled=True) is False
+
+
+# ---- 判定 -----------------------------------------------------------------
+
+
+def test_zero_tradability_fails_the_threshold() -> None:
+    orchestrator = make_orchestrator()
+    assert not orchestrator.passes_profile_filter(make_item("diana", 6.0, tradability=0))
+    assert not orchestrator.passes_profile_filter(make_item("honda", 7.0, tradability=0))
+
+
+def test_tradable_items_keep_their_score() -> None:
+    orchestrator = make_orchestrator()
+    assert orchestrator.passes_profile_filter(make_item("a", 6.5, tradability=1))
+    assert orchestrator.passes_profile_filter(make_item("b", 6.5, tradability=2))
+    assert orchestrator.passes_profile_filter(make_item("c", 6.5, tradability=None))
+
+
+def test_switch_off_restores_old_behavior() -> None:
+    """置 false 即回到「只记录、不拦截」，对照实验用。"""
+    orchestrator = make_orchestrator(gate=False)
+    assert orchestrator.passes_profile_filter(make_item("diana", 6.0, tradability=0))
+
+
+def test_backlog_fill_skips_gated_items() -> None:
+    """补位池不回收被闸门拦下的条目：它不是「差一点没过阈值」。"""
+    orchestrator = make_orchestrator()
+    assert _tradability_gated(orchestrator, make_item("x", 5.8, tradability=0))
+    assert not _tradability_gated(orchestrator, make_item("y", 5.8, tradability=1))
+    assert not _tradability_gated(make_orchestrator(gate=False), make_item("z", 5.8, tradability=0))
+
+
+# ---- 落盘 -----------------------------------------------------------------
+
+
+def test_analysis_log_records_tradability_and_agrees_with_the_gate(tmp_path: Path) -> None:
+    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    items = [
+        make_item("diana", 6.0, tradability=0, evidence="hard"),
+        make_item("real", 6.0, tradability=2, evidence="hard"),
+    ]
+    path = write_analysis_log(
+        items,
+        settings,
+        tmp_path,
+        today="20261213",
+        console=Console(record=True),
+    )
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    by_id = {row["id"]: row for row in rows}
+    # 6.0 过 6.0 的阈值，但 tradability=0 封顶 4.0 → 埋点必须说「没过」。
+    assert by_id["diana"]["tradability"] == 0
+    assert by_id["diana"]["passed"] is False
+    assert by_id["real"]["passed"] is True
+
+
+def test_analysis_log_switch_off_keeps_the_old_verdict(tmp_path: Path) -> None:
+    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    items = [make_item("diana", 6.0, tradability=0)]
+    path = write_analysis_log(
+        items,
+        settings,
+        tmp_path,
+        today="20261213",
+        tradability_gate=False,
+        console=Console(record=True),
+    )
+    row = json.loads(path.read_text(encoding="utf-8").splitlines()[0])
+    assert row["passed"] is True
+
+
+def test_news_pool_keeps_the_three_judgement_fields(tmp_path: Path) -> None:
+    items = [make_item("diana", 6.0, tradability=0, evidence="hard", tags=["拍卖", "奢侈品"])]
+    path = write_news_pool(items, tmp_path, today="2026-12-13", console=Console(record=True))
+    row = json.loads(path.read_text(encoding="utf-8"))["items"][0]
+    assert row["tradability"] == 0
+    assert row["evidence"] == "hard"
+    assert row["tags"] == ["拍卖", "奢侈品"]

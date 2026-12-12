@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from typing import List, Optional
 
+from .tradability import gated
+
 # The three technology groups read as one section with sub-headings rather than
 # as three peers of 财经新闻 and 中国股市.
 TECH_CHILD_IDS = ("tech-news", "ai-hardware", "ai-app")
@@ -246,6 +248,10 @@ async def filter_items_with_cross_group_dedup(
         threshold = _threshold_of(orchestrator, item)
         if threshold is None:
             continue
+        # tradability = 0 不参与补位：它不是「差一点没过阈值」，是「落不到任何
+        # A 股标的」。少了这一条，配额空着时会把刚被闸门拦下的条目又补回来。
+        if _tradability_gated(orchestrator, item):
+            continue
         if _restored_score(item) >= threshold - SPARE_MARGIN:
             below.append(item)
     below.sort(key=_restored_score, reverse=True)
@@ -292,6 +298,13 @@ def _group_name(group, key: str) -> str:
     if isinstance(group, dict):
         return str(group.get("name") or key)
     return key
+
+
+def _tradability_gated(orchestrator, item) -> bool:
+    """这条是否被 tradability 闸门拦下（开关跟着 processing 配置走）。"""
+    enabled = bool(getattr(orchestrator.config.processing, "tradability_gate", True))
+    analysis = item.processing.analysis if item.processing else None
+    return gated(analysis, enabled=enabled)
 
 
 def _threshold_of(orchestrator, item) -> Optional[float]:

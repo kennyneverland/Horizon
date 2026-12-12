@@ -202,9 +202,17 @@ class _SourceCappedOrchestrator(HorizonOrchestrator):
         in_window = sum(row["in_window"] for row in stats.values())
         final = sum(row["kept"] for row in stats.values())
         if stats:
+            # 这行连续三天都是「8 个检索词，召回 40 条，过窗口 40 条，最终 16 条」，
+            # 2026-12-11 的评估报告据此怀疑它是常量而非实测。查下来不是：每个词
+            # 召回上限 RESULTS_PER_QUERY=5、最多留 MOVER_MAX_PER_QUERY=2 条，
+            # 8 个词的天花板就是 40 与 16，数字一样正说明每天都顶到了上限。
+            # 把上限写进同一行，下次不必再从代码反推。
             self.console.print(
                 f"[dim]美股异动筛选：{len(stats)} 个检索词，召回 {recalled} 条，"
-                f"过窗口 {in_window} 条，最终 {final} 条，丢弃 {recalled - final} 条[/dim]"
+                f"过窗口 {in_window} 条，最终 {final} 条，丢弃 {recalled - final} 条"
+                f"（每词召回上限 {RESULTS_PER_QUERY} 条、最多留 {MOVER_MAX_PER_QUERY} 条，"
+                f"故上限为召回 {len(stats) * RESULTS_PER_QUERY} 条 / 留 "
+                f"{len(stats) * MOVER_MAX_PER_QUERY} 条）[/dim]"
             )
         return kept
 

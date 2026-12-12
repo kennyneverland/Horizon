@@ -26,12 +26,35 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from .tradability import capped_score
+
 logger = logging.getLogger(__name__)
 
 # 北京时间。这个文件按「哪一天的早报」命名，不是按 UTC 日期。
 CST = timezone(timedelta(hours=8))
 
 _DAY_FILE_RE = re.compile(r"^(\d{8})\.jsonl$")
+
+
+def _analysis_of(item: Any) -> Any:
+    processing = getattr(item, "processing", None)
+    return getattr(processing, "analysis", None) if processing else None
+
+
+def _tradability_of(item: Any) -> Optional[int]:
+    """模型给的 0/1/2，没给就是 ``None``。落盘要原样记，不能补 0。"""
+    return getattr(_analysis_of(item), "tradability", None)
+
+
+def _evidence_of(item: Any) -> Optional[str]:
+    """hard / planned / rumor。"""
+    return getattr(_analysis_of(item), "evidence", None)
+
+
+def _tags_of(item: Any) -> List[str]:
+    """模型自己写的关键词。与 theme_names 分开：那个是对上题材表的。"""
+    tags = getattr(_analysis_of(item), "tags", None)
+    return [str(tag) for tag in tags] if tags else []
 
 
 def _threshold_of(settings: Any) -> Optional[float]:
@@ -174,6 +197,7 @@ def write_analysis_log(
     # D+1/D+3 才核得动，一条新闻的题材判断对不对往往一个季度才看得出，30 天
     # 连一次完整复盘都不够。改成一年：按 591 条/天、约 290 KB/天算，约 70 MB/年。
     keep_days: Optional[int] = 365,
+    tradability_gate: bool = True,
     console: Any = None,
 ) -> Optional[Path]:
     """Write one JSON line per analysed item, and return the file's path.
@@ -199,8 +223,14 @@ def write_analysis_log(
         threshold = _threshold_of(profile_settings.get(profile))
         score = _score_of(item)
         penalty = _penalty_of(item)
+        tradability = _tradability_of(item)
+        # tradability = 0 的条目分数封顶 4.0，与 passes_profile_filter 同一口径。
+        # 少了这一步，埋点会说「过线」、判定却说「没过」，复盘时两个数对不上。
+        capped = (
+            capped_score(score, tradability) if tradability_gate else score
+        )
         # 与 passes_profile_filter 同一个口径：扣分只排序，不决定去留。
-        restored = None if score is None else score + penalty
+        restored = None if capped is None else capped + penalty
         cleared = restored is not None and (threshold is None or restored >= threshold)
         themes = lookup(item) if lookup else []
         if cleared:
@@ -220,6 +250,9 @@ def write_analysis_log(
                     "penalty": penalty,
                     "threshold": threshold,
                     "passed": cleared,
+                    # 淘汰原因要能复盘：tradability=0 是被闸门拦的，不是分低。
+                    "tradability": tradability,
+                    "evidence": _evidence_of(item),
                     "themes": themes,
                 },
                 ensure_ascii=False,
