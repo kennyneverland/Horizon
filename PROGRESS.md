@@ -4641,3 +4641,46 @@ return 截断。这不是闸错了，是那些用例隐含依赖「今天不是�
 `test_render_snapshots.py` 的 fixture 与逐字快照同步；`test_theme_verify.py` 观察点断言改
 新格式；`test_event_flash.py` 加一条 prompt 断言（「只选境外的事」在，防止改回去）。全量
 pytest 1645 项 0 失败。
+
+### 12-13（排期一）：晚报补上周末闸，早报晚报共用一条判定
+
+用户问「星期天，也就是明天是不是也会发一个晚报」。查下来会——而且比早报那次更隐蔽：
+早报是「照常出报」，晚报是「休市提示」。
+
+**路径。** `scripts/post_market.py` 从来没有周末闸，只有一道休市闸 `_closed()`，判据是
+「东财涨停池当天有没有数」（`session.opened()`）。周日 18:30 准点触发时：
+
+1. 涨停池只答到周五 → `opened()` 返回 False → 判「休市」；
+2. 走 `_publish_closed()`，写一页、**推一条微信**「国内股市今日休市」；
+3. 东财若答不上来（限流、断连），`opened()` 返回 None，按开市处理——更糟：用周五的
+   盘面写一份周日的报。
+
+workflow 那侧也放行：`Check lianban has a page` 步骤发现站点没有周日的页，就问一次
+`session.opened(TARGET)`，判成休市后写 `ok=true, closed=true`，Build 照跑。
+
+**改法。**
+
+- 新增 `src/processing/weekend.py` 的 `weekend_notice(now, *, allow_weekend, noun)`，
+  早报（`src/main.py`）改成薄转发，晚报（`scripts/post_market.py`）用同一个函数、只把
+  称呼换成「晚报」。同一逻辑只留一份实现。
+- `post_market.main()` 在休市闸之前加闸，打印「2026-12-13 是周日，不出晚报：跳过取数、
+  生成与推送」后 `return 0`。**判据是「这份报的日期」（`args.date or 今天`），不是
+  当前墙钟**：周末手动回补周五那一期，`--date` 是周五，照常放行。
+- 新增 `--allow-weekend`，与早报同名同义，只给回补与重跑用；workflow 不传。
+- `.github/workflows/post-market.yml` 的 `Check lianban has a page` 步骤加同一条闸：
+  按 `TARGET` 的星期判，周末直接 `ok=false` 并 `::notice`。不加这一条，脚本虽然不出报，
+  但 `Check the brief was written` 会因为缺页面把 run 标红。
+
+**验证。**
+
+- 本机实测：`python scripts/post_market.py --no-push` → 「2026-12-12 是周六，不出晚报」，
+  退出码 0，不生成 `docs/post-market/`，不触网；`--date 2026-12-13` 同样退出。
+- `tests/test_weekend_gate.py` 加四条：两条纯函数（晚报称呼、早报晚报同一条规则），
+  一条周日 `main()` 短路（`collect` 与 `_publish_closed` 都打桩，断言一个都没被调用），
+  一条 `--allow-weekend` 放行。
+- 全量 pytest 1649 项 0 失败 0 错误。
+
+**过程中的一个副作用，已清掉。** 第一版放行用例没有桩住 `_closed`，它真的跑了网络：
+写了 `docs/post-market/2026-12-13.html`、抓了人气榜写进 `data/renqi/history.jsonl`。
+页面目录删掉、台账 `git checkout` 还原，用例改成把 `_closed`、`collect` 全打桩。
+**验收用例不许触网、不许落盘**——它在断言「会不会出报」，自己却出了一份报。
