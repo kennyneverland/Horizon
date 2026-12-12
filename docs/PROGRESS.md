@@ -5673,3 +5673,33 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 结构原因在这里，不是抓取质量问题。
 
 本轮只改文档，未改代码与数据，未跑全量测试。
+
+## 2026-12-12 深夜（十一）：优化计划定三批，第一批第 1 项已落地
+
+计划写在 `docs/THEME_OPS_MODEL.md` 第九节，排序原则是「先让已经在算的东西每天自动跑起来，
+再动数据新鲜度，最后收口口径与死代码」。本轮执行第一批第 1 项。
+
+### 已改
+
+`scripts/build_theme_streak.py` 接进 `.github/workflows/post-market.yml` 的
+`Record the market history`：
+
+- 在 `morning_eval.py` 之后跑，输入是刚写好的 `data/market_history` 与 `data/zt_pool`；
+- 产物 `data/theme_streak.json` 加进该步的 `$paths` 循环，随同一次提交落盘；
+- 失败只告警不红（事后统计，不该挡住已写好的页面）；
+- 提交信息补「题材连续强度」。
+
+此前这个脚本零引用，产物只能手工生成——12-12 那份就是手工跑的，所以「这条线连炒了几天」
+一直只有测试在算，没有当日基线。
+
+### 验证
+
+- `python scripts/build_theme_streak.py --dry-run`：可用 7 天（窗口 10），连续 ≥1 天 9 个题材，
+  DeepSeek 在列，exit 0。
+- `python scripts/workflow_contract.py`：4 个文件契约一致（新增步骤是子集检查，不影响契约）。
+- `pytest tests/test_workflow_contract.py tests/test_theme_streak.py`：15 项通过。
+
+### 生效条件与未做
+
+下一个交易日 18:30 晚报跑完，`data/theme_streak.json` 会随 `Record the market history` 一起
+提交；在此之前该文件仍是 12-12 手工版。回验接晚报固定块（P0-1 的后半）未做。
