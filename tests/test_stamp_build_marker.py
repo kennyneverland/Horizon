@@ -179,3 +179,17 @@ def test_git_status_asks_for_all_untracked(stamp, tmp_path):
         now=_cst(stamp, 11),
     )
     assert "-uall" in calls[0]
+
+
+def test_saturday_is_skipped_too(stamp, tmp_path):
+    """周六与周日一样不出报（2026-12-12 修：此前只挡周日，周六照发）。"""
+    env = tmp_path / "env"
+    env.write_text("", encoding="utf-8")
+    rc = stamp.main(
+        ["20261212T000000Z", str(env)],
+        root=tmp_path,
+        runner=_runner([]),
+        now=dt.datetime(2026, 12, 12, 9, 30, tzinfo=stamp.CST),
+    )
+    assert rc == 0
+    assert "SUMMARY_SKIPPED=1" in env.read_text(encoding="utf-8")

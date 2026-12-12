@@ -11,11 +11,11 @@ schedule 跨过零点，horizon 按 runner 的 UTC 日期写成 ``2026-12-10-sum
 
 判据仍是「今天该不该出报」，不是「今天的文件在不在」：
 
-- 周日不出报            -> notice + ``SUMMARY_SKIPPED=1``，后续 deploy/长图跳过（绿）
+- 周六、周日不出报      -> notice + ``SUMMARY_SKIPPED=1``，后续 deploy/长图跳过（绿）
 - 该出报却没写出文件     -> 红（早报没出来，读者收不到，不能绿）
 - 文件在但一个都没打上   -> 红（front matter 不是 ``---`` 开头，产物坏了）
 
-周日按 Asia/Shanghai 的 weekday 判；market_calendar 的表只收落在周一到周五的
+周末（周六、周日）按 Asia/Shanghai 的 weekday 判；market_calendar 的表只收落在周一到周五的
 休市日，周末不进表，所以那里给不出「今天是周日」这个答案。
 
 只给本次写出的文件打标，不碰历史 summary：否则 checkout 里任何一份没打过标
@@ -70,8 +70,9 @@ def main(
     now = now or datetime.now(CST)
     posts = sorted(root.glob(f"*{SUFFIX}"))
 
-    if now.date().isoweekday() == 7:
-        print(f"::notice::{now:%Y-%m-%d} 是周日，不出报：跳过 build 标记、部署与长图")
+    if now.date().isoweekday() >= 6:
+        which = "周六" if now.date().isoweekday() == 6 else "周日"
+        print(f"::notice::{now:%Y-%m-%d} 是{which}，不出报：跳过 build 标记、部署与长图")
         with open(env_path, "a", encoding="utf-8") as fh:
             fh.write("SUMMARY_SKIPPED=1\n")
         return 0

@@ -331,6 +331,26 @@ def _hours_argument(value: str) -> int:
         raise argparse.ArgumentTypeError(f"invalid int value: {value!r}") from exc
 
 
+def _now_cst():
+    """北京时间的「现在」。单列一个函数，测试可以换成固定日期。
+
+    闸按当天日期判，测试若跟着跑就会在周六日红——那是把运行日历混进了用例。
+    """
+    return datetime.now(timezone(timedelta(hours=8)))
+
+
+def _weekend_notice(now, *, allow_weekend: bool) -> str:
+    """周末不出报时返回一句提示，否则返回空串。
+
+    2026-12-12 加。此前只有 workflow 收尾的 stamp_build_marker 判周日，而文字版
+    推送在 ``uv run horizon`` 里就发出去了，收尾闸根本管不到——12-12 周六 09:46
+    的早报就是这样发出去的。闸挪到这里：生成与推送都还没开始。
+    """
+    if allow_weekend or now.isoweekday() < 6:
+        return ""
+    return f"{now:%Y-%m-%d} 是{'周六' if now.isoweekday() == 6 else '周日'}，不出报"
+
+
 def main():
     """Main CLI entry point."""
     configure_logging(console)
@@ -339,11 +359,23 @@ def main():
 
     parser = argparse.ArgumentParser(description="Horizon - AI-Driven Information Aggregation System")
     parser.add_argument("--hours", type=_hours_argument, help="Force fetch from last N hours")
+    parser.add_argument(
+        "--allow-weekend",
+        action="store_true",
+        help="周六、周日也出报：只给回补与重跑用，定时任务不要带",
+    )
     add_data_dir_arguments(parser)
     add_log_level_argument(parser)
     args = parser.parse_args()
 
     configure_logging(console, level=args.log_level)
+
+    # 周末不出报：周六、周日都不跑。回补与重跑带 --allow-weekend 放行，与「手动
+    # dispatch 一律放行」的口径一致——一刀切挡掉会把回补和重跑也挡住。
+    notice = _weekend_notice(_now_cst(), allow_weekend=args.allow_weekend)
+    if notice:
+        console.print(f"[yellow]{icons['warning']} {notice}：跳过抓取、生成与推送[/yellow]")
+        return 0
 
     try:
         # Load environment variables from .env file

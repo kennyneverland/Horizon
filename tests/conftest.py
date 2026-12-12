@@ -77,3 +77,21 @@ def isolate_member_cache(tmp_path, monkeypatch):
     cache = tmp_path / "member_profiles"
     monkeypatch.setattr(ashare_themes, "MEMBERS_CACHE_DIR", cache)
     monkeypatch.setattr(member_profile, "CACHE_DIR", cache)
+
+
+@pytest.fixture(autouse=True)
+def _fixed_weekday_clock(monkeypatch):
+    """把 horizon 入口的「现在」钉在工作日。
+
+    周末不出报的闸按当天日期判；用例不该跟着运行日历红绿——2026-12-12 是周六，
+    闸一上线就有 7 个 CLI 用例被它提前 return 截断。周末分支由
+    ``test_weekend_gate.py`` 直接测 ``_weekend_notice``，不依赖这里。
+    """
+    import datetime as _dt
+
+    from src import main as _main
+
+    cst = _dt.timezone(_dt.timedelta(hours=8))
+    monkeypatch.setattr(
+        _main, "_now_cst", lambda: _dt.datetime(2026, 12, 11, 9, 30, tzinfo=cst)
+    )

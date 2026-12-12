@@ -4566,3 +4566,36 @@ miss（没兑现）——那是判定逻辑变更，且台账只存个股名、�
 
 测试加 `test_name_aligned_maps_virtual_human_to_same_line`（依赖当期题材库名单，改名时会红，
 属预期）。全量 pytest 1640 项 0 失败。
+
+
+### 12-12（排期一）：周末不出报——闸挪到 horizon 入口
+
+**现象**：12-12 周六 09:46 收到早报推送。文档三处写死「12-12 是周六，无早晚报」
+（`TODO_2026-12-11.md`、`STATUS_2026-12-10_resonance_v2.md`），口径清楚，实现没跟上。
+
+**根因两条**：
+
+1. `scripts/stamp_build_marker.py` 判的是 `isoweekday() == 7`——只挡周日，周六不在里面。
+2. 更要紧的是位置：那道闸在收尾阶段，设的 `SUMMARY_SKIPPED=1` 只作用于「Deploy to
+   GitHub Pages」与「Push long image」两步。文字版推送在 `uv run horizon --hours 24`
+   里就发出去了（workflow 注释自己写着「文字版推送在 Python 里」），所以把周六补进
+   stamp 也挡不住推送。
+
+**改法**：
+
+- `src/main.py` 加主闸：解析完参数、进入生成之前判 `_weekend_notice(_now_cst())`，
+  周六周日直接打一行提示并 `return 0`（进程退出码 0，workflow 绿）。新增
+  `--allow-weekend` 放行回补与重跑——workflow 注释强调「手动 dispatch 一律放行」，
+  一刀切会把回补也挡掉。
+- `_now_cst()` 单列成函数：闸按当天日期判，用例不该跟着运行日历红绿。
+  `tests/conftest.py` 加 autouse fixture 把它钉在 2026-12-11（工作日）。
+- `scripts/stamp_build_marker.py` 的第二道闸从 `== 7` 改成 `>= 6`，notice 文案按
+  周六/周日分别打，docstring 同步。
+- 测试：`tests/test_weekend_gate.py`（工作日放行、周六日拦下、`--allow-weekend` 放行）；
+  `test_stamp_build_marker.py` 加 `test_saturday_is_skipped_too`。
+
+**踩到的坑**：主闸一上线，7 个既有 CLI 用例当场红——它们调 `main()` 时被闸提前
+return 截断。这不是闸错了，是那些用例隐含依赖「今天不是周末」。用 conftest 固定时钟
+解决，而不是把闸改回去。
+
+全量 pytest 1644 项 0 失败。
