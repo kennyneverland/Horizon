@@ -4870,3 +4870,35 @@ profile 分布、被拦条目的原始分分布（出现 9 分被拦要单独看
 
 完整意见与逐条处置见 `docs/AUDIT_2026-12-12_tradability_crosscheck.md`；待验收项登记在
 `TODO_2026-12-11.md` 第 8.5 节。
+
+## 2026-12-12 夜：查「次日盘面校验未搭」时发现闸门十天没拦过任何一条
+
+问的是次日盘面硬校验要做什么，先盘点现有数据，结果卡在上游：`data/analysis/*.jsonl`
+11 个文件（12-01~12-12）逐日统计，被拦条目 G 全是 0，H、T 也跟着全是 0。
+
+三个事实：
+
+1. **埋点里没有 tradability 字段。** 11 个文件每行只有 11 个键：`date` `id` `passed`
+   `penalty` `profile` `score` `source` `themes` `threshold` `title` `url`。
+   `tradability`、`gated`、`score_gated`、`evidence` 一个都没有。当前代码
+   （`analysis_log.py`）会写这些键，所以这批文件不是当前代码产出的。
+2. **提示词里没有 tradability。** `src/models.py:82` 定义了
+   `tradability: Optional[int] = Field(default=None, ge=0, le=2)`，但七个 profile 的
+   `analysis.md` 全都没有要求模型输出这个字段。模型不被告知，就不会给，字段恒为
+   `None`。
+3. **闸门的判定条件是 `tradability == 0`。** `None` 不满足，`gated_now` 永远 False。
+   也就是说：闸门自上线以来，在真实运行里一条都没拦到——不是「拦得少」，是「没动过」。
+
+所以「次日盘面硬校验未搭」这句话不准确：现在没有对象可校验，一条被拦条目都没有。交叉
+校验的 T、H 同理，两个数恒为 0 不是信号失效，是没有输入。
+
+要动手的顺序（上游到下游）：
+
+1. 在七个 `analysis.md` 里加 `tradability` 的产出要求：0／1／2 的定义、必答、缺省时
+   怎么处理。这一步会真正开始拦截，改之前要确认。
+2. 跑一次带新代码的出报或回放，确认 `data/analysis` 里出现 `tradability` 非 None 且
+   G > 0，同时确认 `gated`／`score_gated`／`evidence` 落盘。
+3. 有了被拦样本，才谈 G / H / T 的分布，再搭次日盘面校验。
+
+另需确认：CI 上跑的代码版本。12-12 12:09 落盘的那份产物不含新字段，而 main 上
+`write_analysis_log` 早已写这些键，两者对不上，得查清是归档环节还是运行版本的问题。
