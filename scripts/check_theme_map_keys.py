@@ -9,7 +9,9 @@
 判据（三条，逐条硬判）：
   1. map 的键在 pool.json 题材表里            -> 正常；
   2. 不在，但 alias 指向 pool.json 里的名字    -> 叫法差异（机场 -> 航空机场），正常；
-  3. 其余必须在 width_note.cover 标 tier=suspended -> 否则报错。
+  3. 其余必须在 width_note.cover 标 tier=suspended 或 insufficient -> 否则报错。
+     两档都不进主读数：suspended 是已下线，insufficient 是 lianban 侧样本不足
+     （含根本没有这个叫法）。前者靠名字解析续命，后者只能当板块口径的旁证。
 另外校验 alias 表自身：目标不能为空、不能指向自己、必须在 pool.json 里。
 
     python scripts/check_theme_map_keys.py
@@ -54,7 +56,7 @@ def audit(map_path=None, pool_path=None):
             )
             continue
         rows.append(
-            {"theme": theme, "tier": tier, "ok": tier == "suspended",
+            {"theme": theme, "tier": tier, "ok": tier in ("suspended", "insufficient"),
              "via": None, "target": target}
         )
     return rows, names, alias
@@ -85,9 +87,9 @@ def main(argv=None) -> int:
                 if r["ok"] and r["via"] == "alias":
                     mark = f"OK  alias -> {r['target']}"
                 elif r["ok"]:
-                    mark = "OK  已标 suspended"
+                    mark = f"OK  已标 {r['tier']}"
                 else:
-                    mark = "!! 未标 suspended"
+                    mark = "!! 未标 suspended/insufficient"
                 print(f"  {r['theme']:<14} tier={r['tier'] or '(空)':<12} {mark}")
         else:
             print("OK: map 全部键都在题材池里")
@@ -101,7 +103,7 @@ def main(argv=None) -> int:
     if bad:
         print(f"\n{len(bad)} 个 map 键既不在题材池、也没有 alias、也没标 suspended，"
               f"会静默进次日校验：{[r['theme'] for r in bad]}")
-        print("请在 width_note.cover.<题材>.tier 补 suspended 并写明下线原因，"
+        print("请在 width_note.cover.<题材>.tier 补 suspended/insufficient 并写明原因，"
               "或在 alias 里补当期叫法。")
     if bad or bad_alias:
         return 1

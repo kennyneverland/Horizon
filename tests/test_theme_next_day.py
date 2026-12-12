@@ -84,6 +84,39 @@ class TestResolveMembers:
         assert r["note"] == "题材名为空"
 
 
+    def test_alias_then_map_second_lookup(self):
+        """原名没有映射、归一名有映射时，走归一名对应的板块口径。
+
+        「算力」在 map 里没有条目，alias 把它归一到「算力概念」，
+        而「算力概念」有映射。这样不必为历史叫法再写一条 map 条目——
+        同一概念两个 key 迟早对不上。
+        """
+        r = tnd.resolve_members(
+            "算力",
+            concepts={"东数西算(算力)": _members(["600001", "600002", "600003"])},
+            theme_map={"算力概念": "东数西算(算力)"},
+            alias={"算力": "算力概念"},
+            pool={"算力概念": _members(["600001", "600002"])},
+        )
+        assert r["source"] == "ths"
+        assert r["concept"] == "东数西算(算力)"
+        assert r["board_members"] == 3
+        assert r["lianban_members"] == 2
+        assert r["ratio"] == 1.5
+
+    def test_original_name_mapping_wins_over_alias(self):
+        """原名有映射时，不被归一名的映射覆盖。"""
+        r = tnd.resolve_members(
+            "机场",
+            concepts={"机场": _members(["600001"]), "航空机场": _members(["600002"])},
+            theme_map={"机场": "机场", "航空机场": "航空机场"},
+            alias={"机场": "航空机场"},
+            pool={"航空机场": _members(["600001", "600002"])},
+        )
+        assert r["concept"] == "机场"
+        assert r["board_members"] == 1
+
+
 class TestCheckOne:
     def _resolved_ths(self):
         return tnd.resolve_members("数字经济(量子科技)", **_resolved())

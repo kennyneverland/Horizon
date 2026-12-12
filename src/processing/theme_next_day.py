@@ -132,7 +132,10 @@ def resolve_members(
     ``concepts`` 是 ``ths_concept_members.json`` 的 ``concepts`` 段（概念名 -> 成员块），
     不是整份文档——传整份文档会在这里静默取不到任何概念。
 
-    1. ``ths``：``theme_map`` 解析到同花顺概念，且概念在成员表里（最准，有独立成分）；
+    1. ``ths``：``theme_map`` 解析到同花顺概念，且概念在成员表里（最准，有独立成分）。
+       原名查不到映射时，用 ``alias`` 归一后的名字再查一次——「算力」这类历史叫法
+       归一到「算力概念」后就有映射了，不必为它再写一条 map 条目（同一概念两个 key
+       迟早对不上）；
     2. ``pool``：``alias`` 归一到题材池当期叫法，或去括号／后缀后与池内名字精确相等；
     3. ``unresolved``：都不命中，返回空集合，**不猜**。
 
@@ -161,13 +164,14 @@ def resolve_members(
     amap = alias or {}
     ptable = pool or {}
 
-    concept = tmap.get(name)
+    key = amap.get(name, name)
+    # 原名优先：map 里已有该叫法的映射时，不拿归一名去覆盖它
+    concept = tmap.get(name) or tmap.get(key)
     if concept and concept in members:
         codes = _codes(members.get(concept))
         if codes:
             out.update(source=SOURCE_THS, concept=concept, codes=codes,
                        board_members=len(codes))
-            key = amap.get(name, name)
             if key in ptable:
                 lb = len(_codes(ptable.get(key)))
                 out["pool_key"] = key
@@ -177,7 +181,6 @@ def resolve_members(
             return out
         out["note"] = f"概念「{concept}」在成员表里但没有代码"
 
-    key = amap.get(name, name)
     if key in ptable:
         codes = _codes(ptable.get(key))
         if codes:
