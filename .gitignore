@@ -50,7 +50,8 @@ data/wechat_session.json
 account.session
 data/fundamentals/
 data/priority_themes.json
-data/theme_streak.json
+# data/theme_streak.json 自 2026-12-13 起入库：post-market.yml 的 $paths 要提交它，
+# 被 ignore 会让 `git add $paths` 整步失败（该步 continue-on-error，失败是静默的）。
 # 本地跑任务的临时产物，不入库；CI 用显式 git add $paths，但手动 add -A 会把它带进去。
 outputs/
 

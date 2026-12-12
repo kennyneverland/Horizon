@@ -1,0 +1,772 @@
+{
+ "date": "2026-12-11",
+ "window": 10,
+ "days_available": 7,
+ "enough_history": true,
+ "params": {
+  "min_limit_up": 2,
+  "min_share_pct": 5.0,
+  "min_days": 1,
+  "c_min_rate_pct": 10.0,
+  "c_min_limit_up": 8,
+  "e_resonance": 2.0,
+  "z_resonance": 2.0
+ },
+ "day_totals": [
+  {
+   "date": "2026-12-03",
+   "classified": 88,
+   "limit_up": 88
+  },
+  {
+   "date": "2026-12-04",
+   "classified": 37,
+   "limit_up": 37
+  },
+  {
+   "date": "2026-12-07",
+   "classified": 46,
+   "limit_up": 51
+  },
+  {
+   "date": "2026-12-08",
+   "classified": 92,
+   "limit_up": 108
+  },
+  {
+   "date": "2026-12-09",
+   "classified": 53,
+   "limit_up": 53
+  },
+  {
+   "date": "2026-12-10",
+   "classified": 59,
+   "limit_up": 59
+  },
+  {
+   "date": "2026-12-11",
+   "classified": 49,
+   "limit_up": 57
+  }
+ ],
+ "streaks": [
+  {
+   "key": "concept:乳业",
+   "name": "乳业",
+   "days": 2,
+   "caliber": "concept",
+   "level": "watch",
+   "concept": "乳业",
+   "concept_members": 36,
+   "latest_limit_up": 4,
+   "latest_share_pct": 7.0,
+   "latest_share_comparable": true,
+   "latest_market_total": 57,
+   "latest_classified_total": 57,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": 11.11,
+   "m_delta": 2.0,
+   "m_vs_peak5": 1.0,
+   "head_lost": 0,
+   "head_turnover_vs_5d": null,
+   "latest_tape": {
+    "boards_max": null,
+    "boards_dist": null,
+    "head_turnover": null,
+    "tail_turnover": null,
+    "head_amount": null,
+    "open_times_mean": null,
+    "first_seal_median": null,
+    "seal_ratio_mean": null,
+    "head_amount_share": null,
+    "broken_ratio": null,
+    "tail_head_ratio": null,
+    "head_names": null
+   },
+   "latest_tape_note": "",
+   "gap_to_resonance": 0.0,
+   "latest_board_pct": 2.72,
+   "latest_board_pct_rel": 2.76,
+   "latest_net": -1.87,
+   "peak_share_pct": 7.0,
+   "peak_in_concept_rate": 11.11,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-10",
+     "limit_up": 2,
+     "share_pct": 3.4,
+     "in_concept_rate": 5.56,
+     "level": "watch",
+     "board_pct": 4.13,
+     "board_pct_rel": 2.73,
+     "net": 4.61
+    },
+    {
+     "date": "2026-12-11",
+     "limit_up": 4,
+     "share_pct": 7.0,
+     "in_concept_rate": 11.11,
+     "level": "watch",
+     "board_pct": 2.72,
+     "board_pct_rel": 2.76,
+     "net": -1.87
+    }
+   ]
+  },
+  {
+   "key": "机器人",
+   "name": "机器人概念",
+   "days": 5,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 6,
+   "latest_share_pct": 12.2,
+   "latest_share_comparable": true,
+   "latest_market_total": 57,
+   "latest_classified_total": 49,
+   "latest_wide_concept": "人形机器人",
+   "latest_wide_concept_members": 502,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": -0.22,
+   "latest_board_pct_rel": -0.18,
+   "latest_net": -96.93,
+   "peak_share_pct": 26.4,
+   "flow_conflict_days": [
+    "2026-12-07",
+    "2026-12-10",
+    "2026-12-11"
+   ],
+   "series": [
+    {
+     "date": "2026-12-07",
+     "limit_up": 7,
+     "share_pct": 15.2,
+     "in_concept_rate": null,
+     "board_pct": -2.33,
+     "board_pct_rel": -0.8,
+     "net": -117.07
+    },
+    {
+     "date": "2026-12-08",
+     "limit_up": 23,
+     "share_pct": 25.0,
+     "in_concept_rate": null,
+     "board_pct": 3.97,
+     "board_pct_rel": 0.61,
+     "net": 139.98
+    },
+    {
+     "date": "2026-12-09",
+     "limit_up": 14,
+     "share_pct": 26.4,
+     "in_concept_rate": null,
+     "board_pct": -0.69,
+     "board_pct_rel": 0.49,
+     "net": -139.57
+    },
+    {
+     "date": "2026-12-10",
+     "limit_up": 6,
+     "share_pct": 10.2,
+     "in_concept_rate": null,
+     "board_pct": 1.18,
+     "board_pct_rel": -0.22,
+     "net": -39.71
+    },
+    {
+     "date": "2026-12-11",
+     "limit_up": 6,
+     "share_pct": 12.2,
+     "in_concept_rate": null,
+     "board_pct": -0.22,
+     "board_pct_rel": -0.18,
+     "net": -96.93
+    }
+   ]
+  },
+  {
+   "key": "食品饮料",
+   "name": "食品饮料",
+   "days": 2,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 4,
+   "latest_share_pct": 8.2,
+   "latest_share_comparable": true,
+   "latest_market_total": 57,
+   "latest_classified_total": 49,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": null,
+   "latest_board_pct_rel": null,
+   "latest_net": null,
+   "peak_share_pct": 8.2,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-10",
+     "limit_up": 3,
+     "share_pct": 5.1,
+     "in_concept_rate": null,
+     "board_pct": null,
+     "board_pct_rel": null,
+     "net": null
+    },
+    {
+     "date": "2026-12-11",
+     "limit_up": 4,
+     "share_pct": 8.2,
+     "in_concept_rate": null,
+     "board_pct": null,
+     "board_pct_rel": null,
+     "net": null
+    }
+   ]
+  },
+  {
+   "key": "农业",
+   "name": "农业",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 5,
+   "latest_share_pct": 10.2,
+   "latest_share_comparable": true,
+   "latest_market_total": 57,
+   "latest_classified_total": 49,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": 1.27,
+   "latest_board_pct_rel": 1.31,
+   "latest_net": 2.29,
+   "peak_share_pct": 10.2,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-11",
+     "limit_up": 5,
+     "share_pct": 10.2,
+     "in_concept_rate": null,
+     "board_pct": 1.27,
+     "board_pct_rel": 1.31,
+     "net": 2.29
+    }
+   ]
+  },
+  {
+   "key": "零售",
+   "name": "零售",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 3,
+   "latest_share_pct": 6.1,
+   "latest_share_comparable": true,
+   "latest_market_total": 57,
+   "latest_classified_total": 49,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": 0.46,
+   "latest_board_pct_rel": 0.5,
+   "latest_net": -0.04,
+   "peak_share_pct": 6.1,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-11",
+     "limit_up": 3,
+     "share_pct": 6.1,
+     "in_concept_rate": null,
+     "board_pct": 0.46,
+     "board_pct_rel": 0.5,
+     "net": -0.04
+    }
+   ]
+  },
+  {
+   "key": "烟草制品",
+   "name": "烟草制品",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 3,
+   "latest_share_pct": 6.1,
+   "latest_share_comparable": true,
+   "latest_market_total": 57,
+   "latest_classified_total": 49,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": 1.76,
+   "latest_board_pct_rel": 1.8,
+   "latest_net": 0.73,
+   "peak_share_pct": 6.1,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-11",
+     "limit_up": 3,
+     "share_pct": 6.1,
+     "in_concept_rate": null,
+     "board_pct": 1.76,
+     "board_pct_rel": 1.8,
+     "net": 0.73
+    }
+   ]
+  },
+  {
+   "key": "人工智能",
+   "name": "人工智能(DeepSeek)",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 6,
+   "latest_share_pct": 12.2,
+   "latest_share_comparable": true,
+   "latest_market_total": 57,
+   "latest_classified_total": 49,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": -0.23,
+   "latest_board_pct_rel": -0.19,
+   "latest_net": -147.24,
+   "peak_share_pct": 12.2,
+   "flow_conflict_days": [
+    "2026-12-11"
+   ],
+   "series": [
+    {
+     "date": "2026-12-11",
+     "limit_up": 6,
+     "share_pct": 12.2,
+     "in_concept_rate": null,
+     "board_pct": -0.23,
+     "board_pct_rel": -0.19,
+     "net": -147.24
+    }
+   ]
+  },
+  {
+   "key": "热力",
+   "name": "热力",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 3,
+   "latest_share_pct": 6.1,
+   "latest_share_comparable": true,
+   "latest_market_total": 57,
+   "latest_classified_total": 49,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": null,
+   "latest_board_pct_rel": null,
+   "latest_net": null,
+   "peak_share_pct": 6.1,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-11",
+     "limit_up": 3,
+     "share_pct": 6.1,
+     "in_concept_rate": null,
+     "board_pct": null,
+     "board_pct_rel": null,
+     "net": null
+    }
+   ]
+  },
+  {
+   "key": "养老",
+   "name": "养老概念",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 3,
+   "latest_share_pct": 6.1,
+   "latest_share_comparable": true,
+   "latest_market_total": 57,
+   "latest_classified_total": 49,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": 0.5,
+   "latest_board_pct_rel": 0.54,
+   "latest_net": -32.26,
+   "peak_share_pct": 6.1,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-11",
+     "limit_up": 3,
+     "share_pct": 6.1,
+     "in_concept_rate": null,
+     "board_pct": 0.5,
+     "board_pct_rel": 0.54,
+     "net": -32.26
+    }
+   ]
+  }
+ ],
+ "shadow_v3": [
+  {
+   "key": "v3:乳业",
+   "name": "乳业",
+   "concept": "乳业",
+   "concept_members": 36,
+   "wide": false,
+   "days_v3": 1,
+   "level_v3": "resonance",
+   "latest_m": 4,
+   "latest_enr": 10.637,
+   "latest_z": 5.96,
+   "latest_level_v2": "watch",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-11",
+     "m": 4,
+     "enr": 10.637,
+     "z": 5.96,
+     "level_v2": "watch",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:冰雪产业",
+   "name": "冰雪产业",
+   "concept": "冰雪产业",
+   "concept_members": 63,
+   "wide": false,
+   "days_v3": 3,
+   "level_v3": "resonance",
+   "latest_m": 3,
+   "latest_enr": 4.559,
+   "latest_z": 2.92,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-09",
+     "m": 3,
+     "enr": 4.903,
+     "z": 3.09,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-10",
+     "m": 4,
+     "enr": 5.872,
+     "z": 4.07,
+     "level_v2": "watch",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-11",
+     "m": 3,
+     "enr": 4.559,
+     "z": 2.92,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:ChatGPT概念",
+   "name": "ChatGPT概念",
+   "concept": "ChatGPT概念",
+   "concept_members": 140,
+   "wide": false,
+   "days_v3": 2,
+   "level_v3": "resonance",
+   "latest_m": 6,
+   "latest_enr": 4.103,
+   "latest_z": 3.82,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-10",
+     "m": 4,
+     "enr": 2.643,
+     "z": 2.06,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-11",
+     "m": 6,
+     "enr": 4.103,
+     "z": 3.82,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:电力",
+   "name": "电力",
+   "concept": "电力",
+   "concept_members": 110,
+   "wide": false,
+   "days_v3": 1,
+   "level_v3": "resonance",
+   "latest_m": 4,
+   "latest_enr": 3.481,
+   "latest_z": 2.7,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-11",
+     "m": 4,
+     "enr": 3.481,
+     "z": 2.7,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:农林牧渔",
+   "name": "农林牧渔",
+   "concept": "农林牧渔",
+   "concept_members": 169,
+   "wide": true,
+   "days_v3": 4,
+   "level_v3": "resonance",
+   "latest_m": 6,
+   "latest_enr": 3.399,
+   "latest_z": 3.25,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-08",
+     "m": 7,
+     "enr": 2.093,
+     "z": 2.05,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-09",
+     "m": 3,
+     "enr": 1.828,
+     "z": 1.08,
+     "level_v2": "none",
+     "level_v3": "watch"
+    },
+    {
+     "date": "2026-12-10",
+     "m": 3,
+     "enr": 1.642,
+     "z": 0.89,
+     "level_v2": "none",
+     "level_v3": "watch"
+    },
+    {
+     "date": "2026-12-11",
+     "m": 6,
+     "enr": 3.399,
+     "z": 3.25,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:量子科技",
+   "name": "量子科技",
+   "concept": "量子科技",
+   "concept_members": 117,
+   "wide": false,
+   "days_v3": 7,
+   "level_v3": "resonance",
+   "latest_m": 4,
+   "latest_enr": 3.273,
+   "latest_z": 2.55,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-03",
+     "m": 16,
+     "enr": 8.48,
+     "z": 10.47,
+     "level_v2": "resonance",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-04",
+     "m": 12,
+     "enr": 15.127,
+     "z": 12.76,
+     "level_v2": "resonance",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-07",
+     "m": 6,
+     "enr": 5.487,
+     "z": 4.77,
+     "level_v2": "watch",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-08",
+     "m": 6,
+     "enr": 2.591,
+     "z": 2.47,
+     "level_v2": "watch",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-09",
+     "m": 12,
+     "enr": 10.56,
+     "z": 10.35,
+     "level_v2": "resonance",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-10",
+     "m": 6,
+     "enr": 4.743,
+     "z": 4.28,
+     "level_v2": "watch",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-11",
+     "m": 4,
+     "enr": 3.273,
+     "z": 2.55,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:旅游概念",
+   "name": "旅游概念",
+   "concept": "旅游概念",
+   "concept_members": 146,
+   "wide": false,
+   "days_v3": 3,
+   "level_v3": "resonance",
+   "latest_m": 4,
+   "latest_enr": 2.623,
+   "latest_z": 2.04,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-09",
+     "m": 4,
+     "enr": 2.821,
+     "z": 2.21,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-10",
+     "m": 7,
+     "enr": 4.435,
+     "z": 4.4,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-11",
+     "m": 4,
+     "enr": 2.623,
+     "z": 2.04,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:云计算",
+   "name": "云计算",
+   "concept": "云计算",
+   "concept_members": 221,
+   "wide": true,
+   "days_v3": 2,
+   "level_v3": "watch",
+   "latest_m": 5,
+   "latest_enr": 2.166,
+   "latest_z": 1.82,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-10",
+     "m": 9,
+     "enr": 3.767,
+     "z": 4.39,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-11",
+     "m": 5,
+     "enr": 2.166,
+     "z": 1.82,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:DeepSeek概念",
+   "name": "DeepSeek概念",
+   "concept": "DeepSeek概念",
+   "concept_members": 760,
+   "wide": true,
+   "days_v3": 1,
+   "level_v3": "watch",
+   "latest_m": 12,
+   "latest_enr": 1.512,
+   "latest_z": 1.56,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-11",
+     "m": 12,
+     "enr": 1.512,
+     "z": 1.56,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  }
+ ]
+}
