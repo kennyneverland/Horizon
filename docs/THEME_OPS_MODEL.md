@@ -954,3 +954,7 @@ CI 网络下压测访客账号（连续跑几天看成功率、是否被限）�
 不需要。接着按原顺序：第 6 项（隔日回验接线）→ 第四批 11–14、16 → 第三批 7–10。
 
 **第四批第 11 项已于 12-13 落地**：`scripts/check_us_movers_map.py` 为只读校验，接在 `post-market.yml` 热榜之后（不写数据、退出码恒 0、不改变当日输出）。当前基线：309 个美股代码 → 152 个题材名，对 `pool.json` 759 个题材命中 152/152。失效时脚本打印题材名与引用它的美股代码并打 `::warning::`，只报不改；`--strict` 才返回非 0，留给人工排查。第 12 项（随池更新并写回）未动，仍待做。
+
+**第四批第 16 项已于 12-13 落地**：`scripts/build_theme_name_crosswalk.py` 产出 `data/theme_name_crosswalk.json`（61,380 字节）。三源命名条数：连板网 759、同花顺 480（行业 90 + 概念 390）、东财 340（`log/industry_em.json` 的 `em` 字段按 `-` 拆成各级后去重）。跨源字面同名 454 对、包含关系 196 对（长度差 ≤3），三源各自独有 384 / 184 / 214。表只做名称层对照，归属证据仍看 `industry_theme_map.json` 与 `theme_crosswalk.json`，不在本表重算。
+
+**同时更正一处文档与实现的偏差（P1）**：第 15 项写的 `industry_em.json` 不在 `data/`，实际在 `log/industry_em.json`（结构 `{代码: {em, csrc}}`，24,909 只），`industry_theme_map.json` 的 `sources.industry` 也指向 `log\industry_em.json`。第 15 项重抓时应按此路径，别去 `data/` 找。
