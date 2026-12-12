@@ -26,6 +26,24 @@ jobs:
         with:
           python-version: "3.12"
 
+      # 对照表算的是「同一只票在题材池与同花顺概念两边重复出现」，底座是
+      # data/stock_concepts.json.gz.b64（个股 → 概念索引）。这份索引由晚报每天
+      # --save-concepts 写入 actions/cache，从不入仓库，所以仓库里那份是「最后一次
+      # 有人手动跑」的版本（2026-12-12 核对：停在 12-04）。不恢复缓存的话，每月
+      # 重建出来的对照表永远基于一份几天前甚至几周前的索引，池子变了也看不出来。
+      # 恢复最新一次晚报的缓存即可；没有缓存就退回仓库副本，行为与改前一致。
+      - name: Restore the concept index
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/stock_concepts.json.gz.b64
+            data/stock_concepts.json.gz.b64.p2
+            data/stock_concepts.json.gz.b64.p3
+            data/stock_concepts.json.gz.b64.p4
+          key: stock-concepts-crosswalk-${{ github.run_id }}
+          restore-keys: |
+            stock-concepts-
+
       - name: Last Sunday guard
         id: guard
         run: |
