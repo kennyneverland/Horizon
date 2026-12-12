@@ -79,10 +79,11 @@ def test_render_marks_three_states():
     block = next_day.render_matrix(result)
     # 2026-12-08 起行内不再挂三态标签：读者不再看到满屏〔今日无相关新闻〕
     assert "〔" not in block
-    # 三态集中到观察点：利好与利空各列一组，中性那条只进分母
-    assert "**观察点** 利好 光刻机（胶）；利空 芯片。" in block
-    assert "3 条线中 1 条有利好、1 条有利空" in block
-    # 没有票可列时不写「共覆盖 0 只」这句废话
+    # 三态集中到消息面：利好与利空各一行，只写题材与新闻要点
+    assert "**今日有利好新闻**：1 个题材（光刻机（胶）" in block
+    assert "**今日有利空新闻**：1 个题材（芯片" in block
+    assert "详细信息请下滑阅读新闻正文。" in block
+    # 不再按个股分组，也不再有「共覆盖 N 只」这句统计
     assert "共覆盖" not in block
 
 

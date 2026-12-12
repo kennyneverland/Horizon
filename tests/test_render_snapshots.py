@@ -52,7 +52,7 @@ RESULT = {
             "signal": "板块内出现第二只涨停股形成合力",
             "stocks": ["华升股份", "真视通"],
             "tags": ["", ""],
-            "early": "待盘中验证",
+            "early": "",
             "early_names": [],
             "roles": ["补涨"],
             "matched": ["液冷"],
@@ -65,7 +65,7 @@ RESULT = {
             "signal": "放量站上20日线且板块净流入转正",
             "stocks": ["当升科技"],
             "tags": [""],
-            "early": "待盘中验证",
+            "early": "",
             "early_names": [],
             "roles": [],
             "matched": [],
@@ -88,13 +88,11 @@ EXPECTED = """### 今日建议关注题材
 **活跃：**
 - **液冷服务器** · （液冷）
   重点观察：板块内出现第二只涨停股形成合力
-  早盘动向：待盘中验证
   另可关注：华升股份（活跃补涨）、真视通
 
 **蓄势：**（蓄势池，非今日热点候选）
 - **固态电池**
   重点观察：放量站上20日线且板块净流入转正
-  早盘动向：待盘中验证
   另可关注：当升科技
 """
 
@@ -184,10 +182,15 @@ def test_watch_note_groups_stocks_by_state():
         ]
     }
     out = next_day.render_matrix(result)
-    assert "**观察点** 利好 波长光电、迈赫股份（机器人概念）；利空 电科网安（通信）。" in out
-    assert "3 条线中 1 条有利好、1 条有利空，共覆盖 4 只关注票。" in out
-    # 中性那条不进正文，只在统计句里以分母出现
-    assert "平高电气（电网概念）" not in out.split("**观察点**")[1]
+    assert "**今日有利好新闻**：1 个题材（机器人概念）" in out
+    assert "**今日有利空新闻**：1 个题材（通信）" in out
+    assert "详细信息请下滑阅读新闻正文。" in out
+    # 个股不进这一块：票名在正文各块里已经有，这里只讲哪条线有事
+    tail = out.split("今日有利好新闻")[1]
+    assert "波长光电" not in tail
+    assert "电科网安" not in tail
+    # 中性那条不出现
+    assert "平高电气" not in tail
 
 
 def test_watch_note_silent_when_nothing_moved():
@@ -204,9 +207,9 @@ def test_watch_note_silent_when_nothing_moved():
             }
         ]
     }
-    assert "观察点" not in next_day.render_matrix(result)
+    assert "今日有利好新闻" not in next_day.render_matrix(result)
     # 旧调用方不给 articles，连 verify 字段都没有，也不能印
-    assert "观察点" not in next_day.render_matrix(RESULT)
+    assert "今日有利好新闻" not in next_day.render_matrix(RESULT)
 
 
 def test_rows_without_news_are_kept_not_filtered():

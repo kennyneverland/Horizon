@@ -6,7 +6,8 @@
 1. ``signal`` 与每只票的 ``tag`` 从页面块一路传到渲染层；
 2. 涨停票挪到组末时，tags 跟着走，不挂到别人头上；
 3. 有早盘快照时，昨日涨停的票判「已封／断板」；
-4. 没有快照、或票昨日没涨停时，一律「待盘中验证」——不拿别的东西顶替。
+4. 没有快照、或票昨日没涨停时，这一行整个不印——没有可回执的对象，
+   写「待盘中验证」等于让读者去猜在等什么（2026-12-12 用户指出）。
 """
 
 from __future__ import annotations
@@ -131,7 +132,8 @@ def test_missing_snapshot_is_not_a_broken_board(tmp_path):
         today="2026-12-10",
     )
     out = next_day.render_matrix(result)
-    assert "待盘中验证" in out
+    assert "早盘动向" not in out
+    assert "待盘中验证" not in out
     assert "断板" not in out
 
 
@@ -149,7 +151,9 @@ def test_stock_not_limit_up_yesterday_is_not_judged(tmp_path):
         today="2026-12-10",
     )
     out = next_day.render_matrix(result)
-    assert "待盘中验证" in out
+    # 昨日没有涨停票就没有可回执的对象，这一行不出现，不留一句空话
+    assert "早盘动向" not in out
+    assert "待盘中验证" not in out
     assert "断板" not in out
     assert "已封" not in out
 

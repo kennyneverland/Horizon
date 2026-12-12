@@ -449,10 +449,20 @@ def _early_note(
     if not signal:
         return "", []
     if sealed is None:
-        return "待盘中验证", []
+        # 快照没取到：这条线里若真有昨日涨停的票，读者会关心今早封没封，
+        # 但我们手上没有读数。宁可不印，也不写一句「待盘中验证」——读者
+        # 不知道在等什么，还会把它当成结论（2026-12-12 用户指出）。
+        waiting = [n for n in names if marks.get(n)]
+        if waiting:
+            logger.warning(
+                "早盘回执缺快照：%s 的封板情况不印（%d 只昨日涨停票）",
+                "、".join(waiting[:3]), len(waiting),
+            )
+        return "", []
     watched = [n for n in names if marks.get(n)]
     if not watched:
-        return "待盘中验证", []
+        # 这条线里昨日没有涨停的票，就没有可回执的对象。空着，不印。
+        return "", []
 
     tag_of = {n: (tags[i] if tags and i < len(tags) else "") for i, n in enumerate(names)}
 
@@ -606,45 +616,64 @@ def _cell(text: str) -> str:
     return str(text or "").replace("|", "／").replace("\n", " ").strip()
 
 
+#: 观察点里每条新闻要点保留的字数。一行要塞两个题材，再长会在手机上折成三四行。
+_POINT_CHARS = 40
+
+
+def _clip(text: str, limit: int) -> str:
+    """压到一行。超出就截断补省略号，不硬凑。
+
+    分号、竖线要换掉：观察点用「；」分隔题材、用括号包住，新闻标题自带这些
+    符号会把结构撑坏，读者分不清哪句属于哪个题材。
+    """
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+    text = text.replace("；", "，").replace(";", "，").replace("|", "／")
+    if len(text) <= limit:
+        return text
+    return text[:limit].rstrip("，,、；;· ") + "…"
+
+
 def _watch_note(result: Dict[str, Any]) -> str:
-    """今日消息面：按利好／利空分组列个股，末尾一句统计。
+    """今日消息面：利好、利空各一行，只写题材与新闻要点。
 
-    分组用**题材级**三态（``row["verify"]``），不用个股级。
-    2026-12-08 早报实测：14 只关注票里 13 只在当日 549 条候选新闻中零命中，
-    个股级只会在每只票后面挂一句「今日无相关新闻」——截图里满屏就是这句。
-    新闻标题本来很少带个股名，题材才是消息的落点，所以按题材定方向，
-    把该题材下的票列在括号里，读者既能看出哪条线有事，也知道对应哪几只。
+    2026-12-12 用户拍定：读者要的是「哪条线今天有事」，不是「哪只票有事」。
+    原写法按个股名分组、题材塞在括号里，一条线只挂一只票时读者会以为只有
+    那只票受影响；票名在正文各块里已经写过，这里再列一遍反而把新闻本身挤掉。
+    现在题材在前、新闻标题作要点、个股一律不出现。
 
-    个股在前的写法是有意的：读者扫的是票名，不是题材名。
+    两行分列而不是挤成一句：利好与利空是读者要先分开的两件事，中间用
+    「；」连起来会被读成一串。末尾那句指路，是因为要点只截了标题的开头，
+    正文在下面。
     """
     pos: List[str] = []
     neg: List[str] = []
-    themes_total = 0
-    stocks_total = 0
     for row in result.get("rows") or []:
         theme = str(row.get("theme") or "").strip()
         if not theme:
             continue
-        themes_total += 1
-        names = [str(n) for n in (row.get("stocks") or []) if str(n).strip()]
-        stocks_total += len(names)
-        state = str((row.get("verify") or {}).get("state") or "")
+        verify = row.get("verify") or {}
+        state = str(verify.get("state") or "")
         if state not in ("new", "adverse"):
             continue
-        item = f"{'、'.join(names)}（{theme}）" if names else theme
+        hits = [str(h).strip() for h in (verify.get("hits") or []) if str(h).strip()]
+        point = _clip(hits[0], _POINT_CHARS) if hits else ""
+        item = f"{theme}：{point}" if point else theme
         (pos if state == "new" else neg).append(item)
     if not pos and not neg:
         return ""
-    bits: List[str] = []
-    if pos:
-        bits.append("利好 " + "、".join(pos))
-    if neg:
-        bits.append("利空 " + "、".join(neg))
-    tail = f"{themes_total} 条线中 {len(pos)} 条有利好、{len(neg)} 条有利空"
-    # 晚报可能只点题材不列票，那时「共覆盖 0 只」是句废话，不写。
-    if stocks_total:
-        tail += f"，共覆盖 {stocks_total} 只关注票"
-    return "**观察点** " + "；".join(bits) + "。" + tail + "。"
+
+    def _line(label: str, items: List[str]) -> str:
+        if not items:
+            return f"**{label}**：无"
+        return f"**{label}**：{len(items)} 个题材（" + "；".join(items) + "）"
+
+    return "\n".join(
+        [
+            _line("今日有利好新闻", pos),
+            _line("今日有利空新闻", neg),
+            "详细信息请下滑阅读新闻正文。",
+        ]
+    )
 
 
 def _stock_cell(

@@ -216,3 +216,17 @@ def test_validate_rejects_empty_and_malformed():
     assert event_flash.validate_note("", [0], CANDIDATES) == ""
     assert event_flash.validate_note("俄罗斯无人机袭击第聂伯罗", [], CANDIDATES) == ""
     assert event_flash.validate_note("俄罗斯无人机袭击第聂伯罗", "0", CANDIDATES) == ""
+
+
+def test_system_prompt_keeps_domestic_news_out():
+    """隔夜那一行只讲外面的事，境内政策归新闻正文。
+
+    2026-12-12 早报的隔夜要闻里出现了「国家医保局完成医保目录调整」——那是
+    境内消息，读者在「隔夜外围」块下看到，会以为昨晚海外出了什么事。候选
+    召回走源站标签（「宏观」本来就带国内政策），所以约束只能写在模型这层，
+    不在召回层加词表——加词表会连「海外政策落地」一起误杀。
+    """
+    from src.ai.prompting.event_brief import EVENT_BRIEF_SYSTEM
+
+    assert "只选境外的事" in EVENT_BRIEF_SYSTEM
+    assert "医保目录" in EVENT_BRIEF_SYSTEM
