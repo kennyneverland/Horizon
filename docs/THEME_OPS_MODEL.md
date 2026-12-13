@@ -970,3 +970,40 @@ CI 网络下压测访客账号（连续跑几天看成功率、是否被限）�
 **第四批第 16 项已于 12-13 落地**：`scripts/build_theme_name_crosswalk.py` 产出 `data/theme_name_crosswalk.json`（61,380 字节）。三源命名条数：连板网 759、同花顺 480（行业 90 + 概念 390）、东财 340（`log/industry_em.json` 的 `em` 字段按 `-` 拆成各级后去重）。跨源字面同名 454 对、包含关系 196 对（长度差 ≤3），三源各自独有 384 / 184 / 214。表只做名称层对照，归属证据仍看 `industry_theme_map.json` 与 `theme_crosswalk.json`，不在本表重算。
 
 **同时更正一处文档与实现的偏差（P1）**：第 15 项写的 `industry_em.json` 不在 `data/`，实际在 `log/industry_em.json`（结构 `{代码: {em, csrc}}`，24,909 只），`industry_theme_map.json` 的 `sources.industry` 也指向 `log\industry_em.json`。第 15 项重抓时应按此路径，别去 `data/` 找。
+
+## 十三、执行排期（2026-12-13 定）
+
+替代十二节末「接着按原顺序」的口头约定。**前置：12-14 只验收不开发；任一项不过，后续整体顺延。**
+一次只改一件事，动判断层的项各自单独一轮。
+
+| 时点 | 项 | 前置 | 为什么排这里 |
+|---|---|---|---|
+| 12-15（二） | 第 6 项 隔日回验接线 | 12-14 验收过 | 唯一「代码已就绪、只差接线」的项，早接一天多一天回验样本 |
+| 12-16～17 | 第 12 项 建工具 | 第 6 项跑稳 | 工具随时能写 |
+| 12-20（日） | 第 12 项 首次写回 | 题材池周日更新 | 输入是池变动，池不动只能空转 |
+| 12-19（六） | 第三批 ⑨ 人工补丁登记 | 无 | 纯建档 + 脚本，不碰判定层 |
+| 12-19～20 | 第三批 ⑦ 两张词表 | **需先定方向**（见 13.1） | 取舍问题，不是执行问题 |
+| 12-21～22 | 第三批 ⑧ 四模块处置 | **需先重盘调用链**（见 13.1） | 旧名单已失效 |
+| 12-23 | 第 13 项 同花顺概念进模型候选 | 上面跑稳 | 动判断层，落地后要观察一周 |
+| 12-24 | 第 14 项 别名表 | 13 已跑一天 | 与 13 同段链路，必须错开 |
+| 12-25 | v3 转正判定 + 共振参数综合回顾 | 影子期满 | 12-12 裁定的「换完源再综合回顾 v2/v3」同日做，避免两次动同一批参数 |
+| 12-27（日） | 月度全量桥接 | — | 既定节奏，非待办 |
+
+13、14 压在 12-23 之后，是为了让 12-25 的 v3 判定仍对应一段稳定口径；否则样本里混着新候选集的影响，归因说不清。
+
+### 13.1 ⑦⑧ 开工前必须先做的两件事
+
+**⑦ 不是一道题，是两道。** 两张表状态不同：
+
+| 表 | 写方 | 读方 | 真实问题 |
+|---|---|---|---|
+| `theme_keywords.json` | `scripts/mine_theme_terms.py`（读 `theme_keywords_manual.json` 生成）**存在但没人定期跑** | `src/ai/gate_shadow.py:52`、`scripts/industry_audit.py`、`scripts/theme_tier_audit.py` | 不是死表，是没人喂；数据停在 12-05 |
+| `theme_aliases.json` | **已废**（`theme_alias.MANUAL` 是内存常量，没有落盘写方） | `src/ai/theme_picker.py:64`、`src/processing/ashare_themes.py:63/280` | 典型「读活写死」 |
+
+所以：前者是「接不接进定期任务」，后者是「补写方还是停读」，要分别定。
+
+**⑧ 的旧名单已失效。** 12-12 记的「4 个零导入模块（concept_source / theme_alias / zt_pool / focus_ledger）」
+在 12-13 换源后至少一半不成立：`concept_source` 已接进 `build_theme_from_limitup` 的打标链路（`fetch_primary`），
+`theme_alias` 在 `scripts/post_market.py:6697-6705` 被调用（`combined_mapping` / `build_from_members` / `MANUAL`），
+`focus_ledger` 在 `post_market.py:55` 起被大量调用（`latest_before` / `BUCKETS` / `stats` / `verify`）。
+**开工前重盘一次调用链，按实际逐模块给结论，不照旧名单删。**
