@@ -79,7 +79,11 @@ def main() -> int:
     if mp.exists():
         got = _mainline_themes(mp)
         names.extend(got)
-        src["mainline_map"] = {"path": str(mp), "themes": len(got)}
+        try:
+            shown = str(mp.resolve().relative_to(ROOT)).replace("\\", "/")
+        except ValueError:
+            shown = mp.name
+        src["mainline_map"] = {"path": shown, "themes": len(got)}
     else:
         print(f"priority: {mp} 不存在，跳过矩阵行", file=sys.stderr)
 
