@@ -536,6 +536,13 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 | 9 | 人工补丁登记 | 建 `theme_pool/_patches.md` 记谁补了什么 | 补丁可追溯，与下架/更名同等对待 |
 | 10 | `priority_themes.json` 去掉本机绝对路径 | 改仓库相对路径后重跑 | 文件里不再出现盘符路径 |
 
+> **2026-12-13 定案（用户裁定）**：第 7 项两张表都做，但**分两轮**——`theme_keywords` 接进定期任务
+> （12-19，随题材池周更同批跑 `mine_theme_terms.py`）；`theme_aliases` 补写方（12-24，并入第四批第 14 项）。
+> 两者不同轮的理由与两条落地约束见十三节 13.2。
+>
+> **第 8 项的名单已过期**：`concept_source` 12-13 已接进打标链路，`theme_alias`、`focus_ledger` 在
+> `scripts/post_market.py` 被调用，`zt_pool` 是涨停池读写入口。开工前重盘调用链，按实际逐模块给
+> 「保留／收窄／删局部」的结论，不照旧名单删。
 ### 每批的统一验收
 
 - 改判据的另跑全量测试；只接流程的至少跑该模块测试 + `workflow_contract.py`
