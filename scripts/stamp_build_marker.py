@@ -39,10 +39,17 @@ def written_summary_zh(root: Path = POSTS, *, runner=None) -> list[str]:
 
     ``-uall`` 是必要的：未跟踪文件默认按目录折叠成 ``?? docs/_posts/``，
     那样连文件名都拿不到，只能退回去自己算日期。
+
+    ``--ignored`` 同样是必要的，2026-12-14 修：``.gitignore`` 里有
+    ``docs/_posts/*.md``（summary 不入库，只随 gh-pages 发布），而 git status
+    默认不报告被忽略的新文件——实测 ``?? `` 与 ``!!`` 都只由 ``--ignored`` 给出。
+    缺这个参数时 ``written`` 恒为空，每天都会误判成「早报没生成」，
+    连带跳过 Deploy 与 Push long image 两步：12-14 早报文字版已推送，
+    长图与页面却整步没跑。
     """
     run = runner or subprocess.run
     proc = run(
-        ["git", "status", "--porcelain", "-uall", "--", str(root)],
+        ["git", "status", "--porcelain", "-uall", "--ignored", "--", str(root)],
         capture_output=True,
         text=True,
     )
