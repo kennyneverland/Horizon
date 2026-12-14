@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-14",
+  "generated_at": "2026-12-14T10:34:11",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "天津自贸区",
+      "电力",
+      "钛白粉概念",
+      "旅游及酒店",
+      "超超临界发电",
+      "机器人概念",
+      "人工智能(DeepSeek)",
+      "芯片"
+    ],
+    "news_counts": {
+      "天津自贸区": 1,
+      "电力": 18,
+      "钛白粉概念": 0,
+      "旅游及酒店": 10,
+      "超超临界发电": 2,
+      "机器人概念": 35,
+      "人工智能(DeepSeek)": 10,
+      "芯片": 24
+    },
+    "search_counts": {
+      "天津自贸区": 1,
+      "电力": 10,
+      "钛白粉概念": 0,
+      "旅游及酒店": 10,
+      "超超临界发电": 2,
+      "机器人概念": 0,
+      "人工智能(DeepSeek)": 0,
+      "芯片": 0
+    }
+  },
+  "themes": [
+    {
+      "name": "天津自贸区",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有盘面资金流向报道，无政策或事件催化"
+    },
+    {
+      "name": "电力",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻多为板块异动复述，研讨会非直接利好事件"
+    },
+    {
+      "name": "钛白粉概念",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻覆盖，缺乏上涨解释"
+    },
+    {
+      "name": "旅游及酒店",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "全为涨停与拉升的盘面播报，无实质事件驱动"
+    },
+    {
+      "name": "超超临界发电",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅统计涨幅与资金流入，未提及具体项目或政策"
+    },
+    {
+      "name": "机器人概念",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 54,
+          "why": "柳工发布具身智能无人电动挖掘机",
+          "title": "柳工12月11日回应具身机器人话题：922FE具身智能无人电动挖掘机正式发布_公司新闻 - 证券之星",
+          "date": "2026-12-12",
+          "source": "google_news/证券之星",
+          "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1PbkhrM25wNTVaX1E2alZ1ZXpWV0pJV2lJLVAzcTZsRk1tQ3NlMGJ1Z21JVWNHMGhCbEYtS3BKdjBWZGNmSnU0WXBLc1RTMWdMd2czckY4WDRVYng5VGlPWEln?oc=5"
+        },
+        {
+          "idx": 61,
+          "why": "飞毛腿拿下全球50%具身机器人电池市场",
+          "title": "押注具身机器人电池，飞毛腿动力拿下全球50%市场！ - 电子工程专辑EE Times China",
+          "date": "2026-12-14",
+          "source": "google_news/电子工程专辑EE Times China",
+          "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1SemRiZWMzWEJlbWxwZ2kxekd4WVhMa1NsTG9aaXZHcVpSR1pQV19pUTNxSkxEbVFpb2pTZWQ4NDZLV3E0cUJlc3VIUXdzRm9RXzg0?oc=5"
+        }
+      ],
+      "reason": "企业新品发布及市场份额突破构成实质产业催化"
+    },
+    {
+      "name": "人工智能(DeepSeek)",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 71,
+          "why": "DeepSeek拟赴科创板上市，估值2500亿",
+          "title": "消息称 DeepSeek 拟赴科创板上市，目标估值约 2500 亿美元",
+          "date": "2026-12-11",
+          "source": "telegram",
+          "url": "https://www.reuters.com/world/china/deepseek-weighs-250-billion-ipo-valuation-filing-by-early-february-people-say-2026-12-10/"
+        },
+        {
+          "idx": 74,
+          "why": "MiniMax订阅套餐新增DeepSeek模型",
+          "title": "MiniMax 的 M Plan 订阅套餐新增 DeepSeek Flash 模型",
+          "date": "2026-12-14",
+          "source": "telegram",
+          "url": "https://mp.weixin.qq.com/s/fKaKM2HxsXkFTxJJfubkvw"
+        }
+      ],
+      "reason": "IPO传闻提升关注度，商业合作落地验证技术价值"
+    },
+    {
+      "name": "芯片",
+      "resonance": false,
+      "direction": "down",
+      "evidence": [
+        {
+          "idx": 99,
+          "why": "美国贸易代表矛头指向半导体产能",
+          "title": "美国贸易代表称“放任扩大在华产能”……继韩国汽车后再将矛头指向半导体- 阿视亚经济 - 아시아경제",
+          "date": "2026-12-14",
+          "source": "google_news/아시아경제",
+          "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1LQXZVaHdtTjU2NmZGRTBJMUpjb05VOFJjdC1NRzlDYXpoODNrMXY3VTB1b1NyaWdRTDBXbS1rZHpXSkxwODVtYnNUN3d6bS1zNGZOY2UwT0VjNUdTd0t3VDZ6ZGg?oc=5"
+        }
+      ],
+      "reason": "海外监管动作指向利空，与A股局部反弹不共振"
+    }
+  ],
+  "rejected": []
+}
