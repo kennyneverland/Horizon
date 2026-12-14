@@ -156,6 +156,8 @@ python -c "import json;print(len(json.load(open('data/concept_cache.json'))))"
 | 微信推送 | Server 酱 | `sctapi.ftqq.com/{sendkey}.send` | `scripts/long_image.py` |
 | 企业微信 | 微信 ilink | `ilinkai.weixin.qq.com` | `src/services/wechat.py` |
 
+微信推送支持多位收件人：`HORIZON_WEBHOOK_URL` 用英文逗号或换行分隔多条完整推送地址，一条一个收件人；`data/webhook_banners.json` 的 `banners` 按位置对应，空字符串表示该收件人无问候语。早报文字、晚报卡片、长图三条链路共用同一份名单与同一个顺序。该变量存的是完整地址而非 sendkey，且 Secret 保存后不可读回，更新时必须整串重填。
+
 ---
 
 ## 九、AI 模型端点
