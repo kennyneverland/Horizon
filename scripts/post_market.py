@@ -696,6 +696,11 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
 
     处理只动 signal：对不上的名字剔掉，留下剩下的条件句；剔完不足 4 个字就
     整条不印。stocks 不碰——票池是别处的复核结果，不在这里改。
+
+    剔名之后句子可能没有主语（2026-12-14 主线「机器人概念」剔掉「华新精科」后
+    只剩「若无法晋级5板，则需警惕板块退潮风险。」；12-11 已有 4 处同类）。
+    句子不含本条 stocks 任一票名时，用本条第一只票名补在句首；补了什么与剔了
+    什么一起写进 data/focus_prune/<date>.json（subject_filled 字段）。
     """
     if not isinstance(read, dict):
         return
@@ -703,9 +708,38 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
     if not focus:
         return
     known = _known_stock_names(payload, read)
-    if not known:
-        return
     dropped: List[Dict[str, Any]] = []
+    if known:
+        for bucket, rows in focus.items():
+            for item in rows or []:
+                if not isinstance(item, dict):
+                    continue
+                signal = str(item.get("signal") or "").strip()
+                if not signal:
+                    continue
+                own = {
+                    str(st.get("name") or "").replace(" ", "").strip()
+                    for st in item.get("stocks") or []
+                    if isinstance(st, dict)
+                }
+                hits = [n for n in known if n in signal and n not in own]
+                if not hits:
+                    continue
+                before = signal
+                for name in hits:
+                    signal = signal.replace(name, "")
+                item["signal"] = _tidy_signal(signal)
+                theme = str(item.get("theme") or "").strip() or bucket
+                dropped.append(
+                    {
+                        "bucket": bucket,
+                        "theme": theme,
+                        "names": hits,
+                        "signal_before": before,
+                        "signal_after": item["signal"],
+                    }
+                )
+    filled: List[Dict[str, Any]] = []
     for bucket, rows in focus.items():
         for item in rows or []:
             if not isinstance(item, dict):
@@ -713,24 +747,26 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
             signal = str(item.get("signal") or "").strip()
             if not signal:
                 continue
-            own = {
+            own = [
                 str(st.get("name") or "").replace(" ", "").strip()
                 for st in item.get("stocks") or []
                 if isinstance(st, dict)
-            }
-            hits = [n for n in known if n in signal and n not in own]
-            if not hits:
+            ]
+            own = [n for n in own if n]
+            if not own:
                 continue
+            flat = signal.replace(" ", "")
+            if any(n in flat for n in own):
+                continue
+            subject = own[0]
             before = signal
-            for name in hits:
-                signal = signal.replace(name, "")
-            item["signal"] = _tidy_signal(signal)
+            item["signal"] = _tidy_signal(subject + signal) or (subject + signal)
             theme = str(item.get("theme") or "").strip() or bucket
-            dropped.append(
+            filled.append(
                 {
                     "bucket": bucket,
                     "theme": theme,
-                    "names": hits,
+                    "subject": subject,
                     "signal_before": before,
                     "signal_after": item["signal"],
                 }
@@ -741,25 +777,40 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
             + "、".join(f"{d['theme']}→{'/'.join(d['names'])}" for d in dropped),
             file=sys.stderr,
         )
-        _save_focus_prune(payload, dropped)
+    if filled:
+        print(
+            f"focus: signal 缺主语已补 {len(filled)} 处 "
+            + "、".join(f"{d['theme']}→{d['subject']}" for d in filled),
+            file=sys.stderr,
+        )
+    if dropped or filled:
+        _save_focus_prune(payload, dropped, filled)
 
 
-def _save_focus_prune(payload: Dict[str, Any], dropped: List[Dict[str, Any]]) -> None:
+def _save_focus_prune(
+    payload: Dict[str, Any],
+    dropped: List[Dict[str, Any]],
+    filled: Optional[List[Dict[str, Any]]] = None,
+) -> None:
     """剔名留痕：写 ``data/focus_prune/<date>.json``。
 
     剔名只动 signal、不动 stocks，页面与 Markdown 上都看不出剔掉了谁。
     2026-12-10 的日志只有一句「已剔名 4 处」，事后无从核对剔掉的到底是不是
     真不在票池——所以把原句、被剔的票、剔后剩下的句子一起落盘。
+    补主语（subject_filled）同理：记下补了哪只票、补前补后的句子。
     写不了只告警，不拖垮晚报。
     """
     day = _payload_date(payload)
     if not day:
         return
     path = Path("data") / "focus_prune" / f"{day}.json"
+    data: Dict[str, Any] = {"date": day, "dropped": dropped}
+    if filled:
+        data["subject_filled"] = filled
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
-            json.dumps({"date": day, "dropped": dropped}, ensure_ascii=False, indent=1) + "\n",
+            json.dumps(data, ensure_ascii=False, indent=1) + "\n",
             encoding="utf-8",
         )
     except OSError as exc:  # noqa: BLE001 - 留痕写不了不该拖垮晚报
@@ -6781,6 +6832,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _save_headline(date, summary)
     # signal 点到的票必须在本条票池里（12-02「光迅科技」写进了「光通信/芯片」的
     # 标题，下面挂的却是华工科技）。校验排在票池定稿之后、台账记录之前。
+    # 剔名后缺主语的句子由同函数用本条第一只票名补回（12-14）。
     _prune_focus_signal_names(payload, summary)
     # 判断台账：先把上一交易日的三类回填（拿今天的涨停池与主线追踪去判它中没中），
     # 再落今天这一份。台账坏了只记一条 error，不挡出报——它是事后统计，不是产物。
