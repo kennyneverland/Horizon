@@ -8,6 +8,7 @@
 
 > 写于 2026-12-06。依据近两周提交记录、CI 记录与本周实际排查得出，不是通用建议。
 > 配套文档：HANDOFF_GATE.md（做什么）、PROGRESS.md（为什么）、NEW_ASSISTANT_BRIEF.md（六条主线叮嘱）、MONDAY_CHECKLIST.md（12-07 验收九项）。
+> 2026-12-14 追加：当日验收唯一权威 `docs/ACCEPT_2026-12-14.md`；下一步待办总表 `docs/TODO_2026-12-14.md`；教训 `docs/LESSONS.md`（至第六十四条）；专项 `docs/THEME_OPS_MODEL.md`、`docs/RESONANCE_MODEL.md`（含附录 A）。`MONDAY_CHECKLIST.md` 已作废留痕（12-13 标注）。
 
 ## 零、核心原则
 
