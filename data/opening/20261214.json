@@ -1,18 +1,18 @@
 {
  "date": "20261214",
- "fetched_at": "2026-12-14T09:45:01+08:00",
+ "fetched_at": "2026-12-14T10:49:56+08:00",
  "today": {
-  "sealed_open": 44,
-  "broken_open": 7,
+  "sealed_open": 30,
+  "broken_open": 21,
   "auction": 10,
-  "total_sealed": 44,
-  "total_broken": 7,
+  "total_sealed": 48,
+  "total_broken": 30,
   "heights": {
    "6": 1,
-   "2": 9,
-   "1": 31,
+   "2": 10,
+   "1": 33,
    "3": 2,
-   "4": 1
+   "4": 2
   },
   "max_board": 6,
   "top_boards": [
@@ -29,28 +29,28 @@
     "hybk": "电机Ⅱ"
    },
    {
+    "name": "峨眉山Ａ",
+    "code": "000888",
+    "lbc": 4,
+    "hybk": "旅游及景"
+   },
+   {
     "name": "浙大网新",
     "code": "600797",
     "lbc": 3,
     "hybk": "IT服务Ⅱ"
    },
    {
-    "name": "一鸣食品",
-    "code": "605179",
+    "name": "望变电气",
+    "code": "603191",
     "lbc": 3,
-    "hybk": "饮料乳品"
+    "hybk": "电网设备"
    },
    {
     "name": "航锦科技",
     "code": "000818",
     "lbc": 2,
     "hybk": "化学原料"
-   },
-   {
-    "name": "九安医疗",
-    "code": "002432",
-    "lbc": 2,
-    "hybk": "医疗器械"
    }
   ]
  }
