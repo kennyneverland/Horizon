@@ -107,3 +107,36 @@
 - **local_exec_command 偶发**返回“调用尚未执行”，不是脚本报错，重试即可；它的 stdout 有时会被吞，以文件是否真的写成为准。
 - **push 前必须** pull --no-rebase origin main（merge，不 rebase），远端会被题材池自动提交占位。
 - **版本表是第一道 blocking**：ci.yml 第 24 行一红，后面的 workflow_contract 与 pytest 全部 skipped。改 src 下被收录的文件后必须跑 version_table.py --write。
+
+## 九、2026-12-14 交接补充（12-14 夜）
+
+### 9.1 交接必读文档（按用途）
+
+| 用途 | 文件 | 说明 |
+|---|---|---|
+| 当日验收唯一权威 | `docs/ACCEPT_2026-12-14.md` | 早报 10 项、晚报 8 项、第三位收件人、第七节更正、第八节补验、第九节 12-13 周末闸补验 |
+| 下一步待办总表 | `docs/TODO_2026-12-14.md` | 12-15～12-27 时点表 + 共振捕捉 / 新闻筛选评级 / 题材管理三专项；未排期挂项与明确不做在第四～六节 |
+| 教训 | `docs/LESSONS.md` | 至第六十四条（第六十一～六十三条 12-14 新增，第六十四条 12-14 夜补录 12-13 教训） |
+| 共振专项 | `docs/RESONANCE_MODEL.md` | 含附录 A（顾问七轮沟通备忘与初步结论 9 条）；详细原文见 `docs/RESONANCE_ADVISOR_SYNTHESIS.md`，冲突以原文为准 |
+| 题材专项 | `docs/THEME_OPS_MODEL.md` | 十一节待办、十三节排期 |
+| 进展与原因 | `docs/PROGRESS.md` | 至 12-12 十七节（107 节 6001 行）；12-13 排期见 PROGRESS，12-14 验收见 `docs/ACCEPT_2026-12-14.md` |
+| 已作废留痕 | `docs/MONDAY_CHECKLIST.md` | 12-07 首跑清单，12-13 加作废横幅，12-14 夜横幅指向改为 `docs/TODO_2026-12-14.md` |
+
+两份记录冲突时，以更晚、带提交号的那份为准（`docs/LESSONS.md` 第六十二条）。
+
+### 9.2 本次会话（2026-12-14）产生的决定、规则与踩坑
+
+| 日期 | 事项 | 结论 | 依据 / 落点 | 提交 |
+|---|---|---|---|---|
+| 2026-12-14 | 早报延迟 74 分钟根因 | 非调度故障：`docs/_posts/*.md` 被 `.gitignore:58` 忽略，`stamp_build_marker.py` 的 `git status` 判据误判「本期未生成」，部署与长图整步跳过；修复后用户手动重发，10:49 是重跑启动时间。`docs/ACCEPT_2026-12-14.md` 第 54 行与第七节原「原因待查」已划线作废 | `docs/ACCEPT_2026-12-14.md` 第七节；`docs/LESSONS.md` 第六十一条、第六十二条 | `2c59273` |
+| 2026-12-14 | 12-14 晚报两项人工目检补验 | 主线追踪标题通过（`<h2>主线追踪</h2>` 下直接列题材行）；signal 8 条中 7 条带主语、1 条缺主语（机器人概念） | `docs/ACCEPT_2026-12-14.md` 第八节 | `e69a0c0` |
+| 2026-12-14 | signal 缺主语根因与修复（用户定「要补」） | 非模型漏写：`scripts/post_market.py` 的 `_prune_focus_signal_names` 剔掉票池外票名后断句（12-11 已有 4 处同类）。改法：剔名后若 signal 不含本条 `stocks` 任一票名，用本条第一只票名补句首；补的与剔的一起落 `data/focus_prune/<date>.json` 的 `subject_filled`；新增 `tests/test_focus_signal_subject.py` 5 条，全量单测通过；12-15 晚报起生效，12-14 已发页面不回改 | `scripts/post_market.py`、`tests/test_focus_signal_subject.py`；`docs/LESSONS.md` 第六十三条 | `1c8396d`（代码）、`7d80ad3`（文档） |
+| 2026-12-14 | 下一步总表 | 新增 `docs/TODO_2026-12-14.md`：12-15～12-27 时点表 + 三个专项 + 未排期挂项 + 明确不做 | `docs/TODO_2026-12-14.md` | `9bf3361` |
+| 2026-12-14 | 共振模型顾问备忘 | `docs/RESONANCE_MODEL.md` 追加附录 A（七轮沟通一览、初步结论 9 条），第三节进度表补一行 | `docs/RESONANCE_MODEL.md` 附录 A | `9eed697` |
+| 2026-12-14 | 核对 12-13 附件《12月下旬优化计划》8 节 | 除两处缺口外全部落地或已并入总表：补 `docs/LESSONS.md` 第六十四条（「三类线索」教训，12-13 漏补）；补 `docs/ACCEPT_2026-12-14.md` 第九节（12-13 周末闸补验：落盘 / 提交 / 页面三项为零，Actions 日志 `ok=false` 未核）；`docs/MONDAY_CHECKLIST.md` 横幅指向改为 `docs/TODO_2026-12-14.md`；刷新 `docs/version-table.md`（`scripts/post_market.py` 在 `1c8396d` 后未更新，`--check` 恢复一致，34 行） | `docs/LESSONS.md`、`docs/ACCEPT_2026-12-14.md`、`docs/MONDAY_CHECKLIST.md`、`docs/version-table.md` | `2f52d86` |
+
+### 9.3 本次沉淀的规则（LESSONS 第六十二～六十四条）
+
+- 第六十二条：作废一个结论时，全仓库检索该结论关键词，每一处都标「已更正，见 X」；两份记录冲突时，以更晚、带提交号的那份为准（2026-12-14，`docs/ACCEPT_2026-12-14.md`、`docs/LESSONS.md`）。
+- 第六十三条：代码对模型文本做删除或替换后要回看句子是否还成立（主语、指代、标点）；剔名后缺主语用结构化判据检查并补回，补与剔都落盘（2026-12-14，`scripts/post_market.py`、`data/focus_prune/<date>.json`）。
+- 第六十四条：判定「能力缺失」前按「文件名 + 接口域名 + 报表名」三类线索各查一次（2026-12-13 教训，2026-12-14 夜补录，`docs/THEME_OPS_MODEL.md` 11.4 节）。
