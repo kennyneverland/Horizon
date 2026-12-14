@@ -15,6 +15,7 @@
 | 二 | 把四维细化成四阶段（启动／发酵／高潮／退潮）打分 |
 | 三 | 双主线打分 `S_push` / `R_fade` + 状态机 |
 | 四 | 放弃打分，改为「规则定布尔标签 + 落盘留痕 + 模型解释状态」，并给出五标签定义与全自动流水线架构 |
+| 五 | 字段级落地版：共振因子字段、三态口径表、模型判断与成文约束（2026-12-14） | 结构可用；3 处前置依赖缺失、2 处与既定原则冲突、3 处口径待定，见第八节 |
 
 第四轮的方向与 Horizon 既定口径一致，前三轮的加权打分方案**不采纳**（理由见第三节）。
 
@@ -149,3 +150,69 @@ Horizon 是早报（工作日上午）+ 晚报（18:30）。顾问设计的是�
 5. **第四步**：攒满 10 个交易日观察期，回验假阳性/假阴性，只修定义不调权重
 
 **不做**：盘中轮询、实时告警网关、组合映射表、任何加权打分。
+
+---
+
+## 八、轮次五：字段级落地版（2026-12-14）
+
+顾问在收到「两份每日报告、判断权归模型、数据边界是硬的」说明后，给出了字段级方案。
+本节记录其内容与判定，**记录在案，未开工**。
+
+### 8.1 建议内容摘要
+
+**A. 代码计算的共振因子（要求输出客观数值 + 三态，不输出抽象分数）**
+
+| 类别 | 字段 |
+|---|---|
+| 新闻/催化 | `news_cluster_cnt`（去重事件簇数）、`new_cluster_delta`（新增簇变化）、`source_tier_max`（信源层级 1 传闻 / 2 主流财经 / 3 官方）、`cooling_claim_hits`（冷静降温表述命中数） |
+| 公告/监管 | `cooling_ann_cnt`（异动/风险提示公告数）、`no_rev_phrase_hits`（「收入极小/占比不足 1%/尚未形成收入」命中数）、`supervision_alert_cnt`（监管异动名单命中数） |
+| 板块/涨停池 | `sector_ret_1d`、`sector_net_inflow`、`limit_up_cnt`、`max_streak_cnt`、`seal_amt_max`、`seal_amt_delta`、`broken_board_cnt`、`avg_turnover` |
+| 明确留接口（数据不足） | `leader_vol_stall`、`leader_ma_break`、`laggard_broken` |
+
+**B. 六个三态标签**：`news_has_new_cluster`、`news_blunting`、`ann_cooling`、`sector_heat_up`、`board_divergence`、`laggard_broken` / `leader_ma_break`（后两者当前默认 `数据不足`）。
+
+**C. 模型工作方式**：把新闻/公告侧与板块/涨停池侧放同一时间窗交叉对照，不靠硬编码组合查表；启动共振看「新增簇 + 信源升级 + 板块走强」，转弱共振看「新闻钝化/公告降温 + 涨停分歧」；`数据不足` 的维度不得声称已统计。盘前先逐条回检昨日判断（成立/不成立/待验证），盘后显式回答「昨天说 A、今天为什么变了」。
+
+**D. 成文约束**：多说读者含义与变化证据链，少说内部字段名与三态标签堆砌，不把理论进展说成已落地。
+
+**E. 落盘示例**：`trade_date / theme / facts{…} / tri_state_tags{…} / prev_conclusion{claim, status_to_check}`。
+
+### 8.2 逐条判定
+
+| 建议项 | 判定 | 依据 |
+|---|---|---|
+| `news_cluster_cnt`、`new_cluster_delta` | **需前置（阻塞）** | `news_pool` 无 cluster 字段（见 2.1）。这两个字段驱动 `news_has_new_cluster` 与 `news_blunting` 两个核心三态，是共振判断的新闻侧输入端，聚类未做前只能输出 `数据不足` |
+| `source_tier_max` | **需前置（阻塞）** | 无「信源 → 层级」映射表。且它被用作 `news_has_new_cluster = 是` 的条件之一（信源层级提升），分级表未建前该条件不能生效 |
+| `cooling_claim_hits`、`no_rev_phrase_hits` | **不采纳（数值化语义判断）** | 属关键词命中计数，中文表述无限、误报高；与 4.3「组合映射表是隐性权重」同类，等于把语义判断做成数值。正确处理：原文段落原样喂模型，代码最多做召回不做判定 |
+| `supervision_alert_cnt` | **改造后采纳（单列字段）** | 选股层面已定「监管异动只要在过去 10 日名单里就剔除」，不是提示、不是降权。若并入 `ann_cooling`，「已剔除」与「仅提示」两条口径会打架。只用于叙述与风险提示，不参与选股 |
+| `sector_ret_1d`、`sector_net_inflow`、`limit_up_cnt`、`max_streak_cnt` | **采纳** | `market_history.strength_all`（板块级 pct/net）与 `zt_pool` 现成可算 |
+| `seal_amt_max`、`seal_amt_delta` | **待定口径** | 封单金额取收盘快照还是当日峰值、首封/末封时间如何对齐、同一题材取哪只票做代表，三项未定则环比不可比 |
+| `broken_board_cnt`、`avg_turnover` | **改造后采纳** | `zt_pool.open_times` 是**单只票当日炸板次数**，不是「板块炸板家数」；写成「涨停池内炸板次数」会被读成家数。`turnover` 同为单票字段，聚合方式需写明（均值/加权/取龙头） |
+| `leader_vol_stall`、`leader_ma_break`、`laggard_broken` | **采纳（占位）** | 与 2.3 阻塞点一致：缺个股 OHLCV、成员表仅 5 只。先输出 `数据不足`，不先写规则 |
+| 六个三态标签的口径表 | **改造后采纳** | 需补一条：**首日无前值/无基线时必须输出 `数据不足`，不得输出 `否`**。否则上线首日会把全部维度判成「否」，模型读出一个不存在的「全面转弱」 |
+| 模型交叉对照、不查组合表 | **采纳** | 与 4.3 一致 |
+| `prev_conclusion` 单条 claim | **改造后采纳** | 改为数组：多条判断各带「成立/不成立/待验证」与对应证据 |
+| 示例 JSON 结构 | **改造后采纳** | 并入第六节既定的 `data/resonance_shadow/<date>.json`，做字段扩展，**不新建并行目录与并行 schema** |
+
+### 8.3 三处前置依赖（不做完，新闻侧与封单侧只能空转）
+
+1. **新闻同题聚类**：用 `title + excerpt` 相似度合并，产出 `cluster_cnt`；再与前一窗口比对得 `new_cluster_delta`。
+2. **信源分级表**：把 `news_pool.source` 映射到 1/2/3 级，作为 `source_tier_max` 的输入。
+3. **封单环比取值口径**：定清快照时点、首末封对齐方式、题材代表标的选取规则。
+
+### 8.4 两处与既定原则的冲突（不采纳理由）
+
+- **把语义判断做成关键词计数**（`cooling_claim_hits`、`no_rev_phrase_hits`）：我们已明确不用词表路线约束模型判断，主张给更多参考信息与更好 prompt。原文段落直接进模型输入即可。
+- **把监管异动并入「公告降温」标签**（`supervision_alert_cnt` → `ann_cooling`）：与选股层「过去 10 日名单内剔除」的口径冲突，必须单列。
+
+### 8.5 与现有结构的关系
+
+并入第六节三层结构，不新增层：
+
+- 数值层：在既有字段基础上**扩展**，新增 `sector_*`、`limit_up_cnt`、`max_streak_cnt`、`seal_amt_*`、`broken_board_cnt`、`avg_turnover`、`supervision_hits`（单列）
+- 判断层：沿用 `resonance_judge` 现有四字段（`resonance/direction/evidence/reason`），模型侧只增加「跨日回检」与「数据不足不得脑补」两条约束
+- 落盘：并入 `data/resonance_shadow/<date>.json`
+
+### 8.6 状态
+
+记录在案，**未开工**。待整体通读后与 `RESONANCE_MODEL.md` 5.8（三个介入点）与 5.9（第三方建议索引）一并决定接入顺序，仍排在 **12-25 v3 转正判定之后**。8.3 三件前置依赖可先独立评估工作量，不与转正判定混批。
