@@ -1290,3 +1290,46 @@ Kimi 这次没有这个前提。同花顺没有 Kimi 板块（第五十五条：
 
 所以「滞后」要分两类：**能补的**（有生成脚本、输入齐全，如词表）与**补不了的**
 （接口不支持回溯，只能从今天起累积，如热榜）。混为一谈会导致「补了一批假历史」。
+
+---
+
+## 第六十一条：被 `.gitignore` 忽略的产物，`git status` 默认看不见（2026-12-14）
+
+**现象**：12-14 早报跑到「Stamp the build marker」变红，随后「Deploy to GitHub Pages」与
+「Push long image」两步整步跳过，当日长图没发出去。但 `docs/_posts/2026-12-14-summary-zh.md`
+其实已经正常写出，内容完整。
+
+**根因**：`scripts/stamp_build_marker.py` 用 `git status --porcelain -uall` 判断「本期写出了哪几个
+summary」，把结果拼成 `written` 列表；而 `docs/_posts/*.md` 在 `.gitignore:58` 里，git 默认**不报告
+被忽略的新文件**，于是 `written` 恒为空 → 判定「本期早报没生成」→ 该步 `exit 1` → 后续两步挂在
+`if: env.SUMMARY_SKIPPED != '1'` 上，一起被跳过。整条链只有一处红，页面和长图却都没出。
+
+**判据**：本机同一仓库实测——`git status --porcelain -uall` 输出为空；
+加 `--ignored` 后才出现 `!! docs/_posts/2026-12-14-summary-zh.md`。`git check-ignore -v` 直接命中
+`.gitignore:58`。
+
+**规则**：
+
+1. 用 `git status` 判「这次运行写出了什么」之前，先对产物路径跑一次 `git check-ignore -v <路径>`。
+   命中就说明默认 `git status` 看不到它，必须加 `--ignored`，否则判定恒为「什么都没写」。
+   这是第二十六条（「本次运行写了什么」要问 git）的边界条件：问 git 是对的，但要问对那条命令。
+2. 判「产物是否写出」优先用产物自身，而不是问 git。晚报 `post-market.yml:247-252` 的写法更稳：
+   `[ ! -s "$TARGET_FILE" ]` 判文件存在且非空，与 ignore 状态、索引状态都无关。新增此类判定照这个写。
+3. 决定后续步骤「要不要跑」的存在性条件，用 `hashFiles(...)` 或文件存在判断，不要用 `git status`。
+   晚报部署用 `hashFiles('docs/post-market/*.html') != ''`，产物不在 ignore 名单里也不受影响。
+4. 「一步红 → 后面整步跳过」的串联（`SUMMARY_SKIPPED`）必须让「跳过」和「失败」在日志里分得开。
+   本次跳过是静默的：run 只有一处红，最容易读到的是「长图没发」而不是「判据写错了」。
+5. 只在 runner 上生成、不入库的中间产物（`outputs/`、`docs/_posts/*.md` 这类）都不能用默认
+   `git status` 判有无。反过来，`data/theme_streak.json` 这种「要提交、被误 ignore 会让 `git add` 整步
+   静默失败」的路径，也要在改动 ignore 名单时一并核对。
+
+**修复与验证**（同日）：`stamp_build_marker.py` 的 `git status` 加 `--ignored`；用户重跑后日志显示
+`build marker 20261214T032516Z stamped on 1 summary file(s)（本期 2026-12-14）`，Deploy 推
+`15c71ec..b65e609 gh-pages -> gh-pages`，长图 `marker=hit`、3 张（2678/3056/2021 KB）全部 attempt 1
+上传成功、`verify: ok image/png`、`push: 2 endpoints` 两收件人均 ok；单测 10 条全过。
+
+**同类排查结论**：晚报没有这条缺陷——写出判定用 `[ -s ]`、部署用 `hashFiles`、长图只看
+`fresh.outputs.ok` 与 `closed`，全链路不经过 `git status`；且 `stamp_build_marker.py` 与
+`SUMMARY_SKIPPED` 只出现在 `daily-summary.yml`（早报）。晚报仅剩的三处 `git status`（第 279/330/395 行）
+判的是 `data/focus_ledger`、`data/signals`、`data/market_history` 等未被忽略的落盘目录，最坏后果是
+「这次不提交数据」，不会阻断出报。
