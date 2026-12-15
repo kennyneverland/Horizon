@@ -783,7 +783,11 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
     parts: List[str] = []
     for row in res.get("resonated") or []:
         rel = row.get("latest_board_pct_rel")
-        rel_txt = f"{rel:+.2f}pct" if isinstance(rel, (int, float)) else "—"
+        rel_html = (
+            f"比全市场板块中位数 <b>{rel:+.2f}pct</b> · "
+            if isinstance(rel, (int, float))
+            else ""
+        )
         news = row.get("news") or []
         first = news[0] if news else {}
         title = str(first.get("title") or "").strip()
@@ -830,13 +834,14 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"<span class='tag up'>共振 {row.get('days')} 天</span>"
             f"{hot_tag}</div>"
             f"<div class='line-n'>{metric}"
-            f"比全市场板块中位数 <b>{_esc(rel_txt)}</b> · "
+            f"{rel_html}"
             f"事件性新闻 {row.get('news_count')} 条"
             f"{('（' + when_txt + '）') if when_txt else ''}"
             f"{(' · 另有 ' + str(row.get('news_down_count')) + ' 条反向消息') if row.get('news_down_count') else ''}"
             f"</div>"
             f"{_tape_line(row)}{_momentum_line(row)}"
-            f"<div class='line-n'>{title_html}</div></li>"
+            + (f"<div class='line-n'>相关新闻：{title_html}</div>" if title_html else "")
+            + "</li>"
         )
     resonated_html = (
         "<ul class='lines'>" + "".join(parts) + "</ul>" if parts else ""
@@ -845,7 +850,11 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
     weak: List[str] = []
     for row in res.get("strong_only") or []:
         rel = row.get("latest_board_pct_rel")
-        rel_txt = f"{rel:+.2f}pct" if isinstance(rel, (int, float)) else "—"
+        rel_html = (
+            f"比全市场板块中位数 {rel:+.2f}pct"
+            if isinstance(rel, (int, float))
+            else ""
+        )
         hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
         # 两种「不够格」要分开说：一条相关新闻都没有，和有新闻但只命中
         # 「量子」这类核心词、证明不了就是这条新闻推的。混成一句「无新闻」
@@ -901,10 +910,14 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
             f"{tag}{news_tag}{hot_tag}</div>"
             f"<div class='line-n'>连续 {row.get('days')} 天 · {weak_metric}"
-            f"比全市场板块中位数 {_esc(rel_txt)}{gap_txt}</div>"
+            f"{rel_html}{gap_txt}</div>"
             + _tape_line(row)
             + _momentum_line(row)
-            + (f"<div class='line-n'>{r_html}</div>" if r_html else "")
+            + (
+                f"<div class='line-n'>相关新闻：{r_html}</div>"
+                if r_html
+                else "<div class='line-n'>相关新闻：近期未找到相关报道</div>"
+            )
             + "</li>"
         )
     weak_html = (
@@ -1321,37 +1334,48 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
 
     miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
     if miss:
-        rows = []
+        parts.append(f"<p><b>没兑现 {len(miss)} 个</b>：</p>")
         for v in miss:
-            tail = []
+            theme_raw = str(v.get("theme") or "").strip()
+            theme = _esc(theme_raw)
             signal = str(v.get("signal") or "").strip()
             if signal:
-                tail.append(f"晚报说「{_esc(signal)}」")
-            sector_pct = v.get("sector_pct")
-            if sector_pct is not None:
-                try:
-                    tail.append(f"今天板块 {float(sector_pct):+.1f}%")
-                except (TypeError, ValueError):
-                    pass
+                # 旧台账里模型写下的条件句可能没有主语（如「若成功晋级3连板…」），
+                # 展示时补成「电力板块内个股若…」，读者才知道说的是谁。
+                if signal.startswith(("若", "如果")):
+                    signal = f"{theme_raw}板块内个股{signal}"
+                advice = f"昨日晚报建议「{_esc(signal)}」；"
+            else:
+                advice = ""
+            facts = [f"今日{theme}未进入主线追踪，题材成员无涨停"]
             stocks = []
             for s in v.get("stock_pct") or []:
                 if not isinstance(s, dict) or s.get("pct") is None:
                     continue
                 try:
-                    stocks.append(f"{_esc(str(s.get('name') or ''))} {float(s['pct']):+.1f}%")
+                    pct = float(s["pct"])
                 except (TypeError, ValueError):
                     continue
+                name = str(s.get("name") or "").strip()
+                if not name:
+                    continue
+                if pct > 0:
+                    stocks.append(f"{_esc(name)}今日涨{pct:.1f}%")
+                elif pct < 0:
+                    stocks.append(f"{_esc(name)}今日跌{abs(pct):.1f}%")
+                else:
+                    stocks.append(f"{_esc(name)}今日平盘")
             if stocks:
-                tail.append("成员 " + "、".join(stocks[:2]))
-            theme = _esc(str(v.get("theme") or ""))
-            rows.append(f"<b>{theme}</b>（{'，'.join(tail)}）" if tail else f"<b>{theme}</b>")
-        parts.append(f"<p><b>没兑现</b>：{'；'.join(rows)}</p>")
+                facts.append("概念股" + "、".join(stocks[:3]))
+            parts.append(
+                f"<p><b>{theme}</b>：{advice}{'，'.join(facts)}，未兑现。</p>"
+            )
 
     # 不再追加解释段（2026-12-11 用户裁定）：头条已经写了「未出现明显资金炒作迹象，
     # 题材成员无涨停」，结论与依据都在那一句里，再解释一遍是重复。
     # 事实来源仍是 focus_ledger.verify()：判 no_sample 前先拿本条推荐的成员票比当日涨停池，
     # 有票涨停就记「题材内涨停 X」并判兑现，所以 no_sample 必然意味着成员票没涨停。
-    return f"<h2>昨日推荐兑现</h2><div class='read'>{''.join(parts)}</div>"
+    return f"<h2>昨日推荐今日是否兑现</h2><div class='read'>{''.join(parts)}</div>"
 
 
 def _morning_check_html(payload: Dict[str, Any]) -> str:

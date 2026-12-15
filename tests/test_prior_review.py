@@ -210,7 +210,7 @@ def test_prior_result_html_renders_numbers():
             }
         }
     )
-    assert "昨日推荐兑现" in html
+    assert "昨日推荐今日是否兑现" in html
     # 总数是前一晚推荐的全部（6 个看得出结果 + 1 个没出现），不是只算看得出结果的那 6 个。
     assert "推荐 7 个题材" in html
     assert "今天 6 个能看出结果" in html
@@ -220,6 +220,9 @@ def test_prior_result_html_renders_numbers():
     # 兑现的也要点名并给依据。
     assert "兑现" in html and "进主线追踪 2 家涨停" in html
     assert "信创" in html and "前排股不出现大幅低开" in html
+    assert "没兑现 1 个" in html
+    assert "昨日晚报建议「前排股不出现大幅低开」" in html
+    assert "晚报说" not in html
 
 
 def test_prior_result_html_is_empty_without_data():
@@ -360,3 +363,39 @@ def test_prior_result_html_falls_back_when_alignment_missing():
     )
     assert "另 2 个题材（酿酒、虚拟人）今天未出现明显资金炒作迹象，题材成员无涨停" in html
     assert "尚需对齐" not in html
+
+
+def test_prior_result_html_miss_rows_are_readable():
+    """没兑现逐条分行；缺主语的条件补主语；个股涨跌写成读者能懂的句子。"""
+    html = _prior_result_html(
+        {
+            "prior_result": {
+                "source_date": "2026-12-14",
+                "checked_on": "2026-12-15",
+                "buckets": {"主线": {"hit": 1, "total": 3}},
+                "hit": 1,
+                "total": 3,
+                "items": [{"theme": "机器人概念", "status": "hit", "why": "进主线追踪（13 家涨停）"}],
+                "miss": [
+                    {
+                        "theme": "电力",
+                        "signal": "若成功晋级3连板并带动板块新增涨停，则主线地位确立。",
+                        "stock_pct": [],
+                    },
+                    {
+                        "theme": "人工智能",
+                        "signal": "我武生物若随DeepSeek概念反弹且收复5日线，则视为短线活跃信号。",
+                        "stock_pct": [{"name": "我武生物", "pct": 0.6}],
+                    },
+                ],
+                "no_sample": [],
+            }
+        }
+    )
+    assert "没兑现 2 个" in html
+    assert "电力板块内个股若成功晋级3连板并带动板块新增涨停" in html
+    assert "昨日晚报建议「我武生物若随DeepSeek概念反弹且收复5日线" in html
+    assert "概念股我武生物今日涨0.6%" in html
+    assert "晚报说" not in html
+    assert html.count("<p><b>电力</b>：") == 1
+    assert html.count("<p><b>人工智能</b>：") == 1

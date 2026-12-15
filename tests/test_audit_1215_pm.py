@@ -139,6 +139,38 @@ def test_resonance_breakdown_marks_unjudged_remainder():
     assert "未判定 4 个" in html
 
 
+def test_resonance_hides_missing_median_and_labels_news():
+    payload = {
+        "resonance": {
+            "news_available": True,
+            "news_days": 7,
+            "news_total": 10,
+            "market_total": 40,
+            "resonated": [],
+            "strong_only": [
+                {
+                    "name": "燃气", "caliber": "concept", "level": "watch", "days": 1,
+                    "concept_members": 27, "latest_limit_up": 2, "latest_in_concept_rate": 7.41,
+                    "gap_to_resonance": 2.59, "latest_share_pct": 5.0,
+                    "latest_board_pct_rel": None, "news_count": 1,
+                    "news_related": [{"title": "贵州燃气：签署管道燃气特许经营补充协议"}],
+                },
+                {
+                    "name": "小家电", "caliber": "concept", "level": "watch", "days": 1,
+                    "concept_members": 26, "latest_limit_up": 2, "latest_in_concept_rate": 7.69,
+                    "gap_to_resonance": 2.31, "latest_share_pct": 5.0,
+                    "latest_board_pct_rel": None, "news_related": [],
+                },
+            ],
+            "counts": {"streaks": 2, "resonated": 0, "strong_only": 2},
+        }
+    }
+    html = _resonance_html(payload)
+    assert "比全市场板块中位数" not in html
+    assert "相关新闻：贵州燃气：签署管道燃气特许经营补充协议" in html
+    assert "相关新闻：近期未找到相关报道" in html
+
+
 # ------------------------------------------------------------ P1-7 / P2-12 隔日回验
 
 
