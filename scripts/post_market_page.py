@@ -1422,76 +1422,207 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
     return f"<h2>昨日推荐今日是否兑现</h2><div class='read'>{''.join(parts)}</div>"
 
 
-def _morning_check_html(payload: Dict[str, Any]) -> str:
-    """隔夜外盘传导观察（2026-12-15 第三方评估）。
+def _pct_number(value: Any):
+    """把 ``-1.01%`` / ``-1.01`` 读成浮点数；读不出返回 None。"""
+    if isinstance(value, (int, float)):
+        return float(value)
+    m = re.search(r"[-+]?\d+(?:\.\d+)?", str(value or ""))
+    return float(m.group(0)) if m else None
 
-    只用 post_market._morning_today 对齐好的事实：早报隔夜外围与传导、
-    09:45 开盘异动与收盘对照、早报点到且今日涨停的个股。缺哪项写哪项，
-    全缺整段不印；不判断因果。
+
+def _pct_text(value: Any) -> str:
+    """统一成带两位小数的百分号文本；原值已是文本时保留原样。"""
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    num = _pct_number(value)
+    return f"{num:+.2f}%" if num is not None else ""
+
+
+def _overnight_transmission_html(payload: Dict[str, Any]) -> str:
+    """隔夜外盘传导观察（2026-12-15 用户修订）。
+
+    只做涨跌方向对照：隔夜外盘 → 今日亚太 → 今日 A 股指数/涨停结构。
+    早报归档里有隔夜快照时，补一行早报当时给出的传导方向；没有就用
+    ``extra.overseas`` 的前夜美股。缺隔夜外盘与早报传导时整段不印；
+    不把指数同向或分化写成因果。
     """
     data = payload.get("morning_today") or {}
     if not isinstance(data, dict):
-        return ""
-    bits: List[str] = []
+        data = {}
     ov = data.get("overnight") or {}
-    if isinstance(ov, dict) and ov:
-        macro = str(ov.get("macro_line") or "").strip()
-        if macro:
-            bits.append(f"早报隔夜外围：{macro}")
-        else:
-            inds = [
-                f"{r.get('name')} {float(r.get('pct')):+.2f}%"
-                for r in ov.get("indices") or []
-                if isinstance(r, dict) and r.get("name") and isinstance(r.get("pct"), (int, float))
-            ]
-            if inds:
-                bits.append("早报隔夜外围：" + "、".join(inds))
-        note = str(ov.get("event_note") or "").strip()
-        if note:
-            bits.append(f"隔夜要闻：{note}")
+    if not isinstance(ov, dict):
+        ov = {}
+    extra = payload.get("extra") or {}
+    groups = extra.get("overseas") or []
 
-    op = data.get("opening") or {}
+    def _group(word: str) -> Dict[str, Any]:
+        for g in groups:
+            if isinstance(g, dict) and word in str(g.get("label") or ""):
+                return g
+        return {}
+
+    def _rows(items: Any) -> List[Tuple[str, str, Any]]:
+        out: List[Tuple[str, str, Any]] = []
+        for r in items or []:
+            if not isinstance(r, dict):
+                continue
+            name = str(r.get("name") or "").strip()
+            pct = _pct_text(r.get("pct"))
+            if name and pct:
+                out.append((name, pct, _pct_number(r.get("pct"))))
+        return out
+
+    # 隔夜外盘：优先早报落盘的指数（含费半等因子），没有再用晚报外盘参考。
+    us_rows = _rows(ov.get("indices"))
+    if not us_rows:
+        us_rows = _rows(_group("美股").get("items"))
+    macro = "；".join(
+        x for x in (str(ov.get("macro_line") or "").strip(), str(ov.get("macro_map") or "").strip()) if x
+    )
+    if not us_rows and not macro:
+        return ""
+
+    bits: List[str] = []
+    if us_rows:
+        bits.append("、".join(f"{n} {p}" for n, p, _ in us_rows))
+    if macro:
+        bits.append(f"早报传导提示：{macro}")
+
+    # 今日亚太：同一交易日的外部市场，放在 A 股前面，读者能顺着看传导链。
+    asia_rows = _rows(_group("亚太").get("items"))
+    if asia_rows:
+        bits.append("今日亚太" + "、".join(f"{n} {p}" for n, p, _ in asia_rows))
+
+    # 今日 A 股：只取最强与最弱两个指数，既交代分化又不把六个指数铺满一段。
+    idx_rows = _rows(extra.get("indices"))
+    idx_rows = [x for x in idx_rows if x[2] is not None]
+    a_dir = ""
+    if idx_rows:
+        nums = [x[2] for x in idx_rows]
+        if all(n > 0 for n in nums):
+            a_dir = "up"
+        elif all(n < 0 for n in nums):
+            a_dir = "down"
+        elif any(n > 0 for n in nums) and any(n < 0 for n in nums):
+            a_dir = "mixed"
+        strongest = max(idx_rows, key=lambda x: x[2])
+        weakest = min(idx_rows, key=lambda x: x[2])
+        if a_dir == "up":
+            bits.append(
+                f"A股主要指数收涨（{strongest[0]} {strongest[1]}、{weakest[0]} {weakest[1]}）"
+            )
+        elif a_dir == "down":
+            bits.append(
+                f"A股主要指数收跌（{weakest[0]} {weakest[1]}、{strongest[0]} {strongest[1]}）"
+            )
+        elif a_dir == "mixed":
+            bits.append(
+                f"A股主要指数分化（{strongest[0]} {strongest[1]}、{weakest[0]} {weakest[1]}）"
+            )
+
     cl = data.get("close") or {}
-    if isinstance(op, dict) and op.get("sealed_open") is not None:
-        tops = [str(r.get("name")) for r in op.get("top_boards") or [] if r.get("name")]
-        text = f"早报 09:45 开盘封板 {op.get('sealed_open')} 只、最高 {op.get('max_board')} 板"
-        if tops:
-            text += f"（{'、'.join(tops[:5])}）"
-        if cl.get("limit_up") is not None:
-            text += f"；收盘涨停 {cl.get('limit_up')} 家、最高 {cl.get('max_board')} 板"
-            kept = [str(x) for x in cl.get("opening_kept") or [] if x]
-            if kept:
-                text += f"，上述开盘高标中 {len(kept)} 只收盘仍涨停（{'、'.join(kept)}）"
-            elif tops:
-                text += "，上述开盘高标收盘均未涨停"
-        bits.append(text)
-    top_themes = [x for x in (cl.get("top_themes") or []) if isinstance(x, dict) and x.get("name")]
-    if top_themes:
-        bits.append(
-            "今日涨停集中："
-            + "、".join(f"{x.get('name')} {x.get('count')} 家" for x in top_themes[:5])
-        )
+    if not isinstance(cl, dict):
+        cl = {}
+    kpi = payload.get("kpi") or {}
+    limit_up = cl.get("limit_up") if cl.get("limit_up") is not None else kpi.get("limit_up")
+    themes = [
+        x
+        for x in (cl.get("top_themes") or [])
+        if isinstance(x, dict) and x.get("name") and x.get("count") is not None
+    ]
+    op = data.get("opening") or {}
+    has_open = isinstance(op, dict) and op.get("sealed_open") is not None
+    if themes:
+        # 涨停总数放在后一段「开盘异动盘后对比」里，这里只交代涨停集中方向。
+        bits.append("涨停集中：" + "、".join(f"{x['name']} {x['count']} 家" for x in themes[:2]) + "居前")
+    elif limit_up is not None and not has_open:
+        bits.append(f"收盘涨停 {limit_up} 家")
 
-    hits = [h for h in (data.get("hits") or []) if isinstance(h, dict) and h.get("name")]
-    if hits:
-        rows = []
-        for h in hits[:6]:
-            theme = str(h.get("theme") or h.get("sector") or "").strip()
-            title = str(h.get("title") or "").strip()
-            piece = str(h.get("name"))
-            if theme:
-                piece += f"（{theme}）"
-            if title:
-                piece += f"，早报《{title}》"
-            rows.append(piece)
-        bits.append("早报点到、今日涨停：" + "；".join(rows))
+    # 只按涨跌方向给对照结论，不写「因为外盘跌所以 A 股……」。
+    us_nums = [x[2] for x in us_rows if x[2] is not None]
+    us_dir = ""
+    us_desc = ""
+    if us_nums:
+        up = sum(1 for n in us_nums if n > 0)
+        down = sum(1 for n in us_nums if n < 0)
+        if down == len(us_nums):
+            us_dir, us_desc = "down", "普跌"
+        elif up == len(us_nums):
+            us_dir, us_desc = "up", "普涨"
+        elif down > up:
+            us_dir, us_desc = "down", "多数下跌"
+        elif up > down:
+            us_dir, us_desc = "up", "多数上涨"
+        else:
+            us_dir, us_desc = "mixed", "涨跌互现"
+    if us_dir and a_dir:
+        if us_dir == "down":
+            if a_dir == "down":
+                verdict = f"外盘{us_desc}与A股回落同向"
+            elif a_dir == "up":
+                verdict = f"外盘{us_desc}而A股主要指数收涨，未同向传导"
+            else:
+                verdict = f"外盘{us_desc}而A股指数分化，未形成全面同向传导"
+        elif us_dir == "up":
+            if a_dir == "up":
+                verdict = f"外盘{us_desc}与A股走强同向"
+            elif a_dir == "down":
+                verdict = f"外盘{us_desc}而A股主要指数收跌，未同向传导"
+            else:
+                verdict = f"外盘{us_desc}而A股指数分化，未形成全面同向传导"
+        else:
+            verdict = "外盘涨跌互现，A股" + ("指数分化" if a_dir == "mixed" else "走出独立方向")
+        bits.append("从涨跌方向看，" + verdict)
 
     if not bits:
         return ""
     return (
-        "<p class='note morning-check'><b>隔夜外盘传导观察</b>："
-        + _esc(" ".join(bits))
-        + "</p>"
+        "<p class='note overnight-transmission'><b>隔夜外盘传导观察</b>："
+        + _esc("；".join(bits))
+        + "。</p>"
+    )
+
+
+def _morning_check_html(payload: Dict[str, Any]) -> str:
+    """开盘异动盘后对比（2026-12-15 用户修订）。
+
+    只保留 09:45 开盘封板与收盘涨停的对照；不再挂隔夜外盘、今日涨停集中
+    或早报个股，避免标题与内容错位。缺开盘快照时整段不印。
+    """
+    data = payload.get("morning_today") or {}
+    if not isinstance(data, dict):
+        return ""
+    op = data.get("opening") or {}
+    cl = data.get("close") or {}
+    if not isinstance(op, dict) or op.get("sealed_open") is None:
+        return ""
+    tops = [str(r.get("name")) for r in op.get("top_boards") or [] if r.get("name")]
+    text = f"早报 09:45 开盘封板 {op.get('sealed_open')} 只、最高 {op.get('max_board')} 板"
+    if tops:
+        text += f"（{'、'.join(tops[:5])}）"
+    if isinstance(cl, dict) and cl.get("limit_up") is not None:
+        text += f"；收盘涨停 {cl.get('limit_up')} 家、最高 {cl.get('max_board')} 板"
+        kept = [str(x) for x in cl.get("opening_kept") or [] if x]
+        if kept:
+            text += f"，上述开盘高标中 {len(kept)} 只收盘仍涨停（{'、'.join(kept)}）"
+        elif tops:
+            text += "，上述开盘高标收盘均未涨停"
+    return (
+        "<p class='note morning-check'><b>开盘异动盘后对比</b>："
+        + _esc(text)
+        + "。</p>"
+    )
+
+
+def _morning_blocks_html(payload: Dict[str, Any]) -> str:
+    """盘面变动归因后的两个固定段：先外盘传导，再开盘异动对比。"""
+    return "".join(
+        p
+        for p in (
+            _overnight_transmission_html(payload),
+            _morning_check_html(payload),
+        )
+        if p
     )
 
 
@@ -1950,11 +2081,11 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
             if sec.get("h"):
                 parts.append(f"<h3>{_esc(sec['h'])}</h3>")
             parts.append(f"<p>{_esc(sec['p'])}</p>")
-            # 隔夜外盘传导观察：紧跟盘面变动归因之后，固定段由代码生成。
+            # 隔夜外盘传导观察 → 开盘异动盘后对比：紧跟盘面变动归因之后。
             if "归因" in (sec.get("h") or ""):
-                morning_check = _morning_check_html(payload)
-                if morning_check:
-                    parts.append(morning_check)
+                morning_blocks = _morning_blocks_html(payload)
+                if morning_blocks:
+                    parts.append(morning_blocks)
         insight_html = f"<h2>盘后洞察</h2><div class='read'>{''.join(parts)}</div>"
         focus = read.get("focus") or {}
         if focus:

@@ -94,6 +94,31 @@ def _payload():
             {"theme": "机器人概念", "members": [{"name": "赛力斯", "board": "首板"}]},
             {"theme": "芯片", "members": [{"name": "中旗新材", "board": "2连板"}]},
         ],
+        "extra": {
+            "overseas": [
+                {
+                    "label": "亚太",
+                    "items": [
+                        {"name": "恒指", "pct": "-0.92%"},
+                        {"name": "韩国", "pct": "-2.36%"},
+                    ],
+                },
+                {
+                    "label": "美股",
+                    "items": [
+                        {"name": "道指", "pct": "-1.01%"},
+                        {"name": "标普", "pct": "-1.15%"},
+                        {"name": "纳综", "pct": "-1.18%"},
+                    ],
+                },
+            ],
+            "indices": [
+                {"name": "上证指数", "pct": "-0.55%"},
+                {"name": "创业板指", "pct": "-1.77%"},
+                {"name": "科创50", "pct": "+0.80%"},
+                {"name": "上证50", "pct": "-0.63%"},
+            ],
+        },
     }
 
 
@@ -117,17 +142,48 @@ def test_morning_today_empty_when_no_archives(pm, tmp_path):
     assert pm._morning_today(_payload(), "2026-12-15", data_dir=tmp_path) == {}
 
 
-def test_morning_check_html_renders_fixed_block(pm, tmp_path):
+def test_overnight_transmission_renders_external_to_a_share(pm, tmp_path):
+    data = pm._morning_today(_payload(), "2026-12-15", data_dir=_fixture(tmp_path))
+    payload = {"morning_today": data, "extra": _payload()["extra"], "kpi": _payload()["kpi"]}
+    html = page._overnight_transmission_html(payload)
+    assert "隔夜外盘传导观察" in html
+    assert "隔夜外盘传导观察</b>：费城半导体 -3.07%" in html
+    assert "早报传导提示：费城半导体 -3.07% → 半导体、存储、设备承压" in html
+    assert "今日亚太恒指 -0.92%、韩国 -2.36%" in html
+    assert "A股主要指数分化（科创50 +0.80%、创业板指 -1.77%）" in html
+    assert "涨停集中：机器人概念 1 家、芯片 1 家居前" in html
+    assert "从涨跌方向看，外盘普跌而A股指数分化，未形成全面同向传导" in html
+    assert "开盘封板" not in html
+    assert page._overnight_transmission_html({}) == ""
+
+
+def test_overnight_transmission_falls_back_to_evening_overseas(pm, tmp_path):
+    data = pm._morning_today(_payload(), "2026-12-15", data_dir=tmp_path)
+    payload = {"morning_today": data, "extra": _payload()["extra"], "kpi": _payload()["kpi"]}
+    html = page._overnight_transmission_html(payload)
+    assert "隔夜外盘传导观察</b>：道指 -1.01%、标普 -1.15%、纳综 -1.18%" in html
+    assert "早报传导提示" not in html
+    assert "从涨跌方向看，外盘普跌而A股指数分化，未形成全面同向传导" in html
+
+
+def test_morning_check_html_is_opening_close_only(pm, tmp_path):
     data = pm._morning_today(_payload(), "2026-12-15", data_dir=_fixture(tmp_path))
     html = page._morning_check_html({"morning_today": data})
-    assert "隔夜外盘传导观察" in html
-    assert "早报隔夜外围：费城半导体 -3.07% → 半导体、存储、设备承压" in html
+    assert "开盘异动盘后对比" in html
     assert "早报 09:45 开盘封板 18 只、最高 3 板" in html
     assert "收盘涨停 60 家、最高 4 板" in html
     assert "上述开盘高标中 1 只收盘仍涨停（赛力斯）" in html
-    assert "早报点到、今日涨停：赛力斯（机器人概念）" in html
-    assert "赛力斯发布物理 AI 品牌 AIROB" in html
+    assert "隔夜外盘" not in html
+    assert "今日涨停集中" not in html
+    assert "早报点到" not in html
     assert page._morning_check_html({}) == ""
+
+
+def test_morning_blocks_order_is_overnight_then_opening(pm, tmp_path):
+    data = pm._morning_today(_payload(), "2026-12-15", data_dir=_fixture(tmp_path))
+    payload = {"morning_today": data, "extra": _payload()["extra"], "kpi": _payload()["kpi"]}
+    html = page._morning_blocks_html(payload)
+    assert html.index("隔夜外盘传导观察") < html.index("开盘异动盘后对比")
 
 
 def test_summary_prompt_mentions_morning_today(pm):
