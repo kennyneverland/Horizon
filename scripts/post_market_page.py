@@ -1355,7 +1355,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
 
 
 def _morning_check_html(payload: Dict[str, Any]) -> str:
-    """今日早报的隔夜传导兑现（2026-12-15 第三方评估）。
+    """隔夜外盘传导观察（2026-12-15 第三方评估）。
 
     只用 post_market._morning_today 对齐好的事实：早报隔夜外围与传导、
     09:45 开盘异动与收盘对照、早报点到且今日涨停的个股。缺哪项写哪项，
@@ -1421,7 +1421,7 @@ def _morning_check_html(payload: Dict[str, Any]) -> str:
     if not bits:
         return ""
     return (
-        "<p class='note morning-check'><b>今日早报的隔夜传导兑现</b>："
+        "<p class='note morning-check'><b>隔夜外盘传导观察</b>："
         + _esc(" ".join(bits))
         + "</p>"
     )
@@ -1953,7 +1953,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
             if sec.get("h"):
                 parts.append(f"<h3>{_esc(sec['h'])}</h3>")
             parts.append(f"<p>{_esc(sec['p'])}</p>")
-            # 今日早报的隔夜传导兑现：紧跟盘面变动归因之后，固定段由代码生成。
+            # 隔夜外盘传导观察：紧跟盘面变动归因之后，固定段由代码生成。
             if "归因" in (sec.get("h") or ""):
                 morning_check = _morning_check_html(payload)
                 if morning_check:

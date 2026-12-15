@@ -120,7 +120,7 @@ def test_morning_today_empty_when_no_archives(pm, tmp_path):
 def test_morning_check_html_renders_fixed_block(pm, tmp_path):
     data = pm._morning_today(_payload(), "2026-12-15", data_dir=_fixture(tmp_path))
     html = page._morning_check_html({"morning_today": data})
-    assert "今日早报的隔夜传导兑现" in html
+    assert "隔夜外盘传导观察" in html
     assert "早报隔夜外围：费城半导体 -3.07% → 半导体、存储、设备承压" in html
     assert "早报 09:45 开盘封板 18 只、最高 3 板" in html
     assert "收盘涨停 60 家、最高 4 板" in html
