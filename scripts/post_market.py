@@ -5879,13 +5879,13 @@ def _matrix_lines(payload: Dict[str, Any]) -> List[str]:
             faded.append(
                 f"- **{row['line']}** 昨日 {prev} 家 → 今日 0 家"
                 f"{' · 显著降温' if prev >= 5 else ''}"
-                f"（当日涨停数{row['delta1']:+d} · 连续 {row['streak']} 天）"
+                f"（当日涨停数{row['delta1']:+d} · 今日断档）"
             )
             continue
         bits = [
             f"昨 {prev}",
             f"当日涨停数{row['delta1']:+d}",
-            f"连续 {row['streak']} 天",
+            f"连续{row['streak']}天进入主线",
         ]
         if row.get("state"):
             bits.append(str(row["state"]))

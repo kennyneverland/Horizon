@@ -1634,7 +1634,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
                 f"{' · 显著降温' if l['prev'] >= 5 else ''} · "
                 f"当日涨停数<span class='down'>{l['delta1']:+d}</span> · "
                 f"较过去3天日均涨停数<span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "
-                f"连续 {l['streak']} 天</div>"
+                f"今日断档</div>"
                 f"<div class='line-n'>读法：今天这条线没有资金接力，"
                 f"别按昨天的强度去追；等它重新出现涨停再回上面主线表看。</div></li>"
             )
@@ -1646,7 +1646,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
             f"<div class='line-n'>今日 <b>{l['today']}</b> 家涨停 · 昨日 {l['prev']} 家 · "
             f"当日涨停数<span class='{_pct_class(str(l['delta1']))}'>{l['delta1']:+d}</span> · "
             f"较过去3天日均涨停数<span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "
-            f"连续 {l['streak']} 天</div></li>"
+            f"连续{l['streak']}天进入主线</div></li>"
         )
 
     stats = [
@@ -1743,7 +1743,7 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
 
     if faded_rows:
         lines_section += (
-            f"<h2>今天断档的线（昨日有涨停、今日 0 家）</h2>"
+            f"<h2>今日断档主线</h2>"
             f"<p class='note'>这几条线昨天还有涨停，今天一家都没有。"
             f"对读者的意思：资金今天没在这条线上接力，昨天那种强度不能照搬，"
             f"所以不算今日主线、也不进主线强度排序；但断一天不等于这条线结束，"
