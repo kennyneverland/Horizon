@@ -136,6 +136,59 @@ def _off_topic_business(profile: str) -> bool:
     return any(term in text for term in OFF_TOPIC_BUSINESS)
 
 
+def _first_stock_mention(text: str, names: list[str]) -> str:
+    """Return the earliest A-share name mentioned in text, or empty."""
+    body = str(text or "")
+    best: Optional[tuple[str, int]] = None
+    for name in names:
+        pos = body.find(name)
+        if pos < 0:
+            continue
+        if best is None or pos < best[1] or (pos == best[1] and len(name) > len(best[0])):
+            best = (name, pos)
+    return best[0] if best else ""
+
+
+def _drop_cross_topic_blocks(
+    title: str,
+    blocks: list[Any],
+    sources: dict[str, ArtifactSource],
+    names: list[str],
+) -> tuple[list[Any], dict[str, ArtifactSource], list[tuple[str, str]]]:
+    """Drop context blocks and source links whose main stock is not in the title.
+
+    A multi-topic morning roundup can put a different company in the background
+    and reference links (2026-12-15 央行稳市头条串入璞泰来隔膜项目). Match the
+    first stock entity in each context block/source against the title; if it is
+    not the title's subject, remove that block and its links. No stock entity,
+    or a title match, keeps the block.
+    """
+    headline = str(title or "")
+    dropped: list[tuple[str, str]] = []
+    kept_blocks = []
+    for block in blocks:
+        block_id = str(getattr(block, "id", "") or "")
+        content = str(getattr(block, "content", "") or "")
+        first = _first_stock_mention(content, names) if block_id in ("background", "impact") else ""
+        if first and first not in headline:
+            dropped.append((block_id, first))
+            continue
+        kept_blocks.append(block)
+    kept_sources: dict[str, ArtifactSource] = {}
+    for sid, source in sources.items():
+        text = f"{getattr(source, 'title', '') or ''} {getattr(source, 'url', '') or ''}"
+        first = _first_stock_mention(text, names)
+        if first and first not in headline:
+            dropped.append((f"source:{sid}", first))
+            continue
+        kept_sources[sid] = source
+    for block in kept_blocks:
+        refs = list(getattr(block, "source_refs", []) or [])
+        if refs:
+            block.source_refs = [sid for sid in refs if sid in kept_sources]
+    return kept_blocks, kept_sources, dropped
+
+
 ModelT = TypeVar("ModelT", bound=BaseModel)
 
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
@@ -313,6 +366,17 @@ class ContentEnricher:
         if not self._name_codes:
             self._name_codes = self._load_name_codes()
         return self._name_codes
+
+    def _stock_names(self) -> list[str]:
+        """A-share names from the theme pool, longest first."""
+        if not hasattr(self, "_stock_name_list"):
+            names = {
+                str(name)
+                for name in self._name_code_map().keys()
+                if len(str(name)) >= 2
+            }
+            self._stock_name_list = sorted(names, key=len, reverse=True)
+        return self._stock_name_list
 
     def _refresh_focus_stage(self) -> None:
         """早报侧：用前一交易日收盘刷新池内票的 60 日位置。
@@ -759,6 +823,17 @@ class ContentEnricher:
                 )
                 self._expand_request_source_refs(generated.blocks, tool_results)
                 self._validate_blocks(generated.blocks, profile, tool_results)
+                generated.blocks, lang_sources, cross_dropped = _drop_cross_topic_blocks(
+                    str(item.title or ""), generated.blocks, sources, self._stock_names()
+                )
+                if cross_dropped:
+                    logger.warning(
+                        "Cross-topic context dropped for %s: %s",
+                        item.id,
+                        "、".join(f"{bid}→{name}" for bid, name in cross_dropped),
+                    )
+                    if item.metadata is not None:
+                        item.metadata["ashare_themes"] = []
                 generated.title = normalize_language(generated.title, language)
                 for block in generated.blocks:
                     block.title = normalize_language(block.title, language)
@@ -772,7 +847,7 @@ class ContentEnricher:
                     language=language,
                     title=generated.title,
                     blocks=generated.blocks,
-                    sources=[source for source in sources.values() if source.id in referenced],
+                    sources=[source for source in lang_sources.values() if source.id in referenced],
                 )
             except AIProviderUnavailableError:
                 raise
@@ -1090,18 +1165,15 @@ class ContentEnricher:
         the strongest businesses on the profile shortlist top the line up to
         MEMBER_FLOOR.
         """
-        if len(members) <= MEMBER_LIMIT:
-            return self._cap_repeats(
-                self._prefer_focus(list(members), focus_stocks or [], members),
-                list(members),
-            )
-        excerpt = " ".join(matching_text(item).split())[:800]
         profiles = await self._member_profiles.annotate(members)
         # A member whose main business is a hotel or a textile mill cannot be
         # moved by a computing-power story, whatever the theme page says: on
         # 2026-11-20 首旅酒店 (hotels 93.4%) sat in 阿里概念 and 华升股份
         # (textiles 82.1%) in 算力租赁. Dropping them before the shortlist is
         # what the revenue ranking could not do.
+        # 2026-12-15: apply the gate before the short-list early return too.
+        # 甲骨文云这类小题材成员不足 5 只时曾直接跳过主营过滤，齐心集团、
+        # 万通发展等弱关联票就这样进了正文。
         on_topic = [
             member
             for member in members
@@ -1116,6 +1188,12 @@ class ContentEnricher:
                 len(on_topic),
                 len(members),
             )
+        if len(members) <= MEMBER_LIMIT:
+            return self._cap_repeats(
+                self._prefer_focus(list(members), focus_stocks or [], members),
+                list(members),
+            )
+        excerpt = " ".join(matching_text(item).split())[:800]
         # Only the names whose business is large enough for the story to move
         # reach the model; the page order's tail is kept out of the prompt,
         # not out of the member list.

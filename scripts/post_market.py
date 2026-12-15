@@ -687,6 +687,50 @@ def _tidy_signal(text: str) -> str:
     return out if len(out) >= 4 else ""
 
 
+def _zt_board_map(payload: Dict[str, Any]) -> Dict[str, int]:
+    """当日涨停池的连板高度；缺文件返回空表，不影响推荐块。"""
+    day = _payload_date(payload)
+    if not day:
+        return {}
+    path = Path("data") / "zt_pool" / f"{day}.json"
+    try:
+        if not path.exists():
+            return {}
+        with path.open(encoding="utf-8") as fh:
+            rows = (json.load(fh) or {}).get("rows") or []
+        out: Dict[str, int] = {}
+        for row in rows:
+            name = str(row.get("name") or "").replace(" ", "")
+            if name:
+                try:
+                    out[name] = int(row.get("boards") or 0)
+                except (TypeError, ValueError):
+                    out[name] = 0
+        return out
+    except Exception:  # noqa: BLE001 - 缺涨停池不影响推荐块
+        return {}
+
+
+def _theme_member_map(payload: Dict[str, Any]) -> Dict[str, Dict[str, Dict[str, Any]]]:
+    """theme_watch → {题材键: {股票名: 成员记录}}，用于把信号点到的同题材龙头补回票池。"""
+    out: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for card in payload.get("theme_watch") or []:
+        if not isinstance(card, dict):
+            continue
+        key = _theme_key(card.get("theme"))
+        if not key:
+            continue
+        bucket: Dict[str, Dict[str, Any]] = {}
+        for m in card.get("members") or []:
+            if not isinstance(m, dict):
+                continue
+            name = str(m.get("name") or "").replace(" ", "").strip()
+            if name:
+                bucket[name] = m
+        out[key] = bucket
+    return out
+
+
 def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
     """signal 里点到的票，必须是这一条下面挂着的票。
 
@@ -702,6 +746,12 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
     只剩「若无法晋级5板，则需警惕板块退潮风险。」；12-11 已有 4 处同类）。
     句子不含本条 stocks 任一票名时，用本条第一只票名补在句首；补了什么与剔了
     什么一起写进 data/focus_prune/<date>.json（subject_filled 字段）。
+
+    2026-12-15：
+    - 信号点到的票若本来就是同题材 theme_watch 成员（如 12-14 机器人概念的
+      华新精科 4连板），不再当错名剔掉，而是补进本条票池，避免龙头被信号
+      点名却从名单里消失。
+    - 主语补齐时强制带当前板数（「华新精科（4连板）」），不再只写名字。
     """
     if not isinstance(read, dict):
         return
@@ -709,9 +759,14 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
     if not focus:
         return
     known = _known_stock_names(payload, read)
+    boards = _zt_board_map(payload)
+    member_map = _theme_member_map(payload)
     dropped: List[Dict[str, Any]] = []
+    added: List[Dict[str, Any]] = []
     if known:
         for bucket, rows in focus.items():
+            if bucket == "外溢":
+                continue
             for item in rows or []:
                 if not isinstance(item, dict):
                     continue
@@ -726,22 +781,53 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
                 hits = [n for n in known if n in signal and n not in own]
                 if not hits:
                     continue
-                before = signal
+                theme = str(item.get("theme") or "").strip() or bucket
+                members = member_map.get(_theme_key(theme)) or {}
+                to_drop = []
                 for name in hits:
+                    member = members.get(name)
+                    if not member:
+                        to_drop.append(name)
+                        continue
+                    board = str(member.get("board") or "").strip()
+                    sub = str(member.get("sub") or "").strip()
+                    tag = " · ".join(x for x in [board or "未在涨停池", sub] if x)
+                    item.setdefault("stocks", []).append(
+                        {
+                            "name": name,
+                            "role": "主攻" if bucket == "主线" else "",
+                            "tag": tag,
+                            "note": "",
+                        }
+                    )
+                    own.add(name)
+                    added.append(
+                        {
+                            "bucket": bucket,
+                            "theme": theme,
+                            "name": name,
+                            "tag": tag,
+                        }
+                    )
+                if not to_drop:
+                    continue
+                before = signal
+                for name in to_drop:
                     signal = signal.replace(name, "")
                 item["signal"] = _tidy_signal(signal)
-                theme = str(item.get("theme") or "").strip() or bucket
                 dropped.append(
                     {
                         "bucket": bucket,
                         "theme": theme,
-                        "names": hits,
+                        "names": to_drop,
                         "signal_before": before,
                         "signal_after": item["signal"],
                     }
                 )
     filled: List[Dict[str, Any]] = []
     for bucket, rows in focus.items():
+        if bucket == "外溢":
+            continue
         for item in rows or []:
             if not isinstance(item, dict):
                 continue
@@ -757,17 +843,26 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
             if not own:
                 continue
             flat = signal.replace(" ", "")
-            if any(n in flat for n in own):
-                continue
-            subject = own[0]
+            present = [n for n in own if n in flat]
+            subject = present[0] if present else own[0]
+            board = boards.get(subject.replace(" ", "")) or 0
+            board_label = f"{board}连板" if board > 1 else ("首板" if board == 1 else "")
             before = signal
-            item["signal"] = _tidy_signal(subject + signal) or (subject + signal)
+            if not present:
+                prefix = subject + (f"（{board_label}）" if board_label else "")
+                signal = _tidy_signal(prefix + signal) or (prefix + signal)
+            elif board_label and board_label not in signal:
+                signal = signal.replace(subject, f"{subject}（{board_label}）", 1)
+            if signal == before:
+                continue
+            item["signal"] = signal
             theme = str(item.get("theme") or "").strip() or bucket
             filled.append(
                 {
                     "bucket": bucket,
                     "theme": theme,
                     "subject": subject,
+                    "board": board_label,
                     "signal_before": before,
                     "signal_after": item["signal"],
                 }
@@ -778,10 +873,16 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
             + "、".join(f"{d['theme']}→{'/'.join(d['names'])}" for d in dropped),
             file=sys.stderr,
         )
+    if added:
+        print(
+            f"focus: signal 点到的同题材龙头已补回票池 {len(added)} 只 "
+            + "、".join(f"{d['theme']}→{d['name']}" for d in added),
+            file=sys.stderr,
+        )
     if filled:
         print(
-            f"focus: signal 缺主语已补 {len(filled)} 处 "
-            + "、".join(f"{d['theme']}→{d['subject']}" for d in filled),
+            f"focus: signal 缺主语/板数已补 {len(filled)} 处 "
+            + "、".join(f"{d['theme']}→{d['subject']}({d['board']})" for d in filled),
             file=sys.stderr,
         )
     if dropped or filled:
@@ -865,17 +966,23 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
     只标注，不删票、不改推荐顺序：题材名既不在该股的强概念里，也不在它自己的
     sector／themes 里，就打上「概念外溢（不作推荐依据）」。一个标签都查不到时
     不动（fail-open）——索引没覆盖不等于这只票错了。
+
+    2026-12-15 起，外溢票不再留在原题材的「主攻」位，统一移到独立的
+    「概念外溢（不作推荐依据）」分区；它仍然保留，只是不再借用原题材当推荐理由。
     """
     concepts = payload.get("concepts") or {}
     codes = _name_code_map(payload)
     focus = (read or {}).get("focus") or {}
+    overflow = focus.setdefault("外溢", [])
     flagged = []
-    moves = []
-    for bucket, rows in focus.items():
-        for item in rows or []:
+    for bucket in ("主线", "活跃", "潜伏"):
+        rows = focus.get(bucket) or []
+        kept_rows = []
+        for item in rows:
             if not isinstance(item, dict):
                 continue
             theme = str(item.get("theme") or "").strip() or str(bucket)
+            kept = []
             for st in item.get("stocks") or []:
                 if not isinstance(st, dict):
                     continue
@@ -890,35 +997,43 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
                 if str(st.get("sector") or "").strip():
                     labels.append(str(st.get("sector")))
                 if not labels:
+                    kept.append(st)
                     continue
                 if _theme_match(theme, labels):
                     st["theme_flag"] = ""
-                else:
-                    st["theme_flag"] = "概念外溢（不作推荐依据）"
-                    st["overflow_from"] = theme
-                    flagged.append(f"{name}→{theme}")
-                    sector = str(st.get("sector") or "").strip() or str(
-                        hit.get("sector") or ""
-                    ).strip()
-                    if sector and sector != theme:
-                        moves.append((bucket, item, st, sector))
-    # 只打标记不够：读者看到「酿酒 → 贝因美」会以为推荐理由是酿酒。挪到这只票
-    # 自己的板块下，票后面写「外溢自 酿酒」，两件事都留着，读者才知道它靠什么被选。
-    for bucket, item, st, sector in moves:
-        rows = focus.get(bucket) or []
-        stocks = item.get("stocks") or []
-        if st in stocks:
-            stocks.remove(st)
-        target = next(
-            (x for x in rows if str(x.get("theme") or "").strip() == sector), None
-        )
-        if target is None:
-            target = {"theme": sector, "signal": "", "stocks": []}
-            rows.append(target)
-            focus[bucket] = rows
-        target.setdefault("stocks", []).append(st)
-    for bucket in list(focus):
-        focus[bucket] = [x for x in focus[bucket] if x.get("stocks")]
+                    kept.append(st)
+                    continue
+                st["theme_flag"] = "概念外溢（不作推荐依据）"
+                st["overflow_from"] = theme
+                st["role"] = ""
+                flagged.append(f"{name}→{theme}")
+                sector = str(st.get("sector") or "").strip() or str(
+                    hit.get("sector") or ""
+                ).strip()
+                target_theme = sector or theme or "未归类"
+                target = next(
+                    (
+                        x
+                        for x in overflow
+                        if str(x.get("theme") or "").strip() == target_theme
+                    ),
+                    None,
+                )
+                if target is None:
+                    target = {"theme": target_theme, "signal": "", "stocks": []}
+                    overflow.append(target)
+                already = {
+                    str(x.get("name") or "").replace(" ", "")
+                    for x in target.get("stocks") or []
+                    if isinstance(x, dict)
+                }
+                if name not in already:
+                    target.setdefault("stocks", []).append(st)
+            if kept:
+                item["stocks"] = kept
+                kept_rows.append(item)
+        focus[bucket] = kept_rows
+    focus["外溢"] = [x for x in overflow if x.get("stocks")]
     if flagged:
         print("theme gate: 标注概念外溢 " + " · ".join(flagged), file=sys.stderr)
 
@@ -1468,6 +1583,254 @@ def _reconcile_flow_pct(payload: Dict[str, Any]) -> None:
         )
 
 
+def _mark_missing_limit_ups(payload: Dict[str, Any], read: Any) -> None:
+    """把「未在涨停池」但当日实际涨停的票标成「涨停（池未收录）」。
+
+    口径（2026-12-15 用户确认）：只把这一只计入它所属题材的涨停家数；
+    全市场涨停总数、主线排名与 KPI 都不动。计数写进 payload 的
+    ``focus_limit_bonus``，由页面与 Markdown 的题材注脚读取。
+    """
+    focus = (read or {}).get("focus") or {}
+    if not focus:
+        return
+    payload["focus_limit_bonus"] = {}
+    meta = _theme_meta(payload)
+    codes = _name_code_map(payload)
+    changed: List[str] = []
+    seen: set[str] = set()
+    for bucket, rows in focus.items():
+        if bucket == "外溢":
+            continue
+        for item in rows or []:
+            if not isinstance(item, dict):
+                continue
+            theme = str(item.get("theme") or "").strip()
+            for st in item.get("stocks") or []:
+                if not isinstance(st, dict):
+                    continue
+                tag = str(st.get("tag") or "")
+                if "未在涨停池" not in tag:
+                    continue
+                name = str(st.get("name") or "").replace(" ", "").strip()
+                if not name or name in seen:
+                    continue
+                pos = (payload.get("focus_pos") or {}).get(name) or {}
+                today = _pct_num(pos.get("today"))
+                if today is None:
+                    continue
+                code = str(st.get("code") or "").strip() or str(codes.get(name) or "")
+                limit = 10.0
+                if code.startswith(("4", "8", "920")):
+                    limit = 30.0
+                elif code.startswith(("30", "688")):
+                    limit = 20.0
+                if "ST" in name.upper():
+                    limit = 5.0
+                if today < limit - 0.3:
+                    continue
+                st["tag"] = tag.replace("未在涨停池", "涨停（池未收录）")
+                sector = str(st.get("sector") or "").strip()
+                if not sector:
+                    parts = [p.strip() for p in tag.split("·") if p.strip()]
+                    parts = [p for p in parts if p != "未在涨停池"]
+                    sector = parts[-1] if parts else ""
+                count_theme = theme if theme in meta else sector
+                if count_theme in meta:
+                    bonus = payload["focus_limit_bonus"]
+                    bonus[count_theme] = int(bonus.get(count_theme) or 0) + 1
+                seen.add(name)
+                changed.append(f"{name}→{count_theme or theme}")
+    if changed:
+        print(
+            "focus: 涨停（池未收录）标注 " + " · ".join(changed),
+            file=sys.stderr,
+        )
+
+
+def _ensure_top_mainline(payload: Dict[str, Any], read: Any) -> None:
+    """当日涨停家数第一的题材必须出现在「明日关注·主线」。
+
+    模型会漏掉未过共振线的盘面最强线（2026-12-14 电力 9 家，主线只写了机器人
+    概念与智能电网）。这里给第一名设硬位：已存在就补徽标，缺失就用该题材的
+    当日成员补一条，标「未过共振线·盘面最强」。共振阈值不动。
+    """
+    if not isinstance(read, dict):
+        return
+    day = (payload.get("matrix") or {}).get("day") or {}
+    lines = [x for x in (day.get("lines") or []) if isinstance(x, dict)]
+    if not lines:
+        return
+    top = max(
+        enumerate(lines),
+        key=lambda pair: (int(pair[1].get("count") or 0), -pair[0]),
+    )[1]
+    try:
+        count = int(top.get("count") or 0)
+    except (TypeError, ValueError):
+        count = 0
+    name = str(top.get("name") or "").strip()
+    if not name or count <= 0:
+        return
+    focus = read.setdefault("focus", {})
+    main = focus.setdefault("主线", [])
+    resonated = {
+        _theme_key(x.get("name"))
+        for x in (payload.get("resonance") or {}).get("resonated") or []
+        if isinstance(x, dict)
+    }
+    badge = "盘面最强" if _theme_key(name) in resonated else "未过共振线·盘面最强"
+    for item in main:
+        if isinstance(item, dict) and _theme_key(item.get("theme")) == _theme_key(name):
+            if not str(item.get("badge") or "").strip():
+                item["badge"] = badge
+            return
+    card = next(
+        (
+            c
+            for c in payload.get("theme_watch") or []
+            if isinstance(c, dict) and _theme_key(c.get("theme")) == _theme_key(name)
+        ),
+        None,
+    )
+    regulatory = {
+        str(x.get("name") or "").replace(" ", "")
+        for x in (payload.get("regulatory") or {}).get("items") or []
+        if isinstance(x, dict)
+    }
+    stocks: List[Dict[str, Any]] = []
+    for member in (card or {}).get("members") or []:
+        if not isinstance(member, dict):
+            continue
+        stock_name = str(member.get("name") or "").strip()
+        if not stock_name or stock_name.replace(" ", "") in regulatory:
+            continue
+        board = str(member.get("board") or "").strip()
+        sub = str(member.get("sub") or "").strip()
+        tag = " · ".join(x for x in [board or "未在涨停池", sub] if x)
+        stocks.append(
+            {"name": stock_name, "role": "主攻", "tag": tag, "note": ""}
+        )
+        if len(stocks) >= 3:
+            break
+    if not stocks:
+        print(f"focus: 盘面最强主线 {name} 缺成员，未补硬位", file=sys.stderr)
+        return
+    first = stocks[0]
+    board = str(first.get("tag") or "").split(" · ")[0]
+    subject = first["name"] + (f"（{board}）" if board and board != "未在涨停池" else "")
+    signal = f"{subject}，观察明日能否继续晋级。"
+    main.insert(0, {"theme": name, "signal": signal, "badge": badge, "stocks": stocks})
+    print(f"focus: 盘面最强主线 {name}（{count} 家）补入明日关注·主线", file=sys.stderr)
+
+
+def _unify_close_pct(payload: Dict[str, Any]) -> None:
+    """同一只票在全篇只能有一个当日涨跌幅。
+
+    人气榜、龙虎榜、主力净额表各来自一个页面，收盘价相同但抓取时点不同，
+    12-14 华胜天成 -7.34%/-7.66%、荣联科技 -2.81%/-2.95% 同时出现。这里按
+    同一只票分组：有日线就用日线收盘涨幅挑最接近的候选，没有日线则优先
+    龙虎榜（交易所披露）→ 主力净额表 → 人气榜，然后回写所有出现处。
+    """
+    entries: List[Dict[str, Any]] = []
+    codes = _name_code_map(payload)
+    for label, rows in ((payload.get("extra") or {}).get("flows") or {}).items():
+        if "个股" not in str(label):
+            continue
+        for row in rows or []:
+            if not isinstance(row, dict):
+                continue
+            name = str(row.get("name") or "").replace(" ", "")
+            if name and row.get("pct"):
+                entries.append({"name": name, "kind": "flows", "obj": row, "field": "pct", "value": str(row.get("pct")), "code": ""})
+    for row in (payload.get("lhb") or {}).get("items") or []:
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get("name") or "").replace(" ", "")
+        if name and row.get("chg"):
+            entries.append({"name": name, "kind": "lhb", "obj": row, "field": "chg", "value": str(row.get("chg")), "code": str(row.get("code") or "")})
+    for row in (payload.get("renqi") or {}).get("rows") or []:
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get("name") or "").replace(" ", "")
+        if name and row.get("pct"):
+            entries.append({"name": name, "kind": "renqi", "obj": row, "field": "pct", "value": str(row.get("pct")), "code": str(row.get("code") or "")})
+    for name, pos in (payload.get("focus_pos") or {}).items():
+        if isinstance(pos, dict) and pos.get("today"):
+            entries.append({"name": str(name).replace(" ", ""), "kind": "focus", "obj": pos, "field": "today", "value": str(pos.get("today")), "code": ""})
+    groups: Dict[str, List[Dict[str, Any]]] = {}
+    for entry in entries:
+        groups.setdefault(entry["name"], []).append(entry)
+    fixed: List[str] = []
+    for name, group in groups.items():
+        if len(group) < 2:
+            continue
+        nums = [_pct_num(x["value"]) for x in group]
+        nums = [x for x in nums if x is not None]
+        if len(nums) < 2 or max(nums) - min(nums) <= 0.05:
+            continue
+        code = next((x.get("code") for x in group if x.get("code")), "") or str(codes.get(name) or "")
+        hit, _reason = price_stage.stage(code) if code else (None, "")
+        want = (hit or {}).get("today_num")
+        if want is not None:
+            chosen = min(
+                group,
+                key=lambda x: abs((_pct_num(x["value"]) or 999) - float(want)),
+            )
+            source = "日线"
+        else:
+            chosen = next((x for x in group if x["kind"] == "lhb"), None) or next(
+                (x for x in group if x["kind"] == "flows"), None
+            ) or next((x for x in group if x["kind"] == "renqi"), None) or group[0]
+            source = chosen["kind"]
+        value = chosen["value"]
+        for entry in group:
+            entry["obj"][entry["field"]] = value
+        fixed.append(f"{name} {'/'.join(sorted({x['value'] for x in group}))}→{value}（{source}）")
+    if fixed:
+        print("close pct 全篇统一：" + " · ".join(fixed), file=sys.stderr)
+
+
+def _fix_base_rate_stance(payload: Dict[str, Any], read: Any) -> None:
+    """基准率不足半数时，不许写「同意修复」这类倒挂结论。"""
+    if not isinstance(read, dict):
+        return
+    rate = (payload.get("extra") or {}).get("forecast") or payload.get("forecast") or {}
+    phase = str(rate.get("common_next_phase") or "").strip()
+    dist = str(rate.get("next_phase_distribution") or "")
+    if not phase or not dist:
+        return
+    match = re.search(rf"{re.escape(phase)}\s+\d+/\d+（(\d+(?:\.\d+)?)%）", dist)
+    if not match:
+        return
+    pct = float(match.group(1))
+    if pct >= 50:
+        return
+    for sec in read.get("sections") or []:
+        if not isinstance(sec, dict) or "趋势展望" not in str(sec.get("h") or ""):
+            continue
+        text = str(sec.get("p") or "")
+        if "同意" not in text or "不同意" in text:
+            continue
+        if phase not in text and "修复" not in text:
+            continue
+        old = text
+        hit = re.search(r"同意([^。]*?)(?:的判断)?[，,]?因为([^。]*)。", text)
+        if hit:
+            reason = hit.group(2).strip()
+            replacement = (
+                f"基准率显示{phase}概率仅{pct:.1f}%，不足半数，不能把{phase}当基准情形；"
+                f"{reason}，但不足以确认{phase}，是否{phase}看下列观察点。"
+            )
+            text = text[: hit.start()] + replacement + text[hit.end():]
+        else:
+            text = text.replace("同意", "不完全同意", 1)
+        sec["p"] = text
+        print(
+            f"base rate: 趋势展望结论与{pct:.1f}%基准率倒挂，已改写：{old[:24]}→{text[:24]}",
+            file=sys.stderr,
+        )
+
+
 def _theme_tokens(text: Any) -> List[str]:
     """题材名拆成可匹配的词，括号里的别名也拆出来。"""
     return [t for t in re.split(r"[^\w\u4e00-\u9fff]+", str(text or "")) if len(t) >= 2]
@@ -1968,7 +2331,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 1. 盘面总结：今天是什么市（冰点／退潮／分歧／修复／主升，选一个并说明强度）。必须用"指数分化"和"宽度分位"各一条证据（说指数时不许用「全面普涨」「全线」「集体」这类覆盖性说法——只要有一个指数在跌，就必须写成分化并点名是哪一个，2026-12-02 同一段既写「指数全面普涨」又写「上证50微跌」），并指出至少一处互相矛盾的信号——例如涨停高度集中在一条线，但成交额创 60 日新低、新低家数创新高。
 2. 重点信号：给 3 个今天最值得记住的异常，每个都要带"相对于什么"（60 日分位、昨日值、或与其他指数/板块的背离）。能挂上已有历史基准的就挂——next_day_base_rate 的样本量与频率、pct_rank_60d 的分位；挂不上的只描述异常本身，不要替它编历史统计。这一段是替读者划重点，不要把所有指标都念一遍。凡是「比昨日多/少几个百分点」，必须用给出的两个数直接相减，不许心算近似：炸板率 13.1%、昨日 9.2%，差是 3.9 个百分点，不许写成 4.1。
 3. 盘面变动归因：先消息面、再资金面。消息面只写 catalysts 里当日真有的那几条，带发布时间，并说明它指向哪条线（boards 对上的板块与涨幅）；对不上任何板块的就直说"对不上当日板块"。这是当天可能的原因，不是已证的因果，不许写成"因为 A 所以 B"。资金面再用成交额相对 20 日均、各线 delta_1d、板块资金流判断今天是缩量撤退、存量搬家还是增量入场，并说清跌的是哪一类（小盘／双创／主板）。资金性质四段里只能出现一个结论：盘面总结说「存量搬家」，归因段就不能说「增量入场」——2026-11-30 同一篇里两句都写了，读者无法判断钱是新来的还是内部搬家。两段并列陈述，不要用消息面去解释资金面。资金是不是在换赛道，分两种情形判，判据不同，不要混用，也不要跳过证据直接下结论。（一）题材切换——涨停主线换人。原主线（streak ≥ 2，或 recent5 前四天里有两天以上进前列）delta_1d 为负，新方向（today ≥ 3 且 delta_1d 为正）涨停增加，两边同时成立；再回 money_flow 核对：原主线在板块流出组、新方向在板块流入组，两端方向相反。三条都成立才写「题材切换」，并带上两边的数：原主线今日与昨日涨停家数、新方向今日与昨日涨停家数。资金反向而涨停同向，写「板块内结构变化」，不写换赛道。（二）资金板块切换——钱从一类板块挪到另一类。板块流出组头名为负、板块流入组头名为正，两端量级可比（流出端绝对值不低于流入端的 50%），且成交额较前一日下降。这时只能说「资金从 A 板块挪到 B 板块」，不能说「题材切换」——板块名与题材线名对不上时尤其如此：2026-12-02「电子信息净流入 188 亿」被当成「华为概念」的资金证据，两个名字不是同一条线。成交额定性质，两种情形都要交代：较前一日下降 → 存量搬家，写「钱从 A 挪到 B、总量没增」；较前一日上升且高于 20 日均 → 增量资金推新方向，这是扩散不是切换，写「扩散」；「增量入场」必须同时满足成交额高于前一日、且高于 20 日均，缩量时一律不许写。两种都成立时先写资金层面、再写题材层面，并说明两者是不是同一条线。只成立题材端（涨停一增一减）而资金端没有反向，写「分布变化，资金迁移尚未确认」并说明缺哪一端。新方向在涨却落在板块流出组，是拉高兑现而不是资金进驻，写「涨而资金未跟进」，不许当成新主线。板块名与线名对不上时，并列写「资金流入 X、涨停集中在 Y」，不许把两个名字当同一条线，也不许把两套数字相加或换算。catalysts 为空就只写资金面，不要用"今日无催化"顶替。
-4. 趋势展望：先给出第三方信源的基准率（next_day_base_rate），再明确说同意还是不同意、为什么；然后给两个"如果……则……；否则……"的观察点，必须明天能从同一份数据里读到。
+4. 趋势展望：先给出第三方信源的基准率（next_day_base_rate），再明确说同意还是不同意、为什么；然后给两个"如果……则……；否则……"的观察点，必须明天能从同一份数据里读到。基准率里 common_next_phase 的概率不足 50% 时，不得写「同意这一修复/升温」这类与基准率相反的结论；若仍看修复，必须明确写「不同意基准率」并给出反证，否则按基准率写降温/走弱。
    这两个观察点还要**原样拆进输出 JSON 的 watch**：if 抄「如果／若……」那个分句，then 抄「则……」的结论，一个字都不许改写、不许合并、不许补充。明日风险按同样方式拆一条 kind=风险。
    拆出来是为了让次日的早报和晚报能逐条回检——正文里的观察点没人读得到，等于没写。拆不出来就留空数组，不要为凑数造条件。
 
@@ -2078,7 +2441,7 @@ review 的硬性要求：
 4. 回检的是昨日的话，不是今天的判断：这一段只回答「昨天说的那个条件兑现了没有」，不要借它重写今天的主线结论。
 5. prior_watch 为空时 review 给空数组，不要自己编几条来填。
 
-focus 的硬性要求：三类各 2 到 3 条题材（蓄势可为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨必须 1 只——只有 mainline_pullback 里该题材为空时才允许空着），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。每条 signal 都要有主语：先写哪只票、它现在几板，再说要看什么——「2板后能否引领板块加速」这种没主语的写法，读者没法自己核对；主语只能取本条 stocks 里的票名，写到票池外的名字会被代码剔掉，句子就断了。
+focus 的硬性要求：三类各 2 到 3 条题材（蓄势可为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨必须 1 只——只有 mainline_pullback 里该题材为空时才允许空着），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。每条 signal 都要有主语：先写哪只票、它现在几板，再说要看什么——「2板后能否引领板块加速」这种没主语的写法，读者没法自己核对；主语只能取本条 stocks 里的票名，写到票池外的名字会被代码剔掉，句子就断了。写法固定为「个股名（N连板）」开头，例如「华新精科（4连板）若无法晋级5板，则需警惕板块退潮风险。」
 
 dissent 的硬性要求：
 1. checks 摘 2 到 4 条，覆盖 third_party_review 的主要主张；它只写了一段就摘 1 条，不许为凑数编它没说过的话。
@@ -4650,7 +5013,7 @@ _FOCUS_ICONS = {"主线": "🎯", "活跃": "🔥", "潜伏": "🌱"}
 # 对外叫法（2026-12-08）：内部 key 仍是「潜伏」，已落盘的
 # data/focus_themes/*.json 与 prompt 的 JSON schema 都按这个 key 读，
 # 改 key 会让旧产物全部读不到。只改标题这一层。
-_FOCUS_LABELS = {"主线": "主线", "活跃": "活跃", "潜伏": "蓄势"}
+_FOCUS_LABELS = {"主线": "主线", "活跃": "活跃", "潜伏": "蓄势", "外溢": "概念外溢（不作推荐依据）"}
 
 
 _NUMBERED_MARK_RE = re.compile(r"(?:(?<=[。；;])|^)\s*([1-9])\s*[.、．]\s*")
@@ -4773,7 +5136,7 @@ def _focus_markdown(
         zt_boards = {}
 
     out: List[str] = []
-    for bucket in ("主线", "活跃", "潜伏"):
+    for bucket in ("主线", "活跃", "潜伏", "外溢"):
         rows = focus.get(bucket) or []
         if not rows:
             continue
@@ -4787,7 +5150,7 @@ def _focus_markdown(
             # 潜伏的题材是票自己的板块，不是当日涨停线，不挂涨停家数。
             chip = (
                 f"{info['count']} 家涨停"
-                if bucket != "潜伏" and info.get("count")
+                if bucket not in ("潜伏", "外溢") and info.get("count")
                 else ""
             )
             entries: List[Tuple[str, str]] = []
@@ -4807,6 +5170,10 @@ def _focus_markdown(
                 tag = str(stock.get("tag") or "").strip()
                 if tag:
                     bits.append(tag)
+                if stock.get("overflow_from"):
+                    bits.append(f"外溢自{stock['overflow_from']}（不作推荐理由）")
+                elif stock.get("theme_flag"):
+                    bits.append(stock["theme_flag"])
                 if hit.get("gain60"):
                     bits.append(f"60日 {hit['gain60']}")
                 if hit.get("from_high"):
@@ -4827,7 +5194,9 @@ def _focus_markdown(
             if theme:
                 # 题材名本身常带括号（光刻机（胶）），再套一层括号会挤成一团，
                 # 用间隔号把家数分出去。
-                bucket_out.append(f"**{theme}**" + (f" · {chip}" if chip else ""))
+                badge = str(row.get("badge") or "").strip()
+                extra = " · ".join(x for x in [chip, badge] if x)
+                bucket_out.append(f"**{theme}**" + (f" · {extra}" if extra else ""))
             if signal:
                 bucket_out.append(f"> {signal}")
             # 主线只留主攻；补涨已由下方独立块承接，这里不再重复分档。
@@ -7089,19 +7458,23 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 只在 build_model_input 里算过一次，--no-llm 时根本不会算，所以这里落一份。
     if not payload.get("theme_watch"):
         payload["theme_watch"] = _theme_watch(payload)
+    _fix_base_rate_stance(payload, summary)
     _drop_regulatory_focus(payload, summary)
     _fill_focus_position(payload, summary)
     _unify_from_high(payload)
     _mark_theme_overflow(payload, summary)
+    _ensure_top_mainline(payload, summary)
+    _prune_focus_signal_names(payload, summary)
+    # 外溢票已移出原题材、信号补回的成员也已入池，此时再计「涨停（池未收录）」，
+    # 只加到该股仍所属的题材家数上。
+    _mark_missing_limit_ups(payload, summary)
+    # 信号点到的同题材龙头可能刚补回票池，再补一次位置；已有字段不覆盖。
+    _fill_focus_position(payload, summary)
     _attach_fund_note(payload, summary)
     _save_verify_rows(payload, summary)
     # 输入用没用的核对底稿：整份输入、块级覆盖、外部因子命中。只存事实。
     _save_ai_trace(payload, summary, trace_input)
     _save_headline(date, summary)
-    # signal 点到的票必须在本条票池里（12-02「光迅科技」写进了「光通信/芯片」的
-    # 标题，下面挂的却是华工科技）。校验排在票池定稿之后、台账记录之前。
-    # 剔名后缺主语的句子由同函数用本条第一只票名补回（12-14）。
-    _prune_focus_signal_names(payload, summary)
     # 判断台账：先把上一交易日的三类回填（拿今天的涨停池与主线追踪去判它中没中），
     # 再落今天这一份。台账坏了只记一条 error，不挡出报——它是事后统计，不是产物。
     try:
@@ -7126,6 +7499,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     except Exception as exc:  # noqa: BLE001
         payload.setdefault("errors", []).append(f"renqi: {exc}")
         payload["renqi"] = {}
+    # 同一只票在全篇只能有一个当日涨跌幅：人气榜取数晚于主力净额表，
+    # 所以统一放在人气榜之后、页面渲染之前。
+    _unify_close_pct(payload)
     # 明日风险要在页面渲染之前定稿：页面比 Markdown 先渲染，两个产物读同一份
     # 校验过的文本，才不会一个印了、一个没印。
     payload["risk_text"] = _risk_text(payload, summary)

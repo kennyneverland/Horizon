@@ -161,12 +161,26 @@ def _keep(text: str) -> bool:
     return True
 
 
+def _subject_text(text: str) -> str:
+    """快讯的主语范围：有【标题】取标题，没有就取开头一句。
+
+    只在标题里找板块名，避免正文提到「农业农村厅」「农业银行」就把一条
+    软件产业政策挂到农业板块上（2026-12-14 的山东软件计划）。
+    """
+    raw = str(text or "").strip()
+    match = re.match(r"^【([^】]+)】", raw)
+    if match:
+        return match.group(1)
+    return re.split(r"[。；;]", raw, maxsplit=1)[0][:80]
+
+
 def _boards(text: str, strength: Sequence[Dict[str, Any]]) -> List[Dict[str, str]]:
-    """正文里直接出现板块名的才算对上——不做同义扩展，宁可少挂也不硬套。"""
+    """标题主语里直接出现板块名的才算对上——不做同义扩展，宁可少挂也不硬套。"""
+    subject = _subject_text(text)
     hits = []
     for row in strength or []:
         name = str(row.get("name") or "").strip()
-        if len(name) < 2 or name not in text:
+        if len(name) < 2 or name not in subject:
             continue
         hits.append({"name": name, "pct": str(row.get("pct") or "")})
     return hits[:3]

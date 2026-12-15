@@ -484,11 +484,19 @@ def _theme_meta(payload: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
             name = row.get("line") or ""
             if name and row.get("today"):
                 out[name] = {"count": row.get("today"), "leader": ""}
-        return out
-    for line in day.get("lines") or []:
-        name = line.get("name") or ""
-        if name:
-            out[name] = {"count": line.get("count"), "leader": line.get("leader") or ""}
+    else:
+        for line in day.get("lines") or []:
+            name = line.get("name") or ""
+            if name:
+                out[name] = {"count": line.get("count"), "leader": line.get("leader") or ""}
+    # 涨停（池未收录）只补到该股所属题材的涨停家数；全市场涨停总数、
+    # 主线排名与 KPI 都不动。
+    for name, add in (payload.get("focus_limit_bonus") or {}).items():
+        if name in out and add:
+            try:
+                out[name]["count"] = int(out[name].get("count") or 0) + int(add)
+            except (TypeError, ValueError):
+                pass
     return out
 
 
@@ -545,8 +553,8 @@ def _lhb_map(payload: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
 # 2026-12-08：改回「蓄势」（2026-11-29 曾叫潜伏）。蓄势不是次日热点候选，
 # 排在主线与活跃之后——读者按「明天买什么」的顺序读，蓄势是留给愿意等结构的人。
 # 内部 key 仍是「潜伏」，改 key 会让旧产物读不到。
-_FOCUS_ORDER = ("主线", "活跃", "潜伏")
-_FOCUS_LABELS = {"主线": "主线", "活跃": "活跃", "潜伏": "蓄势"}
+_FOCUS_ORDER = ("主线", "活跃", "潜伏", "外溢")
+_FOCUS_LABELS = {"主线": "主线", "活跃": "活跃", "潜伏": "蓄势", "外溢": "概念外溢（不作推荐依据）"}
 
 
 def _risk_html(payload: Dict[str, Any]) -> str:
@@ -593,7 +601,7 @@ def _focus_html(
             # 蓄势的题材是票自己的板块，不是当日涨停线，不挂涨停家数
             chip = (
                 f"<span class='tag'>{info['count']} 家涨停</span>"
-                if bucket != "潜伏" and info.get("count")
+                if bucket not in ("潜伏", "外溢") and info.get("count")
                 else ""
             )
             rows: List[Tuple[str, str]] = []
@@ -603,7 +611,7 @@ def _focus_html(
                 # 明日关注·主线只留主攻；补涨统一由下方「主线低位补涨」承接。
                 if bucket == "主线" and role == "补涨":
                     continue
-                if bucket != "潜伏" and allowed is not None and _loose(key) not in allowed:
+                if bucket not in ("潜伏", "外溢") and allowed is not None and _loose(key) not in allowed:
                     continue
                 hit = pos.get(key) or {}
                 bits = []
@@ -645,12 +653,19 @@ def _focus_html(
             sig = f"<div class='wl-g'>{_esc(signal)}</div>" if signal else ""
             # 主线只留主攻；补涨已由下方独立块承接，这里不再重复分档。
             inner = f"<ul class='wl-u'>{''.join(li for _, li in rows)}</ul>"
+            badge = str(item.get("badge") or "").strip()
+            badge_html = f"<span class='tag'>{_esc(badge)}</span>" if badge else ""
             groups.append(
-                f"<div class='wl'><h3>{_esc(theme)}{chip}</h3>{sig}{inner}</div>"
+                f"<div class='wl'><h3>{_esc(theme)}{chip}{badge_html}</h3>{sig}{inner}</div>"
             )
         if groups:
+            title = (
+                _FOCUS_LABELS.get(bucket, bucket)
+                if bucket == "外溢"
+                else f"明日关注 · {_FOCUS_LABELS.get(bucket, bucket)}"
+            )
             blocks.append(
-                f"<h2>明日关注 · {_FOCUS_LABELS.get(bucket, bucket)}</h2>"
+                f"<h2>{_esc(title)}</h2>"
                 f"<div class='focus'>{''.join(groups)}</div>"
             )
         # 补涨另起一块：明日关注·主线只留主攻，补涨统一在这里承接。
