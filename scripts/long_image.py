@@ -617,7 +617,8 @@ def push_image(
     if link:
         desc = f"{desc}\n\n[网页版]({link})"
     banners = _load_banners(banners_path) if banners_path else []
-    print(f"push: {len(ends)} endpoints, {len(banners)} banners")
+    non_empty = sum(1 for banner in banners if banner)
+    print(f"push: {len(ends)} endpoints, {non_empty} banners")
     delivered = 0
     results: list = []
     for index, endpoint in enumerate(ends):

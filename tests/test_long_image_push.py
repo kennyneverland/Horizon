@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import json
 import urllib.parse
 import urllib.request
 
@@ -72,3 +73,22 @@ def test_without_a_link_the_body_is_only_the_image(monkeypatch) -> None:
     body = urllib.parse.parse_qs(sent[0].decode())
     assert "[网页版]" not in body["desp"][0]
     assert "![长图](https://cdn.example.com/1.png)" in body["desp"][0]
+
+
+def test_banner_count_excludes_empty_slots(monkeypatch, tmp_path, capsys) -> None:
+    _capture(monkeypatch)
+    path = tmp_path / "banners.json"
+    path.write_text(json.dumps({"banners": ["", "hello"]}), encoding="utf-8")
+
+    ok = push_image(
+        _ENDPOINT + "," + _ENDPOINT,
+        "Horizon 12月15日 开盘新闻早报",
+        ["https://cdn.example.com/1.png"],
+        banners_path=str(path),
+    )
+
+    out = capsys.readouterr().out
+    assert ok is True
+    assert "push: 2 endpoints, 1 banners" in out
+    assert "push[1/2]: banner=no" in out
+    assert "push[2/2]: banner=yes" in out

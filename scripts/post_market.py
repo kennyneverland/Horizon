@@ -4327,9 +4327,10 @@ def push_webhook(
         return False
     banners = _load_webhook_banners()
     # The pairing is positional, so a short banner list silently means "no
-    # greeting" for the tail recipients. Printing both counts makes a
-    # mis-ordered or truncated list visible in the run log.
-    print(f"push: {len(targets)} endpoints, {len(banners)} banners")
+    # greeting" for the tail recipients. Print the non-empty count so an empty
+    # slot for the first recipient is not mistaken for a delivered greeting.
+    non_empty = sum(1 for banner in banners if banner)
+    print(f"push: {len(targets)} endpoints, {non_empty} banners")
     delivered = 0
     for index, url in enumerate(targets):
         banner = banners[index] if index < len(banners) else ""
