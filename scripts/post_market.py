@@ -76,6 +76,7 @@ from lianban_extra import (  # noqa: E402
     collect_extra,
     fetch_overseas,
     high_position,
+    mcp_review,
     parse_signals,
     pct_text,
     render_day,
@@ -7361,6 +7362,35 @@ def parse_day_review(page: str, date: str, payload: Dict[str, Any]) -> Dict[str,
     return base
 
 
+def _review_fallback(date: str) -> Dict[str, Any]:
+    """页面里读不到 AI 复盘时，走站点 MCP 取同一天的复盘正文。
+
+    2026-12-15：站点把「今日AI复盘」改成 today.html 上的按钮浮层，
+    days/<date>.html 的 #airv 为空；MCP 仍返回同一份正文。
+    18:30 时正文可能已出、status 尚未到 final，因此这里不要求 final，
+    仍由 _check_day 核对 kpi.date / page / updated_at / 正文计数。
+    """
+    try:
+        review = mcp_review(date, timeout=25.0, require_final=False)
+    except Exception as exc:  # noqa: BLE001 - 兜底失败不挡晚报
+        print(f"third-party review: MCP fallback failed — {exc}", file=sys.stderr)
+        return {}
+    check = review.get("date_check") or {}
+    if not review.get("date_verified") or not str(review.get("ai_review") or "").strip():
+        reasons = check.get("reasons") or review.get("error") or "空"
+        print(
+            f"third-party review: MCP fallback rejected — {reasons}",
+            file=sys.stderr,
+        )
+        return {}
+    print(
+        f"third-party review: date={date} accepted via MCP — "
+        f"{len(str(review.get('ai_review') or ''))} chars",
+        file=sys.stderr,
+    )
+    return _round_review_pct(review)
+
+
 def _stamp(date: str) -> str:
     """``2026-11-20`` → ``11月20日``。
 
@@ -7711,6 +7741,13 @@ def main(argv: Optional[List[str]] = None) -> int:
                     )
                 except Exception as exc:  # noqa: BLE001
                     payload["errors"].append(f"third-party review: {exc}")
+        # 页面解析拿不到（页面改版成按钮浮层 / 渲染超时）时走 MCP 兜底。
+        if not args.no_mcp and not str(
+            (payload.get("lianban") or {}).get("ai_review") or ""
+        ).strip():
+            fb = _review_fallback(date)
+            if fb:
+                payload["lianban"] = fb
     # 东财涨停池：lianban 的题材明细面板改版后，这是唯一还能逐只拿到的当日涨停
     # 名单。一次请求换 28 行，比翻十页便宜；拿不到就少一块，不挡整份晚报。
     try:

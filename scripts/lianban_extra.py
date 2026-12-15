@@ -1353,7 +1353,7 @@ _COUNT_PAT = {
 }
 
 
-def _check_day(body: Dict[str, Any], date: str) -> Dict[str, Any]:
+def _check_day(body: Dict[str, Any], date: str, require_final: bool = True) -> Dict[str, Any]:
     """Verify that this review really belongs to ``date``.
 
     The date cannot be taken from the request: the endpoint answers with the
@@ -1390,7 +1390,9 @@ def _check_day(body: Dict[str, Any], date: str) -> Dict[str, Any]:
         reasons.append("updated_at 为空")
     elif not updated.startswith(date):
         reasons.append(f"updated_at={updated}")
-    if status != "final":
+    # 2026-12-15：晚报 18:30 跑时站点正文可能已出、final 标记要到 20:30/21:30。
+    # 页面解析一直收非 final；MCP 兜底也按同一条判据，调用方可关掉 final 要求。
+    if require_final and status != "final":
         reasons.append(f"status={status or '空'}")
 
     # 前四层看的是元数据，这一层看正文本身：把正文里自报的涨跌家数跟同一份
@@ -1419,7 +1421,9 @@ def _check_day(body: Dict[str, Any], date: str) -> Dict[str, Any]:
     }
 
 
-def mcp_review(date: str, timeout: float = 45.0) -> Dict[str, Any]:
+def mcp_review(
+    date: str, timeout: float = 45.0, require_final: bool = True
+) -> Dict[str, Any]:
     """The day's review from lianban's own MCP endpoint — the sanctioned route.
 
     Returns the site's themes and its own written review, so the page can show a
@@ -1472,7 +1476,7 @@ def mcp_review(date: str, timeout: float = 45.0) -> Dict[str, Any]:
         "ai_review": body.get("ai_review") or "",
         "page": body.get("page") or "",
     }
-    check = _check_day(body, date)
+    check = _check_day(body, date, require_final=require_final)
     review["date_check"] = check
     review["date_verified"] = check["ok"]
     if not check["ok"]:
