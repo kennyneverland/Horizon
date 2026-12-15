@@ -6350,3 +6350,21 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 ### 文档
 
 - 更新 `docs/TODO_2026-12-15.md` 各项状态并新增「本轮验收结果（2026-12-15 夜）」。
+
+---
+
+## 2026-12-15 深夜：早报三人齐收确认，续查 verify_watchlist 与 watch 回检
+
+用户确认早报「三人首次齐收」已收到，验收通过；另两条继续追到可核对的结论。
+
+### 验收/结论
+
+- 早报「三人首次齐收」：用户确认三人均已收到，验收通过。
+- `verify_watchlist --eval data/verify/2026-12-14.json`：已跑。12-14 的 11 只推荐票里仅 2 只有龙虎榜数据（其余 9 只 `lhb_listed=false`），`net_sell`、`net_pct2` 两组为空；仅 vol2x（2 只，均值 -2.74%）与 other（9 只，均值 +0.59%）两组，other 占 81.8%。当前样本无法验证三组区分度，暂不接入 `post-market.yml`。
+- watch 首次回检：12-15 最新 gh-pages 页面仍无「昨日观点回检」段，说明模型输出没有可渲染的 review；已修 `scripts/post_market.py::_save_ai_trace`，把 `review` 一并落盘到 `data/ai_trace/<date>.json`，下一期起可直接核对回检结论。
+
+### 改动
+
+- `scripts/post_market.py`：`_save_ai_trace` 增加 `review` 字段。
+- `tests/test_post_market.py` 17 项通过；`scripts/version_table.py --check` 一致。
+- `docs/TODO_2026-12-15.md` 同步状态并新增「2026-12-15 深夜补记」。
