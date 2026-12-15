@@ -1,0 +1,49 @@
+{
+ "date": "20261215",
+ "fetched_at": "2026-12-15T09:45:01+08:00",
+ "today": {
+  "sealed_open": 18,
+  "broken_open": 13,
+  "auction": 6,
+  "total_sealed": 18,
+  "total_broken": 13,
+  "heights": {
+   "1": 13,
+   "2": 4,
+   "3": 1
+  },
+  "max_board": 3,
+  "top_boards": [
+   {
+    "name": "大连热电",
+    "code": "600719",
+    "lbc": 3,
+    "hybk": "电力"
+   },
+   {
+    "name": "二六三",
+    "code": "002467",
+    "lbc": 2,
+    "hybk": "通信服务"
+   },
+   {
+    "name": "利仁科技",
+    "code": "001259",
+    "lbc": 2,
+    "hybk": "小家电"
+   },
+   {
+    "name": "首开股份",
+    "code": "600376",
+    "lbc": 2,
+    "hybk": "房地产开"
+   },
+   {
+    "name": "福瑞达",
+    "code": "600223",
+    "lbc": 2,
+    "hybk": "化妆品"
+   }
+  ]
+ }
+}
