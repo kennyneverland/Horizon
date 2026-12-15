@@ -489,12 +489,12 @@ def _theme_meta(payload: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
             name = line.get("name") or ""
             if name:
                 out[name] = {"count": line.get("count"), "leader": line.get("leader") or ""}
-    # 涨停（池未收录）只补到该股所属题材的涨停家数；全市场涨停总数、
-    # 主线排名与 KPI 都不动。
+    # 涨停（池未收录）只作为附注单独给出，不改主线追踪的涨停家数：
+    # 2026-12-15 审计 P1-4：同一题材在页面出现 13 与 14 两个数，读者无法判断。
     for name, add in (payload.get("focus_limit_bonus") or {}).items():
         if name in out and add:
             try:
-                out[name]["count"] = int(out[name].get("count") or 0) + int(add)
+                out[name]["bonus"] = int(add)
             except (TypeError, ValueError):
                 pass
     return out
@@ -599,8 +599,14 @@ def _focus_html(
             # 九阳股份（净水概念）和兴欣新材（光刻胶），是模型拿龙虎榜凑的。
             allowed = members.get(_loose(theme))
             # 蓄势的题材是票自己的板块，不是当日涨停线，不挂涨停家数
+            bonus = info.get("bonus")
             chip = (
                 f"<span class='tag'>{info['count']} 家涨停</span>"
+                + (
+                    f"<span class='tag'>另有 {bonus} 只涨停（池未收录）</span>"
+                    if bonus
+                    else ""
+                )
                 if bucket not in ("潜伏", "外溢") and info.get("count")
                 else ""
             )
@@ -951,12 +957,40 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"{star_note}"
         )
     counts = res.get("counts") or {}
+    strong_rows = [r for r in res.get("strong_only") or [] if isinstance(r, dict)]
+    conflict_n = sum(
+        1 for r in strong_rows if r.get("news_conflict") or r.get("judge_direction") == "down"
+    )
+    no_news_n = sum(
+        1
+        for r in strong_rows
+        if not (r.get("news_conflict") or r.get("judge_direction") == "down")
+        and not r.get("news_related")
+    )
+    other_n = max(0, len(strong_rows) - conflict_n - no_news_n)
+    dropped_n = int(counts.get("dropped_by_flow") or 0)
+    streaks_n = int(counts.get("streaks") or 0)
+    shown_n = int(counts.get("resonated") or 0) + len(strong_rows) + dropped_n
+    unjudged_n = max(0, streaks_n - shown_n)
+    breakdown = (
+        f"盘面连续 {streaks_n} 个：两侧都有证据 {counts.get('resonated', 0)} 个，"
+        f"仅盘面 {len(strong_rows)} 个"
+    )
+    if strong_rows:
+        breakdown += (
+            f"（其中新闻方向相反 {conflict_n} 个、未找到相关报道 {no_news_n} 个"
+            + (f"、有报道但未成共振 {other_n} 个" if other_n else "")
+            + "）"
+        )
+    if dropped_n:
+        breakdown += f"，盘面未过资金关 {dropped_n} 个"
+    if unjudged_n:
+        breakdown += f"，未判定 {unjudged_n} 个"
+    breakdown += "。"
     return (
         "<h2>题材与新闻共振</h2>"
         f"<div class='read'><p class='note'>{head_note}</p>"
-        f"<p class='note'>盘面连续 {counts.get('streaks', 0)} 个，"
-        f"两侧都有证据 {counts.get('resonated', 0)} 个，"
-        f"仅盘面 {counts.get('strong_only', 0)} 个。</p>"
+        f"<p class='note'>{breakdown}</p>"
         f"{resonated_html}{weak_html}</div>"
     )
 
@@ -1252,6 +1286,15 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             names = "、".join(_esc(str(v.get("theme") or "")) for v in unaligned)
             line += f"；{names}因题材名与盘面分类尚需对齐，今日不做判断"
     parts = [line + "。</p>"]
+    pullback_only = [
+        str(x).strip() for x in (data.get("pullback_only") or []) if str(x).strip()
+    ]
+    if pullback_only:
+        parts.append(
+            f"<p class='note'>另有主线低位补涨 {len(pullback_only)} 个题材（"
+            f"{'、'.join(_esc(x) for x in pullback_only)}），"
+            "属主线内的低位候选，不纳入上方兑现统计。</p>"
+        )
 
     # 兑现的也要点名并给依据（12-11 用户要求）：只说「4 个兑现」，读者不知道是哪 4 个、
     # 凭什么算兑现。依据来自逐条判定写下的 why，本段只做排版，不重新判断。
@@ -1330,8 +1373,16 @@ def _theme_next_day_html(payload: Dict[str, Any]) -> str:
     src = str(data.get("analysis_date") or data.get("prev_date") or "")
     head = f"{src[5:]} 早报" if len(src) >= 10 else "昨日早报"
 
+    line_names = {
+        str(x.get("line") or "").strip()
+        for x in ((payload.get("matrix") or {}).get("lines") or [])
+        if isinstance(x, dict) and str(x.get("line") or "").strip()
+    }
+
     def _row(r: Dict[str, Any]) -> str:
-        name = _esc(str(r.get("theme") or ""))
+        raw = str(r.get("theme") or "")
+        label = raw + "（早报名单）" if raw in line_names else raw
+        name = _esc(label)
         nxt = r.get("next_limit_up")
         prev = r.get("prev_limit_up")
         if nxt is None:
@@ -1349,9 +1400,18 @@ def _theme_next_day_html(payload: Dict[str, Any]) -> str:
         + (f"、无法判断 {len(absent)} 个" if absent else "")
         + "。放大指该题材成分股今天涨停 2 家以上，且比昨天多。</p>"
     ]
+    if any(str(r.get("theme") or "") in line_names for r in rows):
+        parts.append(
+            "<p class='note'>带「早报名单」的题材名沿用昨日早报写法，"
+            "与上方「主线追踪」的同名题材成员表不同，家数不可直接对比。</p>"
+        )
     if amplified:
         parts.append(
             f"<p><b>放大 {len(amplified)} 个</b>：{'、'.join(_row(r) for r in amplified)}</p>"
+        )
+        parts.append(
+            f"<p class='note'>放大 {len(amplified)} 个属早报筛除后走强，"
+            "记为漏报线索，连续 3 日累积后再校准阈值。</p>"
         )
     if flat:
         parts.append(

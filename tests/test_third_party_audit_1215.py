@@ -183,12 +183,18 @@ def test_mark_missing_limit_ups_by_board(pm, code, today, hit):
         assert payload["focus_limit_bonus"] == {}
 
 
-def test_missing_limit_only_adds_theme_count_not_market_total(pm):
+def test_missing_limit_bonus_not_added_to_theme_count_or_market_total(pm):
+    """2026-12-15 审计 P1-4：池未收录的涨停只作附注，不再加到题材家数上。
+
+    旧断言按「涨停（池未收录）也算进题材涨停家数」写成 10；同一题材在页面
+    因此出现 13 与 14 两个数。现改为 bonus 单列，count 与主线追踪一致。
+    """
     payload = _missing_payload(theme="猪肉", today="10.01%", tag="未在涨停池 · 猪肉")
     read = _missing_read(theme="猪肉", tag="未在涨停池 · 猪肉")
     pm._mark_missing_limit_ups(payload, read)
     meta = page._theme_meta(payload)
-    assert meta["猪肉"]["count"] == 10
+    assert meta["猪肉"]["count"] == 9
+    assert meta["猪肉"]["bonus"] == 1
     assert payload["matrix"]["day"]["lines"][0]["count"] == 9
     assert payload["kpi"]["zt"] == 100
 

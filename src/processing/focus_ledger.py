@@ -47,6 +47,28 @@ def _norm(text: Any) -> str:
     return re.sub(r"\s+", "", raw)
 
 
+def _loose(text: Any) -> str:
+    """页面 _theme_members / _loose 的同一条归一：去括号、间隔号与空白。"""
+    return re.sub(r"[（）()·\s]", "", str(text or ""))
+
+
+def _theme_members(payload: Dict[str, Any]) -> Dict[str, set]:
+    """题材 -> 当日 theme_watch 成员名（_loose 归一）；取不到就是空表。"""
+    out: Dict[str, set] = {}
+    for card in payload.get("theme_watch") or []:
+        if not isinstance(card, dict):
+            continue
+        theme = _loose(card.get("theme"))
+        names = {
+            _loose(m.get("name"))
+            for m in card.get("members") or []
+            if isinstance(m, dict) and m.get("name")
+        }
+        if theme and names:
+            out[theme] = names
+    return out
+
+
 def _path(day: str) -> Path:
     return _DIR / f"{day[:7]}.jsonl"
 
@@ -253,6 +275,7 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
     # 位置的名单，分不出「还在低位」与「已经涨到高位」。这里补两列；取不到的
     # 留空串，与 lianban 三档的写法一致——空表示没有这个数，不是 0。
     pos = payload.get("focus_pos") or {}
+    member_map = _theme_members(payload)
     model: Dict[str, List[Dict[str, Any]]] = {}
     for bucket in BUCKETS:
         rows = []
@@ -278,11 +301,28 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
                         "from_high60": str(hit.get("from_high") or "").strip(),
                     }
                 )
+            # 与页面同一条规则：主线/活跃的票必须是该题材当日 theme_watch 成员；
+            # 主线里只有补涨的题材不在「明日关注·主线」展示（只出现在「主线低位补涨」），
+            # 回验不计入推荐分母（2026-12-15 审计 P1-8：12-14 电力被并进推荐凑成 9 个）。
+            allowed = member_map.get(_loose(theme))
+            if allowed is not None and bucket in ("主线", "活跃"):
+                kept = []
+                for s in stocks:
+                    if bucket == "主线" and s.get("role") == "补涨":
+                        kept.append(s)
+                    elif _loose(s.get("name")) in allowed:
+                        kept.append(s)
+                stocks = kept
+            shown = bool(stocks)
+            if bucket == "主线":
+                shown = any(str(s.get("role") or "").strip() != "补涨" for s in stocks)
             rows.append(
                 {
                     "theme": theme,
-                    "signal": str(item.get("signal") or "").strip(),
+                    # 页面没展示的题材不存 signal，避免次日回验引用了页面上不存在的原话
+                    "signal": str(item.get("signal") or "").strip() if shown else "",
                     "stocks": stocks,
+                    "shown": shown,
                 }
             )
         if rows:
@@ -362,6 +402,11 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
     verdicts = []
     for bucket, rows in (prev.get("model") or {}).items():
         for row in rows:
+            if not isinstance(row, dict):
+                continue
+            # 页面未展示的题材（如只在「主线低位补涨」出现的补涨票）不进入推荐兑现统计。
+            if row.get("shown") is False:
+                continue
             theme = row.get("theme")
             why = _theme_hit(theme, lines, zt_names, members)
             if not why:

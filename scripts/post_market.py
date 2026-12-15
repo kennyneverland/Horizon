@@ -991,6 +991,47 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
                     "signal_after": signal,
                 }
             )
+    board_fixed: List[Dict[str, Any]] = []
+    for bucket, rows in focus.items():
+        if bucket == "外溢":
+            continue
+        for item in rows or []:
+            if not isinstance(item, dict):
+                continue
+            signal = str(item.get("signal") or "").strip()
+            if not signal:
+                continue
+            own = [
+                str(st.get("name") or "").replace(" ", "").strip()
+                for st in item.get("stocks") or []
+                if isinstance(st, dict) and st.get("name")
+            ]
+            before = signal
+            for name in own:
+                board = int(boards.get(name) or 0)
+                if board <= 0:
+                    continue
+                correct = "首板" if board == 1 else f"{board}连板"
+                signal = re.sub(
+                    re.escape(name) + r"\s*[（(]\s*(?:首板|\d+\s*连板|\d+\s*板)\s*[）)]",
+                    f"{name}（{correct}）",
+                    signal,
+                )
+                # 2026-12-15 审计 P1-5：已涨停的票不得写「若晋级首板」。
+                if "晋级首板" in signal:
+                    signal = re.sub(r"晋级\s*首板", "继续晋级", signal)
+            signal = _tidy_signal(signal)
+            if signal == before:
+                continue
+            item["signal"] = signal
+            board_fixed.append(
+                {
+                    "bucket": bucket,
+                    "theme": str(item.get("theme") or "").strip() or bucket,
+                    "signal_before": before,
+                    "signal_after": signal,
+                }
+            )
     if dropped:
         print(
             f"focus: signal 点到的票不在本条票池，已剔名 {len(dropped)} 处 "
@@ -1015,8 +1056,85 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
             + "、".join(f"{d['theme']}→{d['subject']}" for d in board_cleaned),
             file=sys.stderr,
         )
-    if dropped or filled or board_cleaned:
-        _save_focus_prune(payload, dropped, filled, board_cleaned)
+    if board_fixed:
+        print(
+            f"focus: 已涨停票的 signal 板数写法已修正 {len(board_fixed)} 处",
+            file=sys.stderr,
+        )
+    if dropped or filled or board_cleaned or board_fixed:
+        _save_focus_prune(payload, dropped, filled, board_cleaned, board_fixed)
+
+
+def _sanitize_focus_notes(payload: Dict[str, Any], read: Any) -> None:
+    """清洗模型写在个股 note 里的时点与板数错误（2026-12-15 审计 P1-6）。
+
+    - 首板票不可能「昨日已封板」，删掉该分句；
+    - 晚报收盘后写，统一写「明日看溢价与承接」，不写「今日看…」。
+    """
+    if not isinstance(read, dict):
+        return
+    changed: List[str] = []
+    for bucket, rows in (read.get("focus") or {}).items():
+        if bucket == "外溢":
+            continue
+        for item in rows or []:
+            if not isinstance(item, dict):
+                continue
+            for st in item.get("stocks") or []:
+                if not isinstance(st, dict):
+                    continue
+                note = str(st.get("note") or "")
+                if not note:
+                    continue
+                new = note
+                tag = str(st.get("tag") or "")
+                if "首板" in tag and "昨日已封板" in new:
+                    new = re.sub(r"昨日已封板[，,、]?", "", new)
+                new = new.replace("今日看溢价", "明日看溢价").replace("今日看承接", "明日看承接")
+                new = re.sub(r"^[，,、\s]+", "", new).strip()
+                if new != note:
+                    st["note"] = new
+                    changed.append(str(st.get("name") or ""))
+    if changed:
+        print("focus: 个股 note 时点/板数已清洗 " + "、".join(changed), file=sys.stderr)
+
+
+def _validate_headline(payload: Dict[str, Any], read: Any) -> None:
+    """标题与宽度数据同向校验（2026-12-15 审计 P0-2）。
+
+    涨跌比较前值下降时禁用「修复」「回升」「回暖」「反弹」。
+    """
+    if not isinstance(read, dict):
+        return
+    head = str(read.get("headline") or "").strip()
+    if not head:
+        return
+    bh = payload.get("breadth_history") or {}
+    today = (bh.get("today") or {}).get("up_ratio_pct")
+    recent = bh.get("recent5") or []
+    prev = recent[-2].get("up_ratio_pct") if len(recent) >= 2 and isinstance(recent[-2], dict) else None
+    if today is None or prev is None:
+        return
+    try:
+        t_val, p_val = float(today), float(prev)
+    except (TypeError, ValueError):
+        return
+    if t_val >= p_val:
+        return
+    words = ("修复", "回升", "回暖", "反弹")
+    if not any(w in head for w in words):
+        return
+    new = head
+    if "宽度修复" in new:
+        new = new.replace("宽度修复", "宽度走弱")
+    else:
+        for w in words:
+            new = new.replace(w, "走弱")
+    read["headline"] = new
+    print(
+        f"headline: 涨跌比 {t_val}% 低于前值 {p_val}%，标题由「{head}」改为「{new}」",
+        file=sys.stderr,
+    )
 
 
 def _save_focus_prune(
@@ -1024,6 +1142,7 @@ def _save_focus_prune(
     dropped: List[Dict[str, Any]],
     filled: Optional[List[Dict[str, Any]]] = None,
     board_cleaned: Optional[List[Dict[str, Any]]] = None,
+    board_fixed: Optional[List[Dict[str, Any]]] = None,
 ) -> None:
     """剔名留痕：写 ``data/focus_prune/<date>.json``。
 
@@ -1042,6 +1161,8 @@ def _save_focus_prune(
         data["subject_filled"] = filled
     if board_cleaned:
         data["board_claims_removed"] = board_cleaned
+    if board_fixed:
+        data["board_claims_fixed"] = board_fixed
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
@@ -2463,7 +2584,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 【四段，各回答一个问题】
 1. 盘面总结：今天是什么市（冰点／退潮／分歧／修复／主升，选一个并说明强度）。必须用"指数分化"和"宽度分位"各一条证据（说指数时不许用「全面普涨」「全线」「集体」这类覆盖性说法——只要有一个指数在跌，就必须写成分化并点名是哪一个，2026-12-02 同一段既写「指数全面普涨」又写「上证50微跌」），并指出至少一处互相矛盾的信号——例如涨停高度集中在一条线，但成交额创 60 日新低、新低家数创新高。
 2. 重点信号：给 3 个今天最值得记住的异常，每个都要带"相对于什么"（60 日分位、昨日值、或与其他指数/板块的背离）。能挂上已有历史基准的就挂——next_day_base_rate 的样本量与频率、pct_rank_60d 的分位；挂不上的只描述异常本身，不要替它编历史统计。这一段是替读者划重点，不要把所有指标都念一遍。凡是「比昨日多/少几个百分点」，必须用给出的两个数直接相减，不许心算近似：炸板率 13.1%、昨日 9.2%，差是 3.9 个百分点，不许写成 4.1。
-3. 盘面变动归因：先消息面、再资金面。消息面只写 catalysts 里当日真有的那几条，带发布时间，并说明它指向哪条线（boards 对上的板块与涨幅）；对不上任何板块的就直说"对不上当日板块"。这是当天可能的原因，不是已证的因果，不许写成"因为 A 所以 B"。资金面再用成交额相对 20 日均、各线 delta_1d、板块资金流判断今天是缩量撤退、存量搬家还是增量入场，并说清跌的是哪一类（小盘／双创／主板）。资金性质四段里只能出现一个结论：盘面总结说「存量搬家」，归因段就不能说「增量入场」——2026-11-30 同一篇里两句都写了，读者无法判断钱是新来的还是内部搬家。两段并列陈述，不要用消息面去解释资金面。资金是不是在换赛道，分两种情形判，判据不同，不要混用，也不要跳过证据直接下结论。（一）题材切换——涨停主线换人。原主线（streak ≥ 2，或 recent5 前四天里有两天以上进前列）delta_1d 为负，新方向（today ≥ 3 且 delta_1d 为正）涨停增加，两边同时成立；再回 money_flow 核对：原主线在板块流出组、新方向在板块流入组，两端方向相反。三条都成立才写「题材切换」，并带上两边的数：原主线今日与昨日涨停家数、新方向今日与昨日涨停家数。资金反向而涨停同向，写「板块内结构变化」，不写换赛道。（二）资金板块切换——钱从一类板块挪到另一类。板块流出组头名为负、板块流入组头名为正，两端量级可比（流出端绝对值不低于流入端的 50%），且成交额较前一日下降。这时只能说「资金从 A 板块挪到 B 板块」，不能说「题材切换」——板块名与题材线名对不上时尤其如此：2026-12-02「电子信息净流入 188 亿」被当成「华为概念」的资金证据，两个名字不是同一条线。成交额定性质，两种情形都要交代：较前一日下降 → 存量搬家，写「钱从 A 挪到 B、总量没增」；较前一日上升且高于 20 日均 → 增量资金推新方向，这是扩散不是切换，写「扩散」；「增量入场」必须同时满足成交额高于前一日、且高于 20 日均，缩量时一律不许写。两种都成立时先写资金层面、再写题材层面，并说明两者是不是同一条线。只成立题材端（涨停一增一减）而资金端没有反向，写「分布变化，资金迁移尚未确认」并说明缺哪一端。新方向在涨却落在板块流出组，是拉高兑现而不是资金进驻，写「涨而资金未跟进」，不许当成新主线。板块名与线名对不上时，并列写「资金流入 X、涨停集中在 Y」，不许把两个名字当同一条线，也不许把两套数字相加或换算。catalysts 为空就只写资金面，不要用"今日无催化"顶替。
+3. 盘面变动归因：先消息面、再资金面。消息面只写 catalysts 里当日真有的那几条，带发布时间，并说明它指向哪条线（boards 对上的板块与涨幅）；对不上任何板块的就直说"对不上当日板块"。这是当天可能的原因，不是已证的因果，不许写成"因为 A 所以 B"。资金面只并列写可核对的事实：成交额相对 20 日均、各线 delta_1d、板块资金流入/流出，以及这些方向与今日涨停集中方向是否一致；单日板块资金流不得下「存量搬家」「资金从 A 挪到 B」这类因果结论（2026-12-15 审计：用单日资金流写「存量搬家特征明显」缺两日以上与多指标支撑），改写成「资金面显示 X 净流入、Y 净流出，与机器人、芯片涨停同向/不同向」。说清跌的是哪一类（小盘／双创／主板）。两段并列陈述，不要用消息面去解释资金面。资金是不是在换赛道，分两种情形判，判据不同，不要混用，也不要跳过证据直接下结论。（一）题材切换——涨停主线换人。原主线（streak ≥ 2，或 recent5 前四天里有两天以上进前列）delta_1d 为负，新方向（today ≥ 3 且 delta_1d 为正）涨停增加，两边同时成立；再回 money_flow 核对：原主线在板块流出组、新方向在板块流入组，两端方向相反。三条都成立才写「题材切换」，并带上两边的数：原主线今日与昨日涨停家数、新方向今日与昨日涨停家数。资金反向而涨停同向，写「板块内结构变化」，不写换赛道。（二）资金板块切换——钱从一类板块挪到另一类。板块流出组头名为负、板块流入组头名为正，两端量级可比（流出端绝对值不低于流入端的 50%），且成交额较前一日下降。这时只能说「资金从 A 板块挪到 B 板块」，不能说「题材切换」——板块名与题材线名对不上时尤其如此：2026-12-02「电子信息净流入 188 亿」被当成「华为概念」的资金证据，两个名字不是同一条线。成交额定性质，两种情形都要交代：较前一日下降 → 缩量，写「成交额较前一日下降，A、B 两板块净额反向，总量没增」，不写「存量搬家」；较前一日上升且高于 20 日均 → 增量资金推新方向，这是扩散不是切换，写「扩散」；「增量入场」必须同时满足成交额高于前一日、且高于 20 日均，缩量时一律不许写。两种都成立时先写资金层面、再写题材层面，并说明两者是不是同一条线。只成立题材端（涨停一增一减）而资金端没有反向，写「分布变化，资金迁移尚未确认」并说明缺哪一端。新方向在涨却落在板块流出组，是拉高兑现而不是资金进驻，写「涨而资金未跟进」，不许当成新主线。板块名与线名对不上时，并列写「资金流入 X、涨停集中在 Y」，不许把两个名字当同一条线，也不许把两套数字相加或换算。catalysts 为空就只写资金面，不要用"今日无催化"顶替。
 4. 趋势展望：先给出第三方信源的基准率（next_day_base_rate），再明确说同意还是不同意、为什么；然后给两个"如果……则……；否则……"的观察点，必须明天能从同一份数据里读到。基准率里 common_next_phase 的概率不足 50% 时，不得写「同意这一修复/升温」这类与基准率相反的结论；若仍看修复，必须明确写「不同意基准率」并给出反证，否则按基准率写降温/走弱。
    这两个观察点还要**原样拆进输出 JSON 的 watch**：if 抄「如果／若……」那个分句，then 抄「则……」的结论，一个字都不许改写、不许合并、不许补充。明日风险按同样方式拆一条 kind=风险。
    拆出来是为了让次日的早报和晚报能逐条回检——正文里的观察点没人读得到，等于没写。拆不出来就留空数组，不要为凑数造条件。
@@ -2499,6 +2620,10 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 禁止复述页面上已有的表格。
 - **不许把输入 JSON 的键名写进正文。** catalysts、kpi、breadth、industry_lines、money_flow、lhb、theme_watch、prior_watch、focus 这些是字段名，读者不知道是什么。要写成「当日催化」「盘面宽度」「板块资金」「龙虎榜」这样的人话。2026-12-10 的「Catalysts中有工信部工业互联网政策」就是这么错的。
 - **note 里一个位置数字都不许出现。** 页面每只票后面已经印了「今日 X% · 60日 Y% · 创 60 日新高 / 距高点 -Z%」，note 再写「距60日高仅-4.4%」「近三月涨27.7%」「创60日新高，距高点+3.7%」就是重复。2026-12-10 仍有 6 只这么写（华东重机、迈赫股份、贝因美、西麦食品、福斯达、科达制造），全部作废。note 只写「它在题材里的角色 + 明天为什么值得看」，不超过 36 字；写不出不带位置的理由就留空，页面照样有数字。
+- 标题与数据必须同向：headline 含「修复」「回升」「回暖」「反弹」时，涨跌比必须高于前一日；涨跌比较前值下降时禁用「修复」，写「走弱」「回落」。涨跌比低于 50% 时不得称「宽度中性」，写「宽度偏弱/走弱」。
+- 昨日值只以 change_vs_prev 反推：昨日连板数 = 今日连板 − change_vs_prev.lianban，全篇只用这一个值，不得引用别的昨日数。
+- 个股 note：首板票（tag 含「首板」）不得写「昨日已封板」；晚报是收盘后写的，统一写「明日看溢价与承接」，不写「今日看溢价/承接」。已涨停的票（含首板、连板）signal 不得写「若晋级首板」，应写「若继续晋级」。
+- 明日关注里题材的涨停家数只引用输入里给出的主线追踪家数，不另行加减；池未收录的涨停由个股标签单独标注。
 - poem 是开篇引子，**字数按体裁定**：七言取同一首诗里**相连的两句**（14 字，第 1–2 句或第 3–4 句）；五言必须取**完整的四句**（20 字，五绝全首）——五言两句只有 10 字，撑不住开篇。只给诗句本身，不加作者、不加书名号、不加解释。两句必须相连，不许从两首诗里各取一句拼起来，也不许把不相连的句子拼在一起。诗句连写，句间只用原诗的逗号句号，不要换行。出处拆成三项：poem_from 是《诗名》（带书名号）、poem_year 是创作年份（四位数字，拿不准就留空，绝对不许猜或编）、poem_by 是「诗人（朝代）」，例如 杜甫（唐）。
 - 选句的依据是你自己写的那四段：从盘面总结、重点信号、变动归因、趋势展望里体现的涨跌结构、资金去向、情绪阶段、市场宽度中，找出当天的内在气质，再按这个气质去找相符的一首——取出的两句或四句要和这四段的判断站在一起，不能与你自己写的盘面结论相反。退潮、普涨、分化、缩量各有各的句子，不要用放之四海皆可的励志句。优先用现成的真实诗句，一个字都不许改，并且最近 30 天出现过的诗一律不许用；实在找不到气质相符的，就自己写两句七言（每句七个字，第二句押韵），仍须贴合上面四段的判断，不要写成通用励志句。自创时 poem_from 固定写 《无题》、poem_by 固定写 周鼎（今）、poem_year 留空，不许署别的名字，也不许写成「佚名」。{friday}
 - **poem 是必填项，但「贴合」优先于「非空」。** 不许交白卷，也不许交一首跟盘面对不上、或者放之四海皆可的励志句——那比空着更糟。中国诗存量足够覆盖任何一种盘面气质，「找不到」只说明找错了方向：先按当日最突出的那一种找（普涨、分化、退潮、缩量、放量、低位磨底各有一批），那一首不合就换一个相邻气质再找，直到有一首能和四段的判断站在一起。要换的是诗，不是判断：不许为了凑一句诗把盘面往诗上靠。必须是真实存在的诗，字句照原样，署真名真朝代，拿不准年份就留空。
@@ -3156,6 +3281,26 @@ def _pullback_candidates(payload: Dict[str, Any]) -> Dict[str, List[Dict[str, An
 
 
 HISTORY_DIR = Path("data/market_history")
+
+
+def _frozen_kpi(day: str) -> Dict[str, Any]:
+    """上一期页面冻结的 kpi（data/market_history/<day>.json），用于「较昨日」。
+
+    2026-12-15 审计 P1-3：面板「较昨日」用东财回算的昨日连板 14，正文用上一期
+    页面冻结的 15，同一篇出现两个昨日值。昨日值统一取上一期冻结数。
+    """
+    if not day:
+        return {}
+    path = HISTORY_DIR / f"{day}.json"
+    if not path.is_file():
+        return {}
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+    kpi = doc.get("kpi") or {}
+    keys = ("limit_up", "limit_down", "lianban", "max_board", "seal_rate_pct", "zhaban", "adv", "dec")
+    return {k: kpi.get(k) for k in keys if kpi.get(k) is not None}
 # 连板网自己在矩阵里标「过热」的门槛：一条线当日涨停家数达到这个数就算。
 OVERHEAT_LIMIT = 20
 
@@ -4249,6 +4394,14 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
 
     miss = [v for v in verdicts if v.get("status") == "miss"]
     no_sample = [v for v in verdicts if v.get("status") == "no_sample"]
+    # 只在「主线低位补涨」出现、不在「明日关注」展示的题材：单列一行，不进兑现分母。
+    pullback_only: List[str] = []
+    for rows in (prev.get("model") or {}).values():
+        for row in rows or []:
+            if isinstance(row, dict) and row.get("shown") is False:
+                theme = str(row.get("theme") or "").strip()
+                if theme and theme not in pullback_only:
+                    pullback_only.append(theme)
 
     # 未成立条目补实际涨跌：个股走批量行情，板块用当日题材表里的板块涨幅。
     codes = _name_code_map(payload)
@@ -4295,6 +4448,7 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
         "items": verdicts,
         "miss": miss,
         "no_sample": no_sample,
+        "pullback_only": pullback_only,
     }
 
 
@@ -7452,7 +7606,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 宁可不印，不印对不上的。
     try:
         prev_date = _prev_trade_date(payload, date)
-        payload["breadth_prev"] = eastmoney.kpi(prev_date) if prev_date else {}
+        em_prev = eastmoney.kpi(prev_date) if prev_date else {}
+        frozen = _frozen_kpi(prev_date) if prev_date else {}
+        payload["breadth_prev"] = {**(em_prev or {}), **frozen}
     except Exception as exc:  # noqa: BLE001
         payload["errors"].append(f"eastmoney kpi(prev): {exc}")
         payload["breadth_prev"] = {}
@@ -7599,6 +7755,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _drop_nonmember_focus(payload, summary)
     _ensure_top_mainline(payload, summary)
     _prune_focus_signal_names(payload, summary)
+    _sanitize_focus_notes(payload, summary)
     # 外溢票已移出原题材、信号补回的成员也已入池，此时再计「涨停（池未收录）」，
     # 只加到该股仍所属的题材家数上。
     _mark_missing_limit_ups(payload, summary)
@@ -7606,6 +7763,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _fill_focus_position(payload, summary)
     _attach_fund_note(payload, summary)
     _save_verify_rows(payload, summary)
+    _validate_headline(payload, summary)
     # 输入用没用的核对底稿：整份输入、块级覆盖、外部因子命中。只存事实。
     _save_ai_trace(payload, summary, trace_input)
     _save_headline(date, summary)
