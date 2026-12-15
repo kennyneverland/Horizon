@@ -793,11 +793,16 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
                     parts.append(_cell(stocks))
                 lines.append("- " + " · ".join(parts))
             else:
-                lines.append("- " + " · ".join(parts))
+                # 2026-12-15 用户指出：三行在页面与长图里挤成了一段。
+                # Markdown 只把行尾两个空格认成硬换行（Server酱 不认 <br>），
+                # 所以每一行后面若还有下一行，都在行尾留两个空格。
+                lines.append("- " + " · ".join(parts) + "  ")
                 if signal:
-                    lines.append("  重点观察：" + signal)
+                    tail = "  " if (early or others) else ""
+                    lines.append("  重点观察：" + signal + tail)
                 if early:
-                    lines.append("  早盘动向：" + early)
+                    tail = "  " if others else ""
+                    lines.append("  早盘动向：" + early + tail)
                 if others:
                     # 没被回执点名的票（多为晚报推荐名单）单独一行，
                     # 混在回执行后面读者分不清哪只是今早断板的。
