@@ -62,6 +62,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GUARD_WORKFLOW_FILE: post-market.yml
           GUARD_PRODUCT_URL: "https://kennyneverland.github.io/Horizon/post-market/{date}.html"
+          # 2026-12-15：12-14 20:00 的兜底 cron 被 GitHub 压到 12-15 17:53 才放出来，
+          # 当时今日页面还没出，闸放行后按「今天」出了一期，18:30 准点又跑一遍、推了两轮。
+          # 19:00 前被释放的 schedule 都属于前一天的 cron，一律跳过；19:00 之后仍由
+          # 「今日页面已在线」去重。与早报的 8-12 是同一个取舍。
+          GUARD_WINDOW: "19-24"
         run: |
           if [ -f scripts/dispatch_guard.py ]; then
             python3 scripts/dispatch_guard.py

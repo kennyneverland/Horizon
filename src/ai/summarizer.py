@@ -969,7 +969,16 @@ class DailySummarizer:
             )
         # today 传早报自己的日期：判定层要读当天开盘窗口的快照，
         # 那是「今天封没封」，与晚报来源日期不是一回事。
-        result = next_day.cross(doc, themes, articles, today=date)
+        # 监管异动名单：晚报页面 JSON 块里若有名单上的票（2026-12-15 华新精科），
+        # 早报不再把它当关注票印出来，也不印点它名的观察点。
+        blocked = None
+        try:
+            from ..processing import focus_history as _focus_history
+
+            blocked = _focus_history.recent_risk_names()
+        except Exception as exc:  # noqa: BLE001 - 名单读不到不挡早报
+            logger.warning("Focus risk names unavailable: %s", exc)
+        result = next_day.cross(doc, themes, articles, today=date, blocked=blocked)
         rows = result.get("rows") or []
         # 隔夜块先于题材段生成，个股那句要等这里才有料，所以把行留在实例上，
         # 由 generate_summary 回填——不在 _overnight_block 里再拉一次晚报。

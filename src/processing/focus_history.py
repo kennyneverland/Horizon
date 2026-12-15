@@ -126,6 +126,18 @@ def load_overheat() -> Dict[str, List[str]]:
     return out
 
 
+def recent_risk_names(days: int = WINDOW_DAYS) -> set:
+    """窗口内出现过的监管异动名单（去空白后的票名）。读不到就是空集。"""
+    out: set = set()
+    for row in load_window(days):
+        for item in row.get("risk") or []:
+            if isinstance(item, dict):
+                key = _ticker_key(item.get("name"))
+                if key:
+                    out.add(key)
+    return out
+
+
 def load_window(days: int = WINDOW_DAYS) -> List[Dict[str, Any]]:
     """最近 ``days`` 条记录，按日期升序。不过滤 verify：回填的历史没有 verify。"""
     rows: List[Dict[str, Any]] = []

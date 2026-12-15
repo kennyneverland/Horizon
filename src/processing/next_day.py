@@ -541,6 +541,7 @@ def cross(
     articles: Optional[Iterable[Any]] = None,
     data_dir: Optional[Any] = None,
     today: str = "",
+    blocked: Optional[Iterable[str]] = None,
 ) -> Dict[str, Any]:
     """Cross the brief's buckets with the themes the digest actually matched.
 
@@ -551,6 +552,7 @@ def cross(
     being a one-way filter: a new line has to be able to appear.
     """
     themes = [str(t).strip() for t in morning_themes if str(t).strip()]
+    blocked_set = {re.sub(r"\s+", "", str(x)) for x in (blocked or ()) if str(x).strip()}
     marks = limit_up_marks(str((doc or {}).get("_source_date") or ""), data_dir)
     # 早报 09:45 后才成文，开盘窗口的封板快照这时已经在手上。
     sealed = _early_sealed(opening_snapshot(today, data_dir))
@@ -558,20 +560,36 @@ def cross(
     claimed: set[str] = set()
     for bucket in BUCKET_ORDER:
         for row in buckets(doc).get(bucket) or []:
+            stocks = list(row.get("stocks") or [])
+            roles = list(row.get("roles") or [])
+            tags = list(row.get("tags") or [])
+            signal = row.get("signal") or ""
+            if blocked_set:
+                roles = roles + [""] * (len(stocks) - len(roles))
+                tags = tags + [""] * (len(stocks) - len(tags))
+                keep = [
+                    i
+                    for i, n in enumerate(stocks)
+                    if re.sub(r"\s+", "", str(n)) not in blocked_set
+                ]
+                if len(keep) != len(stocks):
+                    stocks = [stocks[i] for i in keep]
+                    roles = [roles[i] for i in keep]
+                    tags = [tags[i] for i in keep]
+                if any(b in signal for b in blocked_set):
+                    signal = ""
+                if not stocks:
+                    continue
             hit = [t for t in themes if _related(row["theme"], t)]
             claimed.update(hit)
-            names, roles, tags = _defer_limit_up(
-                row["stocks"], row.get("roles") or [], row.get("tags") or [], marks
-            )
-            early_text, early_names = _early_note(
-                names, marks, sealed, row.get("signal") or "", tags
-            )
+            names, roles, tags = _defer_limit_up(stocks, roles, tags, marks)
+            early_text, early_names = _early_note(names, marks, sealed, signal, tags)
             rows.append(
                 {
                     "bucket": bucket,
                     "theme": row["theme"],
                     "badge": row["badge"],
-                    "signal": row.get("signal") or "",
+                    "signal": signal,
                     "stocks": names,
                     "roles": roles,
                     "tags": tags,

@@ -731,6 +731,65 @@ def _theme_member_map(payload: Dict[str, Any]) -> Dict[str, Dict[str, Dict[str, 
     return out
 
 
+def _drop_nonmember_focus(payload: Dict[str, Any], read: Any) -> None:
+    """主线与活跃的主攻票必须是这条题材当日的成员（与页面同一张名单）。
+
+    2026-12-15：模型把新疆火炬（收 +8.58%，未涨停，不在天然气 3 家涨停里）写成
+    天然气主攻。页面按 theme_watch 成员把整块滤掉，台账与 focus_themes 却照记，
+    次日早报的三档回验与次日晚报的昨日推荐兑现都会按「天然气 主线」去评一条读者
+    没看到的推荐（12-14 电力同此）。这里把同一道成员校验前移到落盘前：主线/活跃
+    里不是成员的主攻票删掉，删空的题材整条去掉；主线只剩补涨时清空信号——页面
+    不展示它的主线块，信号也就不该在次日被引用。
+    """
+    if not isinstance(read, dict):
+        return
+    focus = read.get("focus") or {}
+    member_map = _theme_member_map(payload)
+    if not member_map:
+        return
+    dropped: List[str] = []
+    for bucket in ("主线", "活跃"):
+        if bucket not in focus:
+            continue
+        kept_rows = []
+        for item in focus.get(bucket) or []:
+            if not isinstance(item, dict):
+                continue
+            theme = str(item.get("theme") or "").strip() or bucket
+            allowed = member_map.get(_theme_key(theme))
+            if allowed is None:
+                kept_rows.append(item)
+                continue
+            kept = []
+            has_main = False
+            for st in item.get("stocks") or []:
+                if not isinstance(st, dict):
+                    continue
+                name = str(st.get("name") or "").replace(" ", "").strip()
+                role = str(st.get("role") or "").strip()
+                if bucket == "主线" and role == "补涨":
+                    kept.append(st)
+                    continue
+                if name in allowed:
+                    kept.append(st)
+                    if bucket == "主线":
+                        has_main = True
+                else:
+                    dropped.append(f"{bucket}/{theme}/{name}")
+            if not kept:
+                continue
+            item["stocks"] = kept
+            if bucket == "主线" and not has_main:
+                item["signal"] = ""
+            kept_rows.append(item)
+        focus[bucket] = kept_rows
+    if dropped:
+        print(
+            "focus: 主攻票不是该题材当日成员，已移出 " + " · ".join(dropped),
+            file=sys.stderr,
+        )
+
+
 def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
     """signal 里点到的票，必须是这一条下面挂着的票。
 
@@ -761,6 +820,11 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
     known = _known_stock_names(payload, read)
     boards = _zt_board_map(payload)
     member_map = _theme_member_map(payload)
+    regulatory = {
+        str(x.get("name") or "").replace(" ", "").strip()
+        for x in (payload.get("regulatory") or {}).get("items") or []
+        if isinstance(x, dict)
+    }
     dropped: List[Dict[str, Any]] = []
     added: List[Dict[str, Any]] = []
     if known:
@@ -786,7 +850,10 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
                 to_drop = []
                 for name in hits:
                     member = members.get(name)
-                    if not member:
+                    # 监管异动名单上的票不补回：_drop_regulatory_focus 刚剔掉它，
+                    # 这里再补回来等于没剔（2026-12-15 华新精科：监管名单 8 板，
+                    # 信号点名后被补回，页面同时挂「监管异动」与「明日关注·主线」）。
+                    if not member or name in regulatory:
                         to_drop.append(name)
                         continue
                     board = str(member.get("board") or "").strip()
@@ -1239,8 +1306,9 @@ def _save_verify_rows(payload: Dict[str, Any], read: Any) -> None:
       未上榜写 ``null`` 并标 ``lhb_listed=false``，不写空字符串：读者要能分清
       「没有这个数」与「数是 0」。
 
-    取不到的行情或业绩写 ``null``，不填 0、不拿别的票的值顶替。同一天重复跑按
-    (code, date) 去重，不会重复累积。
+    取不到的行情或业绩写 ``null``，不填 0、不拿别的票的值顶替。同一天重跑整份
+    覆盖：2026-12-15 晚报跑了两次，按 (code, date) 去重把第一轮已不在最终名单
+    里的我武生物留了下来，次日回验会多算一只读者没看到的票。
     """
     date = _payload_date(payload)
     if not date:
@@ -1337,8 +1405,7 @@ def _save_verify_rows(payload: Dict[str, Any], read: Any) -> None:
         except Exception:  # noqa: BLE001
             old = []
     old = [r for r in old if isinstance(r, dict)]
-    keep = {(r.get("code"), r.get("date")) for r in old}
-    merged = old + [r for r in rows if (r.get("code"), r.get("date")) not in keep]
+    merged = [r for r in old if r.get("date") != date] + rows
     with open(path, "w", encoding="utf-8") as fh:
         json.dump({"rows": merged}, fh, ensure_ascii=False, indent=1)
     n_quote = sum(1 for r in rows if r.get("turnover") is not None)
@@ -7463,6 +7530,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _fill_focus_position(payload, summary)
     _unify_from_high(payload)
     _mark_theme_overflow(payload, summary)
+    _drop_nonmember_focus(payload, summary)
     _ensure_top_mainline(payload, summary)
     _prune_focus_signal_names(payload, summary)
     # 外溢票已移出原题材、信号补回的成员也已入池，此时再计「涨停（池未收录）」，

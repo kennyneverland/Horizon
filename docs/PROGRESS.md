@@ -6136,3 +6136,23 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 定向测试与全量测试通过。
 - 生效时点：下一期早报起；已发布的 12-15 早报页面不回改。
 - 验收：早报页面、长图与推送里，每条主线概念解析的「重点观察」「早盘动向」「另可关注」各自独立成行。
+
+---
+
+## 2026-12-15：晚报出了两版（兜底 cron 延迟释放 + 18:30 准点）与次日影响修复
+
+12-14 20:00 的兜底 cron 被 GitHub 压到 12-15 17:53 释放，guard 放行出一版；18:30 准点又跑一遍并再推一轮，读者收到两轮推送。详见 `docs/INCIDENT_2026-12-15_double_post_market.md`。
+
+### 已改
+
+- `.github/workflows/post-market.yml`：guard 加 `GUARD_WINDOW: "19-24"`，19:00 前释放的 schedule 一律跳过。
+- `scripts/post_market.py`：`_prune_focus_signal_names` 监管名单票不补回；新增 `_drop_nonmember_focus`（主线/活跃主攻票须为当日成员，落盘前与页面同一张名单，主线只剩补涨时清空信号）；`_save_verify_rows` 同日重跑整份覆盖。
+- `src/processing/next_day.py` / `src/processing/focus_history.py` / `src/ai/summarizer.py`：早报读到的晚报页面 JSON 块按 10 日监管名单剔票（空行去掉），点名单票名的观察点整条不印。
+- 数据修复（12-15 落盘，供 12-16 读取，不回改已发页面）：`data/verify/2026-12-15.json` 14 → 10 只；`data/focus_ledger/2026-12.jsonl` 12-15 行剔 华新精科（监管，信号清空）、雷迪克（芯片非成员）、新疆火炬（天然气非成员，主线无主攻信号清空），特高压不变；`data/focus_themes/2026-12-15.json` 同步为 4 题材 / 6 只。
+- `tests/test_double_run_1215.py` 增至 7 项（监管票不补回、非成员主攻移出、同日 verify 覆盖、guard 时间窗、早报页面块过滤、10 日监管名单读取）。
+
+### 验收
+
+- 定向测试与全量测试通过；`scripts/version_table.py --check` 一致。
+- 未重跑 12-15 晚报、未再推送：读者已收 18:35 版，Server酱 额度未再消耗。
+- 12-16 早报验收：今日建议关注题材不再出现 华新精科、机器人概念无「若晋级首板」；12-16 晚报昨日推荐兑现只评 机器人概念 / 芯片 / 天然气（东方环宇）/ 特高压。
