@@ -326,3 +326,24 @@ class TestGatedThemes:
 
     def test_missing_file_returns_empty(self, tmp_path):
         assert tnd.gated_themes(tmp_path / "nope.jsonl") == []
+
+
+def test_benchmark_themes_resolve_from_shipped_tables():
+    """三条基准样本必须能从仓库现表解析到（DeepSeek / 人形机器人 / 华为昇腾）。"""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    from src.processing import ths_members as th
+
+    members_doc = th.load_members(root / "data" / "ths_concept_members.json")
+    concepts = (members_doc or {}).get("concepts") or {}
+    theme_map = th.load_theme_map(root / "data" / "ths_theme_map.json")
+    alias = th.load_alias(root / "data" / "ths_theme_map.json")
+    pool = tnd.load_pool(root / "data" / "theme_pool" / "pool.json")
+    for name in ("DeepSeek应用", "人形机器人", "华为昇腾"):
+        r = tnd.resolve_members(
+            name, concepts=concepts, theme_map=theme_map, alias=alias, pool=pool
+        )
+        assert r["source"] == "ths", name
+        assert r["concept"] == name, name
+        assert r["board_members"] > 0, name

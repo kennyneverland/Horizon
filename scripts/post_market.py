@@ -62,6 +62,7 @@ from src.processing import (  # noqa: E402
     resonance_judge,
     session,
     theme_alias,
+    theme_next_day,
     theme_streak,
     ths_members,
     zt_pool,
@@ -2766,6 +2767,66 @@ def _save_zt_pool(payload: Dict[str, Any], date: str) -> None:
         zt_pool.save(rows, date, ZT_DIR, source="eastmoney")
     except OSError as exc:
         print(f"zt pool: 写不进去（{exc}），今天这一天缺档", file=sys.stderr)
+
+
+def _prev_analysis_day(day: str) -> str:
+    """data/analysis 里早于 day 的最近一份早报埋点（yyyymmdd）。"""
+    if not day:
+        return ""
+    key = day.replace("-", "")
+    files = sorted(
+        p.stem for p in Path("data/analysis").glob("*.jsonl") if p.stem < key
+    )
+    return files[-1] if files else ""
+
+
+def _theme_next_day(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
+    """隔日回验：昨日早报筛下的题材，今天在涨停池里有没有放大。
+
+    读昨日 ``data/analysis/<yyyymmdd>.jsonl`` 的 gated 条目题材，用今天刚写好的
+    ``data/zt_pool/<day>.json`` 做校验，落盘 ``data/theme_next_day/<day>.json``
+    并交给页面。取不到昨日名单、今天涨停池或题材表时整块不印，只打一行日志——
+    不拿缺数据当 0 家。
+    """
+    if not day:
+        return {}
+    prev_key = _prev_analysis_day(day)
+    if not prev_key:
+        print(f"theme next day: {day} 之前没有早报埋点，整块不印", file=sys.stderr)
+        return {}
+    analysis = Path("data/analysis") / f"{prev_key}.jsonl"
+    themes = theme_next_day.gated_themes(analysis)
+    if not themes:
+        print(
+            f"theme next day: {analysis.name} 没有被筛下且挂题材的条目，整块不印",
+            file=sys.stderr,
+        )
+        return {}
+    prev_date = _prev_trade_date(payload, day)
+    if not prev_date:
+        prev_date = f"{prev_key[:4]}-{prev_key[4:6]}-{prev_key[6:]}"
+    result = theme_next_day.check_themes(
+        themes,
+        day,
+        prev_date=prev_date,
+        zt_dir=ZT_DIR,
+        pool_path=Path("data/theme_pool/pool.json"),
+        map_path=Path("data/ths_theme_map.json"),
+        members_path=Path("data/ths_concept_members.json"),
+    )
+    if result.get("market_total") is None:
+        print(f"theme next day: {day} 涨停池缺失，整块不印", file=sys.stderr)
+        return {}
+    result["analysis_date"] = prev_date
+    result["source_analysis"] = prev_key
+    path = theme_next_day.dump(day, result, Path("data/theme_next_day"))
+    if path:
+        d = result.get("distribution") or {}
+        print(
+            f"theme next day: {prev_key} -> {day} 题材 {result.get('themes')} "
+            f"放大 {d.get('amplified', 0)} / 未放大 {d.get('flat', 0)} / 不参与 {d.get('absent', 0)}"
+        )
+    return result
 
 
 def _strength_trend(date: str, days: int = 5) -> Dict[str, Any]:
@@ -6741,6 +6802,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 全靠它，缺一天就断一天，所以排在所有资金源补齐之后、出报之前。
     _save_market_history(payload, date)
     _save_zt_pool(payload, date)
+    # 隔日回验：昨日早报筛下的题材，今天在涨停池里有没有放大。
+    # 依赖刚写好的当日涨停池；失败只告警，不挡晚报。
+    # --dump-model-input 是预演，不额外落盘这一份。
+    if not args.dump_model_input:
+        try:
+            payload["theme_next_day"] = _theme_next_day(payload, date)
+        except Exception as exc:  # noqa: BLE001
+            payload.setdefault("errors", []).append(f"theme_next_day: {exc}")
+            print(f"source failed: theme_next_day: {exc}", file=sys.stderr)
     # 题材与新闻共振：盘面侧算连续强度，新闻侧回查候选池。
     # 独立成块，不占主线、活跃、补涨任何块的名额。取不到就少一块，不挡整份。
     try:

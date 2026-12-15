@@ -131,6 +131,12 @@ def test_ci_still_runs_the_contract_check():
         "ci.yml 的 required 数组少了本测试：删掉上面的断言就没人管"
     )
 
+def test_post_market_commits_theme_next_day():
+    """隔日回验产物要随 Record the market history 提交，否则只留在 runner 上。"""
+    text = (ROOT / ".github/workflows/post-market.yml").read_text(encoding="utf-8")
+    assert "data/theme_next_day" in text
+
+
 def test_dispatch_keeps_a_push_off_switch():
     """重跑必须能关掉推送。
 

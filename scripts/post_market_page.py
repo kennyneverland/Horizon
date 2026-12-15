@@ -1305,6 +1305,60 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
     return f"<h2>昨日推荐兑现</h2><div class='read'>{''.join(parts)}</div>"
 
 
+def _theme_next_day_html(payload: Dict[str, Any]) -> str:
+    """隔日回验：昨日早报筛下的题材，今天在涨停池里有没有放大。
+
+    读 post_market.py 落盘后塞进 payload 的 theme_next_day；缺数据整块不印。
+    只做排版，不重新判断；数字全部来自 theme_next_day.check_themes。
+    """
+    data = payload.get("theme_next_day") or {}
+    if not isinstance(data, dict):
+        return ""
+    rows = [r for r in data.get("rows") or [] if isinstance(r, dict)]
+    if not rows:
+        return ""
+    amplified = [r for r in rows if r.get("verdict") == "amplified"]
+    flat = [r for r in rows if r.get("verdict") == "flat"]
+    absent = [r for r in rows if r.get("verdict") == "absent"]
+    total = len(amplified) + len(flat) + len(absent)
+    src = str(data.get("analysis_date") or data.get("prev_date") or "")
+    head = f"{src[5:]} 早报" if len(src) >= 10 else "昨日早报"
+
+    def _row(r: Dict[str, Any]) -> str:
+        name = _esc(str(r.get("theme") or ""))
+        nxt = r.get("next_limit_up")
+        prev = r.get("prev_limit_up")
+        if nxt is None:
+            return name
+        tail = f"今天 {_esc(str(nxt))} 家"
+        if prev is not None:
+            tail += f"，昨天 {_esc(str(prev))} 家"
+        else:
+            tail += "，昨天无数据"
+        return f"{name}（{tail}）"
+
+    parts = [
+        f"<p><b>{_esc(head)}</b> 筛掉的 {total} 个题材，今天在涨停池里的表现："
+        f"放大 {len(amplified)} 个、未放大 {len(flat)} 个"
+        + (f"、无法判断 {len(absent)} 个" if absent else "")
+        + "。放大指该题材成分股今天涨停 2 家以上，且比昨天多。</p>"
+    ]
+    if amplified:
+        parts.append(
+            f"<p><b>放大 {len(amplified)} 个</b>：{'、'.join(_row(r) for r in amplified)}</p>"
+        )
+    if flat:
+        parts.append(
+            f"<p><b>未放大 {len(flat)} 个</b>：{'、'.join(_row(r) for r in flat)}</p>"
+        )
+    if absent:
+        names = "、".join(_esc(str(r.get("theme") or "")) for r in absent)
+        parts.append(
+            f"<p><b>无法判断 {len(absent)} 个</b>：{names}（题材名与盘面分类对不上，今天不做判断）</p>"
+        )
+    return f"<h2>隔日回验</h2><div class='read'>{''.join(parts)}</div>"
+
+
 def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
     """写给明早早报读的 ``next-day-brief`` JSON 块。
 
@@ -1850,6 +1904,7 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
 {insight_html}
 {recap_html}
 {_prior_result_html(payload)}
+{_theme_next_day_html(payload)}
 {extra['review']}
 {dissent_html}
 {extra['flows']}
