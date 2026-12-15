@@ -1,6 +1,6 @@
 {
   "date": "2026-12-15",
-  "generated_at": "2026-12-15T09:57:41",
+  "generated_at": "2026-12-15T10:32:45",
   "model": "qwen3.8-flash",
   "news_days": 7,
   "input": {
@@ -48,14 +48,14 @@
       "resonance": false,
       "direction": "flat",
       "evidence": [],
-      "reason": "无相关新闻"
+      "reason": "无相关新闻覆盖"
     },
     {
       "name": "小家电",
       "resonance": false,
       "direction": "flat",
       "evidence": [],
-      "reason": "仅有板块走强、涨幅榜等盘面描述，无实质事件"
+      "reason": "仅有板块走强、收评等盘面描述，无实质事件驱动"
     },
     {
       "name": "燃气",
@@ -63,7 +63,7 @@
       "direction": "up",
       "evidence": [
         {
-          "idx": 20,
+          "idx": 21,
           "why": "贵州燃气签署特许经营补充协议",
           "title": "贵州燃气：签署管道燃气特许经营补充协议",
           "date": "2026-12-11",
@@ -71,15 +71,15 @@
           "url": "https://finance.eastmoney.com/a/202612113953662738.html"
         },
         {
-          "idx": 19,
-          "why": "厚普燃气发电装备首入非洲市场",
-          "title": "厚普燃气发电装备首入非洲市场",
-          "date": "2026-12-15",
-          "source": "东财搜索/人民财讯",
-          "url": "https://finance.eastmoney.com/a/202612153955789813.html"
+          "idx": 24,
+          "why": "吉能舟山燃气机组投产",
+          "title": "国投电力：吉能（舟山）燃气1号机组投产",
+          "date": "2026-12-10",
+          "source": "东财搜索/证券时报网",
+          "url": "https://finance.eastmoney.com/a/202612103952380019.html"
         }
       ],
-      "reason": "龙头签协议及行业出海订单构成利好"
+      "reason": "龙头签协议及同业项目投产提供基本面支撑"
     },
     {
       "name": "无线充电",
@@ -88,14 +88,14 @@
       "evidence": [
         {
           "idx": 25,
-          "why": "安克创新无线充电器遭欧洲禁售",
+          "why": "安克创新产品遭欧洲禁售",
           "title": "无线充电器遭欧洲8国禁售 安克创新回应",
           "date": "2026-12-15",
           "source": "东财搜索/财闻",
           "url": "https://finance.eastmoney.com/a/202612153955735490.html"
         }
       ],
-      "reason": "海外禁售为利空，与盘面上涨方向背离"
+      "reason": "主要新闻指向负面监管风险，与上涨背离"
     },
     {
       "name": "机器人概念",
@@ -111,23 +111,23 @@
           "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTFByV2t3cXdmOHltMkJnM0VpZTROaEFtbnlSXzdOSF83LUxlYmtjdFFZUlBKTWtTM3l1bVRrb0M1V2F1Um5uM3pFeQ?oc=5"
         },
         {
+          "idx": 31,
+          "why": "宇树科技打新确立估值锚点",
+          "title": "中签率0.0181%！宇树科技今天打新，机器人产业链迎来估值锚点 - 财联社",
+          "date": "2026-12-08",
+          "source": "google_news/财联社",
+          "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE96ZThrT0VpQWN4MnpHMUlGaENJQTBTd3lpYjhLVTZ3a2RKVC1zcmw3Um1SLWtFVVVCa0tLZWhhSU83eWRZVGZtbw?oc=5"
+        },
+        {
           "idx": 58,
-          "why": "飞毛腿拿下具身机器人电池全球50%份额",
+          "why": "飞毛腿拿下具身机器人电池市场",
           "title": "押注具身机器人电池，飞毛腿动力拿下全球50%市场！ - 电子工程专辑EE Times China",
           "date": "2026-12-14",
           "source": "google_news/电子工程专辑EE Times China",
           "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1SemRiZWMzWEJlbWxwZ2kxekd4WVhMa1NsTG9aaXZHcVpSR1pQV19pUTNxSkxEbVFpb2pTZWQ4NDZLV3E0cUJlc3VIUXdzRm9RXzg0?oc=5"
-        },
-        {
-          "idx": 46,
-          "why": "银河通用发布全尺寸双足人形机器人",
-          "title": "银河通用 2026 生态大会：发布全尺寸双足人形机器人",
-          "date": "2026-12-11",
-          "source": "rss",
-          "url": "https://www.leiphone.com/category/ai/RGEmXtauJfqOo8Al.html"
         }
       ],
-      "reason": "展会预期、供应链突破及新品发布共振"
+      "reason": "展会预期、IPO定价及订单落地共同催化"
     },
     {
       "name": "芯片",
@@ -141,24 +141,16 @@
           "date": "2026-12-15",
           "source": "rss",
           "url": "https://wallstreetcn.com/articles/3788013"
-        },
-        {
-          "idx": 81,
-          "why": "手机存储芯片合约价近两年首跌",
-          "title": "彭博社：手机存储芯片合约价近两年首跌，AI 内存超级周期现裂痕",
-          "date": "2026-12-10",
-          "source": "telegram",
-          "url": "https://www.bloomberg.com/news/articles/2026-12-08/cracks-emerge-in-memory-supercycle-after-threats-to-ai-demand"
         }
       ],
-      "reason": "外围大跌及价格下行指向景气度转弱，非正向催化"
+      "reason": "海外利空为主，缺乏国内正向产业催化"
     },
     {
       "name": "地产链",
       "resonance": false,
       "direction": "flat",
       "evidence": [],
-      "reason": "无相关新闻"
+      "reason": "无相关新闻覆盖"
     }
   ],
   "rejected": []

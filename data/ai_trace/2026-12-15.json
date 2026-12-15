@@ -13,49 +13,49 @@
    },
    {
     "name": "美债10年",
-    "pct": 0.0412,
-    "value": 4.861,
+    "pct": -0.0823,
+    "value": 4.855,
     "unit": "%",
-    "bp": 0.2,
-    "time": "04:55",
+    "bp": -0.4,
+    "time": "05:31",
     "date": "2026-12-15"
    },
    {
     "name": "纽约黄金",
-    "pct": 1.0,
-    "value": 3726.56,
+    "pct": 0.98,
+    "value": 3725.657,
     "unit": "美元/盎司",
-    "time": "17:55:05",
+    "time": "18:31:40",
     "date": "2026-12-15"
    },
    {
     "name": "伦铜",
-    "pct": -0.25,
-    "value": 11620.765,
+    "pct": -0.37,
+    "value": 11606.205,
     "unit": "美元/吨",
-    "time": "17:55:03",
+    "time": "18:31:04",
     "date": "2026-12-15"
    },
    {
     "name": "纽约原油",
-    "pct": -0.6,
-    "value": 77.053,
+    "pct": -1.1,
+    "value": 76.664,
     "unit": "美元/桶",
-    "time": "17:55:19",
+    "time": "18:31:36",
     "date": "2026-12-15"
    },
    {
     "name": "美元指数",
     "pct": 0.04,
-    "value": 105.9604,
-    "time": "17:55:24",
+    "value": 105.9632,
+    "time": "18:31:34",
     "date": "2026-12-15"
    },
    {
     "name": "离岸人民币",
-    "pct": 0.06,
-    "value": 6.7023,
-    "time": "17:55:17"
+    "pct": 0.07,
+    "value": 6.7024,
+    "time": "18:31:31"
    }
   ],
   "missing": []
@@ -97,21 +97,21 @@
    "value_hit": []
   }
  ],
- "input_bytes": 58206,
+ "input_bytes": 58228,
  "input_coverage": [
-  {
-   "key": "change_vs_prev",
-   "names": 0,
-   "names_hit": 0,
-   "numbers": 6,
-   "numbers_hit": 0,
-   "ratio": 0.0
-  },
   {
    "key": "relay",
    "names": 0,
    "names_hit": 0,
    "numbers": 3,
+   "numbers_hit": 0,
+   "ratio": 0.0
+  },
+  {
+   "key": "overseas",
+   "names": 11,
+   "names_hit": 0,
+   "numbers": 11,
    "numbers_hit": 0,
    "ratio": 0.0
   },
@@ -132,84 +132,60 @@
    "ratio": 0.013
   },
   {
+   "key": "candidates",
+   "names": 40,
+   "names_hit": 2,
+   "numbers": 44,
+   "numbers_hit": 0,
+   "ratio": 0.024
+  },
+  {
    "key": "mainline_pullback",
    "names": 40,
    "names_hit": 0,
    "numbers": 60,
-   "numbers_hit": 2,
-   "ratio": 0.02
-  },
-  {
-   "key": "candidates",
-   "names": 40,
-   "names_hit": 1,
-   "numbers": 44,
-   "numbers_hit": 1,
-   "ratio": 0.024
+   "numbers_hit": 4,
+   "ratio": 0.04
   },
   {
    "key": "theme_watch",
    "names": 40,
-   "names_hit": 2,
+   "names_hit": 3,
    "numbers": 33,
    "numbers_hit": 0,
-   "ratio": 0.027
+   "ratio": 0.041
   },
   {
    "key": "lhb",
    "names": 40,
-   "names_hit": 2,
-   "numbers": 35,
-   "numbers_hit": 0,
-   "ratio": 0.027
-  },
-  {
-   "key": "board_theme_map",
-   "names": 40,
    "names_hit": 3,
-   "numbers": 41,
-   "numbers_hit": 0,
-   "ratio": 0.037
-  },
-  {
-   "key": "money_flow",
-   "names": 40,
-   "names_hit": 2,
-   "numbers": 37,
-   "numbers_hit": 1,
-   "ratio": 0.039
-  },
-  {
-   "key": "flow_history",
-   "names": 40,
-   "names_hit": 3,
-   "numbers": 60,
-   "numbers_hit": 1,
-   "ratio": 0.04
-  },
-  {
-   "key": "breadth_history",
-   "names": 29,
-   "names_hit": 0,
    "numbers": 35,
-   "numbers_hit": 3,
-   "ratio": 0.047
-  },
-  {
-   "key": "overseas",
-   "names": 10,
-   "names_hit": 0,
-   "numbers": 10,
    "numbers_hit": 1,
-   "ratio": 0.05
+   "ratio": 0.053
   },
   {
    "key": "next_day_base_rate",
    "names": 40,
-   "names_hit": 3,
+   "names_hit": 4,
    "numbers": 60,
    "numbers_hit": 2,
-   "ratio": 0.05
+   "ratio": 0.06
+  },
+  {
+   "key": "breadth_history",
+   "names": 29,
+   "names_hit": 1,
+   "numbers": 35,
+   "numbers_hit": 3,
+   "ratio": 0.062
+  },
+  {
+   "key": "board_theme_map",
+   "names": 40,
+   "names_hit": 6,
+   "numbers": 41,
+   "numbers_hit": 0,
+   "ratio": 0.074
   },
   {
    "key": "catalysts",
@@ -220,12 +196,28 @@
    "ratio": 0.075
   },
   {
-   "key": "flow_trend",
-   "names": 16,
-   "names_hit": 3,
-   "numbers": 1,
-   "numbers_hit": 0,
-   "ratio": 0.176
+   "key": "flow_history",
+   "names": 40,
+   "names_hit": 9,
+   "numbers": 60,
+   "numbers_hit": 4,
+   "ratio": 0.13
+  },
+  {
+   "key": "money_flow",
+   "names": 40,
+   "names_hit": 8,
+   "numbers": 37,
+   "numbers_hit": 4,
+   "ratio": 0.156
+  },
+  {
+   "key": "change_vs_prev",
+   "names": 0,
+   "names_hit": 0,
+   "numbers": 6,
+   "numbers_hit": 1,
+   "ratio": 0.167
   },
   {
    "key": "indices",
@@ -234,22 +226,6 @@
    "numbers": 6,
    "numbers_hit": 1,
    "ratio": 0.222
-  },
-  {
-   "key": "industry_lines",
-   "names": 14,
-   "names_hit": 4,
-   "numbers": 8,
-   "numbers_hit": 1,
-   "ratio": 0.227
-  },
-  {
-   "key": "breadth",
-   "names": 3,
-   "names_hit": 1,
-   "numbers": 10,
-   "numbers_hit": 2,
-   "ratio": 0.231
   },
   {
    "key": "mainline_10d",
@@ -268,20 +244,44 @@
    "ratio": 0.25
   },
   {
-   "key": "session",
+   "key": "industry_lines",
+   "names": 14,
+   "names_hit": 4,
+   "numbers": 8,
+   "numbers_hit": 2,
+   "ratio": 0.273
+  },
+  {
+   "key": "flow_trend",
+   "names": 16,
+   "names_hit": 5,
+   "numbers": 1,
+   "numbers_hit": 0,
+   "ratio": 0.294
+  },
+  {
+   "key": "breadth",
    "names": 3,
    "names_hit": 1,
-   "numbers": 0,
-   "numbers_hit": 0,
-   "ratio": 0.333
+   "numbers": 10,
+   "numbers_hit": 4,
+   "ratio": 0.385
   },
   {
    "key": "prior_watch",
    "names": 12,
    "names_hit": 7,
    "numbers": 5,
-   "numbers_hit": 1,
-   "ratio": 0.471
+   "numbers_hit": 2,
+   "ratio": 0.529
+  },
+  {
+   "key": "session",
+   "names": 3,
+   "names_hit": 2,
+   "numbers": 0,
+   "numbers_hit": 0,
+   "ratio": 0.667
   }
  ],
  "model_input": {
@@ -4259,17 +4259,18 @@
     "恒指": "-0.92%",
     "恒科": "-1.00%",
     "日经": "-0.83%",
-    "韩国": "-2.36%"
+    "韩国": "-2.36%",
+    "台湾加权": "-2.50%"
    },
    "美股": {
     "道指": "-1.01%",
     "标普": "-1.15%",
     "纳综": "-1.18%"
    },
-   "今日期指目前涨跌（17:55）": {
-    "纳指期": "+0.65%",
-    "标普期": "+0.63%",
-    "道指期": "+0.59%"
+   "今日期指目前涨跌（18:31）": {
+    "纳指期": "+0.55%",
+    "标普期": "+0.44%",
+    "道指期": "+0.39%"
    }
   },
   "external_macro": {
@@ -4285,49 +4286,49 @@
     },
     {
      "name": "美债10年",
-     "pct": 0.0412,
-     "value": 4.861,
+     "pct": -0.0823,
+     "value": 4.855,
      "unit": "%",
-     "bp": 0.2,
-     "time": "04:55",
+     "bp": -0.4,
+     "time": "05:31",
      "date": "2026-12-15"
     },
     {
      "name": "纽约黄金",
-     "pct": 1.0,
-     "value": 3726.56,
+     "pct": 0.98,
+     "value": 3725.657,
      "unit": "美元/盎司",
-     "time": "17:55:05",
+     "time": "18:31:40",
      "date": "2026-12-15"
     },
     {
      "name": "伦铜",
-     "pct": -0.25,
-     "value": 11620.765,
+     "pct": -0.37,
+     "value": 11606.205,
      "unit": "美元/吨",
-     "time": "17:55:03",
+     "time": "18:31:04",
      "date": "2026-12-15"
     },
     {
      "name": "纽约原油",
-     "pct": -0.6,
-     "value": 77.053,
+     "pct": -1.1,
+     "value": 76.664,
      "unit": "美元/桶",
-     "time": "17:55:19",
+     "time": "18:31:36",
      "date": "2026-12-15"
     },
     {
      "name": "美元指数",
      "pct": 0.04,
-     "value": 105.9604,
-     "time": "17:55:24",
+     "value": 105.9632,
+     "time": "18:31:34",
      "date": "2026-12-15"
     },
     {
      "name": "离岸人民币",
-     "pct": 0.06,
-     "value": 6.7023,
-     "time": "17:55:17"
+     "pct": 0.07,
+     "value": 6.7024,
+     "time": "18:31:31"
     }
    ],
    "missing": []
@@ -5004,26 +5005,26 @@
    }
   }
  },
- "headline": "冰点期缩量分化，主线退潮新线未稳",
+ "headline": "冰点期宽度修复，主线高度坍塌",
  "sections": [
   {
    "h": "盘面总结",
-   "p": "今日为冰点期。指数分化：科创50涨0.80%而上证50跌0.63%。宽度中性：涨跌比39.7%，较前一日69.1%下降29.4个百分点。矛盾信号：成交额1.35万亿处60日极低分位，但跌停从6只增至31只，抛压骤增。"
+   "p": "今日属冰点期内的弱修复。指数分化：科创50涨0.80%而上证50跌0.63%。涨跌比40.0%，较前一日69.1%骤降29.1个百分点。跌停从6只增至31只，抛压显著加重。矛盾信号在于：宽度指标虽处中性区间，但连板高度从6板降至3板，情绪接力断裂，修复缺乏纵深。"
   },
   {
    "h": "重点信号",
-   "p": "1. 量能极端：成交额1.35万亿，较前一日减少9.3%，处近60日5.0分位。2. 情绪降温：涨跌比39.7%，较前一日下降29.4个百分点。3. 结构背离：科创50涨0.80%而上证50跌0.63%，资金向科技小盘集中。"
+   "p": "1. 量能萎缩：成交额1.35万亿，较前一日减少9.3%，处于近60日极低分位（5.0）。2. 高度坍塌：最高板从6板降至3板，连板家数从15家减至6家，降幅达9家。3. 炸板率改善：封板率58.8%，较前一日提升4.5个百分点，但绝对水平仍低。"
   },
   {
    "h": "盘面变动归因",
-   "p": "消息面：10:05工业机器人产量增长17.2%指向机器人线。资金面：存量搬家。成交额较前一日降9.3%。钱从金融（参股金融流出36.61亿）挪向科技（电子器件流入24.72亿）。电力与AI涨停归零，资金迁移至机器人。"
+   "p": "消息面：10:05统计局公布工业机器人产量增17.2%，指向机器人线；14:17沃尔沃部署人形机器人，强化该逻辑。资金面：存量搬家特征明显。钱从参股金融（-36.61亿）、纺织行业（-23.04亿）流出，挪向本月解禁（+34.34亿）、汽车制造（+24.88亿）。题材上，电力、人工智能归零，机器人、芯片接力，属结构轮动而非增量入场。"
   },
   {
    "h": "趋势展望",
-   "p": "基准率显示冰点期次日转修复概率51%。同意修复预期。观察点一：若明日成交额回升至1.6万亿以上且涨跌比高于50%，则确认增量资金入场；否则维持冰点。观察点二：若机器人涨停低于5只且资金净流出，则题材切换至芯片确认；否则主线延续。"
+   "p": "第三方基准率显示冰点期次日转修复概率51%，同意此方向。但需验证：若明日成交额回升至1.5万亿以上且涨跌比突破50%，则确认修复延续；否则若涨跌比回落至30%以下，则今日仅为超跌反抽，退潮未完。"
   }
  ],
- "risk": "若明日成交额继续萎缩至1.3万亿以下且涨跌比低于40%，则市场流动性枯竭风险加剧；若机器人概念涨停家数跌破5只且资金转为净流出，则主线彻底退潮。",
+ "risk": "若明日成交额无法回升至1.5万亿以上且涨跌比跌破30%，则确认今日修复为缩量假象，市场重回单边杀跌；同时警惕机器人概念高位股断板风险。",
  "watch": [
   {
    "kind": "观察点",

@@ -227,6 +227,44 @@
    "profit_yoy": 18.32,
    "gross_margin": 52.5937244205,
    "report": "2026-09-30"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "长高电气",
+   "code": "002452",
+   "bucket": "潜伏",
+   "theme_flag": "",
+   "lhb_listed": false,
+   "net": null,
+   "net_pct_fmcap": null,
+   "seat_kind": null,
+   "seat_buy_pct": null,
+   "turnover": "3.69%",
+   "vol_ratio": "0.98",
+   "vol_vs_ma20": null,
+   "rev_yoy": 0.0146790933,
+   "profit_yoy": 206.83,
+   "gross_margin": 40.8803572266,
+   "report": "2026-09-30"
+  },
+  {
+   "date": "2026-12-15",
+   "name": "先导基电",
+   "code": "600641",
+   "bucket": "外溢",
+   "theme_flag": "概念外溢（不作推荐依据）",
+   "lhb_listed": false,
+   "net": null,
+   "net_pct_fmcap": null,
+   "seat_kind": null,
+   "seat_buy_pct": null,
+   "turnover": "10.69%",
+   "vol_ratio": "1.36",
+   "vol_vs_ma20": null,
+   "rev_yoy": 66.759024298,
+   "profit_yoy": -89.51,
+   "gross_margin": 17.6675768068,
+   "report": "2026-09-30"
   }
  ]
 }
