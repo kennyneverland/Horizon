@@ -4488,6 +4488,99 @@ def _batch_pct(codes: Any, day: str) -> Dict[str, float]:
     return out
 
 
+def _signal_eval(
+    signal: Any,
+    stocks: Any,
+    stock_pct: Any,
+    prev_rows: Dict[str, Any],
+    today_rows: Dict[str, Any],
+    strength: Any,
+) -> Dict[str, Any]:
+    """把昨日 signal 里能核对的个股/板块条件，和今天的事实逐条对上。
+
+    只核对能由行情事实判断的子条件（晋级 N 连板、跟随某概念反弹）；
+    核对不了的保持空，不把「题材没进主线追踪」当成条件落空。
+    """
+    text = str(signal or "").strip()
+    names = [
+        str(s.get("name") or "").strip()
+        for s in stocks or []
+        if isinstance(s, dict) and str(s.get("name") or "").strip()
+    ]
+    pct_by_name = {
+        str(s.get("name") or "").strip(): s.get("pct")
+        for s in stock_pct or []
+        if isinstance(s, dict) and str(s.get("name") or "").strip()
+    }
+    subject = next((n for n in names if n in text), "")
+    m = re.search(r"晋级\s*(\d+)\s*(?:连板|板)", text)
+    target = int(m.group(1)) if m else None
+    if not subject and target:
+        for n in names:
+            try:
+                b = int((prev_rows.get(n) or {}).get("boards") or 0)
+            except (TypeError, ValueError):
+                b = 0
+            if b == target - 1:
+                subject = n
+                break
+    if not subject and names:
+        subject = names[0]
+    checks: List[Dict[str, Any]] = []
+    if target and subject:
+        tr = today_rows.get(subject) or {}
+        try:
+            tb = int(tr.get("boards") or 0)
+        except (TypeError, ValueError):
+            tb = 0
+        is_zt = subject in today_rows or tb >= 1
+        pct = pct_by_name.get(subject)
+        if is_zt and tb >= target:
+            ctext = f"{subject}今日涨停，晋级{target}连板"
+            met = True
+        elif is_zt:
+            ctext = f"{subject}今日涨停（{tb}连板），未晋级{target}连板"
+            met = False
+        else:
+            if isinstance(pct, (int, float)):
+                move = f"涨{pct:.1f}%" if pct > 0 else (f"跌{abs(pct):.1f}%" if pct < 0 else "平盘")
+                ctext = f"{subject}今日{move}、未涨停，未晋级{target}连板"
+            else:
+                ctext = f"{subject}今日未涨停，未晋级{target}连板"
+            met = False
+        checks.append({"kind": "boards", "text": ctext, "met": met})
+    concept = None
+    for row in sorted(strength or [], key=lambda x: -len(str(x.get("name") or ""))):
+        nm = str(row.get("name") or "").strip()
+        if nm and nm in text:
+            concept = row
+            break
+    if concept and any(k in text for k in ("反弹", "转强", "走强")):
+        try:
+            cpct = float(concept.get("pct"))
+        except (TypeError, ValueError):
+            cpct = None
+        if cpct is not None:
+            met = cpct > 0
+            move = f"涨{cpct:.2f}%" if cpct > 0 else (f"跌{abs(cpct):.2f}%" if cpct < 0 else "平盘")
+            checks.append(
+                {
+                    "kind": "concept",
+                    "text": f"{concept.get('name')}今日{move}，" + ("已反弹" if met else "未反弹"),
+                    "met": met,
+                }
+            )
+    met_all = None
+    if checks:
+        met_all = all(c["met"] for c in checks)
+    return {
+        "subject": subject,
+        "subject_pct": pct_by_name.get(subject) if subject else None,
+        "checks": checks,
+        "condition_met": met_all,
+    }
+
+
 def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     """前一交易日晚报的三类判断，今天逐条核验。
 
@@ -4573,6 +4666,32 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
         for item in payload.get("today_themes") or []
         if item.get("sector_strength_pct") is not None
     }
+    prev_rows: Dict[str, Any] = {}
+    try:
+        doc = json.loads((ZT_DIR / f"{prev.get('date')}.json").read_text(encoding="utf-8"))
+        for r in doc.get("rows") or []:
+            nm = str(r.get("name") or "").strip()
+            if nm:
+                prev_rows[nm] = r
+                code = str(r.get("code") or "").strip()
+                if len(code) == 6 and code.isdigit():
+                    codes.setdefault(nm.replace(" ", ""), code)
+    except (OSError, ValueError):
+        prev_rows = {}
+    today_rows: Dict[str, Any] = {}
+    for r in payload.get("em_zt") or []:
+        if not isinstance(r, dict):
+            continue
+        nm = str(r.get("name") or r.get("n") or "").strip()
+        if nm:
+            today_rows[nm] = r
+    strength = ((payload.get("extra") or {}).get("strength_all") or [])
+    if not strength:
+        try:
+            doc = json.loads((HISTORY_DIR / f"{day}.json").read_text(encoding="utf-8"))
+            strength = doc.get("strength_all") or []
+        except (OSError, ValueError):
+            strength = []
     for v in miss:
         rows = []
         for s in v.get("stocks") or []:
@@ -4581,6 +4700,9 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
             rows.append({"name": name, "pct": pct.get(code) if code else None})
         v["stock_pct"] = rows
         v["sector_pct"] = sector.get(_theme_key(str(v.get("theme") or "")))
+        v["signal_eval"] = _signal_eval(
+            v.get("signal"), v.get("stocks"), rows, prev_rows, today_rows, strength
+        )
 
     total = sum(x["total"] for x in buckets.values())
     hit = sum(x["hit"] for x in buckets.values())

@@ -204,7 +204,17 @@ def test_prior_result_html_renders_numbers():
                     {"theme": "芯片", "status": "hit", "why": "进主线追踪（2 家涨停）"},
                 ],
                 "miss": [
-                    {"theme": "信创", "signal": "前排股不出现大幅低开", "stock_pct": []}
+                    {
+                        "theme": "信创",
+                        "signal": "前排股不出现大幅低开",
+                        "stock_pct": [],
+                        "signal_eval": {
+                            "subject": "信创",
+                            "subject_pct": None,
+                            "checks": [{"kind": "other", "text": "前排股今日低开2.1%，与昨日判断不一致", "met": False}],
+                            "condition_met": False,
+                        },
+                    }
                 ],
                 "no_sample": [{"theme": "龙虎榜净买入"}],
             }
@@ -221,7 +231,7 @@ def test_prior_result_html_renders_numbers():
     assert "兑现" in html and "进主线追踪 2 家涨停" in html
     assert "信创" in html and "前排股不出现大幅低开" in html
     assert "没兑现 1 个" in html
-    assert "昨日晚报建议「前排股不出现大幅低开」" in html
+    assert "昨日晚报判断「前排股不出现大幅低开」" in html
     assert "晚报说" not in html
 
 
@@ -380,12 +390,24 @@ def test_prior_result_html_miss_rows_are_readable():
                     {
                         "theme": "电力",
                         "signal": "若成功晋级3连板并带动板块新增涨停，则主线地位确立。",
-                        "stock_pct": [],
+                        "stock_pct": [{"name": "康力源", "pct": -4.68}],
+                        "signal_eval": {
+                            "subject": "康力源",
+                            "subject_pct": -4.68,
+                            "checks": [{"kind": "boards", "text": "康力源今日跌4.7%、未涨停，未晋级3连板", "met": False}],
+                            "condition_met": False,
+                        },
                     },
                     {
                         "theme": "人工智能",
                         "signal": "我武生物若随DeepSeek概念反弹且收复5日线，则视为短线活跃信号。",
-                        "stock_pct": [{"name": "我武生物", "pct": 0.6}],
+                        "stock_pct": [{"name": "我武生物", "pct": 0.62}],
+                        "signal_eval": {
+                            "subject": "我武生物",
+                            "subject_pct": 0.62,
+                            "checks": [{"kind": "concept", "text": "DeepSeek概念今日跌1.18%，未反弹", "met": False}],
+                            "condition_met": False,
+                        },
                     },
                 ],
                 "no_sample": [],
@@ -394,8 +416,65 @@ def test_prior_result_html_miss_rows_are_readable():
     )
     assert "没兑现 2 个" in html
     assert "电力板块内个股若成功晋级3连板并带动板块新增涨停" in html
-    assert "昨日晚报建议「我武生物若随DeepSeek概念反弹且收复5日线" in html
-    assert "概念股我武生物今日涨0.6%" in html
-    assert "晚报说" not in html
+    assert "昨日晚报判断「我武生物若随DeepSeek概念反弹且收复5日线" in html
+    assert "昨日晚报建议" not in html
+    assert "康力源今日跌4.7%、未涨停，未晋级3连板，与昨日判断不一致，未兑现" in html
+    assert "今日观察：我武生物今日涨0.6%；DeepSeek概念今日跌1.18%，未反弹，与昨日判断不一致，未兑现" in html
+    assert "未进入主线追踪" not in html
+    assert "概念股我武生物" not in html
     assert html.count("<p><b>电力</b>：") == 1
     assert html.count("<p><b>人工智能</b>：") == 1
+
+
+def test_signal_eval_checks_board_and_concept():
+    """昨日判断要落到可核对的子条件上：晋级 N 连板、跟随某概念反弹。"""
+    ev = pm._signal_eval(
+        "若成功晋级3连板并带动板块新增涨停，则主线地位确立。",
+        [{"name": "浙大网新"}, {"name": "康力源"}],
+        [{"name": "康力源", "pct": -4.68}],
+        {"浙大网新": {"boards": 3}, "康力源": {"boards": 2}},
+        {},
+        [],
+    )
+    assert ev["subject"] == "康力源"
+    assert ev["condition_met"] is False
+    assert "康力源今日跌4.7%、未涨停，未晋级3连板" in ev["checks"][0]["text"]
+
+    ev2 = pm._signal_eval(
+        "我武生物若随DeepSeek概念反弹且收复5日线，则视为短线活跃信号。",
+        [{"name": "我武生物"}],
+        [{"name": "我武生物", "pct": 0.62}],
+        {},
+        {},
+        [{"name": "DeepSeek概念", "pct": -1.18}],
+    )
+    assert ev2["subject"] == "我武生物"
+    assert ev2["condition_met"] is False
+    assert "DeepSeek概念今日跌1.18%，未反弹" in ev2["checks"][0]["text"]
+
+
+def test_prior_result_html_pending_miss_not_counted_as_unfulfilled():
+    """今日观察不出与昨日判断不一致时，不能写进未兑现。"""
+    html = _prior_result_html(
+        {
+            "prior_result": {
+                "source_date": "2026-12-14",
+                "checked_on": "2026-12-15",
+                "hit": 1,
+                "total": 2,
+                "items": [{"theme": "机器人概念", "status": "hit", "why": "进主线追踪（13 家涨停）"}],
+                "miss": [
+                    {
+                        "theme": "电力",
+                        "signal": "若成功晋级3连板并带动板块新增涨停，则主线地位确立。",
+                        "stock_pct": [],
+                        "signal_eval": {"subject": "康力源", "subject_pct": None, "checks": [], "condition_met": None},
+                    }
+                ],
+                "no_sample": [],
+            }
+        }
+    )
+    assert "没兑现" not in html
+    assert "不计为未兑现" in html
+    assert "今日无法确认与昨日判断不一致，不计为未兑现" in html

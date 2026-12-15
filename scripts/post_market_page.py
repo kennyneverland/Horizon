@@ -1333,21 +1333,47 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         parts.append(f"<p><b>兑现 {len(hits)} 个</b>：{'；'.join(rows)}</p>")
 
     miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
-    if miss:
-        parts.append(f"<p><b>没兑现 {len(miss)} 个</b>：</p>")
-        for v in miss:
-            theme_raw = str(v.get("theme") or "").strip()
-            theme = _esc(theme_raw)
-            signal = str(v.get("signal") or "").strip()
-            if signal:
-                # 旧台账里模型写下的条件句可能没有主语（如「若成功晋级3连板…」），
-                # 展示时补成「电力板块内个股若…」，读者才知道说的是谁。
-                if signal.startswith(("若", "如果")):
-                    signal = f"{theme_raw}板块内个股{signal}"
-                advice = f"昨日晚报建议「{_esc(signal)}」；"
-            else:
-                advice = ""
-            facts = [f"今日{theme}未进入主线追踪，题材成员无涨停"]
+    # 只有「今日观察」和「昨日判断」明确不一致，才写成未兑现（12-15 用户裁定）。
+    # 「题材未进入今日主线追踪」是另一个维度的结果，不能拿来当条件落空的证据。
+    confirmed_miss = []
+    pending_miss = []
+    for v in miss:
+        ev = v.get("signal_eval") if isinstance(v.get("signal_eval"), dict) else {}
+        if ev.get("condition_met") is False:
+            confirmed_miss.append(v)
+        else:
+            pending_miss.append(v)
+
+    def _miss_row(v: Dict[str, Any]) -> str:
+        theme_raw = str(v.get("theme") or "").strip()
+        theme = _esc(theme_raw)
+        signal = str(v.get("signal") or "").strip()
+        if signal:
+            # 旧台账里模型写下的条件句可能没有主语（如「若成功晋级3连板…」），
+            # 展示时补成「电力板块内个股若…」，读者才知道说的是谁。
+            if signal.startswith(("若", "如果")):
+                signal = f"{theme_raw}板块内个股{signal}"
+            advice = f"昨日晚报判断「{_esc(signal.rstrip(chr(12290)))}」；"
+        else:
+            advice = ""
+        ev = v.get("signal_eval") if isinstance(v.get("signal_eval"), dict) else {}
+        checks = [
+            c for c in ev.get("checks") or []
+            if isinstance(c, dict) and str(c.get("text") or "").strip()
+        ]
+        obs = []
+        subject = str(ev.get("subject") or "").strip()
+        spct = ev.get("subject_pct")
+        if (
+            subject
+            and isinstance(spct, (int, float))
+            and not any(c.get("kind") == "boards" for c in checks)
+        ):
+            move = f"涨{spct:.1f}%" if spct > 0 else (f"跌{abs(spct):.1f}%" if spct < 0 else "平盘")
+            obs.append(f"{_esc(subject)}今日{move}")
+        for c in checks:
+            obs.append(_esc(str(c.get("text") or "").strip()))
+        if not obs:
             stocks = []
             for s in v.get("stock_pct") or []:
                 if not isinstance(s, dict) or s.get("pct") is None:
@@ -1366,10 +1392,28 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
                 else:
                     stocks.append(f"{_esc(name)}今日平盘")
             if stocks:
-                facts.append("概念股" + "、".join(stocks[:3]))
-            parts.append(
-                f"<p><b>{theme}</b>：{advice}{'，'.join(facts)}，未兑现。</p>"
-            )
+                obs.append("、".join(stocks[:3]))
+        today_txt = "今日观察：" + ("；".join(obs) if obs else "暂无法核对昨日判断的条件")
+        met = ev.get("condition_met")
+        if met is False:
+            tail = "，与昨日判断不一致，未兑现。"
+        elif met is True:
+            tail = "，与昨日判断一致。"
+        else:
+            tail = "，今日无法确认与昨日判断不一致，不计为未兑现。"
+        return f"<p><b>{theme}</b>：{advice}{today_txt}{tail}</p>"
+
+    if confirmed_miss:
+        parts.append(f"<p><b>没兑现 {len(confirmed_miss)} 个</b>：</p>")
+        for v in confirmed_miss:
+            parts.append(_miss_row(v))
+    if pending_miss:
+        parts.append(
+            f"<p class='note'>另有 {len(pending_miss)} 个今日观察与昨日判断未核对为不一致，"
+            "不计为未兑现：</p>"
+        )
+        for v in pending_miss:
+            parts.append(_miss_row(v))
 
     # 不再追加解释段（2026-12-11 用户裁定）：头条已经写了「未出现明显资金炒作迹象，
     # 题材成员无涨停」，结论与依据都在那一句里，再解释一遍是重复。
