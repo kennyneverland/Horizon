@@ -17,29 +17,45 @@
         "stocks": [
           "盛邦安全"
         ]
-      },
+      }
+    ],
+    "活跃": [
       {
         "theme": "天然气",
         "role": "",
         "stocks": [
-          "新奥股份"
+          "镇海股份"
+        ]
+      },
+      {
+        "theme": "第三代半导体",
+        "role": "",
+        "stocks": [
+          "燕东微"
         ]
       }
     ],
     "潜伏": [
       {
-        "theme": "人工智能",
+        "theme": "特高压",
         "role": "",
         "stocks": [
-          "我武生物"
+          "长高电气"
+        ]
+      },
+      {
+        "theme": "创新药",
+        "role": "",
+        "stocks": [
+          "海翔药业"
         ]
       }
     ]
   },
   "cited_news": [],
   "counts": {
-    "themes": 4,
-    "stocks": 5,
+    "themes": 6,
+    "stocks": 7,
     "cited_news": 0
   }
 }
