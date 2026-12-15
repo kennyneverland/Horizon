@@ -6368,3 +6368,12 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - `scripts/post_market.py`：`_save_ai_trace` 增加 `review` 字段。
 - `tests/test_post_market.py` 17 项通过；`scripts/version_table.py --check` 一致。
 - `docs/TODO_2026-12-15.md` 同步状态并新增「2026-12-15 深夜补记」。
+
+---
+
+## 2026-12-15 夜：登记 2026-12-16 待验收
+
+用户要求把 watch 首次回检记入明日待验收。
+
+- 新增 `docs/TODO_2026-12-16.md`：12-16 18:30 晚报后核对 `data/ai_trace/2026-12-16.json` 的 `review` 字段与页面「昨日观点回检」段；判据是 12-15 两条观察点逐条有 verdict 与 evidence。
+- 同步登记：12-16 收盘后可用 `data/verify/2026-12-15.json` 复跑 `verify_watchlist --eval` 续验分组。
