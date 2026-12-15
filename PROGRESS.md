@@ -6255,3 +6255,20 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 全量测试通过；scripts/version_table.py --check 一致。
 - 12-15 已发布页面不回改，下一期晚报起生效。
 
+---
+
+## 2026-12-15：晚报撤掉「隔日回验」读者段落，仅保留内部观察数据
+
+用户确认：该段对读者没有可操作含义，从读者版晚报撤掉，保留内部数据做漏报观察与回验。
+
+### 已改
+
+- scripts/post_market_page.py：移除 `_theme_next_day_html` 及页面渲染调用，读者版晚报不再出现「隔日回验」或「昨日早报未选题材回顾」。
+- scripts/post_market.py：`_theme_next_day` 照常运行并落盘 `data/theme_next_day/<date>.json`，但不再挂进页面 payload；工作流提交路径不变。
+- tests/test_theme_next_day_block.py、tests/test_audit_1215_pm.py：改为断言页面不再渲染该段，内部生成与落盘测试保留。
+
+### 验收
+
+- 全量测试通过；scripts/version_table.py --check 一致。
+- 12-15 已发布页面不回改，下一期晚报起读者版不再显示该段；内部数据仍按日生成。
+
