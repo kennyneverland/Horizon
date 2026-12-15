@@ -1753,67 +1753,126 @@ def _friday_poem_rule(date: Any) -> str:
 _POEM_FROM_RE = re.compile(r"——\s*《([^》]+)》")
 
 
-def _recent_poems(date: Any, page_base: str, days: int = 30) -> List[str]:
-    """最近 30 天晚报引过的诗题（不带书名号）。
+def _poem_key(text: Any) -> str:
+    """诗句正文只留汉字，用来判断同一首是否在 30 天内出现过。"""
+    return re.sub(r"[^一-鿿]", "", str(text or ""))
 
-    模型每次只看得到当天的输入，不知道前面用过哪一首；11-30 与 12-01 的盘面
-    气质接近（高潮期极致分化 / 高潮后急退），两天都挑了李贺《雁门太守行》。
-    2026-12-02 把窗口从 7 天拉到 30 天：一周太短，同一个月里反复用同一首仍然
-    显得偷懒，底线是 30 日内不得重复。
 
-    页面发布在 gh-pages，工作区里没有历史页，所以直接读已发布站点。30 个页面
-    串行取在 Actions 里会拖到一两分钟，改成 8 路并发、单页 5 秒；取不到的日期
-    直接跳过，不让一首诗的重复挡掉整份晚报。
+_POEM_TEXT_RE = re.compile(r"""<p[^>]*class=['"]poem['"][^>]*>(.*?)</p>""", re.S | re.I)
+_POEM_BY_RE = re.compile(
+    r"""<p[^>]*class=['"]poem-from['"][^>]*>.*?<br\s*/?>\s*([^<]+)</p>""",
+    re.S | re.I,
+)
+
+
+def _poem_text_from_html(page: str) -> str:
+    hit = _POEM_TEXT_RE.search(str(page or ""))
+    if not hit:
+        return ""
+    raw = re.sub(r"<br\s*/?>", "", hit.group(1), flags=re.I)
+    raw = re.sub(r"<[^>]+>", "", raw)
+    raw = _html.unescape(raw).strip().strip("「」“”\"'")
+    return re.sub(r"\s+", "", raw)
+
+
+def _recent_poem_usage(date: Any, page_base: str, days: int = 30) -> Dict[str, Any]:
+    """最近 30 天页面用过的题名与正文。
+
+    周五自创固定写《无题》，题名不能进禁用清单，否则下一个周五会被自己挡住；
+    周五去重改看正文。古诗仍按题名去重，正文同时留一份兜底。
     """
     base = str(page_base or "").rstrip("/")
     if not base:
-        return []
+        return {"titles": [], "texts": [], "friday_texts": []}
     try:
         today = datetime.strptime(str(date or "")[:10], "%Y-%m-%d").date()
     except (ValueError, TypeError):
-        return []
+        return {"titles": [], "texts": [], "friday_texts": []}
     targets = [(today - timedelta(days=back)).isoformat() for back in range(1, days + 1)]
 
-    def _fetch(day: str) -> str:
+    def _fetch(day: str) -> Tuple[str, str, str]:
         try:
             req = urllib.request.Request(
                 f"{base}/{day}.html", headers={"User-Agent": UA}
             )
             with urllib.request.urlopen(req, timeout=5) as resp:
-                html = resp.read().decode("utf-8", "replace")
+                page = resp.read().decode("utf-8", "replace")
         except Exception:  # noqa: BLE001 - 少一天不影响判断
-            return ""
-        m = _POEM_FROM_RE.search(html)
-        return m.group(1).strip() if m else ""
+            return "", "", ""
+        hit = _POEM_FROM_RE.search(page)
+        title = hit.group(1).strip() if hit else ""
+        by_hit = _POEM_BY_RE.search(page)
+        by = _html.unescape(by_hit.group(1)).strip() if by_hit else ""
+        return title, _poem_text_from_html(page), by
 
-    used: List[str] = []
+    titles: List[str] = []
+    texts: List[str] = []
+    friday_texts: List[str] = []
+    seen_text = set()
     with ThreadPoolExecutor(max_workers=8) as pool:
-        for title in pool.map(_fetch, targets):
-            if title and title not in used:
-                used.append(title)
-    if not used:
+        for title, text, by in pool.map(_fetch, targets):
+            key = _poem_key(text)
+            if key and key not in seen_text:
+                seen_text.add(key)
+                texts.append(key)
+                if title == "无题" or "周鼎" in by:
+                    friday_texts.append(text)
+            if title and title != "无题" and title not in titles:
+                titles.append(title)
+    if not titles and not friday_texts:
         print("poem: 取不到历史页面，本次不做跨日去重", file=sys.stderr)
     else:
-        print(
-            f"poem: 最近 {days} 天用过 " + "、".join(f"《{t}》" for t in used),
-            file=sys.stderr,
-        )
-    return used
+        if titles:
+            print(
+                f"poem: 最近 {days} 天用过 " + "、".join(f"《{t}》" for t in titles),
+                file=sys.stderr,
+            )
+        if friday_texts:
+            print(
+                f"poem: 最近 {days} 天周五原创诗 {len(friday_texts)} 首，按正文去重",
+                file=sys.stderr,
+            )
+    return {"titles": titles, "texts": texts, "friday_texts": friday_texts}
+
+
+def _recent_poems(date: Any, page_base: str, days: int = 30) -> List[str]:
+    """最近 30 天晚报引过的古诗题名（不带书名号）。"""
+    return _recent_poem_usage(date, page_base, days)["titles"]
+
+
+def _bare_poem_title(value: Any) -> str:
+    return str(value or "").strip().strip("《》").strip()
 
 
 def _recent_poem_rule(
-    date: Any, page_base: str, days: int = 30, used: Optional[List[str]] = None
+    date: Any,
+    page_base: str,
+    days: int = 30,
+    used: Optional[List[str]] = None,
+    used_texts: Optional[List[str]] = None,
 ) -> str:
-    """把最近用过的诗写成 prompt 里的一条禁令；列表已取过就传 used 不重取。"""
-    titles = _recent_poems(date, page_base, days) if used is None else used
-    if not titles:
-        return ""
-    return (
-        "- **最近 30 天已经用过这些诗，不许重复**："
-        + "、".join(f"《{t}》" for t in titles)
-        + "。这是硬底线，必须换一首；同一个月里反复用同一首比选得不够贴更糟。"
-        "尽量挑清单外的新句，实在没有同气质的新诗，再在清单外另找一首。"
-    )
+    """把最近用过的诗写成 prompt 里的硬禁令；列表已取过就传 used 不重取。"""
+    if used is None:
+        usage = _recent_poem_usage(date, page_base, days)
+        titles = usage["titles"]
+        if used_texts is None:
+            used_texts = usage["friday_texts"]
+    else:
+        titles = [_bare_poem_title(x) for x in used if _bare_poem_title(x) != "无题"]
+    parts: List[str] = []
+    if titles:
+        parts.append(
+            "- **最近 30 天已经用过这些诗，硬禁止，不许重复**："
+            + "、".join(f"《{t}》" for t in titles)
+            + "。这不是偏好，是底线；撞库就必须换一首清单外的诗。"
+        )
+    if _is_friday(date) and used_texts:
+        parts.append(
+            "- **最近 30 天周五已经用过这些原创诗，硬禁止，不许重复**："
+            + "；".join(str(x) for x in used_texts if str(x).strip())
+            + "。周五自创也要换一首没出现过的。"
+        )
+    return "\n".join(parts)
 
 
 SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，不是数据播报。
@@ -1945,7 +2004,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - **不许把输入 JSON 的键名写进正文。** catalysts、kpi、breadth、industry_lines、money_flow、lhb、theme_watch、prior_watch、focus 这些是字段名，读者不知道是什么。要写成「当日催化」「盘面宽度」「板块资金」「龙虎榜」这样的人话。2026-12-10 的「Catalysts中有工信部工业互联网政策」就是这么错的。
 - **note 里一个位置数字都不许出现。** 页面每只票后面已经印了「今日 X% · 60日 Y% · 创 60 日新高 / 距高点 -Z%」，note 再写「距60日高仅-4.4%」「近三月涨27.7%」「创60日新高，距高点+3.7%」就是重复。2026-12-10 仍有 6 只这么写（华东重机、迈赫股份、贝因美、西麦食品、福斯达、科达制造），全部作废。note 只写「它在题材里的角色 + 明天为什么值得看」，不超过 36 字；写不出不带位置的理由就留空，页面照样有数字。
 - poem 是开篇引子，**字数按体裁定**：七言取同一首诗里**相连的两句**（14 字，第 1–2 句或第 3–4 句）；五言必须取**完整的四句**（20 字，五绝全首）——五言两句只有 10 字，撑不住开篇。只给诗句本身，不加作者、不加书名号、不加解释。两句必须相连，不许从两首诗里各取一句拼起来，也不许把不相连的句子拼在一起。诗句连写，句间只用原诗的逗号句号，不要换行。出处拆成三项：poem_from 是《诗名》（带书名号）、poem_year 是创作年份（四位数字，拿不准就留空，绝对不许猜或编）、poem_by 是「诗人（朝代）」，例如 杜甫（唐）。
-- 选句的依据是你自己写的那四段：从盘面总结、重点信号、变动归因、趋势展望里体现的涨跌结构、资金去向、情绪阶段、市场宽度中，找出当天的内在气质，再按这个气质去找相符的一首——取出的两句或四句要和这四段的判断站在一起，不能与你自己写的盘面结论相反。退潮、普涨、分化、缩量各有各的句子，不要用放之四海皆可的励志句。优先用现成的真实诗句，一个字都不许改，并且尽量挑没在最近 30 天出现过的；实在找不到气质相符的，就自己写两句七言（每句七个字，第二句押韵），仍须贴合上面四段的判断，不要写成通用励志句。自创时 poem_from 固定写 《无题》、poem_by 固定写 周鼎（今）、poem_year 留空，不许署别的名字，也不许写成「佚名」。{friday}
+- 选句的依据是你自己写的那四段：从盘面总结、重点信号、变动归因、趋势展望里体现的涨跌结构、资金去向、情绪阶段、市场宽度中，找出当天的内在气质，再按这个气质去找相符的一首——取出的两句或四句要和这四段的判断站在一起，不能与你自己写的盘面结论相反。退潮、普涨、分化、缩量各有各的句子，不要用放之四海皆可的励志句。优先用现成的真实诗句，一个字都不许改，并且最近 30 天出现过的诗一律不许用；实在找不到气质相符的，就自己写两句七言（每句七个字，第二句押韵），仍须贴合上面四段的判断，不要写成通用励志句。自创时 poem_from 固定写 《无题》、poem_by 固定写 周鼎（今）、poem_year 留空，不许署别的名字，也不许写成「佚名」。{friday}
 - **poem 是必填项，但「贴合」优先于「非空」。** 不许交白卷，也不许交一首跟盘面对不上、或者放之四海皆可的励志句——那比空着更糟。中国诗存量足够覆盖任何一种盘面气质，「找不到」只说明找错了方向：先按当日最突出的那一种找（普涨、分化、退潮、缩量、放量、低位磨底各有一批），那一首不合就换一个相邻气质再找，直到有一首能和四段的判断站在一起。要换的是诗，不是判断：不许为了凑一句诗把盘面往诗上靠。必须是真实存在的诗，字句照原样，署真名真朝代，拿不准年份就留空。
 {recent}
 - 禁止编造样本量、命中率、历史概率与形态统计；除了 next_day_base_rate 与 pct_rank_60d，任何统计数字都不许出现在正文里。
@@ -3932,7 +3991,7 @@ POEM_ONLY_PROMPT = """你是给 A 股晚报挑开篇引子的人。给你当日�
 - poem 是必填项，但「贴合」优先于「非空」：不许交白卷，也不许交一首与下面这份盘面事实对不上、或放之四海皆可的励志句。先按最突出的气质找，不合就换一个相邻气质再找，直到有一首能和盘面站在一起。要换的是诗，不是盘面判断。
 - 必须是真实存在的诗，字句照原样一个字都不许改；署真名真朝代，年份拿不准就留空。不许编，不许把两首诗各取一句拼起来，不许改字凑气质。
 - 七言取同一首里相连的两句（14 字）；五言取完整的四句（20 字）。只给诗句本身，句间用原诗标点连写，不加作者、不加书名号、不换行。
-- 优先挑没在最近 30 天用过的。{friday}
+- 最近 30 天用过的诗一律不许用，这是硬禁止。{friday}
 {recent}
 
 只返回 JSON：{{"poem": "…", "poem_from": "《诗名》", "poem_year": "767", "poem_by": "杜甫（唐）"}}"""
@@ -3971,6 +4030,8 @@ def _poem_only_body(
     read: Dict[str, Any],
     payload: Dict[str, Any],
     banned: Optional[List[str]] = None,
+    banned_texts: Optional[List[str]] = None,
+    friday_texts: Optional[List[str]] = None,
 ) -> Optional[Dict[str, Any]]:
     """空 poem 时的兜底：只给当日盘面事实与四段研判，别的字段一个不要。
 
@@ -4004,7 +4065,7 @@ def _poem_only_body(
                 "content": POEM_ONLY_PROMPT.format(
                     friday=_friday_poem_rule(_payload_date(payload)),
                     recent=_recent_poem_rule(
-                        _payload_date(payload), "", used=banned or []
+                        _payload_date(payload), "", used=banned or [], used_texts=friday_texts or []
                     ),
                 ),
             },
@@ -4015,6 +4076,113 @@ def _poem_only_body(
         "enable_thinking": False,
         "response_format": {"type": "json_object"},
     }
+
+
+POEM_LIBRARY_PATH = Path(__file__).resolve().parent.parent / "data" / "poems_fallback.json"
+
+
+def _load_poem_library() -> Dict[str, Any]:
+    try:
+        data = json.loads(POEM_LIBRARY_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"poem: 备选库读取失败: {exc}", file=sys.stderr)
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _market_mood(payload: Dict[str, Any]) -> str:
+    """只按盘面宽度分三种气质：hot / cold / mixed。缺数时退 mixed。"""
+    kpi = (payload or {}).get("kpi") or {}
+
+    def num(key: str) -> Optional[float]:
+        try:
+            value = kpi.get(key)
+            return float(value) if value not in (None, "") else None
+        except (TypeError, ValueError):
+            return None
+
+    adv, dec = num("adv"), num("dec")
+    up_ratio = (
+        adv / (adv + dec) * 100
+        if adv is not None and dec is not None and adv + dec > 0
+        else None
+    )
+    limit_up, limit_down = num("limit_up"), num("limit_down")
+    phase = str(kpi.get("emotion_phase") or "")
+    if "冰点" in phase or "退潮" in phase:
+        return "cold"
+    if "高潮" in phase:
+        return "hot"
+    if up_ratio is not None:
+        if up_ratio >= 60:
+            return "hot"
+        if up_ratio <= 35:
+            return "cold"
+    if limit_up is not None and limit_down is not None:
+        if limit_up >= 80 and limit_down <= 5:
+            return "hot"
+        if limit_down >= 20 and limit_up <= 40:
+            return "cold"
+    return "mixed"
+
+
+def _fallback_poem(
+    date: Any,
+    payload: Dict[str, Any],
+    banned: Any,
+    banned_texts: Any,
+) -> Optional[Dict[str, str]]:
+    """模型连续失败后的确定性兜底：只从本地已核验库中挑，不编造、不冒署。"""
+    data = _load_poem_library()
+    if not data:
+        return None
+    friday = _is_friday(date)
+    pool = data.get("friday" if friday else "ancient") or []
+    if not isinstance(pool, list):
+        return None
+    banned_titles = {str(x).strip() for x in (banned or ())}
+    banned_keys = {str(x) for x in (banned_texts or ()) if str(x)}
+    usable = []
+    for entry in pool:
+        if not isinstance(entry, dict):
+            continue
+        poem = _clean_poem(entry.get("poem"))
+        src = _clean_poem_from(entry.get("poem_from"))
+        if not poem or src in banned_titles:
+            continue
+        key = _poem_key(poem)
+        if not key or key in banned_keys:
+            continue
+        usable.append(entry)
+    if not usable:
+        return None
+    mood = _market_mood(payload)
+    matched = [x for x in usable if mood in (x.get("moods") or [])]
+    candidates = matched or usable
+    try:
+        day = datetime.strptime(str(date or "")[:10], "%Y-%m-%d").date()
+        index = day.toordinal() % len(candidates)
+    except (ValueError, TypeError):
+        index = 0
+    pick = candidates[index]
+    return {
+        "poem": _clean_poem(pick.get("poem")),
+        "poem_from": _clean_poem_from(pick.get("poem_from")),
+        "poem_year": _clean_poem_year(pick.get("poem_year")),
+        "poem_by": _clean_poem_by(pick.get("poem_by")),
+    }
+
+
+def _poem_verdict(read: Dict[str, Any], banned: Any, banned_texts: Any) -> str:
+    poem = _clean_poem((read or {}).get("poem"))
+    if not poem:
+        return "empty"
+    src = _clean_poem_from((read or {}).get("poem_from"))
+    if src in {str(x).strip() for x in (banned or ())}:
+        return "banned"
+    if _poem_key(poem) in {str(x) for x in (banned_texts or ()) if str(x)}:
+        return "duplicate"
+    return "ok"
 
 
 def llm_read(
@@ -4034,7 +4202,10 @@ def llm_read(
     # 取一次，禁令文本与后面的命中校验共用同一份名单；否则重试时会对不上。
     _attach_lhb_strength(payload)
     _sort_lhb_by_ratio(payload)
-    recent_titles = _recent_poems(_payload_date(payload), page_base)
+    recent_usage = _recent_poem_usage(_payload_date(payload), page_base)
+    recent_titles = recent_usage["titles"]
+    banned_texts = set(recent_usage["texts"])
+    friday_texts = list(recent_usage["friday_texts"])
     # 发出去的就是这一份：留痕与请求共用同一个对象，不各算一遍。
     model_input = build_model_input(payload)
     if out_input is not None:
@@ -4045,7 +4216,9 @@ def llm_read(
             {"role": "system", "content": SUMMARY_PROMPT.format(
                     rule=ROTATION_RULE,
                     friday=_friday_poem_rule(_payload_date(payload)),
-                    recent=_recent_poem_rule(_payload_date(payload), page_base, used=recent_titles),
+                    recent=_recent_poem_rule(
+                        _payload_date(payload), page_base, used=recent_titles, used_texts=friday_texts
+                    ),
                 )},
             {"role": "user", "content": json.dumps(model_input, ensure_ascii=False)},
         ],
@@ -4100,123 +4273,151 @@ def llm_read(
             file=sys.stderr,
         )
     read = _parse_read(str(text or ""))
-    # 禁令写在 prompt 里，但模型不一定听：2026-12-02 的《次北固山下》就在当日禁用
-    # 清单上。命中就先重试一次长 prompt；仍重复则改用「只问诗」的短请求换一首
-    # （2026-12-10 之前是直接留空，读者连着两期看不到开篇）。两次换诗都不成，才留空
-    # 并打 ::warning::——留空不影响页面，卡不住流程。
     banned = {f"《{t}》" for t in recent_titles}
-    # 这一期引子为什么可能空：empty=模型没给，banned=换了两首都在禁用清单里。
-    # 两种情形走同一个「只问诗」短请求，但日志文案要分开，否则事后分不清。
     blank_reason = "empty"
+    used_fallback = False
     trace: List[Dict[str, Any]] = []
 
-    def _note(attempt: str, doc_read: Dict[str, Any], verdict: str) -> None:
+    def _note(
+        attempt: str, doc_read: Dict[str, Any], verdict: str, source: str = "model"
+    ) -> None:
         trace.append(
             {
                 "attempt": attempt,
                 "verdict": verdict,
+                "source": source,
                 "poem": _clean_poem(doc_read.get("poem")),
                 "poem_from": _clean_poem_from(doc_read.get("poem_from")),
                 "poem_by": _clean_poem_by(doc_read.get("poem_by")),
             }
         )
 
-    _note(
-        "first",
-        read,
-        "banned" if _clean_poem_from(read.get("poem_from")) in banned else "ok",
-    )
-    if banned:
+    first_verdict = _poem_verdict(read, banned, banned_texts)
+    _note("first", read, first_verdict)
+    if first_verdict in ("banned", "duplicate"):
         got = _clean_poem_from(read.get("poem_from"))
-        if got in banned:
-            print(f"poem: 复用了最近用过的 {got}，重试一次", file=sys.stderr)
-            retry_body = json.loads(json.dumps(body, ensure_ascii=False))
-            retry_body["messages"][0]["content"] += (
-                f"\n\n- **上一次输出用了 {got}，这首在最近 30 天的禁用清单里。**"
-                "必须换一首没出现过的，宁可换同气质的另一首。"
-            )
-            try:
-                doc2 = _post(retry_body)
-                text2 = doc2["choices"][0]["message"]["content"]
-            except Exception as exc:  # noqa: BLE001 - 重试失败就保留首次结果
-                print(f"poem: 重试失败: {exc}", file=sys.stderr)
+        reason = "题名" if first_verdict == "banned" else "正文"
+        print(f"poem: 复用了最近用过的 {got}（{reason}重复），重试一次", file=sys.stderr)
+        retry_body = json.loads(json.dumps(body, ensure_ascii=False))
+        retry_body["messages"][0]["content"] += (
+            f"\n\n- **上一次输出用了 {got}，这首在最近 30 天的禁用清单里。**"
+            "必须换一首没出现过的，宁可换同气质的另一首。"
+        )
+        try:
+            doc2 = _post(retry_body)
+            text2 = doc2["choices"][0]["message"]["content"]
+        except Exception as exc:  # noqa: BLE001 - 重试失败就保留首次结果
+            print(f"poem: 重试失败: {exc}", file=sys.stderr)
+        else:
+            read2 = _parse_read(str(text2 or ""))
+            verdict2 = _poem_verdict(read2, banned, banned_texts)
+            _note("banned-retry", read2, verdict2)
+            if verdict2 == "ok":
+                read = read2
+                print(f"poem: 重试改用 {_clean_poem_from(read2.get('poem_from'))}", file=sys.stderr)
             else:
-                read2 = _parse_read(str(text2 or ""))
+                read = dict(read)
+                read["poem"] = ""
+                read["poem_from"] = ""
+                read["poem_year"] = ""
+                read["poem_by"] = ""
                 got2 = _clean_poem_from(read2.get("poem_from"))
-                _note(
-                    "banned-retry",
-                    read2,
-                    "used" if got2 and got2 not in banned else "still-banned",
+                if got2 and verdict2 == "banned":
+                    banned.add(got2)
+                key2 = _poem_key(read2.get("poem"))
+                if key2:
+                    banned_texts.add(key2)
+                    if _is_friday(_payload_date(payload)) and key2 not in {
+                        _poem_key(x) for x in friday_texts
+                    }:
+                        friday_texts.append(_clean_poem(read2.get("poem")))
+                blank_reason = (
+                    "banned" if verdict2 == "banned" else ("duplicate" if verdict2 == "duplicate" else "empty")
                 )
-                if got2 and got2 not in banned:
-                    read = read2
-                    print(f"poem: 重试改用 {got2}", file=sys.stderr)
-                else:
-                    # 两次都落在 30 天禁用清单里：不再直接留空。清掉整首引子，把刚撞的
-                    # 这首也加进禁用清单，交给下面「只问诗」的短请求换一首。
-                    # 2026-12-10 实测撞库后直接清空，读者连着两期看不到开篇；
-                    # 换诗只多一次 300 token 的调用，比空着划算。
-                    read = dict(read)
-                    read["poem"] = ""
-                    read["poem_from"] = ""
-                    read["poem_year"] = ""
-                    read["poem_by"] = ""
-                    if got2:
-                        banned.add(got2)
-                    blank_reason = "banned"
-                    print(
-                        f"poem: 重试仍是 {got2 or '(empty)'}，改用只问诗的短请求换一首",
-                        file=sys.stderr,
-                    )
-    # 2026-12-04 晚报整篇没有引子：模型返回的 poem 是空串，_poem_markdown 按
-    # 「空则不印」处理，页面只是少了开篇，日志里一条痕迹都没有。补一道护栏：
-    # 空了就重试一次，仍空则打 ::warning:: 让 Actions 日志顶出来。不补写诗句——
-    # 宁可这一期没有引子，也不能替模型编一句，更不能把别人的句子署成周鼎。
-    if not _clean_poem(read.get("poem")):
+                print(
+                    f"poem: 重试仍是 {got2 or '(empty)'}，改用只问诗的短请求换一首",
+                    file=sys.stderr,
+                )
+
+    if _poem_verdict(read, banned, banned_texts) != "ok":
+        if _clean_poem(read.get("poem")):
+            read = dict(read)
+            read["poem"] = ""
+            read["poem_from"] = ""
+            read["poem_year"] = ""
+            read["poem_by"] = ""
         if blank_reason == "banned":
             print("poem: 撞库后换诗，改用只问诗的短请求", file=sys.stderr)
+        elif blank_reason == "duplicate":
+            print("poem: 正文重复后换诗，改用只问诗的短请求", file=sys.stderr)
         else:
             print("poem: 模型未返回 poem 字段，改用独立短请求补一首", file=sys.stderr)
-        # 禁用清单传 banned，不传 recent_titles：后者是站点上的历史题名，
-        # 缺了本次刚撞的这一首，换诗会再撞一次。
-        poem_body = _poem_only_body(body, read, payload, sorted(banned))
-        try:
+        for attempt in range(1, 4):
+            poem_body = _poem_only_body(
+                body, read, payload, sorted(banned), sorted(banned_texts), friday_texts
+            )
             if poem_body is None:
-                raise ValueError("盘面事实与研判都缺，不硬挑")
-            doc3 = _post(poem_body)
-            read3 = _parse_read(str(doc3["choices"][0]["message"]["content"] or ""))
-        except Exception as exc:  # noqa: BLE001 - 重试失败就保留首次结果
-            print(f"poem: 补诗重试失败: {exc}", file=sys.stderr)
-        else:
+                print("poem: 盘面事实与研判都缺，跳过短请求", file=sys.stderr)
+                break
+            try:
+                doc3 = _post(poem_body)
+                read3 = _parse_read(str(doc3["choices"][0]["message"]["content"] or ""))
+            except Exception as exc:  # noqa: BLE001 - 失败就继续下一次，最多三次
+                print(f"poem: 第 {attempt} 次补诗请求失败: {exc}", file=sys.stderr)
+                continue
+            verdict3 = _poem_verdict(read3, banned, banned_texts)
+            attempt_name = (
+                f"swap-retry-{attempt}"
+                if blank_reason in ("banned", "duplicate")
+                else f"empty-retry-{attempt}"
+            )
+            _note(attempt_name, read3, verdict3)
+            if verdict3 == "ok":
+                read = _merge_poem(read, read3)
+                print(
+                    f"poem: 第 {attempt} 次换诗取到 {_clean_poem_from(read3.get('poem_from'))}",
+                    file=sys.stderr,
+                )
+                break
             got3 = _clean_poem(read3.get("poem"))
             src3 = _clean_poem_from(read3.get("poem_from"))
-            _note(
-                "swap-retry" if blank_reason == "banned" else "empty-retry",
-                read3,
-                "used" if got3 and src3 not in banned else "empty",
+            if verdict3 == "banned":
+                banned.add(src3)
+            elif verdict3 == "duplicate":
+                key3 = _poem_key(got3)
+                if key3:
+                    banned_texts.add(key3)
+                    if _is_friday(_payload_date(payload)) and key3 not in {
+                        _poem_key(x) for x in friday_texts
+                    }:
+                        friday_texts.append(got3)
+            print(
+                f"poem: 第 {attempt} 次换诗仍不可用（{verdict3}，{src3 or '(empty)'}）",
+                file=sys.stderr,
             )
-            if got3 and src3 not in banned:
-                # 只并入诗的四项：read3 来自「只问诗」的短请求，sections / focus /
-                # watchlist 全为空，整体替换会把正文四段一起清掉。
-                read = _merge_poem(read, read3)
-                print(f"poem: 重试取到 {src3 or '(empty)'}", file=sys.stderr)
-            else:
+        if not _clean_poem(read.get("poem")):
+            fallback = _fallback_poem(_payload_date(payload), payload, banned, banned_texts)
+            if fallback:
+                read = _merge_poem(read, fallback)
+                used_fallback = True
+                _note("fallback", read, "used", source="fallback")
                 print(
-                    f"poem: 换诗后仍不可用（{src3 or '(empty)'}），本期无引子",
+                    f"poem: 模型三次换诗仍失败，启用本地备选库 {fallback['poem_from']}",
                     file=sys.stderr,
                 )
         if not _clean_poem(read.get("poem")):
-            reason = (
-                "换诗两次仍落在 30 天禁用清单里"
-                if blank_reason == "banned"
-                else "模型未返回 poem 字段，重试一次仍为空"
-            )
+            reason = "模型三次换诗与本地备选库都不可用"
             print(
                 f"::warning title=post-market poem::{reason}，本期页面无开篇引子",
                 file=sys.stdout,
                 flush=True,
             )
-    _note("final", read, "printed" if _clean_poem(read.get("poem")) else "blank")
+    _note(
+        "final",
+        read,
+        "printed" if _clean_poem(read.get("poem")) else "blank",
+        source="fallback" if used_fallback else "model",
+    )
     _write_poem_log(_payload_date(payload), trace, banned)
     _prune_focus_lhb(read, payload)
     # 周五要求自创，模型仍引了现成诗句时只留痕，不改写：把别人的句子署成自己的
