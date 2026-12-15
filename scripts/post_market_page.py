@@ -1354,6 +1354,79 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
     return f"<h2>昨日推荐兑现</h2><div class='read'>{''.join(parts)}</div>"
 
 
+def _morning_check_html(payload: Dict[str, Any]) -> str:
+    """今日早报的隔夜传导兑现（2026-12-15 第三方评估）。
+
+    只用 post_market._morning_today 对齐好的事实：早报隔夜外围与传导、
+    09:45 开盘异动与收盘对照、早报点到且今日涨停的个股。缺哪项写哪项，
+    全缺整段不印；不判断因果。
+    """
+    data = payload.get("morning_today") or {}
+    if not isinstance(data, dict):
+        return ""
+    bits: List[str] = []
+    ov = data.get("overnight") or {}
+    if isinstance(ov, dict) and ov:
+        macro = str(ov.get("macro_line") or "").strip()
+        if macro:
+            bits.append(f"早报隔夜外围：{macro}")
+        else:
+            inds = [
+                f"{r.get('name')} {float(r.get('pct')):+.2f}%"
+                for r in ov.get("indices") or []
+                if isinstance(r, dict) and r.get("name") and isinstance(r.get("pct"), (int, float))
+            ]
+            if inds:
+                bits.append("早报隔夜外围：" + "、".join(inds))
+        note = str(ov.get("event_note") or "").strip()
+        if note:
+            bits.append(f"隔夜要闻：{note}")
+
+    op = data.get("opening") or {}
+    cl = data.get("close") or {}
+    if isinstance(op, dict) and op.get("sealed_open") is not None:
+        tops = [str(r.get("name")) for r in op.get("top_boards") or [] if r.get("name")]
+        text = f"早报 09:45 开盘封板 {op.get('sealed_open')} 只、最高 {op.get('max_board')} 板"
+        if tops:
+            text += f"（{'、'.join(tops[:5])}）"
+        if cl.get("limit_up") is not None:
+            text += f"；收盘涨停 {cl.get('limit_up')} 家、最高 {cl.get('max_board')} 板"
+            kept = [str(x) for x in cl.get("opening_kept") or [] if x]
+            if kept:
+                text += f"，上述开盘高标中 {len(kept)} 只收盘仍涨停（{'、'.join(kept)}）"
+            elif tops:
+                text += "，上述开盘高标收盘均未涨停"
+        bits.append(text)
+    top_themes = [x for x in (cl.get("top_themes") or []) if isinstance(x, dict) and x.get("name")]
+    if top_themes:
+        bits.append(
+            "今日涨停集中："
+            + "、".join(f"{x.get('name')} {x.get('count')} 家" for x in top_themes[:5])
+        )
+
+    hits = [h for h in (data.get("hits") or []) if isinstance(h, dict) and h.get("name")]
+    if hits:
+        rows = []
+        for h in hits[:6]:
+            theme = str(h.get("theme") or h.get("sector") or "").strip()
+            title = str(h.get("title") or "").strip()
+            piece = str(h.get("name"))
+            if theme:
+                piece += f"（{theme}）"
+            if title:
+                piece += f"，早报《{title}》"
+            rows.append(piece)
+        bits.append("早报点到、今日涨停：" + "；".join(rows))
+
+    if not bits:
+        return ""
+    return (
+        "<p class='note morning-check'><b>今日早报的隔夜传导兑现</b>："
+        + _esc(" ".join(bits))
+        + "</p>"
+    )
+
+
 def _theme_next_day_html(payload: Dict[str, Any]) -> str:
     """隔日回验：昨日早报筛下的题材，今天在涨停池里有没有放大。
 
@@ -1880,6 +1953,11 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
             if sec.get("h"):
                 parts.append(f"<h3>{_esc(sec['h'])}</h3>")
             parts.append(f"<p>{_esc(sec['p'])}</p>")
+            # 今日早报的隔夜传导兑现：紧跟盘面变动归因之后，固定段由代码生成。
+            if "归因" in (sec.get("h") or ""):
+                morning_check = _morning_check_html(payload)
+                if morning_check:
+                    parts.append(morning_check)
         insight_html = f"<h2>盘后洞察</h2><div class='read'>{''.join(parts)}</div>"
         focus = read.get("focus") or {}
         if focus:

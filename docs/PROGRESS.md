@@ -6178,3 +6178,28 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - 全量测试通过；scripts/version_table.py --check 一致。
 - 12-16 晚报验收：昨日回验只评 机器人概念/芯片/特高压，天然气列为补涨不进分母；标题不出现与涨跌比反向的「修复」；机器人概念家数只出现一个 13，另有 1 只涨停单独标注；共振计数合计等于盘面连续数。
+
+---
+
+## 2026-12-15：晚报承接当日早报（第三方评估）
+
+评估指出：12-15 晚报只回验了 12-14 早报，没有引用 12-15 早报；morning_eval 因 data/morning_history 无档案被跳过。详见 docs/AUDIT_2026-12-15_morning_to_evening.md。
+
+### 根因
+
+- 早报 orchestrator 写了 data/morning_history，但 daily-summary.yml 的提交路径漏了它（也漏了 morning_card），早报 runner 一结束档案就没了；晚报 runner 读不到，morning_eval 只能跳过。
+- 早报隔夜外围没有落盘，晚报无法回看；晚报也没有任何读取当日早报的步骤。
+
+### 已改
+
+- daily-summary.yml 提交路径加 data/morning_history、data/morning_card、data/morning_overnight。
+- src/ai/summarizer.py::_overnight_block 记录隔夜快照（指数、传导句、映射、隔夜要闻），src/orchestrator.py 在中文早报后写 data/morning_overnight/<date>.json。
+- scripts/post_market.py::_morning_today 读当日 morning_history / morning_overnight / opening / zt_pool 与 theme_watch，产出 morning_today（隔夜外围、09:45 开盘与收盘对照、今日涨停集中、早报点到且今日涨停的个股），进入 payload 与模型输入。
+- scripts/post_market_page.py::_morning_check_html 在「盘面变动归因」后输出「今日早报的隔夜传导兑现」固定段；SUMMARY_PROMPT 要求把早报点到且今日涨停的票写进对应主线催化，只作并列事实。
+- tests/test_morning_today_1216.py 新增 5 条。
+
+### 验收
+
+- 全量测试通过；scripts/version_table.py --check 一致。
+- 12-16 早报起归档，12-16 晚报起页面出现固定段与早报涨停股催化；12-17 晚报首次回填 12-16 早报命中率（12-16 晚报因 12-15 早报未归档仍可能跳过）。
+- 12-15 已发布页面不回改、未重推。

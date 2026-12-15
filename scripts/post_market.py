@@ -2557,6 +2557,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   判定口径：只有两边结论方向相反才记「异」；结论一致、只是依据或措辞不同就记「同」；它没表态才记「它没说」。2026-12-03 中京电子那条两边都说「不能据个股席位判断板块资金」，结论一致，当时误标成「异」。它为空表示今天没有可取的第二意见，dissent.checks 与 dissent.summary 都留空。
 - strength_trend 是概念板块连续走强／走弱，只给两端各 8 个：strengthening 是连续收正且今天高于区间均值的板块，weakening 相反；run 是连续同向天数（正为涨、负为跌），gap 是今天涨幅减区间均值，net 是今天的主力净额（亿元，流入减流出），days 是实际有落盘的天数。days 少于 3 时不要写「连续几天」，只描述今天。判板块是走强还是走弱用它，它覆盖 387 个概念板块，比 money_flow 的 5+5 全。
 - mainline_10d 是每条产业线过去 10 个交易日的涨停家数：dates 与每条 counts 一一对应、最新在前，overheat_at 是连板网自己标的过热线（当日家数达到这个数就算过热），hot_days 是这 10 天里过热几天。给的是全量线，不只今天前八——一条线今天掉出前八，不代表它昨天没在主线上。判「主线是延续还是退潮」用它，别只看 industry_lines 那 8 条。
+- morning_today 是今日早报的落盘：overnight 是早报隔夜外围与传导，opening 是早报 09:45 开盘异动，close 是收盘对照，hits 是早报点到、今日真涨停的个股（theme 是它在今日主线/题材里的归属，sector 是涨停池板块）。盘面变动归因段里，hits 里的票要写进对应主线题材的催化，写成「早报 09:11 提到 X，今日涨停」，只作并列事实、不写成因果；隔夜外围与开盘异动的兑现由页面固定段交代，正文不要重复报开盘封板数。morning_today 为空就不提。
 - prior_watch 是前一个交易日晚报自己写下的观察点与明日风险，连同今天早盘与收盘的读数。逐条判它成不成立：morning 是早盘窗口（约 09:45）的封板快照，close 是收盘。两边口径不同，写的时候必须点明是「早盘」还是「收盘」，不许把早盘数当收盘数说。prior_watch 为空表示昨日没有可回检的条件（老页面只有正文、没有结构化观察点），这时 review 留空数组。
   形态字段已算好，直接用，不要自己从 counts 重数：active_run 是今天起连续有涨停的天数，zero_run 是连续挂零的天数，absent_days 是 10 天里一共几天为 0，peak_value 与 peak_day_offset 是 10 日峰值和它出现在第几天（0 = 今天），new_entrant 是今天有涨停而昨天为 0（新进），dropped 是昨天有而今天为 0（归零），rank_today 是今天按涨停家数的排名，off_list_not_zero 表示今天还有涨停但已跌出前八。「归零」按当天 0 家涨停算，不按跌出排名算；跌出前列但未归零的线还在，只是不热，不要写成退出。一条线归零只有连续两天（zero_run ≥ 2）才能写「退出主线」；只有一天的归零写「今日零家涨停」并给出前一日的家数。
 - flow_history 是最近十个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。缺某一天就是那天没跑到，不许补、不许当成 0。
@@ -4221,6 +4222,11 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         ],
         # 昨日自己写下的观察点，加今天早盘与收盘的读数：让它逐条回检。
         "prior_watch": _prior_watch_input(payload, _payload_date(payload)),
+        # 今日早报的落盘：隔夜外围、09:45 开盘异动、收盘对照、早报点到且今日涨停的票。
+        # 2026-12-15 第三方评估：晚报只承接了前一日早报，没有承接当日早报。
+        "morning_today": payload.get("morning_today")
+        if payload.get("morning_today") is not None
+        else _morning_today(payload, _payload_date(payload)),
     }
 
 
@@ -4281,6 +4287,156 @@ def _prior_watch_input(payload: Dict[str, Any], date: str) -> Dict[str, Any]:
         "watch": watch,
         "morning": morning,
         "close": close,
+    }
+
+
+def _morning_member_name(raw: Any) -> str:
+    """``赛力斯(601127)`` → ``赛力斯``；无代码时原样返回。"""
+    text = str(raw or "").strip()
+    return re.sub(r"[（(]\d{6}[)）]$", "", text).strip()
+
+
+def _morning_today(
+    payload: Dict[str, Any], date: str, data_dir: Optional[Path] = None
+) -> Dict[str, Any]:
+    """今日早报 → 晚报可用的兑现事实（2026-12-15 第三方评估）。
+
+    读早报落盘 ``morning_history/<date>.json``、隔夜快照 ``morning_overnight/<date>.json``、
+    09:45 开盘快照 ``opening/<yyyymmdd>.json``，再和今日收盘涨停池对齐。
+    只做搬运与对齐，不判断因果；任一份缺了就少那一项，全缺返回空 dict。
+    """
+    if not date:
+        return {}
+    base = Path(data_dir) if data_dir is not None else Path("data")
+
+    def _load(path: Path) -> Dict[str, Any]:
+        try:
+            if path.is_file():
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                return doc if isinstance(doc, dict) else {}
+        except Exception:  # noqa: BLE001 - 缺一份不该挡出报
+            pass
+        return {}
+
+    history = _load(base / "morning_history" / f"{date}.json")
+    overnight = _load(base / "morning_overnight" / f"{date}.json")
+    opening = _load(base / "opening" / f"{date.replace('-', '')}.json")
+    zt_doc = _load(base / "zt_pool" / f"{date}.json")
+    if not history and not overnight and not opening:
+        return {}
+
+    zt_rows = [r for r in (zt_doc.get("rows") or []) if isinstance(r, dict) and r.get("name")]
+    zt_by_name = {str(r.get("name")).replace(" ", ""): r for r in zt_rows}
+    zt_names = set(zt_by_name)
+
+    # 今日题材归属：先用 theme_watch 成员，再退回涨停池板块。
+    today_theme: Dict[str, str] = {}
+    theme_counts: List[Dict[str, Any]] = []
+    for card in payload.get("theme_watch") or []:
+        if not isinstance(card, dict):
+            continue
+        theme = str(card.get("theme") or "").strip()
+        if not theme:
+            continue
+        members = [m for m in card.get("members") or [] if isinstance(m, dict)]
+        for m in members:
+            name = str(m.get("name") or "").replace(" ", "").strip()
+            if name:
+                today_theme.setdefault(name, theme)
+        up = [m for m in members if str(m.get("board") or "").strip()]
+        if up:
+            theme_counts.append({"name": theme, "count": len(up)})
+    theme_counts.sort(key=lambda x: -int(x.get("count") or 0))
+    if not theme_counts:
+        day = (payload.get("matrix") or {}).get("day") or {}
+        for line in day.get("lines") or []:
+            try:
+                n = int(line.get("count") or 0)
+            except (TypeError, ValueError):
+                n = 0
+            if line.get("name") and n > 0:
+                theme_counts.append({"name": line.get("name"), "count": n})
+        theme_counts.sort(key=lambda x: -int(x.get("count") or 0))
+
+    hits: List[Dict[str, Any]] = []
+    seen: set = set()
+
+    def _add_hit(name: str, theme: str, title: str) -> None:
+        key = name.replace(" ", "")
+        if not key or key in seen or key not in zt_names:
+            return
+        row = zt_by_name.get(key) or {}
+        seen.add(key)
+        hits.append(
+            {
+                "name": key,
+                "theme": today_theme.get(key) or theme or "",
+                "sector": str(row.get("sector") or "").strip(),
+                "board": row.get("boards"),
+                "title": title,
+            }
+        )
+
+    for item in history.get("items") or []:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()
+        for th in item.get("themes") or []:
+            if not isinstance(th, dict):
+                continue
+            th_name = str(th.get("name") or "").strip()
+            for raw in th.get("members") or []:
+                _add_hit(_morning_member_name(raw), th_name, title)
+        # 标题里直接点到涨停股名的（如「赛力斯发布物理 AI 品牌」）。
+        for name in zt_names:
+            if name and name in title:
+                _add_hit(name, "", title)
+
+    ov: Dict[str, Any] = {}
+    if overnight:
+        ov = {
+            "close_date": overnight.get("close_date") or "",
+            "indices": overnight.get("indices") or [],
+            "macro_line": str(overnight.get("macro_line") or "").strip(),
+            "macro_map": str(overnight.get("macro_map") or "").strip(),
+            "event_note": str(overnight.get("event_note") or "").strip(),
+            "holiday": overnight.get("holiday") or {},
+        }
+
+    op_today = (opening.get("today") or {}) if opening else {}
+    op: Dict[str, Any] = {}
+    if op_today:
+        op = {
+            "sealed_open": op_today.get("sealed_open"),
+            "broken_open": op_today.get("broken_open"),
+            "max_board": op_today.get("max_board"),
+            "top_boards": [
+                {"name": r.get("name"), "boards": r.get("lbc")}
+                for r in (op_today.get("top_boards") or [])[:5]
+                if isinstance(r, dict) and r.get("name")
+            ],
+        }
+
+    kpi = payload.get("kpi") or {}
+    opened_names = [
+        str(r.get("name")).replace(" ", "")
+        for r in op.get("top_boards") or []
+        if r.get("name")
+    ]
+    close: Dict[str, Any] = {
+        "limit_up": kpi.get("limit_up"),
+        "max_board": kpi.get("max_board"),
+        "lianban": kpi.get("lianban"),
+        "opening_kept": [n for n in opened_names if n in zt_names],
+        "top_themes": theme_counts[:5],
+    }
+    return {
+        "date": date,
+        "reported": len(history.get("items") or []) if history else 0,
+        "overnight": ov,
+        "opening": op,
+        "close": close,
+        "hits": hits[:8],
     }
 
 
@@ -7724,6 +7880,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         payload.setdefault("errors", []).append(f"resonance: {exc}")
 
     _drop_account_tags(payload)
+    # 今日早报的落盘与今日盘面对齐：交给模型写进归因，也供页面固定段使用。
+    try:
+        payload["morning_today"] = _morning_today(payload, date)
+    except Exception as exc:  # noqa: BLE001 - 缺早报档案不该挡晚报
+        payload.setdefault("errors", []).append(f"morning_today: {exc}")
+        print(f"source failed: morning_today: {exc}", file=sys.stderr)
 
     for err in payload["errors"]:
         print(f"source failed: {err}", file=sys.stderr)

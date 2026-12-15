@@ -1174,6 +1174,22 @@ class DailySummarizer:
             lines.append(ai_line)
 
         asia_line = self._asia_line(asia, labels, date)
+        # 2026-12-15 第三方评估：晚报要回看今日早报的隔夜外围兑现。
+        # 只把已经取到并渲染过的事实留在实例上，由 orchestrator 落盘；
+        # 不在这里写文件，避免测试调用本函数时污染 data/。
+        self._overnight_snapshot = {
+            "date": date,
+            "close_date": close,
+            "holiday": holiday or {},
+            "indices": [
+                {"name": r.get("name"), "pct": r.get("pct")}
+                for r in indices
+                if isinstance(r, dict) and r.get("name")
+            ],
+            "macro_line": macro_line,
+            "macro_map": macro_map,
+            "event_note": event_note,
+        }
         if not lines and not asia_line:
             return ""
         note = labels["premarket_note"]

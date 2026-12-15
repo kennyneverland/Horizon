@@ -2,8 +2,8 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 388,221 | `5bc95344` |
-| `scripts/post_market_page.py` | 91,299 | `41eaeb78` |
+| `scripts/post_market.py` | 395,441 | `f15bbf0e` |
+| `scripts/post_market_page.py` | 94,661 | `59a539ca` |
 | `scripts/lianban_extra.py` | 84,143 | `25106799` |
 | `scripts/renqi.py` | 15,048 | `75e4cfbb` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
@@ -11,7 +11,7 @@
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 68,688 | `2ca1aa23` |
-| `src/ai/summarizer.py` | 88,617 | `abfb980d` |
+| `src/ai/summarizer.py` | 89,329 | `41792dbb` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 38,068 | `c65b3cf0` |
 | `src/processing/asia_open.py` | 20,795 | `03b600d2` |
@@ -27,7 +27,7 @@
 | `src/processing/focus_ledger.py` | 19,648 | `7ead23e9` |
 | `src/processing/focus_history.py` | 24,196 | `0b3447df` |
 | `src/processing/price_stage.py` | 11,486 | `477ad16e` |
-| `.github/workflows/daily-summary.yml` | 18,215 | `0de5b064` |
+| `.github/workflows/daily-summary.yml` | 18,277 | `a209158b` |
 | `.github/workflows/post-market.yml` | 27,565 | `f736d04d` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |

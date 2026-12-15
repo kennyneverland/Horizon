@@ -678,6 +678,22 @@ class HorizonOrchestrator:
                     event_note=event_note,
                 )
 
+                # 2026-12-15：早报隔夜外围落盘，供当日晚报回看「隔夜传导兑现」。
+                # 失败不影响出报。
+                snap = getattr(summarizer, "_overnight_snapshot", None)
+                if lang == "zh" and isinstance(snap, dict) and snap:
+                    try:
+                        snap_dir = self.storage.data_dir / "morning_overnight"
+                        snap_dir.mkdir(parents=True, exist_ok=True)
+                        (snap_dir / f"{today}.json").write_text(
+                            json.dumps(snap, ensure_ascii=False, indent=1),
+                            encoding="utf-8",
+                        )
+                    except Exception as exc:  # noqa: BLE001
+                        self.console.print(
+                            f"[yellow]Morning overnight snapshot skipped: {exc}[/yellow]"
+                        )
+
                 # Save to data/summaries/
                 summary_path = self.storage.save_daily_summary(today, summary, language=lang)
                 self.console.print(
