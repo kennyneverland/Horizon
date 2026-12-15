@@ -26,7 +26,6 @@ from scripts.post_market_page import (  # noqa: E402
     _focus_html,
     _prior_result_html,
     _resonance_html,
-    _theme_next_day_html,
     _theme_meta,
 )
 
@@ -143,22 +142,10 @@ def test_resonance_breakdown_marks_unjudged_remainder():
 # ------------------------------------------------------------ P1-7 / P2-12 隔日回验
 
 
-def test_theme_next_day_marks_early_list_and_missed_signal():
-    payload = {
-        "matrix": {"lines": [{"line": "机器人概念"}]},
-        "theme_next_day": {
-            "analysis_date": "2026-12-14",
-            "rows": [
-                {"theme": "机器人概念", "verdict": "amplified", "next_limit_up": 5, "prev_limit_up": 2},
-                {"theme": "其他", "verdict": "flat", "next_limit_up": 1, "prev_limit_up": 1},
-            ],
-        },
-    }
-    html = _theme_next_day_html(payload)
-    assert "机器人概念（早报口径）（今天 5 家涨停，昨天 2 家）" in html
-    assert "标「早报口径」的题材按昨日早报的成员范围统计" in html
-    assert "这 1 个方向昨日早报没有选入，今天盘面仍在走强，后续可重点跟踪其持续性。" in html
-    assert "漏报" not in html and "校准" not in html
+def test_theme_next_day_section_removed_from_page():
+    source = (ROOT / "scripts" / "post_market_page.py").read_text(encoding="utf-8")
+    assert "_theme_next_day_html" not in source
+    assert "昨日早报未选题材回顾" not in source
 
 
 # ------------------------------------------------------------ P1-8 补涨不进兑现分母

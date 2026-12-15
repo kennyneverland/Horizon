@@ -2,9 +2,8 @@
 """隔日回验接晚报固定块的守卫测试。
 
 锁三件事：
-1. 渲染块只做排版：放大／未放大／无法判断三组都点名，不写「另有」，不出现读者看不懂的词；
-2. 缺数据整块不印；
-3. post_market._theme_next_day 能从昨日 analysis + 今日 zt_pool 生成并落盘。
+1. 读者版页面不再渲染「隔日回验」段落；
+2. 内部数据仍由 post_market._theme_next_day 从昨日 analysis + 今日 zt_pool 生成并落盘。
 """
 
 from __future__ import annotations
@@ -17,7 +16,6 @@ from pathlib import Path
 import pytest
 
 import scripts.post_market as _post_market  # noqa: F401 - 先把 scripts/ 加进 sys.path
-from scripts.post_market_page import _theme_next_day_html
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -33,38 +31,11 @@ def post_market():
     return mod
 
 
-def test_render_block_names_all_three_groups():
-    payload = {
-        "theme_next_day": {
-            "analysis_date": "2026-12-14",
-            "rows": [
-                {"theme": "新能源", "verdict": "amplified", "next_limit_up": 8, "prev_limit_up": 4},
-                {"theme": "电子", "verdict": "flat", "next_limit_up": 3, "prev_limit_up": 4},
-                {"theme": "量子科技", "verdict": "flat", "next_limit_up": 0, "prev_limit_up": 4},
-                {"theme": "虚拟人", "verdict": "absent", "next_limit_up": 0, "prev_limit_up": 0},
-            ],
-        }
-    }
-    html = _theme_next_day_html(payload)
-    assert "<h2>昨日早报未选题材回顾</h2>" in html
-    assert "12-14 早报" in html
-    assert "未选入的 4 个题材" in html
-    assert "走强 1 个" in html
-    assert "新能源（今天 8 家涨停，昨天 4 家）" in html
-    assert "没有继续走强 2 个" in html
-    assert "电子（今天 3 家涨停，昨天 4 家）" in html
-    assert "量子科技（今天 0 家涨停，昨天 4 家）" in html
-    assert "暂无法判断 1 个" in html
-    assert "虚拟人" in html
-    assert "另有" not in html
-    for word in ("台账", "分母", "三类", "样本", "口径", "验证", "放大", "漏报", "校准", "阈值", "早报名单"):
-        assert word not in html, word
-
-
-def test_render_block_missing_data_is_omitted():
-    assert _theme_next_day_html({}) == ""
-    assert _theme_next_day_html({"theme_next_day": {}}) == ""
-    assert _theme_next_day_html({"theme_next_day": {"rows": []}}) == ""
+def test_page_no_longer_renders_theme_next_day_section():
+    source = (ROOT / "scripts" / "post_market_page.py").read_text(encoding="utf-8")
+    assert "_theme_next_day_html" not in source
+    assert "昨日早报未选题材回顾" not in source
+    assert "隔日回验" not in source
 
 
 def _members(codes):

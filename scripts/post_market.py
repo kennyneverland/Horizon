@@ -7851,12 +7851,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 全靠它，缺一天就断一天，所以排在所有资金源补齐之后、出报之前。
     _save_market_history(payload, date)
     _save_zt_pool(payload, date)
-    # 隔日回验：昨日早报筛下的题材，今天在涨停池里有没有放大。
+    # 隔日回验（内部观察）：昨日早报筛下的题材，今天在涨停池里有没有放大。
+    # 只落盘 data/theme_next_day 供内部回验，不进入读者版晚报页面。
     # 依赖刚写好的当日涨停池；失败只告警，不挡晚报。
     # --dump-model-input 是预演，不额外落盘这一份。
     if not args.dump_model_input:
         try:
-            payload["theme_next_day"] = _theme_next_day(payload, date)
+            _theme_next_day(payload, date)
         except Exception as exc:  # noqa: BLE001
             payload.setdefault("errors", []).append(f"theme_next_day: {exc}")
             print(f"source failed: theme_next_day: {exc}", file=sys.stderr)
