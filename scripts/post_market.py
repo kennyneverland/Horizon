@@ -1462,6 +1462,8 @@ def _save_ai_trace(
                     "sections": sections,
                     "risk": read.get("risk") or "",
                     "watch": read.get("watch") or [],
+                    # 2026-12-15：watch 回检也要留痕，否则仓库里看不到 review 结论。
+                    "review": read.get("review") or [],
                 },
                 fh,
                 ensure_ascii=False,
