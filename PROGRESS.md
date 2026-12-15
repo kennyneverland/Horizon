@@ -5999,3 +5999,26 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 第六十条 「某处滞后」要落到具体文件与日期。
 
 ---
+
+
+## 2026-12-15：隔日回验接进晚报固定块（第 6 项）
+
+用户要求 12-15 18:30 前完成第 6 项。此前生产者 `theme_next_day` 与 `check_theme_next_day.py` 已可用，缺晚报渲染块与接线。
+
+### 已改
+
+- `scripts/post_market.py`：新增 `_prev_analysis_day` 与 `_theme_next_day`，在 `_save_zt_pool` 之后读昨日 `data/analysis/<yyyymmdd>.jsonl` 的 gated 条目题材，用今日 `data/zt_pool/<date>.json` 调 `theme_next_day.check_themes`，落盘 `data/theme_next_day/<date>.json` 并塞进 payload；缺昨日名单或今日涨停池时整块不印，只打一行日志；`--dump-model-input` 预演不额外落盘。
+- `scripts/post_market_page.py`：新增 `_theme_next_day_html`，标题「隔日回验」，分放大／未放大／无法判断三组，点名每个题材的今天与昨天涨停家数；不写「另有」，不出现「台账／分母／三类／样本／口径／验证」。
+- `.github/workflows/post-market.yml`：`Record the market history` 的 `$paths` 加入 `data/theme_next_day`，提交信息补「隔日回验」，否则产物只留在 runner 上。
+- 测试：新增 `tests/test_theme_next_day_block.py`（渲染 2 条 + 生成落盘 2 条）、`tests/test_theme_next_day.py` 基准样本回归 1 条、`tests/test_workflow_contract.py` 提交路径 1 条；定向 63 项通过。
+
+### 本地回放
+
+- `_prev_analysis_day("2026-12-15") == 20261214`；12-14 被筛下且挂题材的条目去重后 25 个题材。
+- 用 12-14 涨停池回放 12-14 名单（对照 12-11）：放大 7 / 未放大 18；渲染块 652 字符，黑名单词 0 命中，未落盘。
+- 三条基准样本仍解析为 DeepSeek应用 365 / 人形机器人 502 / 华为昇腾 115。
+
+### 生效与验收
+
+- 生效时点：12-15 18:30 晚报起。
+- 验收：12-15、12-16 两晚不手工干预，`data/theme_next_day/<date>.json` 均有产出，晚报页面有「隔日回验」块；三条基准样本解析回归保持通过。
