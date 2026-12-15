@@ -1,14 +1,12 @@
 {
- "updated": "2026-12-12T05:46:25",
- "snapshot_built": "12-11",
+ "updated": "2026-12-15T09:59:08",
+ "snapshot_built": "12-14",
  "unmapped": [
   "事件驱动",
-  "人工智能(DeepSeek)",
-  "养老",
+  "体育产业",
+  "智能电网",
   "未归类",
-  "烟草制品",
-  "热力",
-  "电力"
+  "汽车类(汽车整车)"
  ],
  "rows": [
   {
@@ -19,119 +17,46 @@
    "weak": []
   },
   {
-   "line": "人工智能(DeepSeek)",
-   "hot_days": 1,
-   "fingerprint": "none",
+   "line": "体育产业",
+   "hot_days": 3,
+   "fingerprint": "pool:体育产业",
    "strong": [
     {
-     "theme": "DeepSeek概念",
-     "conf": 0.95,
-     "rule": "inner",
-     "tier": 2
-    }
-   ],
-   "weak": []
-  },
-  {
-   "line": "养老",
-   "hot_days": 1,
-   "fingerprint": "none",
-   "strong": [
-    {
-     "theme": "养老概念",
+     "theme": "体育产业",
      "conf": 1.0,
      "rule": "name",
      "tier": 4
-    },
-    {
-     "theme": "养老金",
-     "conf": 0.9,
-     "rule": "contains",
-     "tier": 2
     }
    ],
    "weak": []
   },
   {
+   "line": "智能电网",
+   "hot_days": 3,
+   "fingerprint": "pool:智能电网",
+   "strong": [],
+   "weak": [
+    {
+     "theme": "充电桩",
+     "conf": 0.33,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
+  },
+  {
    "line": "未归类",
-   "hot_days": 15,
+   "hot_days": 16,
    "fingerprint": "none",
    "strong": [],
    "weak": []
   },
   {
-   "line": "烟草制品",
-   "hot_days": 2,
-   "fingerprint": "none",
-   "strong": [
-    {
-     "theme": "电子烟",
-     "conf": 1.0,
-     "rule": "alias",
-     "tier": 3
-    }
-   ],
-   "weak": []
-  },
-  {
-   "line": "热力",
+   "line": "汽车类(汽车整车)",
    "hot_days": 1,
    "fingerprint": "none",
-   "strong": [
-    {
-     "theme": "热力服务",
-     "conf": 0.9,
-     "rule": "contains",
-     "tier": 2
-    },
-    {
-     "theme": "公用事业",
-     "conf": 1.0,
-     "rule": "members",
-     "tier": 1
-    },
-    {
-     "theme": "电力",
-     "conf": 1.0,
-     "rule": "members",
-     "tier": 1
-    }
-   ],
-   "weak": [
-    {
-     "theme": "节能环保",
-     "conf": 0.462,
-     "rule": "members",
-     "tier": 0
-    }
-   ]
-  },
-  {
-   "line": "电力",
-   "hot_days": 2,
-   "fingerprint": "pool:电力",
-   "strong": [
-    {
-     "theme": "绿色电力",
-     "conf": 0.9,
-     "rule": "contains",
-     "tier": 2
-    }
-   ],
-   "weak": [
-    {
-     "theme": "风能",
-     "conf": 0.429,
-     "rule": "members",
-     "tier": 0
-    },
-    {
-     "theme": "新能源",
-     "conf": 0.357,
-     "rule": "members",
-     "tier": 0
-    }
-   ]
+   "strong": [],
+   "weak": []
   }
  ]
 }
