@@ -6209,3 +6209,26 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 ## 2026-12-15：晚报固定段改名「隔夜外盘传导观察」
 
 用户拍定：固定段标题由「今日早报的隔夜传导兑现」改为「隔夜外盘传导观察」。只改标题文案，口径、数据与位置不变；从下一期晚报起生效，已发布页面不回改。
+
+---
+
+## 2026-12-15：连板网 AI 复盘连续两日未入晚报（抓取方式与 final 门槛）
+
+12-14、12-15 晚报第三方复盘为空，ai_trace 里 third_party_review 长度均为 0；实测站点 MCP 可返回两日复盘正文。详见 docs/INVESTIGATE_2026-12-15_ai_review_fetch.md。
+
+### 原因
+
+- 站点把「今日AI复盘」改成 today.html 上的按钮浮层，days 页 #airv 解析不到；页面解析空时也没有 MCP 兜底。
+- MCP 兜底只收 status=final；站点 final 标记 12-15 为 20:30、12-14 为 21:30，18:30 晚报跑时即使正文已出也会被拒。
+
+### 已改
+
+- scripts/lianban_extra.py：_check_day / mcp_review 增加 require_final 参数（默认仍要求 final）。
+- scripts/post_market.py：新增 _review_fallback，页面解析为空时走 MCP，require_final=False，仍校验 kpi.date/page/updated_at/正文计数。
+- tests/test_ai_review_fallback_1215.py 新增 4 条。
+
+### 验收
+
+- 全量测试通过；scripts/version_table.py --check 一致。
+- 定时未改：主路径 18:30、cron 20:00 兜底；若下一期 18:30 日志显示 MCP 仍无正文，说明正文晚于 18:30 才生成，需另设补抓时点。
+- 12-15 已发布页面不回改、未重推。
