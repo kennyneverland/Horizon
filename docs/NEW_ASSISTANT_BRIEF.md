@@ -143,6 +143,17 @@
 
 ### 9.4 完整交接必读文档清单（2026-12-15 补，2026-12-14 节 9.1 只列了 12-14 会话直接相关项）
 
+**仓库位置、文档位置与本地环境（2026-12-15 补，新会话先照此设置）**
+
+- 仓库根目录：`C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon`（Windows；下文相对路径均相对它）
+- 文档位置：全部交接与专项文档在 `docs/`；本轮新增交接文档为 `docs/HANDOFF_2026-12-14.md`、`docs/NEW_ASSISTANT_BRIEF.md` 第九节、`docs/TODO_2026-12-14.md`、`docs/ACCEPT_2026-12-14.md`；根目录 `README*.md` 是上游产品文档，不是交接必读
+- 命令通道（本机）：`local_exec_command` 走 cmd，命令前缀 `cd /d <仓库根> & chcp 65001`，多条用 `&` 连接；多行 Python 先写 `scripts\_xNN.py` 再跑、跑完删；小文件用 `local_read_file`，大文件（如 `docs/PROGRESS.md` 6001 行）返回二进制提示时改用脚本读
+- Python 与测试：用 `.venv\Scripts\python.exe`（含 openai/feedparser/pytest）；跑测试 `.venv\Scripts\python.exe -m pytest tests -q --no-header -p no:cacheprovider`（全量约 1600+ 项）
+- git：本机已配代理，`git fetch origin main` + `git merge origin/main --no-edit`（不 rebase）；推送后比对 `git rev-parse --short HEAD` 与 `git ls-remote origin refs/heads/main`；看 gh-pages 页面先 `git fetch origin gh-pages --depth=1` 再 `git show FETCH_HEAD:post-market/<date>.html`
+- 提交前自检：`.venv\Scripts\python.exe scripts\version_table.py --check`（改动被版本表收录的文件后先 `--write`）
+- 注意：`docs/HANDOFF_GATE.md` 第六节的本地环境写于 12-05（git/python 走 `..\tools\`、python 无 pytest），本次会话实测以 `.venv\Scripts\python.exe` 与直接调用 `git` 为准；不要用 kuku_github 连接器拉仓库内容（以本地仓库为准）
+
+
 **第一层：入口与总览（开新会话先读，按顺序）**
 
 | 顺序 | 文件 | 用途 |
