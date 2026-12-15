@@ -46,18 +46,18 @@ def test_render_block_names_all_three_groups():
         }
     }
     html = _theme_next_day_html(payload)
-    assert "<h2>隔日回验</h2>" in html
+    assert "<h2>昨日早报未选题材回顾</h2>" in html
     assert "12-14 早报" in html
-    assert "筛掉的 4 个题材" in html
-    assert "放大 1 个" in html
-    assert "新能源（今天 8 家，昨天 4 家）" in html
-    assert "未放大 2 个" in html
-    assert "电子（今天 3 家，昨天 4 家）" in html
-    assert "量子科技（今天 0 家，昨天 4 家）" in html
-    assert "无法判断 1 个" in html
+    assert "未选入的 4 个题材" in html
+    assert "走强 1 个" in html
+    assert "新能源（今天 8 家涨停，昨天 4 家）" in html
+    assert "没有继续走强 2 个" in html
+    assert "电子（今天 3 家涨停，昨天 4 家）" in html
+    assert "量子科技（今天 0 家涨停，昨天 4 家）" in html
+    assert "暂无法判断 1 个" in html
     assert "虚拟人" in html
     assert "另有" not in html
-    for word in ("台账", "分母", "三类", "样本", "口径", "验证"):
+    for word in ("台账", "分母", "三类", "样本", "口径", "验证", "放大", "漏报", "校准", "阈值", "早报名单"):
         assert word not in html, word
 
 

@@ -155,9 +155,10 @@ def test_theme_next_day_marks_early_list_and_missed_signal():
         },
     }
     html = _theme_next_day_html(payload)
-    assert "机器人概念（早报名单）（今天 5 家，昨天 2 家）" in html
-    assert "带「早报名单」的题材名沿用昨日早报写法" in html
-    assert "放大 1 个属早报筛除后走强，记为漏报线索，连续 3 日累积后再校准阈值。" in html
+    assert "机器人概念（早报口径）（今天 5 家涨停，昨天 2 家）" in html
+    assert "标「早报口径」的题材按昨日早报的成员范围统计" in html
+    assert "这 1 个方向昨日早报没有选入，今天盘面仍在走强，后续可重点跟踪其持续性。" in html
+    assert "漏报" not in html and "校准" not in html
 
 
 # ------------------------------------------------------------ P1-8 补涨不进兑现分母

@@ -1428,10 +1428,12 @@ def _morning_check_html(payload: Dict[str, Any]) -> str:
 
 
 def _theme_next_day_html(payload: Dict[str, Any]) -> str:
-    """隔日回验：昨日早报筛下的题材，今天在涨停池里有没有放大。
+    """昨日早报未选题材回顾：昨日早报没有选入的题材，今天在涨停榜上有没有继续走强。
 
     读 post_market.py 落盘后塞进 payload 的 theme_next_day；缺数据整块不印。
     只做排版，不重新判断；数字全部来自 theme_next_day.check_themes。
+    与「昨日推荐兑现」不同：那段核的是前一晚晚报推荐是否兑现，这段核的是
+    昨日早报未选入的题材今天有没有走强，让读者看到早报漏掉了哪些当日强势方向。
     """
     data = payload.get("theme_next_day") or {}
     if not isinstance(data, dict):
@@ -1454,48 +1456,50 @@ def _theme_next_day_html(payload: Dict[str, Any]) -> str:
 
     def _row(r: Dict[str, Any]) -> str:
         raw = str(r.get("theme") or "")
-        label = raw + "（早报名单）" if raw in line_names else raw
+        label = raw + "（早报口径）" if raw in line_names else raw
         name = _esc(label)
         nxt = r.get("next_limit_up")
         prev = r.get("prev_limit_up")
         if nxt is None:
             return name
-        tail = f"今天 {_esc(str(nxt))} 家"
+        tail = f"今天 {_esc(str(nxt))} 家涨停"
         if prev is not None:
             tail += f"，昨天 {_esc(str(prev))} 家"
         else:
             tail += "，昨天无数据"
         return f"{name}（{tail}）"
 
-    parts = [
-        f"<p><b>{_esc(head)}</b> 筛掉的 {total} 个题材，今天在涨停池里的表现："
-        f"放大 {len(amplified)} 个、未放大 {len(flat)} 个"
-        + (f"、无法判断 {len(absent)} 个" if absent else "")
-        + "。放大指该题材成分股今天涨停 2 家以上，且比昨天多。</p>"
-    ]
+    summary = f"{head} 未选入的 {total} 个题材，今天 {len(amplified)} 个在涨停榜上继续走强"
+    if flat:
+        summary += f"，{len(flat)} 个没有继续走强"
+    if absent:
+        summary += f"，{len(absent)} 个暂无法判断"
+    summary += "。走强指该题材今天涨停 2 家以上，且比昨天多。"
+    parts = [f"<p><b>{_esc(summary)}</b></p>"]
     if any(str(r.get("theme") or "") in line_names for r in rows):
         parts.append(
-            "<p class='note'>带「早报名单」的题材名沿用昨日早报写法，"
-            "与上方「主线追踪」的同名题材成员表不同，家数不可直接对比。</p>"
+            "<p class='note'>标「早报口径」的题材按昨日早报的成员范围统计，"
+            "与上方「主线追踪」的家数不可直接对比。</p>"
         )
     if amplified:
         parts.append(
-            f"<p><b>放大 {len(amplified)} 个</b>：{'、'.join(_row(r) for r in amplified)}</p>"
+            f"<p><b>走强 {len(amplified)} 个</b>：{'；'.join(_row(r) for r in amplified)}</p>"
         )
         parts.append(
-            f"<p class='note'>放大 {len(amplified)} 个属早报筛除后走强，"
-            "记为漏报线索，连续 3 日累积后再校准阈值。</p>"
+            f"<p class='note'>这 {len(amplified)} 个方向昨日早报没有选入，"
+            "今天盘面仍在走强，后续可重点跟踪其持续性。</p>"
         )
     if flat:
         parts.append(
-            f"<p><b>未放大 {len(flat)} 个</b>：{'、'.join(_row(r) for r in flat)}</p>"
+            f"<p><b>没有继续走强 {len(flat)} 个</b>：{'；'.join(_row(r) for r in flat)}</p>"
         )
     if absent:
         names = "、".join(_esc(str(r.get("theme") or "")) for r in absent)
         parts.append(
-            f"<p><b>无法判断 {len(absent)} 个</b>：{names}（题材名与盘面分类对不上，今天不做判断）</p>"
+            f"<p><b>暂无法判断 {len(absent)} 个</b>：{names}"
+            "（早报题材名与盘面分类对不上，今天不做判断）</p>"
         )
-    return f"<h2>隔日回验</h2><div class='read'>{''.join(parts)}</div>"
+    return f"<h2>昨日早报未选题材回顾</h2><div class='read'>{''.join(parts)}</div>"
 
 
 def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
