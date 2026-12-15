@@ -1,6 +1,6 @@
 {
   "date": "2026-12-15",
-  "generated_at": "2026-12-15T13:09:10",
+  "generated_at": "2026-12-15T14:09:02",
   "model": "qwen3.8-flash",
   "news_days": 7,
   "input": {
@@ -41,21 +41,21 @@
       "resonance": false,
       "direction": "flat",
       "evidence": [],
-      "reason": "新闻多为盘面播报或核电/回购等无关事件，无直接催化"
+      "reason": "新闻多为盘面播报或个股常规公告，无明确行业利好事件"
     },
     {
       "name": "青蒿素",
       "resonance": false,
       "direction": "flat",
       "evidence": [],
-      "reason": "无相关新闻"
+      "reason": "无相关新闻覆盖，无法解释上涨原因"
     },
     {
       "name": "小家电",
       "resonance": false,
       "direction": "flat",
       "evidence": [],
-      "reason": "仅有板块走强、收评等盘面描述，无实质事件驱动"
+      "reason": "仅有板块走强等盘面描述，缺乏实质性催化事件"
     },
     {
       "name": "燃气",
@@ -64,14 +64,14 @@
       "evidence": [
         {
           "idx": 22,
-          "why": "贵州燃气签署特许经营补充协议，利好龙头",
+          "why": "龙头签署特许经营补充协议，业务落地",
           "title": "贵州燃气：签署管道燃气特许经营补充协议",
           "date": "2026-12-11",
           "source": "东财搜索/证券日报",
           "url": "https://finance.eastmoney.com/a/202612113953662738.html"
         }
       ],
-      "reason": "龙头股签署重要协议构成基本面利好，带动板块共振"
+      "reason": "贵州燃气签署管道特许经营协议，构成实质利好"
     },
     {
       "name": "无线充电",
@@ -80,14 +80,14 @@
       "evidence": [
         {
           "idx": 25,
-          "why": "安克创新产品遭禁售，利空行业情绪",
+          "why": "欧洲禁售消息利空，与盘面上涨背离",
           "title": "无线充电器遭欧洲8国禁售 安克创新回应",
           "date": "2026-12-15",
           "source": "东财搜索/财闻",
           "url": "https://finance.eastmoney.com/a/202612153955735490.html"
         }
       ],
-      "reason": "主要新闻为负面禁售消息，与上涨方向背离，非正向共振"
+      "reason": "新闻指向监管禁售利空，方向与盘面上涨不符"
     },
     {
       "name": "机器人概念",
@@ -96,7 +96,7 @@
       "evidence": [
         {
           "idx": 63,
-          "why": "高盛预测明年出货翻倍，提振行业预期",
+          "why": "高盛预测明年出货翻倍，提振景气预期",
           "title": "海外研选 | 高盛调研：2027年人形机器人出货或翻倍 商业化迎大考 - 雪球",
           "date": "2026-12-15",
           "source": "google_news/雪球",
@@ -111,7 +111,7 @@
           "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTFByV2t3cXdmOHltMkJnM0VpZTROaEFtbnlSXzdOSF83LUxlYmtjdFFZUlBKTWtTM3l1bVRrb0M1V2F1Um5uM3pFeQ?oc=5"
         }
       ],
-      "reason": "海外机构乐观预测及展会动态共同催化板块上行"
+      "reason": "机构看好出货量增长及海外展会催化，共振向上"
     },
     {
       "name": "芯片",
@@ -120,21 +120,21 @@
       "evidence": [
         {
           "idx": 92,
-          "why": "美股芯片领跌，英伟达创新低，外围环境差",
+          "why": "美股芯片股领跌，情绪面偏空",
           "title": "芯片股领跌拖累美股，标普、道指跌入调整区间，英伟达创年内新低，美债走强，黄金下跌",
           "date": "2026-12-15",
           "source": "rss",
           "url": "https://wallstreetcn.com/articles/3788013"
         }
       ],
-      "reason": "近期核心新闻多为美股大跌及贸易摩擦，缺乏正向国内催化"
+      "reason": "主要新闻为外围市场下跌及负面消息，无正向催化"
     },
     {
       "name": "地产链",
       "resonance": false,
       "direction": "flat",
       "evidence": [],
-      "reason": "无相关新闻"
+      "reason": "无相关新闻覆盖，无法解释上涨原因"
     }
   ],
   "rejected": []
