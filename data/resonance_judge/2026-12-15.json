@@ -1,6 +1,6 @@
 {
   "date": "2026-12-15",
-  "generated_at": "2026-12-15T10:32:45",
+  "generated_at": "2026-12-15T13:09:10",
   "model": "qwen3.8-flash",
   "news_days": 7,
   "input": {
@@ -48,7 +48,7 @@
       "resonance": false,
       "direction": "flat",
       "evidence": [],
-      "reason": "无相关新闻覆盖"
+      "reason": "无相关新闻"
     },
     {
       "name": "小家电",
@@ -63,23 +63,15 @@
       "direction": "up",
       "evidence": [
         {
-          "idx": 21,
-          "why": "贵州燃气签署特许经营补充协议",
+          "idx": 22,
+          "why": "贵州燃气签署特许经营补充协议，利好龙头",
           "title": "贵州燃气：签署管道燃气特许经营补充协议",
           "date": "2026-12-11",
           "source": "东财搜索/证券日报",
           "url": "https://finance.eastmoney.com/a/202612113953662738.html"
-        },
-        {
-          "idx": 24,
-          "why": "吉能舟山燃气机组投产",
-          "title": "国投电力：吉能（舟山）燃气1号机组投产",
-          "date": "2026-12-10",
-          "source": "东财搜索/证券时报网",
-          "url": "https://finance.eastmoney.com/a/202612103952380019.html"
         }
       ],
-      "reason": "龙头签协议及同业项目投产提供基本面支撑"
+      "reason": "龙头股签署重要协议构成基本面利好，带动板块共振"
     },
     {
       "name": "无线充电",
@@ -88,14 +80,14 @@
       "evidence": [
         {
           "idx": 25,
-          "why": "安克创新产品遭欧洲禁售",
+          "why": "安克创新产品遭禁售，利空行业情绪",
           "title": "无线充电器遭欧洲8国禁售 安克创新回应",
           "date": "2026-12-15",
           "source": "东财搜索/财闻",
           "url": "https://finance.eastmoney.com/a/202612153955735490.html"
         }
       ],
-      "reason": "主要新闻指向负面监管风险，与上涨背离"
+      "reason": "主要新闻为负面禁售消息，与上涨方向背离，非正向共振"
     },
     {
       "name": "机器人概念",
@@ -103,31 +95,23 @@
       "direction": "up",
       "evidence": [
         {
+          "idx": 63,
+          "why": "高盛预测明年出货翻倍，提振行业预期",
+          "title": "海外研选 | 高盛调研：2027年人形机器人出货或翻倍 商业化迎大考 - 雪球",
+          "date": "2026-12-15",
+          "source": "google_news/雪球",
+          "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5rQ2ZmUGM2cFJKdjlsa3c4eThNb1poQi1OVWM5RTlUVTZsNkZPMjdnQkVQR3UzSktSS0VBODRlUVlIWVZBNHRhR0tfNlJvNUJf?oc=5"
+        },
+        {
           "idx": 65,
-          "why": "CES 2027机器人展区扩容",
+          "why": "CES展区扩容及巨头亮相，强化产业热度",
           "title": "物理AI站上主舞台！CES 2027机器人展区扩容 三星、LG、宇树、智元将亮相 - 财联社",
           "date": "2026-12-15",
           "source": "google_news/财联社",
           "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTFByV2t3cXdmOHltMkJnM0VpZTROaEFtbnlSXzdOSF83LUxlYmtjdFFZUlBKTWtTM3l1bVRrb0M1V2F1Um5uM3pFeQ?oc=5"
-        },
-        {
-          "idx": 31,
-          "why": "宇树科技打新确立估值锚点",
-          "title": "中签率0.0181%！宇树科技今天打新，机器人产业链迎来估值锚点 - 财联社",
-          "date": "2026-12-08",
-          "source": "google_news/财联社",
-          "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE96ZThrT0VpQWN4MnpHMUlGaENJQTBTd3lpYjhLVTZ3a2RKVC1zcmw3Um1SLWtFVVVCa0tLZWhhSU83eWRZVGZtbw?oc=5"
-        },
-        {
-          "idx": 58,
-          "why": "飞毛腿拿下具身机器人电池市场",
-          "title": "押注具身机器人电池，飞毛腿动力拿下全球50%市场！ - 电子工程专辑EE Times China",
-          "date": "2026-12-14",
-          "source": "google_news/电子工程专辑EE Times China",
-          "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1SemRiZWMzWEJlbWxwZ2kxekd4WVhMa1NsTG9aaXZHcVpSR1pQV19pUTNxSkxEbVFpb2pTZWQ4NDZLV3E0cUJlc3VIUXdzRm9RXzg0?oc=5"
         }
       ],
-      "reason": "展会预期、IPO定价及订单落地共同催化"
+      "reason": "海外机构乐观预测及展会动态共同催化板块上行"
     },
     {
       "name": "芯片",
@@ -136,21 +120,21 @@
       "evidence": [
         {
           "idx": 92,
-          "why": "美股芯片股领跌拖累情绪",
+          "why": "美股芯片领跌，英伟达创新低，外围环境差",
           "title": "芯片股领跌拖累美股，标普、道指跌入调整区间，英伟达创年内新低，美债走强，黄金下跌",
           "date": "2026-12-15",
           "source": "rss",
           "url": "https://wallstreetcn.com/articles/3788013"
         }
       ],
-      "reason": "海外利空为主，缺乏国内正向产业催化"
+      "reason": "近期核心新闻多为美股大跌及贸易摩擦，缺乏正向国内催化"
     },
     {
       "name": "地产链",
       "resonance": false,
       "direction": "flat",
       "evidence": [],
-      "reason": "无相关新闻覆盖"
+      "reason": "无相关新闻"
     }
   ],
   "rejected": []

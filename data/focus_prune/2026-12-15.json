@@ -1,14 +1,24 @@
 {
  "date": "2026-12-15",
- "dropped": [],
+ "dropped": [
+  {
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "names": [
+    "华新精科"
+   ],
+   "signal_before": "华新精科（首板）若晋级二板，则确立短线龙头地位",
+   "signal_after": "（首板）若晋级二板，则确立短线龙头地位"
+  }
+ ],
  "subject_filled": [
   {
    "bucket": "主线",
-   "theme": "芯片",
-   "subject": "中旗新材",
-   "board": "2连板",
-   "signal_before": "中旗新材（5天3板）若无法晋级，则需警惕板块退潮风险。",
-   "signal_after": "中旗新材（2连板）（5天3板）若无法晋级，则需警惕板块退潮风险。"
+   "theme": "机器人概念",
+   "subject": "福莱新材",
+   "board": "首板",
+   "signal_before": "（首板）若晋级二板，则确立短线龙头地位",
+   "signal_after": "福莱新材（首板）（首板）若晋级二板，则确立短线龙头地位"
   }
  ]
 }
