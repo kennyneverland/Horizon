@@ -50,6 +50,7 @@
 - 新增 `_drop_nonmember_focus`：主线 / 活跃的主攻票必须是该题材当日 `theme_watch` 成员（无卡片 fail-open）；
   非成员移出、删空题材整条去掉、主线只剩补涨时清空信号；潜伏与补涨不动。台账、verify、focus_themes 都走这一份 payload。
 - `_save_verify_rows`：同日重跑改为整份覆盖（`date` 相同的旧行全部替换），不再按 (code, date) 合并。
+- `_prune_focus_signal_names` 补板数/去板数：涨停（池未收录）的票不在当日涨停池、板数未知，signal 点它名时不写板数（附着在票名后的（首板）/（N连板）与「晋级首板」一并去掉，留痕进 `focus_prune` 的 `board_claims_removed`）。
 
 ### 早报侧（`src/processing/next_day.py`、`src/processing/focus_history.py`、`src/ai/summarizer.py`）
 
@@ -75,4 +76,4 @@
 - 12-16 早报：「今日建议关注题材」不再出现 华新精科，机器人概念无「若晋级首板」观察点；台账票池不含
   新疆火炬、雷迪克 的主攻档。
 - 12-16 晚报：昨日推荐兑现只评 机器人概念 / 芯片 / 天然气（东方环宇）/ 特高压 四条，不引用未展示的天然气主攻。
-- 定向测试 `tests/test_double_run_1215.py`（7 项）与全量测试通过。
+- 定向测试 `tests/test_double_run_1215.py`（8 项）与全量测试通过。

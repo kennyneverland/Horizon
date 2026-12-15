@@ -6146,10 +6146,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 ### 已改
 
 - `.github/workflows/post-market.yml`：guard 加 `GUARD_WINDOW: "19-24"`，19:00 前释放的 schedule 一律跳过。
-- `scripts/post_market.py`：`_prune_focus_signal_names` 监管名单票不补回；新增 `_drop_nonmember_focus`（主线/活跃主攻票须为当日成员，落盘前与页面同一张名单，主线只剩补涨时清空信号）；`_save_verify_rows` 同日重跑整份覆盖。
+- `scripts/post_market.py`：`_prune_focus_signal_names` 监管名单票不补回，涨停（池未收录）票的信号去板数（「晋级首板」→「晋级」、（N连板）剔除，留痕 `board_claims_removed`）；新增 `_drop_nonmember_focus`（主线/活跃主攻票须为当日成员，落盘前与页面同一张名单，主线只剩补涨时清空信号）；`_save_verify_rows` 同日重跑整份覆盖。
 - `src/processing/next_day.py` / `src/processing/focus_history.py` / `src/ai/summarizer.py`：早报读到的晚报页面 JSON 块按 10 日监管名单剔票（空行去掉），点名单票名的观察点整条不印。
 - 数据修复（12-15 落盘，供 12-16 读取，不回改已发页面）：`data/verify/2026-12-15.json` 14 → 10 只；`data/focus_ledger/2026-12.jsonl` 12-15 行剔 华新精科（监管，信号清空）、雷迪克（芯片非成员）、新疆火炬（天然气非成员，主线无主攻信号清空），特高压不变；`data/focus_themes/2026-12-15.json` 同步为 4 题材 / 6 只。
-- `tests/test_double_run_1215.py` 增至 7 项（监管票不补回、非成员主攻移出、同日 verify 覆盖、guard 时间窗、早报页面块过滤、10 日监管名单读取）。
+- `tests/test_double_run_1215.py` 增至 8 项（监管票不补回、非成员主攻移出、同日 verify 覆盖、guard 时间窗、早报页面块过滤、10 日监管名单读取、池未收录票信号去板数）。
 
 ### 验收
 

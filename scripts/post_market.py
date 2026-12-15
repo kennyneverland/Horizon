@@ -811,6 +811,10 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
       华新精科 4连板），不再当错名剔掉，而是补进本条票池，避免龙头被信号
       点名却从名单里消失。
     - 主语补齐时强制带当前板数（「华新精科（4连板）」），不再只写名字。
+
+    2026-12-16：涨停（池未收录）的票不在当日涨停池里，板数未知，signal 点它名时
+    不写板数：附着在票名后的（首板）/（N连板）与「晋级首板」这类说法一并去掉
+    （12-15 华新精科「若晋级首板」就是池未收录却写了首板）。
     """
     if not isinstance(read, dict):
         return
@@ -934,6 +938,59 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
                     "signal_after": item["signal"],
                 }
             )
+    board_cleaned: List[Dict[str, Any]] = []
+    for bucket, rows in focus.items():
+        if bucket == "外溢":
+            continue
+        for item in rows or []:
+            if not isinstance(item, dict):
+                continue
+            signal = str(item.get("signal") or "").strip()
+            if not signal:
+                continue
+            own = [
+                (
+                    str(st.get("name") or "").replace(" ", "").strip(),
+                    str(st.get("tag") or ""),
+                )
+                for st in item.get("stocks") or []
+                if isinstance(st, dict)
+            ]
+            own = [(n, t) for n, t in own if n]
+            missing = [n for n, t in own if "未在涨停池" in t]
+            if not missing:
+                continue
+            flat = signal.replace(" ", "")
+            present = [n for n, _ in own if n in flat]
+            subject = present[0] if present else own[0][0]
+            if subject not in missing:
+                continue
+            before = signal
+            for n in missing:
+                signal = re.sub(
+                    re.escape(n) + r"\s*[（(]\s*(?:首板|\d+\s*连板|\d+\s*板)\s*[）)]",
+                    n,
+                    signal,
+                )
+                signal = re.sub(
+                    re.escape(n) + r"\s*(?:首板|\d+\s*连板|\d+\s*板)",
+                    n,
+                    signal,
+                )
+            signal = re.sub(r"晋级\s*(?:首板|\d+\s*连板|\d+\s*板|连板)", "晋级", signal)
+            signal = _tidy_signal(signal)
+            if signal == before:
+                continue
+            item["signal"] = signal
+            board_cleaned.append(
+                {
+                    "bucket": bucket,
+                    "theme": str(item.get("theme") or "").strip() or bucket,
+                    "subject": subject,
+                    "signal_before": before,
+                    "signal_after": signal,
+                }
+            )
     if dropped:
         print(
             f"focus: signal 点到的票不在本条票池，已剔名 {len(dropped)} 处 "
@@ -952,14 +1009,21 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
             + "、".join(f"{d['theme']}→{d['subject']}({d['board']})" for d in filled),
             file=sys.stderr,
         )
-    if dropped or filled:
-        _save_focus_prune(payload, dropped, filled)
+    if board_cleaned:
+        print(
+            f"focus: 涨停（池未收录）票的信号已去板数 {len(board_cleaned)} 处 "
+            + "、".join(f"{d['theme']}→{d['subject']}" for d in board_cleaned),
+            file=sys.stderr,
+        )
+    if dropped or filled or board_cleaned:
+        _save_focus_prune(payload, dropped, filled, board_cleaned)
 
 
 def _save_focus_prune(
     payload: Dict[str, Any],
     dropped: List[Dict[str, Any]],
     filled: Optional[List[Dict[str, Any]]] = None,
+    board_cleaned: Optional[List[Dict[str, Any]]] = None,
 ) -> None:
     """剔名留痕：写 ``data/focus_prune/<date>.json``。
 
@@ -976,6 +1040,8 @@ def _save_focus_prune(
     data: Dict[str, Any] = {"date": day, "dropped": dropped}
     if filled:
         data["subject_filled"] = filled
+    if board_cleaned:
+        data["board_claims_removed"] = board_cleaned
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(

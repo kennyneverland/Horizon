@@ -221,3 +221,34 @@ def test_recent_risk_names_reads_ledger(tmp_path, monkeypatch):
     names = fh.recent_risk_names()
     assert "华新精科" in names
     assert "杭钢股份" in names
+
+
+def test_signal_for_missing_pool_stock_does_not_write_board(pm, tmp_path, monkeypatch):
+    """涨停（池未收录）的票没有涨停池板数，signal 点它名时不写板数。"""
+    monkeypatch.chdir(tmp_path)
+    read = {
+        "focus": {
+            "主线": [
+                {
+                    "theme": "机器人概念",
+                    "signal": "华新精科（未在涨停池）若晋级首板，则确认主线强度维持。",
+                    "stocks": [
+                        {
+                            "name": "华新精科",
+                            "role": "主攻",
+                            "tag": "未在涨停池 · 人形机器人",
+                        }
+                    ],
+                }
+            ]
+        }
+    }
+    pm._prune_focus_signal_names({"kpi": {"date": "2026-12-15"}}, read)
+    sig = read["focus"]["主线"][0]["signal"]
+    assert "首板" not in sig
+    assert "连板" not in sig
+    assert sig == "华新精科（未在涨停池）若晋级，则确认主线强度维持。"
+    disk = json.loads(
+        (tmp_path / "data" / "focus_prune" / "2026-12-15.json").read_text(encoding="utf-8")
+    )
+    assert disk["board_claims_removed"][0]["subject"] == "华新精科"
