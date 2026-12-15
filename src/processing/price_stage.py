@@ -96,6 +96,16 @@ def _fetch_closes_em(code: str) -> Tuple[list, str]:
 
 
 TENCENT_KLINE = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+# 2026-12-15 早报：GitHub runner 对主域名批量返回 HTTP 501，95 只票回退到
+# 新浪不复权。腾讯行情备用入口给的是同一份前复权日线，放在主域名之后、
+# 东财/新浪之前，避免主域名单点故障把整列口径换掉。
+TENCENT_KLINE_PROXY = (
+    "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get"
+)
+TENCENT_KLINE_URLS = (
+    ("腾讯", TENCENT_KLINE),
+    ("腾讯备用", TENCENT_KLINE_PROXY),
+)
 
 
 def _tencent_symbol(code: str) -> str:
@@ -108,22 +118,8 @@ def _tencent_symbol(code: str) -> str:
     return "sz" + code
 
 
-def _fetch_closes_tencent(code: str) -> Tuple[list, str]:
-    """腾讯前复权日线。**主源**。
-
-    2026-12-07 实测：qfq 与不复权在窗口内无分红时相等（古井 15.94%、今世缘 16.21%），
-    与第三方独立复算一致；而东财 fqt=1 给的是后复权（12.44%、13.34%），
-    会把近期涨幅算小。所以主源换成这里，口径明确为前复权。
-    """
-    url = f"{TENCENT_KLINE}?param={_tencent_symbol(code)},day,,,{FETCH_BARS},qfq"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            data = json.loads(resp.read().decode("utf-8", "replace"))
-    except Exception as exc:  # noqa: BLE001 - 少一只不影响别的
-        logger.warning("kline(%s) tencent failed: %s", code, exc)
-        return [], "net_error"
-    node = (data.get("data") or {}).get(_tencent_symbol(code)) or {}
+def _parse_tencent_closes(data: Any, symbol: str) -> list:
+    node = (data.get("data") or {}).get(symbol) or {}
     klines = node.get("qfqday") or node.get("day") or []
     closes = []
     for row in klines:
@@ -133,9 +129,42 @@ def _fetch_closes_tencent(code: str) -> Tuple[list, str]:
             closes.append(float(row[2]))
         except (TypeError, ValueError):
             continue
-    if not closes:
-        return [], "bad_code"
-    return closes, "ok"
+    return closes
+
+
+def _fetch_closes_tencent(code: str) -> Tuple[list, str]:
+    """腾讯前复权日线。**主源**。
+
+    2026-12-07 实测：qfq 与不复权在窗口内无分红时相等（古井 15.94%、今世缘 16.21%），
+    与第三方独立复算一致；而东财 fqt=1 给的是后复权（12.44%、13.34%），
+    会把近期涨幅算小。所以主源换成这里，口径明确为前复权。
+
+    2026-12-15：主域名在 GitHub runner 上返回 501，改走腾讯备用入口（同为前复权），
+    两个入口都失败才让后面的东财/新浪兜底。
+    """
+    symbol = _tencent_symbol(code)
+    errors = []
+    for index, (label, base) in enumerate(TENCENT_KLINE_URLS):
+        url = f"{base}?param={symbol},day,,,{FETCH_BARS},qfq"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8", "replace"))
+        except Exception as exc:  # noqa: BLE001 - 少一只不影响别的
+            errors.append(f"{label}: {exc}")
+            continue
+        closes = _parse_tencent_closes(data, symbol)
+        if closes:
+            if index > 0 and errors:
+                logger.warning(
+                    "kline(%s) tencent primary failed (%s); used proxy (qfq)",
+                    code,
+                    errors[0],
+                )
+            return closes, "ok"
+        errors.append(f"{label}: empty klines")
+    logger.warning("kline(%s) tencent failed: %s", code, "; ".join(errors))
+    return [], "bad_code" if any("empty klines" in e for e in errors) else "net_error"
 
 
 def _sina_symbol(code: str) -> str:
@@ -179,13 +208,13 @@ def _fetch_closes_sina(code: str) -> Tuple[list, str]:
 
 
 def _fetch_closes(code: str) -> Tuple[list, str]:
-    """东财优先，失败立刻换新浪。
+    """腾讯前复权优先，主域名失败先走腾讯备用入口，再退东财/新浪。
 
     2026-12-01 晚报 26 只票在东财上 0 只取到（502 与连接重置），12-02 沙箱复现
-    同一个错。东财整段不可用时不能对它重试，换源比退避有用。两个源都拿不到
+    同一个错。东财整段不可用时不能对它重试，换源比退避有用。三个源都拿不到
     才返回失败，``bad_code`` 也照样试一次新浪——两家收录口径不完全一致。
     """
-    # 顺序：腾讯前复权 → 东财（fqt=1，实测为后复权，仅当腾讯不通时退而求其次）
+    # 顺序：腾讯前复权（主域名→备用入口）→ 东财（fqt=1，实测为后复权，仅当腾讯不通时退而求其次）
     # → 新浪（不复权）。三个源口径不完全一致，但只有腾讯是明确的前复权；
     # 后两级命中时 logger 会记一笔，便于事后追溯哪只票换了口径。
     closes, reason = _fetch_closes_tencent(code)

@@ -366,6 +366,7 @@ class FocusWindow:
         None，此时该票保留台账里的旧值，不因为取数失败就被误删。
         """
         ok = miss = skipped = 0
+        missed: list[str] = []
         for name in self._count:
             if not self.needs_stage(name):
                 skipped += 1
@@ -376,8 +377,15 @@ class FocusWindow:
                 ok += 1
             else:
                 miss += 1
+                last_date = str((self._last.get(name) or {}).get("date") or "?")
+                missed.append(f"{name}({last_date})")
         if miss:
-            logger.warning("Focus stage: %d 只取到前收位置，%d 只沿用台账旧值", ok, miss)
+            logger.warning(
+                "Focus stage: %d 只取到前收位置，%d 只沿用台账旧值：%s",
+                ok,
+                miss,
+                "、".join(missed),
+            )
         if skipped:
             logger.warning("Focus stage: 跳过 %d 只不筛位置的票（主攻／活跃）", skipped)
         return {"ok": ok, "miss": miss, "skipped": skipped}
