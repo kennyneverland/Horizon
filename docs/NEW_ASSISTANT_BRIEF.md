@@ -140,3 +140,63 @@
 - 第六十二条：作废一个结论时，全仓库检索该结论关键词，每一处都标「已更正，见 X」；两份记录冲突时，以更晚、带提交号的那份为准（2026-12-14，`docs/ACCEPT_2026-12-14.md`、`docs/LESSONS.md`）。
 - 第六十三条：代码对模型文本做删除或替换后要回看句子是否还成立（主语、指代、标点）；剔名后缺主语用结构化判据检查并补回，补与剔都落盘（2026-12-14，`scripts/post_market.py`、`data/focus_prune/<date>.json`）。
 - 第六十四条：判定「能力缺失」前按「文件名 + 接口域名 + 报表名」三类线索各查一次（2026-12-13 教训，2026-12-14 夜补录，`docs/THEME_OPS_MODEL.md` 11.4 节）。
+
+### 9.4 完整交接必读文档清单（2026-12-15 补，2026-12-14 节 9.1 只列了 12-14 会话直接相关项）
+
+**第一层：入口与总览（开新会话先读，按顺序）**
+
+| 顺序 | 文件 | 用途 |
+|---|---|---|
+| 1 | `docs/HANDOFF_2026-12-14.md` | 本次会话全过程交接：整体目标、六阶段还原、全会话未完成项、约束、待确认 |
+| 2 | `docs/NEW_ASSISTANT_BRIEF.md` | 新助手接手叮嘱（六条主线 + 第九节 2026-12-14 交接补充） |
+| 3 | `docs/HANDOFF_GATE.md` | 主营闸门交接说明（开新上下文先读；四档口径、本地环境、踩坑、抓取与运维经验） |
+| 4 | `docs/ROADMAP_AND_OPS.md` | 优化路线与运维手册（核心原则、优先级总表、配套文档清单） |
+| 5 | `docs/TODO_2026-12-14.md` | 下一步验收与待办总表（12-15～12-27 时点表 + 三专项 + 挂项 + 明确不做） |
+| 6 | `docs/ACCEPT_2026-12-14.md` | 12-14 验收唯一权威记录（九节） |
+| 7 | `docs/LESSONS.md` | 教训与可复用规则（至第六十四条） |
+| 8 | `docs/PROGRESS.md` | 进度台账（为什么；至 12-12 十七节，107 节 6001 行） |
+
+**第二层：专项模型与口径（接手对应专项前必读）**
+
+| 文件 | 用途 |
+|---|---|
+| `docs/RESONANCE_MODEL.md` | 共振捕捉模型：进度、待办与验收计划（含附录 A 顾问备忘） |
+| `docs/RESONANCE_ADVISOR_SYNTHESIS.md` | 第三方顾问七轮建议整合详细原文（与附录 A 冲突以它为准） |
+| `docs/THEME_OPS_MODEL.md` | 题材管理与优化：进度、口径与验收计划（1031 行） |
+| `docs/DATA_SOURCES.md` | 外部数据源清单（201 行） |
+| `docs/DECISION_2026-12-11_resonance_caliber.md` | 共振口径 v2：定稿与依据（661 行） |
+| `docs/DECISION_2026-12-11_ths_hot_list.md` | 同花顺概念热榜：接口实测与取数口径（267 行） |
+| `docs/STATUS_2026-12-10_resonance_v2.md` | 共振口径 v2 验收与待办（303 行） |
+| `docs/FIX_2026-12-11_resonance_model_judge.md` | 共振判定交给模型 + 占比口径统一与定值（276 行） |
+| `docs/FIX_2026-12-11_theme_tape_v3_shadow.md` | 筹码质量字段 + 规模无关判据 v3（影子并行） |
+| `docs/FIX_2026-12-11_news_recall_watch.md` | 新闻召回补口、观察档透出、回验观察档 |
+| `docs/EVAL_2026-12-11_ths_concept_members.md` | 同花顺概念成员表：只读接入与六日回放 |
+| `docs/DESIGN_2026-12-11_resonance_dependency.md` | 共振块对 lianban 的依赖边界 |
+| `docs/DESIGN_2026-12-10_p05_overseas_linkage.md` | P0-5 与 8 条延伸：设计 |
+| `docs/risk-filters.md` | 四档个股池的风险筛子（口径定义在 `src/processing/focus_history.py`） |
+| `docs/MAINLINE_MAP_GAP.md` | 主线映射表覆盖缺口（交接文档，含 12-08 更新；根目录 `MAINLINE_MAP_GAP.md` 只是第十节片段） |
+| `docs/AUDIT_2026-12-12_tradability_crosscheck.md` | tradability 交叉校验的独立性（审计意见） |
+| `docs/AUDIT_2026-12-09_morning_review.md` | 12-09 早报第三方评估：逐项裁决 |
+| `docs/FIX_2026-12-10_pm_feedback.md` | 12-10 晚报读者反馈八条：定性与处置 |
+| `docs/FIX_2026-12-10_test_triage.md` | 既有测试失败定性 |
+| `docs/FIX_2026-12-10_artifact_paths.md` | 测试污染真实 data 目录：埋点路径修复 |
+| `docs/FIX_2026-12-10_uv_lock.md` | uv.lock 每次被改写：锁格式降级 + 锁已过期 |
+| `docs/INVESTIGATE_2026-12-10_news_timeliness.md` | 新闻时效三条查证（P1-6 / P1-7 / P1-8） |
+| `docs/INVESTIGATE_2026-12-10_theme_membership.md` | P0-3 / P0-4 溯源：三只票为什么蹭上概念 |
+| `docs/INCIDENT_2026-12-10_intraday_brief.md` | 12-10 上午 10:44 出了一份盘中晚报（事故记录） |
+| `docs/INCIDENT_2026-12-11_morning_cron_late.md` | 12-11 00:56 早报空跑一次并判红（事故记录） |
+| `docs/DISCUSS_2026-12-10_share_card.md` | 分享卡片：讨论结论 |
+| `docs/MONDAY_RESULT_2026-12-07.md` | 12-07 首跑验收结果 |
+| `docs/version-table.md` | 版本表（CI 硬闸，由 `scripts/version_table.py --write` 生成，不要手改） |
+
+**第三层：历史记录（查历史用，不是现行清单）**
+
+- `docs/TODO_2026-12-13.md`、`docs/TODO_2026-12-11.md`、`docs/TODO_2026-12-10.md` — 历史待办
+- `docs/ACCEPT_2026-12-11.md`、`docs/ACCEPT_2026-12-10.md`、`docs/ACCEPT_2026-12-10_night.md`、`docs/ACCEPT_2026-12-09.md`、`docs/ACCEPT_2026-12-08.md` — 历史验收
+- `docs/MONDAY_CHECKLIST.md` — 12-07 首跑清单，已作废留痕（横幅指向 `docs/TODO_2026-12-14.md`）
+- `docs/attic/README.md` — 归档说明（`docs/attic/` 里的 patch 不能 apply）
+
+**第四层：产品/配置参考（按需，上游通用文档，不是本项目交接必读）**
+
+- `docs/configuration.md`、`docs/scrapers.md`、`docs/scoring.md`、`docs/profiles.md`、`docs/extractors.md`、`docs/twitter-cookies.md`、`docs/chatgpt.md`、`docs/agent-skill.md`、`docs/horizon-hub-design.md`、`docs/index.md`
+- 根目录 `README.md`、`README_zh.md`、`README_ja.md`
