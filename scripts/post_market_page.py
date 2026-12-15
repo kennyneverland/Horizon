@@ -599,6 +599,10 @@ def _focus_html(
             rows: List[Tuple[str, str]] = []
             for st in item.get("stocks") or []:
                 key = (st.get("name") or "").replace(" ", "")
+                role = str(st.get("role") or "").strip()
+                # 明日关注·主线只留主攻；补涨统一由下方「主线低位补涨」承接。
+                if bucket == "主线" and role == "补涨":
+                    continue
                 if bucket != "潜伏" and allowed is not None and _loose(key) not in allowed:
                     continue
                 hit = pos.get(key) or {}
@@ -631,7 +635,7 @@ def _focus_html(
                 note = f"<span class='wl-n'>{_esc(' · '.join(bits))}</span>" if bits else ""
                 rows.append(
                     (
-                        str(st.get("role") or "").strip(),
+                        role,
                         f"<li><span class='nm'>{_esc(st['name'])}</span>{tag}{note}</li>",
                     )
                 )
@@ -639,31 +643,17 @@ def _focus_html(
                 continue
             signal = item.get("signal") or ""
             sig = f"<div class='wl-g'>{_esc(signal)}</div>" if signal else ""
-            # 主线分主攻／补涨两档：补涨是同一条线里还没走的位置，读者明天
-            # 开盘对它的期待与主攻不同，混在一张单子里就分不出来。老模型输出
-            # 没有 role 时按主攻处理，不让整档因为少一个字段消失。
-            if bucket == "主线" and any((r or "主攻") == "补涨" for r, _ in rows):
-                inner = ""
-                for label in ("主攻", "补涨"):
-                    group = [li for role, li in rows if (role or "主攻") == label]
-                    if group:
-                        inner += (
-                            f"<div class='wl-g'><b>{label}</b></div>"
-                            f"<ul class='wl-u'>{''.join(group)}</ul>"
-                        )
-            else:
-                inner = f"<ul class='wl-u'>{''.join(li for _, li in rows)}</ul>"
+            # 主线只留主攻；补涨已由下方独立块承接，这里不再重复分档。
+            inner = f"<ul class='wl-u'>{''.join(li for _, li in rows)}</ul>"
             groups.append(
                 f"<div class='wl'><h3>{_esc(theme)}{chip}</h3>{sig}{inner}</div>"
             )
-        if not groups:
-            continue
-        blocks.append(
-            f"<h2>明日关注 · {_FOCUS_LABELS.get(bucket, bucket)}</h2>"
-            f"<div class='focus'>{''.join(groups)}</div>"
-        )
-        # 补涨另起一块：原先只在每个题材块里做一个小灰标签，
-        # 读者要逐题材扫下去才能发现。
+        if groups:
+            blocks.append(
+                f"<h2>明日关注 · {_FOCUS_LABELS.get(bucket, bucket)}</h2>"
+                f"<div class='focus'>{''.join(groups)}</div>"
+            )
+        # 补涨另起一块：明日关注·主线只留主攻，补涨统一在这里承接。
         if bucket == "主线":
             pb = _pullback_summary_html(items, pos)
             if pb:
@@ -676,7 +666,8 @@ def _pullback_summary_html(rows, pos):
 
     原先补涨只作为每个题材块里的一个小灰标签（wl-g）出现，读者要逐条题材
     扫下去才看得到，而它是模型从题材池完整成员里筛的、不依赖第三方榜单，
-    值得单独一块。数据全部复用 pos 里已经算好的 gain60 / from_high，不另算。
+    值得单独一块。明日关注·主线不再重复呈现补涨，统一由这一段承接。
+    数据全部复用 pos 里已经算好的 gain60 / from_high，不另算。
     """
     groups = []
     for row in rows or []:

@@ -4744,9 +4744,9 @@ def _focus_markdown(
     读者看完今日与别人的判断，再读明天要盯的题材。每类只留标题、题材、个股，
     不解释票池怎么来的。
 
-    主线一类内部再分主攻与补涨两档（2026-11-29 加）：主攻是今天资金聚集处的
-    最强个体，补涨是同一条线里还没走的位置。读者明天开盘对这两档的期待不同，
-    混在一起就分不出来。蓄势（原「潜伏」）不分档，它本来就不是次日热点候选。
+    主线只留主攻；补涨是同一条线里还没走的位置，统一由紧随其后的
+    「主线低位补涨」独立块承接，避免同一只票在明日关注里出现两次。
+    蓄势（原「潜伏」）不分档，它本来就不是次日热点候选。
     """
     focus = read.get("focus") or {}
     if not any(focus.get(b) for b in ("主线", "活跃", "潜伏")):
@@ -4777,7 +4777,7 @@ def _focus_markdown(
         rows = focus.get(bucket) or []
         if not rows:
             continue
-        out.append(_head(3, _FOCUS_ICONS.get(bucket, ""), _FOCUS_LABELS.get(bucket, bucket)))
+        bucket_out: List[str] = []
         for row in rows:
             if not isinstance(row, dict):
                 continue
@@ -4790,18 +4790,16 @@ def _focus_markdown(
                 if bucket != "潜伏" and info.get("count")
                 else ""
             )
-            if theme:
-                # 题材名本身常带括号（光刻机（胶）），再套一层括号会挤成一团，
-                # 用间隔号把家数分出去。
-                out.append(f"**{theme}**" + (f" · {chip}" if chip else ""))
-            if signal:
-                out.append(f"> {signal}")
             entries: List[Tuple[str, str]] = []
             for stock in row.get("stocks") or []:
                 if not isinstance(stock, dict):
                     continue
                 name = str(stock.get("name") or "").strip()
                 if not name:
+                    continue
+                role = str(stock.get("role") or "").strip()
+                # 明日关注·主线只留主攻；补涨统一由下方「主线低位补涨」承接。
+                if bucket == "主线" and role == "补涨":
                     continue
                 key = name.replace(" ", "")
                 hit = pos.get(key) or {}
@@ -4823,23 +4821,20 @@ def _focus_markdown(
                 if bucket == "活跃" and board.get("net"):
                     bits.append(f"龙虎榜 {board['net']}")
                 line = f"- **{name}**" + (f" · {' · '.join(bits)}" if bits else "")
-                entries.append((str(stock.get("role") or "").strip(), line))
+                entries.append((role, line))
             if not entries:
                 continue
-            # 老模型输出没有 role：缺省按主攻，不让整档因为少一个字段消失。
-            if bucket == "主线" and any((r or "主攻") == "补涨" for r, _ in entries):
-                for label in ("主攻", "补涨"):
-                    group = [ln for role, ln in entries if (role or "主攻") == label]
-                    if group:
-                        out.append(f"*{label}*")
-                        out.append("\n".join(group))
-            else:
-                if bucket == "主线":
-                    print(
-                        f"focus: 主线「{theme}」没有补涨档（role 全为空或全主攻）",
-                        file=sys.stderr,
-                    )
-                out.append("\n".join(ln for _, ln in entries))
+            if theme:
+                # 题材名本身常带括号（光刻机（胶）），再套一层括号会挤成一团，
+                # 用间隔号把家数分出去。
+                bucket_out.append(f"**{theme}**" + (f" · {chip}" if chip else ""))
+            if signal:
+                bucket_out.append(f"> {signal}")
+            # 主线只留主攻；补涨已由下方独立块承接，这里不再重复分档。
+            bucket_out.append("\n".join(ln for _, ln in entries))
+        if bucket_out:
+            out.append(_head(3, _FOCUS_ICONS.get(bucket, ""), _FOCUS_LABELS.get(bucket, bucket)))
+            out.extend(bucket_out)
         # 补涨另起一块，放在主线之后、活跃之前
         if bucket == "主线":
             pb = _pullback_summary_md(rows, pos)
@@ -4852,7 +4847,8 @@ def _pullback_summary_md(rows, pos):
     """主线低位补涨的独立汇总段（Markdown）。
 
     与页面版同一口径：只收 role=补涨 的票，数据复用 pos 里的
-    gain60 / from_high，不另算。原有的题材内分档保留，这一段是横向视图。
+    gain60 / from_high，不另算。明日关注·主线不再重复呈现补涨，
+    统一由这一段承接。
     """
     blocks = []
     for row in rows or []:
