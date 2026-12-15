@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-15",
+  "window_hours": 24,
+  "max_per_query": 2,
+  "queries": {
+    "IQ": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Take-Two Interactive Software": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Entegris": {
+      "recalled": 3,
+      "in_window": 3,
+      "kept": 2
+    },
+    "Expedia": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "PDD": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Incyte": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "United Therapeutics": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Boeing": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    }
+  },
+  "totals": {
+    "recalled": 38,
+    "in_window": 38,
+    "kept": 16
+  }
+}
