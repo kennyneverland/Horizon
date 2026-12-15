@@ -11,8 +11,8 @@ on:
     # 延迟超过 15 分钟，早报稳定晚 48~93 分钟，另有 7 次约 24 小时。
     #
     # 起跑时刻决定内容：每个块等自己的时钟——早盘页 09:25、亚太 09:30 开盘、
-    # 开盘块 09:40，三块都回来才拼装。起跑晚了这些时点已经过去，那就保留池子
-    # 计数、丢掉实盘板块表，而不是把 10:35 的涨跌当成 09:40 印出去（见 opening.py）。
+    # 开盘块 09:45，三块都回来才拼装。起跑晚了这些时点已经过去，那就保留池子
+    # 计数、丢掉实盘板块表，而不是把 10:35 的涨跌当成 09:45 印出去（见 opening.py）。
     - cron: '20 2 * * *'
   workflow_dispatch:      # 手动触发；外部定时器也走这条
 
@@ -62,7 +62,7 @@ jobs:
     needs: guard
     if: needs.guard.outputs.skip != 'true'
     runs-on: ubuntu-24.04
-    # About 25 minutes of work plus up to 38 minutes waiting for the 09:40
+    # About 25 minutes of work plus up to 38 minutes waiting for the 09:45
     # opening block; this bounds one that hangs.
     timeout-minutes: 120
     permissions:
