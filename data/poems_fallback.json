@@ -34,7 +34,6 @@
     {"poem": "不识庐山真面目，只缘身在此山中。", "poem_from": "《题西林壁》", "poem_year": "", "poem_by": "苏轼（宋）", "moods": ["mixed"]},
     {"poem": "欲把西湖比西子，淡妆浓抹总相宜。", "poem_from": "《饮湖上初晴后雨》", "poem_year": "", "poem_by": "苏轼（宋）", "moods": ["hot"]},
     {"poem": "竹外桃花三两枝，春江水暖鸭先知。", "poem_from": "《惠崇春江晚景》", "poem_year": "", "poem_by": "苏轼（宋）", "moods": ["hot"]},
-    {"poem": "人生自古谁无死？留取丹心照汗青。", "poem_from": "《过零丁洋》", "poem_year": "", "poem_by": "文天祥（宋）", "moods": ["cold"]},
     {"poem": "落红不是无情物，化作春泥更护花。", "poem_from": "《己亥杂诗》", "poem_year": "", "poem_by": "龚自珍（清）", "moods": ["mixed"]},
     {"poem": "千磨万击还坚劲，任尔东西南北风。", "poem_from": "《竹石》", "poem_year": "", "poem_by": "郑燮（清）", "moods": ["cold", "mixed"]},
     {"poem": "粉骨碎身浑不怕，要留清白在人间。", "poem_from": "《石灰吟》", "poem_year": "", "poem_by": "于谦（明）", "moods": ["cold"]},

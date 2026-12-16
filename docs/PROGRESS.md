@@ -6527,3 +6527,7 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 根因：`_validate_headline` 读 `payload.get("breadth_history")`，payload 顶层无该键（breadth_history 只在模型输入里），校验恒 return、从未生效。
 - 修复：`_validate_headline` 加 `model_input` 参数回退读模型输入，调用处传 `trace_input`；`tests/test_audit_1215_pm.py` 加 1 条。已发页面不回改，12-17 起生效。
 - 其余今日可核项：隔夜外盘传导观察✓、morning_history 12-16 已归档且无华新精科✓、昨日推荐兑现只评展示项（芯片单列不纳入统计）✓、旧文案（昨日判断/今日观察/未兑现）0 次✓、third_party_review 525 字非空✓、诗句 fallback《过零丁洋》✓；P1-4/P1-7/P2-12 当日无对应场景，未验证。
+### 12-16 用户口径：开篇诗句不得出现带「死」的诗句
+- 12-16 晚报开篇 fallback 选到《过零丁洋》「人生自古谁无死？留取丹心照汗青。」，用户当日明确：开篇诗句不得出现带「死」的诗句。
+- 改动（`scripts/post_market.py`）：`_poem_verdict` 对含「死」的诗句返回 `banned`（走换诗/兜底流程，题名一并记入禁用）；`_fallback_poem` 候选过滤含「死」条目；两处诗句提示词（总结段 poem 规则、换诗段规则）各加一条禁用「死」字；`data/poems_fallback.json` 删除《过零丁洋》1 条（ancient 48→47）。
+- 测试：`tests/test_poem_fallback.py` 加 3 条（库内无含「死」条目、`_poem_verdict` 判 banned、fallback 跳过含「死」条目）。已发 12-16 页面不回改，12-17 起生效。

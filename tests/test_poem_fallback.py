@@ -152,3 +152,31 @@ def test_poem_only_body_passes_bracketed_ban_without_double_brackets(post_market
     assert "《登高》" in content
     assert "《《登高》》" not in content
     assert "硬禁止" in content
+
+
+def test_library_has_no_death_poem():
+    data = _library()
+    for pool in ("ancient", "friday"):
+        for entry in data[pool]:
+            assert "\u6b7b" not in entry["poem"], entry["poem_from"]
+
+
+def test_poem_with_death_is_rejected(post_market):
+    read = {"poem": "\u4eba\u751f\u81ea\u53e4\u8c01\u65e0\u6b7b\uff1f\u7559\u53d6\u4e39\u5fc3\u7167\u6c57\u9752\u3002", "poem_from": "\u300a\u8fc7\u96f6\u4e01\u6d0b\u300b"}
+    assert post_market._poem_verdict(read, set(), set()) == "banned"
+
+
+def test_fallback_skips_death_poem(post_market, monkeypatch):
+    lib = {
+        "ancient": [
+            {"poem": "\u4eba\u751f\u81ea\u53e4\u8c01\u65e0\u6b7b\uff1f\u7559\u53d6\u4e39\u5fc3\u7167\u6c57\u9752\u3002", "poem_from": "\u300a\u8fc7\u96f6\u4e01\u6d0b\u300b", "poem_by": "\u6587\u5929\u7965", "poem_year": "\u5b8b", "moods": ["x"]},
+            {"poem": "\u5343\u78e8\u4e07\u51fb\u8fd8\u575a\u52b2\uff0c\u4efb\u5c14\u4e1c\u897f\u5357\u5317\u98ce\u3002", "poem_from": "\u300a\u7af9\u77f3\u300b", "poem_by": "\u90d1\u71ee", "poem_year": "\u6e05", "moods": ["x"]},
+        ],
+        "friday": [],
+    }
+    monkeypatch.setattr(post_market, "_load_poem_library", lambda: lib)
+    monkeypatch.setattr(post_market, "_is_friday", lambda d: False)
+    monkeypatch.setattr(post_market, "_market_mood", lambda payload: "x")
+    got = post_market._fallback_poem("2026-12-17", {}, set(), set())
+    assert got and "\u6b7b" not in got["poem"]
+    assert got["poem_from"] == "\u300a\u7af9\u77f3\u300b"
