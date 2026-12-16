@@ -1,0 +1,5125 @@
+{
+ "date": "2026-12-16",
+ "external_macro": {
+  "as_of": "2026-12-16",
+  "items": [
+   {
+    "name": "费城半导体",
+    "pct": -0.52,
+    "value": 8840.1862,
+    "unit": "点",
+    "time": "09:16",
+    "date": "2026-12-16"
+   },
+   {
+    "name": "纽约黄金",
+    "pct": -1.74,
+    "value": 3672.951,
+    "unit": "美元/盎司",
+    "time": "18:32:14",
+    "date": "2026-12-16"
+   },
+   {
+    "name": "伦铜",
+    "pct": 0.15,
+    "value": 11618.98,
+    "unit": "美元/吨",
+    "time": "18:32:10",
+    "date": "2026-12-16"
+   },
+   {
+    "name": "纽约原油",
+    "pct": 0.95,
+    "value": 76.412,
+    "unit": "美元/桶",
+    "time": "18:32:16",
+    "date": "2026-12-16"
+   },
+   {
+    "name": "美元指数",
+    "pct": 0.42,
+    "value": 106.263,
+    "time": "18:32:13",
+    "date": "2026-12-16"
+   },
+   {
+    "name": "离岸人民币",
+    "pct": 0.18,
+    "value": 6.7177,
+    "time": "18:32:09"
+   }
+  ],
+  "missing": []
+ },
+ "macro_hits": [
+  {
+   "name": "费城半导体",
+   "named": false,
+   "value_hit": []
+  },
+  {
+   "name": "纽约黄金",
+   "named": false,
+   "value_hit": []
+  },
+  {
+   "name": "伦铜",
+   "named": false,
+   "value_hit": []
+  },
+  {
+   "name": "纽约原油",
+   "named": false,
+   "value_hit": []
+  },
+  {
+   "name": "美元指数",
+   "named": false,
+   "value_hit": []
+  },
+  {
+   "name": "离岸人民币",
+   "named": false,
+   "value_hit": []
+  }
+ ],
+ "input_bytes": 59099,
+ "input_coverage": [
+  {
+   "key": "strength_trend",
+   "names": 16,
+   "names_hit": 0,
+   "numbers": 60,
+   "numbers_hit": 0,
+   "ratio": 0.0
+  },
+  {
+   "key": "catalysts",
+   "names": 8,
+   "names_hit": 0,
+   "numbers": 4,
+   "numbers_hit": 0,
+   "ratio": 0.0
+  },
+  {
+   "key": "mainline_pullback",
+   "names": 40,
+   "names_hit": 0,
+   "numbers": 60,
+   "numbers_hit": 1,
+   "ratio": 0.01
+  },
+  {
+   "key": "candidates",
+   "names": 40,
+   "names_hit": 1,
+   "numbers": 58,
+   "numbers_hit": 1,
+   "ratio": 0.02
+  },
+  {
+   "key": "theme_watch",
+   "names": 40,
+   "names_hit": 2,
+   "numbers": 34,
+   "numbers_hit": 0,
+   "ratio": 0.027
+  },
+  {
+   "key": "lhb",
+   "names": 40,
+   "names_hit": 2,
+   "numbers": 35,
+   "numbers_hit": 0,
+   "ratio": 0.027
+  },
+  {
+   "key": "breadth_history",
+   "names": 27,
+   "names_hit": 1,
+   "numbers": 35,
+   "numbers_hit": 1,
+   "ratio": 0.032
+  },
+  {
+   "key": "flow_history",
+   "names": 40,
+   "names_hit": 4,
+   "numbers": 60,
+   "numbers_hit": 0,
+   "ratio": 0.04
+  },
+  {
+   "key": "board_flow",
+   "names": 40,
+   "names_hit": 3,
+   "numbers": 60,
+   "numbers_hit": 1,
+   "ratio": 0.04
+  },
+  {
+   "key": "external_macro",
+   "names": 9,
+   "names_hit": 0,
+   "numbers": 13,
+   "numbers_hit": 1,
+   "ratio": 0.045
+  },
+  {
+   "key": "money_flow",
+   "names": 40,
+   "names_hit": 4,
+   "numbers": 39,
+   "numbers_hit": 0,
+   "ratio": 0.051
+  },
+  {
+   "key": "board_theme_map",
+   "names": 40,
+   "names_hit": 4,
+   "numbers": 48,
+   "numbers_hit": 2,
+   "ratio": 0.068
+  },
+  {
+   "key": "overseas",
+   "names": 7,
+   "names_hit": 0,
+   "numbers": 7,
+   "numbers_hit": 1,
+   "ratio": 0.071
+  },
+  {
+   "key": "morning_today",
+   "names": 21,
+   "names_hit": 3,
+   "numbers": 16,
+   "numbers_hit": 0,
+   "ratio": 0.081
+  },
+  {
+   "key": "next_day_base_rate",
+   "names": 40,
+   "names_hit": 5,
+   "numbers": 58,
+   "numbers_hit": 4,
+   "ratio": 0.092
+  },
+  {
+   "key": "breadth",
+   "names": 3,
+   "names_hit": 1,
+   "numbers": 9,
+   "numbers_hit": 1,
+   "ratio": 0.167
+  },
+  {
+   "key": "change_vs_prev",
+   "names": 0,
+   "names_hit": 0,
+   "numbers": 5,
+   "numbers_hit": 1,
+   "ratio": 0.2
+  },
+  {
+   "key": "indices",
+   "names": 12,
+   "names_hit": 3,
+   "numbers": 6,
+   "numbers_hit": 1,
+   "ratio": 0.222
+  },
+  {
+   "key": "industry_lines",
+   "names": 15,
+   "names_hit": 5,
+   "numbers": 7,
+   "numbers_hit": 0,
+   "ratio": 0.227
+  },
+  {
+   "key": "flow_trend",
+   "names": 16,
+   "names_hit": 4,
+   "numbers": 1,
+   "numbers_hit": 0,
+   "ratio": 0.235
+  },
+  {
+   "key": "today_themes",
+   "names": 8,
+   "names_hit": 2,
+   "numbers": 0,
+   "numbers_hit": 0,
+   "ratio": 0.25
+  },
+  {
+   "key": "mainline_10d",
+   "names": 20,
+   "names_hit": 6,
+   "numbers": 1,
+   "numbers_hit": 0,
+   "ratio": 0.286
+  },
+  {
+   "key": "relay",
+   "names": 0,
+   "names_hit": 0,
+   "numbers": 3,
+   "numbers_hit": 1,
+   "ratio": 0.333
+  },
+  {
+   "key": "prior_watch",
+   "names": 12,
+   "names_hit": 8,
+   "numbers": 5,
+   "numbers_hit": 1,
+   "ratio": 0.529
+  },
+  {
+   "key": "session",
+   "names": 3,
+   "names_hit": 2,
+   "numbers": 0,
+   "numbers_hit": 0,
+   "ratio": 0.667
+  }
+ ],
+ "model_input": {
+  "date": "2026-12-16",
+  "session": {
+   "phase": "冰点期",
+   "degree": null,
+   "settled": "收盘复盘",
+   "leader": "最高板",
+   "leader_badge": null
+  },
+  "breadth": {
+   "limit_up": 32,
+   "limit_down": 25,
+   "lianban": 5,
+   "max_board": 3,
+   "seal_rate_pct": 60.4,
+   "zhaban": 21,
+   "zhaban_rate_pct": 39.6,
+   "zhaban_rate_prev_pct": 41.2,
+   "adv": 1513,
+   "dec": 3944,
+   "up_ratio_pct": 28.0,
+   "trin": 0.34,
+   "new_high_63": "56/58",
+   "turnover": "1.40万亿",
+   "margin_balance": "2.20万亿",
+   "margin_change": "较前日 -1亿"
+  },
+  "change_vs_prev": {
+   "limit_up": -8.0,
+   "limit_down": -6.0,
+   "lianban": -1.0,
+   "max_board": null,
+   "seal_rate_pt": 1.6,
+   "zhaban_rate_pt": -1.6
+  },
+  "relay": {
+   "mean_pct": 0.6,
+   "median_pct": -1.1,
+   "red_ratio_pct": 44.0
+  },
+  "indices": [
+   {
+    "name": "上证",
+    "pct": "-0.15%",
+    "up": false
+   },
+   {
+    "name": "深证",
+    "pct": "+0.32%",
+    "up": true
+   },
+   {
+    "name": "创业板",
+    "pct": "+1.29%",
+    "up": true
+   },
+   {
+    "name": "科创50",
+    "pct": "-0.00%",
+    "up": true
+   },
+   {
+    "name": "上证50",
+    "pct": "-0.01%",
+    "up": false
+   },
+   {
+    "name": "北证50",
+    "pct": "+0.38%",
+    "up": true
+   }
+  ],
+  "breadth_history": {
+   "window_sessions": 60,
+   "today": {
+    "up_ratio_pct": 27.7,
+    "turnover_yi": 14017.4,
+    "turnover_ma20_yi": 16253.5,
+    "turnover_vs_ma20_pct": -13.8,
+    "turnover_vs_ma20_x": 0.86,
+    "above_ma20_pct": 69.4,
+    "above_ma50_pct": 25.4,
+    "above_ma200_pct": 13.3,
+    "new_high_63": 56,
+    "new_low_63": 58,
+    "new_high_250": 16,
+    "new_low_250": 38,
+    "stage2_pct": 6.4,
+    "stage4_pct": 79.5
+   },
+   "pct_rank_60d": {
+    "up_ratio": 35.0,
+    "turnover": 10.0,
+    "above_ma20": 96.7,
+    "new_low_63": 33.3,
+    "stage4": 88.3
+   },
+   "pct_rank_250d": {
+    "turnover": 10.0,
+    "turnover_ma20": 20.0,
+    "window": 60
+   },
+   "recent5": [
+    {
+     "date": "12-10",
+     "up_ratio_pct": 85.6,
+     "turnover_yi": 16672.8,
+     "above_ma20_pct": 59.1,
+     "new_low": 9
+    },
+    {
+     "date": "12-11",
+     "up_ratio_pct": 54.1,
+     "turnover_yi": 17142.1,
+     "above_ma20_pct": 66.3,
+     "new_low": 25
+    },
+    {
+     "date": "12-14",
+     "up_ratio_pct": 69.1,
+     "turnover_yi": 14895.5,
+     "above_ma20_pct": 76.0,
+     "new_low": 14
+    },
+    {
+     "date": "12-15",
+     "up_ratio_pct": 39.7,
+     "turnover_yi": 13515.5,
+     "above_ma20_pct": 75.0,
+     "new_low": 25
+    },
+    {
+     "date": "12-16",
+     "up_ratio_pct": 27.7,
+     "turnover_yi": 14017.4,
+     "above_ma20_pct": 69.4,
+     "new_low": 58
+    }
+   ],
+   "themes_health": {
+    "_what": "题材级趋势底座：该题材成员中处于上升期（价格在长期均线上方且均线上行）的比例，只收成员≥8 的题材。这是趋势结构，不是涨跌幅——与「主线强度」（板块当日涨跌幅）不是同一套口径，两者不可并排排名，只能互为佐证。分类用申万三级，与本站题材索引不同源。",
+    "strong": [
+     {
+      "name": "股份制银行Ⅲ",
+      "uptrend_share": "78.0%",
+      "members": "9只"
+     },
+     {
+      "name": "银行",
+      "uptrend_share": "71.0%",
+      "members": "42只"
+     },
+     {
+      "name": "银行Ⅱ",
+      "uptrend_share": "71.0%",
+      "members": "42只"
+     },
+     {
+      "name": "城商行Ⅲ",
+      "uptrend_share": "71.0%",
+      "members": "17只"
+     },
+     {
+      "name": "中特估",
+      "uptrend_share": "57.0%",
+      "members": "14只"
+     },
+     {
+      "name": "教育出版",
+      "uptrend_share": "50.0%",
+      "members": "8只"
+     }
+    ],
+    "weak": [
+     {
+      "name": "安防概念",
+      "uptrend_share": "0.0%",
+      "members": "60只"
+     },
+     {
+      "name": "汽车电子电气系统",
+      "uptrend_share": "0.0%",
+      "members": "24只"
+     },
+     {
+      "name": "铜缆高速连接",
+      "uptrend_share": "0.0%",
+      "members": "40只"
+     },
+     {
+      "name": "轮胎轮毂",
+      "uptrend_share": "0.0%",
+      "members": "17只"
+     },
+     {
+      "name": "轮毂电机",
+      "uptrend_share": "0.0%",
+      "members": "9只"
+     },
+     {
+      "name": "旅游概念",
+      "uptrend_share": "0.0%",
+      "members": "47只"
+     }
+    ]
+   }
+  },
+  "industry_lines": [
+   {
+    "line": "机器人",
+    "limit_up": 9,
+    "prev": 13,
+    "avg3_prior": 9,
+    "delta_1d": -4,
+    "delta_3d": 0,
+    "streak": 8,
+    "state": "收缩",
+    "share_of_all_limit_up_pct": 28.1,
+    "peak_10d": 23,
+    "recent5": [
+     9,
+     13,
+     8,
+     6,
+     6
+    ]
+   },
+   {
+    "line": "锂电池",
+    "limit_up": 3,
+    "prev": 3,
+    "avg3_prior": 1,
+    "delta_1d": 0,
+    "delta_3d": 2,
+    "streak": 2,
+    "state": "持平",
+    "share_of_all_limit_up_pct": 9.4,
+    "peak_10d": 3,
+    "recent5": [
+     3,
+     3,
+     0,
+     0,
+     0
+    ],
+    "sector_strength_pct": "-0.2%"
+   },
+   {
+    "line": "物理AI",
+    "limit_up": 3,
+    "prev": 0,
+    "avg3_prior": 0,
+    "delta_1d": 3,
+    "delta_3d": 3,
+    "streak": 1,
+    "state": "新上榜",
+    "share_of_all_limit_up_pct": 9.4,
+    "peak_10d": 3,
+    "recent5": [
+     3,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sector_strength_pct": "+0.7%"
+   },
+   {
+    "line": "地产链",
+    "limit_up": 2,
+    "prev": 3,
+    "avg3_prior": 1,
+    "delta_1d": -1,
+    "delta_3d": 1,
+    "streak": 2,
+    "state": "收缩",
+    "share_of_all_limit_up_pct": 6.2,
+    "peak_10d": 3,
+    "recent5": [
+     2,
+     3,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "line": "光伏",
+    "limit_up": 2,
+    "prev": 0,
+    "avg3_prior": 0,
+    "delta_1d": 2,
+    "delta_3d": 2,
+    "streak": 1,
+    "state": "新上榜",
+    "share_of_all_limit_up_pct": 6.2,
+    "peak_10d": 2,
+    "recent5": [
+     2,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "line": "光通信",
+    "limit_up": 2,
+    "prev": 0,
+    "avg3_prior": 0,
+    "delta_1d": 2,
+    "delta_3d": 2,
+    "streak": 1,
+    "state": "新上榜",
+    "share_of_all_limit_up_pct": 6.2,
+    "peak_10d": 2,
+    "recent5": [
+     2,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sector_strength_pct": "+0.8%"
+   },
+   {
+    "line": "基础建设",
+    "limit_up": 2,
+    "prev": 0,
+    "avg3_prior": 0,
+    "delta_1d": 2,
+    "delta_3d": 2,
+    "streak": 1,
+    "state": "新上榜",
+    "share_of_all_limit_up_pct": 6.2,
+    "peak_10d": 2,
+    "recent5": [
+     2,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "line": "数字经济",
+    "limit_up": 2,
+    "prev": 0,
+    "avg3_prior": 0,
+    "delta_1d": 2,
+    "delta_3d": 2,
+    "streak": 1,
+    "state": "新上榜",
+    "share_of_all_limit_up_pct": 6.2,
+    "peak_10d": 17,
+    "recent5": [
+     2,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sector_strength_pct": "-0.4%"
+   }
+  ],
+  "mainline_10d": {
+   "dates": [
+    "2026-12-16",
+    "2026-12-15",
+    "2026-12-14",
+    "2026-12-11",
+    "2026-12-10",
+    "2026-12-09",
+    "2026-12-08",
+    "2026-12-07",
+    "2026-12-04",
+    "2026-12-03"
+   ],
+   "overheat_at": 20,
+   "lines": [
+    {
+     "line": "机器人",
+     "counts": [
+      9,
+      13,
+      8,
+      6,
+      6,
+      14,
+      23,
+      7,
+      0,
+      4
+     ],
+     "today": 9,
+     "state": "收缩",
+     "streak": 8,
+     "hot_days": 1,
+     "absent_days": 1,
+     "active_run": 8,
+     "zero_run": 0,
+     "peak_value": 23,
+     "peak_day_offset": 6,
+     "new_entrant": false,
+     "dropped": false,
+     "rank_today": 1,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "物理AI",
+     "counts": [
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "today": 3,
+     "state": "新上榜",
+     "streak": 1,
+     "hot_days": 0,
+     "absent_days": 9,
+     "active_run": 1,
+     "zero_run": 0,
+     "peak_value": 3,
+     "peak_day_offset": 0,
+     "new_entrant": true,
+     "dropped": false,
+     "rank_today": 2,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "锂电池",
+     "counts": [
+      3,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "today": 3,
+     "state": "持平",
+     "streak": 2,
+     "hot_days": 0,
+     "absent_days": 8,
+     "active_run": 2,
+     "zero_run": 0,
+     "peak_value": 3,
+     "peak_day_offset": 0,
+     "new_entrant": false,
+     "dropped": false,
+     "rank_today": 2,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "光伏",
+     "counts": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0
+     ],
+     "today": 2,
+     "state": "新上榜",
+     "streak": 1,
+     "hot_days": 0,
+     "absent_days": 8,
+     "active_run": 1,
+     "zero_run": 0,
+     "peak_value": 2,
+     "peak_day_offset": 0,
+     "new_entrant": true,
+     "dropped": false,
+     "rank_today": 4,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "光通信",
+     "counts": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     "today": 2,
+     "state": "新上榜",
+     "streak": 1,
+     "hot_days": 0,
+     "absent_days": 8,
+     "active_run": 1,
+     "zero_run": 0,
+     "peak_value": 2,
+     "peak_day_offset": 0,
+     "new_entrant": true,
+     "dropped": false,
+     "rank_today": 4,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "地产链",
+     "counts": [
+      2,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     "today": 2,
+     "state": "收缩",
+     "streak": 2,
+     "hot_days": 0,
+     "absent_days": 7,
+     "active_run": 2,
+     "zero_run": 0,
+     "peak_value": 3,
+     "peak_day_offset": 1,
+     "new_entrant": false,
+     "dropped": false,
+     "rank_today": 4,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "基础建设",
+     "counts": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "today": 2,
+     "state": "新上榜",
+     "streak": 1,
+     "hot_days": 0,
+     "absent_days": 9,
+     "active_run": 1,
+     "zero_run": 0,
+     "peak_value": 2,
+     "peak_day_offset": 0,
+     "new_entrant": true,
+     "dropped": false,
+     "rank_today": 4,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "数字经济",
+     "counts": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      12,
+      0,
+      0,
+      0,
+      17
+     ],
+     "today": 2,
+     "state": "新上榜",
+     "streak": 1,
+     "hot_days": 0,
+     "absent_days": 7,
+     "active_run": 1,
+     "zero_run": 0,
+     "peak_value": 17,
+     "peak_day_offset": 9,
+     "new_entrant": true,
+     "dropped": false,
+     "rank_today": 4,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "化工",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      20
+     ],
+     "today": 0,
+     "state": "缺席",
+     "streak": 0,
+     "hot_days": 1,
+     "absent_days": 8,
+     "active_run": 0,
+     "zero_run": 8,
+     "peak_value": 20,
+     "peak_day_offset": 9,
+     "new_entrant": false,
+     "dropped": false,
+     "rank_today": null,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "农业",
+     "counts": [
+      0,
+      0,
+      2,
+      5,
+      0,
+      0,
+      0,
+      0,
+      2,
+      4
+     ],
+     "today": 0,
+     "state": "缺席",
+     "streak": 0,
+     "hot_days": 0,
+     "absent_days": 6,
+     "active_run": 0,
+     "zero_run": 2,
+     "peak_value": 5,
+     "peak_day_offset": 3,
+     "new_entrant": false,
+     "dropped": false,
+     "rank_today": null,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "华为",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      14,
+      3,
+      5,
+      12
+     ],
+     "today": 0,
+     "state": "缺席",
+     "streak": 0,
+     "hot_days": 0,
+     "absent_days": 5,
+     "active_run": 0,
+     "zero_run": 5,
+     "peak_value": 14,
+     "peak_day_offset": 6,
+     "new_entrant": false,
+     "dropped": false,
+     "rank_today": null,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "数字经济(量子科技)",
+     "counts": [
+      0,
+      0,
+      0,
+      3,
+      6,
+      0,
+      0,
+      6,
+      11,
+      0
+     ],
+     "today": 0,
+     "state": "缺席",
+     "streak": 0,
+     "hot_days": 0,
+     "absent_days": 6,
+     "active_run": 0,
+     "zero_run": 3,
+     "peak_value": 11,
+     "peak_day_offset": 8,
+     "new_entrant": false,
+     "dropped": false,
+     "rank_today": null,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "旅游",
+     "counts": [
+      0,
+      0,
+      2,
+      4,
+      7,
+      4,
+      0,
+      0,
+      0,
+      0
+     ],
+     "today": 0,
+     "state": "缺席",
+     "streak": 0,
+     "hot_days": 0,
+     "absent_days": 6,
+     "active_run": 0,
+     "zero_run": 2,
+     "peak_value": 7,
+     "peak_day_offset": 4,
+     "new_entrant": false,
+     "dropped": false,
+     "rank_today": null,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "电力",
+     "counts": [
+      0,
+      0,
+      9,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "today": 0,
+     "state": "缺席",
+     "streak": 0,
+     "hot_days": 0,
+     "absent_days": 8,
+     "active_run": 0,
+     "zero_run": 2,
+     "peak_value": 9,
+     "peak_day_offset": 2,
+     "new_entrant": false,
+     "dropped": false,
+     "rank_today": null,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "芯片",
+     "counts": [
+      0,
+      8,
+      3,
+      2,
+      10,
+      8,
+      12,
+      0,
+      4,
+      6
+     ],
+     "today": 0,
+     "state": "缺席",
+     "streak": 0,
+     "hot_days": 0,
+     "absent_days": 2,
+     "active_run": 0,
+     "zero_run": 1,
+     "peak_value": 12,
+     "peak_day_offset": 6,
+     "new_entrant": false,
+     "dropped": true,
+     "rank_today": null,
+     "off_list_not_zero": false
+    },
+    {
+     "line": "食品饮料",
+     "counts": [
+      0,
+      0,
+      0,
+      4,
+      3,
+      0,
+      4,
+      2,
+      0,
+      0
+     ],
+     "today": 0,
+     "state": "缺席",
+     "streak": 0,
+     "hot_days": 0,
+     "absent_days": 6,
+     "active_run": 0,
+     "zero_run": 3,
+     "peak_value": 4,
+     "peak_day_offset": 3,
+     "new_entrant": false,
+     "dropped": false,
+     "rank_today": null,
+     "off_list_not_zero": false
+    }
+   ]
+  },
+  "flow_history": [
+   {
+    "date": "2026-12-16",
+    "board_in": [
+     {
+      "name": "电子器件",
+      "amount": "+57.45亿"
+     },
+     {
+      "name": "专精特新",
+      "amount": "+45.61亿"
+     },
+     {
+      "name": "机械行业",
+      "amount": "+39.76亿"
+     },
+     {
+      "name": "华为概念",
+      "amount": "+33.69亿"
+     },
+     {
+      "name": "股权激励",
+      "amount": "+32.24亿"
+     },
+     {
+      "name": "本月解禁",
+      "amount": "+32.12亿"
+     },
+     {
+      "name": "汽车电子",
+      "amount": "+30.49亿"
+     },
+     {
+      "name": "无线耳机",
+      "amount": "+26.75亿"
+     }
+    ],
+    "board_out": [
+     {
+      "name": "金融参股",
+      "amount": "-51.71亿"
+     },
+     {
+      "name": "参股金融",
+      "amount": "-50.3亿"
+     },
+     {
+      "name": "纺织行业",
+      "amount": "-43.07亿"
+     },
+     {
+      "name": "碳中和",
+      "amount": "-28.15亿"
+     },
+     {
+      "name": "融资融券",
+      "amount": "-24.81亿"
+     },
+     {
+      "name": "重组概念",
+      "amount": "-18.22亿"
+     },
+     {
+      "name": "生物制药",
+      "amount": "-15.93亿"
+     },
+     {
+      "name": "基因概念",
+      "amount": "-15.85亿"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-15",
+    "board_in": [
+     {
+      "name": "本月解禁",
+      "amount": "+34.34亿"
+     },
+     {
+      "name": "汽车制造",
+      "amount": "+24.88亿"
+     },
+     {
+      "name": "电子器件",
+      "amount": "+24.72亿"
+     },
+     {
+      "name": "分拆上市",
+      "amount": "+22.37亿"
+     },
+     {
+      "name": "专精特新",
+      "amount": "+22.36亿"
+     },
+     {
+      "name": "华为汽车",
+      "amount": "+20.37亿"
+     },
+     {
+      "name": "华为海思",
+      "amount": "+19.63亿"
+     },
+     {
+      "name": "科创50",
+      "amount": "+18.14亿"
+     }
+    ],
+    "board_out": [
+     {
+      "name": "参股金融",
+      "amount": "-36.61亿"
+     },
+     {
+      "name": "纺织行业",
+      "amount": "-23.04亿"
+     },
+     {
+      "name": "融资融券",
+      "amount": "-22.35亿"
+     },
+     {
+      "name": "含H股",
+      "amount": "-20.45亿"
+     },
+     {
+      "name": "华为鸿蒙",
+      "amount": "-18.97亿"
+     },
+     {
+      "name": "金融参股",
+      "amount": "-17.86亿"
+     },
+     {
+      "name": "金融行业",
+      "amount": "-17.38亿"
+     },
+     {
+      "name": "军民融合",
+      "amount": "-16.93亿"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-14",
+    "board_in": [
+     {
+      "name": "融资融券",
+      "amount": "+82.89亿"
+     },
+     {
+      "name": "风电",
+      "amount": "+72.03亿"
+     },
+     {
+      "name": "光伏",
+      "amount": "+61.17亿"
+     },
+     {
+      "name": "含H股",
+      "amount": "+41.92亿"
+     },
+     {
+      "name": "业绩预升",
+      "amount": "+41.81亿"
+     },
+     {
+      "name": "保险重仓",
+      "amount": "+36.85亿"
+     },
+     {
+      "name": "社保重仓",
+      "amount": "+35.91亿"
+     },
+     {
+      "name": "汽车制造",
+      "amount": "+31.18亿"
+     }
+    ],
+    "board_out": [
+     {
+      "name": "电子信息",
+      "amount": "-69.05亿"
+     },
+     {
+      "name": "电子器件",
+      "amount": "-28.68亿"
+     },
+     {
+      "name": "物联网",
+      "amount": "-20.75亿"
+     },
+     {
+      "name": "5G概念",
+      "amount": "-16.67亿"
+     },
+     {
+      "name": "国产软件",
+      "amount": "-13.74亿"
+     },
+     {
+      "name": "触摸屏",
+      "amount": "-13.37亿"
+     },
+     {
+      "name": "华为海思",
+      "amount": "-13.17亿"
+     },
+     {
+      "name": "电子支付",
+      "amount": "-12.28亿"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-11",
+    "board_in": [
+     {
+      "name": "参股金融",
+      "amount": "+42.45亿"
+     },
+     {
+      "name": "金融参股",
+      "amount": "+37.96亿"
+     },
+     {
+      "name": "融资融券",
+      "amount": "+35.2亿"
+     },
+     {
+      "name": "保险重仓",
+      "amount": "+30.9亿"
+     },
+     {
+      "name": "央企50",
+      "amount": "+26.67亿"
+     },
+     {
+      "name": "含H股",
+      "amount": "+26.07亿"
+     },
+     {
+      "name": "电力行业",
+      "amount": "+21.08亿"
+     },
+     {
+      "name": "农林牧渔",
+      "amount": "+20.6亿"
+     }
+    ],
+    "board_out": [
+     {
+      "name": "电子信息",
+      "amount": "-81.84亿"
+     },
+     {
+      "name": "电子器件",
+      "amount": "-39.33亿"
+     },
+     {
+      "name": "5G概念",
+      "amount": "-35.16亿"
+     },
+     {
+      "name": "华为概念",
+      "amount": "-33.6亿"
+     },
+     {
+      "name": "博彩概念",
+      "amount": "-29.77亿"
+     },
+     {
+      "name": "鸿蒙概念",
+      "amount": "-26.03亿"
+     },
+     {
+      "name": "科创50",
+      "amount": "-25.34亿"
+     },
+     {
+      "name": "华为海思",
+      "amount": "-24.8亿"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-10",
+    "board_in": [
+     {
+      "name": "融资融券",
+      "amount": "+83.39亿"
+     },
+     {
+      "name": "参股金融",
+      "amount": "+74.03亿"
+     },
+     {
+      "name": "电子信息",
+      "amount": "+63.52亿"
+     },
+     {
+      "name": "碳中和",
+      "amount": "+50.83亿"
+     },
+     {
+      "name": "业绩预升",
+      "amount": "+46.67亿"
+     },
+     {
+      "name": "物联网",
+      "amount": "+40.25亿"
+     },
+     {
+      "name": "金融参股",
+      "amount": "+38.28亿"
+     },
+     {
+      "name": "电子器件",
+      "amount": "+37.42亿"
+     }
+    ],
+    "board_out": [
+     {
+      "name": "石油行业",
+      "amount": "-6.97亿"
+     },
+     {
+      "name": "消费电子",
+      "amount": "-5.25亿"
+     },
+     {
+      "name": "华为汽车",
+      "amount": "-5.02亿"
+     },
+     {
+      "name": "国产软件",
+      "amount": "-4.32亿"
+     },
+     {
+      "name": "大飞机",
+      "amount": "-4.01亿"
+     },
+     {
+      "name": "无线耳机",
+      "amount": "-3.78亿"
+     },
+     {
+      "name": "武汉规划",
+      "amount": "-3.24亿"
+     },
+     {
+      "name": "央企50",
+      "amount": "-2.82亿"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-09",
+    "board_in": [
+     {
+      "name": "电子支付",
+      "amount": "+18.83亿"
+     },
+     {
+      "name": "电子信息",
+      "amount": "+17.89亿"
+     },
+     {
+      "name": "汽车电子",
+      "amount": "+17.45亿"
+     },
+     {
+      "name": "信息安全",
+      "amount": "+14.9亿"
+     },
+     {
+      "name": "金融改革",
+      "amount": "+12.78亿"
+     },
+     {
+      "name": "赛马概念",
+      "amount": "+11.23亿"
+     },
+     {
+      "name": "整体上市",
+      "amount": "+11亿"
+     },
+     {
+      "name": "物联网",
+      "amount": "+10.18亿"
+     }
+    ],
+    "board_out": [
+     {
+      "name": "股权激励",
+      "amount": "-52.5亿"
+     },
+     {
+      "name": "融资融券",
+      "amount": "-51.75亿"
+     },
+     {
+      "name": "参股金融",
+      "amount": "-43.66亿"
+     },
+     {
+      "name": "华为概念",
+      "amount": "-38.99亿"
+     },
+     {
+      "name": "重组概念",
+      "amount": "-38.21亿"
+     },
+     {
+      "name": "电子器件",
+      "amount": "-31.88亿"
+     },
+     {
+      "name": "金融参股",
+      "amount": "-30.52亿"
+     },
+     {
+      "name": "创新药",
+      "amount": "-29.82亿"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-08",
+    "board_in": [
+     {
+      "name": "参股金融",
+      "amount": "+97.39亿"
+     },
+     {
+      "name": "融资融券",
+      "amount": "+95.26亿"
+     },
+     {
+      "name": "重组概念",
+      "amount": "+83.32亿"
+     },
+     {
+      "name": "业绩预升",
+      "amount": "+76.85亿"
+     },
+     {
+      "name": "专精特新",
+      "amount": "+76.72亿"
+     },
+     {
+      "name": "国防军工",
+      "amount": "+73.83亿"
+     },
+     {
+      "name": "金融参股",
+      "amount": "+69.32亿"
+     },
+     {
+      "name": "业绩预降",
+      "amount": "+68.63亿"
+     }
+    ],
+    "board_out": [
+     {
+      "name": "深圳本地",
+      "amount": "-29.33亿"
+     },
+     {
+      "name": "基金重仓",
+      "amount": "-23.81亿"
+     },
+     {
+      "name": "钠电池",
+      "amount": "-22.4亿"
+     },
+     {
+      "name": "金融行业",
+      "amount": "-15.71亿"
+     },
+     {
+      "name": "白酒概念",
+      "amount": "-15.36亿"
+     },
+     {
+      "name": "酿酒行业",
+      "amount": "-11.33亿"
+     },
+     {
+      "name": "奢侈品",
+      "amount": "-11.16亿"
+     },
+     {
+      "name": "超大盘",
+      "amount": "-9.06亿"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-07",
+    "board_in": [
+     {
+      "name": "融资融券",
+      "amount": "+120亿"
+     },
+     {
+      "name": "基金重仓",
+      "amount": "+84.2亿"
+     },
+     {
+      "name": "保险重仓",
+      "amount": "+66.67亿"
+     },
+     {
+      "name": "股权激励",
+      "amount": "+56.18亿"
+     },
+     {
+      "name": "业绩预升",
+      "amount": "+53.75亿"
+     },
+     {
+      "name": "社保重仓",
+      "amount": "+52.32亿"
+     },
+     {
+      "name": "参股金融",
+      "amount": "+50.4亿"
+     },
+     {
+      "name": "深圳本地",
+      "amount": "+46.8亿"
+     }
+    ],
+    "board_out": [
+     {
+      "name": "专精特新",
+      "amount": "-40.36亿"
+     },
+     {
+      "name": "机械行业",
+      "amount": "-28.58亿"
+     },
+     {
+      "name": "国防军工",
+      "amount": "-25.09亿"
+     },
+     {
+      "name": "化工行业",
+      "amount": "-24.9亿"
+     },
+     {
+      "name": "军工航天",
+      "amount": "-17.92亿"
+     },
+     {
+      "name": "重组概念",
+      "amount": "-17.27亿"
+     },
+     {
+      "name": "华为概念",
+      "amount": "-17.21亿"
+     },
+     {
+      "name": "大飞机",
+      "amount": "-16.58亿"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-04",
+    "board_in": [
+     {
+      "name": "国产软件",
+      "amount": "+42.16亿"
+     },
+     {
+      "name": "家电行业",
+      "amount": "+27.91亿"
+     },
+     {
+      "name": "酿酒行业",
+      "amount": "+26.84亿"
+     },
+     {
+      "name": "白酒概念",
+      "amount": "+26.29亿"
+     },
+     {
+      "name": "保险重仓",
+      "amount": "+22.08亿"
+     },
+     {
+      "name": "奢侈品",
+      "amount": "+21.39亿"
+     },
+     {
+      "name": "开发区",
+      "amount": "+20.18亿"
+     },
+     {
+      "name": "生物育种",
+      "amount": "+20.07亿"
+     }
+    ],
+    "board_out": [
+     {
+      "name": "电子器件",
+      "amount": "-90.62亿"
+     },
+     {
+      "name": "国防军工",
+      "amount": "-82.44亿"
+     },
+     {
+      "name": "业绩预降",
+      "amount": "-80.49亿"
+     },
+     {
+      "name": "锂电池",
+      "amount": "-76.47亿"
+     },
+     {
+      "name": "专精特新",
+      "amount": "-72.61亿"
+     },
+     {
+      "name": "业绩预升",
+      "amount": "-69.17亿"
+     },
+     {
+      "name": "有色金属",
+      "amount": "-68.71亿"
+     },
+     {
+      "name": "化工行业",
+      "amount": "-65.3亿"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-03",
+    "board_in": [
+     {
+      "name": "重组概念",
+      "amount": "+35.65亿"
+     },
+     {
+      "name": "电子信息",
+      "amount": "+32.55亿"
+     },
+     {
+      "name": "军工航天",
+      "amount": "+30.51亿"
+     },
+     {
+      "name": "国防军工",
+      "amount": "+29.7亿"
+     },
+     {
+      "name": "深圳本地",
+      "amount": "+29.33亿"
+     },
+     {
+      "name": "化工行业",
+      "amount": "+23.74亿"
+     },
+     {
+      "name": "金融改革",
+      "amount": "+22.25亿"
+     },
+     {
+      "name": "煤炭行业",
+      "amount": "+21.58亿"
+     }
+    ],
+    "board_out": [
+     {
+      "name": "融资融券",
+      "amount": "-58.54亿"
+     },
+     {
+      "name": "保险重仓",
+      "amount": "-32亿"
+     },
+     {
+      "name": "含H股",
+      "amount": "-29.4亿"
+     },
+     {
+      "name": "基金重仓",
+      "amount": "-28.06亿"
+     },
+     {
+      "name": "金融行业",
+      "amount": "-22.77亿"
+     },
+     {
+      "name": "央企50",
+      "amount": "-22.42亿"
+     },
+     {
+      "name": "光伏",
+      "amount": "-21.97亿"
+     },
+     {
+      "name": "电子器件",
+      "amount": "-19.68亿"
+     }
+    ]
+   }
+  ],
+  "flow_trend": {
+   "days": [
+    "2026-12-16",
+    "2026-12-15",
+    "2026-12-14",
+    "2026-12-11",
+    "2026-12-10",
+    "2026-12-09",
+    "2026-12-08",
+    "2026-12-07",
+    "2026-12-04",
+    "2026-12-03"
+   ],
+   "count": 10,
+   "boards": [
+    {
+     "name": "电子器件",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "专精特新",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "机械行业",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "华为概念",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "股权激励",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "本月解禁",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "汽车电子",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "无线耳机",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "金融参股",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "参股金融",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "纺织行业",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "碳中和",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "融资融券",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "重组概念",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "生物制药",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    },
+    {
+     "name": "基因概念",
+     "series": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "today": null,
+     "in_streak": 0,
+     "out_streak": 0,
+     "absent_days": 10,
+     "net_accel": null
+    }
+   ]
+  },
+  "board_theme_map": {
+   "count": 12,
+   "tiers": {
+    "strong": 4,
+    "partial": 24,
+    "weak": 3
+   },
+   "matched": [
+    {
+     "board": "电子器件",
+     "how": "industry",
+     "themes": [
+      {
+       "theme": "光学元件",
+       "share": 0.889,
+       "hit": 8,
+       "rev_share": 0.073,
+       "tier": "partial"
+      },
+      {
+       "theme": "光学光电子",
+       "share": 0.361,
+       "hit": 13,
+       "rev_share": 0.118,
+       "tier": "partial"
+      },
+      {
+       "theme": "激光雷达",
+       "share": 0.25,
+       "hit": 9,
+       "rev_share": 0.082,
+       "tier": "partial"
+      }
+     ]
+    },
+    {
+     "board": "专精特新",
+     "how": "concept",
+     "themes": [
+      {
+       "theme": "输变电设备",
+       "share": 0.818,
+       "hit": 9,
+       "rev_share": 0.02,
+       "tier": "partial"
+      },
+      {
+       "theme": "其他化学制品",
+       "share": 0.585,
+       "hit": 38,
+       "rev_share": 0.083,
+       "tier": "partial"
+      },
+      {
+       "theme": "电池化学品",
+       "share": 0.571,
+       "hit": 12,
+       "rev_share": 0.026,
+       "tier": "partial"
+      }
+     ]
+    },
+    {
+     "board": "机械行业",
+     "how": "industry",
+     "themes": [
+      {
+       "theme": "其他通用设备",
+       "share": 0.711,
+       "hit": 27,
+       "rev_share": 0.056,
+       "tier": "partial"
+      },
+      {
+       "theme": "其他专用设备",
+       "share": 0.706,
+       "hit": 36,
+       "rev_share": 0.05,
+       "tier": "partial"
+      },
+      {
+       "theme": "锂电专用设备",
+       "share": 0.556,
+       "hit": 5,
+       "rev_share": 0.007,
+       "tier": "partial"
+      }
+     ]
+    },
+    {
+     "board": "华为概念",
+     "how": "concept",
+     "themes": [
+      {
+       "theme": "小米概念",
+       "share": 0.462,
+       "hit": 72,
+       "rev_share": 0.411,
+       "tier": "partial"
+      },
+      {
+       "theme": "其他电源设备",
+       "share": 0.357,
+       "hit": 5,
+       "rev_share": 0.029,
+       "tier": "partial"
+      },
+      {
+       "theme": "光学元件",
+       "share": 0.333,
+       "hit": 3,
+       "rev_share": 0.017,
+       "tier": "partial"
+      }
+     ]
+    },
+    {
+     "board": "汽车电子",
+     "how": "concept",
+     "themes": [
+      {
+       "theme": "汽车电子电气系统",
+       "share": 0.6,
+       "hit": 15,
+       "rev_share": 0.115,
+       "tier": "partial"
+      },
+      {
+       "theme": "胎压监测",
+       "share": 0.318,
+       "hit": 7,
+       "rev_share": 0.053,
+       "tier": "partial"
+      },
+      {
+       "theme": "智能驾驶",
+       "share": 0.298,
+       "hit": 53,
+       "rev_share": 0.405,
+       "tier": "partial"
+      }
+     ]
+    },
+    {
+     "board": "无线耳机",
+     "how": "concept",
+     "themes": [
+      {
+       "theme": "无线耳机",
+       "share": 0.214,
+       "hit": 12,
+       "rev_share": 0.667,
+       "tier": "strong"
+      },
+      {
+       "theme": "智能音箱",
+       "share": 0.211,
+       "hit": 4,
+       "rev_share": 0.222,
+       "tier": "partial"
+      },
+      {
+       "theme": "智能穿戴",
+       "share": 0.108,
+       "hit": 4,
+       "rev_share": 0.222,
+       "tier": "weak"
+      }
+     ]
+    },
+    {
+     "board": "金融参股",
+     "how": "industry",
+     "themes": [
+      {
+       "theme": "证券",
+       "share": 1.0,
+       "hit": 47,
+       "rev_share": 0.146,
+       "tier": "partial"
+      },
+      {
+       "theme": "银行",
+       "share": 1.0,
+       "hit": 42,
+       "rev_share": 0.13,
+       "tier": "partial"
+      },
+      {
+       "theme": "城商行",
+       "share": 1.0,
+       "hit": 17,
+       "rev_share": 0.053,
+       "tier": "partial"
+      }
+     ]
+    },
+    {
+     "board": "参股金融",
+     "how": "industry",
+     "themes": [
+      {
+       "theme": "证券",
+       "share": 1.0,
+       "hit": 47,
+       "rev_share": 0.146,
+       "tier": "partial"
+      },
+      {
+       "theme": "银行",
+       "share": 1.0,
+       "hit": 42,
+       "rev_share": 0.13,
+       "tier": "partial"
+      },
+      {
+       "theme": "城商行",
+       "share": 1.0,
+       "hit": 17,
+       "rev_share": 0.053,
+       "tier": "partial"
+      }
+     ]
+    },
+    {
+     "board": "纺织行业",
+     "how": "industry",
+     "themes": [
+      {
+       "theme": "纺织服装设备",
+       "share": 0.727,
+       "hit": 8,
+       "rev_share": 0.308,
+       "tier": "strong"
+      },
+      {
+       "theme": "鞋帽及其他",
+       "share": 0.375,
+       "hit": 3,
+       "rev_share": 0.15,
+       "tier": "partial"
+      },
+      {
+       "theme": "纺织制造",
+       "share": 0.143,
+       "hit": 4,
+       "rev_share": 0.2,
+       "tier": "weak"
+      }
+     ]
+    },
+    {
+     "board": "碳中和",
+     "how": "concept",
+     "themes": [
+      {
+       "theme": "医废处理",
+       "share": 0.107,
+       "hit": 3,
+       "rev_share": 0.07,
+       "tier": "weak"
+      }
+     ]
+    },
+    {
+     "board": "重组概念",
+     "how": "contains",
+     "themes": [
+      {
+       "theme": "其他生物制品",
+       "share": 0.118,
+       "hit": 4,
+       "rev_share": 0.444,
+       "tier": "partial"
+      }
+     ]
+    },
+    {
+     "board": "基因概念",
+     "how": "contains",
+     "themes": [
+      {
+       "theme": "种子",
+       "share": 0.375,
+       "hit": 3,
+       "rev_share": 1.0,
+       "tier": "strong"
+      },
+      {
+       "theme": "种植业",
+       "share": 0.167,
+       "hit": 3,
+       "rev_share": 1.0,
+       "tier": "strong"
+      }
+     ]
+    }
+   ],
+   "unmatched": [
+    "股权激励",
+    "本月解禁",
+    "融资融券",
+    "生物制药"
+   ]
+  },
+  "strength_trend": {
+   "dates": [
+    "2026-12-16",
+    "2026-12-15",
+    "2026-12-14",
+    "2026-12-11",
+    "2026-12-10"
+   ],
+   "strengthening": [
+    {
+     "name": "减速器",
+     "pct": 0.92,
+     "days": 5,
+     "run": 5,
+     "avg": 1.0,
+     "gap": -0.08,
+     "net": 11.52
+    },
+    {
+     "name": "特斯拉概念",
+     "pct": 0.59,
+     "days": 5,
+     "run": 5,
+     "avg": 0.8,
+     "gap": -0.21,
+     "net": 56.39
+    },
+    {
+     "name": "PEEK材料",
+     "pct": 0.34,
+     "days": 5,
+     "run": 5,
+     "avg": 0.72,
+     "gap": -0.38,
+     "net": 3.39
+    },
+    {
+     "name": "长安汽车概念",
+     "pct": 0.32,
+     "days": 5,
+     "run": 5,
+     "avg": 0.72,
+     "gap": -0.4,
+     "net": 18.55
+    },
+    {
+     "name": "小米汽车",
+     "pct": 0.39,
+     "days": 5,
+     "run": 5,
+     "avg": 0.8,
+     "gap": -0.41,
+     "net": 21.44
+    },
+    {
+     "name": "汽车热管理",
+     "pct": 0.03,
+     "days": 5,
+     "run": 5,
+     "avg": 0.74,
+     "gap": -0.71,
+     "net": 29.47
+    },
+    {
+     "name": "举牌",
+     "pct": 0.07,
+     "days": 5,
+     "run": 5,
+     "avg": 1.09,
+     "gap": -1.02,
+     "net": 3.12
+    },
+    {
+     "name": "同花顺果指数",
+     "pct": 2.28,
+     "days": 5,
+     "run": 3,
+     "avg": 0.36,
+     "gap": 1.92,
+     "net": 41.37
+    }
+   ],
+   "weakening": [
+    {
+     "name": "数据确权",
+     "pct": -0.1,
+     "days": 5,
+     "run": -4,
+     "avg": -0.19,
+     "gap": 0.09,
+     "net": 16.44
+    },
+    {
+     "name": "DRG/DIP",
+     "pct": -0.2,
+     "days": 5,
+     "run": -4,
+     "avg": -0.42,
+     "gap": 0.22,
+     "net": 0.22
+    },
+    {
+     "name": "军工信息化",
+     "pct": -0.43,
+     "days": 5,
+     "run": -4,
+     "avg": -0.65,
+     "gap": 0.22,
+     "net": -4.16
+    },
+    {
+     "name": "移动支付",
+     "pct": -0.15,
+     "days": 5,
+     "run": -4,
+     "avg": -0.55,
+     "gap": 0.4,
+     "net": 4.31
+    },
+    {
+     "name": "免税店",
+     "pct": -3.14,
+     "days": 5,
+     "run": -3,
+     "avg": 0.49,
+     "gap": -3.63,
+     "net": -8.16
+    },
+    {
+     "name": "赛马概念",
+     "pct": -3.93,
+     "days": 5,
+     "run": -3,
+     "avg": -1.62,
+     "gap": -2.31,
+     "net": -0.27
+    },
+    {
+     "name": "特色小镇",
+     "pct": -1.88,
+     "days": 5,
+     "run": -3,
+     "avg": -0.35,
+     "gap": -1.53,
+     "net": -3.48
+    },
+    {
+     "name": "摘帽",
+     "pct": -1.51,
+     "days": 5,
+     "run": -3,
+     "avg": -0.21,
+     "gap": -1.3,
+     "net": -6.12
+    }
+   ]
+  },
+  "today_themes": [
+   {
+    "theme": "机器人概念",
+    "limit_up": 9,
+    "driver": "",
+    "leader": "兆威机电 2连板"
+   },
+   {
+    "theme": "物理AI",
+    "limit_up": 3,
+    "driver": "",
+    "leader": "千里科技 首板"
+   },
+   {
+    "theme": "锂电池",
+    "limit_up": 3,
+    "driver": "",
+    "leader": "璞源材料 首板"
+   },
+   {
+    "theme": "光模块",
+    "limit_up": 2,
+    "driver": "",
+    "leader": "青山纸业 首板"
+   }
+  ],
+  "theme_watch": [
+   {
+    "theme": "机器人概念",
+    "limit_up": 9,
+    "streak": null,
+    "driver": "",
+    "leader": "",
+    "detail_available": false,
+    "members": [
+     {
+      "name": "维宏股份",
+      "code": "300508",
+      "board": "首板",
+      "sub": "机器视觉",
+      "source": "panel",
+      "panel": "主线强攻",
+      "gain60": "+48.6%",
+      "from_high": "+2.0%",
+      "sector": "玻璃基板"
+     },
+     {
+      "name": "卡莱特",
+      "code": "301391",
+      "board": "首板",
+      "sub": "机器视觉",
+      "source": "panel",
+      "panel": "主线强攻",
+      "gain60": "+72.8%",
+      "from_high": "-14.8%",
+      "sector": "机器视觉"
+     },
+     {
+      "name": "汉鑫科技",
+      "code": "920092",
+      "board": "",
+      "sub": "机器视觉",
+      "source": "panel",
+      "panel": "主线强攻",
+      "gain60": "+58.6%",
+      "from_high": "-18.2%",
+      "sector": "AI应用"
+     },
+     {
+      "name": "兆威机电",
+      "code": "003021",
+      "board": "2连板",
+      "sub": "减速器",
+      "source": "panel",
+      "panel": "主线强攻",
+      "gain60": "+62.6%",
+      "from_high": "-1.4%",
+      "sector": "人形机器人"
+     },
+     {
+      "name": "铁流股份",
+      "code": "603926",
+      "board": "2连板",
+      "sub": "机器人概念",
+      "source": "panel",
+      "panel": "主线强攻",
+      "gain60": "+47.1%",
+      "from_high": "+4.1%",
+      "sector": "新能源车"
+     },
+     {
+      "name": "旭升集团",
+      "code": "603305",
+      "board": "",
+      "sub": "减速器",
+      "source": "panel",
+      "panel": "优选蓄势",
+      "gain60": "+20.4%",
+      "from_high": "-1.5%",
+      "sector": "减速器"
+     },
+     {
+      "name": "模塑科技",
+      "code": "000700",
+      "board": "",
+      "sub": "人形机器人",
+      "source": "panel",
+      "panel": "放量上攻",
+      "gain60": "+53.4%",
+      "from_high": "+0.7%",
+      "sector": "机器人概念"
+     },
+     {
+      "name": "鸣志电器",
+      "code": "603728",
+      "board": "首板",
+      "sub": "减速器",
+      "source": "eastmoney",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     },
+     {
+      "name": "双环传动",
+      "code": "002472",
+      "board": "首板",
+      "sub": "减速器",
+      "source": "eastmoney",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     },
+     {
+      "name": "公元股份",
+      "code": "002641",
+      "board": "首板",
+      "sub": "机器人概念",
+      "source": "eastmoney",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     },
+     {
+      "name": "龙溪股份",
+      "code": "600592",
+      "board": "首板",
+      "sub": "人形机器人",
+      "source": "eastmoney",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     },
+     {
+      "name": "雷赛智能",
+      "code": "002979",
+      "board": "首板",
+      "sub": "机器视觉",
+      "source": "eastmoney",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     },
+     {
+      "name": "新坐标",
+      "code": "603040",
+      "board": "首板",
+      "sub": "机器人概念",
+      "source": "eastmoney",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     },
+     {
+      "name": "广宇集团",
+      "code": "002133",
+      "board": "2连板",
+      "sub": "机器人概念",
+      "source": "eastmoney",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     }
+    ]
+   },
+   {
+    "theme": "物理AI",
+    "limit_up": 3,
+    "streak": null,
+    "driver": "",
+    "leader": "千里科技 首板",
+    "detail_available": true,
+    "members": [
+     {
+      "name": "千里科技",
+      "code": "601777",
+      "board": "首板",
+      "sub": "",
+      "source": "limit_up",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     },
+     {
+      "name": "思特奇",
+      "code": "300608",
+      "board": "首板",
+      "sub": "数据安全",
+      "source": "limit_up",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     },
+     {
+      "name": "天奇股份",
+      "code": "002009",
+      "board": "首板",
+      "sub": "数据采集",
+      "source": "limit_up",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     }
+    ]
+   },
+   {
+    "theme": "锂电池",
+    "limit_up": 3,
+    "streak": null,
+    "driver": "",
+    "leader": "璞源材料 首板",
+    "detail_available": true,
+    "members": [
+     {
+      "name": "璞源材料",
+      "code": "603196",
+      "board": "首板",
+      "sub": "",
+      "source": "limit_up",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     },
+     {
+      "name": "金圆股份",
+      "code": "000546",
+      "board": "首板",
+      "sub": "锂矿",
+      "source": "limit_up",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     },
+     {
+      "name": "永杉锂业",
+      "code": "603399",
+      "board": "首板",
+      "sub": "固态电池",
+      "source": "limit_up",
+      "gain60": null,
+      "from_high": null,
+      "sector": ""
+     }
+    ]
+   },
+   {
+    "theme": "光模块",
+    "limit_up": 2,
+    "streak": null,
+    "driver": "",
+    "leader": "",
+    "detail_available": false,
+    "members": []
+   }
+  ],
+  "mainline_pullback": {
+   "机器人概念": [
+    {
+     "name": "景业智能",
+     "code": "688290",
+     "from_high": "-8.7%",
+     "gain60": "-6.8%",
+     "today": "-0.8%"
+    },
+    {
+     "name": "瑞松科技",
+     "code": "688090",
+     "from_high": "-32.7%",
+     "gain60": "-23.6%",
+     "today": "-3.9%"
+    },
+    {
+     "name": "江苏北人",
+     "code": "688218",
+     "from_high": "-11.0%",
+     "gain60": "-8.1%",
+     "today": "-1.5%"
+    },
+    {
+     "name": "迈赫股份",
+     "code": "301199",
+     "from_high": "-7.1%",
+     "gain60": "+4.5%",
+     "today": "+0.3%"
+    },
+    {
+     "name": "申昊科技",
+     "code": "300853",
+     "from_high": "-17.7%",
+     "gain60": "-3.3%",
+     "today": "+2.8%"
+    },
+    {
+     "name": "三丰智能",
+     "code": "300276",
+     "from_high": "-11.6%",
+     "gain60": "-1.2%",
+     "today": "+1.0%"
+    },
+    {
+     "name": "信捷电气",
+     "code": "603416",
+     "from_high": "-11.5%",
+     "gain60": "-6.7%",
+     "today": "+2.5%"
+    },
+    {
+     "name": "博实股份",
+     "code": "002698",
+     "from_high": "-10.5%",
+     "gain60": "-8.8%",
+     "today": "+0.7%"
+    },
+    {
+     "name": "凯尔达",
+     "code": "688255",
+     "from_high": "-19.0%",
+     "gain60": "-10.1%",
+     "today": "+0.7%"
+    },
+    {
+     "name": "信邦智能",
+     "code": "301112",
+     "from_high": "-22.5%",
+     "gain60": "-18.0%",
+     "today": "-0.7%"
+    },
+    {
+     "name": "派斯林",
+     "code": "600215",
+     "from_high": "-10.0%",
+     "gain60": "-3.8%",
+     "today": "+1.4%"
+    }
+   ],
+   "物理AI": [
+    {
+     "name": "奥比中光",
+     "code": "688322",
+     "from_high": "-6.6%",
+     "gain60": "+27.2%",
+     "today": "+0.2%"
+    },
+    {
+     "name": "移远通信",
+     "code": "603236",
+     "from_high": "-10.6%",
+     "gain60": "+26.4%",
+     "today": "-1.6%"
+    },
+    {
+     "name": "华数传媒",
+     "code": "000156",
+     "from_high": "-15.1%",
+     "gain60": "+5.2%",
+     "today": "-2.0%"
+    },
+    {
+     "name": "潍柴动力",
+     "code": "000338",
+     "from_high": "-29.0%",
+     "gain60": "-25.7%",
+     "today": "+0.5%"
+    },
+    {
+     "name": "创维数字",
+     "code": "000810",
+     "from_high": "-18.5%",
+     "gain60": "+5.3%",
+     "today": "+0.4%"
+    },
+    {
+     "name": "豪鹏科技",
+     "code": "001283",
+     "from_high": "-14.7%",
+     "gain60": "+8.0%",
+     "today": "+6.3%"
+    },
+    {
+     "name": "智微智能",
+     "code": "001339",
+     "from_high": "-26.2%",
+     "gain60": "-17.4%",
+     "today": "+4.1%"
+    },
+    {
+     "name": "科大讯飞",
+     "code": "002230",
+     "from_high": "-9.7%",
+     "gain60": "-9.3%",
+     "today": "+0.3%"
+    },
+    {
+     "name": "大华股份",
+     "code": "002236",
+     "from_high": "-7.1%",
+     "gain60": "-7.1%",
+     "today": "+0.1%"
+    },
+    {
+     "name": "天娱数科",
+     "code": "002354",
+     "from_high": "-18.9%",
+     "gain60": "-7.1%",
+     "today": "-0.4%"
+    },
+    {
+     "name": "爱仕达",
+     "code": "002403",
+     "from_high": "-7.9%",
+     "gain60": "+11.8%",
+     "today": "+2.0%"
+    },
+    {
+     "name": "领益智造",
+     "code": "002600",
+     "from_high": "-10.4%",
+     "gain60": "-10.2%",
+     "today": "+2.7%"
+    },
+    {
+     "name": "东方精工",
+     "code": "002611",
+     "from_high": "-7.1%",
+     "gain60": "+2.5%",
+     "today": "+5.3%"
+    },
+    {
+     "name": "埃斯顿",
+     "code": "002747",
+     "from_high": "-7.0%",
+     "gain60": "+1.7%",
+     "today": "+3.7%"
+    },
+    {
+     "name": "视源股份",
+     "code": "002841",
+     "from_high": "-10.1%",
+     "gain60": "-6.3%",
+     "today": "+0.7%"
+    },
+    {
+     "name": "美格智能",
+     "code": "002881",
+     "from_high": "-18.3%",
+     "gain60": "-3.0%",
+     "today": "+1.6%"
+    },
+    {
+     "name": "宝通科技",
+     "code": "300031",
+     "from_high": "-36.2%",
+     "gain60": "-11.1%",
+     "today": "+0.4%"
+    },
+    {
+     "name": "超图软件",
+     "code": "300036",
+     "from_high": "-18.7%",
+     "gain60": "-14.3%",
+     "today": "+0.1%"
+    },
+    {
+     "name": "数码视讯",
+     "code": "300079",
+     "from_high": "-8.0%",
+     "gain60": "-4.8%",
+     "today": "-0.2%"
+    },
+    {
+     "name": "洲明科技",
+     "code": "300232",
+     "from_high": "-18.1%",
+     "gain60": "-12.3%",
+     "today": "-0.2%"
+    },
+    {
+     "name": "新开普",
+     "code": "300248",
+     "from_high": "-11.8%",
+     "gain60": "-5.2%",
+     "today": "-0.3%"
+    },
+    {
+     "name": "飞利信",
+     "code": "300287",
+     "from_high": "-22.2%",
+     "gain60": "+3.4%",
+     "today": "-0.3%"
+    },
+    {
+     "name": "利亚德",
+     "code": "300296",
+     "from_high": "-31.7%",
+     "gain60": "+4.0%",
+     "today": "+0.8%"
+    },
+    {
+     "name": "道氏技术",
+     "code": "300409",
+     "from_high": "-29.7%",
+     "gain60": "-24.4%",
+     "today": "+0.2%"
+    },
+    {
+     "name": "昆仑万维",
+     "code": "300418",
+     "from_high": "-24.5%",
+     "gain60": "-21.2%",
+     "today": "+0.4%"
+    },
+    {
+     "name": "中科创达",
+     "code": "300496",
+     "from_high": "-9.7%",
+     "gain60": "-2.9%",
+     "today": "+2.3%"
+    },
+    {
+     "name": "万集科技",
+     "code": "300552",
+     "from_high": "-22.6%",
+     "gain60": "-14.7%",
+     "today": "+0.4%"
+    },
+    {
+     "name": "拓斯达",
+     "code": "300607",
+     "from_high": "-9.4%",
+     "gain60": "+3.4%",
+     "today": "+3.5%"
+    },
+    {
+     "name": "尚品宅配",
+     "code": "300616",
+     "from_high": "-29.4%",
+     "gain60": "-10.2%",
+     "today": "-1.7%"
+    },
+    {
+     "name": "广和通",
+     "code": "300638",
+     "from_high": "-17.1%",
+     "gain60": "+0.5%",
+     "today": "+3.6%"
+    },
+    {
+     "name": "中科信息",
+     "code": "300678",
+     "from_high": "-13.0%",
+     "gain60": "-9.0%",
+     "today": "+0.7%"
+    },
+    {
+     "name": "协创数据",
+     "code": "300857",
+     "from_high": "-51.9%",
+     "gain60": "-47.5%",
+     "today": "+0.9%"
+    },
+    {
+     "name": "软通动力",
+     "code": "301236",
+     "from_high": "-12.4%",
+     "gain60": "-2.8%",
+     "today": "+0.5%"
+    },
+    {
+     "name": "金禄电子",
+     "code": "301282",
+     "from_high": "-30.4%",
+     "gain60": "-16.7%",
+     "today": "+0.4%"
+    },
+    {
+     "name": "世纪恒通",
+     "code": "301428",
+     "from_high": "-40.3%",
+     "gain60": "-3.0%",
+     "today": "-1.0%"
+    },
+    {
+     "name": "豪恩汽电",
+     "code": "301488",
+     "from_high": "-15.1%",
+     "gain60": "-3.6%",
+     "today": "+1.6%"
+    },
+    {
+     "name": "星宸科技",
+     "code": "301536",
+     "from_high": "-32.8%",
+     "gain60": "-17.6%",
+     "today": "+2.7%"
+    },
+    {
+     "name": "工业富联",
+     "code": "601138",
+     "from_high": "-40.6%",
+     "gain60": "-37.9%",
+     "today": "+2.0%"
+    },
+    {
+     "name": "华勤技术",
+     "code": "603296",
+     "from_high": "-17.1%",
+     "gain60": "-12.6%",
+     "today": "-0.6%"
+    },
+    {
+     "name": "杰克科技",
+     "code": "603337",
+     "from_high": "-14.6%",
+     "gain60": "+24.2%",
+     "today": "+5.9%"
+    },
+    {
+     "name": "龙旗科技",
+     "code": "603341",
+     "from_high": "-26.6%",
+     "gain60": "-7.6%",
+     "today": "+2.9%"
+    },
+    {
+     "name": "风语筑",
+     "code": "603466",
+     "from_high": "-15.3%",
+     "gain60": "+20.4%",
+     "today": "-4.3%"
+    },
+    {
+     "name": "多伦科技",
+     "code": "603528",
+     "from_high": "-33.1%",
+     "gain60": "+3.5%",
+     "today": "-0.2%"
+    },
+    {
+     "name": "中广天择",
+     "code": "603721",
+     "from_high": "-30.2%",
+     "gain60": "-11.2%",
+     "today": "-2.6%"
+    },
+    {
+     "name": "能科科技",
+     "code": "603859",
+     "from_high": "-24.8%",
+     "gain60": "-11.7%",
+     "today": "-0.3%"
+    },
+    {
+     "name": "瑞芯微",
+     "code": "603893",
+     "from_high": "-8.1%",
+     "gain60": "+26.1%",
+     "today": "+0.7%"
+    },
+    {
+     "name": "永创智能",
+     "code": "603901",
+     "from_high": "-7.3%",
+     "gain60": "+21.1%",
+     "today": "+1.3%"
+    },
+    {
+     "name": "睿创微纳",
+     "code": "688002",
+     "from_high": "-33.1%",
+     "gain60": "-29.8%",
+     "today": "+1.6%"
+    },
+    {
+     "name": "天准科技",
+     "code": "688003",
+     "from_high": "-29.0%",
+     "gain60": "-24.8%",
+     "today": "-2.6%"
+    },
+    {
+     "name": "华依科技",
+     "code": "688071",
+     "from_high": "-36.9%",
+     "gain60": "+14.8%",
+     "today": "+1.7%"
+    },
+    {
+     "name": "映翰通",
+     "code": "688080",
+     "from_high": "-23.2%",
+     "gain60": "-18.5%",
+     "today": "-0.4%"
+    },
+    {
+     "name": "虹软科技",
+     "code": "688088",
+     "from_high": "-14.5%",
+     "gain60": "-3.2%",
+     "today": "+2.0%"
+    },
+    {
+     "name": "埃夫特",
+     "code": "688165",
+     "from_high": "-7.6%",
+     "gain60": "+10.3%",
+     "today": "+2.6%"
+    },
+    {
+     "name": "智洋创新",
+     "code": "688191",
+     "from_high": "-44.7%",
+     "gain60": "-33.7%",
+     "today": "+0.4%"
+    },
+    {
+     "name": "道通科技",
+     "code": "688208",
+     "from_high": "-23.8%",
+     "gain60": "-21.0%",
+     "today": "+2.5%"
+    },
+    {
+     "name": "开普云",
+     "code": "688228",
+     "from_high": "-29.4%",
+     "gain60": "-11.6%",
+     "today": "-0.6%"
+    },
+    {
+     "name": "均普智能",
+     "code": "688306",
+     "from_high": "-12.6%",
+     "gain60": "+10.6%",
+     "today": "+0.8%"
+    },
+    {
+     "name": "经纬恒润",
+     "code": "688326",
+     "from_high": "-21.0%",
+     "gain60": "-7.3%",
+     "today": "+2.0%"
+    },
+    {
+     "name": "云从科技",
+     "code": "688327",
+     "from_high": "-16.7%",
+     "gain60": "-8.7%",
+     "today": "+0.9%"
+    },
+    {
+     "name": "凌云光",
+     "code": "688400",
+     "from_high": "-25.9%",
+     "gain60": "-18.7%",
+     "today": "+1.5%"
+    },
+    {
+     "name": "美芯晟",
+     "code": "688458",
+     "from_high": "-16.8%",
+     "gain60": "-9.3%",
+     "today": "+0.7%"
+    }
+   ],
+   "锂电池": [
+    {
+     "name": "金杨精密",
+     "code": "301210",
+     "from_high": "-16.9%",
+     "gain60": "+10.2%",
+     "today": "-0.2%"
+    },
+    {
+     "name": "派能科技",
+     "code": "688063",
+     "from_high": "-23.9%",
+     "gain60": "-20.9%",
+     "today": "+0.5%"
+    },
+    {
+     "name": "中一科技",
+     "code": "301150",
+     "from_high": "-45.4%",
+     "gain60": "-33.0%",
+     "today": "+0.0%"
+    },
+    {
+     "name": "博力威",
+     "code": "688345",
+     "from_high": "-25.2%",
+     "gain60": "-14.3%",
+     "today": "+3.6%"
+    },
+    {
+     "name": "领湃科技",
+     "code": "300530",
+     "from_high": "-31.6%",
+     "gain60": "+7.3%",
+     "today": "-2.5%"
+    },
+    {
+     "name": "维科技术",
+     "code": "600152",
+     "from_high": "-34.0%",
+     "gain60": "-24.1%",
+     "today": "+0.3%"
+    },
+    {
+     "name": "铜冠铜箔",
+     "code": "301217",
+     "from_high": "-46.9%",
+     "gain60": "-44.3%",
+     "today": "+1.2%"
+    },
+    {
+     "name": "德福科技",
+     "code": "301511",
+     "from_high": "-50.4%",
+     "gain60": "-50.1%",
+     "today": "+1.8%"
+    },
+    {
+     "name": "时代万恒",
+     "code": "600241",
+     "from_high": "-47.6%",
+     "gain60": "+5.0%",
+     "today": "-2.4%"
+    }
+   ]
+  },
+  "money_flow": {
+   "板块流入": [
+    {
+     "name": "电子器件",
+     "amount": "+57.45亿",
+     "pct": "+0.81%"
+    },
+    {
+     "name": "机械行业",
+     "amount": "+39.76亿",
+     "pct": "+1.36%"
+    },
+    {
+     "name": "华为概念",
+     "amount": "+33.69亿",
+     "pct": "+1.45%"
+    },
+    {
+     "name": "本月解禁",
+     "amount": "+32.12亿",
+     "pct": "+0.57%"
+    },
+    {
+     "name": "汽车电子",
+     "amount": "+30.49亿",
+     "pct": "+2.05%"
+    }
+   ],
+   "板块流出": [
+    {
+     "name": "金融参股",
+     "amount": "-51.71亿",
+     "pct": "-0.88%"
+    },
+    {
+     "name": "参股金融",
+     "amount": "-50.3亿",
+     "pct": "-1.06%"
+    },
+    {
+     "name": "纺织行业",
+     "amount": "-43.07亿",
+     "pct": "-3.07%"
+    },
+    {
+     "name": "碳中和",
+     "amount": "-28.15亿",
+     "pct": "-0.99%"
+    },
+    {
+     "name": "重组概念",
+     "amount": "-18.22亿",
+     "pct": "-0.58%"
+    }
+   ],
+   "个股流入": [
+    {
+     "name": "中际旭创",
+     "amount": "+18.54亿",
+     "pct": "+6.41%"
+    },
+    {
+     "name": "双环传动",
+     "amount": "+15.56亿",
+     "pct": "+10.01%"
+    },
+    {
+     "name": "源杰科技",
+     "amount": "+10.92亿",
+     "pct": "+11.96%"
+    },
+    {
+     "name": "超声电子",
+     "amount": "+8.91亿",
+     "pct": "+6.07%"
+    },
+    {
+     "name": "立讯精密",
+     "amount": "+7.77亿",
+     "pct": "+3.54%"
+    }
+   ],
+   "个股流出": [
+    {
+     "name": "常山北明",
+     "amount": "-42.42亿",
+     "pct": "-10.02%"
+    },
+    {
+     "name": "荣联科技",
+     "amount": "-12.73亿",
+     "pct": "-9.97%"
+    },
+    {
+     "name": "浙大网新",
+     "amount": "-8.28亿",
+     "pct": "+1.09%"
+    },
+    {
+     "name": "寒武纪",
+     "amount": "-8.19亿",
+     "pct": "-3.7%"
+    },
+    {
+     "name": "冰山冷热",
+     "amount": "-6.04亿",
+     "pct": "-10.02%"
+    }
+   ]
+  },
+  "board_flow": {
+   "source": "lianban",
+   "fallback_level": 0,
+   "as_of": "2026-12-16 15:06",
+   "status": "closed",
+   "missing_fields": [
+    "limit_up"
+   ],
+   "industry": {
+    "in": [
+     {
+      "name": "通信",
+      "pct": 2.69,
+      "net": 55.99,
+      "net_3d": 89.3,
+      "net_5d": 108.1,
+      "net_10d": -112.94,
+      "tail_delta": 4.79,
+      "turnover": 1146.3,
+      "limit_up": null,
+      "leader": "兆龙互连"
+     },
+     {
+      "name": "电子",
+      "pct": 0.53,
+      "net": 35.7,
+      "net_3d": 9.3,
+      "net_5d": 71.2,
+      "net_10d": -356.78,
+      "tail_delta": 2.31,
+      "turnover": 3551.9,
+      "limit_up": null,
+      "leader": "源杰科技"
+     },
+     {
+      "name": "电力设备",
+      "pct": 0.28,
+      "net": 9.05,
+      "net_3d": 29.19,
+      "net_5d": 55.45,
+      "net_10d": -39.66,
+      "tail_delta": 0.54,
+      "turnover": 966.9,
+      "limit_up": null,
+      "leader": "远程股份"
+     },
+     {
+      "name": "汽车",
+      "pct": 0.15,
+      "net": -1.38,
+      "net_3d": 44.67,
+      "net_5d": 51.93,
+      "net_10d": 24.9,
+      "tail_delta": -0.25,
+      "turnover": 709.7,
+      "limit_up": null,
+      "leader": "金钟股份"
+     },
+     {
+      "name": "机械设备",
+      "pct": 0.59,
+      "net": 13.77,
+      "net_3d": 28.92,
+      "net_5d": 38.44,
+      "net_10d": -35.44,
+      "tail_delta": 0.63,
+      "turnover": 1302.8,
+      "limit_up": null,
+      "leader": "德马科技"
+     },
+     {
+      "name": "美容护理",
+      "pct": -2.94,
+      "net": 0.14,
+      "net_3d": 3.0,
+      "net_5d": 8.96,
+      "net_10d": 21.38,
+      "tail_delta": 0.16,
+      "turnover": 42.9,
+      "limit_up": null,
+      "leader": "洁雅股份"
+     },
+     {
+      "name": "煤炭",
+      "pct": 1.27,
+      "net": 0.78,
+      "net_3d": 4.99,
+      "net_5d": 4.64,
+      "net_10d": -6.94,
+      "tail_delta": 0.37,
+      "turnover": 116.1,
+      "limit_up": null,
+      "leader": "晋控煤业"
+     },
+     {
+      "name": "轻工制造",
+      "pct": -0.98,
+      "net": 3.15,
+      "net_3d": -0.58,
+      "net_5d": 3.55,
+      "net_10d": -16.62,
+      "tail_delta": 0.17,
+      "turnover": 125.3,
+      "limit_up": null,
+      "leader": "青山纸业"
+     }
+    ],
+    "out": [
+     {
+      "name": "计算机",
+      "pct": 0.2,
+      "net": -18.71,
+      "net_3d": -100.49,
+      "net_5d": -194.89,
+      "net_10d": -289.92,
+      "tail_delta": 0.5,
+      "turnover": 1163.8,
+      "limit_up": null,
+      "leader": "维宏股份"
+     },
+     {
+      "name": "银行",
+      "pct": -0.07,
+      "net": -13.98,
+      "net_3d": -53.76,
+      "net_5d": -79.55,
+      "net_10d": -121.25,
+      "tail_delta": -1.81,
+      "turnover": 275.7,
+      "limit_up": null,
+      "leader": "交通银行"
+     },
+     {
+      "name": "医药生物",
+      "pct": -0.42,
+      "net": -8.44,
+      "net_3d": -40.59,
+      "net_5d": -58.38,
+      "net_10d": -101.14,
+      "tail_delta": 0.43,
+      "turnover": 598.8,
+      "limit_up": null,
+      "leader": "亨迪药业"
+     },
+     {
+      "name": "国防军工",
+      "pct": -0.51,
+      "net": -11.18,
+      "net_3d": -23.6,
+      "net_5d": -35.45,
+      "net_10d": -82.48,
+      "tail_delta": -0.42,
+      "turnover": 243.0,
+      "limit_up": null,
+      "leader": "迈信林"
+     },
+     {
+      "name": "有色金属",
+      "pct": 0.12,
+      "net": -0.33,
+      "net_3d": -16.12,
+      "net_5d": -33.77,
+      "net_10d": -64.1,
+      "tail_delta": -0.7,
+      "turnover": 468.3,
+      "limit_up": null,
+      "leader": "永杉锂业"
+     },
+     {
+      "name": "非银金融",
+      "pct": -0.26,
+      "net": -12.42,
+      "net_3d": -33.62,
+      "net_5d": -33.71,
+      "net_10d": -41.28,
+      "tail_delta": -0.86,
+      "turnover": 185.6,
+      "limit_up": null,
+      "leader": "浙江东方"
+     },
+     {
+      "name": "食品饮料",
+      "pct": -1.44,
+      "net": -19.38,
+      "net_3d": -38.7,
+      "net_5d": -32.12,
+      "net_10d": -28.61,
+      "tail_delta": -0.22,
+      "turnover": 310.8,
+      "limit_up": null,
+      "leader": "ST加加"
+     },
+     {
+      "name": "农林牧渔",
+      "pct": -1.55,
+      "net": -6.33,
+      "net_3d": -21.82,
+      "net_5d": -28.61,
+      "net_10d": -35.32,
+      "tail_delta": -1.18,
+      "turnover": 199.9,
+      "limit_up": null,
+      "leader": "东方海洋"
+     }
+    ]
+   },
+   "concept": {
+    "in": [
+     {
+      "name": "芯片概念",
+      "pct": 0.16,
+      "net": 45.0,
+      "net_3d": 62.6,
+      "net_5d": 239.42,
+      "net_10d": 270.61,
+      "tail_delta": 2.44,
+      "turnover": 5588.3,
+      "limit_up": null,
+      "leader": "卡莱特"
+     },
+     {
+      "name": "5G概念",
+      "pct": 0.45,
+      "net": 104.69,
+      "net_3d": 104.69,
+      "net_5d": 156.19,
+      "net_10d": 110.93,
+      "tail_delta": 6.33,
+      "turnover": 2893.8,
+      "limit_up": null,
+      "leader": "思特奇"
+     },
+     {
+      "name": "机器人概念",
+      "pct": 0.13,
+      "net": 43.7,
+      "net_3d": 95.48,
+      "net_5d": 153.72,
+      "net_10d": 272.25,
+      "tail_delta": 3.42,
+      "turnover": 4260.2,
+      "limit_up": null,
+      "leader": "维宏股份"
+     },
+     {
+      "name": "光通信",
+      "pct": 1.71,
+      "net": 79.02,
+      "net_3d": 100.05,
+      "net_5d": 129.33,
+      "net_10d": 173.99,
+      "tail_delta": 4.23,
+      "turnover": 1367.0,
+      "limit_up": null,
+      "leader": "源杰科技"
+     },
+     {
+      "name": "共封装光模块(CPO）",
+      "pct": 1.35,
+      "net": 103.99,
+      "net_3d": 95.27,
+      "net_5d": 128.5,
+      "net_10d": 192.1,
+      "tail_delta": 4.32,
+      "turnover": 2431.6,
+      "limit_up": null,
+      "leader": "源杰科技"
+     },
+     {
+      "name": "光芯片",
+      "pct": 2.99,
+      "net": 63.99,
+      "net_3d": 102.97,
+      "net_5d": 115.15,
+      "net_10d": 110.66,
+      "tail_delta": 3.55,
+      "turnover": 776.6,
+      "limit_up": null,
+      "leader": "源杰科技"
+     },
+     {
+      "name": "先进封装(Chiplet)",
+      "pct": 0.3,
+      "net": 2.02,
+      "net_3d": 28.34,
+      "net_5d": 103.34,
+      "net_10d": 183.19,
+      "tail_delta": -2.22,
+      "turnover": 1562.0,
+      "limit_up": null,
+      "leader": "猎奇智能"
+     },
+     {
+      "name": "激光雷达",
+      "pct": 0.88,
+      "net": 69.66,
+      "net_3d": 101.53,
+      "net_5d": 101.53,
+      "net_10d": 101.53,
+      "tail_delta": 3.74,
+      "turnover": 1082.7,
+      "limit_up": null,
+      "leader": "源杰科技"
+     }
+    ],
+    "out": [
+     {
+      "name": "昨日涨停",
+      "pct": 0.44,
+      "net": -18.34,
+      "net_3d": -51.54,
+      "net_5d": -81.47,
+      "net_10d": -203.81,
+      "tail_delta": -1.33,
+      "turnover": 417.7,
+      "limit_up": null,
+      "leader": "首开股份"
+     },
+     {
+      "name": "昨日首板",
+      "pct": 0.78,
+      "net": -15.75,
+      "net_3d": -16.01,
+      "net_5d": -18.59,
+      "net_10d": -29.71,
+      "tail_delta": -1.0,
+      "turnover": 302.1,
+      "limit_up": null,
+      "leader": "兆威机电"
+     },
+     {
+      "name": "昨日连板",
+      "pct": 0.92,
+      "net": -0.67,
+      "net_3d": -5.71,
+      "net_5d": -15.17,
+      "net_10d": -30.77,
+      "tail_delta": -0.14,
+      "turnover": 88.7,
+      "limit_up": null,
+      "leader": "首开股份"
+     },
+     {
+      "name": "华为星闪概念",
+      "pct": 0.77,
+      "net": -2.42,
+      "net_3d": -2.42,
+      "net_5d": -2.42,
+      "net_10d": -2.42,
+      "tail_delta": -0.82,
+      "turnover": 335.6,
+      "limit_up": null,
+      "leader": "电科芯片"
+     },
+     {
+      "name": "科创板做市股",
+      "pct": 0.95,
+      "net": -5.28,
+      "net_3d": -2.14,
+      "net_5d": -2.14,
+      "net_10d": -2.14,
+      "tail_delta": 0.52,
+      "turnover": 215.9,
+      "limit_up": null,
+      "leader": "福立旺"
+     },
+     {
+      "name": "电子纸",
+      "pct": 0.85,
+      "net": -1.96,
+      "net_3d": -1.96,
+      "net_5d": -1.96,
+      "net_10d": -1.96,
+      "tail_delta": -0.53,
+      "turnover": 82.3,
+      "limit_up": null,
+      "leader": "劲拓股份"
+     },
+     {
+      "name": "量子通信",
+      "pct": 0.19,
+      "net": 0.74,
+      "net_3d": 0.74,
+      "net_5d": -1.48,
+      "net_10d": 66.25,
+      "tail_delta": 1.51,
+      "turnover": 673.1,
+      "limit_up": null,
+      "leader": "天融信"
+     },
+     {
+      "name": "中电科系",
+      "pct": 0.85,
+      "net": -1.47,
+      "net_3d": -1.47,
+      "net_5d": -1.47,
+      "net_10d": 9.04,
+      "tail_delta": 0.8,
+      "turnover": 95.1,
+      "limit_up": null,
+      "leader": "电科芯片"
+     }
+    ]
+   }
+  },
+  "candidates": {
+   "主线强攻": {
+    "why": "主线板块 × 全市场强度头部 · 主线资金聚集处的最强个体",
+    "total": 284,
+    "rows": [
+     {
+      "name": "维宏股份",
+      "code": "300508",
+      "themes": [
+       "机器视觉",
+       "新型工业化",
+       "工业互联网",
+       "工业母机",
+       "信创",
+       "物联网",
+       "高端装备",
+       "玻璃基板"
+      ],
+      "sector": "玻璃基板",
+      "mainline": "🔥主线",
+      "gain60": "+48.6%",
+      "from_high": "+2.0%",
+      "above_ma20": "43%",
+      "vol_ud": "1.24"
+     },
+     {
+      "name": "卡莱特",
+      "code": "301391",
+      "themes": [
+       "芯片概念",
+       "虚拟现实",
+       "机器视觉",
+       "东数西算"
+      ],
+      "sector": "机器视觉",
+      "mainline": "🔥主线",
+      "gain60": "+72.8%",
+      "from_high": "-14.8%",
+      "above_ma20": "40%",
+      "vol_ud": "1.36"
+     },
+     {
+      "name": "汉鑫科技",
+      "code": "920092",
+      "themes": [
+       "智慧城市",
+       "工业互联网",
+       "东数西算",
+       "信创",
+       "车联网(车路云)",
+       "华为鲲鹏",
+       "智慧政务",
+       "数据安全",
+       "数字孪生",
+       "机器视觉",
+       "新型工业化",
+       "无人机"
+      ],
+      "sector": "AI应用",
+      "mainline": "🔥主线",
+      "gain60": "+58.6%",
+      "from_high": "-18.2%",
+      "above_ma20": "33%",
+      "vol_ud": "1.21"
+     },
+     {
+      "name": "兆威机电",
+      "code": "003021",
+      "themes": [
+       "减速器",
+       "新型工业化",
+       "小米概念",
+       "华为汽车",
+       "充电桩",
+       "医疗器械概念",
+       "汽车电子"
+      ],
+      "sector": "人形机器人",
+      "mainline": "🔥主线",
+      "gain60": "+62.6%",
+      "from_high": "-1.4%",
+      "above_ma20": "53%",
+      "vol_ud": "1.14"
+     },
+     {
+      "name": "铁流股份",
+      "code": "603926",
+      "themes": [
+       "农机"
+      ],
+      "sector": "新能源车",
+      "mainline": "🔥主线",
+      "gain60": "+47.1%",
+      "from_high": "+4.1%",
+      "above_ma20": "52%",
+      "vol_ud": "2.62"
+     }
+    ]
+   },
+   "优选蓄势": {
+    "why": "蓄势待发 × ⭐优选 · 收敛度质量口径过滤后的蓄势股(⭐⭐核心为最紧20%档, 实测60日胜率与均值均领先其余)",
+    "total": 18,
+    "rows": [
+     {
+      "name": "旭升集团",
+      "code": "603305",
+      "themes": [
+       "减速器",
+       "汽车热管理",
+       "特斯拉概念",
+       "小米汽车",
+       "商业航天"
+      ],
+      "sector": "减速器",
+      "mainline": "🔥主线",
+      "gain60": "+20.4%",
+      "from_high": "-1.5%",
+      "above_ma20": "60%",
+      "vol_ud": "1.09"
+     },
+     {
+      "name": "豪迈科技",
+      "code": "002595",
+      "themes": [
+       "工业母机",
+       "海工装备"
+      ],
+      "sector": "机械设备",
+      "mainline": "",
+      "gain60": "+14.6%",
+      "from_high": "-1.3%",
+      "above_ma20": "52%",
+      "vol_ud": "2.30"
+     },
+     {
+      "name": "益丰药房",
+      "code": "603939",
+      "themes": [
+       "医药电商"
+      ],
+      "sector": "电商概念",
+      "mainline": "",
+      "gain60": "+25.5%",
+      "from_high": "-1.5%",
+      "above_ma20": "72%",
+      "vol_ud": "1.59"
+     },
+     {
+      "name": "森麒麟",
+      "code": "002984",
+      "themes": [
+       "工业互联网",
+       "飞行汽车(eVTOL)",
+       "无人机"
+      ],
+      "sector": "大飞机",
+      "mainline": "",
+      "gain60": "+13.3%",
+      "from_high": "-0.6%",
+      "above_ma20": "38%",
+      "vol_ud": "2.59"
+     },
+     {
+      "name": "盾安环境",
+      "code": "002011",
+      "themes": [
+       "液冷服务器",
+       "数据中心",
+       "汽车热管理",
+       "雄安新区",
+       "高铁",
+       "军工",
+       "冷链物流",
+       "空气能热泵",
+       "地热能",
+       "创投"
+      ],
+      "sector": "空气能热泵",
+      "mainline": "",
+      "gain60": "+0.9%",
+      "from_high": "-12.1%",
+      "above_ma20": "50%",
+      "vol_ud": "2.26"
+     }
+    ]
+   },
+   "放量上攻": {
+    "why": "涨时放量跌时缩量 × 短线上行 × 强度领先 · 涨时放量跌时缩量的吸筹形态",
+    "total": 336,
+    "rows": [
+     {
+      "name": "二六三",
+      "code": "002467",
+      "themes": [
+       "Web3.0",
+       "智慧政务",
+       "小米概念",
+       "虚拟现实",
+       "在线教育",
+       "物联网",
+       "区块链",
+       "云计算",
+       "网红经济",
+       "数据中心",
+       "虚拟数字人",
+       "数字经济"
+      ],
+      "sector": "Web3.0",
+      "mainline": "",
+      "gain60": "+40.4%",
+      "from_high": "+5.6%",
+      "above_ma20": "37%",
+      "vol_ud": "4.24"
+     },
+     {
+      "name": "铁流股份",
+      "code": "603926",
+      "themes": [
+       "农机"
+      ],
+      "sector": "新能源车",
+      "mainline": "🔥主线",
+      "gain60": "+47.1%",
+      "from_high": "+4.1%",
+      "above_ma20": "52%",
+      "vol_ud": "2.62"
+     },
+     {
+      "name": "康力源",
+      "code": "301287",
+      "themes": [
+       "物联网",
+       "跨境电商",
+       "体育产业",
+       "AIGC概念",
+       "养老概念",
+       "消费电子概念",
+       "AI智能体",
+       "DeepSeek概念",
+       "参股银行"
+      ],
+      "sector": "冰雪经济",
+      "mainline": "",
+      "gain60": "+35.5%",
+      "from_high": "-5.6%",
+      "above_ma20": "17%",
+      "vol_ud": "1.82"
+     },
+     {
+      "name": "地铁设计",
+      "code": "003013",
+      "themes": [
+       "地下管网",
+       "智慧城市",
+       "新型城镇化",
+       "乡村振兴",
+       "数字经济",
+       "数字孪生",
+       "物联网",
+       "雄安新区",
+       "数据中心",
+       "时空大数据",
+       "腾讯概念",
+       "无人机"
+      ],
+      "sector": "新型城镇化",
+      "mainline": "",
+      "gain60": "+42.7%",
+      "from_high": "+6.4%",
+      "above_ma20": "52%",
+      "vol_ud": "4.90"
+     },
+     {
+      "name": "模塑科技",
+      "code": "000700",
+      "themes": [
+       "华为汽车",
+       "特斯拉概念",
+       "民营医院",
+       "小米概念",
+       "小米汽车",
+       "智能医疗",
+       "参股银行"
+      ],
+      "sector": "机器人概念",
+      "mainline": "🔥主线",
+      "gain60": "+53.4%",
+      "from_high": "+0.7%",
+      "above_ma20": "73%",
+      "vol_ud": "1.51"
+     }
+    ]
+   }
+  },
+  "overseas": {
+   "亚太": {
+    "台湾加权": "+2.12%"
+   },
+   "美股": {
+    "道指": "-1.62%",
+    "标普": "-1.30%",
+    "纳综": "-0.87%"
+   },
+   "今日期指目前涨跌（18:32）": {
+    "纳指期": "+0.90%",
+    "标普期": "+0.52%",
+    "道指期": "+0.15%"
+   }
+  },
+  "external_macro": {
+   "as_of": "2026-12-16",
+   "items": [
+    {
+     "name": "费城半导体",
+     "pct": -0.52,
+     "value": 8840.1862,
+     "unit": "点",
+     "time": "09:16",
+     "date": "2026-12-16"
+    },
+    {
+     "name": "纽约黄金",
+     "pct": -1.74,
+     "value": 3672.951,
+     "unit": "美元/盎司",
+     "time": "18:32:14",
+     "date": "2026-12-16"
+    },
+    {
+     "name": "伦铜",
+     "pct": 0.15,
+     "value": 11618.98,
+     "unit": "美元/吨",
+     "time": "18:32:10",
+     "date": "2026-12-16"
+    },
+    {
+     "name": "纽约原油",
+     "pct": 0.95,
+     "value": 76.412,
+     "unit": "美元/桶",
+     "time": "18:32:16",
+     "date": "2026-12-16"
+    },
+    {
+     "name": "美元指数",
+     "pct": 0.42,
+     "value": 106.263,
+     "time": "18:32:13",
+     "date": "2026-12-16"
+    },
+    {
+     "name": "离岸人民币",
+     "pct": 0.18,
+     "value": 6.7177,
+     "time": "18:32:09"
+    }
+   ],
+   "missing": []
+  },
+  "next_day_base_rate": {
+   "basis": "收盘推演 · 自有算法历史回测 · 依据2026-12-16 → 2026-12-17 · 冰点期 · 连续≥2天 · 全部环境 · 有效11次",
+   "up_share_next_day": "63.6%",
+   "mean_next_day": "+0.30%",
+   "common_next_phase": "修复期",
+   "mean_degree_change": "+31.2°",
+   "next_phase_distribution": "修复期 10/11（90.9%） · 冰点期 1/11（9.1%）",
+   "phase_transition": {
+    "phase": "冰点期",
+    "next": {
+     "修复": "51%",
+     "升温": "2%",
+     "高潮": "13%",
+     "降温": "·",
+     "退潮": "5%",
+     "冰点": "27%"
+    }
+   },
+   "phase_duration": [
+    {
+     "phase": "修复期",
+     "spells": "197段",
+     "mean": "1.2天",
+     "longest": "3天",
+     "share": "22%"
+    },
+    {
+     "phase": "升温期",
+     "spells": "76段",
+     "mean": "1.1天",
+     "longest": "4天",
+     "share": "8%"
+    },
+    {
+     "phase": "高潮期",
+     "spells": "99段",
+     "mean": "1.6天",
+     "longest": "8天",
+     "share": "15%"
+    },
+    {
+     "phase": "降温期",
+     "spells": "85段",
+     "mean": "1.2天",
+     "longest": "4天",
+     "share": "10%"
+    },
+    {
+     "phase": "退潮期",
+     "spells": "169段",
+     "mean": "1.4天",
+     "longest": "6天",
+     "share": "24%"
+    },
+    {
+     "phase": "冰点期",
+     "spells": "127段",
+     "mean": "1.4天",
+     "longest": "7天",
+     "share": "17%"
+    }
+   ],
+   "relay_promotion": [
+    {
+     "path": "首板 → 2板（1进2）",
+     "samples": "13816 / 82381",
+     "rate": "16.8%"
+    },
+    {
+     "path": "2板 → 3板（2进3）",
+     "samples": "4666 / 13957",
+     "rate": "33.4%"
+    },
+    {
+     "path": "3板 → 4板（3进4）",
+     "samples": "2148 / 4678",
+     "rate": "45.9%"
+    },
+    {
+     "path": "4板及以上 → 更高",
+     "samples": "2197 / 4363",
+     "rate": "50.4%"
+    }
+   ],
+   "relay_by_phase": [
+    {
+     "phase": "修复期",
+     "next_1to2": "15.5% (1636/10564)",
+     "next_2to3": "35.8% (501/1400)"
+    },
+    {
+     "phase": "升温期",
+     "next_1to2": "16.4% (777/4746)",
+     "next_2to3": "32.9% (245/744)"
+    },
+    {
+     "phase": "高潮期",
+     "next_1to2": "18.5% (2579/13911)",
+     "next_2to3": "31.2% (804/2579)"
+    },
+    {
+     "phase": "降温期",
+     "next_1to2": "17.1% (778/4540)",
+     "next_2to3": "36.6% (367/1004)"
+    },
+    {
+     "phase": "退潮期",
+     "next_1to2": "16.9% (1426/8438)",
+     "next_2to3": "31.2% (477/1530)"
+    },
+    {
+     "phase": "冰点期",
+     "next_1to2": "18.7% (886/4743)",
+     "next_2to3": "35.3% (324/918)"
+    }
+   ]
+  },
+  "lhb": {
+   "header": "净买额前 15",
+   "items": [
+    {
+     "name": "青山纸业",
+     "sector": "",
+     "theme": "",
+     "themes": [
+      "数据中心",
+      "乡村振兴",
+      "创投"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "数据中心(AIDC)",
+      "乡村振兴",
+      "创投",
+      "共封装光学(CPO)",
+      "海峡两岸",
+      "5G"
+     ],
+     "why": "2025年半年报，公司光电子产业深化自有品牌市场布局， 加大",
+     "chg": "+10.06%",
+     "net": "+2.23 亿",
+     "reason": "有价格涨跌幅限制的日收盘价格涨幅偏离值达到7%的前五只证券",
+     "seat": "沪股通专用"
+    },
+    {
+     "name": "凡拓数创",
+     "sector": "",
+     "theme": "",
+     "themes": [
+      "空间计算",
+      "虚拟数字人",
+      "数字经济",
+      "智慧城市",
+      "数字孪生",
+      "虚拟现实",
+      "ChatGPT概念",
+      "百度概念",
+      "AIGC概念",
+      "地下管网",
+      "物联网",
+      "车联网(车路云)"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "空间计算",
+      "虚拟数字人",
+      "数字经济",
+      "智慧城市",
+      "数字孪生",
+      "虚拟现实"
+     ],
+     "why": "根据2024年4月2日互动易：空间计算为AR、VR、MR技术",
+     "chg": "-9.88%",
+     "net": "+1.83 亿",
+     "reason": "日换手率达到30%的前5只证券",
+     "seat": "机构专用"
+    },
+    {
+     "name": "维宏股份",
+     "sector": "玻璃基板",
+     "theme": "机器人概念",
+     "themes": [
+      "机器视觉",
+      "新型工业化",
+      "工业互联网",
+      "工业母机",
+      "信创",
+      "物联网",
+      "高端装备",
+      "玻璃基板"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "机器视觉",
+      "新型工业化",
+      "工业互联网",
+      "工业母机",
+      "信创",
+      "物联网"
+     ],
+     "why": "公司官网：维宏股份机器视觉系统可大大提高生产效率和自动化程度",
+     "chg": "+20.00%",
+     "net": "+1.27 亿",
+     "reason": "日涨幅达到15%的前5只证券",
+     "seat": "机构专用"
+    },
+    {
+     "name": "二六三",
+     "sector": "Web3.0",
+     "theme": "",
+     "themes": [
+      "Web3.0",
+      "智慧政务",
+      "小米概念",
+      "虚拟现实",
+      "在线教育",
+      "物联网",
+      "区块链",
+      "云计算",
+      "网红经济",
+      "数据中心",
+      "虚拟数字人",
+      "数字经济"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "Web3.0",
+      "智慧政务",
+      "小米概念",
+      "虚拟现实",
+      "在线教育",
+      "物联网"
+     ],
+     "why": "2022年10月21日公司互动表示：263云通信基于Web3",
+     "chg": "+10.08%",
+     "net": "+1.56 亿",
+     "reason": "连续三个交易日内，涨幅偏离值累计达到20%的证券",
+     "seat": "深股通专用"
+    },
+    {
+     "name": "浙大网新",
+     "sector": "",
+     "theme": "",
+     "themes": [
+      "云计算",
+      "区块链",
+      "华为鲲鹏",
+      "智慧城市",
+      "数据中心",
+      "虚拟电厂",
+      "信创",
+      "在线教育",
+      "智慧政务",
+      "ChatGPT概念",
+      "东数西算",
+      "数据安全"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "云计算",
+      "区块链",
+      "华为鲲鹏",
+      "智慧城市",
+      "数据中心(AIDC)",
+      "虚拟电厂"
+     ],
+     "why": "公司的主营业务是提供算网融合服务、模型服务、IDC托管服务、",
+     "chg": "+1.31%",
+     "net": "+1.57 亿",
+     "reason": "有价格涨跌幅限制的日价格振幅达到15%的前五只证券",
+     "seat": "民生证券股份有限公司慈溪影清路证券营业部"
+    },
+    {
+     "name": "卡莱特",
+     "sector": "机器视觉",
+     "theme": "机器人概念",
+     "themes": [
+      "芯片概念",
+      "虚拟现实",
+      "机器视觉",
+      "东数西算"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "芯片概念",
+      "虚拟现实",
+      "机器视觉",
+      "东数西算(算力)",
+      "MicroLED概念",
+      "华为昇腾"
+     ],
+     "why": "2023年年度报告：Colorlight Vivid M10",
+     "chg": "+19.99%",
+     "net": "+9633 万",
+     "reason": "日涨幅达到15%的前5只证券",
+     "seat": "深股通专用"
+    },
+    {
+     "name": "铁流股份",
+     "sector": "新能源车",
+     "theme": "机器人概念",
+     "themes": [
+      "农机"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "农机",
+      "长安汽车概念",
+      "机器人概念",
+      "新能源汽车",
+      "燃料电池"
+     ],
+     "why": "2023年3月20日互动易：公司2017年成立农机事业部，开",
+     "chg": "+10.00%",
+     "net": "+7206 万",
+     "reason": "非S证券连续三个交易日内收盘价格涨幅偏离值累计达到20%的证券",
+     "seat": "机构专用"
+    },
+    {
+     "name": "雷赛智能",
+     "sector": "",
+     "theme": "机器人概念",
+     "themes": [
+      "机器视觉",
+      "新型工业化",
+      "小米概念",
+      "高端装备",
+      "芯片概念"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "机器视觉",
+      "新型工业化",
+      "小米概念",
+      "高端装备",
+      "芯片概念",
+      "人形机器人"
+     ],
+     "why": "根据2026年4月23日公告：针对运动控制系统未来网络化、",
+     "chg": "+10.00%",
+     "net": "+1.98 亿",
+     "reason": "日涨幅偏离值达到7%的前5只证券",
+     "seat": "深股通专用"
+    },
+    {
+     "name": "天奇股份",
+     "sector": "",
+     "theme": "物理AI",
+     "themes": [
+      "新型工业化",
+      "金属回收",
+      "锂电池概念",
+      "动力电池回收",
+      "垃圾分类",
+      "金属钴",
+      "小金属概念",
+      "金属镍",
+      "特斯拉概念",
+      "车联网(车路云)",
+      "腾讯概念",
+      "工业互联网"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "新型工业化",
+      "金属回收",
+      "锂电池概念",
+      "动力电池回收",
+      "垃圾分类",
+      "金属钴"
+     ],
+     "why": "公司官网：智能装备产业为公司的立业之本，涵盖汽车智能装备、智",
+     "chg": "+9.97%",
+     "net": "+6485 万",
+     "reason": "日涨幅偏离值达到7%的前5只证券",
+     "seat": "深股通专用"
+    },
+    {
+     "name": "兆威机电",
+     "sector": "人形机器人",
+     "theme": "机器人概念",
+     "themes": [
+      "减速器",
+      "新型工业化",
+      "小米概念",
+      "华为汽车",
+      "充电桩",
+      "医疗器械概念",
+      "汽车电子"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "减速器",
+      "新型工业化",
+      "小米概念",
+      "华为汽车",
+      "充电桩",
+      "医疗器械概念"
+     ],
+     "why": "2023年5月21日公司互动：公司减速器产品主要为精密行星减",
+     "chg": "+10.00%",
+     "net": "+2.69 亿",
+     "reason": "连续三个交易日内，涨幅偏离值累计达到20%的证券",
+     "seat": "深股通专用"
+    },
+    {
+     "name": "海洋王",
+     "sector": "",
+     "theme": "",
+     "themes": [
+      "军工",
+      "无人机",
+      "新型城镇化",
+      "物联网",
+      "智慧城市",
+      "智慧灯杆"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "军工",
+      "无人机",
+      "新型城镇化",
+      "物联网",
+      "智慧城市",
+      "智慧灯杆"
+     ],
+     "why": "2026年5月15日公告：军工相关业务因涉及保密要求，具体信",
+     "chg": "+2.68%",
+     "net": "+5820 万",
+     "reason": "日振幅值达到15%的前5只证券",
+     "seat": "国泰海通证券股份有限公司宁波和济街证券营业部"
+    },
+    {
+     "name": "金开新能",
+     "sector": "",
+     "theme": "",
+     "themes": [
+      "碳交易",
+      "绿色电力",
+      "天津自贸区",
+      "东数西算",
+      "算力租赁",
+      "智慧城市",
+      "DeepSeek概念",
+      "煤化工概念",
+      "数字经济"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "碳交易",
+      "绿色电力",
+      "天津自贸区",
+      "东数西算(算力)",
+      "算力租赁",
+      "智慧城市"
+     ],
+     "why": "根据2024年半年报，报告期内，公司成功发行天津市属企业首单",
+     "chg": "+6.73%",
+     "net": "+5976 万",
+     "reason": "有价格涨跌幅限制的日价格振幅达到15%的前五只证券",
+     "seat": "高盛(中国)证券有限责任公司上海浦东新区世纪大道证券营业部"
+    },
+    {
+     "name": "峨眉山A",
+     "sector": "",
+     "theme": "",
+     "themes": [
+      "啤酒概念",
+      "旅游概念",
+      "智慧政务",
+      "体育产业",
+      "成渝特区"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "啤酒概念",
+      "旅游概念",
+      "智慧政务",
+      "体育产业",
+      "成渝特区",
+      "冰雪产业"
+     ],
+     "why": "2025年2月19日全资子公司峨眉雪芽茶业微信公众号，“峨眉",
+     "chg": "-9.99%",
+     "net": "+4228 万",
+     "reason": "日跌幅偏离值达到7%的前5只证券",
+     "seat": "深股通专用"
+    },
+    {
+     "name": "双环传动",
+     "sector": "",
+     "theme": "机器人概念",
+     "themes": [
+      "减速器",
+      "高端装备",
+      "高铁",
+      "智能家居",
+      "绿色电力",
+      "创投"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "减速器",
+      "高端装备",
+      "高铁",
+      "智能家居",
+      "绿色电力",
+      "创投"
+     ],
+     "why": "浙江双环传动机械股份有限公司的主营业务是机械传动齿轮及其相关",
+     "chg": "+10.01%",
+     "net": "+1.64 亿",
+     "reason": "日涨幅偏离值达到7%的前5只证券",
+     "seat": "深股通专用"
+    },
+    {
+     "name": "千里科技",
+     "sector": "",
+     "theme": "物理AI",
+     "themes": [
+      "两轮车",
+      "百度概念",
+      "换电概念",
+      "车联网(车路云)",
+      "参股银行"
+     ],
+     "today_themes": [],
+     "concepts": [
+      "两轮车",
+      "百度概念",
+      "换电概念",
+      "车联网(车路协同)",
+      "参股银行",
+      "无人驾驶"
+     ],
+     "why": "公司主要从事新能源换电汽车、摩托车整车、摩托车发动机、通用汽",
+     "chg": "+10.06%",
+     "net": "+3275 万",
+     "reason": "有价格涨跌幅限制的日收盘价格涨幅偏离值达到7%的前五只证券",
+     "seat": "国泰海通证券股份有限公司北京安贞门证券营业部"
+    }
+   ]
+  },
+  "third_party_review": "1. 情绪与资金归因：今日定版冰点期5.0°，与昨日持平，尚未出现情绪温度回升。近六日情绪先由降温期39.0°升至46.0°，随后降至37.0°，最近两日均为冰点期5.0°，期间主线多次轮换。今日涨停32家、跌停25家，上涨1513家、下跌3944家，炸板率39.6%，昨涨停今表现0.6%，整体情绪仍弱。榜单显示，常山北明有多路席位大额卖出，也有国新北京分买入；浙大网新虽有杭州五星路卖出9220万，龙虎榜合计仍净买入1.57亿。雷赛智能、兆威机电、铁流股份分别净买入1.98亿、1.57亿、7206万，但不足以据此判断整体资金流向。机器人概念以9家涨停居首，仍是当日主线；物理AI、锂电池各3家涨停，不能据此认定全面回暖。\n\n2. 重点游资动向：按已披露买入额，国新北京分约3.70亿居所列席位首位，买入兆威机电、二六三、常山北明等多只个股。量化打板买入雷赛智能5250万、铁流股份3040万，思明南路买入雷赛智能6022万，显示相关个股有多路席位参与。章盟主、作手新一、桑田路合计卖出常山北明约3.01亿，该金额为上述席位卖出额合计。二六三获国新北京分买入8116万、国泰海通上分买入6389万，同时华鑫瑞平路卖出8663万，披露席位买卖并存。",
+  "catalysts": [
+   {
+    "time": "10:09",
+    "text": "【中央经济工作会议举行引发台湾各界高度关注 国台办回应】国务院台办举行例行新闻发布会。有记者问：中央经济工作会议12月9日至10日在北京举行，岛内舆论、台湾各界高度关注。请问国务院台办将如何贯彻落实中央经济工作会议部署，支持台湾同胞在大陆发展，深化两岸经济交流合作、融合发展？发言人陈斌华表示，国务院台办将把学习好、贯彻好中央经济工作会议精神，作为当前和今后一个时期一项重大政治任务。积极向广大台商、台胞宣介中央经济工作会议精神，帮助台商、台胞认识大陆经济长期向好的基本面没有改变，了解中央对明年经济工作的决策部署，稳定预期，提振信心，把握机遇，扎根发展。陈斌华指出，我们由衷希望广大台商、台胞看清发展大势，坚定发展信心，把握发展机遇，积极融入新发展格局，参与高质量发展，共同书写两岸经济合作、融合发展新篇，共同壮大中华民族经济。",
+    "boards": []
+   },
+   {
+    "time": "10:15",
+    "text": "【厦门翔安机场即将投入运营 国台办：增进金门民众利益福祉的好事】国务院台办举行例行新闻发布会，有记者问：据报道，厦门翔安机场计划于2027年1月21日零时起投入运营，届时厦门高崎机场将同步关闭。请问对此有何评论？这对加强厦门与金门交流往来、促进共同发展将如何发挥作用？发言人陈斌华表示，翔安机场通航后将进一步造福厦金两地，便利民众出行，促进地区发展，是增进金门民众利益福祉的好事。我们积极回应金门民众期盼，支持金门共用翔安机场，为金门民众带来利好。翔安机场已预留金门专用航站楼用地，厦金大桥也预留了金门跨海通道接口。一个机场、两地共用的厦金合作共建共用基础设施新模式即将开启。",
+    "boards": []
+   },
+   {
+    "time": "10:24",
+    "text": "【国台办：“台独”分裂势力胆敢铤而走险 必将予以迎头痛击】国务院台办举行例行新闻发布会，有记者就赖清德相关言论提问。对此，发言人陈斌华表示，“台独”与台海和平水火不容。赖清德当局顽固坚持“台独”分裂立场，其一意孤行，只会将台湾带向兵凶战危的险境，给台湾人民带来深重灾难。确保国家主权和领土完整是国家的核心利益，是一条不可逾越的红线。如果“台独”分裂势力胆敢铤而走险，触碰红线，我们必将采取断然措施予以迎头痛击。",
+    "boards": []
+   },
+   {
+    "time": "10:25",
+    "text": "【国台办介绍2026两岸企业家峰会年会成果：助力台企把握“十五五”机遇 融入新发展格局】国务院台办举行例行新闻发布会，有记者问，近日，2026两岸企业家峰会年会在厦门举办。请介绍年会取得哪些成果，下一步如何进一步发挥峰会作用，深化两岸交流合作，促进共同发展？发言人陈斌华表示，12月8日到9日，2026两岸企业家峰会年会在厦门举办。本次年会是“十五五”开局之年召开的一次两岸企业界交流合作盛会，以“共进产业数智化、塑造成长新动能”为主题，两岸800多位企业家，工商界人士和专家学者与会，围绕产业数智化转型，新质生产力，培育产业链、供应链协同等议题展开热烈讨论，展现两岸经济融合发展的蓬勃活力和广阔前景。年会的成功举办，对台商台企把握“十五五”发展机遇，加快融入新发展格局，参与高质量发展，深化两岸产供链融合发展具有重要意义。峰会双方表示，将以本次年会为新的起点，进一步发挥桥梁纽带作用，立足产业合作载体，积极举办两岸产业交流对接活动，助力台企把握“十五五”机遇，融入新发展格局，推动两岸企业家把握大势，携手共进，在壮大中华民族经济的征程中共创辉煌。",
+    "boards": []
+   },
+   {
+    "time": "10:28",
+    "text": "【“通”字当选为2026年海峡两岸年度汉字 国台办：抒发了两岸同胞的共同心声】国务院台办举行例行新闻发布会，有记者问：近日，2026海峡两岸年度汉字在台北揭晓，“通”字当选为2026年海峡两岸年度汉字。本次活动海内外网友踊跃参与，总投票数超过1977万人次。对此有何评论？发言人陈斌华表示，一个“通”字抒发了两岸同胞要和平、要发展、要交流、要合作的共同心声，承载着两岸同胞希望加强交通往来、沟通往来，增进相互了解，实现互利共荣的美好愿望。陈斌华强调，不管遭遇多少干扰阻挠，两岸同胞交流合作不能停、不能断、不能少。",
+    "boards": []
+   },
+   {
+    "time": "10:32",
+    "text": "【国台办回应台陆委会涉两岸关系言论：有关说法偷换概念、混淆是非、自欺欺人】国务院台办举行例行新闻发布会，有记者问，台陆委会主委邱垂正近日受访称，民进党当局的两岸政策以“维持现状”为主，现阶段根本没有“台独”的问题。请问对此有何评论？发言人陈斌华表示，有关说法完全是偷换概念，混淆是非，自欺欺人，是民进党当局妄图欺骗台湾民众，误导国际社会的伎俩。他们嘴上说没有“台独”问题，实际上却顽固抱守“台独”党纲，一再散布“台独”分裂谬论，试图通过各种方式借壳上市，搞变相“台独”。世界上只有一个中国，台湾是中国的一部分，这是真正的台海现状。搞“台独”就是在破坏台海现状，就是在给台湾生乱引战，就是在违背台湾同胞过安稳生活的愿望，实现祖国完全统一是全体中华儿女的共同心愿，是大义所在、民心所向，是不可阻挡的历史大势。如果民进党当局认为没有“台独”问题，就应该立即废弃“台独”党纲，停止“台独”分裂活动，承认两岸同属一个国家一个民族，多做有利于台海和平稳定、有利于台湾和平安宁的好事。",
+    "boards": []
+   },
+   {
+    "time": "10:55",
+    "text": "【国台办：支持包括两岸城市交流在内各领域交流合作】12月16日，国务院台办举行例行新闻发布会，有记者就上海台北城市论坛今天在台北举行相关问题提问。对此，发言人陈斌华表示，要和平、要发展、要交流、要合作，是两岸同胞的共同愿望，也是台湾社会的主流民意。“双城论坛”是上海市与台北市之间重要的机制化交流平台，为促进两地各领域交流合作发挥了积极的作用。我们一贯支持包括两岸城市交流在内各领域交流合作，希望通过多走动、多交流，不断增进两岸同胞利益福祉，促进两岸同胞心灵契合，共同维护两岸台海和平稳定，共同守护中华民族共同家园。（央视新闻）",
+    "boards": []
+   },
+   {
+    "time": "10:58",
+    "text": "【南非海关系统将台湾地区标注为中国台湾 国台办：对有关国家的做法表示赞赏】国务院台办举行例行新闻发布会，有记者问，我们注意到，南非在线海关申报新制以及电子旅行授权系统将台湾地区标注为“中国台湾”，台外事部门负责人林佳龙称，不接受任何矮化台湾“主权地位”行为，国台办对此有何评论？发言人陈斌华表示，世界上只有一个中国，台湾是中国的一部分，不存在所谓“主权”。我们对有关国家的做法表示赞赏。事实再次表明，一个中国原则是国际关系基本准则和国际社会普遍共识，“台独”分裂没有国际生存空间，妄图挑战国际社会坚持一中原则的基本格局只会自取其辱。",
+    "boards": []
+   }
+  ],
+  "prior_watch": {
+   "source_date": "2026-12-15",
+   "watch": [
+    {
+     "kind": "观察点",
+     "if": "若明日成交额维持在1.6万亿以上且涨跌比高于50%",
+     "then": "则确认增量资金入场，主线扩散有效",
+     "metric": "成交额"
+    },
+    {
+     "kind": "观察点",
+     "if": "若机器人概念板块资金继续净流出且涨停家数低于5只",
+     "then": "则题材切换至芯片或数字经济得到确认",
+     "metric": "板块资金"
+    }
+   ],
+   "morning": {
+    "window": "09:45",
+    "sealed": 16,
+    "broken": 6,
+    "max_board": 4,
+    "top_boards": [
+     {
+      "name": "大连热电",
+      "boards": 4
+     },
+     {
+      "name": "首开股份",
+      "boards": 3
+     },
+     {
+      "name": "广宇集团",
+      "boards": 2
+     },
+     {
+      "name": "华之杰",
+      "boards": 2
+     },
+     {
+      "name": "兆威机电",
+      "boards": 2
+     }
+    ]
+   },
+   "close": {
+    "limit_up": 32,
+    "limit_down": 25,
+    "lianban": 5,
+    "max_board": 3,
+    "seal_rate_pct": 60.4,
+    "adv": 1513,
+    "dec": 3944,
+    "turnover_yi": null,
+    "turnover_vs_ma20_x": null
+   }
+  },
+  "morning_today": {
+   "date": "2026-12-16",
+   "reported": 5,
+   "overnight": {
+    "close_date": "12-15",
+    "indices": [
+     {
+      "name": "费城半导体",
+      "pct": -0.52
+     },
+     {
+      "name": "A50期指",
+      "pct": -0.3713066835203034
+     },
+     {
+      "name": "纳指100",
+      "pct": "-0.86%"
+     },
+     {
+      "name": "纳斯达克",
+      "pct": "-0.87%"
+     },
+     {
+      "name": "道琼斯",
+      "pct": "-1.62%"
+     },
+     {
+      "name": "标普500",
+      "pct": "-1.30%"
+     }
+    ],
+    "macro_line": "外部因子：费城半导体 -0.52% · 美债10年 4.831% -0.8bp · 纽约黄金 -0.90% · 伦铜 -0.18% · 纽约原油 +0.38% · 美元指数 +0.01% · 离岸人民币 +0.06%（2026-12-16）",
+    "macro_map": "",
+    "event_note": "印尼拟收紧镍矿和煤炭配额；美国2年期与10年期国债利差降至约10个基点，另一利差已倒挂。",
+    "holiday": {}
+   },
+   "opening": {
+    "sealed_open": 16,
+    "broken_open": 6,
+    "max_board": 4,
+    "top_boards": [
+     {
+      "name": "大连热电",
+      "boards": 4
+     },
+     {
+      "name": "首开股份",
+      "boards": 3
+     },
+     {
+      "name": "广宇集团",
+      "boards": 2
+     },
+     {
+      "name": "华之杰",
+      "boards": 2
+     },
+     {
+      "name": "兆威机电",
+      "boards": 2
+     }
+    ]
+   },
+   "close": {
+    "limit_up": 32,
+    "max_board": 3,
+    "lianban": 5,
+    "opening_kept": [
+     "首开股份",
+     "广宇集团",
+     "兆威机电"
+    ],
+    "top_themes": [
+     {
+      "name": "机器人概念",
+      "count": 9
+     },
+     {
+      "name": "物理AI",
+      "count": 3
+     },
+     {
+      "name": "锂电池",
+      "count": 3
+     },
+     {
+      "name": "光模块",
+      "count": 2
+     }
+    ]
+   },
+   "hits": []
+  }
+ },
+ "headline": "冰点期延续，结构分化中孕育修复",
+ "sections": [
+  {
+   "h": "盘面总结",
+   "p": "今日为冰点期延续，指数呈现结构性分化：创业板涨1.29%而上证跌0.15%，科创50平盘。宽度指标显示涨跌比27.7%，较前一日下降12个百分点，处于60日中性区间下沿。矛盾信号在于：尽管跌停家数减少6只至25只，但新低家数激增至58只，创近60日新高，表明抛压并未真正缓解，仅是从恐慌性杀跌转为阴跌磨底。"
+  },
+  {
+   "h": "重点信号",
+   "p": "1. 量能背离：成交额1.40万亿，虽较前日微增3.7%，但仍低于20日均值13.8%，处于近60日10%分位的极低水平，缩量特征显著。\n2. 高度压缩：最高板降至3板，连板家数仅5家，较前日减少1家，接力赚钱效应极弱，昨日涨停今日平均收益仅0.6%。\n3. 结构撕裂：机器人概念以9家涨停维持主线地位，但物理AI、光通信等新题材首板集中，显示资金在旧主线收缩时尝试新方向突围。"
+  },
+  {
+   "h": "盘面变动归因",
+   "p": "消息面缺乏直接驱动个股的强催化，国台办发布会内容对当日板块无实质影响。资金面显示明显分歧：电子器件、机械行业净流入居前，与机器人、物理AI涨停同向；金融参股、纺织行业大幅净流出。机器人概念虽涨停家数领先，但较前日减少4家，呈现“量缩价稳”的存量博弈特征，而非增量资金推动的主升浪。"
+  },
+  {
+   "h": "趋势展望",
+   "p": "第三方基准率显示冰点期次日转修复概率高达90.9%，同意这一统计倾向。但鉴于当前连板高度仅3板且晋级率低，修复力度可能有限。观察点一：若明日成交额突破1.5万亿且涨跌比回升至40%以上，则确认情绪触底反弹；否则，市场将继续在低位震荡，等待新的主线确立。"
+  }
+ ],
+ "risk": "若明日成交额无法回升至1.5万亿以上且涨跌比持续低于30%，则市场情绪可能进一步探底。高位连板股如大连热电断板风险加剧，需警惕资金退潮引发的连锁反应。",
+ "watch": [
+  {
+   "kind": "观察点",
+   "if": "若明日成交额维持在1.6万亿以上且涨跌比高于50%",
+   "then": "则确认增量资金入场，主线扩散有效",
+   "metric": "成交额"
+  },
+  {
+   "kind": "观察点",
+   "if": "若机器人概念板块资金继续净流出且涨停家数低于5只",
+   "then": "则题材切换至芯片或数字经济得到确认",
+   "metric": "板块资金"
+  }
+ ],
+ "review": []
+}

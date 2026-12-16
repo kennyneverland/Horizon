@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-16",
+  "generated_at": "2026-12-16T10:34:27",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "造纸",
+      "电机",
+      "能源金属",
+      "电子身份证",
+      "金属镍",
+      "EDR概念",
+      "机器人概念",
+      "锂电池"
+    ],
+    "news_counts": {
+      "造纸": 8,
+      "电机": 10,
+      "能源金属": 5,
+      "电子身份证": 4,
+      "金属镍": 0,
+      "EDR概念": 2,
+      "机器人概念": 40,
+      "锂电池": 10
+    },
+    "search_counts": {
+      "造纸": 8,
+      "电机": 10,
+      "能源金属": 5,
+      "电子身份证": 4,
+      "金属镍": 0,
+      "EDR概念": 2,
+      "机器人概念": 0,
+      "锂电池": 10
+    }
+  },
+  "themes": [
+    {
+      "name": "造纸",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 6,
+          "why": "年末集中提价潮，直接利好行业盈利",
+          "title": "造纸行业年末迎集中提价潮",
+          "date": "2026-12-09",
+          "source": "东财搜索/证券时报网",
+          "url": "https://finance.eastmoney.com/a/202612093950506252.html"
+        },
+        {
+          "idx": 7,
+          "why": "提价潮叠加龙头马太效应显现",
+          "title": "造纸行业年末迎集中提价潮，龙头马太效应持续显现丨盘中雷达",
+          "date": "2026-12-09",
+          "source": "东财搜索/21世纪经济报道",
+          "url": "https://finance.eastmoney.com/a/202612093951006852.html"
+        }
+      ],
+      "reason": "行业迎年末集中提价潮，基本面改善驱动上涨"
+    },
+    {
+      "name": "电机",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻多为IPO、回购或盘面播报，无明确催化事件"
+    },
+    {
+      "name": "能源金属",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 21,
+          "why": "碳酸锂期货大涨超5%，带动板块情绪",
+          "title": "期货午评：能源金属大涨！多晶硅涨超7%，碳酸锂涨超5%",
+          "date": "2026-12-16",
+          "source": "东财搜索/每日经济新闻",
+          "url": "https://futures.eastmoney.com/a/202612163956810482.html"
+        }
+      ],
+      "reason": "上游原材料期货价格大幅上涨形成共振"
+    },
+    {
+      "name": "电子身份证",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有资金流向和涨跌统计，无实质政策或事件驱动"
+    },
+    {
+      "name": "金属镍",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻池为空，无法找到解释上涨的事件"
+    },
+    {
+      "name": "EDR概念",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有资金流向数据，无订单或政策等实质催化"
+    },
+    {
+      "name": "机器人概念",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 65,
+          "why": "GPT-6.3发布催化具身智能竞争加速",
+          "title": "人形机器人板块再掀涨停潮！GPT-6.3 Astra催化，具身智能竞争进入执行层 - 财联社",
+          "date": "2026-12-16",
+          "source": "google_news/财联社",
+          "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9tWENVYkQ2bzZhRkd3RDRFZG55VXZ6VVpOenF2OUJoX0twb0NDbGdZUEVBTXBPMi1SLVR5OW1PMHBRRjNyejYySQ?oc=5"
+        },
+        {
+          "idx": 61,
+          "why": "CES 2027展区扩容，三星LG等将亮相",
+          "title": "物理AI站上主舞台！CES 2027机器人展区扩容 三星、LG、宇树、智元将亮相 - 财联社",
+          "date": "2026-12-15",
+          "source": "google_news/财联社",
+          "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTFByV2t3cXdmOHltMkJnM0VpZTROaEFtbnlSXzdOSF83LUxlYmtjdFFZUlBKTWtTM3l1bVRrb0M1V2F1Um5uM3pFeQ?oc=5"
+        },
+        {
+          "idx": 48,
+          "why": "Anthropic布局人形机器人，应用落地预期增强",
+          "title": "Anthropic悄然布局人形机器人 通用大模型或推动机器人应用加速落地 - 财联社",
+          "date": "2026-12-12",
+          "source": "google_news/财联社",
+          "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE5fUWcwamdHc1VVSkFMd1k2aEV4R0ZFNlhrYU9ubEVzd3dZa2JGNGFOZUZFSmFLZnFoY1RhME1iXzdYaUdkUzhIeg?oc=5"
+        }
+      ],
+      "reason": "海外AI巨头动作及展会预期共同催化板块热度"
+    },
+    {
+      "name": "锂电池",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 71,
+          "why": "固态电池国标启动会召开，规范助推商业化",
+          "title": "固态锂电池安全技术规范国标启动会召开，欣旺达动力：暂未深入讨论具体指标",
+          "date": "2026-12-14",
+          "source": "东财搜索/时代财经",
+          "url": "https://finance.eastmoney.com/a/202612143954761619.html"
+        },
+        {
+          "idx": 76,
+          "why": "宁德时代钠电储能系统批量下线，产能落地",
+          "title": "宁德时代钠电储能系统批量下线 固态锂电池安全技术规范国标启动会召开",
+          "date": "2026-12-11",
+          "source": "东财搜索/界面新闻",
+          "url": "https://finance.eastmoney.com/a/202612113952987046.html"
+        }
+      ],
+      "reason": "固态电池国标启动及头部企业新品下线提振信心"
+    }
+  ],
+  "rejected": []
+}

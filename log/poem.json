@@ -409,5 +409,76 @@
     "poem_by": "陆游（宋）"
    }
   ]
+ },
+ {
+  "date": "2026-12-16",
+  "at": "2026-12-16 18:35:50",
+  "banned": [
+   "《次北固山下》",
+   "《游山西村》",
+   "《登高》",
+   "《白雪歌送武判官归京》",
+   "《行路难》",
+   "《酬乐天扬州初逢席上见赠》",
+   "《雁门太守行》"
+  ],
+  "trace": [
+   {
+    "attempt": "first",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "沉舟侧畔千帆过，病树前头万木春",
+    "poem_from": "《酬乐天扬州初逢席上见赠》",
+    "poem_by": "刘禹锡（唐）"
+   },
+   {
+    "attempt": "banned-retry",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "山重水复疑无路，柳暗花明又一村",
+    "poem_from": "《游山西村》",
+    "poem_by": "陆游（宋）"
+   },
+   {
+    "attempt": "swap-retry-1",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "黑云压城城欲摧，甲光向日金鳞开",
+    "poem_from": "《雁门太守行》",
+    "poem_by": "李贺（唐）"
+   },
+   {
+    "attempt": "swap-retry-2",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "欲渡黄河冰塞川，将登太行雪满山",
+    "poem_from": "《行路难》",
+    "poem_by": "李白（唐）"
+   },
+   {
+    "attempt": "swap-retry-3",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "黑云压城城欲摧，甲光向日金鳞开。",
+    "poem_from": "《雁门太守行》",
+    "poem_by": "李贺（唐）"
+   },
+   {
+    "attempt": "fallback",
+    "verdict": "used",
+    "source": "fallback",
+    "poem": "人生自古谁无死？留取丹心照汗青。",
+    "poem_from": "《过零丁洋》",
+    "poem_by": "文天祥（宋）"
+   },
+   {
+    "attempt": "final",
+    "verdict": "printed",
+    "source": "fallback",
+    "poem": "人生自古谁无死？留取丹心照汗青。",
+    "poem_from": "《过零丁洋》",
+    "poem_by": "文天祥（宋）"
+   }
+  ]
  }
 ]
