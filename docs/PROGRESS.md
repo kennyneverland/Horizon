@@ -6483,3 +6483,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - `tests/test_board_flow_1216.py` 6 项通过；相关回归 40 项通过；全量 1825 通过 / 1 项已知 Windows 偶发失败（单独重跑通过）。
 - 12-16 13:05 实测 `fetch_board_flow()`：`2026-12-16 13:05 intraday`，行业 31、概念 120，`missing_fields=['tail_delta','limit_up']`。
 - 待 12-16 18:30 晚报首跑核对页面两段标题、`board_flow` 落盘行数/来源/状态与兜底日志；待 12-17 核对 CI 中 `thsdk` 是否装成功。
+
+### 决定（12-16 下午）：10 个交易日后取消 flow_trend，不做合并
+
+- 用户质疑「合并」的必要性，结论：取消更合理。`flow_trend` 是 today.html 前 8 名单的窄样本，board_flow 全量 151 个且每日落盘当日 net，攒满 10 个交易日后可完全接管；保留 flow_trend 字段壳装 board_flow 数据会让名字与来源不一致，违反单一真相源。
+- 上轮说的「合并」只是保守过渡说法（board_flow 历史从 0 开始、下游 3 处引用），不是数据上需要并存。
+- 取消改动面（已核对）：`_flow_trend`/`_load_flow_history`、`build_model_input["flow_trend"]`、`SUMMARY_PROMPT` 中 flow_trend 口径说明、`tests/test_flow_trend.py`；`board_theme_map` 现以 `flow_trend["boards"]` 的板块名做「today.html 板块名→连板网题材」对照，取消后改为直接读当天 `board_in/board_out` 名单，功能保留。
+- 待定：若仍要「连续几天同向/净额加速」，在 `board_flow` 内用每日落盘的当日 net 同源派生 streak/net_accel；否则模型只看 3/5/10 日累计。执行时点：12-30 后（攒满 10 个交易日），先核对 source 稳定性与逐日 net 完整性。
