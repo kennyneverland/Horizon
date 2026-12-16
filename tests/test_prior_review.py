@@ -165,6 +165,10 @@ def test_prior_result_counts_buckets(monkeypatch):
     assert (out["hit"], out["total"]) == (3, 5)
     assert len(out["miss"]) == 2
     assert out["miss"][0]["signal"] == "信创的信号"
+    # 兑现条目也要带上今日条件核对，页面才能把今日观察写到昨日判断那件事上。
+    for v in out["items"]:
+        if v.get("status") == "hit":
+            assert isinstance(v.get("signal_eval"), dict)
 
 
 def test_prior_result_skips_when_not_checked_today(monkeypatch):
@@ -236,27 +240,55 @@ def test_prior_result_html_renders_numbers():
 
 
 def test_prior_result_html_hit_rows_use_same_style_as_miss():
-    """兑现与未兑现同一句式：昨日晚报判断「…」；今日观察：…，已兑现；题材间分行。"""
+    """兑现与未兑现同一句式；今日观察必须核对昨日判断里的那件事，不能拿题材命中顶替。"""
     html = _prior_result_html(
         {
             "prior_result": {
                 "source_date": "2026-12-15",
                 "checked_on": "2026-12-16",
-                "buckets": {"主线": {"hit": 2, "total": 2}},
-                "hit": 2,
-                "total": 2,
+                "buckets": {"主线": {"hit": 3, "total": 3}},
+                "hit": 3,
+                "total": 3,
                 "items": [
                     {
                         "theme": "机器人概念",
                         "status": "hit",
                         "signal": "福莱新材（首板）若在传感器领域持续走强，则引领板块加速。",
                         "why": "进主线追踪（9 家涨停）",
+                        "signal_eval": {
+                            "subject": "福莱新材",
+                            "subject_pct": -4.16,
+                            "checks": [
+                                {"kind": "subject", "text": "福莱新材今日跌4.16%，未走强", "met": False}
+                            ],
+                            "condition_met": False,
+                        },
                     },
                     {
                         "theme": "芯片",
                         "status": "hit",
                         "signal": "若放量突破，则板块转强。",
                         "why": "题材内涨停 兆易创新",
+                        "signal_eval": {
+                            "subject": "兆易创新",
+                            "subject_pct": 2.35,
+                            "checks": [
+                                {"kind": "subject", "text": "兆易创新今日涨2.35%，已走强", "met": True}
+                            ],
+                            "condition_met": True,
+                        },
+                    },
+                    {
+                        "theme": "算力",
+                        "status": "hit",
+                        "signal": "浪潮信息若放量突破，则带动板块。",
+                        "why": "进主线追踪（3 家涨停）",
+                        "signal_eval": {
+                            "subject": "浪潮信息",
+                            "subject_pct": 1.2,
+                            "checks": [],
+                            "condition_met": None,
+                        },
                     },
                 ],
                 "miss": [],
@@ -264,18 +296,29 @@ def test_prior_result_html_hit_rows_use_same_style_as_miss():
             }
         }
     )
-    assert "兑现 2 个" in html
+    assert "兑现 3 个" in html
+    # 条件不成立：先写福莱新材跌 4.16%，再说题材整体靠其他成员兑现，不能混成一句。
     assert (
         "<p><b>机器人概念</b>：昨日晚报判断「福莱新材（首板）若在传感器领域持续走强，则引领板块加速」；"
-        "今日观察：进主线追踪（9 家涨停），已兑现。</p>"
+        "今日观察：福莱新材今日跌4.16%，未走强，昨日判断的条件未成立；"
+        "不过机器人概念今日进主线追踪（9 家涨停），题材整体兑现。</p>"
     ) in html
+    # 条件成立：今日观察写兆易创新本身，再写与昨日判断一致。
     assert (
         "<p><b>芯片</b>：昨日晚报判断「芯片板块内个股若放量突破，则板块转强」；"
-        "今日观察：题材内涨停 兆易创新，已兑现。</p>"
+        "今日观察：兆易创新今日涨2.35%，已走强，与昨日判断一致；"
+        "芯片今日题材内涨停 兆易创新，已兑现。</p>"
     ) in html
-    # 两个题材各自一段，不能挤在同一段里。
+    # 条件无法核对：仍写个股本身涨跌，不拿题材命中冒充条件成立。
+    assert (
+        "<p><b>算力</b>：昨日晚报判断「浪潮信息若放量突破，则带动板块」；"
+        "今日观察：浪潮信息今日涨1.2%，昨日判断的条件暂无法核对；"
+        "算力今日进主线追踪（3 家涨停），题材整体已兑现。</p>"
+    ) in html
+    # 三个题材各自一段，不能挤在同一段里。
     assert html.count("<p><b>机器人概念</b>：") == 1
     assert html.count("<p><b>芯片</b>：") == 1
+    assert html.count("<p><b>算力</b>：") == 1
     assert "</p><p><b>芯片</b>：" in html
 
 
@@ -468,6 +511,22 @@ def test_prior_result_html_miss_rows_are_readable():
     assert "概念股我武生物" not in html
     assert html.count("<p><b>电力</b>：") == 1
     assert html.count("<p><b>人工智能</b>：") == 1
+
+
+def test_signal_eval_checks_subject_strength_not_sector():
+    """「在传感器领域持续走强」说的是个股自己；板块小涨不能替它算走强。"""
+    ev = pm._signal_eval(
+        "福莱新材（首板）若在传感器领域持续走强，则引领板块加速。",
+        [{"name": "福莱新材"}, {"name": "景业智能"}],
+        [{"name": "福莱新材", "pct": -4.16}],
+        {},
+        {},
+        [{"name": "传感器", "pct": 0.35}],
+    )
+    assert ev["subject"] == "福莱新材"
+    assert ev["condition_met"] is False
+    assert ev["checks"][0]["kind"] == "subject"
+    assert "福莱新材今日跌4.16%，未走强" in ev["checks"][0]["text"]
 
 
 def test_signal_eval_checks_board_and_concept():

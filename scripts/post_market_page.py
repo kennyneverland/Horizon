@@ -1321,43 +1321,8 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             signal = f"{theme_raw}板块内个股{signal}"
         return f"昨日晚报判断「{_esc(signal.rstrip(chr(12290)))}」；"
 
-    # 兑现的也要点名并给依据（12-11 用户要求）：只说「4 个兑现」，读者不知道是哪 4 个、
-    # 凭什么算兑现。依据来自逐条判定写下的 why，本段只做排版，不重新判断。
-    hits = [
-        v
-        for v in data.get("items") or []
-        if isinstance(v, dict) and str(v.get("status") or "") == "hit"
-    ]
-    if hits:
-        # 段首带上条数（12-12 用户两次以为兑现清单没了）：头条说「4 个能看出结果」，
-        # 这一段就该从「兑现 4 个」起头，读者一眼知道名单在下面、条数对得上。
-        parts.append(f"<p><b>兑现 {len(hits)} 个</b>：</p>")
-        for v in hits:
-            theme_raw = str(v.get("theme") or "").strip()
-            theme = _esc(theme_raw)
-            advice = _advice(theme_raw, v.get("signal"))
-            why = _esc(str(v.get("why") or "").strip())
-            today_txt = "今日观察：" + (why or "暂无法核对今日盘面")
-            # 每个题材单独一段（12-16 用户要求），与未兑现逐条分行一致。
-            parts.append(f"<p><b>{theme}</b>：{advice}{today_txt}，已兑现。</p>")
-
-    miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
-    # 只有「今日观察」和「昨日判断」明确不一致，才写成未兑现（12-15 用户裁定）。
-    # 「题材未进入今日主线追踪」是另一个维度的结果，不能拿来当条件落空的证据。
-    confirmed_miss = []
-    pending_miss = []
-    for v in miss:
-        ev = v.get("signal_eval") if isinstance(v.get("signal_eval"), dict) else {}
-        if ev.get("condition_met") is False:
-            confirmed_miss.append(v)
-        else:
-            pending_miss.append(v)
-
-    def _miss_row(v: Dict[str, Any]) -> str:
-        theme_raw = str(v.get("theme") or "").strip()
-        theme = _esc(theme_raw)
-        advice = _advice(theme_raw, v.get("signal"))
-        ev = v.get("signal_eval") if isinstance(v.get("signal_eval"), dict) else {}
+    def _eval_obs(v: Dict[str, Any], ev: Dict[str, Any]) -> list:
+        """把 signal_eval 转成读者能读的今日观察：先核对昨日条件，再列个股涨跌。"""
         checks = [
             c for c in ev.get("checks") or []
             if isinstance(c, dict) and str(c.get("text") or "").strip()
@@ -1368,7 +1333,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         if (
             subject
             and isinstance(spct, (int, float))
-            and not any(c.get("kind") == "boards" for c in checks)
+            and not any(c.get("kind") in ("boards", "subject") for c in checks)
         ):
             move = f"涨{spct:.1f}%" if spct > 0 else (f"跌{abs(spct):.1f}%" if spct < 0 else "平盘")
             obs.append(f"{_esc(subject)}今日{move}")
@@ -1394,6 +1359,65 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
                     stocks.append(f"{_esc(name)}今日平盘")
             if stocks:
                 obs.append("、".join(stocks[:3]))
+        return obs
+
+    # 兑现的也要点名并给依据（12-11 用户要求）：只说「4 个兑现」，读者不知道是哪 4 个、
+    # 凭什么算兑现。依据来自逐条判定写下的 why，本段只做排版，不重新判断。
+    hits = [
+        v
+        for v in data.get("items") or []
+        if isinstance(v, dict) and str(v.get("status") or "") == "hit"
+    ]
+    if hits:
+        # 段首带上条数（12-12 用户两次以为兑现清单没了）：头条说「4 个能看出结果」，
+        # 这一段就该从「兑现 4 个」起头，读者一眼知道名单在下面、条数对得上。
+        parts.append(f"<p><b>兑现 {len(hits)} 个</b>：</p>")
+        for v in hits:
+            theme_raw = str(v.get("theme") or "").strip()
+            theme = _esc(theme_raw)
+            advice = _advice(theme_raw, v.get("signal"))
+            why = _esc(str(v.get("why") or "").strip())
+            ev = v.get("signal_eval") if isinstance(v.get("signal_eval"), dict) else {}
+            obs = _eval_obs(v, ev)
+            met = ev.get("condition_met")
+            if not obs and why:
+                # 老台账没有 signal_eval：保留原依据，不凭空补观察。
+                today_txt = f"今日观察：{why}"
+                tail = "，已兑现。"
+            elif met is False:
+                # 昨日条件与今日事实不一致（如点名个股下跌），不能拿题材命中当条件成立。
+                today_txt = "今日观察：" + "；".join(obs)
+                tail = "，昨日判断的条件未成立；"
+                tail += f"不过{theme}今日{why}，题材整体兑现。" if why else "题材整体兑现。"
+            elif met is True:
+                today_txt = "今日观察：" + "；".join(obs)
+                tail = "，与昨日判断一致；"
+                tail += f"{theme}今日{why}，已兑现。" if why else "已兑现。"
+            else:
+                today_txt = "今日观察：" + ("；".join(obs) if obs else "暂无法核对昨日判断的条件")
+                tail = "，昨日判断的条件暂无法核对；"
+                tail += f"{theme}今日{why}，题材整体已兑现。" if why else "题材整体已兑现。"
+            # 每个题材单独一段（12-16 用户要求），与未兑现逐条分行一致。
+            parts.append(f"<p><b>{theme}</b>：{advice}{today_txt}{tail}</p>")
+
+    miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
+    # 只有「今日观察」和「昨日判断」明确不一致，才写成未兑现（12-15 用户裁定）。
+    # 「题材未进入今日主线追踪」是另一个维度的结果，不能拿来当条件落空的证据。
+    confirmed_miss = []
+    pending_miss = []
+    for v in miss:
+        ev = v.get("signal_eval") if isinstance(v.get("signal_eval"), dict) else {}
+        if ev.get("condition_met") is False:
+            confirmed_miss.append(v)
+        else:
+            pending_miss.append(v)
+
+    def _miss_row(v: Dict[str, Any]) -> str:
+        theme_raw = str(v.get("theme") or "").strip()
+        theme = _esc(theme_raw)
+        advice = _advice(theme_raw, v.get("signal"))
+        ev = v.get("signal_eval") if isinstance(v.get("signal_eval"), dict) else {}
+        obs = _eval_obs(v, ev)
         today_txt = "今日观察：" + ("；".join(obs) if obs else "暂无法核对昨日判断的条件")
         met = ev.get("condition_met")
         if met is False:

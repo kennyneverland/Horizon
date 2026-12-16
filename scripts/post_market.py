@@ -4705,21 +4705,42 @@ def _signal_eval(
         if nm and nm in text:
             concept = row
             break
-    if concept and any(k in text for k in ("反弹", "转强", "走强")):
-        try:
-            cpct = float(concept.get("pct"))
-        except (TypeError, ValueError):
-            cpct = None
-        if cpct is not None:
-            met = cpct > 0
-            move = f"涨{cpct:.2f}%" if cpct > 0 else (f"跌{abs(cpct):.2f}%" if cpct < 0 else "平盘")
-            checks.append(
-                {
-                    "kind": "concept",
-                    "text": f"{concept.get('name')}今日{move}，" + ("已反弹" if met else "未反弹"),
-                    "met": met,
-                }
-            )
+    kw = next((k for k in ("反弹", "转强", "走强") if k in text), None)
+    if kw:
+        cname = str(concept.get("name") or "").strip() if concept else ""
+        # 只有「随 X 反弹/走强」才拿 X 板块当主语；「在 X 领域走强」说的是个股本身。
+        concept_actor = bool(cname) and any(
+            f"{pre}{cname}" in text for pre in ("随", "跟随", "随 ", "跟随 ")
+        )
+        word = {"反弹": "反弹", "转强": "转强", "走强": "走强"}[kw]
+        if concept_actor:
+            try:
+                cpct = float(concept.get("pct"))
+            except (TypeError, ValueError):
+                cpct = None
+            if cpct is not None:
+                met = cpct > 0
+                move = f"涨{cpct:.2f}%" if cpct > 0 else (f"跌{abs(cpct):.2f}%" if cpct < 0 else "平盘")
+                checks.append(
+                    {
+                        "kind": "concept",
+                        "text": f"{cname}今日{move}，" + (f"已{word}" if met else f"未{word}"),
+                        "met": met,
+                    }
+                )
+        elif subject and subject in text and text.find(subject) < text.find(kw):
+            # 只认「个股名在走强之前」的句子；「若板块走强，则带动 XX」说的是板块，不拿 XX 顶替。
+            spct = pct_by_name.get(subject)
+            if isinstance(spct, (int, float)):
+                met = spct > 0
+                move = f"涨{spct:.2f}%" if spct > 0 else (f"跌{abs(spct):.2f}%" if spct < 0 else "平盘")
+                checks.append(
+                    {
+                        "kind": "subject",
+                        "text": f"{subject}今日{move}，" + (f"已{word}" if met else f"未{word}"),
+                        "met": met,
+                    }
+                )
     met_all = None
     if checks:
         met_all = all(c["met"] for c in checks)
@@ -4805,9 +4826,12 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
 
     # 未成立条目补实际涨跌：个股走批量行情，板块用当日题材表里的板块涨幅。
     codes = _name_code_map(payload)
+    hit_items = [
+        v for v in verdicts if isinstance(v, dict) and v.get("status") == "hit"
+    ]
     wanted = [
         codes.get(str(s.get("name") or ""))
-        for v in miss
+        for v in miss + hit_items
         for s in v.get("stocks") or []
     ]
     pct = _batch_pct([c for c in wanted if c], day)
@@ -4842,7 +4866,7 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
             strength = doc.get("strength_all") or []
         except (OSError, ValueError):
             strength = []
-    for v in miss:
+    for v in miss + hit_items:
         rows = []
         for s in v.get("stocks") or []:
             name = str(s.get("name") or "")
