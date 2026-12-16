@@ -228,11 +228,55 @@ def test_prior_result_html_renders_numbers():
     # 名单写在头条里，读者不用往下找；说法要给出「对读者意味着什么」。
     assert "另 1 个题材（龙虎榜净买入）今天未出现明显资金炒作迹象，题材成员无涨停" in html
     # 兑现的也要点名并给依据。
-    assert "兑现" in html and "进主线追踪 2 家涨停" in html
+    assert "今日观察：进主线追踪（2 家涨停），已兑现" in html
     assert "信创" in html and "前排股不出现大幅低开" in html
     assert "没兑现 1 个" in html
     assert "昨日晚报判断「前排股不出现大幅低开」" in html
     assert "晚报说" not in html
+
+
+def test_prior_result_html_hit_rows_use_same_style_as_miss():
+    """兑现与未兑现同一句式：昨日晚报判断「…」；今日观察：…，已兑现；题材间分行。"""
+    html = _prior_result_html(
+        {
+            "prior_result": {
+                "source_date": "2026-12-15",
+                "checked_on": "2026-12-16",
+                "buckets": {"主线": {"hit": 2, "total": 2}},
+                "hit": 2,
+                "total": 2,
+                "items": [
+                    {
+                        "theme": "机器人概念",
+                        "status": "hit",
+                        "signal": "福莱新材（首板）若在传感器领域持续走强，则引领板块加速。",
+                        "why": "进主线追踪（9 家涨停）",
+                    },
+                    {
+                        "theme": "芯片",
+                        "status": "hit",
+                        "signal": "若放量突破，则板块转强。",
+                        "why": "题材内涨停 兆易创新",
+                    },
+                ],
+                "miss": [],
+                "no_sample": [],
+            }
+        }
+    )
+    assert "兑现 2 个" in html
+    assert (
+        "<p><b>机器人概念</b>：昨日晚报判断「福莱新材（首板）若在传感器领域持续走强，则引领板块加速」；"
+        "今日观察：进主线追踪（9 家涨停），已兑现。</p>"
+    ) in html
+    assert (
+        "<p><b>芯片</b>：昨日晚报判断「芯片板块内个股若放量突破，则板块转强」；"
+        "今日观察：题材内涨停 兆易创新，已兑现。</p>"
+    ) in html
+    # 两个题材各自一段，不能挤在同一段里。
+    assert html.count("<p><b>机器人概念</b>：") == 1
+    assert html.count("<p><b>芯片</b>：") == 1
+    assert "</p><p><b>芯片</b>：" in html
 
 
 def test_prior_result_html_is_empty_without_data():
@@ -275,7 +319,7 @@ def test_prior_result_html_counts_whole_ledger():
     # 4 个兑现的都要点名，并带上依据。
     for theme in ("芯片", "旅游", "数字经济(量子科技)", "机器人概念"):
         assert theme in html, theme
-    assert "进主线追踪 6 家涨停" in html
+    assert "今日观察：进主线追踪（6 家涨停），已兑现" in html
     # 段首写明条数，与头条的「4 个能看出结果」对上（12-12 加）。
     assert "兑现 4 个" in html
     # 第 5 条不能再被静默丢掉，也不许出现「另有」。

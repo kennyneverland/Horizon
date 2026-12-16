@@ -1310,28 +1310,36 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             "属主线内的低位候选，不纳入上方兑现统计。</p>"
         )
 
+    # 昨日判断的写法与未兑现共用（12-16 用户要求）：昨日晚报判断「…」；今日观察：…，已兑现。
+    def _advice(theme_raw: str, signal_raw: Any) -> str:
+        signal = str(signal_raw or "").strip()
+        if not signal:
+            return ""
+        # 旧台账里模型写下的条件句可能没有主语（如「若成功晋级3连板…」），
+        # 展示时补成「电力板块内个股若…」，读者才知道说的是谁。
+        if signal.startswith(("若", "如果")):
+            signal = f"{theme_raw}板块内个股{signal}"
+        return f"昨日晚报判断「{_esc(signal.rstrip(chr(12290)))}」；"
+
     # 兑现的也要点名并给依据（12-11 用户要求）：只说「4 个兑现」，读者不知道是哪 4 个、
     # 凭什么算兑现。依据来自逐条判定写下的 why，本段只做排版，不重新判断。
-    def _plain(text: Any) -> str:
-        s = str(text or "").strip()
-        for a, b in (("（", " "), ("）", " "), ("(", " "), (")", " ")):
-            s = s.replace(a, b)
-        return _esc(" ".join(s.split()))
-
     hits = [
         v
         for v in data.get("items") or []
         if isinstance(v, dict) and str(v.get("status") or "") == "hit"
     ]
     if hits:
-        rows = []
-        for v in hits:
-            theme = _esc(str(v.get("theme") or ""))
-            why = _plain(v.get("why"))
-            rows.append(f"<b>{theme}</b>（{why}）" if why else f"<b>{theme}</b>")
         # 段首带上条数（12-12 用户两次以为兑现清单没了）：头条说「4 个能看出结果」，
         # 这一段就该从「兑现 4 个」起头，读者一眼知道名单在下面、条数对得上。
-        parts.append(f"<p><b>兑现 {len(hits)} 个</b>：{'；'.join(rows)}</p>")
+        parts.append(f"<p><b>兑现 {len(hits)} 个</b>：</p>")
+        for v in hits:
+            theme_raw = str(v.get("theme") or "").strip()
+            theme = _esc(theme_raw)
+            advice = _advice(theme_raw, v.get("signal"))
+            why = _esc(str(v.get("why") or "").strip())
+            today_txt = "今日观察：" + (why or "暂无法核对今日盘面")
+            # 每个题材单独一段（12-16 用户要求），与未兑现逐条分行一致。
+            parts.append(f"<p><b>{theme}</b>：{advice}{today_txt}，已兑现。</p>")
 
     miss = [v for v in data.get("miss") or [] if isinstance(v, dict)]
     # 只有「今日观察」和「昨日判断」明确不一致，才写成未兑现（12-15 用户裁定）。
@@ -1348,15 +1356,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
     def _miss_row(v: Dict[str, Any]) -> str:
         theme_raw = str(v.get("theme") or "").strip()
         theme = _esc(theme_raw)
-        signal = str(v.get("signal") or "").strip()
-        if signal:
-            # 旧台账里模型写下的条件句可能没有主语（如「若成功晋级3连板…」），
-            # 展示时补成「电力板块内个股若…」，读者才知道说的是谁。
-            if signal.startswith(("若", "如果")):
-                signal = f"{theme_raw}板块内个股{signal}"
-            advice = f"昨日晚报判断「{_esc(signal.rstrip(chr(12290)))}」；"
-        else:
-            advice = ""
+        advice = _advice(theme_raw, v.get("signal"))
         ev = v.get("signal_eval") if isinstance(v.get("signal_eval"), dict) else {}
         checks = [
             c for c in ev.get("checks") or []
