@@ -42,6 +42,10 @@ def test_parse_overseas_is_gone():
 def test_fetch_overseas_does_not_raise_when_data_missing(monkeypatch):
     mod = _load()
     monkeypatch.setattr(mod, "_overseas_get", lambda *args, **kwargs: "")
+    # 2026-12-16 实时路新增三级兜底，这里一并置空，避免测试发真实请求
+    monkeypatch.setattr(mod, "_asia_kline_live", lambda missing: [])
+    monkeypatch.setattr(mod, "_asia_sina", lambda missing: [])
+    monkeypatch.setattr(mod, "_asia_yahoo", lambda missing: [])
     result = mod.fetch_overseas("")
     assert isinstance(result, list)
 

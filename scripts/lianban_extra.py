@@ -448,6 +448,14 @@ _EM_ASIA_HIST = _EM_ASIA + (("台湾加权", "100.TWII"),)
 _TWSE = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp"
 _SINA_HQ = "https://hq.sinajs.cn/list="
 _SINA_US = (("道指", "gb_dji"), ("标普", "gb_inx"), ("纳综", "gb_ixic"))
+# 新浪国际指数实时：代码 →（涨跌幅字段下标，日期字段下标）。
+# 2026-12-16 东财断连时雅虎也 429，亚太四个市场靠这一路补全。
+_SINA_ASIA = {
+    "恒指": ("rt_hkHSI", 8, 17),
+    "恒科": ("rt_hkHSTECH", 8, 17),
+    "日经": ("b_NKY", 3, 6),
+    "韩国": ("b_KOSPI", 3, 6),
+}
 # hf_ 是外盘期货连续：0 最新、6 报价时间（北京时间）、7 昨收，涨跌幅自己算。
 # 道指期与另外两只同口径；2026-11-25 之前没接，外盘那一行因此缺了道指的期货面。
 _SINA_FUT = (("纳指期", "hf_NQ"), ("标普期", "hf_ES"), ("道指期", "hf_YM"))
@@ -560,21 +568,24 @@ def _em_single_pct(secid: str) -> Optional[float]:
     未知数，而 ulist 这一路 2026-11-25 是通的（批量回了恒指、恒科、日经三行）。
     ``f3`` 是 "-" 就认这一格没有，不拿别的字段硬凑——宁缺不错。
     """
-    try:
-        raw = _overseas_get(
-            f"{_EM_ULIST}?fields=f2,f3,f12,f13,f14&secids={secid}",
-            headers={"User-Agent": UA},
-        )
-        diff = (json.loads(raw).get("data") or {}).get("diff") or []
-        if not diff:
-            return None
-        value = diff[0].get("f3")
-        if value in (None, "-", ""):
-            return None
-        return float(value) / 100
-    except Exception as exc:  # noqa: BLE001 - 少一个指数不该拖垮整块
-        print(f"overseas({secid}) failed: {exc}", file=sys.stderr)
-        return None
+    for attempt in (1, 2):
+        try:
+            raw = _overseas_get(
+                f"{_EM_ULIST}?fields=f2,f3,f12,f13,f14&secids={secid}",
+                headers={"User-Agent": UA},
+            )
+            diff = (json.loads(raw).get("data") or {}).get("diff") or []
+            if not diff:
+                return None
+            value = diff[0].get("f3")
+            if value in (None, "-", ""):
+                return None
+            return float(value) / 100
+        except Exception as exc:  # noqa: BLE001 - 少一个指数不该拖垮整块
+            print(f"overseas({secid}) failed ({attempt}/2): {exc}", file=sys.stderr)
+            if attempt == 1:
+                time.sleep(0.5)
+    return None
 
 
 def _asia_on(date: str) -> Tuple[List[Dict[str, Any]], List[str]]:
@@ -633,6 +644,66 @@ def _asia_on(date: str) -> Tuple[List[Dict[str, Any]], List[str]]:
     return items, missing
 
 
+def _sina_pct(code: str, pct_idx: int, date_idx: int) -> Optional[float]:
+    """新浪国际指数实时涨跌幅（%）；报价日期不是今天就不要（休市日不报旧值）。"""
+    req = urllib.request.Request(
+        _SINA_HQ + code,
+        headers={"User-Agent": UA, "Referer": "https://finance.sina.com.cn/"},
+    )
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        body = resp.read().decode("gbk", "replace")
+    match = re.search(r'hq_str_' + re.escape(code) + r'="([^"]*)"', body)
+    if not match or not match.group(1):
+        return None
+    parts = match.group(1).split(",")
+    if len(parts) <= max(pct_idx, date_idx):
+        return None
+    day = parts[date_idx].strip().replace("/", "-")
+    if day != datetime.now().strftime("%Y-%m-%d"):
+        return None
+    return float(parts[pct_idx])
+
+
+def _asia_kline_live(missing: List[str]) -> List[Dict[str, Any]]:
+    """实时出报兜底 1：东财 ulist 断连时改走东财 push2his K 线（不同域名）。
+
+    只认当天日期那一根，拿不到那天的跳过。2026-12-16 push2 ulist 批量与
+    逐只补取都断连，push2his 这一路当天可取全五个市场。
+    """
+    today = datetime.now().strftime("%Y-%m-%d")
+    try:
+        rows, _ = _asia_on(today)
+    except Exception as exc:  # noqa: BLE001
+        print(f"overseas(kline fallback) failed: {exc}", file=sys.stderr)
+        return []
+    want = set(missing)
+    return [x for x in rows if x["name"] in want]
+
+
+def _asia_sina(missing: List[str]) -> List[Dict[str, Any]]:
+    """实时出报兜底 2：亚太四个市场改走新浪国际指数实时（日期不是今天的不取）。"""
+    items: List[Dict[str, Any]] = []
+    for name in missing:
+        cfg = _SINA_ASIA.get(name)
+        if not cfg:
+            continue
+        code, pct_idx, date_idx = cfg
+        try:
+            pct = _sina_pct(code, pct_idx, date_idx)
+        except Exception as exc:  # noqa: BLE001
+            print(f"overseas(sina {code}) failed: {exc}", file=sys.stderr)
+            continue
+        if pct is None:
+            continue
+        items.append({"name": name, "pct": _pct(pct), "up": pct >= 0})
+    if items:
+        print(
+            "overseas(asia): 新浪补上 " + "、".join(x["name"] for x in items),
+            file=sys.stderr,
+        )
+    return items
+
+
 # 雅虎财经的亚太指数代码：东财整条断掉时的第三级兜底。GitHub Actions 是海外
 # 出口，东财与新浪的 CDN 会断（2026-12-03 五个市场全断），雅虎通常能通。
 _YAHOO_ASIA = {
@@ -646,14 +717,25 @@ _YAHOO_ASIA = {
 
 def _yahoo_pct(symbol: str) -> Optional[float]:
     """雅虎 chart 接口：用现价与前收算涨跌幅，与东财的指数涨跌幅同口径。"""
-    url = (
-        "https://query1.finance.yahoo.com/v8/finance/chart/"
-        + symbol
-        + "?interval=1d&range=5d"
-    )
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=8) as resp:
-        doc = json.loads(resp.read().decode("utf-8", "replace"))
+    doc = None
+    last_exc: Optional[Exception] = None
+    for host in ("query1", "query2"):
+        url = (
+            f"https://{host}.finance.yahoo.com/v8/finance/chart/"
+            + symbol
+            + "?interval=1d&range=5d"
+        )
+        req = urllib.request.Request(
+            url, headers={"User-Agent": UA, "Accept": "application/json"}
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                doc = json.loads(resp.read().decode("utf-8", "replace"))
+            break
+        except Exception as exc:  # noqa: BLE001 - query1 限流就换 query2
+            last_exc = exc
+    if doc is None:
+        raise last_exc or RuntimeError("yahoo empty")
     result = ((doc.get("chart") or {}).get("result") or [{}])[0] or {}
     meta = result.get("meta") or {}
     # chartPreviousClose 在 range=5d 里是窗口前一天的收盘（韩国算出来 +17%），
@@ -777,6 +859,25 @@ def fetch_overseas(date: str = "") -> List[Dict[str, Any]]:
     taiwan = _twse_asia()
     if taiwan:
         items.append(taiwan)
+    # 实时出报这条路上东财断连时的兜底：2026-12-16 东财批量与逐只补取都掉线，
+    # 雅虎只在重跑历史那条分支接过，实时只剩台交所的台湾一格；这里补上同一套。
+    missing = [name for name, _ in _EM_ASIA if name not in {x["name"] for x in items}]
+    if missing:
+        filled = _asia_kline_live(missing)
+        items.extend(filled)
+        got = {x["name"] for x in filled}
+        missing = [n for n in missing if n not in got]
+    if missing:
+        filled = _asia_sina(missing)
+        items.extend(filled)
+        got = {x["name"] for x in filled}
+        missing = [n for n in missing if n not in got]
+    if missing:
+        items.extend(_asia_yahoo(missing))
+    order = [n for n, _ in _EM_ASIA] + ["台湾加权"]
+    items.sort(
+        key=lambda x: order.index(x["name"]) if x["name"] in order else len(order)
+    )
     if items:
         groups.append({"label": "亚太", "items": items})
 
