@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "buckets": {
+    "主线": [
+      {
+        "theme": "机器人概念",
+        "role": "",
+        "stocks": [
+          "维宏股份",
+          "景业智能",
+          "兆威机电"
+        ]
+      },
+      {
+        "theme": "物理AI",
+        "role": "",
+        "stocks": [
+          "奥比中光"
+        ]
+      },
+      {
+        "theme": "锂电池",
+        "role": "",
+        "stocks": [
+          "金杨精密"
+        ]
+      }
+    ],
+    "活跃": [
+      {
+        "theme": "Web3.0",
+        "role": "",
+        "stocks": [
+          "二六三"
+        ]
+      }
+    ],
+    "潜伏": [
+      {
+        "theme": "减速器",
+        "role": "",
+        "stocks": [
+          "旭升集团"
+        ]
+      }
+    ]
+  },
+  "cited_news": [],
+  "counts": {
+    "themes": 5,
+    "stocks": 7,
+    "cited_news": 0
+  }
+}
