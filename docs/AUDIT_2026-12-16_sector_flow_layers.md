@@ -50,3 +50,9 @@
 - `tests/test_board_flow_1216.py` 6 项通过（解析全量+3/5/10日、缺失字段标记、页面双标题、模型与文字输出、东财兜底、market_history 落盘）。
 - 相关回归：`test_lianban_extra_constants.py`、`test_flow_trend.py`、`test_post_market.py`、`test_workflow_contract.py` 共 40 项通过；全量 1825 通过 / 1 项已知 Windows 偶发失败（单独重跑通过）。
 - `scripts/version_table.py --check` 一致。
+
+## 六、全量口径核实（12-16 傍晚，用户问「展开更多」）
+
+- live.html 的板块资金榜默认只渲染前 15 行（`WBN=15`，`srt.slice(0,WBN)`）；「展开更多」点击后仅 `WBN+=25` 重渲染，数据来自内存里的 `WB.sec`（即 `/live/wb.json` 的 `sec.ind` / `sec.cpt` 全量数组），不再发请求。
+- 因此 `fetch_board_flow()` 直读 wb.json 得到的就是展开后的全部：行业 31 条（申万一级）、概念 120 条，共 151 行；不截断、不分页。
+- 「全量」指命中源的当日全部条目，不是三家合并：lianban 151 行；东财 `clist` 行业/概念各自翻页（pz=100，最多 6 页），行数按东财口径；同花顺 `thsdk` limit=500，行业 90 + 概念 390。换源时行数与名称体系随之变化。
