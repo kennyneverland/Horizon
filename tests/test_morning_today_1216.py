@@ -174,7 +174,7 @@ def test_morning_check_html_is_opening_close_only(pm, tmp_path):
     assert "早报 09:45 开盘封板 18 只、最高 3 板（大连热电 3 板、赛力斯 1 板）" in html
     assert "收盘涨停 60 家、最高 4 板" in html
     assert "上述开盘高标中 1 只收盘仍涨停（赛力斯 1 板）" in html
-    assert "1 只收盘未涨停（开盘 3 板的大连热电）" in html
+    assert "1 只收盘未涨停（开盘 3 板之后炸板的大连热电）" in html
     assert "隔夜外盘" not in html
     assert "今日涨停集中" not in html
     assert "早报点到" not in html

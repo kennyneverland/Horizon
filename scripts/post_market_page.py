@@ -1622,7 +1622,9 @@ def _morning_check_html(payload: Dict[str, Any]) -> str:
                 text += "，{} 只收盘未涨停（{}）".format(
                     len(dropped),
                     "、".join(
-                        f"开盘 {bmap.get(n)} 板的{n}" if bmap.get(n) not in (None, "") else n
+                        f"开盘 {bmap.get(n)} 板之后炸板的{n}"
+                        if bmap.get(n) not in (None, "")
+                        else n
                         for n in dropped
                     ),
                 )
