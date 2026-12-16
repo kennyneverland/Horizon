@@ -1,12 +1,13 @@
 {
- "updated": "2026-12-15T09:59:08",
- "snapshot_built": "12-14",
+ "updated": "2026-12-16T05:52:50",
+ "snapshot_built": "12-15",
  "unmapped": [
   "事件驱动",
-  "体育产业",
-  "智能电网",
+  "地产链",
+  "天然气",
   "未归类",
-  "汽车类(汽车整车)"
+  "汽车类",
+  "锂电池"
  ],
  "rows": [
   {
@@ -17,46 +18,115 @@
    "weak": []
   },
   {
-   "line": "体育产业",
-   "hot_days": 3,
-   "fingerprint": "pool:体育产业",
+   "line": "地产链",
+   "hot_days": 2,
+   "fingerprint": "none",
    "strong": [
     {
-     "theme": "体育产业",
+     "theme": "产业地产",
      "conf": 1.0,
-     "rule": "name",
-     "tier": 4
+     "rule": "alias",
+     "tier": 3
+    },
+    {
+     "theme": "商业地产",
+     "conf": 1.0,
+     "rule": "alias",
+     "tier": 3
+    },
+    {
+     "theme": "房地产",
+     "conf": 1.0,
+     "rule": "alias",
+     "tier": 3
+    },
+    {
+     "theme": "房地产开发",
+     "conf": 1.0,
+     "rule": "alias",
+     "tier": 3
+    },
+    {
+     "theme": "房地产服务",
+     "conf": 1.0,
+     "rule": "alias",
+     "tier": 3
+    },
+    {
+     "theme": "住宅开发",
+     "conf": 0.641,
+     "rule": "members",
+     "tier": 1
     }
    ],
    "weak": []
   },
   {
-   "line": "智能电网",
-   "hot_days": 3,
-   "fingerprint": "pool:智能电网",
-   "strong": [],
-   "weak": [
+   "line": "天然气",
+   "hot_days": 1,
+   "fingerprint": "pool:天然气",
+   "strong": [
     {
-     "theme": "充电桩",
-     "conf": 0.33,
+     "theme": "天然气",
+     "conf": 1.0,
+     "rule": "name",
+     "tier": 4
+    },
+    {
+     "theme": "油气资源",
+     "conf": 0.951,
      "rule": "members",
-     "tier": 0
+     "tier": 1
     }
-   ]
+   ],
+   "weak": []
   },
   {
    "line": "未归类",
-   "hot_days": 16,
+   "hot_days": 17,
    "fingerprint": "none",
    "strong": [],
    "weak": []
   },
   {
-   "line": "汽车类(汽车整车)",
+   "line": "汽车类",
    "hot_days": 1,
    "fingerprint": "none",
    "strong": [],
    "weak": []
+  },
+  {
+   "line": "锂电池",
+   "hot_days": 1,
+   "fingerprint": "pool:锂电池",
+   "strong": [
+    {
+     "theme": "锂电池",
+     "conf": 1.0,
+     "rule": "name",
+     "tier": 4
+    },
+    {
+     "theme": "锂电池概念",
+     "conf": 1.0,
+     "rule": "name",
+     "tier": 4
+    },
+    {
+     "theme": "电池",
+     "conf": 1.0,
+     "rule": "members",
+     "tier": 1
+    }
+   ],
+   "weak": [
+    {
+     "theme": "固态电池",
+     "conf": 0.4,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
   }
  ]
 }
