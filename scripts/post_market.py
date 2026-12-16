@@ -4999,6 +4999,25 @@ def _parse_read(text: str) -> Dict[str, Any]:
                             )
                     if items:
                         focus[bucket] = items
+            # 2026-12-16：review 透传。页面 _recap_html 与 ai_trace 都读 read["review"]，
+            # 这里返回的是白名单字典；漏了 review 会把模型给的逐条回检整个丢掉
+            # （12-16 红项 review=[] 的根因：不是模型没判，是白名单没放行）。
+            review = []
+            for item in doc.get("review") or []:
+                if not isinstance(item, dict):
+                    continue
+                cond = str(item.get("if") or "").strip()
+                verdict = str(item.get("verdict") or "").strip()
+                if not cond or verdict not in ("成立", "未成立", "无法判定"):
+                    continue
+                review.append(
+                    {
+                        "if": cond,
+                        "then": str(item.get("then") or "").strip(),
+                        "verdict": verdict,
+                        "evidence": str(item.get("evidence") or "").strip(),
+                    }
+                )
             return {
                 "poem": str(doc.get("poem") or "").strip(),
                 "poem_from": str(doc.get("poem_from") or "").strip(),
@@ -5008,6 +5027,7 @@ def _parse_read(text: str) -> Dict[str, Any]:
                 "risk": str(doc.get("risk") or "").strip(),
                 "sections": sections,
                 "watch": watch_points,
+                "review": review,
                 "watchlist": watch,
                 "tomorrow_candidates": tomorrow,
                 "focus": focus,

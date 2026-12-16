@@ -73,3 +73,34 @@ def test_watch_absent_is_empty_list():
 def test_poem_only_prompt_takes_recent_banned_list():
     text = pm.POEM_ONLY_PROMPT.format(friday="", recent="- 不许再用《登高》")
     assert "不许再用《登高》" in text
+
+def test_review_is_kept():
+    read = pm._parse_read(
+        _raw(
+            review=[
+                {"if": "若成交额站上1.6万亿", "verdict": "成立", "evidence": "收盘成交1.65万亿"},
+                {"if": "若芯片断板", "verdict": "未成立", "evidence": "收盘最高5板"},
+                {"if": "若机器人净流出", "verdict": "无法判定", "evidence": "缺收盘净额"},
+            ]
+        )
+    )
+    assert [x["verdict"] for x in read["review"]] == ["成立", "未成立", "无法判定"]
+    assert read["review"][0]["if"] == "若成交额站上1.6万亿"
+    assert read["review"][0]["evidence"] == "收盘成交1.65万亿"
+
+
+def test_review_bad_verdict_or_empty_if_dropped():
+    read = pm._parse_read(
+        _raw(
+            review=[
+                {"if": "若A", "verdict": "兑现"},
+                {"if": "", "verdict": "成立"},
+                {"if": "若B", "verdict": "成立", "evidence": "x"},
+            ]
+        )
+    )
+    assert [x["if"] for x in read["review"]] == ["若B"]
+
+
+def test_review_absent_is_empty_list():
+    assert pm._parse_read(_raw())["review"] == []
