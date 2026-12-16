@@ -1,6 +1,0 @@
-feat(post-market): 新增「资金流向近期趋势」，行业/概念资金三层兜底并全量落盘
-
-- 原「主力资金动向」改名「主力资金今日动向」，其下新增「资金流向近期趋势」版面
-- 连板网 wb/wbrng → 东财 clist → 同花顺 thsdk 三层兜底，行业/概念全量落盘 market_history.board_flow
-- 模型输入与提示词补 board_flow 口径；CI 安装 thsdk
-- 补测试、审计文档与 PROGRESS/TODO，记录与 flow_trend 的关系及保留结论
