@@ -350,6 +350,7 @@ a{color:#a1521a;text-decoration:none}
 .read{border-left:3px solid #c97a33;padding:2px 0 2px 14px}
 .read p:last-child{margin-bottom:0}
 .read .verdict{font-size:19px;line-height:1.5;font-weight:600;color:#22313f;margin:0 0 14px}
+.read .resonance-verdict{font-size:15px;line-height:1.75;font-weight:600;color:#22313f;margin:8px 0 14px;padding:10px 12px;background:#faf6f0;border-radius:4px}
 .read.poem-block{margin:0 0 18px;border-left:0;padding-left:0}
 .read.verdict-block{margin:0 0 20px}
 .read .poem{text-align:center;font-size:19px;line-height:1.6;letter-spacing:.1em;color:#a8663a;font-weight:600;margin:0 0 8px}
@@ -441,7 +442,7 @@ td.nm .sub{display:block;font-size:11px;color:#8a94a6;white-space:nowrap;
 .reg .sub{display:block;font-size:11px;color:#8a94a6;
   font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:360px){body{font-size:16px}.project-name{font-size:22px}.stat b{font-size:18px}.reg{grid-template-columns:1fr}}
-@media (prefers-color-scheme:dark){main h2,.read h3{color:#e8a765}.read .verdict{color:#f2e6d8}.read .poem{color:#e0a878}.read .poem-from{color:#e0a878}a{color:#e8a765}
+@media (prefers-color-scheme:dark){main h2,.read h3{color:#e8a765}.read .verdict{color:#f2e6d8}.read .resonance-verdict{color:#f2e6d8;background:#2a2520}.read .poem{color:#e0a878}.read .poem-from{color:#e0a878}a{color:#e8a765}
   body{background:#14171c;color:#c3cad6}
   .stat{background:#14171c}.stat b,.line-h b,td.nm b,.drv b,.line-n b{color:#e6ebf2}
   th{background:#1a1f26;color:#8a94a6}
@@ -972,39 +973,84 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         )
     counts = res.get("counts") or {}
     strong_rows = [r for r in res.get("strong_only") or [] if isinstance(r, dict)]
-    conflict_n = sum(
-        1 for r in strong_rows if r.get("news_conflict") or r.get("judge_direction") == "down"
+    resonated_rows = [r for r in res.get("resonated") or [] if isinstance(r, dict)]
+
+    def _row_names(rows: List[Dict[str, Any]]) -> str:
+        names: List[str] = []
+        for r in rows:
+            nm = str(r.get("name") or "").strip()
+            if nm and nm not in names:
+                names.append(nm)
+        return "、".join(names)
+
+    def _is_conflict(r: Dict[str, Any]) -> bool:
+        return bool(r.get("news_conflict") or r.get("judge_direction") == "down")
+
+    conflict_rows = [r for r in strong_rows if _is_conflict(r)]
+    no_news_rows = [
+        r for r in strong_rows if not _is_conflict(r) and not r.get("news_related")
+    ]
+    other_rows = [
+        r for r in strong_rows if not _is_conflict(r) and r.get("news_related")
+    ]
+    resonated_n = (
+        len(resonated_rows)
+        if resonated_rows
+        else int(counts.get("resonated") or 0)
     )
-    no_news_n = sum(
-        1
-        for r in strong_rows
-        if not (r.get("news_conflict") or r.get("judge_direction") == "down")
-        and not r.get("news_related")
-    )
-    other_n = max(0, len(strong_rows) - conflict_n - no_news_n)
     dropped_n = int(counts.get("dropped_by_flow") or 0)
     streaks_n = int(counts.get("streaks") or 0)
-    shown_n = int(counts.get("resonated") or 0) + len(strong_rows) + dropped_n
+    shown_n = resonated_n + len(strong_rows) + dropped_n
     unjudged_n = max(0, streaks_n - shown_n)
-    breakdown = (
-        f"盘面连续 {streaks_n} 个：两侧都有证据 {counts.get('resonated', 0)} 个，"
-        f"仅盘面 {len(strong_rows)} 个"
-    )
-    if strong_rows:
-        breakdown += (
-            f"（其中新闻方向相反 {conflict_n} 个、未找到相关报道 {no_news_n} 个"
-            + (f"、有报道但未成共振 {other_n} 个" if other_n else "")
-            + "）"
+
+    if not res.get("news_available"):
+        breakdown = (
+            "今日新闻候选池暂无当前窗口内容，暂不判断题材与新闻是否共振；"
+            f"下方只列出盘面连续走强的 {len(resonated_rows) + len(strong_rows)} 个题材。"
         )
-    if dropped_n:
-        breakdown += f"，盘面未过资金关 {dropped_n} 个"
-    if unjudged_n:
-        breakdown += f"，未判定 {unjudged_n} 个"
-    breakdown += "。"
+    else:
+        sentences: List[str] = []
+        if resonated_n:
+            names = _row_names(resonated_rows)
+            lead = (
+                f"今日盘面连续走强的 {streaks_n} 个题材中，"
+                f"捕捉到 {resonated_n} 个与新闻共振的迹象"
+            )
+            sentences.append(lead + (f"：{names}。" if names else "。"))
+        else:
+            sentences.append(
+                f"今日盘面连续走强的 {streaks_n} 个题材中，"
+                "未捕捉到题材与新闻共振的迹象。"
+            )
+        if no_news_rows:
+            sentences.append(
+                f"仅盘面有反应、未找到新闻内容支撑的有 {len(no_news_rows)} 个："
+                f"{_row_names(no_news_rows)}。"
+            )
+        else:
+            sentences.append("仅盘面有反应、未找到新闻内容支撑的：无。")
+        if conflict_rows:
+            sentences.append(
+                f"盘面走强、但新闻内容反向的有 {len(conflict_rows)} 个："
+                f"{_row_names(conflict_rows)}。"
+            )
+        else:
+            sentences.append("盘面走强、但新闻内容反向的：无。")
+        if other_rows:
+            sentences.append(
+                f"另有 {len(other_rows)} 个题材有相关报道，但报道不足以解释上涨、"
+                f"未形成共振：{_row_names(other_rows)}。"
+            )
+        if dropped_n:
+            sentences.append(f"另有 {dropped_n} 个题材因盘面资金未过关，未纳入判断。")
+        if unjudged_n:
+            sentences.append(f"另有 {unjudged_n} 个题材尚未判定。")
+        breakdown = "".join(sentences)
+
     return (
         "<h2>题材与新闻共振</h2>"
-        f"<div class='read'><p class='note'>{head_note}</p>"
-        f"<p class='note'>{breakdown}</p>"
+        f"<div class='read'><p class='resonance-verdict'>{breakdown}</p>"
+        f"<p class='note'>{head_note}</p>"
         f"{resonated_html}{weak_html}</div>"
     )
 
@@ -2228,12 +2274,12 @@ footer{{margin-top:34px;padding-top:16px;border-top:1px solid #eff0f1;
 {extra['flows']}
 {lines_section}
 {extra['strength']}
-{_resonance_html(payload)}
-{_lhb_html(payload)}
-{_regulatory_html(payload)}
 {focus_html}
 {_risk_html(payload)}
 {pick_section}
+{_resonance_html(payload)}
+{_lhb_html(payload)}
+{_regulatory_html(payload)}
 {renqi_section}
 <footer>
 本报告由 Kenny’s Horizon 智能体基于市场信息自动生成，不构成任何投资建议。
