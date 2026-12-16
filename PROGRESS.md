@@ -6512,3 +6512,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - PyPI 最新即 2.0.3（仅 sdist）；包内 `__version__ = "3.0.0"`，所以 CI 显示 2.0.3、本地显示 3.0.0 是同一份代码。
 - 2.0.3 `quotes.py` 导出 `industry_block_quotes`/`concept_block_quotes`（同步函数，`_paged` → `call_quote` 返回 `list[row] | None`），`thsdk.auth()` 在 `api.py`；`IndustryBlockQuote`/`BlockIndexQuote` 字段名（name/main_force_net_inflow/turnover/change_percent/ths_code/advancing_count/declining_count）与 `_ths_board_flow._rows` 一致。无需锁版本。
+
+### 口径决定（12-16 晚）：board_flow 缺近5日基数的行不参与 5 日排序
+- 原因（已实测）：wbrng 的 3/5/10 日字典分别 233/358/559 个 code 且逐级包含（3⊂5⊂10），只收录近 N 日窗口内上过榜的板块；12-16 151 行中缺 3 日 62 行、缺 5 日 53 行、缺 10 日 28 行（三档全缺 28 行，多为谷歌概念/英伟达概念/豆包概念/SpaceX概念等新概念），页面 rngv 本身也把缺基数按 0 算。源站没有历史日度板块资金可补，我方 board_flow 全量落盘 12-16 才开始，跨源补会混口径，补不上。
+- 用户 12-16 决定：按妥协方案，缺近5日基数的行排末位、不参与「近5日主力净额」排序（不再回退当日 net 混排）。
+- 实现：`lianban_extra.board_flow_rank` 统一排序，页面 `_board_flow_html`、模型输入 `_board_flow_model`/`_board_flow_lines` 三处共用；页面 hint 加「缺近5日基数的板块未参与排序」。已发页面不回改，12-17 起生效。
