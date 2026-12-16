@@ -6540,3 +6540,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 修复（`scripts/catalysts.py`）：新增 `STRAIT_POLITICS`（国台办/国务院台办/台陆委会/赖清德/民进党/台独）在 `_keep` 先剔除；`FOREIGN` 改对标题主语 `_subject_text(text)` 判；选条抽成 `_select`/`_pick_rest`，上午（<11:30）与午后两段严格轮流取、段内仍按（强度，时间）排；TOP/linked 优先级不变。
 - 回放验证（12-16 同日数据）：8 条中上午 4 条（10:20–10:53）、午后 4 条（11:48–14:37），无国台办答问。已发 12-16 页面不回改。
 - 测试：新建 `tests/test_catalysts.py` 3 条（对台政治表态剔除、境外主体带【】标题剔除、选条覆盖上下午）。
+### 12-16 用户反馈：当日亚太只剩台湾加权（已修，12-17 起生效）
+- 根因：`fetch_overseas` 实时路（不传 date）东财 ulist 批量与逐只补取失败后没有任何兜底；雅虎 `_asia_yahoo` 只接在「重跑历史日期」分支（传 date），实时路只剩台交所直连的台湾加权。12-16 晚东财断连，页面就只剩「台湾加权 +2.12%」。
+- 修复（`scripts/lianban_extra.py`）：实时路补齐三级兜底，顺序 东财 push2his K 线（`_asia_kline_live`，只认当天）→ 新浪国际指数实时（`_asia_sina`：恒指 rt_hkHSI、恒科 rt_hkHSTECH、日经 b_NKY、韩国 b_KOSPI，报价日期不是今天不取）→ 雅虎（`_asia_yahoo`，原只用于历史重跑）；`_em_single_pct` 逐只补取加 1 次重试；`_yahoo_pct` query1 失败换 query2 并带 Accept 头；结果按 恒指/恒科/日经/韩国/台湾加权 固定排序。
+- 实测（12-16 晚，本机东财 ulist 与 push2his 均断连、雅虎 429 的最坏情况）：实时路返回 恒指 -0.77%、恒科 -1.10%、日经 -0.28%、韩国 +0.59%、台湾加权 +2.12%，与东财此前返回值一致。
+- 测试：新建 `tests/test_overseas_fallback.py` 3 条（K 线兜底补全、新浪+雅虎兜底、东财正常不走兜底）；`tests/test_lianban_extra_constants.py` 原缺数用例补置空三个兜底函数避免真实请求。已发 12-16 页面不回改。
