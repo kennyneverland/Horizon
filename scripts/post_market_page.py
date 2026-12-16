@@ -1483,16 +1483,9 @@ def _overnight_transmission_html(payload: Dict[str, Any]) -> str:
     if not us_rows and not macro:
         return ""
 
+    # 2026-12-16 用户修订：外盘事实（隔夜指数、早报传导提示、今日亚太）已有「外盘参考」
+    # 等块交代，这里不再重复；只留 A 股观察到的事实与涨跌方向对照结论。
     bits: List[str] = []
-    if us_rows:
-        bits.append("、".join(f"{n} {p}" for n, p, _ in us_rows))
-    if macro:
-        bits.append(f"早报传导提示：{macro}")
-
-    # 今日亚太：同一交易日的外部市场，放在 A 股前面，读者能顺着看传导链。
-    asia_rows = _rows(_group("亚太").get("items"))
-    if asia_rows:
-        bits.append("今日亚太" + "、".join(f"{n} {p}" for n, p, _ in asia_rows))
 
     # 今日 A 股：只取最强与最弱两个指数，既交代分化又不把六个指数铺满一段。
     idx_rows = _rows(extra.get("indices"))
@@ -1597,16 +1590,34 @@ def _morning_check_html(payload: Dict[str, Any]) -> str:
     cl = data.get("close") or {}
     if not isinstance(op, dict) or op.get("sealed_open") is None:
         return ""
-    tops = [str(r.get("name")) for r in op.get("top_boards") or [] if r.get("name")]
+    # 2026-12-16 用户修订：每只带板数。原写法「最高 4 板（大连热电、首开股份、…）」
+    # 会被读成五只都是 4 板；实际只有大连热电 4 板，收盘它未涨停，收盘最高 3 板是首开股份。
+    top_rows = [
+        (str(r.get("name")), r.get("boards"))
+        for r in op.get("top_boards") or []
+        if isinstance(r, dict) and r.get("name")
+    ]
+
+    def _fmt(name: str, boards: Any) -> str:
+        return f"{name} {boards} 板" if boards not in (None, "") else name
+
     text = f"早报 09:45 开盘封板 {op.get('sealed_open')} 只、最高 {op.get('max_board')} 板"
-    if tops:
-        text += f"（{'、'.join(tops[:5])}）"
+    if top_rows:
+        text += f"（{'、'.join(_fmt(n, b) for n, b in top_rows[:5])}）"
     if isinstance(cl, dict) and cl.get("limit_up") is not None:
         text += f"；收盘涨停 {cl.get('limit_up')} 家、最高 {cl.get('max_board')} 板"
         kept = [str(x) for x in cl.get("opening_kept") or [] if x]
+        bmap = {n: b for n, b in top_rows}
         if kept:
-            text += f"，上述开盘高标中 {len(kept)} 只收盘仍涨停（{'、'.join(kept)}）"
-        elif tops:
+            text += "，上述开盘高标中 {} 只收盘仍涨停（{}）".format(
+                len(kept), "、".join(_fmt(n, bmap.get(n)) for n in kept)
+            )
+            dropped = [n for n, _ in top_rows if n not in set(kept)]
+            if dropped:
+                text += "，{} 只收盘未涨停（{}）".format(
+                    len(dropped), "、".join(_fmt(n, bmap.get(n)) for n in dropped)
+                )
+        elif top_rows:
             text += "，上述开盘高标收盘均未涨停"
     return (
         "<p class='note morning-check'><b>开盘异动盘后对比</b>："
@@ -2079,14 +2090,14 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
         if watch and sections and "个股" in (sections[-1].get("h") or ""):
             sections = sections[:-1]
         for sec in sections:
-            if sec.get("h"):
-                parts.append(f"<h3>{_esc(sec['h'])}</h3>")
-            parts.append(f"<p>{_esc(sec['p'])}</p>")
-            # 隔夜外盘传导观察 → 开盘异动盘后对比：紧跟盘面变动归因之后。
+            # 2026-12-16 用户修订：隔夜外盘传导观察 → 开盘异动盘后对比 → 盘面变动归因。
             if "归因" in (sec.get("h") or ""):
                 morning_blocks = _morning_blocks_html(payload)
                 if morning_blocks:
                     parts.append(morning_blocks)
+            if sec.get("h"):
+                parts.append(f"<h3>{_esc(sec['h'])}</h3>")
+            parts.append(f"<p>{_esc(sec['p'])}</p>")
         insight_html = f"<h2>盘后洞察</h2><div class='read'>{''.join(parts)}</div>"
         focus = read.get("focus") or {}
         if focus:

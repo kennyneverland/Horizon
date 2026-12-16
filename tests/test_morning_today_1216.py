@@ -147,9 +147,10 @@ def test_overnight_transmission_renders_external_to_a_share(pm, tmp_path):
     payload = {"morning_today": data, "extra": _payload()["extra"], "kpi": _payload()["kpi"]}
     html = page._overnight_transmission_html(payload)
     assert "隔夜外盘传导观察" in html
-    assert "隔夜外盘传导观察</b>：费城半导体 -3.07%" in html
-    assert "早报传导提示：费城半导体 -3.07% → 半导体、存储、设备承压" in html
-    assert "今日亚太恒指 -0.92%、韩国 -2.36%" in html
+    # 2026-12-16 用户修订：不再重复外盘事实（隔夜指数/早报传导提示/今日亚太）
+    assert "费城半导体" not in html
+    assert "早报传导提示" not in html
+    assert "今日亚太" not in html
     assert "A股主要指数分化（科创50 +0.80%、创业板指 -1.77%）" in html
     assert "涨停集中：机器人概念 1 家、芯片 1 家居前" in html
     assert "从涨跌方向看，外盘普跌而A股指数分化，未形成全面同向传导" in html
@@ -161,7 +162,7 @@ def test_overnight_transmission_falls_back_to_evening_overseas(pm, tmp_path):
     data = pm._morning_today(_payload(), "2026-12-15", data_dir=tmp_path)
     payload = {"morning_today": data, "extra": _payload()["extra"], "kpi": _payload()["kpi"]}
     html = page._overnight_transmission_html(payload)
-    assert "隔夜外盘传导观察</b>：道指 -1.01%、标普 -1.15%、纳综 -1.18%" in html
+    assert "道指 -1.01%" not in html
     assert "早报传导提示" not in html
     assert "从涨跌方向看，外盘普跌而A股指数分化，未形成全面同向传导" in html
 
@@ -170,9 +171,10 @@ def test_morning_check_html_is_opening_close_only(pm, tmp_path):
     data = pm._morning_today(_payload(), "2026-12-15", data_dir=_fixture(tmp_path))
     html = page._morning_check_html({"morning_today": data})
     assert "开盘异动盘后对比" in html
-    assert "早报 09:45 开盘封板 18 只、最高 3 板" in html
+    assert "早报 09:45 开盘封板 18 只、最高 3 板（大连热电 3 板、赛力斯 1 板）" in html
     assert "收盘涨停 60 家、最高 4 板" in html
-    assert "上述开盘高标中 1 只收盘仍涨停（赛力斯）" in html
+    assert "上述开盘高标中 1 只收盘仍涨停（赛力斯 1 板）" in html
+    assert "1 只收盘未涨停（大连热电 3 板）" in html
     assert "隔夜外盘" not in html
     assert "今日涨停集中" not in html
     assert "早报点到" not in html
