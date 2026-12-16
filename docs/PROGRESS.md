@@ -6507,3 +6507,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - 12-16 晚报红项 review=[] 原记为「模型未按 schema 输出」；重查 `scripts/post_market.py::_parse_read` 发现返回的白名单字典没有 `review` 键，模型即使按提示词输出也会被整体丢掉（与 12-10 watch 漏透传同类）。
 - 修复：`_parse_read` 解析 `doc["review"]`，只收 `if` 非空且 `verdict` 为成立/未成立/无法判定 的条目，透传 if/then/verdict/evidence；`tests/test_watch_passthrough.py` 补 3 条测试。已发页面不回改，12-17 晚报验收回检段与 review 条数。
+
+### 补充（12-16 晚）：thsdk 2.0.3 兼容性核实（观察项关闭）
+
+- PyPI 最新即 2.0.3（仅 sdist）；包内 `__version__ = "3.0.0"`，所以 CI 显示 2.0.3、本地显示 3.0.0 是同一份代码。
+- 2.0.3 `quotes.py` 导出 `industry_block_quotes`/`concept_block_quotes`（同步函数，`_paged` → `call_quote` 返回 `list[row] | None`），`thsdk.auth()` 在 `api.py`；`IndustryBlockQuote`/`BlockIndexQuote` 字段名（name/main_force_net_inflow/turnover/change_percent/ths_code/advancing_count/declining_count）与 `_ths_board_flow._rows` 一致。无需锁版本。
