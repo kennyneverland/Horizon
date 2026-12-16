@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-16",
+ "counts": {
+  "analyzed": 574,
+  "reported": 5,
+  "themed": 4,
+  "stocks": 23
+ },
+ "items": [
+  {
+   "id": "rss:hub.slarker.me_yicai_news:87cc28d7ad0d7dc3",
+   "title": "盘前必读丨美股收跌道指重挫近800点；长鑫科技拟回购25亿到50亿元",
+   "url": "https://www.yicai.com/news/103484101.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 7.6,
+   "themes": [
+    {
+     "name": "存储芯片",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "中微公司(688012)（近 10 日走弱）",
+      "好上好(001298)（近 10 日走弱）",
+      "通富微电(002156)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "英伟达概念",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:www.leiphone.com_feed:8e6c59a026ea6861",
+   "title": "超60项配置升级，问界新M7正式上市",
+   "url": "https://www.leiphone.com/category/industrynews/KxEeMYxeMWwQcFf5.html",
+   "source": "rss",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "华为汽车",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "模塑科技(000700)",
+      "万丰奥威(002085)",
+      "富临精工(300432)（近 10 日走弱）",
+      "中富电路(300814)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telegram:zaihuapd:45784",
+   "title": "安克创新回应欧洲 8 国无线充电器禁售：正推进专利和解，预计不久恢复上架",
+   "url": "https://www.nbd.com.cn/articles/2026-12-15/4678713.html",
+   "source": "telegram",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "rss:www.scmp.com_rss_92_feed:f4d1e704d9621a04",
+   "title": "China’s securities regulator launches probe into solar power tycoon Zhu Gongshan",
+   "url": "https://www.scmp.com/business/china-business/article/3378216/chinas-securities-regulator-launches-probe-solar-power-tycoon-zhu-gongshan",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "光伏发电",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:gawinresearch.com_rss_:68efdb454a0cf557",
+   "title": "Earned RMB 403 (100mn), collected just RMB 32 (100mn) in cash: the other ledger behind FII(601138.SH)'s halving",
+   "url": "https://gawinresearch.com/fii-unpacking-the-gap-1215/",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "云计算",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "齐心集团(002301)",
+      "凌志软件(688588)（近 10 日走弱）",
+      "大位科技(600589)（近 10 日走弱）",
+      "青云科技(688316)（近 10 日走弱）",
+      "万通发展(600246)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "数据中心",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "旋极信息(300324)（近 10 日走弱）",
+      "众业达(002441)",
+      "长荣股份(300195)",
+      "朗科科技(300042)（近 10 日走弱）",
+      "恒铭达(002947)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "算力概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "中兴通讯(000063)（近 10 日走弱）",
+      "旋极信息(300324)（近 10 日走弱）",
+      "美格智能(002881)（近 10 日走弱）",
+      "长信科技(300088)（近 10 日走弱）",
+      "浪潮信息(000977)（近 10 日走弱）"
+     ]
+    }
+   ]
+  }
+ ]
+}

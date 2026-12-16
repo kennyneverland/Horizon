@@ -1,0 +1,50 @@
+{
+ "date": "20261216",
+ "fetched_at": "2026-12-16T09:45:01+08:00",
+ "today": {
+  "sealed_open": 16,
+  "broken_open": 6,
+  "auction": 2,
+  "total_sealed": 16,
+  "total_broken": 6,
+  "heights": {
+   "3": 1,
+   "1": 11,
+   "2": 3,
+   "4": 1
+  },
+  "max_board": 4,
+  "top_boards": [
+   {
+    "name": "大连热电",
+    "code": "600719",
+    "lbc": 4,
+    "hybk": "电力"
+   },
+   {
+    "name": "首开股份",
+    "code": "600376",
+    "lbc": 3,
+    "hybk": "房地产开"
+   },
+   {
+    "name": "广宇集团",
+    "code": "002133",
+    "lbc": 2,
+    "hybk": "房地产开"
+   },
+   {
+    "name": "华之杰",
+    "code": "603400",
+    "lbc": 2,
+    "hybk": "通用设备"
+   },
+   {
+    "name": "兆威机电",
+    "code": "003021",
+    "lbc": 2,
+    "hybk": "电机Ⅱ"
+   }
+  ]
+ }
+}
