@@ -74,6 +74,7 @@ from lianban_extra import (  # noqa: E402
     _row_by_prefix,
     _strength_sorted,
     collect_extra,
+    fetch_board_flow,
     fetch_overseas,
     high_position,
     mcp_review,
@@ -2566,6 +2567,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - flow_history 是最近十个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。缺某一天就是那天没跑到，不许补、不许当成 0。
 - flow_trend 把今日两组里的板块按日对齐成序列：count 是实际读到了几天（不到 10 天就只能写实有天数），series 是该板块新到旧的净额（null = 那天没进这两组，不是 0），in_streak 与 out_streak 是从今天往回数的连续净流入／净流出天数（遇 null 或反向即停），net_accel 是今日减昨日的净额差（正 = 流入加快或流出收窄，负 = 流出扩大或流入减弱），昨日缺失时为 null。判「连续几天净流出」「流出是不是越来越多」直接用这三个字段，不要自己从 series 重数。写连续时必须带实有天数：count 只有 3 天时，「连续三天净流出」能写，「一周持续净流出」不能写。null 不算中断也不算延续，遇到就只写能确认的那段。
 - money_flow 是资金面面板，按标签分组，每组最多 5 条。标签通常有四组「板块流入／板块流出／个股流入／个股流出」（连板网原样），东财兜底时只有两组「主力净流入（东财）／主力净流出（东财）」。每行是 name（板块或个股名）、amount（净额，单位亿、带正负号，流入为正）、pct（当日涨跌幅）。判断赛道切换只用板块的两组；个股两组是个股层面的钱，不能当板块资金证据，也不许把个股净额加总冒充板块净额。这是行业板块口径，与 industry_lines（连板网题材线）、today_themes（题材）不是同一套分类，名字常对不上（半导体对芯片），只能按名字对上才可并列，不许相加或换算。board_theme_map 把这些板块名归到连板网题材：按成员共现算出来的对照，不是字面翻译。themes[].share 是该题材成员里有多大比例同时属于这个概念，share 高才能说「这个板块的钱」与「这条题材的票」基本是同一批；how=contains 是名字包含关系猜的，share 低于 0.3 时只当线索。unmatched 是本地没有对照的板块，别硬套成某条题材，也别因为对不上就说「与题材无关」；覆盖只有已抓过的几个题材，不是全市场。
+- board_flow 是「资金流向近期趋势」的全量表，source 为 lianban/eastmoney/ths，status 为 closed/intraday。industry 与 concept 分开，各给净流入前 8 与净流出前 8，每行含 net（当日主力净额，亿）、net_3d/net_5d/net_10d（近3/5/10日主力净额，亿）、tail_delta（尾盘Δ，亿）、limit_up、leader、turnover；null 表示该源没有这个字段，不是 0。近3/5/10日直接用，不要自己相加。source=ths 时只有当日 net，不能写「连续N日」；source=eastmoney 有3/5/10日但没有 tail_delta/limit_up/turnover；status=intraday 时不能写「收盘」。board_flow 与 flow_trend 是两套口径：前者是全量行业/概念表的近3/5/10日累计，后者是 today.html 前8名单的逐日连续天数，不要混算或互相替代。
 - board_theme_map 是资金面板板块与连板网题材的对照：themes 里 tier=strong 说明两边基本是同一批股票，可写「该板块资金对应此题材」；partial 只能写「部分重合（share 0.xx）」；weak 不进正文。
 
 - 题材级（today_themes）与产业线级（industry_lines）是两套口径，数量不可相加、不可互相换算。today_themes 的条目若带 fallback=industry_lines，表示页面当日题材块尚未发布，这里给的是当日产业线（与 industry_lines 是同一批数字的另一种视角），不要重复计数，也不要为它们编造驱动逻辑或龙头。
@@ -3341,7 +3343,8 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
     lines = matrix.get("lines") or []
     strength_all = (payload.get("extra") or {}).get("strength_all") or []
     # 主线矩阵抓失败不该连带丢掉板块强度：强度是独立数据源，只要有一份能写就写。
-    if not lines and not strength_all:
+    board_flow = (payload.get("extra") or {}).get("board_flow") or {}
+    if not lines and not strength_all and not board_flow:
         return
     groups = _board_flow_groups((payload.get("extra") or {}).get("flows") or {})
     lhb_rows = []
@@ -3409,6 +3412,7 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
         ],
         "board_in": groups["in"],
         "board_out": groups["out"],
+        "board_flow": board_flow,
     }
     try:
         HISTORY_DIR.mkdir(parents=True, exist_ok=True)
@@ -3791,6 +3795,145 @@ def _flow_trend(history: List[Dict[str, Any]]) -> Dict[str, Any]:
             }
         )
     return {"days": days, "count": len(days), "boards": boards}
+
+
+def _board_flow_model(extra: Dict[str, Any]) -> Dict[str, Any]:
+    """把全量行业/概念资金表压成模型能读的上下各 8 条。"""
+    bf = (extra or {}).get("board_flow") or {}
+    if not isinstance(bf, dict) or not bf:
+        return {}
+
+    def _pick(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+        rows = [r for r in (rows or []) if isinstance(r, dict) and r.get("name")]
+        if not rows:
+            return {"in": [], "out": []}
+        has5 = any(isinstance(r.get("net_5d"), (int, float)) for r in rows)
+
+        def key(r: Dict[str, Any]) -> float:
+            v = r.get("net_5d") if has5 else None
+            if not isinstance(v, (int, float)):
+                v = r.get("net")
+            return v if isinstance(v, (int, float)) else -1e18
+
+        def slim(r: Dict[str, Any]) -> Dict[str, Any]:
+            return {
+                k: r.get(k)
+                for k in (
+                    "name", "pct", "net", "net_3d", "net_5d", "net_10d",
+                    "tail_delta", "turnover", "limit_up", "leader",
+                )
+            }
+
+        return {
+            "in": [slim(r) for r in sorted(rows, key=key, reverse=True)[:8]],
+            "out": [slim(r) for r in sorted(rows, key=key)[:8]],
+        }
+
+    return {
+        "source": bf.get("source") or "",
+        "fallback_level": bf.get("fallback_level"),
+        "as_of": bf.get("as_of") or "",
+        "status": bf.get("status") or "",
+        "missing_fields": bf.get("missing_fields") or [],
+        "industry": _pick(bf.get("industry") or []),
+        "concept": _pick(bf.get("concept") or []),
+    }
+
+
+def _ths_board_flow() -> Dict[str, Any]:
+    """同花顺第二层兜底：只有当日主力净额、成交额、涨幅，没有多日累计。"""
+    import thsdk  # noqa: PLC0415 - 可选依赖，未安装时由调用方降级
+
+    thsdk.auth()
+
+    def _val(obj: Any, key: str) -> Any:
+        return obj.get(key) if isinstance(obj, dict) else getattr(obj, key, None)
+
+    def _rows(items: Any) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for obj in items or []:
+            name = str(_val(obj, "name") or "")
+            if not name:
+                continue
+            net = _val(obj, "main_force_net_inflow")
+            turnover = _val(obj, "turnover")
+            pct = _val(obj, "change_percent")
+            out.append(
+                {
+                    "id": str(_val(obj, "ths_code") or ""),
+                    "name": name,
+                    "pct": round(float(pct), 2) if isinstance(pct, (int, float)) else None,
+                    "net": round(float(net) / 100000000, 2) if isinstance(net, (int, float)) else None,
+                    "turnover": round(float(turnover) / 100000000, 2) if isinstance(turnover, (int, float)) else None,
+                    "leader": "",
+                    "leader_code": "",
+                    "limit_up": None,
+                    "tail_delta": None,
+                    "net_3d": None,
+                    "net_5d": None,
+                    "net_10d": None,
+                    "advancing_count": _val(obj, "advancing_count"),
+                    "declining_count": _val(obj, "declining_count"),
+                }
+            )
+        return out
+
+    industry = _rows(thsdk.industry_block_quotes(limit=500))
+    concept = _rows(thsdk.concept_block_quotes(limit=500))
+    if not industry and not concept:
+        raise ValueError("ths board flow empty")
+    now = datetime.now(timezone(timedelta(hours=8)))
+    stamp = now.strftime("%Y-%m-%d %H:%M")
+    return {
+        "source": "ths",
+        "fallback_level": 2,
+        "date": now.strftime("%Y-%m-%d"),
+        "as_of": stamp,
+        "captured_at": stamp,
+        "status": "closed" if now.strftime("%H:%M") >= "15:00" else "intraday",
+        "industry": industry,
+        "concept": concept,
+        "missing_fields": ["net_3d", "net_5d", "net_10d", "tail_delta", "limit_up", "leader"],
+    }
+
+
+def _attach_board_flow(payload: Dict[str, Any], date: str) -> None:
+    """三层取行业/概念资金：连板网 → 东财 → 同花顺；任一层成功即停。"""
+    extra = payload.setdefault("extra", {})
+    errors = payload.setdefault("errors", [])
+    now = datetime.now(timezone(timedelta(hours=8)))
+    today = now.strftime("%Y-%m-%d")
+    try:
+        bf = fetch_board_flow()
+        if str(bf.get("date") or "") != date:
+            raise ValueError(f"live date {bf.get('date') or '(none)'} != {date}")
+        extra["board_flow"] = bf
+        return
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"lianban board_flow: {exc}")
+    if date != today:
+        errors.append(f"board_flow: {date} 非今日，跳过东财/同花顺实时兜底")
+        return
+    try:
+        bf = eastmoney.board_flow()
+        stamp = now.strftime("%Y-%m-%d %H:%M")
+        bf.update(
+            {
+                "date": date,
+                "as_of": stamp,
+                "captured_at": stamp,
+                "status": "closed" if now.strftime("%H:%M") >= "15:00" else "intraday",
+            }
+        )
+        extra["board_flow"] = bf
+        return
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"eastmoney board_flow: {exc}")
+    try:
+        bf = _ths_board_flow()
+        extra["board_flow"] = bf
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"ths board_flow: {exc}")
 
 
 def _overheat_map(payload: Dict[str, Any]) -> Dict[str, List[str]]:
@@ -4203,6 +4346,7 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         "theme_watch": theme_watch,
         "mainline_pullback": _pullback_cached(payload),
         "money_flow": flows,
+        "board_flow": _board_flow_model(extra),
         "candidates": screeners,
         "overseas": overseas,
         # 发报时点的外部因子：参考输入，不出版面（2026-12-11）。
@@ -6770,6 +6914,55 @@ def _flow_lines(payload: Dict[str, Any]) -> List[str]:
     return out
 
 
+def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
+    """资金流向近期趋势的文字版，与页面共用同一份 extra.board_flow。"""
+    bf = (payload.get("extra") or {}).get("board_flow") or {}
+    if not isinstance(bf, dict):
+        return []
+    industry = [r for r in (bf.get("industry") or []) if isinstance(r, dict)]
+    concept = [r for r in (bf.get("concept") or []) if isinstance(r, dict)]
+    if not industry and not concept:
+        return []
+    source = str(bf.get("source") or "")
+    src = {"lianban": "第三方信源", "eastmoney": "东财", "ths": "同花顺"}.get(source, source or "第三方信源")
+    has5 = any(isinstance(r.get("net_5d"), (int, float)) for r in industry + concept)
+
+    def _num(v: Any) -> str:
+        return f"{v:+.2f}" if isinstance(v, (int, float)) else "—"
+
+    def _pick(rows: List[Dict[str, Any]], descending: bool) -> List[Dict[str, Any]]:
+        def key(r: Dict[str, Any]) -> float:
+            v = r.get("net_5d") if has5 else None
+            if not isinstance(v, (int, float)):
+                v = r.get("net")
+            return v if isinstance(v, (int, float)) else (-1e18 if descending else 1e18)
+        return sorted(rows, key=key, reverse=descending)[:5]
+
+    out: List[str] = []
+    for label, rows in (("行业", industry), ("概念", concept)):
+        if not rows:
+            continue
+        for descending, title in ((True, "净流入前5"), (False, "净流出前5")):
+            out.append(f"**{label} · {title}**")
+            cells = []
+            for r in _pick(rows, descending):
+                bits = [f"{r.get('name')} {_num(r.get('net'))}亿"]
+                if isinstance(r.get("pct"), (int, float)):
+                    bits.append(f"{r['pct']:+.2f}%")
+                if has5:
+                    bits.append(f"3日 {_num(r.get('net_3d'))} · 5日 {_num(r.get('net_5d'))} · 10日 {_num(r.get('net_10d'))}")
+                if isinstance(r.get("tail_delta"), (int, float)):
+                    bits.append(f"尾盘Δ {_num(r.get('tail_delta'))}")
+                if r.get("limit_up") is not None:
+                    bits.append(f"涨停 {r['limit_up']}")
+                if r.get("leader"):
+                    bits.append(f"领涨 {r['leader']}")
+                out.append("- " + " ".join(bits))
+    if not out:
+        return []
+    return [f"（{src}口径 · {'按近5日主力净额排序' if has5 else '按当日主力净额排序'}）"] + out
+
+
 def _drop_account_tags(payload: Dict[str, Any]) -> None:
     """把账户类/名单类标签从资金榜里摘掉，页面、推送、模型输入共用一份。
 
@@ -7280,7 +7473,8 @@ def data_markdown(
     # 明细数据靠后：资金、主线、龙虎榜、监管是佐证，读者要查再往下翻。资金先于
     # 主线——先看钱往哪去，再看哪条线在走；主线追踪与主线强度前后相接。
     mark = len(chunks)
-    sec("主力资金", _flow_lines(payload))
+    sec("主力资金今日动向", _flow_lines(payload))
+    sec("资金流向近期趋势", _board_flow_lines(payload))
     sec("主线追踪", _matrix_lines(payload))
     sec("主线强度", _strength_note(payload) + _strength_lines(payload))
     sec("龙虎榜 · 题材归属", _lhb_lines(payload))
@@ -7966,6 +8160,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "主力净流入（东财）": inflow,
                 "主力净流出（东财）": outflow,
             }
+
+    _attach_board_flow(payload, date)
 
     # 第三方复盘不再走 MCP：它要等站点 21:30 标 final 才给正文，而正文其实
     # 收盘后就写在当日页面上，上面 parse_day_review 已经按内容取过一遍了。

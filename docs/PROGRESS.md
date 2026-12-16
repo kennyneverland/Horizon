@@ -6462,3 +6462,24 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - H=5（原始分≥8 被拦，均 tradability=0）：4 条无 A 股题材，拦下符合现行口径；Apple Intelligence 入华/阿里 Qwen 同时挂苹果概念、阿里概念，是唯一挂题材 H，列 12-18 复核个案。
 - T=65（被拦且挂题材，占被拦 12.2%）：<5 分 33、5 分 17、6 分 13、7 分 1、≥8 分 1；≥7 仅 Apple 8.0 与 Renesas 7.0。
 - 处置：今天只查因、留痕，不改阈值/不放行个案/不改选择逻辑；逐条清单与判断写入 `docs/AUDIT_2026-12-16_morning_screening.md`，12-18 基线周汇总按 `docs/NEWS_FILTER_MODEL.md` 第八节判定。
+
+## 2026-12-16 下午：晚报新增「资金流向近期趋势」，行业/概念资金三层兜底并全量落盘
+
+### 改动
+
+- 版面：`today.html` 原「主力资金动向」改名「主力资金今日动向」；其下新增「资金流向近期趋势」，行业/概念各净流入前 5、净流出前 5，按近 5 日排序，缺字段显示「—」。`data_markdown` 同步拆两段；模型输入新增 `board_flow`（行业/概念各净流入前 8、净流出前 8）。
+- 取数三层兜底：连板网 `/live/wb.json` + `wbrng.json`（当日 + 近 3/5/10 日）→ 东财 `clist`（f62/f267/f164/f174）→ 同花顺 `thsdk`（仅当日）。连板网日期不符不用；`date != 今日` 跳过同花顺实时兜底；每层失败写 `payload["errors"]`。
+- 落盘：`data/market_history/YYYY-MM-DD.json` 新增 `board_flow`，全量 151 行（行业 31 + 概念 120），无 matrix 也落盘。
+- 页面来源映射：`lianban→第三方信源`、`eastmoney→东财`、`ths→同花顺`。CI 的 `post-market.yml` 增加 `thsdk` 安装（失败仅 warning，第二层兜底不可用）。
+- 口径提示写入 `SUMMARY_PROMPT`：null 非 0；`ths` 只有当日；`eastmoney` 无尾盘Δ/涨停/成交额；`intraday` 不写收盘；`board_flow` 与 `flow_trend` 两套口径不混算。
+
+### flow_trend 是否保留（用户问）
+
+- 两者回答不同问题：`flow_trend` 是 today.html 前 8 名单的逐日连续性 + 加速度；`board_flow` 是全量 151 个行业/概念的 3/5/10 日累计。12-15 榜上 16 个名字对 12-16 13:00 全量表精确匹配 0、包含式 4（粗粒度）、12 个不在，名称体系不同，不能直接互相替代。
+- 结论：现阶段保留 `flow_trend`；等 `board_flow` 连续落盘 10 个交易日（最早 12-30 后）再评估是否改为由全量逐日 net 派生，前置条件是板块名映射与跨源 streak 只认同源连续段。详见 `docs/AUDIT_2026-12-16_sector_flow_layers.md`。
+
+### 验收
+
+- `tests/test_board_flow_1216.py` 6 项通过；相关回归 40 项通过；全量 1825 通过 / 1 项已知 Windows 偶发失败（单独重跑通过）。
+- 12-16 13:05 实测 `fetch_board_flow()`：`2026-12-16 13:05 intraday`，行业 31、概念 120，`missing_fields=['tail_delta','limit_up']`。
+- 待 12-16 18:30 晚报首跑核对页面两段标题、`board_flow` 落盘行数/来源/状态与兜底日志；待 12-17 核对 CI 中 `thsdk` 是否装成功。

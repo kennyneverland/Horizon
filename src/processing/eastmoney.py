@@ -355,6 +355,76 @@ def concept_flow(page_size: int = 100, max_pages: int = 6) -> List[Dict[str, Any
     return out
 
 
+def board_flow() -> Dict[str, Any]:
+    """行业/概念板块的当日、近3/5/10日主力净额（东财口径）。
+
+    clist 的 f267/f164/f174 分别是含今日盘中的近3/5/10日主力净额，f62 是当日，
+    f204/f205 是领涨股。成交额、涨停数、尾盘Δ 不在这个接口里，留给调用方标缺。
+    """
+    fields = "f12,f14,f3,f62,f164,f174,f267,f204,f205"
+
+    def _fetch(fs: str) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for page in range(1, 7):
+            query = urllib.parse.urlencode(
+                {
+                    "pn": page,
+                    "pz": 100,
+                    "po": 1,
+                    "np": 1,
+                    "fltt": 2,
+                    "invt": 2,
+                    "fid": "f62",
+                    "fs": fs,
+                    "fields": fields,
+                }
+            )
+            doc = _get_json(f"{CLIST_URL}?{query}")
+            data = doc.get("data") or {}
+            rows = data.get("diff") or []
+            if not rows:
+                break
+            for row in rows:
+                name = str(row.get("f14") or "")
+                if not name:
+                    continue
+                def _yi(key: str) -> Optional[float]:
+                    value = row.get(key)
+                    return round(float(value) / 100000000, 2) if isinstance(value, (int, float)) else None
+                out.append(
+                    {
+                        "id": str(row.get("f12") or ""),
+                        "name": name,
+                        "pct": float(row["f3"]) if isinstance(row.get("f3"), (int, float)) else None,
+                        "net": _yi("f62"),
+                        "turnover": None,
+                        "leader": str(row.get("f204") or ""),
+                        "leader_code": str(row.get("f205") or ""),
+                        "limit_up": None,
+                        "tail_delta": None,
+                        "net_3d": _yi("f267"),
+                        "net_5d": _yi("f164"),
+                        "net_10d": _yi("f174"),
+                    }
+                )
+            total = data.get("total") or 0
+            if len(rows) < 100 or (total and len(out) >= total):
+                break
+        return out
+
+    industry = _fetch("m:90+t:2")
+    concept = _fetch("m:90+t:3")
+    if not industry and not concept:
+        raise ValueError("eastmoney board flow empty")
+    return {
+        "source": "eastmoney",
+        "fallback_level": 1,
+        "industry": industry,
+        "concept": concept,
+        "missing_fields": ["turnover", "tail_delta", "limit_up"],
+    }
+
+
 def calendar(date: str) -> Dict[str, List[Dict[str, str]]]:
     """当日解禁与除权除息，拼成早报日历块需要的行。"""
     lift = _report(

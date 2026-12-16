@@ -146,6 +146,7 @@ jobs:
       - name: Install the browser
         run: |
           pip install --disable-pip-version-check "playwright==1.65.2" pydantic httpx
+          pip install --disable-pip-version-check thsdk || echo "::warning::thsdk 安装失败，第二层同花顺兜底将不可用"
           python -m playwright install --with-deps chromium
 
       # This gate asks only whether the site has a page for TARGET. It must not

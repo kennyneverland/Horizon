@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 import time
 import urllib.request
-from datetime import date as _date, datetime, timedelta
+from datetime import date as _date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlencode
 
@@ -32,6 +32,8 @@ except ImportError:  # pragma: no cover - 只在依赖没装时走到
     httpx = None
 
 TODAY_URL = "https://lianban.net/today.html"
+LIVE_WB_URL = "https://lianban.net/live/wb.json"
+LIVE_RNG_URL = "https://lianban.net/live/wbrng.json"
 MARKET_URL = "https://lianban.net/market.html"
 QX_URL = "https://lianban.net/qingxu.html"
 MCP_URL = "https://lianban.net/mcp"
@@ -327,6 +329,109 @@ def parse_flows(page: str) -> Dict[str, List[Dict[str, str]]]:
         if rows and label:
             out[label] = rows
     return out
+
+
+def _live_json(url: str, timeout: float = 20.0) -> Any:
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": UA,
+            "Accept": "application/json",
+            "Accept-Encoding": "gzip",
+            "Referer": "https://lianban.net/live.html",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        body = response.read()
+        if response.headers.get("Content-Encoding") == "gzip":
+            body = gzip.decompress(body)
+    return json.loads(body.decode("utf-8", "replace"))
+
+
+def fetch_board_flow(timeout: float = 20.0) -> Dict[str, Any]:
+    """连板网 live.html 的行业/概念资金全量表。
+
+    页面自己读 /live/wb.json（当日行业/概念、涨幅、主力净额、成交额、领涨股、涨停数、
+    尾盘Δ）和 /live/wbrng.json（近 3/5/10 日的前值累计）。这里直接读同一对公开 JSON，
+    不启动浏览器、不逐板块请求；近 N 日按页面的 rngv 口径计算：今日净额 + 前 N-1 日累计。
+    """
+    wb = _live_json(LIVE_WB_URL, timeout=timeout)
+    if not isinstance(wb, dict) or not wb.get("d"):
+        raise ValueError("live wb.json missing date")
+    try:
+        rng_doc = _live_json(LIVE_RNG_URL, timeout=timeout)
+    except Exception as exc:  # noqa: BLE001 - 少了多日字段，当日表仍可用
+        rng_doc = {}
+        rng_error = f"{type(exc).__name__}: {exc}"
+    else:
+        rng_error = ""
+    rng = rng_doc if isinstance(rng_doc, dict) else {}
+
+    def _num(value: Any) -> Optional[float]:
+        return float(value) if isinstance(value, (int, float)) else None
+
+    def _row(raw: Any) -> Optional[Dict[str, Any]]:
+        if not isinstance(raw, (list, tuple)) or len(raw) < 4:
+            return None
+        code = str(raw[0] or "")
+        name = str(raw[1] or "")
+        if not code or not name:
+            return None
+        net = _num(raw[3])
+
+        def _rngv(n: int) -> Optional[float]:
+            if not rng or str(n) not in rng:
+                return None
+            bucket = rng.get(str(n))
+            if not isinstance(bucket, dict):
+                return None
+            try:
+                base = float(bucket.get(code) or 0)
+            except (TypeError, ValueError):
+                base = 0.0
+            return round(net + base, 2) if net is not None else None
+
+        return {
+            "id": code,
+            "name": name,
+            "pct": _num(raw[2]),
+            "net": net,
+            "turnover": _num(raw[4]) if len(raw) > 4 else None,
+            "leader": str(raw[5] or "") if len(raw) > 5 else "",
+            "leader_code": str(raw[6] or "") if len(raw) > 6 else "",
+            "limit_up": raw[8] if len(raw) > 8 else None,
+            "tail_delta": _num(raw[9]) if len(raw) > 9 else None,
+            "net_3d": _rngv(3),
+            "net_5d": _rngv(5),
+            "net_10d": _rngv(10),
+        }
+
+    sec = wb.get("sec") or {}
+    industry = [r for r in (_row(x) for x in (sec.get("ind") or [])) if r]
+    concept = [r for r in (_row(x) for x in (sec.get("cpt") or [])) if r]
+    all_rows = industry + concept
+    missing: List[str] = []
+    if not rng:
+        missing.extend(["net_3d", "net_5d", "net_10d"])
+    if not any(r.get("tail_delta") is not None for r in all_rows):
+        missing.append("tail_delta")
+    if not any(r.get("limit_up") is not None for r in all_rows):
+        missing.append("limit_up")
+    t = str(wb.get("t") or "")
+    now = datetime.now(timezone(timedelta(hours=8)))
+    return {
+        "source": "lianban",
+        "fallback_level": 0,
+        "date": str(wb.get("d") or ""),
+        "as_of": f"{wb.get('d')} {t}".strip(),
+        "captured_at": now.strftime("%Y-%m-%d %H:%M"),
+        "status": "closed" if t >= "15:00" else "intraday",
+        "rngn": wb.get("rngn") or [],
+        "industry": industry,
+        "concept": concept,
+        "missing_fields": missing,
+        "rng_error": rng_error,
+    }
 
 
 _EM_ULIST = "https://push2.eastmoney.com/api/qt/ulist.np/get"
@@ -1514,11 +1619,17 @@ EXTRA_CSS = """
 .st-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
 .st-h span{color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-h b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.zjg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px}
+.zjg,.bfg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px}
 .zc .zh{font-size:12px;color:#8a94a6;margin-bottom:2px}
 .zr{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-bottom:1px solid #f4f6f8;font-size:13px}
 .zn{flex:1;min-width:0;color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zr b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bfc .zh{font-size:12px;color:#8a94a6;margin:2px 0 4px}
+.bfr{padding:6px 0;border-bottom:1px solid #f4f6f8}
+.bfr .t{display:flex;align-items:baseline;gap:8px;font-size:13px}
+.bfr .n{flex:1;min-width:0;color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bfr .t b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bfr .s{font-size:11.5px;line-height:1.7;color:#98a2b3;font-variant-numeric:tabular-nums}
 .zp{width:46px;text-align:right;font-size:11px;color:#98a2b3;font-variant-numeric:tabular-nums}
 .quote{border-left:3px solid #d9dee7;padding:2px 0 2px 14px;color:#4c5866;font-size:15px}
 .sgs{display:flex;flex-direction:column;gap:8px;margin:0 0 6px}
@@ -1538,7 +1649,7 @@ EXTRA_CSS = """
 .chip i{font-style:normal;color:#4c5866}
 .chip b{font-weight:600;font-variant-numeric:tabular-nums}
 .ovn{font-size:12.5px;color:#8a94a6}
-@media (max-width:360px){.zjg{grid-template-columns:1fr}}
+@media (max-width:360px){.zjg,.bfg{grid-template-columns:1fr}}
 """
 
 
@@ -1702,24 +1813,97 @@ def _strength_html(payload: Dict[str, Any]) -> str:
     )
 
 
-def _flows_html(payload: Dict[str, Any]) -> str:
-    """主力资金：四组板块与个股净额，收盘定格。"""
-    flows = (payload.get("extra") or {}).get("flows") or {}
-    if not flows:
+def _yi(value: Any) -> str:
+    if not isinstance(value, (int, float)):
+        return "—"
+    return f"{value:+.2f}亿"
+
+
+def _board_flow_html(payload: Dict[str, Any]) -> str:
+    """资金流向近期趋势：行业/概念全量表里的近3/5/10日与尾盘Δ。"""
+    bf = (payload.get("extra") or {}).get("board_flow") or {}
+    if not isinstance(bf, dict):
         return ""
-    cols = []
-    for label, rows in flows.items():
-        body = "".join(
-            f"<div class='zr'><span class='zn'>{_esc(r['name'])}</span>"
-            f"<b class='{_pct_class(r['amount'])}'>{_esc(r['amount'])}</b>"
-            f"<span class='zp'>{_esc(r['pct'])}</span></div>"
-            for r in rows
+    industry = [r for r in (bf.get("industry") or []) if isinstance(r, dict)]
+    concept = [r for r in (bf.get("concept") or []) if isinstance(r, dict)]
+    if not industry and not concept:
+        return ""
+    source = str(bf.get("source") or "")
+    src = {"lianban": "第三方信源", "eastmoney": "东财", "ths": "同花顺"}.get(source, source or "第三方信源")
+    status = str(bf.get("status") or "")
+    all_rows = industry + concept
+    has5 = any(isinstance(r.get("net_5d"), (int, float)) for r in all_rows)
+    hint = f"{src}口径 · 行业/概念 · {'按近5日主力净额排序' if has5 else '按当日主力净额排序'}"
+    if status == "intraday":
+        hint += " · 盘中数据，非收盘"
+    elif status == "closed":
+        hint += " · 收盘定格"
+
+    def _rows(rows: List[Dict[str, Any]], descending: bool) -> List[Dict[str, Any]]:
+        def key(r: Dict[str, Any]) -> float:
+            v = r.get("net_5d") if has5 else None
+            if not isinstance(v, (int, float)):
+                v = r.get("net")
+            return v if isinstance(v, (int, float)) else (-1e18 if descending else 1e18)
+        return sorted(rows, key=key, reverse=descending)[:5]
+
+    def _row_html(r: Dict[str, Any]) -> str:
+        name = _esc(r.get("name") or "")
+        net = r.get("net")
+        cls = "up" if isinstance(net, (int, float)) and net > 0 else ("down" if isinstance(net, (int, float)) and net < 0 else "")
+        bits: List[str] = []
+        if isinstance(r.get("pct"), (int, float)):
+            bits.append(f"{r['pct']:+.2f}%")
+        if any(isinstance(r.get(k), (int, float)) for k in ("net_3d", "net_5d", "net_10d")):
+            bits.append("3日 " + _yi(r.get("net_3d")))
+            bits.append("5日 " + _yi(r.get("net_5d")))
+            bits.append("10日 " + _yi(r.get("net_10d")))
+        if isinstance(r.get("tail_delta"), (int, float)):
+            bits.append("尾盘Δ " + _yi(r.get("tail_delta")))
+        if r.get("limit_up") is not None:
+            bits.append(f"涨停 {_esc(r['limit_up'])}")
+        if r.get("leader"):
+            bits.append("领涨 " + _esc(r["leader"]))
+        return (
+            "<div class='bfr'><div class='t'>"
+            f"<span class='n'>{name}</span><b class='{cls}'>{_yi(net)}</b></div>"
+            f"<div class='s'>{' · '.join(bits)}</div></div>"
         )
-        cols.append(f"<div class='zc'><div class='zh'>{_esc(label)}</div>{body}</div>")
+
+    cols = []
+    for label, rows in (("行业", industry), ("概念", concept)):
+        if not rows:
+            continue
+        body = [f"<div class='zh'>{label} · 净流入前5</div>"]
+        body.extend(_row_html(r) for r in _rows(rows, True))
+        body.append(f"<div class='zh' style='margin-top:10px'>{label} · 净流出前5</div>")
+        body.extend(_row_html(r) for r in _rows(rows, False))
+        cols.append(f"<div class='bfc'>{''.join(body)}</div>")
     return (
-        "<h2>主力资金动向</h2><p class='hint'>板块与个股主力净额 · 收盘定格</p>"
-        f"<div class='zjg'>{''.join(cols)}</div>"
+        "<h2>资金流向近期趋势</h2>"
+        f"<p class='hint'>{hint}</p><div class='bfg'>{''.join(cols)}</div>"
     )
+
+
+def _flows_html(payload: Dict[str, Any]) -> str:
+    """主力资金今日动向 + 资金流向近期趋势。"""
+    flows = (payload.get("extra") or {}).get("flows") or {}
+    old = ""
+    if flows:
+        cols = []
+        for label, rows in flows.items():
+            body = "".join(
+                f"<div class='zr'><span class='zn'>{_esc(r['name'])}</span>"
+                f"<b class='{_pct_class(r['amount'])}'>{_esc(r['amount'])}</b>"
+                f"<span class='zp'>{_esc(r['pct'])}</span></div>"
+                for r in rows
+            )
+            cols.append(f"<div class='zc'><div class='zh'>{_esc(label)}</div>{body}</div>")
+        old = (
+            "<h2>主力资金今日动向</h2><p class='hint'>板块与个股主力净额 · 收盘定格</p>"
+            f"<div class='zjg'>{''.join(cols)}</div>"
+        )
+    return old + _board_flow_html(payload)
 
 
 def _funds_html(payload: Dict[str, Any]) -> str:
@@ -1753,9 +1937,10 @@ def _funds_html(payload: Dict[str, Any]) -> str:
             )
             cols.append(f"<div class='zc'><div class='zh'>{_esc(label)}</div>{body}</div>")
         out.append(
-            "<h2>主力资金动向</h2><p class='hint'>板块与个股主力净额 · 收盘定格</p>"
+            "<h2>主力资金今日动向</h2><p class='hint'>板块与个股主力净额 · 收盘定格</p>"
             f"<div class='zjg'>{''.join(cols)}</div>"
         )
+    out.append(_board_flow_html(payload))
     return "".join(out)
 
 

@@ -44,6 +44,7 @@ _FIELD_WORDS = [
     ("streak", "连续天数"),
     ("relay", "连板接力"),
     ("flows", "板块资金"),
+    ("board_flow", "资金流向近期趋势"),
     ("lhb", "龙虎榜"),
     ("members", "成分股"),
     ("candidates", "候选股"),
