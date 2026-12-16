@@ -1102,7 +1102,9 @@ def _sanitize_focus_notes(payload: Dict[str, Any], read: Any) -> None:
         print("focus: 个股 note 时点/板数已清洗 " + "、".join(changed), file=sys.stderr)
 
 
-def _validate_headline(payload: Dict[str, Any], read: Any) -> None:
+def _validate_headline(
+    payload: Dict[str, Any], read: Any, model_input: Optional[Dict[str, Any]] = None
+) -> None:
     """标题与宽度数据同向校验（2026-12-15 审计 P0-2）。
 
     涨跌比较前值下降时禁用「修复」「回升」「回暖」「反弹」。
@@ -1112,7 +1114,9 @@ def _validate_headline(payload: Dict[str, Any], read: Any) -> None:
     head = str(read.get("headline") or "").strip()
     if not head:
         return
-    bh = payload.get("breadth_history") or {}
+    # 2026-12-16 红项：payload 顶层没有 breadth_history（只在模型输入里），
+    # 原先恒空导致校验直接 return、从未生效（12-16 headline 含「修复」而涨跌比 27.7% < 39.7%）。
+    bh = payload.get("breadth_history") or (model_input or {}).get("breadth_history") or {}
     today = (bh.get("today") or {}).get("up_ratio_pct")
     recent = bh.get("recent5") or []
     prev = recent[-2].get("up_ratio_pct") if len(recent) >= 2 and isinstance(recent[-2], dict) else None
@@ -8297,7 +8301,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _fill_focus_position(payload, summary)
     _attach_fund_note(payload, summary)
     _save_verify_rows(payload, summary)
-    _validate_headline(payload, summary)
+    _validate_headline(payload, summary, trace_input)
     # 输入用没用的核对底稿：整份输入、块级覆盖、外部因子命中。只存事实。
     _save_ai_trace(payload, summary, trace_input)
     _save_headline(date, summary)

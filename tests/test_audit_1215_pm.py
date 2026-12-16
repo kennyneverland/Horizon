@@ -391,3 +391,17 @@ def test_frozen_kpi_reads_history_snapshot(pm, monkeypatch, tmp_path):
     kpi = pm._frozen_kpi("2026-12-14")
     assert kpi == {"limit_up": 60, "lianban": 15, "adv": 1000}
     assert pm._frozen_kpi("2026-12-13") == {}
+
+def test_validate_headline_reads_breadth_history_from_model_input(pm):
+    # 2026-12-16 红项：payload 顶层无 breadth_history，要从模型输入回退读。
+    payload = {}
+    mi = {
+        "breadth_history": {
+            "today": {"up_ratio_pct": 27.7},
+            "recent5": [{"up_ratio_pct": 39.7}, {"up_ratio_pct": 27.7}],
+        }
+    }
+    read = {"headline": "冰点期延续，结构分化中孕育修复"}
+    pm._validate_headline(payload, read, mi)
+    assert "修复" not in read["headline"]
+    assert "走弱" in read["headline"]
