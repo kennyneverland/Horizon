@@ -6490,3 +6490,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 上轮说的「合并」只是保守过渡说法（board_flow 历史从 0 开始、下游 3 处引用），不是数据上需要并存。
 - 取消改动面（已核对）：`_flow_trend`/`_load_flow_history`、`build_model_input["flow_trend"]`、`SUMMARY_PROMPT` 中 flow_trend 口径说明、`tests/test_flow_trend.py`；`board_theme_map` 现以 `flow_trend["boards"]` 的板块名做「today.html 板块名→连板网题材」对照，取消后改为直接读当天 `board_in/board_out` 名单，功能保留。
 - 待定：若仍要「连续几天同向/净额加速」，在 `board_flow` 内用每日落盘的当日 net 同源派生 streak/net_accel；否则模型只看 3/5/10 日累计。执行时点：12-30 后（攒满 10 个交易日），先核对 source 稳定性与逐日 net 完整性。
+
+### 补充（12-16 傍晚）：两套并列的混淆防线
+
+- 风险不在数据打架，而在两类：① 近名不同物（today.html「电子器件」vs board_flow 行业「电子」、「华为海思」vs「华为海思概念」、「汽车制造」vs「汽车」）；② 把 board_flow 的「近5日累计」写成「连续5日」。
+- 已在 `SUMMARY_PROMPT` 的 board_flow 段补一句：近名不等于同一板块，不得把一套的净额或连续天数安到另一套的名字上；写 board_flow 必须带「行业/概念」与「近N日」，写 flow_trend 必须点明「今日榜单板块」。
+- 12-30 取消 flow_trend 后混淆源消失；过渡期 10 个交易日靠首跑抽查，发现混用再考虑加输出校验（先只记 hit）。
