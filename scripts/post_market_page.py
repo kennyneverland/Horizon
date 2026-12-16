@@ -760,13 +760,14 @@ def _momentum_line(row: Dict[str, Any]) -> str:
     bits: List[str] = []
     delta = row.get("m_delta")
     if isinstance(delta, (int, float)) and delta:
-        bits.append(f"涨停家数较前一日 {delta:+.0f}")
+        verb = "多" if delta > 0 else "少"
+        bits.append(f"涨停家数比前一日{verb} {abs(delta):.0f} 家")
     peak = row.get("m_vs_peak5")
     if isinstance(peak, (int, float)) and 0 < peak < 1:
-        bits.append(f"为近 5 日峰值的 {peak * 100:.0f}%")
+        bits.append(f"约为近 5 日峰值的 {peak * 100:.0f}%")
     lost = row.get("head_lost")
     if isinstance(lost, int) and lost > 0:
-        bits.append(f"前一日头部 {lost} 只没再涨停")
+        bits.append(f"前一日领涨的 {lost} 只今天未再涨停")
     if not bits:
         return ""
     return f"<div class='line-n'>{' · '.join(bits)}</div>"
@@ -782,145 +783,193 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
     res = payload.get("resonance") or {}
     if not res or not (res.get("resonated") or res.get("strong_only")):
         return ""
-    parts: List[str] = []
-    for row in res.get("resonated") or []:
-        rel = row.get("latest_board_pct_rel")
-        rel_html = (
-            f"比全市场板块中位数 <b>{rel:+.2f}pct</b> · "
-            if isinstance(rel, (int, float))
-            else ""
-        )
-        news = row.get("news") or []
-        first = news[0] if news else {}
-        title = str(first.get("title") or "").strip()
-        link = str(first.get("url") or "").strip()
-        title_html = (
+    strong_rows = [r for r in res.get("strong_only") or [] if isinstance(r, dict)]
+    resonated_rows = [r for r in res.get("resonated") or [] if isinstance(r, dict)]
+
+    def _is_conflict(r: Dict[str, Any]) -> bool:
+        return bool(r.get("news_conflict") or r.get("judge_direction") == "down")
+
+    conflict_rows = [r for r in strong_rows if _is_conflict(r)]
+    no_news_rows = [
+        r for r in strong_rows if not _is_conflict(r) and not r.get("news_related")
+    ]
+    other_rows = [
+        r for r in strong_rows if not _is_conflict(r) and r.get("news_related")
+    ]
+
+    def _rel_text(rel: Any) -> str:
+        if not isinstance(rel, (int, float)):
+            return ""
+        if rel > 0:
+            return f"板块涨幅高于全市场板块涨幅中位数 <b>{rel:.2f}</b> 个百分点"
+        if rel < 0:
+            return f"板块涨幅低于全市场板块涨幅中位数 <b>{abs(rel):.2f}</b> 个百分点"
+        return "板块涨幅与全市场板块涨幅中位数持平"
+
+    def _news_link(item: Dict[str, Any]) -> str:
+        title = str(item.get("title") or "").strip()
+        link = str(item.get("url") or "").strip()
+        if not title:
+            return ""
+        return (
             f"<a href='{_esc(link)}' target='_blank' rel='noopener'>{_esc(title)}</a>"
             if link
             else _esc(title)
         )
-        days_txt = "、".join(str(d)[5:] for d in (row.get("news_days") or [])[:3])
-        # 过热是共振最强的形态，不是取消共振的理由，所以照常列出、只加标记。
-        hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
-        when_txt = f"最近 {days_txt}" if days_txt else ""
-        # 两个口径分母不同，不能都印「占当日涨停」：概念口径印成分股分母，
-        # 行业口径没有成分股，只能印占当日涨停，且要标出来。
+
+    def _resonated_row_html(row: Dict[str, Any]) -> str:
+        bits: List[str] = []
         if row.get("caliber") == "concept":
-            metric = (
+            bits.append(
                 f"概念 <b>{row.get('concept_members')}</b> 只成分股中 "
-                f"<b>{row.get('latest_limit_up')}</b> 只涨停 · "
-                f"概念内涨停率 <b>{row.get('latest_in_concept_rate')}%</b> · "
-                f"占当日涨停 {row.get('latest_share_pct')}%{_share_star(row)} · "
+                f"<b>{row.get('latest_limit_up')}</b> 只涨停"
             )
+            bits.append(f"概念内涨停率 <b>{row.get('latest_in_concept_rate')}%</b>")
+            bits.append(f"占当日涨停 {row.get('latest_share_pct')}%{_share_star(row)}")
         else:
-            # 行业口径只在结论行给结果；为什么不用概念内涨停率，由板块说明统一交代，
-            # 不在每只题材后面重复「规模过大」「暂无成分表」这类内部口径。
-            metric = (
-                f"涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
-                f"占当日已归类涨停 {row.get('latest_share_pct')}%"
-                f"{_share_star(row)} · "
+            bits.append(f"涨停 <b>{row.get('latest_limit_up')}</b> 家")
+            bits.append(
+                f"占当日已归类涨停 {row.get('latest_share_pct')}%{_share_star(row)}"
             )
-        parts.append(
+        rel_text = _rel_text(row.get("latest_board_pct_rel"))
+        if rel_text:
+            bits.append(rel_text)
+        days = res.get("news_days")
+        news_count = row.get("news_count")
+        news_lead = (
+            f"近 {days} 天有 <b>{news_count}</b> 条相关新闻"
+            if days
+            else f"有 <b>{news_count}</b> 条相关新闻"
+        )
+        days_txt = "、".join(str(d)[5:] for d in (row.get("news_days") or [])[:3])
+        if days_txt:
+            news_lead += f"（最近 {days_txt}）"
+        bits.append(news_lead)
+        if row.get("news_down_count"):
+            bits.append(f"另有 {row.get('news_down_count')} 条消息方向相反")
+        hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
+        first = (row.get("news") or [{}])[0]
+        title_html = _news_link(first)
+        return (
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
-            f"<span class='tag up'>共振 {row.get('days')} 天</span>"
-            f"{hot_tag}</div>"
-            f"<div class='line-n'>{metric}"
-            f"{rel_html}"
-            f"事件性新闻 {row.get('news_count')} 条"
-            f"{('（' + when_txt + '）') if when_txt else ''}"
-            f"{(' · 另有 ' + str(row.get('news_down_count')) + ' 条反向消息') if row.get('news_down_count') else ''}"
-            f"</div>"
+            f"<span class='tag up'>共振 {row.get('days')} 天</span>{hot_tag}</div>"
+            f"<div class='line-n'>{' · '.join(bits)}</div>"
             f"{_tape_line(row)}{_momentum_line(row)}"
             + (f"<div class='line-n'>相关新闻：{title_html}</div>" if title_html else "")
             + "</li>"
         )
-    resonated_html = (
-        "<ul class='lines'>" + "".join(parts) + "</ul>" if parts else ""
-    )
 
-    weak: List[str] = []
-    for row in res.get("strong_only") or []:
-        rel = row.get("latest_board_pct_rel")
-        rel_html = (
-            f"比全市场板块中位数 {rel:+.2f}pct"
-            if isinstance(rel, (int, float))
-            else ""
-        )
+    def _weak_row_html(row: Dict[str, Any], group: str) -> str:
+        bits: List[str] = [f"连续 <b>{row.get('days')}</b> 天走强"]
+        if row.get("caliber") == "concept":
+            bits.append(
+                f"概念 <b>{row.get('concept_members')}</b> 只成分股中 "
+                f"<b>{row.get('latest_limit_up')}</b> 只涨停"
+            )
+            bits.append(f"概念内涨停率 <b>{row.get('latest_in_concept_rate')}%</b>")
+        else:
+            bits.append(f"涨停 <b>{row.get('latest_limit_up')}</b> 家")
+        rel_text = _rel_text(row.get("latest_board_pct_rel"))
+        if rel_text:
+            bits.append(rel_text)
+        gap = row.get("gap_to_resonance")
+        if isinstance(gap, (int, float)) and gap > 0:
+            bits.append(f"距共振线还差 <b>{gap:.2f}</b> 个百分点")
         hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
-        # 两种「不够格」要分开说：一条相关新闻都没有，和有新闻但只命中
-        # 「量子」这类核心词、证明不了就是这条新闻推的。混成一句「无新闻」
-        # 会让读者以为候选池里真没有，也让上面的共振判断无从对照。
         related = row.get("news_related") or []
         is_concept_watch = (
             row.get("caliber") == "concept" and row.get("level") != "resonance"
         )
-        if is_concept_watch:
-            # 档位是盘面判出来的，不是新闻判出来的，优先说这一层。
-            tag = "<span class='tag mute'>观察档·未达共振线</span>"
-        elif row.get("news_conflict"):
-            tag = "<span class='tag mute'>新闻方向相反</span>"
+        if group == "conflict":
+            tag = "<span class='tag mute'>新闻内容反向</span>"
+        elif is_concept_watch:
+            tag = "<span class='tag mute'>盘面强度未到共振线</span>"
         elif related:
-            tag = "<span class='tag mute'>有报道但不成因果</span>"
+            tag = "<span class='tag mute'>有报道但未形成共振</span>"
         else:
-            tag = "<span class='tag mute'>未找到相关报道</span>"
-        # 观察档不等于「没消息」：模型可能已判它对上了新闻，只是盘面差一点。
-        # 不写这一句，读者看到「观察档」会以为连新闻都没有——12-10 量子
-        # 就是这样：模型判 resonance=true，页面只印「未达共振线」。
-        if row.get("news_count"):
-            news_tag = (
-                "<span class='tag mute'>新闻反向</span>"
-                if row.get("judge_direction") == "down"
-                else "<span class='tag up'>新闻已对上</span>"
-            )
+            tag = "<span class='tag mute'>未找到相关新闻</span>"
+        if row.get("news_count") and group != "conflict":
+            news_tag = "<span class='tag up'>已有相关新闻</span>"
         else:
             news_tag = ""
-        gap = row.get("gap_to_resonance")
-        gap_txt = (
-            f" · 距共振线还差 {gap} 个点"
-            if isinstance(gap, (int, float)) and gap > 0
-            else ""
-        )
         first = related[0] if related else {}
-        r_title = str(first.get("title") or "").strip()
-        r_link = str(first.get("url") or "").strip()
-        r_html = (
-            f"<a href='{_esc(r_link)}' target='_blank' rel='noopener'>{_esc(r_title)}</a>"
-            if r_link
-            else _esc(r_title)
-        )
-        if row.get("caliber") == "concept":
-            weak_metric = (
-                f"概念 <b>{row.get('concept_members')}</b> 只成分股中 "
-                f"<b>{row.get('latest_limit_up')}</b> 只涨停 · "
-                f"概念内涨停率 <b>{row.get('latest_in_concept_rate')}%</b> · "
-            )
+        r_html = _news_link(first)
+        if group == "conflict" and r_html:
+            news_line = f"<div class='line-n'>反向消息：{r_html}</div>"
+        elif r_html:
+            news_line = f"<div class='line-n'>相关新闻：{r_html}</div>"
+        elif group == "no_news":
+            news_line = "<div class='line-n'>相关新闻：近期未找到相关报道</div>"
         else:
-            weak_metric = f"涨停 {row.get('latest_limit_up')} 家 · "
-        weak.append(
+            news_line = ""
+        return (
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
             f"{tag}{news_tag}{hot_tag}</div>"
-            f"<div class='line-n'>连续 {row.get('days')} 天 · {weak_metric}"
-            f"{rel_html}{gap_txt}</div>"
-            + _tape_line(row)
-            + _momentum_line(row)
-            + (
-                f"<div class='line-n'>相关新闻：{r_html}</div>"
-                if r_html
-                else "<div class='line-n'>相关新闻：近期未找到相关报道</div>"
+            f"<div class='line-n'>{' · '.join(bits)}</div>"
+            f"{_tape_line(row)}{_momentum_line(row)}"
+            f"{news_line}</li>"
+        )
+
+    resonated_block = ""
+    if resonated_rows:
+        if res.get("news_days"):
+            res_note = (
+                f"以下题材连续走强，且近 {res.get('news_days')} 天有能解释今天上涨的新闻。"
             )
-            + "</li>"
+        else:
+            res_note = "以下题材连续走强，且有能解释今天上涨的新闻。"
+        resonated_block = (
+            "<h3>与新闻共振</h3>"
+            f"<p class='note'>{res_note}</p>"
+            "<ul class='lines'>"
+            + "".join(_resonated_row_html(r) for r in resonated_rows)
+            + "</ul>"
+        )
+
+    def _weak_group_html(
+        title: str, note: str, rows: List[Dict[str, Any]], group: str
+    ) -> str:
+        if not rows:
+            return ""
+        return (
+            f"<h3>{title}</h3>"
+            f"<p class='note'>{note}</p>"
+            "<ul class='lines'>"
+            + "".join(_weak_row_html(r, group) for r in rows)
+            + "</ul>"
+        )
+
+    if res.get("news_available"):
+        no_news_note = (
+            f"以下题材连续走强，但近 {res.get('news_days')} 天没有找到能解释今天上涨的新闻。"
+            if res.get("news_days")
+            else "以下题材连续走强，但没有找到能解释今天上涨的新闻。"
+        )
+    else:
+        no_news_note = (
+            "以下题材连续走强；新闻候选池暂无当前窗口内容，暂不能判断是否有新闻支撑。"
         )
     weak_html = (
-        "<p class='note'>以下盘面在走强，但都没进共振，原因有两类："
-        "一类是概念内涨停率还没到共振线（观察档），盘面强度不够；"
-        "另一类是新闻侧找不到够格的催化——近期没有相关报道，"
-        "或报道讲的是跌价、砍单、裁员这类反向消息。"
-        "两类都不作共振结论，只把盘面和新闻原样摆出来供判断。</p>"
-        "<ul class='lines'>" + "".join(weak) + "</ul>"
-        if weak
-        else ""
+        _weak_group_html(
+            "仅盘面有反应、未找到新闻内容支撑",
+            no_news_note,
+            no_news_rows,
+            "no_news",
+        )
+        + _weak_group_html(
+            "盘面走强、但新闻内容反向",
+            "以下题材盘面在涨，但相关新闻讲的是跌价、砍单、裁员等反向消息。",
+            conflict_rows,
+            "conflict",
+        )
+        + _weak_group_html(
+            "有报道但未形成共振",
+            "以下题材有相关报道，但要么盘面强度还没到共振线，要么报道内容不足以解释今天的上涨，均未形成共振。",
+            other_rows,
+            "other",
+        )
     )
 
     market_total = res.get("market_total")
@@ -962,8 +1011,6 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             f"{star_note}"
         )
     counts = res.get("counts") or {}
-    strong_rows = [r for r in res.get("strong_only") or [] if isinstance(r, dict)]
-    resonated_rows = [r for r in res.get("resonated") or [] if isinstance(r, dict)]
 
     def _row_names(rows: List[Dict[str, Any]]) -> str:
         names: List[str] = []
@@ -972,17 +1019,6 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             if nm and nm not in names:
                 names.append(nm)
         return "、".join(names)
-
-    def _is_conflict(r: Dict[str, Any]) -> bool:
-        return bool(r.get("news_conflict") or r.get("judge_direction") == "down")
-
-    conflict_rows = [r for r in strong_rows if _is_conflict(r)]
-    no_news_rows = [
-        r for r in strong_rows if not _is_conflict(r) and not r.get("news_related")
-    ]
-    other_rows = [
-        r for r in strong_rows if not _is_conflict(r) and r.get("news_related")
-    ]
     resonated_n = (
         len(resonated_rows)
         if resonated_rows
@@ -1026,7 +1062,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         "<h2>题材与新闻共振</h2>"
         f"<div class='read'><p class='resonance-verdict'>{breakdown}</p>"
         f"<p class='note'>{head_note}</p>"
-        f"{resonated_html}{weak_html}</div>"
+        f"{resonated_block}{weak_html}</div>"
     )
 
 
