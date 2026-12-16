@@ -7324,6 +7324,29 @@ def _save_signal_version(rows: List[Dict[str, str]], date: str) -> str:
     return path.name
 
 
+def _signal_row_key(row: Dict[str, Any]) -> tuple:
+    return (
+        re.sub(r"\s+", "", str(row.get("chip") or "")),
+        re.sub(r"\s+", "", str(row.get("text") or "")),
+    )
+
+
+def _published_signal_rows() -> set:
+    """历史所有已发布版本（data/signals/*.json）里出现过的行。"""
+    seen = set()
+    for path in _signal_versions():
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for row in (doc.get("rows") or []) if isinstance(doc, dict) else []:
+            if isinstance(row, dict):
+                key = _signal_row_key(row)
+                if key[0] or key[1]:
+                    seen.add(key)
+    return seen
+
+
 def _select_signals(rows: List[Dict[str, str]], date: str) -> List[Dict[str, str]]:
     """决定这一期出不出这一块，返回要渲染的几条；空列表表示整块不出。"""
     if not rows:
@@ -7345,6 +7368,18 @@ def _select_signals(rows: List[Dict[str, str]], date: str) -> List[Dict[str, str
     shown_on = str(latest.get("shown_on") or "")
     fresh = _signal_fingerprint(rows)
     if fresh != prev:
+        # 2026-12-16：与上一版不同不代表站点出了新信号。当日两条分别是 12-07 出过的
+        # 「大盘跌势延续(创业板 12-04 起)」与 11-20/23 出过的「游资资金面防守提示」，
+        # 都是旧内容重新组合。规则：只要每一条都在历史已发布版本里出现过，就是旧内容，
+        # 整块不出、不记新版本；至少有一条从未出过，才算站点更新。
+        known = _published_signal_rows()
+        fresh_rows = [r for r in rows if _signal_row_key(r) not in known]
+        if not fresh_rows:
+            print(
+                f"signals: 与上一版不同，但 {len(rows)} 条全是历史已出过的旧内容，本期隐藏",
+                file=sys.stderr,
+            )
+            return []
         name = _save_signal_version(rows, date)
         print(
             f"signals: 内容变了，本期放出 {len(rows)} 条"
