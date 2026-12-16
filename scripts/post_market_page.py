@@ -1605,17 +1605,26 @@ def _morning_check_html(payload: Dict[str, Any]) -> str:
     if top_rows:
         text += f"（{'、'.join(_fmt(n, b) for n, b in top_rows[:5])}）"
     if isinstance(cl, dict) and cl.get("limit_up") is not None:
-        text += f"；收盘涨停 {cl.get('limit_up')} 家、最高 {cl.get('max_board')} 板"
         kept = [str(x) for x in cl.get("opening_kept") or [] if x]
         bmap = {n: b for n, b in top_rows}
+        mb = cl.get("max_board")
+        mb_names = [n for n in kept if bmap.get(n) == mb]
+        text += f"；收盘涨停 {cl.get('limit_up')} 家、最高 {mb} 板"
+        if mb_names:
+            text += f"（{'、'.join(mb_names)}）"
         if kept:
             text += "，上述开盘高标中 {} 只收盘仍涨停（{}）".format(
                 len(kept), "、".join(_fmt(n, bmap.get(n)) for n in kept)
             )
             dropped = [n for n, _ in top_rows if n not in set(kept)]
             if dropped:
+                # 未涨停的只能报开盘时板数，并写「开盘 X 板的 Y」，免得和收盘最高板数打架。
                 text += "，{} 只收盘未涨停（{}）".format(
-                    len(dropped), "、".join(_fmt(n, bmap.get(n)) for n in dropped)
+                    len(dropped),
+                    "、".join(
+                        f"开盘 {bmap.get(n)} 板的{n}" if bmap.get(n) not in (None, "") else n
+                        for n in dropped
+                    ),
                 )
         elif top_rows:
             text += "，上述开盘高标收盘均未涨停"
