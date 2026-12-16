@@ -61,6 +61,9 @@ FOREIGN = re.compile(
     r"墨西哥|阿根廷|沙特|伊朗|以色列|埃及|南非|新加坡|马来西亚|菲律宾)|"
     r"^(美联储|欧洲央行|日本央行)|^[A-Za-z]"
 )
+# 对台政治表态不是 A 股盘面催化：国台办例行发布会的答问常带「国务院」字样，
+# 会被 POLICY/OFFICIAL 当成部委发布。2026-12-16 一场发布会 10 余条答问把 8 条上限占满。
+STRAIT_POLITICS = re.compile(r"国台办|国务院台办|台陆委会|赖清德|民进党|台独")
 # 每日例行操作：中间价报价、公开市场逆回购与净投放／净回笼。它们每个交易日都发，
 # 是流动性管理而不是政策催化；强度接口取不到时它们会顶到块首，把真消息挤下去。
 # 只滤例行操作——「降准」「降息」这类真政策不在此列。
@@ -149,6 +152,8 @@ def _fetch(stamp: str, pages: int = MAX_PAGES) -> List[Dict[str, str]]:
 def _keep(text: str) -> bool:
     if len(text) < 12 or not POLICY.search(text):
         return False
+    if STRAIT_POLITICS.search(text):
+        return False
     # 公司自己的公告：带官方机构名的留下（「工信部…公司…」），纯公告丢掉。
     if TOP.search(text):
         return True
@@ -156,7 +161,8 @@ def _keep(text: str) -> bool:
         return False
     if FUND.search(text) and FUND_PUFF.search(text):
         return False
-    if NOISE.search(text) or COMPANY.search(text) or FOREIGN.search(text):
+    # FOREIGN 带 ^ 锚点，要对标题主语判，不能对带【】的全文判（否则永不命中）。
+    if NOISE.search(text) or COMPANY.search(text) or FOREIGN.search(_subject_text(text)):
         return False
     return True
 
@@ -184,6 +190,76 @@ def _boards(text: str, strength: Sequence[Dict[str, Any]]) -> List[Dict[str, str
             continue
         hits.append({"name": name, "pct": str(row.get("pct") or "")})
     return hits[:3]
+
+
+def _score(item: Dict[str, Any]) -> int:
+    if TOP.search(item["text"]):
+        return 0
+    if item["official"]:
+        return 1
+    if item["boards"]:
+        return 2
+    return 3
+
+
+def _pick_rest(pool: List[Dict[str, Any]], slots: int) -> List[Dict[str, Any]]:
+    """上午（11:30 前）与午后两段轮流取，段内按（强度，时间）升序。
+
+    2026-12-16：上午国台办一场例行发布会 10 余条答问全是 official，按
+    （强度，时间）取前 8 条只出到 10:58，下午的规划、方案一条没上；改为
+    上下午严格轮流取，段内仍按（强度，时间）排，保证下午也有位置。
+    """
+    morning = sorted(
+        [x for x in pool if x["time"] < "11:30"],
+        key=lambda x: (_score(x), x["time"]),
+    )
+    afternoon = sorted(
+        [x for x in pool if x["time"] >= "11:30"],
+        key=lambda x: (_score(x), x["time"]),
+    )
+    out: List[Dict[str, Any]] = []
+    mi = ai = 0
+    m_used = a_used = 0
+    while len(out) < slots and (mi < len(morning) or ai < len(afternoon)):
+        hm = morning[mi] if mi < len(morning) else None
+        ha = afternoon[ai] if ai < len(afternoon) else None
+        if hm is None:
+            take_m = False
+        elif ha is None:
+            take_m = True
+        else:
+            # 两段严格轮流，不按强度跨段抢：否则上午的 official 多到 8 条，
+            # 下午的规划、方案照样一条上不来。
+            take_m = m_used <= a_used
+        if take_m:
+            out.append(hm)
+            mi += 1
+            m_used += 1
+        else:
+            out.append(ha)
+            ai += 1
+            a_used += 1
+    return out
+
+
+def _select(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """按「这条消息有多硬」排序，不按时间：翻页是从最新往回，按时间取会把上午的
+    定调全丢掉（11-27 的国常会在 12:22，晚于它的都是部门例会）。"""
+
+    def when(item: Dict[str, Any]) -> str:
+        return item["time"]
+
+    top = sorted([x for x in items if _score(x) == 0], key=when)[:3]
+    linked = sorted(
+        [x for x in items if x["boards"] and x not in top], key=when
+    )[:MAX_BOARD_ITEMS]
+    rest = _pick_rest(
+        [x for x in items if x not in top and x not in linked],
+        max(0, MAX_ITEMS - len(top) - len(linked)),
+    )
+    picked = (top + linked + rest)[:MAX_ITEMS]
+    picked.sort(key=when)
+    return picked
 
 
 def collect(
@@ -222,34 +298,11 @@ def collect(
             }
         )
 
-    # 排序按「这条消息有多硬」，不按时间：翻页是从最新往回，按时间取会把上午的
-    # 定调全丢掉（11-27 的国常会在 12:22，晚于它的都是部门例会）。
-    def score(item: Dict[str, Any]) -> int:
-        if TOP.search(item["text"]):
-            return 0
-        if item["official"]:
-            return 1
-        if item["boards"]:
-            return 2
-        return 3
-
-    def when(item: Dict[str, Any]) -> str:
-        return item["time"]
-
-    top = sorted([x for x in items if score(x) == 0], key=when)[:3]
-    linked = sorted(
-        [x for x in items if x["boards"] and x not in top], key=when
-    )[:MAX_BOARD_ITEMS]
-    rest = sorted(
-        [x for x in items if x not in top and x not in linked],
-        key=lambda x: (score(x), x["time"]),
-    )
-    picked = (top + linked + rest)[:MAX_ITEMS]
-    picked.sort(key=when)
+    picked = _select(items)
     doc = {"date": stamp, "items": picked, "errors": [], "scanned": len(rows)}
     _CACHE[stamp] = doc
     print(
-        f"catalysts: {len(picked)} 条（扫描 {len(rows)} 条，命中板块 {len(linked)} 条）",
+        f"catalysts: {len(picked)} 条（扫描 {len(rows)} 条，命中板块 {sum(1 for x in picked if x["boards"])} 条）",
         file=sys.stderr,
     )
     return doc
