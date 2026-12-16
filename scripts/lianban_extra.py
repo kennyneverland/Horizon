@@ -383,12 +383,14 @@ def fetch_board_flow(timeout: float = 20.0) -> Dict[str, Any]:
             if not rng or str(n) not in rng:
                 return None
             bucket = rng.get(str(n))
-            if not isinstance(bucket, dict):
+            if not isinstance(bucket, dict) or code not in bucket:
+                # wbrng 只给有前值的板块；缺基数不是 0，按 null 处理（2026-12-16 修正：
+                # 原按页面 rngv 把缺基数当 0，62 行缺至少一档、28 行出现 net==3日==5日==10日）
                 return None
             try:
-                base = float(bucket.get(code) or 0)
+                base = float(bucket.get(code))
             except (TypeError, ValueError):
-                base = 0.0
+                return None
             return round(net + base, 2) if net is not None else None
 
         return {

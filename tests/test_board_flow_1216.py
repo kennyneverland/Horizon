@@ -52,8 +52,14 @@ def test_fetch_board_flow_parses_full_rows_and_ranges(monkeypatch):
     assert row["net_5d"] == 25.0
     assert row["net_10d"] == 35.0
     assert row["limit_up"] == 2 and row["tail_delta"] == 0.8
-    # 页面 rngv 口径：rng 存在但该板块没有前值时，以 0 计，不丢今日值。
-    assert bf["concept"][0]["net_5d"] == 3.0
+    # 2026-12-16 行为变更依据：wbrng 缺该板块基数不是 0，按 null（原按页面 rngv 补 0，
+    # 实测 151 行中 62 行缺至少一档、28 行出现 net==3日==5日==10日）；今日值 net 仍保留。
+    assert bf["concept"][0]["net"] == 3.0
+    assert bf["concept"][0]["net_3d"] == 2.0  # pt2 在 rng[3] 有基数 -1.0 → 3 + (-1)
+    assert bf["concept"][0]["net_5d"] is None
+    assert bf["concept"][0]["net_10d"] is None
+    assert bf["industry"][1]["net_3d"] is None and bf["industry"][1]["net_5d"] == 2.0
+    assert bf["industry"][1]["net_10d"] is None
     assert "tail_delta" not in bf["missing_fields"]
     assert "limit_up" not in bf["missing_fields"]
 
