@@ -6323,30 +6323,39 @@ def _kpi_lines(payload: Dict[str, Any]) -> List[str]:
     return [x for x in out if x]
 
 
-# 主线名 → 同花顺板块名：直接读 data/ths_theme_map.json，与共振、次日盘面校验共用一份映射。
-# 不再在代码里维护第二份别名表；同花顺没有单列的题材才用 _STRENGTH_COMPOSITES 合成。
-_THEME_MAP_PATH = Path(__file__).resolve().parents[1] / "data" / "ths_theme_map.json"
-
-
-def _load_strength_aliases() -> Dict[str, tuple]:
-    try:
-        doc = json.loads(_THEME_MAP_PATH.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    out: Dict[str, tuple] = {}
-    for k, v in (doc.get("map") or {}).items():
-        key, val = str(k or "").strip(), str(v or "").strip()
-        if key and val:
-            out[key] = (val,)
-    return out
-
+# 主线名 → 东财概念板块名。两边不同名是常态（芯片在概念板块里可能叫半导体），
+# 先按别名精确对，对不上再按名称包含兜底；都对不上就跳过并记日志。
+_STRENGTH_ALIASES = {
+    "芯片": ("芯片概念", "芯片", "半导体", "国产芯片", "半导体概念"),
+    "PCB": ("PCB概念", "PCB", "印制电路板", "覆铜板"),
+    "农业": ("农业种植", "农牧饲渔", "种业", "转基因"),
+    "机器人": ("机器人概念", "人形机器人", "机器人"),
+    "AI应用": ("AI应用", "多模态AI", "AI语料", "AIGC概念"),
+    "算力": ("算力概念", "东数西算(算力)", "东数西算", "算力租赁", "云计算"),
+    # 同花顺没有裸「华为」，只有华为概念与华为昇腾/鲲鹏/欧拉等细分。主线「华为」
+    # 指的是那个 42 家涨停的总板块，不是某个细分，必须精确对到「华为概念」。
+    "华为": ("华为概念", "华为"),
+    "家电": ("家用电器", "家电"),
+    # 光通信在同花顺没有同名板块，炒作主体就是共封装光学(CPO)，按等价处理。
+    "光通信": ("共封装光学(CPO)", "CPO", "光通信", "光模块"),
+    "商业航天": ("商业航天", "航天概念"),
+    "智能电网": ("智能电网", "特高压"),
+    # 化工在同花顺没有裸名板块：12-03 化工 20 家涨停成为唯一主线，却因
+    # 「化工 未匹配到板块」整条线没有涨幅，选股参考跟着漏掉当日主线。
+    # 按同花顺板块名的可能写法依次尝试，命中哪个日志会写明；都不中就仍跳过。
+    "化工": ("化工行业", "化学制品", "氟化工概念", "煤化工概念"),
+    # 只收确定同义的。「酿酒→白酒概念」不收：酿酒含白酒、啤酒、黄酒，
+    # 映射到白酒概念会偏；这类留在 strength_missing 里标「无对应指数」。
+    "烟草制品": ("烟草", "烟草概念"),
+    # 基础建设在同花顺没有同名概念，题材映射表已核定到 PPP概念（覆盖 72.7%，参考级）。
+    "基础建设": ("基础建设", "基建", "PPP概念"),
+}
 
 # 同花顺没有单列的题材，用多个同花顺概念等权平均合成一条；两项都必须在全量里才出数。
 # 物理AI（2026-12-16）：多模态AI + 机器视觉，两项同日涨幅 -0.01% / +0.75%，合成 +0.37%。
 _STRENGTH_COMPOSITES = {
     "物理AI": ("多模态AI", "机器视觉"),
 }
-
 
 # 行业池（hyzjl 90 个）的别名。连板网里当行业用的题材名走这一张。
 # 只收能对得上的；「医药」不在内：行业池把它拆成医药商业、化学制药、
@@ -6395,7 +6404,7 @@ def _concept_match(theme: str, boards: List[Dict[str, Any]], aliases=None):
     key = re.split(r"[（(]", theme)[0].strip()
     if not key:
         return None, ""
-    table = _load_strength_aliases() if aliases is None else aliases
+    table = _STRENGTH_ALIASES if aliases is None else aliases
     by_name = {b["name"]: b for b in boards}
     for name in (key, *table.get(key, ())):
         hit = by_name.get(name)
