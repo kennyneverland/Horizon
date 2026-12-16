@@ -103,8 +103,18 @@ def test_board_flow_html_has_both_titles_and_rows(monkeypatch):
     # 2026-12-16 用户要求：行业两榜合在「行业板块」下，概念两榜合在「概念题材」下。
     assert html.count("<div class='bfh'>行业板块</div>") == 1
     assert html.count("<div class='bfh'>概念题材</div>") == 1
-    assert html.index("行业板块") < html.index("行业 · 净流入前5") < html.index("行业 · 净流出前5")
-    assert html.index("概念题材") < html.index("概念 · 净流入前5") < html.index("概念 · 净流出前5")
+    # 行业段与概念段上下分开；段内净流入/净流出左右并排。
+    assert (
+        html.index("行业板块")
+        < html.index("行业 · 净流入前5")
+        < html.index("行业 · 净流出前5")
+        < html.index("概念题材")
+        < html.index("概念 · 净流入前5")
+        < html.index("概念 · 净流出前5")
+    )
+    assert html.count("<div class='bfs'>") == 2
+    assert html.count("<div class='bfl'>") == 2
+    assert "@media (max-width:720px){.bfl{grid-template-columns:1fr}}" in le.EXTRA_CSS
     # 涨跌幅与领涨紧跟板块名，净额列上方标注「今日主力净额」。
     assert (
         "<span class='l'><span class='n'>电子</span>"

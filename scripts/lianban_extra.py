@@ -1722,7 +1722,9 @@ EXTRA_CSS = """
 .st-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
 .st-h span{color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-h b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.zjg,.bfg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px;align-items:start}
+.zjg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px}
+.bfg{display:flex;flex-direction:column;gap:18px}
+.bfl{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px;align-items:start}
 .zc .zh{font-size:12px;color:#8a94a6;margin-bottom:2px}
 .zr{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-bottom:1px solid #f4f6f8;font-size:13px}
 .zn{flex:1;min-width:0;color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1760,7 +1762,8 @@ EXTRA_CSS = """
 .chip i{font-style:normal;color:#4c5866}
 .chip b{font-weight:600;font-variant-numeric:tabular-nums}
 .ovn{font-size:12.5px;color:#8a94a6}
-@media (max-width:360px){.zjg,.bfg{grid-template-columns:1fr}}
+@media (max-width:720px){.bfl{grid-template-columns:1fr}}
+@media (max-width:360px){.zjg{grid-template-columns:1fr}}
 """
 
 
@@ -2006,17 +2009,18 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
     for group, label, rows in (("行业板块", "行业", industry), ("概念题材", "概念", concept)):
         if not rows:
             continue
-        body = [f"<div class='bfh'>{group}</div>"]
-        body.append(
-            f"<div class='zh bfzh'><span>{label} · 净流入前5</span><span>今日主力净额</span></div>"
+        sub = []
+        for descending, title in ((True, "净流入前5"), (False, "净流出前5")):
+            body = [
+                f"<div class='zh bfzh'><span>{label} · {title}</span><span>今日主力净额</span></div>"
+            ]
+            body.extend(_row_html(r) for r in _rows(rows, descending))
+            sub.append(f"<div class='bfc'>{''.join(body)}</div>")
+        # 行业段、概念段上下分开（12-16 用户再修订）；段内净流入/净流出左右并排，窄屏自动上下。
+        cols.append(
+            f"<div class='bfs'><div class='bfh'>{group}</div>"
+            f"<div class='bfl'>{''.join(sub)}</div></div>"
         )
-        body.extend(_row_html(r) for r in _rows(rows, True))
-        body.append(
-            f"<div class='zh bfzh' style='margin-top:10px'><span>{label} · 净流出前5</span>"
-            "<span>今日主力净额</span></div>"
-        )
-        body.extend(_row_html(r) for r in _rows(rows, False))
-        cols.append(f"<div class='bfc'>{''.join(body)}</div>")
     return (
         "<h2>资金流向近期趋势</h2>"
         f"<p class='hint'>{hint}</p><div class='bfg'>{''.join(cols)}</div>"
