@@ -1821,6 +1821,25 @@ def _yi(value: Any) -> str:
     return f"{value:+.2f}亿"
 
 
+def board_flow_rank(
+    rows: List[Dict[str, Any]], all_rows: List[Dict[str, Any]], descending: bool, limit: int
+) -> List[Dict[str, Any]]:
+    """按近5日主力净额排序（全体都没有近5日数据时按当日净额）；缺近5日基数的行排末位。
+
+    2026-12-16 口径：wbrng 只收录近 N 日窗口内上过榜的板块（3/5/10 日字典 233/358/559 个且逐级包含），
+    新概念没有 5 日基数；原先缺 net_5d 回退当日 net 与 5 日口径混排，改为缺基数行不参与排序（排末位）。
+    """
+    has5 = any(isinstance(r.get("net_5d"), (int, float)) for r in all_rows)
+
+    def key(r: Dict[str, Any]) -> float:
+        v = r.get("net_5d") if has5 else r.get("net")
+        if not isinstance(v, (int, float)):
+            return -1e18 if descending else 1e18
+        return v
+
+    return sorted(rows, key=key, reverse=descending)[:limit]
+
+
 def _board_flow_html(payload: Dict[str, Any]) -> str:
     """资金流向近期趋势：行业/概念全量表里的近3/5/10日与尾盘Δ。"""
     bf = (payload.get("extra") or {}).get("board_flow") or {}
@@ -1840,14 +1859,11 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         hint += " · 盘中数据，非收盘"
     elif status == "closed":
         hint += " · 收盘定格"
+    if has5 and any(not isinstance(r.get("net_5d"), (int, float)) for r in all_rows):
+        hint += " · 缺近5日基数的板块未参与排序"
 
     def _rows(rows: List[Dict[str, Any]], descending: bool) -> List[Dict[str, Any]]:
-        def key(r: Dict[str, Any]) -> float:
-            v = r.get("net_5d") if has5 else None
-            if not isinstance(v, (int, float)):
-                v = r.get("net")
-            return v if isinstance(v, (int, float)) else (-1e18 if descending else 1e18)
-        return sorted(rows, key=key, reverse=descending)[:5]
+        return board_flow_rank(rows, all_rows, descending, 5)
 
     def _row_html(r: Dict[str, Any]) -> str:
         name = _esc(r.get("name") or "")

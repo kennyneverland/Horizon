@@ -73,6 +73,7 @@ from lianban_extra import (  # noqa: E402
     _prev_value,
     _row_by_prefix,
     _strength_sorted,
+    board_flow_rank,
     collect_extra,
     fetch_board_flow,
     fetch_overseas,
@@ -3803,17 +3804,10 @@ def _board_flow_model(extra: Dict[str, Any]) -> Dict[str, Any]:
     if not isinstance(bf, dict) or not bf:
         return {}
 
-    def _pick(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def _pick(rows: List[Dict[str, Any]], all_rows: List[Dict[str, Any]]) -> Dict[str, Any]:
         rows = [r for r in (rows or []) if isinstance(r, dict) and r.get("name")]
         if not rows:
             return {"in": [], "out": []}
-        has5 = any(isinstance(r.get("net_5d"), (int, float)) for r in rows)
-
-        def key(r: Dict[str, Any]) -> float:
-            v = r.get("net_5d") if has5 else None
-            if not isinstance(v, (int, float)):
-                v = r.get("net")
-            return v if isinstance(v, (int, float)) else -1e18
 
         def slim(r: Dict[str, Any]) -> Dict[str, Any]:
             return {
@@ -3825,18 +3819,23 @@ def _board_flow_model(extra: Dict[str, Any]) -> Dict[str, Any]:
             }
 
         return {
-            "in": [slim(r) for r in sorted(rows, key=key, reverse=True)[:8]],
-            "out": [slim(r) for r in sorted(rows, key=key)[:8]],
+            "in": [slim(r) for r in board_flow_rank(rows, all_rows, True, 8)],
+            "out": [slim(r) for r in board_flow_rank(rows, all_rows, False, 8)],
         }
 
+    all_rows = [
+        r
+        for r in (bf.get("industry") or []) + (bf.get("concept") or [])
+        if isinstance(r, dict) and r.get("name")
+    ]
     return {
         "source": bf.get("source") or "",
         "fallback_level": bf.get("fallback_level"),
         "as_of": bf.get("as_of") or "",
         "status": bf.get("status") or "",
         "missing_fields": bf.get("missing_fields") or [],
-        "industry": _pick(bf.get("industry") or []),
-        "concept": _pick(bf.get("concept") or []),
+        "industry": _pick(bf.get("industry") or [], all_rows),
+        "concept": _pick(bf.get("concept") or [], all_rows),
     }
 
 
@@ -6951,12 +6950,7 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
         return f"{v:+.2f}" if isinstance(v, (int, float)) else "—"
 
     def _pick(rows: List[Dict[str, Any]], descending: bool) -> List[Dict[str, Any]]:
-        def key(r: Dict[str, Any]) -> float:
-            v = r.get("net_5d") if has5 else None
-            if not isinstance(v, (int, float)):
-                v = r.get("net")
-            return v if isinstance(v, (int, float)) else (-1e18 if descending else 1e18)
-        return sorted(rows, key=key, reverse=descending)[:5]
+        return board_flow_rank(rows, industry + concept, descending, 5)
 
     out: List[str] = []
     for label, rows in (("行业", industry), ("概念", concept)):

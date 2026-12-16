@@ -148,3 +148,27 @@ def test_save_market_history_keeps_board_flow_even_without_matrix(tmp_path, monk
     rec = json.loads((tmp_path / "2026-12-16.json").read_text(encoding="utf-8"))
     assert rec["board_flow"]["source"] == "lianban"
     assert rec["board_flow"]["industry"][0]["name"] == "电子"
+
+def test_missing_5d_rows_are_not_ranked():
+    bf = {
+        "source": "lianban",
+        "status": "closed",
+        "industry": [
+            {"name": f"行业{i}", "net": float(i), "net_5d": float(i), "pct": 1.0}
+            for i in range(1, 7)
+        ],
+        "concept": [
+            {"name": f"概念{i}", "net": float(i), "net_5d": float(i), "pct": 1.0}
+            for i in range(1, 10)
+        ]
+        + [{"name": "缺基数概念", "net": 999.0, "net_5d": None, "pct": 3.0}],
+    }
+    html = le._board_flow_html({"extra": {"board_flow": bf}})
+    assert "缺近5日基数的板块未参与排序" in html
+    assert "缺基数概念" not in html
+    model = pm._board_flow_model({"board_flow": bf})
+    assert "缺基数概念" not in [r["name"] for r in model["concept"]["in"]]
+    assert "缺基数概念" not in [r["name"] for r in model["concept"]["out"]]
+    assert len(model["concept"]["in"]) == 8
+    lines = pm._board_flow_lines({"extra": {"board_flow": bf}})
+    assert all("缺基数概念" not in x for x in lines)
