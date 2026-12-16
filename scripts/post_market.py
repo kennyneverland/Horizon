@@ -6347,6 +6347,14 @@ _STRENGTH_ALIASES = {
     # 只收确定同义的。「酿酒→白酒概念」不收：酿酒含白酒、啤酒、黄酒，
     # 映射到白酒概念会偏；这类留在 strength_missing 里标「无对应指数」。
     "烟草制品": ("烟草", "烟草概念"),
+    # 基础建设在同花顺没有同名概念，题材映射表已核定到 PPP概念（覆盖 72.7%，参考级）。
+    "基础建设": ("基础建设", "基建", "PPP概念"),
+}
+
+# 同花顺没有单列的题材，用多个同花顺概念等权平均合成一条；两项都必须在全量里才出数。
+# 物理AI（2026-12-16）：多模态AI + 机器视觉，两项同日涨幅 -0.01% / +0.75%，合成 +0.37%。
+_STRENGTH_COMPOSITES = {
+    "物理AI": ("多模态AI", "机器视觉"),
 }
 
 # 行业池（hyzjl 90 个）的别名。连板网里当行业用的题材名走这一张。
@@ -6632,6 +6640,26 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         used: set = set()
         missing.clear()
         for theme, _n in themes:
+            _key = re.split(r"[（(]", theme)[0].strip()
+            _comp = _STRENGTH_COMPOSITES.get(_key)
+            if _comp:
+                _by_name = {str(b.get("name") or ""): b for b in boards}
+                _parts = [_by_name[n] for n in _comp if n in _by_name]
+                if len(_parts) == len(_comp):
+                    _vals = [float(b["pct"]) for b in _parts]
+                    _matched = "+".join(_comp)
+                    if _matched in used:
+                        continue
+                    used.add(_matched)
+                    out.append(
+                        {
+                            "name": theme,
+                            "value": sum(_vals) / len(_vals),
+                            "matched": _matched,
+                            "composite": _matched,
+                        }
+                    )
+                    continue
             hit, matched = _concept_match(theme, boards)
             if hit is None:
                 # 把含这个名字的板块列出来：下次调别名表时照日志改，不靠猜。
@@ -6897,6 +6925,9 @@ def _strength_note(payload: Dict[str, Any]) -> List[str]:
     # 表头必须说清楚，否则读者以为全是概念指数。
     if extra.get("industry_all"):
         head += "行业分类的题材用同花顺行业指数补中，括号内是实际对应的行业名。"
+    comps = [f"{r['name']} 取{r['composite']}等权平均" for r in rows if r.get("composite")]
+    if comps:
+        head += "；".join(comps) + "。"
     return [head]
 
 def _strength_lines(payload: Dict[str, Any]) -> List[str]:
@@ -6909,6 +6940,9 @@ def _strength_lines(payload: Dict[str, Any]) -> List[str]:
     # 文字顺序不一样，读者会以为是两套数。
     rows = _strength_sorted(rows)
     def _cell(r):
+        # 合成行标明是哪两项等权平均，不把合成数说成同花顺单只指数。
+        if r.get("composite"):
+            return f"{r['name']} {r['pct']}（{r['composite']}等权平均）"
         # 行业池补中的行，标出实际对到的行业名，读者能看出不是同名。
         if r.get("src") == "行业" and r.get("matched") and r.get("matched") != r.get("name"):
             return f"{r['name']} {r['pct']}（{r['matched']}）"

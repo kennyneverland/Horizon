@@ -1897,6 +1897,9 @@ def _strength_hint(payload: Dict[str, Any], rows: List[Dict[str, Any]]) -> str:
     bits = [head]
     if total and hit is not None:
         bits.append(f"{total} 条主线命中 {hit} 条")
+    comps = [f"{r['name']} 取{r['composite']}等权平均" for r in rows if r.get("composite")]
+    if comps:
+        bits.append("；".join(comps))
     bits.append("从上到下由强到弱")
     return " · ".join(bits)
 
