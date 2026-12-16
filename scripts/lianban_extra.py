@@ -1895,6 +1895,8 @@ def _strength_hint(payload: Dict[str, Any], rows: List[Dict[str, Any]]) -> str:
     else:
         head = "板块今日涨跌幅"
     bits = [head]
+    if "涨跌幅" not in head:
+        bits.append("数值为今日涨跌幅")
     if total and hit is not None:
         bits.append(f"{total} 条主线命中 {hit} 条")
     comps = [f"{r['name']} 取{r['composite']}等权平均" for r in rows if r.get("composite")]

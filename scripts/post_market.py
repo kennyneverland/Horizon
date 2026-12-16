@@ -6905,6 +6905,8 @@ def _strength_note(payload: Dict[str, Any]) -> List[str]:
         head = _STRENGTH_SOURCE_NOTE.get(src)
     if not head:
         return []
+    if "涨跌幅" not in head:
+        head += "数值为今日涨跌幅。"
     if total and hit is not None:
         head += f"当日 {total} 条主线命中 {hit} 条。"
     # 只报「命中几条主线」会让读者以为全市场只有那几条在动。

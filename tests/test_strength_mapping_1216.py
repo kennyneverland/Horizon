@@ -41,7 +41,9 @@ def test_physical_ai_composite_and_infra_alias(monkeypatch):
     payload["extra"]["strength_em"] = rows
     note = " ".join(pm._strength_note(payload))
     assert "物理AI 取多模态AI+无人驾驶等权平均" in note
+    assert "数值为今日涨跌幅" in note
     lines = pm._strength_lines(payload)
     assert any("物理AI +0.1%（多模态AI+无人驾驶等权平均）" in x for x in lines)
     hint = le._strength_hint(payload, rows)
     assert "物理AI 取多模态AI+无人驾驶等权平均" in hint
+    assert "数值为今日涨跌幅" in hint
