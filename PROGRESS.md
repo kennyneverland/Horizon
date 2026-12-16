@@ -6521,3 +6521,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 ### 12-16 晚报问题收尾：verify_watchlist 续验与诗句撞库核实
 - `scripts/verify_watchlist.py --eval data/verify/2026-12-15.json`（12-16 收盘后复跑）：8 只中 vol2x 组 n=3（次日均值 +2.58%，min -4.10%，max +10.08%），other 组 n=5（均值 -3.24%，min -4.59%，max -0.81%）；分组出现方向差异但样本仍少，继续观察，不改规则。
 - 诗句撞库核实：`_recent_poem_rule` 的禁用清单（7 首题名）已正确传入 prompt（`_bare_poem_title` 去书名号后拼 `《…》`），12-16 模型 5 次均给清单内诗（《酬乐天…》《游山西村》《雁门太守行》《行路难》），属模型未遵守硬禁令，按设计启用本地备选《过零丁洋》；不改代码，留观察。
+
+### 12-16 待验收清点：P0-2 标题校验未生效（红项，已修）
+- 核对 12-16 晚报页面（gh-pages `post-market/2026-12-16.html`）：headline「冰点期延续，结构分化中孕育修复」含「修复」，而涨跌比 27.7% < 12-15 39.7%，按 12-15 审计 P0-2 应改写为「走弱」。
+- 根因：`_validate_headline` 读 `payload.get("breadth_history")`，payload 顶层无该键（breadth_history 只在模型输入里），校验恒 return、从未生效。
+- 修复：`_validate_headline` 加 `model_input` 参数回退读模型输入，调用处传 `trace_input`；`tests/test_audit_1215_pm.py` 加 1 条。已发页面不回改，12-17 起生效。
+- 其余今日可核项：隔夜外盘传导观察✓、morning_history 12-16 已归档且无华新精科✓、昨日推荐兑现只评展示项（芯片单列不纳入统计）✓、旧文案（昨日判断/今日观察/未兑现）0 次✓、third_party_review 525 字非空✓、诗句 fallback《过零丁洋》✓；P1-4/P1-7/P2-12 当日无对应场景，未验证。
