@@ -100,6 +100,19 @@ def test_board_flow_html_has_both_titles_and_rows(monkeypatch):
     assert "资金流向近期趋势" in html
     assert "近5日主力净额排序" in html
     assert "电子" in html and "CPO" in html
+    # 2026-12-16 用户要求：行业两榜合在「行业板块」下，概念两榜合在「概念题材」下。
+    assert html.count("<div class='bfh'>行业板块</div>") == 1
+    assert html.count("<div class='bfh'>概念题材</div>") == 1
+    assert html.index("行业板块") < html.index("行业 · 净流入前5") < html.index("行业 · 净流出前5")
+    assert html.index("概念题材") < html.index("概念 · 净流入前5") < html.index("概念 · 净流出前5")
+    # 涨跌幅与领涨紧跟板块名，净额列上方标注「今日主力净额」。
+    assert (
+        "<span class='l'><span class='n'>电子</span>"
+        "<span class='bp up'>今日涨跌幅：+1.50%</span>"
+        "<span class='bl'>领涨：甲</span></span><b class='up'>+5.00亿</b>"
+    ) in html
+    assert html.count(">今日主力净额</span>") == 4
+    assert "今日主力净额" not in html.split("<div class='bfg'>", 1)[0]
 
 
 def test_board_flow_model_and_lines(monkeypatch):
@@ -115,8 +128,10 @@ def test_board_flow_model_and_lines(monkeypatch):
     assert model["industry"]["in"][0]["name"] == "电子"
     assert model["industry"]["in"][0]["net_5d"] == 25.0
     lines = pm._board_flow_lines({"extra": {"board_flow": bf}})
+    assert "**行业板块**" in lines and "**概念题材**" in lines
     assert any("行业 · 净流入前5" in x for x in lines)
-    assert any(x.startswith("- 电子") for x in lines)
+    row = next(x for x in lines if x.startswith("- 电子"))
+    assert "今日涨跌幅：+1.50% 领涨：甲 今日主力净额：+5.00亿" in row
 
 
 def test_attach_board_flow_falls_back_to_eastmoney(monkeypatch):

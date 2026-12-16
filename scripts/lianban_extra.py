@@ -1722,15 +1722,23 @@ EXTRA_CSS = """
 .st-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
 .st-h span{color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-h b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.zjg,.bfg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px}
+.zjg,.bfg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px;align-items:start}
 .zc .zh{font-size:12px;color:#8a94a6;margin-bottom:2px}
 .zr{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-bottom:1px solid #f4f6f8;font-size:13px}
 .zn{flex:1;min-width:0;color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zr b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bfc .zh{font-size:12px;color:#8a94a6;margin:2px 0 4px}
+.bfh{font-size:15px;font-weight:700;color:#2b3440;margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid #e6e9ef}
+.bfc .bfzh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bfzh span:last-child{white-space:nowrap;font-weight:600;color:#667085}
 .bfr{padding:6px 0;border-bottom:1px solid #f4f6f8}
 .bfr .t{display:flex;align-items:baseline;gap:8px;font-size:13px}
-.bfr .n{flex:1;min-width:0;color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bfr .l{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;overflow:hidden}
+.bfr .n{flex:0 1 auto;min-width:0;color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bfr .bp,.bfr .bl{font-size:11.5px;color:#667085;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bfr .bp.up{color:#d14343}
+.bfr .bp.down{color:#2e9e5b}
+.bfr .bl{overflow:hidden;text-overflow:ellipsis}
 .bfr .t b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bfr .s{font-size:11.5px;line-height:1.7;color:#98a2b3;font-variant-numeric:tabular-nums}
 .zp{width:46px;text-align:right;font-size:11px;color:#98a2b3;font-variant-numeric:tabular-nums}
@@ -1970,9 +1978,14 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         name = _esc(r.get("name") or "")
         net = r.get("net")
         cls = "up" if isinstance(net, (int, float)) and net > 0 else ("down" if isinstance(net, (int, float)) and net < 0 else "")
-        bits: List[str] = []
+        # 今日涨跌幅与领涨紧跟板块名（12-16 用户要求），不再埋到第二行小字里。
+        head: List[str] = []
         if isinstance(r.get("pct"), (int, float)):
-            bits.append(f"{r['pct']:+.2f}%")
+            pct_txt = f"{r['pct']:+.2f}%"
+            head.append(f"<span class='bp {_pct_class(pct_txt)}'>今日涨跌幅：{pct_txt}</span>")
+        if r.get("leader"):
+            head.append("<span class='bl'>领涨：" + _esc(r["leader"]) + "</span>")
+        bits: List[str] = []
         if any(isinstance(r.get(k), (int, float)) for k in ("net_3d", "net_5d", "net_10d")):
             bits.append("3日 " + _yi(r.get("net_3d")))
             bits.append("5日 " + _yi(r.get("net_5d")))
@@ -1981,21 +1994,27 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
             bits.append("尾盘Δ " + _yi(r.get("tail_delta")))
         if r.get("limit_up") is not None:
             bits.append(f"涨停 {_esc(r['limit_up'])}")
-        if r.get("leader"):
-            bits.append("领涨 " + _esc(r["leader"]))
         return (
             "<div class='bfr'><div class='t'>"
-            f"<span class='n'>{name}</span><b class='{cls}'>{_yi(net)}</b></div>"
-            f"<div class='s'>{' · '.join(bits)}</div></div>"
+            f"<span class='l'><span class='n'>{name}</span>{''.join(head)}</span>"
+            f"<b class='{cls}'>{_yi(net)}</b></div>"
+            + (f"<div class='s'>{' · '.join(bits)}</div>" if bits else "")
+            + "</div>"
         )
 
     cols = []
-    for label, rows in (("行业", industry), ("概念", concept)):
+    for group, label, rows in (("行业板块", "行业", industry), ("概念题材", "概念", concept)):
         if not rows:
             continue
-        body = [f"<div class='zh'>{label} · 净流入前5</div>"]
+        body = [f"<div class='bfh'>{group}</div>"]
+        body.append(
+            f"<div class='zh bfzh'><span>{label} · 净流入前5</span><span>今日主力净额</span></div>"
+        )
         body.extend(_row_html(r) for r in _rows(rows, True))
-        body.append(f"<div class='zh' style='margin-top:10px'>{label} · 净流出前5</div>")
+        body.append(
+            f"<div class='zh bfzh' style='margin-top:10px'><span>{label} · 净流出前5</span>"
+            "<span>今日主力净额</span></div>"
+        )
         body.extend(_row_html(r) for r in _rows(rows, False))
         cols.append(f"<div class='bfc'>{''.join(body)}</div>")
     return (

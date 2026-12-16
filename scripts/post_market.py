@@ -6989,25 +6989,27 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
         return board_flow_rank(rows, industry + concept, descending, 5)
 
     out: List[str] = []
-    for label, rows in (("行业", industry), ("概念", concept)):
+    for group, label, rows in (("行业板块", "行业", industry), ("概念题材", "概念", concept)):
         if not rows:
             continue
+        out.append(f"**{group}**")
         for descending, title in ((True, "净流入前5"), (False, "净流出前5")):
             out.append(f"**{label} · {title}**")
-            cells = []
             for r in _pick(rows, descending):
-                bits = [f"{r.get('name')} {_num(r.get('net'))}亿"]
+                head = [str(r.get("name") or "")]
                 if isinstance(r.get("pct"), (int, float)):
-                    bits.append(f"{r['pct']:+.2f}%")
+                    head.append(f"今日涨跌幅：{r['pct']:+.2f}%")
+                if r.get("leader"):
+                    head.append(f"领涨：{r['leader']}")
+                head.append(f"今日主力净额：{_num(r.get('net'))}亿")
+                bits = []
                 if has5:
                     bits.append(f"3日 {_num(r.get('net_3d'))} · 5日 {_num(r.get('net_5d'))} · 10日 {_num(r.get('net_10d'))}")
                 if isinstance(r.get("tail_delta"), (int, float)):
                     bits.append(f"尾盘Δ {_num(r.get('tail_delta'))}")
                 if r.get("limit_up") is not None:
                     bits.append(f"涨停 {r['limit_up']}")
-                if r.get("leader"):
-                    bits.append(f"领涨 {r['leader']}")
-                out.append("- " + " ".join(bits))
+                out.append("- " + " ".join(head) + ((" " + " · ".join(bits)) if bits else ""))
     if not out:
         return []
     return [f"（{src}口径 · {'按近5日主力净额排序' if has5 else '按当日主力净额排序'}）"] + out
