@@ -1,13 +1,10 @@
 {
- "updated": "2026-12-16T05:52:50",
+ "updated": "2026-12-16T20:59:37",
  "snapshot_built": "12-15",
  "unmapped": [
   "事件驱动",
-  "地产链",
-  "天然气",
   "未归类",
-  "汽车类",
-  "锂电池"
+  "汽车类"
  ],
  "rows": [
   {
@@ -15,70 +12,6 @@
    "hot_days": 11,
    "fingerprint": "none",
    "strong": [],
-   "weak": []
-  },
-  {
-   "line": "地产链",
-   "hot_days": 2,
-   "fingerprint": "none",
-   "strong": [
-    {
-     "theme": "产业地产",
-     "conf": 1.0,
-     "rule": "alias",
-     "tier": 3
-    },
-    {
-     "theme": "商业地产",
-     "conf": 1.0,
-     "rule": "alias",
-     "tier": 3
-    },
-    {
-     "theme": "房地产",
-     "conf": 1.0,
-     "rule": "alias",
-     "tier": 3
-    },
-    {
-     "theme": "房地产开发",
-     "conf": 1.0,
-     "rule": "alias",
-     "tier": 3
-    },
-    {
-     "theme": "房地产服务",
-     "conf": 1.0,
-     "rule": "alias",
-     "tier": 3
-    },
-    {
-     "theme": "住宅开发",
-     "conf": 0.641,
-     "rule": "members",
-     "tier": 1
-    }
-   ],
-   "weak": []
-  },
-  {
-   "line": "天然气",
-   "hot_days": 1,
-   "fingerprint": "pool:天然气",
-   "strong": [
-    {
-     "theme": "天然气",
-     "conf": 1.0,
-     "rule": "name",
-     "tier": 4
-    },
-    {
-     "theme": "油气资源",
-     "conf": 0.951,
-     "rule": "members",
-     "tier": 1
-    }
-   ],
    "weak": []
   },
   {
@@ -94,39 +27,6 @@
    "fingerprint": "none",
    "strong": [],
    "weak": []
-  },
-  {
-   "line": "锂电池",
-   "hot_days": 1,
-   "fingerprint": "pool:锂电池",
-   "strong": [
-    {
-     "theme": "锂电池",
-     "conf": 1.0,
-     "rule": "name",
-     "tier": 4
-    },
-    {
-     "theme": "锂电池概念",
-     "conf": 1.0,
-     "rule": "name",
-     "tier": 4
-    },
-    {
-     "theme": "电池",
-     "conf": 1.0,
-     "rule": "members",
-     "tier": 1
-    }
-   ],
-   "weak": [
-    {
-     "theme": "固态电池",
-     "conf": 0.4,
-     "rule": "members",
-     "tier": 0
-    }
-   ]
   }
  ]
 }
