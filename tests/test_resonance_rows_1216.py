@@ -112,3 +112,54 @@ def test_resonance_rows_use_investor_wording():
     assert "有报道但不成因果" not in html
     assert "观察档·未达共振线" not in html
     assert "个点" not in html
+
+
+def test_all_related_news_titles_and_sources_are_listed():
+    import post_market_page
+
+    html = post_market_page._resonance_html(
+        {
+            "resonance": {
+                "news_available": True,
+                "news_days": 7,
+                "news_total": 100,
+                "market_total": 88,
+                "resonated": [
+                    _row(
+                        "机器人概念",
+                        news_count=2,
+                        news=[
+                            {"title": "机器人新闻一", "url": "https://example.com/1", "source": "财联社"},
+                            {"title": "机器人新闻二", "url": "https://example.com/2", "source": "证券时报"},
+                        ],
+                    )
+                ],
+                "strong_only": [
+                    _row(
+                        "锂电池",
+                        caliber="concept",
+                        level="watch",
+                        concept_members=24,
+                        latest_limit_up=2,
+                        latest_in_concept_rate=8.33,
+                        gap_to_resonance=1.67,
+                        latest_board_pct_rel=None,
+                        news_count=2,
+                        news_related=[
+                            {"title": "锂电新闻一", "url": "https://example.com/3", "source": "上海证券报"},
+                            {"title": "锂电新闻二", "url": "", "source": ""},
+                        ],
+                    )
+                ],
+                "counts": {"streaks": 2, "resonated": 1, "strong_only": 1},
+            }
+        }
+    )
+    assert (
+        "相关新闻：<a href='https://example.com/1' target='_blank' rel='noopener'>机器人新闻一</a>（财联社）"
+        "<br><a href='https://example.com/2' target='_blank' rel='noopener'>机器人新闻二</a>（证券时报）"
+    ) in html
+    assert (
+        "相关新闻：<a href='https://example.com/3' target='_blank' rel='noopener'>锂电新闻一</a>（上海证券报）"
+        "<br>锂电新闻二"
+    ) in html

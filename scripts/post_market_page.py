@@ -806,16 +806,26 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             return f"板块涨幅低于全市场板块涨幅中位数 <b>{abs(rel):.2f}</b> 个百分点"
         return "板块涨幅与全市场板块涨幅中位数持平"
 
-    def _news_link(item: Dict[str, Any]) -> str:
-        title = str(item.get("title") or "").strip()
-        link = str(item.get("url") or "").strip()
-        if not title:
-            return ""
-        return (
-            f"<a href='{_esc(link)}' target='_blank' rel='noopener'>{_esc(title)}</a>"
-            if link
-            else _esc(title)
-        )
+    def _news_links(items: Any) -> str:
+        """逐条列出新闻标题与来源；来源缺失时只列标题，不编来源。"""
+        parts: List[str] = []
+        for item in items or []:
+            if not isinstance(item, dict):
+                continue
+            title = str(item.get("title") or "").strip()
+            if not title:
+                continue
+            link = str(item.get("url") or "").strip()
+            text = (
+                f"<a href='{_esc(link)}' target='_blank' rel='noopener'>{_esc(title)}</a>"
+                if link
+                else _esc(title)
+            )
+            source = str(item.get("source") or "").strip()
+            if source:
+                text += f"（{_esc(source)}）"
+            parts.append(text)
+        return "<br>".join(parts)
 
     def _resonated_row_html(row: Dict[str, Any]) -> str:
         bits: List[str] = []
@@ -848,8 +858,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         if row.get("news_down_count"):
             bits.append(f"另有 {row.get('news_down_count')} 条消息方向相反")
         hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
-        first = (row.get("news") or [{}])[0]
-        title_html = _news_link(first)
+        title_html = _news_links(row.get("news") or [])
         return (
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(row.get('name'))}</b>"
@@ -893,8 +902,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             news_tag = "<span class='tag up'>已有相关新闻</span>"
         else:
             news_tag = ""
-        first = related[0] if related else {}
-        r_html = _news_link(first)
+        r_html = _news_links(related)
         if group == "conflict" and r_html:
             news_line = f"<div class='line-n'>反向消息：{r_html}</div>"
         elif r_html:
