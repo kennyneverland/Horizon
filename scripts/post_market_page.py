@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Tuple
 
 import catalysts
 from lianban_extra import EXTRA_CSS, high_position, render_sections
+from renqi import window_ready
 
 
 def _esc(value: Any) -> str:
@@ -1160,8 +1161,11 @@ def _renqi_html(payload: Dict[str, Any], seen: Optional[Dict[str, str]] = None) 
     rows = doc.get("rows") or []
     if not rows:
         return ""
-    # 历史只有一两天时，连续上榜／近30日／近1年恒等于 1，印出来是废话。
+    # 历史只有一两天时，连续上榜恒等于 1，不印；
+    # 近30日／近1年必须历史覆盖满对应自然日才印，短样本不冒充长窗口。
     enough = int(doc.get("history_days") or 0) >= 5
+    show_30 = window_ready(doc, 30)
+    show_365 = window_ready(doc, 365)
     items = []
     for r in rows:
         concepts = [str(x) for x in (r.get("concepts") or []) if x]
@@ -1180,22 +1184,24 @@ def _renqi_html(payload: Dict[str, Any], seen: Optional[Dict[str, str]] = None) 
         if src:
             sub_bits.append(src)
         sub = " · ".join(x for x in sub_bits if x)
+        stat_bits = []
+        if enough:
+            stat_bits.append(f"连续上榜 <b>{r.get('streak', 1)}</b> 天")
+        if show_30:
+            stat_bits.append(f"近30日 <b>{r.get('d30', 1)}</b> 次")
+        if show_365:
+            stat_bits.append(f"近1年 <b>{r.get('d365', 1)}</b> 次")
         items.append(
             "<li class='line'>"
             f"<div class='line-h'><b>{_esc(r.get('rank'))} {_esc(r.get('name'))}</b>"
             f"<span class='{_pct_class(r.get('pct') or '')}'>{_esc(r.get('pct') or '')}</span></div>"
             f"<div class='line-n'>{_esc(sub)}</div>"
-            + (
-                f"<div class='line-n'>连续上榜 <b>{r.get('streak', 1)}</b> 天 · "
-                f"近30日 <b>{r.get('d30', 1)}</b> 次 · 近1年 <b>{r.get('d365', 1)}</b> 次</div>"
-                if enough
-                else ""
-            )
+            + (f"<div class='line-n'>{' · '.join(stat_bits)}</div>" if stat_bits else "")
             + "</li>"
         )
     hint = (
         "自建榜单，来源：同花顺人气日榜、东方财富人气榜；先按同时上榜的来源数排序，"
-        "来源数相同时按平均名次。"
+        "来源数相同时按平均名次。历史记录不足 30 日 / 1 年时，不显示对应区间次数。"
     )
     return (
         f"<h2>今日人气榜</h2><p class='hint'>{_esc(hint)}</p>"

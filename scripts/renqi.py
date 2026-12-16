@@ -224,6 +224,15 @@ def _as_date(value: Any) -> Optional[_date]:
         return None
 
 
+def window_ready(doc: Dict[str, Any], days: int) -> bool:
+    """历史是否覆盖满 days 个自然日；不足时不把短样本标成「近30日/近1年」。"""
+    start = _as_date(doc.get("history_start"))
+    today = _as_date(doc.get("date"))
+    if start and today:
+        return (today - start).days >= days
+    return int(doc.get("history_days") or 0) >= days
+
+
 def stats_for(code: str, day: str, history: Sequence[Dict[str, Any]]) -> Dict[str, int]:
     """连续天数、近 30 日次数、近 1 年次数（三项都含今天）。"""
     today = _as_date(day)
@@ -317,11 +326,14 @@ def collect(day: str = "", path: Path = HISTORY_PATH, top: int = TOP_N,
           f"历史 {len(history) + 1} 天 · {day}", file=sys.stderr)
     # 历史天数跟着结果走：页面据此决定「连续上榜／近30日／近1年」那行要不要印。
     # 只有一两天历史时，这三项恒等于 1，印出来是废话。
+    history_dates = [str(r.get("date")) for r in history if _as_date(r.get("date"))]
+    history_start = min(history_dates + [day]) if history_dates else day
     return {
         "date": day,
         "rows": rows,
         "sources": record["sources"],
         "history_days": len(history) + 1,
+        "history_start": history_start,
         "errors": errors,
     }
 
@@ -333,17 +345,19 @@ def push_lines(doc: Dict[str, Any], limit: int = TOP_N) -> List[str]:
         return []
     # 只交代榜单怎么来的；跟别家榜单的口径差异是内部设计，读者不需要看。
     out = ["*自建榜单 · 同花顺 + 东方财富*"]
-    # 历史不足 5 个交易日时，连续与累计三项恒等于 1，没有信息量，不印。
+    # 连续天数：历史不足 5 个交易日时恒等于 1，不印；
+    # 30 日/1 年：历史没覆盖满对应自然日时不印，避免短样本冒充长窗口。
     enough = int(doc.get("history_days") or 0) >= HISTORY_MIN_DAYS
+    show_30 = window_ready(doc, 30)
+    show_365 = window_ready(doc, 365)
     for r in rows[:limit]:
         bits = [r.get("pct") or ""]
-        if enough:
-            if r.get("streak"):
-                bits.append(f"连续{r['streak']}天")
-            if r.get("d30"):
-                bits.append(f"30日{r['d30']}次")
-            if r.get("d365"):
-                bits.append(f"1年{r['d365']}次")
+        if enough and r.get("streak"):
+            bits.append(f"连续{r['streak']}天")
+        if show_30 and r.get("d30"):
+            bits.append(f"30日{r['d30']}次")
+        if show_365 and r.get("d365"):
+            bits.append(f"1年{r['d365']}次")
         tail = " · ".join(x for x in bits if x)
         out.append(f"{r.get('rank')}. **{r.get('name')}** {r.get('code')}" + (f" {tail}" if tail else ""))
     return out
