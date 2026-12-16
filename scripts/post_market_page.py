@@ -998,30 +998,19 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
         if resonated_rows
         else int(counts.get("resonated") or 0)
     )
-    dropped_n = int(counts.get("dropped_by_flow") or 0)
-    streaks_n = int(counts.get("streaks") or 0)
-    shown_n = resonated_n + len(strong_rows) + dropped_n
-    unjudged_n = max(0, streaks_n - shown_n)
-
     if not res.get("news_available"):
         breakdown = (
             "今日新闻候选池暂无当前窗口内容，暂不判断题材与新闻是否共振；"
-            f"下方只列出盘面连续走强的 {len(resonated_rows) + len(strong_rows)} 个题材。"
+            "下方只列出盘面连续走强的题材。"
         )
     else:
         sentences: List[str] = []
         if resonated_n:
             names = _row_names(resonated_rows)
-            lead = (
-                f"今日盘面连续走强的 {streaks_n} 个题材中，"
-                f"捕捉到 {resonated_n} 个与新闻共振的迹象"
-            )
+            lead = f"今日捕捉到 {resonated_n} 个题材与新闻共振的迹象"
             sentences.append(lead + (f"：{names}。" if names else "。"))
         else:
-            sentences.append(
-                f"今日盘面连续走强的 {streaks_n} 个题材中，"
-                "未捕捉到题材与新闻共振的迹象。"
-            )
+            sentences.append("今日未捕捉到题材与新闻共振的迹象。")
         if no_news_rows:
             sentences.append(
                 f"仅盘面有反应、未找到新闻内容支撑的有 {len(no_news_rows)} 个："
@@ -1041,10 +1030,6 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
                 f"另有 {len(other_rows)} 个题材有相关报道，但报道不足以解释上涨、"
                 f"未形成共振：{_row_names(other_rows)}。"
             )
-        if dropped_n:
-            sentences.append(f"另有 {dropped_n} 个题材因盘面资金未过关，未纳入判断。")
-        if unjudged_n:
-            sentences.append(f"另有 {unjudged_n} 个题材尚未判定。")
         breakdown = "".join(sentences)
 
     return (

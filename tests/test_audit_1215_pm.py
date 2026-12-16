@@ -115,13 +115,13 @@ def test_resonance_breakdown_sums_within_streak_total():
     }
     html = _resonance_html(payload)
     assert (
-        "今日盘面连续走强的 5 个题材中，捕捉到 1 个与新闻共振的迹象：共振一。"
+        "今日捕捉到 1 个题材与新闻共振的迹象：共振一。"
         "仅盘面有反应、未找到新闻内容支撑的有 1 个：无新闻。"
         "盘面走强、但新闻内容反向的有 1 个：反向。"
         "另有 1 个题材有相关报道，但报道不足以解释上涨、未形成共振：有报道。"
-        "另有 1 个题材因盘面资金未过关，未纳入判断。"
     ) in html
     assert "class='resonance-verdict'" in html
+    assert "资金" not in html
     assert "未判定" not in html
 
 
@@ -138,10 +138,10 @@ def test_resonance_breakdown_marks_unjudged_remainder():
         }
     }
     html = _resonance_html(payload)
-    assert "今日盘面连续走强的 6 个题材中，捕捉到 1 个与新闻共振的迹象：共振一。" in html
+    assert "今日捕捉到 1 个题材与新闻共振的迹象：共振一。" in html
     assert "仅盘面有反应、未找到新闻内容支撑的有 1 个：无新闻。" in html
     assert "盘面走强、但新闻内容反向的：无。" in html
-    assert "另有 4 个题材尚未判定。" in html
+    assert "未判定" not in html
 
 
 def test_resonance_hides_missing_median_and_labels_news():
