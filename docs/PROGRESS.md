@@ -6426,3 +6426,29 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 ### 更正（2026-12-15 深夜）
 
 `complete=False` 的 5 条是池内旧标记，不等于当前未抓全。按 `build_theme_pool.py::is_incomplete` 的现口径 `total > len(members) + len(unresolved)` 重算：这 5 条成员数分别为 178/178、293/293、212/212、200/200、149/149，unresolved 均为 0，实际 incomplete 为 **0**；`miss_streak` 2/2/2/2/3 是历史连续未补齐轮次，不是当前缺口。141 是更早快照。无需处理数据，最多清理旧 `complete` 字段。
+
+---
+
+## 2026-12-16 上午：早报长图乱码复发处置
+
+### 事实与根因
+
+- 12-16 早报长图中文再次变为空心方框。日志 `daily-summary/18_Push long image.txt`：09:46:33 `apt-get update` 因微软源 `packages.microsoft.com/...` 403 失败；`fonts-noto-cjk` 被 `&&` 短路未安装；`CJK 字体:` 为空、`Emoji 字体` 正常。长图仍生成 2 张（411/379 KB，合计 791 KB）并推 3 个 endpoint 全部 ok，job 无 `##[error]`。
+- 12-03 `f5aa974` 补字体、`5548cd5` 改为失败不阻断；12-15 日志 CJK 字体正常（4 张 8733 KB），12-16 因 apt 源失败复发。`docs/LESSONS.md` 此前无此记录。
+
+### 已实施
+
+- `.github/workflows/daily-summary.yml`：字体安装只更新 Ubuntu 官方源；apt 安装失败时直下 Noto Sans CJK SC 兜底；`fc-list :lang=zh` 为空时 `exit 1`，不生成、不推送长图。12-03「宁可乱码也发图」口径作废。
+- `tests/test_workflow_contract.py`：新增 `test_daily_summary_blocks_long_image_without_cjk_font`，锁住 Ubuntu 源、备用下载、硬闸门与禁止 `apt-get update && install` 绑定。
+- `docs/LESSONS.md`：补第六十六条。
+- 全量测试通过；`scripts/version_table.py --check` 一致。
+
+### 12-16 早报日志其余核对
+
+- 09:03:06 由外部定时器走 `workflow_dispatch` 触发，符合主路径；09:46:13 Horizon 主流程成功，3 条文字推送 HTTP 200，页面部署成功（gh-pages `f8d0f65`）。
+- 无 `##[error]`、无 Traceback；RSS 403、腾讯 K 线 501×22、FedWatch 403、东财亚太 502 均有降级，页面仍有对应数据。
+- P1-12 四数对账：日志 `Counts: 抓取 597 | 去重后 574 | 分析后 574 | 入报 5`；页面统计行「从597 条内容中筛选出 5 条重要资讯」，与日志抓取数、入报数一致，P1-12 可标已核实，文案不改。
+
+### 待验证
+
+- 下一期早报（12-17）：确认 `CJK 字体:` 非空、长图正常；若字体安装失败，确认该步标红且未推送长图。

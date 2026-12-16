@@ -1388,3 +1388,20 @@ summary」，把结果拼成 `written` 列表；而 `docs/_posts/*.md` 在 `.git
 3. 窗口内只有一种情况会放行：当日页面未上线且无在跑的 run——这是主路径没出报时的兜底，属预期，不算重复。
 4. 残余风险要写明：探测失败（页面返回非 200/404、artifact 或 run 列表查询异常）按 fail-open 放行；workflow_dispatch 不受这道闸拦截，若外部定时器同一天发两次 dispatch 仍会跑两次。
 5. 回答「接下来还会不会重复跑」时，按「窗口前 / 窗口内 / 跨零点」三档逐一给出判定，并报出依据的远端提交与查询时点，不凭印象答「应该不会」。
+
+---
+
+## 第六十六条：非阻断降级不能省掉硬闸，字体装不上时宁可不出长图（2026-12-16）
+
+**现象**：12-16 早报长图再次出现中文空心方框。日志 `daily-summary/18_Push long image.txt` 显示：09:46:33 `apt-get update -qq` 因微软第三方源 `packages.microsoft.com/ubuntu/24.04/prod/...` 返回 403 而失败；`&&` 后面的 `fonts-noto-cjk` 没有执行。09:46:35 `CJK 字体:` 为空、`Emoji 字体` 仍有 `Noto Color Emoji`。步骤只打印「字体安装失败…但长图照常生成」，随后仍生成 2 张 PNG（411/379 KB，合计 791 KB）、上传并推送 3 个 endpoint 全部 ok，整条 job 无 `##[error]`。
+
+**根因**：12-03 `f5aa974` 补装 `fonts-noto-cjk`，同日 `5548cd5` 又把安装失败改为不阻断长图，只告警。字体安装与整条 `apt-get update` 绑在一条 `&&` 链上，runner 镜像里任一无关第三方源失败都会短路中文字体安装；既没有备用字体来源，也没有在截图前检查 `fc-list :lang=zh`。12-15 日志里 CJK 字体正常、长图 4 张 8733 KB，只是 apt 恰好成功，问题并未消除。
+
+**规则**：
+
+1. 装字体只更新 Ubuntu 官方源（`/etc/apt/sources.list.d/ubuntu.sources`），不让无关第三方源阻断安装；apt 失败时直接下载 Noto Sans CJK SC 作为兜底。
+2. 长图截图前必须用 `fc-list :lang=zh` 硬校验；中文字体为空就 `exit 1`，不生成、不推送长图。12-03 的「宁可中文还乱也要发图」作废——文字版与页面已独立送达，不能再用乱码长图换取「有图」。
+3. 「非阻断」只能用于不影响产物正确性的步骤；会直接造成读者可见错误的失败，要么有兜底，要么硬停，不能只打一行 warning 就继续。
+4. CI 绿色不等于产物正确；日志里的 `CJK 字体:` 行是长图字体检查点，后续每期早报都要看它非空。
+
+**修复与验证**（2026-12-16）：`daily-summary.yml` 的 Push long image 改为只更新 Ubuntu 源、apt 失败直下 `NotoSansCJKsc-Regular.otf`、`CJK_FAMILIES` 为空即 `exit 1`；新增 `tests/test_workflow_contract.py` 守卫用例。修复从下一期早报生效，下一期验收：日志 `CJK 字体:` 非空、长图正常推送；若字体仍缺失，应看到该步标红且无长图推送。

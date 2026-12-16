@@ -274,17 +274,35 @@ jobs:
           # 发的（4 张 PNG、2201 KB 全部生成并上传成功，只是字是空的），
           # 而整条 workflow 从没装过字体。playwright 的 --with-deps 只补
           # libnss3 这类系统库，不含中文字体，所以要单独装。
-          # 装完打一行 fc-list：下次日志里能直接看到 CJK 字体在不在，
-          # 不用再靠长图反推。长图标题里的 emoji 同样没有字形，
-          # fonts-noto-color-emoji 跟 CJK 一起装、日志一起打点。
-          # 装不上就只丢中文、不丢图：set -e 下 apt 失败会中断整步，
-          # 那比方框更糟——宁可中文还乱，也要把图发出去。
-          if ! (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji); then
-            echo "字体安装失败：长图中文与 emoji 可能仍是方框，但长图照常生成"
+          # 2026-12-16 复发：runner 上微软第三方源 403，整条 apt-get update
+          # 失败，把 && 后面的字体安装也一起短路。只更新 Ubuntu 官方源，
+          # 不再让无关第三方源阻断字体安装；apt 失败则直接下载 Noto 字体兜底。
+          if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+            sudo apt-get update -qq \
+              -o Dir::Etc::sourcelist="sources.list.d/ubuntu.sources" \
+              -o Dir::Etc::sourceparts="-" || echo "Ubuntu 源更新失败，继续尝试安装字体"
+          else
+            sudo apt-get update -qq || echo "apt 源更新失败，继续尝试安装字体"
+          fi
+          if ! sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji; then
+            echo "apt 字体安装失败，改用直接下载 Noto Sans CJK SC"
+            mkdir -p "$HOME/.local/share/fonts"
+            curl -fsSL --retry 3 --max-time 120 \
+              -o "$HOME/.local/share/fonts/NotoSansCJKsc-Regular.otf" \
+              "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf" \
+              || echo "备用字体下载失败"
           fi
           fc-cache -f >/dev/null 2>&1 || true
-          echo "CJK 字体: $(fc-list :lang=zh family | sort -u | head -3 | paste -sd " / " -)"
-          echo "Emoji 字体: $(fc-list | grep -i emoji | head -3 | paste -sd " / " -)"
+          CJK_FAMILIES="$(fc-list :lang=zh family | sort -u | head -3 | paste -sd " / " - || true)"
+          echo "CJK 字体: ${CJK_FAMILIES:-（无）}"
+          echo "Emoji 字体: $(fc-list | grep -i emoji | head -3 | paste -sd " / " - || true)"
+          # 2026-12-16 起：没有中文字体就不生成、不推送长图，并让本步标红。
+          # 12-03 的“宁可中文还乱也要发图”作废；文字版与页面已独立送达，
+          # 不能再用乱码长图换取“有图”。
+          if [ -z "$CJK_FAMILIES" ]; then
+            echo "::error::未检测到中文字体，长图会显示空心方框，已中止生成与推送"
+            exit 1
+          fi
           pip install --disable-pip-version-check -q "playwright==1.65.2"
           # --with-deps 每次要 apt 装一批系统库，12-02 实测 3 分 58 秒
           # （01:40:26 → 01:44:24），而浏览器本体是缓存命中的。ubuntu-24.04

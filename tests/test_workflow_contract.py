@@ -153,3 +153,20 @@ def test_dispatch_keeps_a_push_off_switch():
     assert text.count('EXTRA="--no-push"') == 2, (
         "两个脚本的 --no-push 没有都接上：文字版与长图必须一起关"
     )
+
+
+def test_daily_summary_blocks_long_image_without_cjk_font():
+    """12-16 长图乱码复发：字体安装不能再被第三方 apt 源短路，且无 CJK 字体必须硬停。
+
+    12-03 的 f5aa974 补了 fonts-noto-cjk，5548cd5 又改成安装失败也继续发图；
+    12-16 runner 上微软源 403，整条 apt-get update 失败把字体安装一起短路，
+    长图再次变成空心方框。这里锁住三条：只更新 Ubuntu 官方源、apt 失败有直下
+    Noto 字体兜底、fc-list 为空时 exit 1（不再发乱码长图）。
+    """
+    text = (ROOT / ".github/workflows/daily-summary.yml").read_text(encoding="utf-8")
+    assert "ubuntu.sources" in text, "字体安装没有把 apt 更新限定到 Ubuntu 官方源"
+    assert "NotoSansCJKsc-Regular.otf" in text, "apt 字体安装失败时没有备用字体下载"
+    assert "未检测到中文字体" in text and "exit 1" in text, "缺中文字体时没有硬闸门"
+    assert "apt-get update -qq && sudo apt-get install" not in text, (
+        "字体安装又绑回整条 apt-get update：任何第三方源失败都会短路中文字体安装"
+    )
