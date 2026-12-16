@@ -11,7 +11,7 @@ C = m / N，而 C >= 10% 等价于 m >= 0.1N。N 一大这条线就够不到：
 盯三件事：
   · 宽概念不得产生 caliber=concept 条目，也不得把行业口径那条挤掉；
   · 窄概念照常走 C，行业口径照常让位（不能为了宽概念把正常路径改坏）；
-  · 页面要写清「规模过大」，不能让读者以为是我们没去接成员表。
+  · 页面不在每只题材后写「规模过大」等口径细节；板块说明统一交代成分股过多、涨停率失真，结论行只给结果。
 """
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ def test_narrow_concept_unchanged_below_bound():
     assert row["latest_wide_concept"] is None
 
 
-def test_page_states_why_caliber_falls_back():
+def test_page_omits_wide_concept_caliber_note_from_row():
     import post_market_page
 
     row = {
@@ -126,9 +126,10 @@ def test_page_states_why_caliber_falls_back():
             }
         }
     )
-    assert "人形机器人" in html
-    assert "502 只" in html
-    assert "规模过大" in html
-    # 不能再说「暂无成分表」——成分表是有的，只是太宽
+    assert "人形机器人" not in html
+    assert "502 只" not in html
+    assert "规模过大" not in html
     assert "暂无成分表" not in html
+    assert "行业口径" not in html
+    assert "成分股过多" in html
     assert "占当日已归类涨停 10.2%" in html

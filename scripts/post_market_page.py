@@ -813,22 +813,12 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
                 f"占当日涨停 {row.get('latest_share_pct')}%{_share_star(row)} · "
             )
         else:
-            # 有成分表但太宽的概念，C 口径不适用（分母几百只，10% 要几十家涨停），
-            # 这里把原因写出来，别让读者以为是我们没去接成员表。
-            wide = row.get("latest_wide_concept")
-            if wide:
-                caliber_note = (
-                    f"（行业口径：同花顺「{_esc(wide)}」成分股 "
-                    f"{row.get('latest_wide_concept_members')} 只，规模过大，"
-                    f"概念内涨停率不适用）· "
-                )
-            else:
-                caliber_note = "（行业口径，暂无成分表）· "
+            # 行业口径只在结论行给结果；为什么不用概念内涨停率，由板块说明统一交代，
+            # 不在每只题材后面重复「规模过大」「暂无成分表」这类内部口径。
             metric = (
                 f"涨停 <b>{row.get('latest_limit_up')}</b> 家 · "
                 f"占当日已归类涨停 {row.get('latest_share_pct')}%"
                 f"{_share_star(row)} · "
-                f"{caliber_note}"
             )
         parts.append(
             "<li class='line'>"
