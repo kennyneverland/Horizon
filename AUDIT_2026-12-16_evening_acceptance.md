@@ -54,3 +54,8 @@
 
 - 原文记「按 TODO 分支属模型未按 schema 输出，当天只留痕，不改」有误。`_parse_read` 重建返回字典时白名单漏了 `review` 键，模型给的逐条回检被整体丢掉；不是模型没判。
 - 已修：`_parse_read` 透传 review（if 非空且 verdict 三选一，带 then/evidence）；`tests/test_watch_passthrough.py` 补测试。12-17 晚报验收「昨日观点回检」段是否出现、条数是否与 prior_watch 一致。
+
+
+## 补充（12-16 晚）：thsdk 2.0.3 兼容性
+
+- 已核实：PyPI 最新 2.0.3 包内版本号字符串为 3.0.0（同一代码）；两个 block_quotes 接口与 auth 均存在，字段名与 `_rows` 一致，第二层兜底在 CI 可用；观察项关闭。
