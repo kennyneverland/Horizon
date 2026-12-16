@@ -48,3 +48,9 @@
 1. 查 `review` 为空：看模型输出 JSON 是否漏 `review` 字段或被截断，改提示或加校验；12-17 晚报继续验收回检。
 2. 验证 thsdk 2.0.3 API 兼容（或锁 3.0.0）。
 3. 观察 `board_flow` 何时进入模型正文（当前仅页面与模型输入，正文未用）。
+
+
+## 更正（12-16 晚）：watch 回检 review 为空的根因
+
+- 原文记「按 TODO 分支属模型未按 schema 输出，当天只留痕，不改」有误。`_parse_read` 重建返回字典时白名单漏了 `review` 键，模型给的逐条回检被整体丢掉；不是模型没判。
+- 已修：`_parse_read` 透传 review（if 非空且 verdict 三选一，带 then/evidence）；`tests/test_watch_passthrough.py` 补测试。12-17 晚报验收「昨日观点回检」段是否出现、条数是否与 prior_watch 一致。

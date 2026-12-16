@@ -6502,3 +6502,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 重新核查发现：`wbrng.json` 的 3/5/10 日字典只覆盖部分板块（233/358/559 个 code），12-16 的 151 行中 62 行缺至少一档基数；原 `_rngv` 按页面 rngv 把缺基数当 0，导致 28 行出现 `net == net_3d == net_5d == net_10d`（如智能手表 27.6×4、谷歌概念 66.58×4、消费电子代工 20.05×4、覆铜板 8.43×4）。
 - 修复：`scripts/lianban_extra.py::_rngv` 对 `code not in bucket` 返回 None；今日 `net` 不变；页面缺档显示「—」，模型侧按 null（非 0）读。已发页面不回改，修复从下一期生效。
 - 测试：`tests/test_board_flow_1216.py` 改断言并在 commit 写明行为变更依据（原断言按页面补 0 口径）。
+
+### 更正（12-16 晚）：watch 回检 review 为空的根因是解析白名单漏透传
+
+- 12-16 晚报红项 review=[] 原记为「模型未按 schema 输出」；重查 `scripts/post_market.py::_parse_read` 发现返回的白名单字典没有 `review` 键，模型即使按提示词输出也会被整体丢掉（与 12-10 watch 漏透传同类）。
+- 修复：`_parse_read` 解析 `doc["review"]`，只收 `if` 非空且 `verdict` 为成立/未成立/无法判定 的条目，透传 if/then/verdict/evidence；`tests/test_watch_passthrough.py` 补 3 条测试。已发页面不回改，12-17 晚报验收回检段与 review 条数。
