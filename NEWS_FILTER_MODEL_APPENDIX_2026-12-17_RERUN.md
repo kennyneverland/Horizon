@@ -172,3 +172,10 @@
 | 主分支数据还原 | `7a599d7` |
 | 第四态提示词调整 | `afced3e`、`4f5bba0` |
 | 12-17 页面版本 | gh-pages `3a678b2`（9 条重跑版） |
+
+## 十、重跑副作用：开盘快照被写脏（12-17 晚补记）
+
+- 12-17 11:32 手动重跑（skip_push）在 09:45 后约 6,459 秒调用 `opening.fetch_opening(at=(9,45))`。旧逻辑只丢弃板块表，仍把当时的实时封板/炸板计数写入 `data/opening/20261217.json`，得到 `sealed_open=17、broken_open=13`（`bf5054b`）；上午正式快照为 24/6（`fetched_at 09:45:01`）。
+- 主分支随后还原为 24/6（`7a599d7`），但重跑 job 的 Actions 缓存 `opening-49968393177` 仍保存 17/13；18:30 晚报恢复缓存后覆盖工作区，导致「开盘异动盘后对比」、`data/ai_trace/2026-12-17.json` 的 `morning_today.opening` 与 `prior_watch.morning` 都使用 17/13。
+- 修复：`src/processing/opening.py` 的 `fetch_opening` 在 `late > LATE_BOARDS_SECONDS`（900 秒）时记录 WARNING 并直接返回 None，不请求、不落盘；删除原「延迟仍保留封板计数、只丢板块表」分支。`tests/test_opening_window.py` 新增延迟重跑不写快照用例。12-18 起生效。
+- 验收：12-18 `data/opening/20261218.json` 的 `fetched_at` 应在 09:45 左右，且与 `data/ai_trace/20261218.json` 的 `morning_today.opening` 一致；若 12-18 再发生延迟重跑，不得改写该文件。今日已发页面不回改。
