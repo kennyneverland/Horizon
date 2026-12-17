@@ -313,6 +313,8 @@ def test_prior_focus_input_reads_previous_xushi():
     out = pm._prior_focus_input("2026-12-17")
     assert out["source_date"] == "2026-12-16"
     assert "减速器" in out["xushi_themes"]
+    assert "机器人概念" in out["mainline_pullback_themes"]
+    assert "物理AI" in out["mainline_pullback_themes"]
 
 
 def test_parse_read_preserves_focus_reason_and_page_renders_it():
@@ -333,25 +335,28 @@ def test_parse_read_preserves_focus_reason_and_page_renders_it():
     assert "位置更低" in html
 
 
-def test_prior_focus_input_reads_previous_xushi():
-    out = pm._prior_focus_input("2026-12-17")
-    assert out["source_date"] == "2026-12-16"
-    assert "减速器" in out["xushi_themes"]
-
-
-def test_parse_read_preserves_focus_reason_and_page_renders_it():
+def test_mainline_pullback_reason_parsed_and_rendered_in_pullback_block():
     text = (
         '{"poem":"","poem_from":"","poem_year":"","poem_by":"",'
         '"headline":"","risk":"","sections":[{"h":"盘面总结","p":"x"}],'
         '"watch":[],"review":[],"watchlist":[],"dissent":{"checks":[],"summary":""},'
-        '"focus":{"潜伏":[{"theme":"减速器",'
-        '"signal":"福达股份（未在涨停池）若放量站上前期平台，则启动。",'
-        '"reason":"较上期距高点从 -2.1% 扩大到 -8.5%，位置更低",'
-        '"stocks":[{"name":"福达股份","tag":"未在涨停池","note":""}]}]}}'
+        '"focus":{"主线":[{"theme":"机器人概念",'
+        '"signal":"鸣志电器（2连板）若无法晋级3板，则需警惕板块退潮风险。",'
+        '"reason":"较上期补涨票景业智能距高点从 -8.7% 收窄至 -7.5%",'
+        '"stocks":[{"name":"鸣志电器","role":"主攻","tag":"2连板","note":""},'
+        '{"name":"景业智能","role":"补涨","tag":"补涨","note":""}]}]}}'
     )
     read = pm._parse_read(text)
-    item = read["focus"]["潜伏"][0]
-    assert item["reason"] == "较上期距高点从 -2.1% 扩大到 -8.5%，位置更低"
+    item = read["focus"]["主线"][0]
+    assert item["reason"] == "较上期补涨票景业智能距高点从 -8.7% 收窄至 -7.5%"
     html = _focus_html(read["focus"], {}, {}, {})
-    assert "连续入选理由" in html
-    assert "位置更低" in html
+    # 理由只挂在主线低位补涨独立块，不重复出现在明日关注·主线。
+    assert html.count("连续入选理由") == 1
+    assert "主线低位补涨" in html and "收窄至 -7.5%" in html
+
+
+def test_check_repeat_reasons_logs_missing_mainline_pullback(capsys):
+    read = {"focus": {"主线": [{"theme": "机器人概念", "reason": "", "stocks": [{"name": "景业智能", "role": "补涨"}]}]}}
+    pm._check_repeat_reasons("2026-12-17", read)
+    err = capsys.readouterr().err
+    assert "主线低位补涨连续入选但未写理由：机器人概念" in err

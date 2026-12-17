@@ -661,7 +661,8 @@ def _focus_html(
             signal = item.get("signal") or ""
             sig = f"<div class='wl-g'>{_esc(signal)}</div>" if signal else ""
             reason = str(item.get("reason") or "").strip()
-            if reason:
+            # 主线低位补涨的连续入选理由由下方独立块展示，不挂在主攻题材上。
+            if reason and bucket != "主线":
                 sig += f"<div class='wl-g'>连续入选理由：{_esc(reason)}</div>"
             # 主线只留主攻；补涨已由下方独立块承接，这里不再重复分档。
             inner = f"<ul class='wl-u'>{''.join(li for _, li in rows)}</ul>"
@@ -721,7 +722,9 @@ def _pullback_summary_html(rows, pos):
         if not picks:
             continue
         title = _esc(theme) if theme else "主线内未归题材"
-        groups.append("<div class='wl'><h3>" + title + "</h3><ul class='wl-u'>" + "".join(picks) + "</ul></div>")
+        reason = str(row.get("reason") or "").strip()
+        reason_html = f"<div class='wl-g'>连续入选理由：{_esc(reason)}</div>" if reason else ""
+        groups.append("<div class='wl'><h3>" + title + "</h3>" + reason_html + "<ul class='wl-u'>" + "".join(picks) + "</ul></div>")
     if not groups:
         return ""
     lead = (

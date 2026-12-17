@@ -2688,7 +2688,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - mainline_10d 是每条产业线过去 10 个交易日的涨停家数：dates 与每条 counts 一一对应、最新在前，overheat_at 是连板网自己标的过热线（当日家数达到这个数就算过热），hot_days 是这 10 天里过热几天。给的是全量线，不只今天前八——一条线今天掉出前八，不代表它昨天没在主线上。判「主线是延续还是退潮」用它，别只看 industry_lines 那 8 条。
 - morning_today 是今日早报的落盘：overnight 是早报隔夜外围与传导，opening 是早报 09:45 开盘异动，close 是收盘对照，hits 是早报点到、今日真涨停的个股（theme 是它在今日主线/题材里的归属，sector 是涨停池板块）。盘面变动归因段里，hits 里的票要写进对应主线题材的催化，写成「早报 09:11 提到 X，今日涨停」，只作并列事实、不写成因果；隔夜外围与开盘异动的兑现由页面固定段交代，正文不要重复报开盘封板数。morning_today 为空就不提。
 - prior_watch 是前一个交易日晚报正文里写下的观察点与明日风险（watch 逐字取自上一期正文，source_date 是上一期日期），连同昨日结论 conclusions 与今天早盘与收盘的读数。回检分两件事：①昨日条件是否触发（triggered 用 触发/未触发/无法判定）；②昨日结论是否成立（conclusion_verdict 用 成立/不成立/无法判定）。条件未触发不等于结论不成立，两者分开写，不得把「条件未触发」写成「未成立」。morning 是早盘窗口（约 09:45）的封板快照，close 是收盘，必须点明早盘还是收盘。prior_watch 为空表示昨日没有可回检的条件，review 留空数组。
-- prior_focus 是上一期晚报「蓄势（优选潜伏）」入选的题材与个股（xushi_themes 为题材名列表，source_date 为上一期日期）；用于判断本期蓄势是否连续入选。
+- prior_focus 是上一期晚报「蓄势（优选潜伏）」与「主线低位补涨」入选的题材与个股（xushi_themes 为上一期蓄势题材名列表，mainline_pullback_themes 为上一期主线低位补涨题材名列表，source_date 为上一期日期）；用于判断本期蓄势、主线低位补涨是否连续入选。
   形态字段已算好，直接用，不要自己从 counts 重数：active_run 是今天起连续有涨停的天数，zero_run 是连续挂零的天数，absent_days 是 10 天里一共几天为 0，peak_value 与 peak_day_offset 是 10 日峰值和它出现在第几天（0 = 今天），new_entrant 是今天有涨停而昨天为 0（新进），dropped 是昨天有而今天为 0（归零），rank_today 是今天按涨停家数的排名，off_list_not_zero 表示今天还有涨停但已跌出前八。「归零」按当天 0 家涨停算，不按跌出排名算；跌出前列但未归零的线还在，只是不热，不要写成退出。一条线归零只有连续两天（zero_run ≥ 2）才能写「退出主线」；只有一天的归零写「今日零家涨停」并给出前一日的家数。
 - flow_history 是最近十个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。缺某一天就是那天没跑到，不许补、不许当成 0。
 - flow_trend 把今日两组里的板块按日对齐成序列：count 是实际读到了几天（不到 10 天就只能写实有天数），series 是该板块新到旧的净额（null = 那天没进这两组，不是 0），in_streak 与 out_streak 是从今天往回数的连续净流入／净流出天数（遇 null 或反向即停），net_accel 是今日减昨日的净额差（正 = 流入加快或流出收窄，负 = 流出扩大或流入减弱），昨日缺失时为 null。判「连续几天净流出」「流出是不是越来越多」直接用这三个字段，不要自己从 series 重数。写连续时必须带实有天数：count 只有 3 天时，「连续三天净流出」能写，「一周持续净流出」不能写。null 不算中断也不算延续，遇到就只写能确认的那段。
@@ -2727,7 +2727,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 蓄势（JSON 键名仍写 潜伏，勿改；原叫蓄势，2026-11-29 曾改叫潜伏，现改回）：票池就是 candidates 的「优选蓄势」前 5 只（total 是当日共选了多少只，你只看到前 5）。这一池不是次日热点候选——它装的是位置与结构就绪、但今天没有任何资金证据的票，读者拿它是去做蓄势跟踪，不是明天开盘就去买。所以 signal 写「什么条件下才算启动」（例如放量站上前期平台、或所属板块出现首板），不写「明天会不会涨」；note 只写它的位置、结构、筹码，不写「明天为什么值得看」。题材取这些票的 sector，sector 为空或只是宽泛标签时用 themes——它们本来就不在当日主线上，题材就是"它自己所属的板块"，不要硬套当日题材名；只写这个板块名本身，不要加「（对应当日题材 X）」这类括注——晚报的「当日」指的是今天，早报把这段读回去时「当日」已经变成第二天，读者会拿它去对第二天的盘。个股只能从这 5 只里取，不许拿别的候选表补。sector 相同的票合成一条题材，给 3 条题材，把 5 只票按 sector 分到 3 条里（2/2/1 或 3/1/1）；票池只有 5 只，凑不满 3 只就少写，绝对不许为了凑数编一只进来。优选潜伏当日为空时，这一类给空数组，不要凑。prior_focus 是上一期蓄势入选题材；若本期蓄势题材与 prior_focus.xushi_themes 中任一相同（连续入选），该题材的 reason 必填，用一句可核对事实说明与上一期相比的变化（如位置、筹码、结构变化，引用 from_high、gain60、vol_ud 等输入数字），不超过 40 字；非连续入选的题材 reason 留空字符串。
 - 主线：题材从 theme_watch 取，且必须是已经有连续性的线——streak、连续天数、share_of_all_limit_up_pct 里能看出它不是第一天。每条题材的个股分两档，必须用 role 标明：
   · role=主攻：优先从「主线强攻」候选表的前 5 只里取——那 5 只是主线资金聚集处的最强个体，用它们的 sector／themes 对上题材，对上就放进来。
-  · role=补涨：这条线里还没走的那一档。只能从 mainline_pullback[该题材] 里取——那张表已经是筛过的结果：该题材完整成员里，当日不在涨停池、60 日涨幅不超过 30% 的票，按题材池的强度顺序排好。不要用 members 挑补涨：members 是当日涨停拼出来的，只有今天动过的票，不是这条线的完整成员。mainline_pullback 里没有该题材、或该题材为空，就不列补涨档，不要从 members 或「主线强攻」里凑。
+  · role=补涨：这条线里还没走的那一档。只能从 mainline_pullback[该题材] 里取——那张表已经是筛过的结果：该题材完整成员里，当日不在涨停池、60 日涨幅不超过 30% 的票，按题材池的强度顺序排好。不要用 members 挑补涨：members 是当日涨停拼出来的，只有今天动过的票，不是这条线的完整成员。mainline_pullback 里没有该题材、或该题材为空，就不列补涨档，不要从 members 或「主线强攻」里凑。若本期该题材有补涨票（role=补涨）且题材名在 prior_focus.mainline_pullback_themes 中（连续入选主线低位补涨），该题材的 reason 必填，用一句可核对事实说明与上一期相比的变化（如补涨票位置、题材强度、涨停家数变化，引用 from_high、gain60 或涨停家数等输入数字），不超过 40 字；非连续入选的题材 reason 留空字符串。
   每条题材 3 只：主攻 2 只 + 补涨 1 只；「主线强攻」不足 2 只时补涨可到 2 只，单条上限 4 只。仍不够就少写，stocks 可以是 0 到 4 只，不许从「优选蓄势」「放量上攻」或龙虎榜凑一只填进去。给 3 条题材。
 - 活跃：题材也从 theme_watch 取，但取的是今天刚动、持续性还没验证的线——新上榜、首板集中、streak 只有 1、或板块在跌而个股突围。个股有三个来源：该题材的 members；「放量上攻」里 sector 对得上的票；以及龙虎榜 lhb 里的个股。「主线强攻」那 5 只归主线类，不要拿到活跃里来。lhb 这一路要挑净额为正、且上榜原因指向涨幅偏离／换手／振幅的——那是「今天刚动」最直接的证据；净额为负的是资金在出，只能当风险提示，不要当候选。龙虎榜的票，只要 theme、themes 或 sector 能对上某条活跃题材就放进去，tag 里标明「龙虎榜」。三者都空、对不上任何题材的，最多允许另起一条题材名为「龙虎榜净买入」——只收净额为正、涨跌幅为正的票，2 只以内，signal 里必须写明这几只没有题材归属、只是资金面信号；这条题材可以没有，但一旦有，就不许往里塞有归属的票。除此之外不许为个股单独造题材。给 3 条题材，每条 3 只。监管异动（异常波动公告提醒）不在活跃候选之内：那份名单只说明交易所已经盯上它，不是「今天刚动」的证据，不要拿它补票，也不要在正文里把这些票写成活跃或明日方向。
 
@@ -2804,6 +2804,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   "主线": [
    {{"theme": "题材名，必须与 theme_watch 里的一致",
     "signal": "这个题材明天确认或证伪的信号：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字",
+    "reason": "仅连续入选主线低位补涨的题材必填：与上一期相比的位置/筹码/结构变化，一句可核对事实，不超过 40 字；非连续入选留空字符串",
     "stocks": [{{"name": "个股名：主攻优先「主线强攻」前 5，补涨只能取 mainline_pullback[该题材]",
                "role": "主攻｜补涨，二选一",
                "tag": "连板高度 · 子题材，如 3连板 · 光刻机；连板高度只认 members[].board 或涨停池，未涨停不写首板；board 为空写 未在涨停池；不超过 14 字",
@@ -4601,51 +4602,82 @@ def _prior_watch_from_trace(source_date: str) -> Dict[str, Any]:
 
 
 def _prior_focus_input(date: str) -> Dict[str, Any]:
-    """上一期晚报「蓄势（优选潜伏）」入选的题材与个股，供连续入选写理由。"""
+    """上一期晚报「蓄势（优选潜伏）」与「主线低位补涨」入选的题材与个股，供连续入选写理由。"""
     base = Path("data") / "focus_themes"
     if not date:
         return {}
+    out: Dict[str, Any] = {}
     best = None
     try:
         for p in sorted(base.glob("*.json")):
             if p.stem < date:
                 best = p
     except OSError:
-        return {}
-    if best is None:
-        return {}
+        best = None
+    if best is not None:
+        try:
+            doc = json.loads(best.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            doc = None
+        if isinstance(doc, dict):
+            buckets = doc.get("buckets") or {}
+            rows = buckets.get("潜伏") or buckets.get("蓄势") or []
+            xushi = []
+            for r in rows:
+                if not isinstance(r, dict):
+                    continue
+                theme = str(r.get("theme") or "").strip()
+                if not theme:
+                    continue
+                xushi.append({"theme": theme, "stocks": r.get("stocks") or []})
+            out = {
+                "source_date": doc.get("date") or best.stem,
+                "xushi_themes": [x["theme"] for x in xushi],
+                "xushi": xushi,
+            }
+    # 主线低位补涨的连续入选看台账 model.主线：只有带 role=补涨 的题材才算入过补涨池。
     try:
-        doc = json.loads(best.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    if not isinstance(doc, dict):
-        return {}
-    buckets = doc.get("buckets") or {}
-    rows = buckets.get("潜伏") or buckets.get("蓄势") or []
-    xushi = []
-    for r in rows:
-        if not isinstance(r, dict):
-            continue
-        theme = str(r.get("theme") or "").strip()
-        if not theme:
-            continue
-        xushi.append({"theme": theme, "stocks": r.get("stocks") or []})
-    return {
-        "source_date": doc.get("date") or best.stem,
-        "xushi_themes": [x["theme"] for x in xushi],
-        "xushi": xushi,
-    }
+        ledger = focus_ledger.latest_before(date)
+    except Exception:
+        ledger = None
+    if isinstance(ledger, dict):
+        pullback = []
+        for r in ((ledger.get("model") or {}).get("主线") or []):
+            if not isinstance(r, dict):
+                continue
+            theme = str(r.get("theme") or "").strip()
+            names = [
+                str(s.get("name") or "").strip()
+                for s in (r.get("stocks") or [])
+                if isinstance(s, dict) and str(s.get("role") or "").strip() == "补涨" and str(s.get("name") or "").strip()
+            ]
+            if theme and names:
+                pullback.append({"theme": theme, "stocks": names})
+        if pullback:
+            if not out:
+                out = {
+                    "source_date": str(ledger.get("date") or ""),
+                    "xushi_themes": [],
+                    "xushi": [],
+                }
+            out["mainline_pullback_themes"] = [x["theme"] for x in pullback]
+            out["mainline_pullback"] = pullback
+    if out:
+        out.setdefault("mainline_pullback_themes", [])
+        out.setdefault("mainline_pullback", [])
+    return out
 
 
 def _check_repeat_reasons(date: str, read: Any) -> None:
-    """连续入选蓄势的题材必须写明理由；缺失只记日志，不替模型编理由。"""
+    """连续入选蓄势、主线低位补涨的题材必须写明理由；缺失只记日志，不替模型编理由。"""
     if not isinstance(read, dict):
         return
-    prev = set((_prior_focus_input(date) or {}).get("xushi_themes") or [])
-    if not prev:
-        return
+    prior = _prior_focus_input(date) or {}
+    prev = set(prior.get("xushi_themes") or [])
+    prev_pb = set(prior.get("mainline_pullback_themes") or [])
+    focus = read.get("focus") or {}
     missing = []
-    for item in ((read.get("focus") or {}).get("潜伏") or []):
+    for item in (focus.get("潜伏") or []):
         if not isinstance(item, dict):
             continue
         theme = str(item.get("theme") or "").strip()
@@ -4653,6 +4685,19 @@ def _check_repeat_reasons(date: str, read: Any) -> None:
             missing.append(theme)
     if missing:
         print("focus: 蓄势连续入选但未写理由：" + "、".join(missing), file=sys.stderr)
+    missing_pb = []
+    for item in (focus.get("主线") or []):
+        if not isinstance(item, dict):
+            continue
+        theme = str(item.get("theme") or "").strip()
+        has_pb = any(
+            isinstance(st, dict) and str(st.get("role") or "").strip() == "补涨"
+            for st in (item.get("stocks") or [])
+        )
+        if theme and theme in prev_pb and has_pb and not str(item.get("reason") or "").strip():
+            missing_pb.append(theme)
+    if missing_pb:
+        print("focus: 主线低位补涨连续入选但未写理由：" + "、".join(missing_pb), file=sys.stderr)
 
 
 def _prior_watch_input(payload: Dict[str, Any], date: str) -> Dict[str, Any]:
