@@ -26,6 +26,8 @@ from datetime import date as _date
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .zt_pool import normalize_rows as _normalize_zt_rows
+
 # 测试与回放时可以指到别处；CI 里就是仓库下的 data/focus_ledger。
 _DIR = Path(os.environ.get("HORIZON_LEDGER_DIR") or "data/focus_ledger")
 
@@ -387,18 +389,92 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
     )
 
 
+def _concept_zt_names(
+    theme: Any, zt_rows: List[Dict[str, Any]], concepts: Dict[str, Any]
+) -> List[str]:
+    """涨停池里属于这条题材的票：按个股概念索引反查（与题材库同一套归一）。"""
+    key = _norm(theme)
+    if not key or not concepts:
+        return []
+    out: List[str] = []
+    for r in zt_rows:
+        code = str(r.get("code") or "").strip()
+        info = concepts.get(code) or {}
+        labels: List[str] = []
+        if isinstance(info, dict):
+            labels.extend(str(x) for x in (info.get("themes") or []) if x)
+            for c in info.get("concepts") or []:
+                if isinstance(c, dict) and c.get("name"):
+                    labels.append(str(c.get("name")))
+                elif isinstance(c, str):
+                    labels.append(c)
+        elif isinstance(info, list):
+            labels.extend(str(x) for x in info if x)
+        if any(k and (key == k or key in k or k in key) for k in (_norm(x) for x in labels)):
+            name = str(r.get("name") or "").strip()
+            if name and name not in out:
+                out.append(name)
+    return out
+
+
+def _theme_zt_detail(
+    theme: Any,
+    lines: List[Dict[str, Any]],
+    zt_rows: List[Dict[str, Any]],
+    zt_names: set,
+    members: List[Dict[str, Any]],
+    concepts: Dict[str, Any],
+) -> Dict[str, Any]:
+    """按当日涨停池逐题材计数：题材涨停家数、进主线追踪家数、题材内涨停名单。"""
+    key = _norm(theme)
+    if not key:
+        return {"count": 0, "line_count": 0, "names": [], "line_hit": False}
+    line_count = 0
+    for line in lines:
+        name = _norm(line.get("line"))
+        if not name or not (key in name or name in key):
+            continue
+        try:
+            today = int(line.get("today") or 0)
+        except (TypeError, ValueError):
+            today = 0
+        line_count = max(line_count, today)
+    names: List[str] = []
+    for card in members:
+        card_theme = _norm(card.get("theme"))
+        if not card_theme or not (key in card_theme or card_theme in key):
+            continue
+        for m in card.get("members") or []:
+            nm = str(m.get("name") or "").strip()
+            if nm and nm in zt_names and nm not in names:
+                names.append(nm)
+    for nm in _concept_zt_names(theme, zt_rows, concepts):
+        if nm not in names:
+            names.append(nm)
+    return {
+        "count": max(line_count, len(names)),
+        "line_count": line_count,
+        "names": names,
+        "line_hit": line_count >= 2,
+    }
+
+
 def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
     """把上一条记录回填：拿今天的涨停池与主线追踪，判它昨天说的中没中。"""
     prev = latest_before(day)
     if not prev or prev.get("verify"):
         return None
     lines = (payload.get("matrix") or {}).get("lines") or []
+    # 2026-12-17 审计 P0-2：东财 pool 返回的是短字段（c/n/...），原先只读 name
+    # 得到空集合，导致 Web3.0、减速器这类不在主线追踪里的题材全被判「无样本」。
+    zt_rows = _normalize_zt_rows(payload.get("em_zt") or [])
     zt_names = {
         str(r.get("name") or "").strip()
-        for r in payload.get("em_zt") or []
+        for r in zt_rows
         if str(r.get("name") or "").strip()
     }
     members = (payload.get("extra") or {}).get("theme_members") or []
+    concepts = payload.get("concepts") or {}
     verdicts = []
     for bucket, rows in (prev.get("model") or {}).items():
         for row in rows:
@@ -408,21 +484,46 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
             if row.get("shown") is False:
                 continue
             theme = row.get("theme")
-            why = _theme_hit(theme, lines, zt_names, members)
-            if not why:
-                ups = [
-                    s.get("name")
-                    for s in row.get("stocks") or []
-                    if s.get("name") in zt_names
-                ]
-                if ups:
-                    why = "题材内涨停 " + "、".join(ups[:3])
-            if why:
+            detail = _theme_zt_detail(theme, lines, zt_rows, zt_names, members, concepts)
+            stock_names = [
+                str(s.get("name") or "").strip()
+                for s in row.get("stocks") or []
+                if isinstance(s, dict) and str(s.get("name") or "").strip()
+            ]
+            member_ups = [nm for nm in stock_names if nm in zt_names]
+            theme_names = list(detail["names"])
+            theme_count = int(detail["count"] or 0)
+            stock_hit = bool(member_ups)
+            theme_hit = theme_count >= 2 or bool(detail["line_hit"])
+            why_bits: List[str] = []
+            if member_ups:
+                why_bits.append("推荐成员涨停：" + "、".join(member_ups[:3]))
+            if theme_names:
+                why_bits.append(
+                    f"题材当日 {theme_count} 家涨停（" + "、".join(theme_names[:5]) + "）"
+                )
+            elif detail["line_hit"]:
+                why_bits.append(f"进主线追踪（{detail['line_count']} 家涨停）")
+            why = "；".join(why_bits)
+            hit = bool(stock_hit or theme_hit or theme_names)
+            if hit:
                 status = "hit"
             elif _theme_seen(theme, lines, members):
                 status = "miss"
             else:
                 status = "no_sample"
+            if stock_hit and theme_hit:
+                layer = "全部兑现"
+            elif theme_hit:
+                layer = "部分兑现（题材兑现，个股未兑现）"
+            elif stock_hit:
+                layer = "个股兑现"
+            elif theme_names:
+                layer = "部分兑现（题材有涨停，未成板块效应）"
+            elif hit:
+                layer = "部分兑现"
+            else:
+                layer = "未兑现"
             verdict = {
                 "bucket": bucket,
                 "theme": theme,
@@ -437,9 +538,16 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
                     for s in row.get("stocks") or []
                     if isinstance(s, dict) and str(s.get("name") or "").strip()
                 ],
-                "hit": bool(why),
+                "hit": hit,
                 "status": status,
                 "why": why,
+                # 两层兑现：题材当日涨停家数、推荐成员是否涨停（2026-12-17 审计 P0-2/P1-4）。
+                "theme_zt_count": theme_count,
+                "theme_zt_names": theme_names,
+                "member_ups": member_ups,
+                "stock_hit": stock_hit,
+                "theme_hit": bool(theme_hit),
+                "layer": layer,
             }
             if status == "no_sample":
                 # 名字对不上盘面分类时，拿它比涨停池本来就比不出结果：这不是

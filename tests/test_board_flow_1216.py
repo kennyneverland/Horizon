@@ -115,14 +115,14 @@ def test_board_flow_html_has_both_titles_and_rows(monkeypatch):
     assert html.count("<div class='bfs'>") == 2
     assert html.count("<div class='bfl'>") == 2
     assert "@media (max-width:720px){.bfl{grid-template-columns:1fr}}" in le.EXTRA_CSS
-    # 涨跌幅与领涨紧跟板块名，净额列上方标注「今日主力净额」。
+    # 2026-12-17 审计 P1-5：领涨股与板块主力净额拆成两个字段，不再把板块净额贴在个股名后。
     assert (
         "<span class='l'><span class='n'>电子</span>"
         "<span class='bp up'>今日涨跌幅：+1.50%</span>"
-        "<span class='bl'>领涨：甲</span></span><b class='up'>+5.00亿</b>"
+        "<span class='bl'>领涨股：甲</span></span><b class='up'>板块主力净额 +5.00亿</b>"
     ) in html
-    assert html.count(">今日主力净额</span>") == 4
-    assert "今日主力净额" not in html.split("<div class='bfg'>", 1)[0]
+    assert html.count(">板块主力净额</span>") == 4
+    assert "板块主力净额" not in html.split("<div class='bfg'>", 1)[0]
 
 
 def test_board_flow_model_and_lines(monkeypatch):
@@ -141,7 +141,7 @@ def test_board_flow_model_and_lines(monkeypatch):
     assert "**行业板块**" in lines and "**概念题材**" in lines
     assert any("行业 · 净流入前5" in x for x in lines)
     row = next(x for x in lines if x.startswith("- 电子"))
-    assert "今日涨跌幅：+1.50% 领涨：甲 今日主力净额：+5.00亿" in row
+    assert "今日涨跌幅：+1.50% 领涨股：甲 板块主力净额：+5.00亿" in row
 
 
 def test_attach_board_flow_falls_back_to_eastmoney(monkeypatch):
@@ -197,3 +197,34 @@ def test_missing_5d_rows_are_not_ranked():
     assert len(model["concept"]["in"]) == 8
     lines = pm._board_flow_lines({"extra": {"board_flow": bf}})
     assert all("缺基数概念" not in x for x in lines)
+
+
+def test_board_flow_filters_style_concepts_and_negative_net_label():
+    """2026-12-17 审计 P1-14/P1-5：走势属性概念不上榜；负净额不写领涨、ST 领涨不展示。"""
+    bf = {
+        "source": "lianban",
+        "status": "closed",
+        "industry": [
+            {"name": "机械设备", "pct": -0.04, "net": -5.27, "leader": "ST新元", "net_5d": -1.0},
+        ],
+        "concept": [
+            {"name": "昨日涨停", "pct": 1.0, "net": -3.03, "net_5d": -50.0},
+            {"name": "昨日首板", "pct": 1.0, "net": -5.19, "net_5d": -60.0},
+            {"name": "机器人概念", "pct": 0.7, "net": 24.65, "leader": "鸣志电器", "net_5d": 10.0},
+            {"name": "高送转", "pct": 0.1, "net": 1.0, "net_5d": 1.0},
+        ],
+    }
+    payload = {"extra": {"board_flow": bf}}
+    html = le._board_flow_html(payload)
+    assert "机器人概念" in html
+    assert "昨日涨停" not in html.split("<div class='bfg'>", 1)[1]
+    assert "昨日首板" not in html.split("<div class='bfg'>", 1)[1]
+    assert "已剔除走势/资金属性板块 3 个" in html
+    assert "板块主力净额 -5.27亿" in html
+    assert "涨幅居前：—（源站领涨为 ST 股，不展示）" in html
+    model = pm._board_flow_model({"board_flow": bf})
+    names = [r["name"] for r in model["concept"]["in"] + model["concept"]["out"]]
+    assert "机器人概念" in names and "昨日涨停" not in names
+    assert "昨日涨停" in model["excluded"]
+    lines = pm._board_flow_lines(payload)
+    assert all("昨日涨停" not in x or "已剔除" in x for x in lines)

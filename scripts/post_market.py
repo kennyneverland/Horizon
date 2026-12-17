@@ -73,7 +73,9 @@ from lianban_extra import (  # noqa: E402
     _prev_value,
     _row_by_prefix,
     _strength_sorted,
+    board_flow_excluded,
     board_flow_rank,
+    board_flow_visible,
     collect_extra,
     fetch_board_flow,
     fetch_overseas,
@@ -1100,6 +1102,121 @@ def _sanitize_focus_notes(payload: Dict[str, Any], read: Any) -> None:
                     changed.append(str(st.get("name") or ""))
     if changed:
         print("focus: 个股 note 时点/板数已清洗 " + "、".join(changed), file=sys.stderr)
+
+
+_BOARD_TAG_RE = re.compile(r"^(?:首板|\d+连板|\d+板|\d+天\d+板)$")
+
+
+def _canonical_board_label(boards: int) -> str:
+    return "首板" if boards <= 1 else f"{boards}连板"
+
+
+def _normalize_board_tags(payload: Dict[str, Any], read: Any) -> None:
+    """首板/连板标注只认当日涨停池，不认涨幅或模型记忆（2026-12-17 审计 P1-3/P1-8）。
+
+    20cm 票 +16% 不是涨停；涨停池里的票按涨停池的连板数统一写法。
+    """
+    if not isinstance(read, dict):
+        return
+    zt_rows = zt_pool.normalize_rows(payload.get("em_zt") or [])
+    zt_boards: Dict[str, int] = {}
+    for r in zt_rows:
+        nm = str(r.get("name") or "").strip()
+        if not nm:
+            continue
+        try:
+            zt_boards[nm] = max(int(r.get("boards") or 1), 1)
+        except (TypeError, ValueError):
+            zt_boards[nm] = 1
+    if not zt_boards:
+        return
+    non_zt: set = set()
+    changed: List[str] = []
+
+    def _fix_signal(text: str, name: str) -> str:
+        new = text
+        new = re.sub(r"（首板）\s*（首板）", "（首板）", new)
+        new = re.sub(r"\(首板\)\s*\(首板\)", "(首板)", new)
+        if name and name not in zt_boards:
+            for pat in (r"（首板）", r"\(首板\)", r"（\d+连板）", r"（\d+板）"):
+                new = re.sub(pat, "", new)
+        return new
+
+    def _fix_stock(st: Dict[str, Any]) -> None:
+        name = str(st.get("name") or "").strip()
+        if not name:
+            return
+        old_tag = str(st.get("tag") or "").strip()
+        parts = [p.strip() for p in re.split(r"[·・]", old_tag) if p.strip()]
+        board_part = next((p for p in parts if _BOARD_TAG_RE.match(p)), "")
+        others = [p for p in parts if p not in (board_part, "未在涨停池")]
+        # 去重（保留原顺序）
+        dedup: List[str] = []
+        for p in others:
+            if p not in dedup:
+                dedup.append(p)
+        if name in zt_boards:
+            label = _canonical_board_label(zt_boards[name])
+            new_parts = [label] + dedup
+        else:
+            non_zt.add(name)
+            new_parts = dedup
+        new_tag = " · ".join(new_parts)
+        if new_tag != old_tag:
+            st["tag"] = new_tag
+            changed.append(name)
+        sig = str(st.get("signal") or "")
+        if sig:
+            new_sig = _fix_signal(sig, name)
+            if new_sig != sig:
+                st["signal"] = new_sig
+
+    for bucket, rows in (read.get("focus") or {}).items():
+        for item in rows or []:
+            if not isinstance(item, dict):
+                continue
+            if item.get("signal"):
+                sig = str(item.get("signal") or "")
+                new_sig = _fix_signal(sig, "")
+                if new_sig != sig:
+                    item["signal"] = new_sig
+            for st in item.get("stocks") or []:
+                if isinstance(st, dict):
+                    _fix_stock(st)
+    for item in read.get("watchlist") or []:
+        if not isinstance(item, dict):
+            continue
+        if item.get("signal"):
+            sig = str(item.get("signal") or "")
+            new_sig = _fix_signal(sig, "")
+            if new_sig != sig:
+                item["signal"] = new_sig
+        for st in item.get("stocks") or []:
+            if isinstance(st, dict):
+                _fix_stock(st)
+    # 正文与 signal 里点到未涨停票的「（首板）」也去掉。
+    if non_zt:
+        def _strip_non_zt(text: str) -> str:
+            new = text
+            for nm in non_zt:
+                new = new.replace(f"{nm}（首板）", nm).replace(f"{nm}(首板)", nm)
+            return new
+        for bucket, rows in (read.get("focus") or {}).items():
+            for item in rows or []:
+                if isinstance(item, dict) and item.get("signal"):
+                    item["signal"] = _strip_non_zt(str(item.get("signal")))
+        for item in read.get("watchlist") or []:
+            if isinstance(item, dict) and item.get("signal"):
+                item["signal"] = _strip_non_zt(str(item.get("signal")))
+        for sec in read.get("sections") or []:
+            if not isinstance(sec, dict) or not sec.get("p"):
+                continue
+            text = str(sec.get("p") or "")
+            new = _strip_non_zt(text)
+            if new != text:
+                sec["p"] = new
+    if changed:
+        print("board tags: 按涨停池统一首板/连板标注 " + "、".join(dict.fromkeys(changed)), file=sys.stderr)
 
 
 def _validate_headline(
@@ -2567,7 +2684,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - strength_trend 是概念板块连续走强／走弱，只给两端各 8 个：strengthening 是连续收正且今天高于区间均值的板块，weakening 相反；run 是连续同向天数（正为涨、负为跌），gap 是今天涨幅减区间均值，net 是今天的主力净额（亿元，流入减流出），days 是实际有落盘的天数。days 少于 3 时不要写「连续几天」，只描述今天。判板块是走强还是走弱用它，它覆盖 387 个概念板块，比 money_flow 的 5+5 全。
 - mainline_10d 是每条产业线过去 10 个交易日的涨停家数：dates 与每条 counts 一一对应、最新在前，overheat_at 是连板网自己标的过热线（当日家数达到这个数就算过热），hot_days 是这 10 天里过热几天。给的是全量线，不只今天前八——一条线今天掉出前八，不代表它昨天没在主线上。判「主线是延续还是退潮」用它，别只看 industry_lines 那 8 条。
 - morning_today 是今日早报的落盘：overnight 是早报隔夜外围与传导，opening 是早报 09:45 开盘异动，close 是收盘对照，hits 是早报点到、今日真涨停的个股（theme 是它在今日主线/题材里的归属，sector 是涨停池板块）。盘面变动归因段里，hits 里的票要写进对应主线题材的催化，写成「早报 09:11 提到 X，今日涨停」，只作并列事实、不写成因果；隔夜外围与开盘异动的兑现由页面固定段交代，正文不要重复报开盘封板数。morning_today 为空就不提。
-- prior_watch 是前一个交易日晚报自己写下的观察点与明日风险，连同今天早盘与收盘的读数。逐条判它成不成立：morning 是早盘窗口（约 09:45）的封板快照，close 是收盘。两边口径不同，写的时候必须点明是「早盘」还是「收盘」，不许把早盘数当收盘数说。prior_watch 为空表示昨日没有可回检的条件（老页面只有正文、没有结构化观察点），这时 review 留空数组。
+- prior_watch 是前一个交易日晚报正文里写下的观察点与明日风险（watch 逐字取自上一期正文，source_date 是上一期日期），连同昨日结论 conclusions 与今天早盘与收盘的读数。回检分两件事：①昨日条件是否触发（triggered 用 触发/未触发/无法判定）；②昨日结论是否成立（conclusion_verdict 用 成立/不成立/无法判定）。条件未触发不等于结论不成立，两者分开写，不得把「条件未触发」写成「未成立」。morning 是早盘窗口（约 09:45）的封板快照，close 是收盘，必须点明早盘还是收盘。prior_watch 为空表示昨日没有可回检的条件，review 留空数组。
   形态字段已算好，直接用，不要自己从 counts 重数：active_run 是今天起连续有涨停的天数，zero_run 是连续挂零的天数，absent_days 是 10 天里一共几天为 0，peak_value 与 peak_day_offset 是 10 日峰值和它出现在第几天（0 = 今天），new_entrant 是今天有涨停而昨天为 0（新进），dropped 是昨天有而今天为 0（归零），rank_today 是今天按涨停家数的排名，off_list_not_zero 表示今天还有涨停但已跌出前八。「归零」按当天 0 家涨停算，不按跌出排名算；跌出前列但未归零的线还在，只是不热，不要写成退出。一条线归零只有连续两天（zero_run ≥ 2）才能写「退出主线」；只有一天的归零写「今日零家涨停」并给出前一日的家数。
 - flow_history 是最近十个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。缺某一天就是那天没跑到，不许补、不许当成 0。
 - flow_trend 把今日两组里的板块按日对齐成序列：count 是实际读到了几天（不到 10 天就只能写实有天数），series 是该板块新到旧的净额（null = 那天没进这两组，不是 0），in_streak 与 out_streak 是从今天往回数的连续净流入／净流出天数（遇 null 或反向即停），net_accel 是今日减昨日的净额差（正 = 流入加快或流出收窄，负 = 流出扩大或流入减弱），昨日缺失时为 null。判「连续几天净流出」「流出是不是越来越多」直接用这三个字段，不要自己从 series 重数。写连续时必须带实有天数：count 只有 3 天时，「连续三天净流出」能写，「一周持续净流出」不能写。null 不算中断也不算延续，遇到就只写能确认的那段。
@@ -2595,8 +2712,8 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 【四段，各回答一个问题】
 1. 盘面总结：今天是什么市（冰点／退潮／分歧／修复／主升，选一个并说明强度）。必须用"指数分化"和"宽度分位"各一条证据（说指数时不许用「全面普涨」「全线」「集体」这类覆盖性说法——只要有一个指数在跌，就必须写成分化并点名是哪一个，2026-12-02 同一段既写「指数全面普涨」又写「上证50微跌」），并指出至少一处互相矛盾的信号——例如涨停高度集中在一条线，但成交额创 60 日新低、新低家数创新高。
 2. 重点信号：给 3 个今天最值得记住的异常，每个都要带"相对于什么"（60 日分位、昨日值、或与其他指数/板块的背离）。能挂上已有历史基准的就挂——next_day_base_rate 的样本量与频率、pct_rank_60d 的分位；挂不上的只描述异常本身，不要替它编历史统计。这一段是替读者划重点，不要把所有指标都念一遍。凡是「比昨日多/少几个百分点」，必须用给出的两个数直接相减，不许心算近似：炸板率 13.1%、昨日 9.2%，差是 3.9 个百分点，不许写成 4.1。
-3. 盘面变动归因：先消息面、再资金面。消息面只写 catalysts 里当日真有的那几条，带发布时间，并说明它指向哪条线（boards 对上的板块与涨幅）；对不上任何板块的就直说"对不上当日板块"。这是当天可能的原因，不是已证的因果，不许写成"因为 A 所以 B"。资金面只并列写可核对的事实：成交额相对 20 日均、各线 delta_1d、板块资金流入/流出，以及这些方向与今日涨停集中方向是否一致；单日板块资金流不得下「存量搬家」「资金从 A 挪到 B」这类因果结论（2026-12-15 审计：用单日资金流写「存量搬家特征明显」缺两日以上与多指标支撑），改写成「资金面显示 X 净流入、Y 净流出，与机器人、芯片涨停同向/不同向」。说清跌的是哪一类（小盘／双创／主板）。两段并列陈述，不要用消息面去解释资金面。资金是不是在换赛道，分两种情形判，判据不同，不要混用，也不要跳过证据直接下结论。（一）题材切换——涨停主线换人。原主线（streak ≥ 2，或 recent5 前四天里有两天以上进前列）delta_1d 为负，新方向（today ≥ 3 且 delta_1d 为正）涨停增加，两边同时成立；再回 money_flow 核对：原主线在板块流出组、新方向在板块流入组，两端方向相反。三条都成立才写「题材切换」，并带上两边的数：原主线今日与昨日涨停家数、新方向今日与昨日涨停家数。资金反向而涨停同向，写「板块内结构变化」，不写换赛道。（二）资金板块切换——钱从一类板块挪到另一类。板块流出组头名为负、板块流入组头名为正，两端量级可比（流出端绝对值不低于流入端的 50%），且成交额较前一日下降。这时只能说「资金从 A 板块挪到 B 板块」，不能说「题材切换」——板块名与题材线名对不上时尤其如此：2026-12-02「电子信息净流入 188 亿」被当成「华为概念」的资金证据，两个名字不是同一条线。成交额定性质，两种情形都要交代：较前一日下降 → 缩量，写「成交额较前一日下降，A、B 两板块净额反向，总量没增」，不写「存量搬家」；较前一日上升且高于 20 日均 → 增量资金推新方向，这是扩散不是切换，写「扩散」；「增量入场」必须同时满足成交额高于前一日、且高于 20 日均，缩量时一律不许写。两种都成立时先写资金层面、再写题材层面，并说明两者是不是同一条线。只成立题材端（涨停一增一减）而资金端没有反向，写「分布变化，资金迁移尚未确认」并说明缺哪一端。新方向在涨却落在板块流出组，是拉高兑现而不是资金进驻，写「涨而资金未跟进」，不许当成新主线。板块名与线名对不上时，并列写「资金流入 X、涨停集中在 Y」，不许把两个名字当同一条线，也不许把两套数字相加或换算。catalysts 为空就只写资金面，不要用"今日无催化"顶替。
-4. 趋势展望：先给出第三方信源的基准率（next_day_base_rate），再明确说同意还是不同意、为什么；然后给两个"如果……则……；否则……"的观察点，必须明天能从同一份数据里读到。基准率里 common_next_phase 的概率不足 50% 时，不得写「同意这一修复/升温」这类与基准率相反的结论；若仍看修复，必须明确写「不同意基准率」并给出反证，否则按基准率写降温/走弱。
+3. 盘面变动归因：先消息面、再资金面。消息面只写 catalysts 里当日真有的那几条，带发布时间，并说明它指向哪条线（boards 对上的板块与涨幅）；对不上任何板块的就直说"对不上当日板块"。这是当天可能的原因，不是已证的因果，不许写成"因为 A 所以 B"。资金面只并列写可核对的事实：成交额相对 20 日均、各线 delta_1d、板块资金流入/流出，以及这些方向与今日涨停集中方向是否一致；单日板块资金流不得下「存量搬家」「资金从 A 挪到 B」这类因果结论（2026-12-15 审计：用单日资金流写「存量搬家特征明显」缺两日以上与多指标支撑），改写成「资金面显示 X 净流入、Y 净流出，与机器人、芯片涨停同向/不同向」。说清跌的是哪一类（小盘／双创／主板）。两段并列陈述，不要用消息面去解释资金面。资金是不是在换赛道，分两种情形判，判据不同，不要混用，也不要跳过证据直接下结论。（一）题材切换——涨停主线换人。原主线（streak ≥ 2，或 recent5 前四天里有两天以上进前列）delta_1d 为负，新方向（today ≥ 3 且 delta_1d 为正）涨停增加，两边同时成立；再回 money_flow 核对：原主线在板块流出组、新方向在板块流入组，两端方向相反。三条都成立才写「题材切换」，并带上两边的数：原主线今日与昨日涨停家数、新方向今日与昨日涨停家数。资金反向而涨停同向，写「板块内结构变化」，不写换赛道。（二）资金板块切换——钱从一类板块挪到另一类。板块流出组头名为负、板块流入组头名为正，两端量级可比（流出端绝对值不低于流入端的 50%），且成交额较前一日下降。这时只能说「资金从 A 板块挪到 B 板块」，不能说「题材切换」——板块名与题材线名对不上时尤其如此：2026-12-02「电子信息净流入 188 亿」被当成「华为概念」的资金证据，两个名字不是同一条线。成交额定性质，两种情形都要交代：较前一日下降 → 缩量，写「成交额较前一日下降，A、B 两板块净额反向，总量没增」，不写「存量搬家」；较前一日上升且高于 20 日均 → 增量资金推新方向，这是扩散不是切换，写「扩散」；「增量入场」必须同时满足成交额高于前一日、且高于 20 日均，缩量时一律不许写。两种都成立时先写资金层面、再写题材层面，并说明两者是不是同一条线。只成立题材端（涨停一增一减）而资金端没有反向，写「分布变化，资金迁移尚未确认」并说明缺哪一端。新方向在涨却落在板块流出组，是拉高兑现而不是资金进驻，写「涨而资金未跟进」，不许当成新主线。板块名与线名对不上时，并列写「资金流入 X、涨停集中在 Y」，不许把两个名字当同一条线，也不许把两套数字相加或换算。catalysts 为空就只写资金面，不要用"今日无催化"顶替。严禁写「直接催化」「受消息刺激」「带动」这类因果句；消息发布时间晚于板块早盘异动、或消息后板块涨幅不足 1% 的，只能并列写事实。
+4. 趋势展望：先给出第三方信源的基准率（next_day_base_rate），再明确说同意还是不同意、为什么；然后给两个"如果……则……；否则……"的观察点，必须明天能从同一份数据里读到。基准率里 common_next_phase 的概率不足 50% 时，不得写「同意这一修复/升温」这类与基准率相反的结论；若仍看修复，必须明确写「不同意基准率」并给出反证，否则按基准率写降温/走弱。观察点门槛必须按今日量能可触达（相对今日值在 ±10% 内），且两个分支的方向必须与你的结论一致，不许把结论写偏多而把观察点设成偏空；不得原样照搬上一期的门槛。
    这两个观察点还要**原样拆进输出 JSON 的 watch**：if 抄「如果／若……」那个分句，then 抄「则……」的结论，一个字都不许改写、不许合并、不许补充。明日风险按同样方式拆一条 kind=风险。
    拆出来是为了让次日的早报和晚报能逐条回检——正文里的观察点没人读得到，等于没写。拆不出来就留空数组，不要为凑数造条件。
 
@@ -2657,9 +2774,14 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
    "then": "后果，照抄「则……」的结论，一个字不改",
    "metric": "判这条要看哪个数：成交额｜涨跌比｜涨停家数｜连板高度｜板块资金｜个股封板｜其他"}}],
  "review": [
-  {{"if": "照抄 prior_watch.watch 里的 if，一个字不改",
-   "verdict": "成立｜未成立｜无法判定，三选一",
-   "evidence": "依据，点名输入里的具体读数（早盘封板几只、收盘最高几板、成交额多少），不超过 40 字"}}],
+  {{"kind": "观察点｜风险，与 prior_watch.watch 一致",
+   "if": "照抄 prior_watch.watch 里的 if（来自上一期正文），一个字不改",
+   "then": "照抄 prior_watch.watch 里的 then，一个字不改",
+   "triggered": "触发｜未触发｜无法判定，三选一；只判昨日条件",
+   "evidence": "条件是否触发的依据，点名输入里的具体读数（早盘封板几只、收盘最高几板、成交额多少），不超过 40 字",
+   "conclusion": "照抄 prior_watch.conclusions 里对应的一段昨日结论",
+   "conclusion_verdict": "成立｜不成立｜无法判定，三选一；只判昨日结论",
+   "conclusion_evidence": "结论成立与否的依据，点名具体读数，不超过 40 字"}}],
  "sections": [
   {{"h": "盘面总结", "p": "70-110 字"}},
   {{"h": "重点信号", "p": "70-110 字"}},
@@ -2679,7 +2801,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
     "signal": "这个题材明天确认或证伪的信号：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字",
     "stocks": [{{"name": "个股名：主攻优先「主线强攻」前 5，补涨只能取 mainline_pullback[该题材]",
                "role": "主攻｜补涨，二选一",
-               "tag": "连板高度 · 子题材，如 3连板 · 光刻机；board 为空写 未在涨停池；不超过 14 字",
+               "tag": "连板高度 · 子题材，如 3连板 · 光刻机；连板高度只认 members[].board 或涨停池，未涨停不写首板；board 为空写 未在涨停池；不超过 14 字",
                "note": "它在题材里的角色与位置，不超过 36 字"}}]}}
   ],
   "活跃": [
@@ -2703,13 +2825,15 @@ watch 的硬性要求：
 2. if／then 必须是正文里已经写下的那两句，原样照抄。读者明天会拿它对照盘面，改一个字就是换了一个判断。
 3. metric 只能取那七个值之一，它决定回检时去对哪个数；对不上就写「其他」，不要硬套。
 4. 观察点必须是「明天能从同一份数据里读到」的条件——「情绪转暖」「资金认可」这类判不了的不许写进来。
+5. 正文与 watch 必须同源：watch 的 if／then 必须能在本次正文里逐字找到；连续两期不得原样复用同一组门槛。
 
 review 的硬性要求：
-1. prior_watch 非空时，watch 里每一条都要回检，一条不落，顺序与输入一致；不许合并，也不许只挑判得了的写。
-2. verdict 三选一。数据不足以判就写「无法判定」，并在 evidence 里说清缺哪个数——不许用推测把它补成成立或未成立。
-3. evidence 必须点名具体读数，并标明是早盘还是收盘；「盘面符合预期」「走势印证判断」这类空话不算依据。
-4. 回检的是昨日的话，不是今天的判断：这一段只回答「昨天说的那个条件兑现了没有」，不要借它重写今天的主线结论。
-5. prior_watch 为空时 review 给空数组，不要自己编几条来填。
+1. prior_watch 非空时，watch 里每一条条件都要回检，prior_watch.conclusions 里每一条结论也要回检，一条不落，顺序与输入一致；不许合并，也不许只挑判得了的写。
+2. 条件判定用 triggered（触发｜未触发｜无法判定），结论判定用 conclusion_verdict（成立｜不成立｜无法判定）；条件未触发不等于结论不成立，不得把「未触发」写成「未成立」。
+3. 数据不足以判就写「无法判定」，并在 evidence 里说明缺哪个数——不许用推测把它补成触发或未触发、成立或不成立。
+4. evidence 必须点名具体读数，并标明是早盘还是收盘；「盘面符合预期」「走势印证判断」这类空话不算依据。
+5. 回检的是昨日的话，不是今天的判断：这一段只回答「昨天说的那个条件和结论兑现了没有」，不要借它重写今天的主线结论。
+6. prior_watch 为空时 review 给空数组，不要自己编几条来填。
 
 focus 的硬性要求：三类各 2 到 3 条题材（蓄势可为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨必须 1 只——只有 mainline_pullback 里该题材为空时才允许空着），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。每条 signal 都要有主语：先写哪只票、它现在几板，再说要看什么——「2板后能否引领板块加速」这种没主语的写法，读者没法自己核对；主语只能取本条 stocks 里的票名，写到票池外的名字会被代码剔掉，句子就断了。写法固定为「个股名（N连板）」开头，例如「华新精科（4连板）若无法晋级5板，则需警惕板块退潮风险。」
 
@@ -3828,11 +3952,10 @@ def _board_flow_model(extra: Dict[str, Any]) -> Dict[str, Any]:
             "out": [slim(r) for r in board_flow_rank(rows, all_rows, False, 8)],
         }
 
-    all_rows = [
-        r
-        for r in (bf.get("industry") or []) + (bf.get("concept") or [])
-        if isinstance(r, dict) and r.get("name")
-    ]
+    raw_concept = [r for r in (bf.get("concept") or []) if isinstance(r, dict) and r.get("name")]
+    concept = board_flow_visible(raw_concept)
+    excluded = board_flow_excluded(raw_concept)
+    all_rows = [r for r in (bf.get("industry") or []) if isinstance(r, dict) and r.get("name")] + concept
     return {
         "source": bf.get("source") or "",
         "fallback_level": bf.get("fallback_level"),
@@ -3840,7 +3963,8 @@ def _board_flow_model(extra: Dict[str, Any]) -> Dict[str, Any]:
         "status": bf.get("status") or "",
         "missing_fields": bf.get("missing_fields") or [],
         "industry": _pick(bf.get("industry") or [], all_rows),
-        "concept": _pick(bf.get("concept") or [], all_rows),
+        "concept": _pick(concept, all_rows),
+        "excluded": excluded,
     }
 
 
@@ -4381,6 +4505,98 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _watch_from_text(text: Any, kind: str = "观察点") -> List[Dict[str, Any]]:
+    """从一段正文里抽「若……则……」观察点，供回检使用；不改写原句。"""
+    raw = str(text or "").strip()
+    out: List[Dict[str, Any]] = []
+    if not raw:
+        return out
+    for m in re.finditer(r"(若[^。；;]+?)(?:，|,)?则([^。；;]+)", raw):
+        cond = m.group(1).strip(" ：:，,")
+        then = m.group(2).strip(" 。；;")
+        if not cond or not then:
+            continue
+        if any(x["if"] == cond for x in out):
+            continue
+        out.append({"kind": kind, "if": cond, "then": then, "metric": "其他"})
+    return out
+
+
+def _reconcile_watch(
+    sections: List[Dict[str, Any]], risk: str, model_watch: List[Dict[str, Any]]
+) -> List[Dict[str, Any]]:
+    """让 next-day-brief 的 watch 与正文同源（2026-12-17 审计 P0-1）。"""
+    extracted: List[Dict[str, Any]] = []
+    for sec in sections or []:
+        for w in _watch_from_text(sec.get("p"), "观察点"):
+            if not any(x["if"] == w["if"] for x in extracted):
+                extracted.append(w)
+    for w in _watch_from_text(risk, "风险"):
+        if not any(x["if"] == w["if"] for x in extracted):
+            extracted.append(w)
+    if not extracted:
+        return model_watch
+    out: List[Dict[str, Any]] = []
+    for i, w in enumerate(extracted):
+        mw = next((m for m in model_watch if str(m.get("if") or "").strip() == w["if"]), None)
+        if mw is None and i < len(model_watch):
+            mw = model_watch[i]
+        if mw:
+            w["metric"] = mw.get("metric") or w["metric"]
+            if w["kind"] == "观察点" and mw.get("kind") in ("观察点", "风险"):
+                w["kind"] = mw["kind"]
+        out.append(w)
+    if out != model_watch:
+        print("watch: 已按正文重拆观察点，确保 JSON 与正文同源", file=sys.stderr)
+    return out
+
+
+def _prior_watch_from_trace(source_date: str) -> Dict[str, Any]:
+    """读上一期 ai_trace 的正文（sections / risk），不从 JSON 的 watch 字段猜。"""
+    if not source_date:
+        return {}
+    path = Path("data") / "ai_trace" / f"{source_date}.json"
+    try:
+        trace = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(trace, dict):
+        return {}
+    watch: List[Dict[str, Any]] = []
+    conclusions: List[Dict[str, str]] = []
+    for sec in trace.get("sections") or []:
+        if not isinstance(sec, dict):
+            continue
+        text = str(sec.get("p") or "").strip()
+        if not text:
+            continue
+        found = _watch_from_text(text, "观察点")
+        if found:
+            watch.extend(found)
+        if "趋势展望" in str(sec.get("h") or ""):
+            cut = text
+            for marker in ("观察点一", "观察点1", "观察点：", "观察点:"):
+                pos = cut.find(marker)
+                if pos > 0:
+                    cut = cut[:pos]
+                    break
+            if not cut or cut == text:
+                pos = cut.find("若")
+                if pos > 0:
+                    cut = cut[:pos]
+            cut = cut.strip(" 。；;")
+            if cut:
+                conclusions.append({"section": "趋势展望", "text": cut})
+    risk = str(trace.get("risk") or "").strip()
+    if risk:
+        risk_watch = _watch_from_text(risk, "风险")
+        for w in risk_watch:
+            if not any(x["if"] == w["if"] for x in watch):
+                watch.append(w)
+        conclusions.append({"section": "明日风险", "text": risk})
+    return {"watch": watch, "conclusions": conclusions}
+
+
 def _prior_watch_input(payload: Dict[str, Any], date: str) -> Dict[str, Any]:
     """前一日晚报写下的观察点，连同今天早盘与收盘的实际读数。
 
@@ -4402,6 +4618,14 @@ def _prior_watch_input(payload: Dict[str, Any], date: str) -> Dict[str, Any]:
         w for w in (doc.get("watch") or [])
         if isinstance(w, dict) and str(w.get("if") or "").strip()
     ]
+    # 2026-12-17 审计 P0-1：回检引文必须来自上一期读者看到的正文。优先读
+    # ai_trace 的 sections/risk；读不到正文才退回页面 JSON 的 watch。
+    source_date = str(doc.get("_source_date") or "")
+    trace_view = _prior_watch_from_trace(source_date)
+    watch_source = "JSON"
+    if trace_view.get("watch"):
+        watch = list(trace_view["watch"])
+        watch_source = "正文"
     if not watch:
         return {}
 
@@ -4434,8 +4658,10 @@ def _prior_watch_input(payload: Dict[str, Any], date: str) -> Dict[str, Any]:
         "turnover_vs_ma20_x": breadth.get("turnover_vs_ma20_x"),
     }
     return {
-        "source_date": doc.get("_source_date"),
+        "source_date": source_date,
         "watch": watch,
+        "watch_source": watch_source,
+        "conclusions": trace_view.get("conclusions") or [],
         "morning": morning,
         "close": close,
     }
@@ -4853,10 +5079,8 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     except (OSError, ValueError):
         prev_rows = {}
     today_rows: Dict[str, Any] = {}
-    for r in payload.get("em_zt") or []:
-        if not isinstance(r, dict):
-            continue
-        nm = str(r.get("name") or r.get("n") or "").strip()
+    for r in zt_pool.normalize_rows(payload.get("em_zt") or []):
+        nm = str(r.get("name") or "").strip()
         if nm:
             today_rows[nm] = r
     strength = ((payload.get("extra") or {}).get("strength_all") or [])
@@ -4880,6 +5104,11 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
 
     total = sum(x["total"] for x in buckets.values())
     hit = sum(x["hit"] for x in buckets.values())
+    layers: Dict[str, int] = {}
+    for v in verdicts:
+        layer = str(v.get("layer") or "").strip()
+        if layer:
+            layers[layer] = layers.get(layer, 0) + 1
     # 名字对不上分类的那几条单独计数：日志要能区分「真没炒」与「没得比」。
     unaligned = [v for v in no_sample if v.get("name_aligned") is False]
     tail = f"{len(no_sample) - len(unaligned)} 个今天未出现明显资金炒作迹象、题材成员无涨停"
@@ -4898,6 +5127,7 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
         "buckets": buckets,
         "hit": hit,
         "total": total,
+        "layers": layers,
         "items": verdicts,
         "miss": miss,
         "no_sample": no_sample,
@@ -4990,6 +5220,7 @@ def _parse_read(text: str) -> Dict[str, Any]:
                         "metric": str(item.get("metric") or "其他").strip(),
                     }
                 )
+            watch_points = _reconcile_watch(sections, str(doc.get("risk") or ""), watch_points)
             focus = {}
             raw_focus = doc.get("focus")
             if isinstance(raw_focus, dict):
@@ -5036,16 +5267,32 @@ def _parse_read(text: str) -> Dict[str, Any]:
                     continue
                 cond = str(item.get("if") or "").strip()
                 verdict = str(item.get("verdict") or "").strip()
-                if not cond or verdict not in ("成立", "未成立", "无法判定"):
-                    continue
-                review.append(
-                    {
-                        "if": cond,
-                        "then": str(item.get("then") or "").strip(),
-                        "verdict": verdict,
-                        "evidence": str(item.get("evidence") or "").strip(),
-                    }
+                triggered = str(item.get("triggered") or "").strip()
+                conclusion = str(item.get("conclusion") or "").strip()
+                c_verdict = str(item.get("conclusion_verdict") or "").strip()
+                ok_old = verdict in ("成立", "未成立", "无法判定")
+                ok_new = triggered in ("触发", "未触发", "无法判定") or c_verdict in (
+                    "成立", "不成立", "无法判定"
                 )
+                if not cond or not (ok_old or ok_new):
+                    continue
+                row = {
+                    "if": cond,
+                    "then": str(item.get("then") or "").strip(),
+                    "verdict": verdict if ok_old else c_verdict,
+                    "evidence": str(item.get("evidence") or "").strip(),
+                }
+                if triggered or conclusion or c_verdict:
+                    row.update(
+                        {
+                            "kind": str(item.get("kind") or "观察点").strip(),
+                            "triggered": triggered if triggered in ("触发", "未触发", "无法判定") else "",
+                            "conclusion": conclusion,
+                            "conclusion_verdict": c_verdict if c_verdict in ("成立", "不成立", "无法判定") else "",
+                            "conclusion_evidence": str(item.get("conclusion_evidence") or "").strip(),
+                        }
+                    )
+                review.append(row)
             return {
                 "poem": str(doc.get("poem") or "").strip(),
                 "poem_from": str(doc.get("poem_from") or "").strip(),
@@ -6909,6 +7156,13 @@ def _strength_note(payload: Dict[str, Any]) -> List[str]:
         head += "数值为今日涨跌幅。"
     if total and hit is not None:
         head += f"当日 {total} 条主线命中 {hit} 条。"
+    missing_names = [
+        str(r.get("name") or "").strip()
+        for r in (extra.get("strength_missing") or [])
+        if isinstance(r, dict) and r.get("name")
+    ]
+    if missing_names:
+        head += "缺：" + "、".join(missing_names) + "（无对应板块指数）。"
     # 只报「命中几条主线」会让读者以为全市场只有那几条在动。
     # 2026-12-07 是 49 涨 / 336 跌，比「7 条主线全负」有用得多。
     _sa = extra.get("strength_all") or []
@@ -7012,7 +7266,9 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
     if not isinstance(bf, dict):
         return []
     industry = [r for r in (bf.get("industry") or []) if isinstance(r, dict)]
-    concept = [r for r in (bf.get("concept") or []) if isinstance(r, dict)]
+    raw_concept = [r for r in (bf.get("concept") or []) if isinstance(r, dict)]
+    concept = board_flow_visible(raw_concept)
+    excluded = board_flow_excluded(raw_concept)
     if not industry and not concept:
         return []
     source = str(bf.get("source") or "")
@@ -7036,9 +7292,13 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
                 head = [str(r.get("name") or "")]
                 if isinstance(r.get("pct"), (int, float)):
                     head.append(f"今日涨跌幅：{r['pct']:+.2f}%")
-                if r.get("leader"):
-                    head.append(f"领涨：{r['leader']}")
-                head.append(f"今日主力净额：{_num(r.get('net'))}亿")
+                leader = str(r.get("leader") or "").strip()
+                if leader:
+                    is_st = "ST" in leader.upper() or "退" in leader
+                    net = r.get("net")
+                    label_l = "领涨股" if (isinstance(net, (int, float)) and net >= 0 and isinstance(r.get("pct"), (int, float)) and r.get("pct") > 0) else "涨幅居前"
+                    head.append(f"{label_l}：" + ("—（ST 股不展示）" if is_st else leader))
+                head.append(f"板块主力净额：{_num(r.get('net'))}亿")
                 bits = []
                 if has5:
                     bits.append(f"3日 {_num(r.get('net_3d'))} · 5日 {_num(r.get('net_5d'))} · 10日 {_num(r.get('net_10d'))}")
@@ -7049,7 +7309,11 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
                 out.append("- " + " ".join(head) + ((" " + " · ".join(bits)) if bits else ""))
     if not out:
         return []
-    return [f"（{src}口径 · {'按近5日主力净额排序' if has5 else '按当日主力净额排序'}）"] + out
+    hint = f"（{src}口径 · {'按近5日主力净额排序' if has5 else '按当日主力净额排序'}"
+    if excluded:
+        hint += " · 已剔除走势/资金属性板块：" + "、".join(excluded)
+    hint += "）"
+    return [hint] + out
 
 
 def _drop_account_tags(payload: Dict[str, Any]) -> None:
@@ -8403,6 +8667,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 外溢票已移出原题材、信号补回的成员也已入池，此时再计「涨停（池未收录）」，
     # 只加到该股仍所属的题材家数上。
     _mark_missing_limit_ups(payload, summary)
+    _normalize_board_tags(payload, summary)
     # 信号点到的同题材龙头可能刚补回票池，再补一次位置；已有字段不覆盖。
     _fill_focus_position(payload, summary)
     _attach_fund_note(payload, summary)

@@ -1139,13 +1139,15 @@ def _regulatory_html(payload: Dict[str, Any]) -> str:
         bits = [x.get("code") or ""]
         if x.get("boards"):
             bits.append(f"今年{x['boards']}板")
+        else:
+            bits.append("—")
         chips.append(
             f"<li><b>{_esc(x.get('name'))}</b>"
             f"<span class='sub'>{_esc(' · '.join(b for b in bits if b))}</span></li>"
         )
     return (
         "<h2>监管异动 · 异常波动提醒</h2>"
-        f"<p class='hint'>共 {len(items)} 只，按今年连板数排序</p>"
+        f"<p class='hint'>共 {len(items)} 只，按今年连板数排序；今年 X 板＝今年以来累计涨停次数（源站口径），缺数据记「—」</p>"
         "<ul class='reg'>" + "".join(chips) + "</ul>"
     )
 
@@ -1202,6 +1204,7 @@ def _renqi_html(payload: Dict[str, Any], seen: Optional[Dict[str, str]] = None) 
     hint = (
         "自建榜单，来源：同花顺人气日榜、东方财富人气榜；先按同时上榜的来源数排序，"
         "来源数相同时按平均名次。历史记录不足 30 日 / 1 年时，不显示对应区间次数。"
+        "「N天M板」为源站人气榜口径，指近 N 个交易日内涨停 M 次（非连续板数），与个股当日连板数分开看。"
     )
     return (
         f"<h2>今日人气榜</h2><p class='hint'>{_esc(hint)}</p>"
@@ -1312,10 +1315,30 @@ def _recap_html(read: Dict[str, Any]) -> str:
             continue
         cond = str(item.get("if") or "").strip()
         verdict = str(item.get("verdict") or "").strip()
-        if not cond or verdict not in ("成立", "未成立", "无法判定"):
+        triggered = str(item.get("triggered") or "").strip()
+        conclusion = str(item.get("conclusion") or "").strip()
+        c_verdict = str(item.get("conclusion_verdict") or "").strip()
+        new_style = bool(triggered or c_verdict or conclusion)
+        if not cond:
+            continue
+        if not new_style and verdict not in ("成立", "未成立", "无法判定"):
             continue
         then = str(item.get("then") or "").strip()
         evidence = str(item.get("evidence") or "").strip()
+        if new_style:
+            if triggered in ("触发", "未触发", "无法判定"):
+                head = cond + ("，则 " + then if then else "")
+                body = f" —— <b>{_esc(triggered)}</b>"
+                if evidence:
+                    body += "：" + _esc(evidence)
+                parts.append(f"<p><b>昨日条件：{_esc(head)}</b>{body}</p>")
+            if conclusion and c_verdict in ("成立", "不成立", "无法判定"):
+                c_ev = str(item.get("conclusion_evidence") or "").strip()
+                body = f" —— <b>{_esc(c_verdict)}</b>"
+                if c_ev:
+                    body += "：" + _esc(c_ev)
+                parts.append(f"<p><b>昨日结论：{_esc(conclusion)}</b>{body}</p>")
+            continue
         head = cond + ("，则 " + then if then else "")
         body = f" —— <b>{_esc(verdict)}</b>"
         if evidence:
@@ -1355,7 +1378,30 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
     src_date = str(data.get("source_date") or "")
     head = f"{src_date[5:]} 晚报" if len(src_date) >= 10 else "前一晚晚报"
     line = f"<p><b>{_esc(head)}</b> 推荐 {ledger_total} 个题材，今天 {judged_total} 个能看出结果"
-    if judged_total:
+    layers = data.get("layers") or {}
+    if judged_total and layers:
+        full = int(layers.get("全部兑现") or 0)
+        partial = int(layers.get("部分兑现（题材兑现，个股未兑现）") or 0)
+        stock_only = int(layers.get("个股兑现") or 0)
+        weak = sum(
+            int(v or 0)
+            for k, v in layers.items()
+            if k not in ("全部兑现", "部分兑现（题材兑现，个股未兑现）", "个股兑现", "未兑现")
+        )
+        if full >= judged_total:
+            line += "，全部兑现"
+        else:
+            seg = []
+            if full:
+                seg.append(f"{full} 个全部兑现")
+            if partial:
+                seg.append(f"{partial} 个部分兑现（题材兑现，个股未兑现）")
+            if stock_only:
+                seg.append(f"{stock_only} 个个股兑现")
+            if weak:
+                seg.append(f"{weak} 个部分兑现")
+            line += "，" + "、".join(seg) if seg else f"，{hit_total} 个兑现"
+    elif judged_total:
         line += "，全部兑现" if hit_total >= judged_total else f"，{hit_total} 个兑现"
     if no_sample:
         # 名单直接写在头条里（12-11 用户要求）：只给「另 5 个」读者还得往下找是谁。
@@ -1451,7 +1497,26 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             ev = v.get("signal_eval") if isinstance(v.get("signal_eval"), dict) else {}
             obs = _eval_obs(v, ev)
             met = ev.get("condition_met")
-            if not obs and why:
+            layer = str(v.get("layer") or "").strip()
+            if layer:
+                # 2026-12-17 审计 P0-2/P1-4：兑现分两层（题材、个股），不再用
+                # 「全部兑现」盖住「条件未成立」。
+                today_txt = "今日观察：" + ("；".join(obs) if obs else (why or "暂无法核对昨日判断的条件"))
+                if layer == "全部兑现":
+                    tail = f"，全部兑现（题材与个股均兑现；{why}）。" if why else "，全部兑现。"
+                elif layer == "部分兑现（题材兑现，个股未兑现）":
+                    members = "、".join(_esc(str(x)) for x in (v.get("member_ups") or [])) or "推荐成员"
+                    tail = (
+                        f"，部分兑现：题材兑现（{theme}今日{_esc(why)}），"
+                        f"个股未兑现（{_esc(members)}未涨停）。"
+                    )
+                elif layer == "个股兑现":
+                    ups = "、".join(_esc(str(x)) for x in (v.get("member_ups") or []))
+                    cnt = v.get("theme_zt_count")
+                    tail = f"，个股兑现（推荐成员{ups}涨停；{theme}题材当日 {cnt} 家涨停）。"
+                else:
+                    tail = f"，{_esc(layer)}" + (f"：{_esc(why)}。" if why else "。")
+            elif not obs and why:
                 # 老台账没有 signal_eval：保留原依据，不凭空补观察。
                 today_txt = f"今日观察：{why}"
                 tail = "，已兑现。"

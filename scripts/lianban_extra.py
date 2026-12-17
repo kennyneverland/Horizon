@@ -1899,6 +1899,9 @@ def _strength_hint(payload: Dict[str, Any], rows: List[Dict[str, Any]]) -> str:
         bits.append("数值为今日涨跌幅")
     if total and hit is not None:
         bits.append(f"{total} 条主线命中 {hit} 条")
+    missing = [str(r.get("name") or "").strip() for r in ((payload or {}).get("extra") or {}).get("strength_missing") or [] if isinstance(r, dict) and r.get("name")]
+    if missing:
+        bits.append("缺：" + "、".join(missing) + "（无对应板块指数）")
     comps = [f"{r['name']} 取{r['composite']}等权平均" for r in rows if r.get("composite")]
     if comps:
         bits.append("；".join(comps))
@@ -1915,7 +1918,11 @@ def _strength_html(payload: Dict[str, Any]) -> str:
     if strength is None:
         strength = extra.get("strength") or []
     strength = _strength_sorted(strength)
-    if not strength:
+    missing = [
+        r for r in (extra.get("strength_missing") or [])
+        if isinstance(r, dict) and r.get("name")
+    ]
+    if not strength and not missing:
         return ""
     chips = "".join(
         "<div class='st'>"
@@ -1923,6 +1930,14 @@ def _strength_html(payload: Dict[str, Any]) -> str:
         f"<b class='{_pct_class(x['pct'])}'>{_esc(x['pct'])}</b></div>"
         "</div>"
         for x in strength
+    )
+    # 2026-12-17 审计 P1-15：映射缺失的主线不静默消失，表内显式留一行「—」。
+    chips += "".join(
+        "<div class='st'>"
+        f"<div class='st-h'><span>{_esc(str(x.get('name') or ''))}</span>"
+        "<b>—</b></div>"
+        "</div>"
+        for x in missing
     )
     # 板块指数有两家编制方，数字不可互换，表头得让读者知道看的是哪一家。
     hint = _strength_hint(payload, strength)
@@ -1957,13 +1972,50 @@ def board_flow_rank(
     return sorted(rows, key=key, reverse=descending)[:limit]
 
 
+_BOARD_FLOW_STYLE_EXACT = {
+    "昨日涨停", "昨日连板", "昨日首板", "昨日触板", "昨日涨停_含一字", "昨日连板_含一字",
+    "ST板块", "融资融券", "沪股通", "深股通", "沪深股通", "机构重仓", "基金重仓",
+    "QFII重仓", "社保重仓", "预盈预增", "预亏预减", "次新股", "高送转", "破净股",
+    "低价股", "高价股", "微盘股", "小盘股", "大盘股", "中盘股", "权重股", "题材股",
+    "热门股", "最近多板", "昨日打二板以上表现", "昨日高振幅", "昨日高换手",
+}
+
+
+def board_flow_is_style(name: Any) -> bool:
+    """只反映走势或资金属性的动态板块，不是产业概念，不上资金榜。"""
+    nm = str(name or "").strip()
+    if not nm:
+        return False
+    if nm in _BOARD_FLOW_STYLE_EXACT:
+        return True
+    if nm.startswith("昨日") or "含一字" in nm:
+        return True
+    return False
+
+
+def board_flow_visible(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    return [r for r in rows if isinstance(r, dict) and not board_flow_is_style(r.get("name"))]
+
+
+def board_flow_excluded(rows: List[Dict[str, Any]]) -> List[str]:
+    out: List[str] = []
+    for r in rows:
+        if isinstance(r, dict) and board_flow_is_style(r.get("name")):
+            nm = str(r.get("name") or "").strip()
+            if nm and nm not in out:
+                out.append(nm)
+    return out
+
+
 def _board_flow_html(payload: Dict[str, Any]) -> str:
     """资金流向近期趋势：行业/概念全量表里的近3/5/10日与尾盘Δ。"""
     bf = (payload.get("extra") or {}).get("board_flow") or {}
     if not isinstance(bf, dict):
         return ""
     industry = [r for r in (bf.get("industry") or []) if isinstance(r, dict)]
-    concept = [r for r in (bf.get("concept") or []) if isinstance(r, dict)]
+    raw_concept = [r for r in (bf.get("concept") or []) if isinstance(r, dict)]
+    concept = board_flow_visible(raw_concept)
+    excluded = board_flow_excluded(raw_concept)
     if not industry and not concept:
         return ""
     source = str(bf.get("source") or "")
@@ -1978,6 +2030,8 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         hint += " · 收盘定格"
     if has5 and any(not isinstance(r.get("net_5d"), (int, float)) for r in all_rows):
         hint += " · 缺近5日基数的板块未参与排序"
+    if excluded:
+        hint += f" · 已剔除走势/资金属性板块 {len(excluded)} 个（" + "、".join(excluded) + "）"
 
     def _rows(rows: List[Dict[str, Any]], descending: bool) -> List[Dict[str, Any]]:
         return board_flow_rank(rows, all_rows, descending, 5)
@@ -1991,8 +2045,14 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         if isinstance(r.get("pct"), (int, float)):
             pct_txt = f"{r['pct']:+.2f}%"
             head.append(f"<span class='bp {_pct_class(pct_txt)}'>今日涨跌幅：{pct_txt}</span>")
-        if r.get("leader"):
-            head.append("<span class='bl'>领涨：" + _esc(r["leader"]) + "</span>")
+        leader = str(r.get("leader") or "").strip()
+        if leader:
+            is_st = "ST" in leader.upper() or "退" in leader
+            label = "领涨股" if (isinstance(net, (int, float)) and net >= 0 and isinstance(r.get("pct"), (int, float)) and r.get("pct") > 0) else "涨幅居前"
+            if is_st:
+                head.append("<span class='bl'>" + label + "：—（源站领涨为 ST 股，不展示）</span>")
+            else:
+                head.append("<span class='bl'>" + label + "：" + _esc(leader) + "</span>")
         bits: List[str] = []
         if any(isinstance(r.get(k), (int, float)) for k in ("net_3d", "net_5d", "net_10d")):
             bits.append("3日 " + _yi(r.get("net_3d")))
@@ -2005,7 +2065,7 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         return (
             "<div class='bfr'><div class='t'>"
             f"<span class='l'><span class='n'>{name}</span>{''.join(head)}</span>"
-            f"<b class='{cls}'>{_yi(net)}</b></div>"
+            f"<b class='{cls}'>板块主力净额 {_yi(net)}</b></div>"
             + (f"<div class='s'>{' · '.join(bits)}</div>" if bits else "")
             + "</div>"
         )
@@ -2017,7 +2077,7 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         sub = []
         for descending, title in ((True, "净流入前5"), (False, "净流出前5")):
             body = [
-                f"<div class='zh bfzh'><span>{label} · {title}</span><span>今日主力净额</span></div>"
+                f"<div class='zh bfzh'><span>{label} · {title}</span><span>板块主力净额</span></div>"
             ]
             body.extend(_row_html(r) for r in _rows(rows, descending))
             sub.append(f"<div class='bfc'>{''.join(body)}</div>")

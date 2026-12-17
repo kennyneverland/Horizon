@@ -335,7 +335,7 @@ def render_html(doc: Optional[Dict[str, Any]]) -> str:
         rows.append(f"<li><b>{_esc(item['time'])}</b> {_esc(text)}{tail}</li>")
     return (
         "<h2>今日催化</h2>"
-        "<p class='hint'>当日 09:15–15:05 的政策与产业消息，按发布时间排列；"
+        "<p class='hint'>当日 09:15–15:05 的政策与产业消息，按发布时间排列，不代表涨跌原因；"
         "正文点到板块名的，附该板块当日涨幅</p>"
         f"<ul class='drv'>{''.join(rows)}</ul>"
     )
