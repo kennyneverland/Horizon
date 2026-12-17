@@ -4442,9 +4442,9 @@ def _prior_watch_input(payload: Dict[str, Any], date: str) -> Dict[str, Any]:
 
 
 def _morning_member_name(raw: Any) -> str:
-    """``赛力斯(601127)`` → ``赛力斯``；无代码时原样返回。"""
+    """``赛力斯(601127)`` → ``赛力斯``；带「（近 10 日走弱）」等后缀时一并剥掉。"""
     text = str(raw or "").strip()
-    return re.sub(r"[（(]\d{6}[)）]$", "", text).strip()
+    return re.sub(r"[（(]\d{6}[)）].*$", "", text).strip()
 
 
 def _morning_today(

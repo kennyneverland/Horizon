@@ -196,3 +196,41 @@ def test_summary_prompt_mentions_morning_today(pm):
 def test_morning_workflow_commits_morning_history_and_overnight():
     text = (ROOT / ".github" / "workflows" / "daily-summary.yml").read_text(encoding="utf-8")
     assert "data/morning_history data/morning_card data/morning_overnight" in text
+
+
+def test_morning_member_name_strips_annotations(pm):
+    assert pm._morning_member_name("美格智能(002881)（前一日已涨停）") == "美格智能"
+    assert pm._morning_member_name("方正科技(600601)（近 10 日走弱）") == "方正科技"
+    assert pm._morning_member_name("赛力斯(601127)") == "赛力斯"
+    assert pm._morning_member_name("无代码") == "无代码"
+
+
+def test_morning_today_hits_member_with_annotation(pm, tmp_path):
+    _write(
+        tmp_path / "morning_history" / "2026-12-17.json",
+        {
+            "date": "2026-12-17",
+            "items": [
+                {
+                    "title": "STMicroelectronics signs second multi-bi",
+                    "themes": [
+                        {
+                            "name": "光通信模块",
+                            "members": ["美格智能(002881)（前一日已涨停）"],
+                        }
+                    ],
+                }
+            ],
+        },
+    )
+    _write(
+        tmp_path / "zt_pool" / "2026-12-17.json",
+        {
+            "date": "2026-12-17",
+            "rows": [{"name": "美格智能", "boards": 2, "sector": "光通信"}],
+        },
+    )
+    out = pm._morning_today(_payload(), "2026-12-17", data_dir=tmp_path)
+    assert [h["name"] for h in out["hits"]] == ["美格智能"]
+    assert out["hits"][0]["theme"] == "光通信模块"
+    assert out["hits"][0]["sector"] == "光通信"
