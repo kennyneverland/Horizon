@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-17",
+  "window_hours": 24,
+  "max_per_query": 2,
+  "queries": {
+    "Cerebras Systems": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "CoreWeave": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Ciena": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "IQ": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Entegris": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Sandisk": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Tower": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Seagate Technology": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    }
+  },
+  "totals": {
+    "recalled": 40,
+    "in_window": 40,
+    "kept": 16
+  }
+}
