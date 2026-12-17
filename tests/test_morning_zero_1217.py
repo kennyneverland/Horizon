@@ -104,18 +104,16 @@ def test_strict_tradability_is_logged_but_does_not_block(tmp_path):
     assert row["passed"] is True
 
 
-def test_prompt_moves_strict_caliber_out_of_shared_rules():
-    """2026-12-17 用户确认：严格口径移出共享系统提示，仅中国股市保留中等 tradability 判断。"""
+def test_prompt_limits_tradability_to_china_market_profile():
+    """2026-12-17 用户确认：tradability 只保留在中国股市版块，不进入共享提示词，也不扩到其他版块。"""
     rules = analysis.ANALYSIS_RULES
-    assert "tradability_strict" not in rules
-    assert "只有同行业、同主题、海外扩产或海外初创融资" not in rules
-    assert "tradability 只做粗筛" in rules
+    assert "tradability" not in rules
     prompt = analysis.analysis_system_prompt(SimpleNamespace(analysis_prompt=""))
-    assert '"tradability"' in prompt
-    assert '"tradability_strict"' not in prompt
+    assert '"tradability"' not in prompt
     china = (Path(__file__).resolve().parents[1] / "profiles/china-market/analysis.md").read_text(encoding="utf-8")
     assert "# tradability 判定（中国股市）" in china
     assert "不要因为「没有点名具体 A 股上市公司」" in china
+    assert '返回 JSON 时必须包含 `"tradability": 0、1 或 2`' in china
 
 
 def test_empty_digest_stops_and_marks_failure():

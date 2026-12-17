@@ -254,7 +254,7 @@ def write_analysis_log(
             strict_seen += 1
         if tradability_strict == 0:
             strict_zero += 1
-        if tradability is None:
+        if tradability is None and tradability_applies(profile):
             trad_missing += 1
         # tradability = 0 的条目分数封顶 4.0，与 passes_profile_filter 同一口径。
         # 少了这一步，埋点会说「过线」、判定却说「没过」，复盘时两个数对不上。

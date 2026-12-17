@@ -591,12 +591,13 @@ def test_rank_members_raw_applies_business_gate_for_small_lists():
 # --------------------------------------------------------- 早报：tradability 规则
 
 def test_analysis_rules_move_strict_tradability_out_of_shared_prompt():
-    """2026-12-17 用户确认：严格口径移出共享系统提示，中国股市 profile 保留中等 tradability 判断。"""
+    """2026-12-17 用户确认：tradability 只保留在中国股市版块，不进入共享提示词。"""
     from src.ai.prompting import analysis
 
     rules = analysis.ANALYSIS_RULES
     assert "只有同行业、同主题、海外扩产或海外初创融资，却点不出具体 A 股承接的，一律判 0，不要判 1" not in rules
     assert "Faraday Future" not in rules
-    assert "tradability 只做粗筛" in rules
+    assert "tradability" not in rules
     china = (ROOT / "profiles/china-market/analysis.md").read_text(encoding="utf-8")
     assert "# tradability 判定（中国股市）" in china
+    assert '返回 JSON 时必须包含 `"tradability": 0、1 或 2`' in china

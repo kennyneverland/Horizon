@@ -6671,3 +6671,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - `analysis_log` 严格观察行改为仅当有 `tradability_strict` 非空值时打印；模型/落盘字段保留兼容历史数据。
 - 测试更新：`tests/test_morning_zero_1217.py` 改断言严格口径不在共享提示、中国股市 profile 有细则；`tests/test_third_party_audit_1215.py` 旧严格断言改为新口径；全量 pytest 通过。
 - 说明：12-18 早报为首个新口径样本，验收时按四状态对照：①12-15 前旧状态 ②12-15～12-17 严格状态 ③12-17 重跑状态 ④12-18 新状态。
+
+### 12-17 晚修正：tradability 仅保留在中国股市版块，不扩到其他版块
+- 用户澄清：有限 tradability 判断只针对「中国股市」内容版块，不要扩大到其他版块。
+- 共享提示词 `ANALYSIS_RULES` 完全移除 tradability 规则与输出字段；仅 `profiles/china-market/analysis.md` 保留中等强度 tradability 细则并要求返回 `tradability`。
+- `src/processing/tradability.py` 的 `GATED_PROFILES` 只保留 `china-market`，其他板块不做这项判断也不参与闸门；`analysis_log` 缺失统计仅统计 `china-market`。
+- 测试更新：`tests/test_tradability_gate.py` 默认板块改为 china-market 并新增其他板块不在作用域断言；`tests/test_morning_zero_1217.py`、`tests/test_third_party_audit_1215.py` 改为断言共享提示无 tradability、中国股市 profile 有细则；全量 pytest 通过。
+- 文档同步修正附件第十节、第七节四状态对照与主文档第八节备注。

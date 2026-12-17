@@ -40,7 +40,7 @@ def make_item(
     tradability=None,
     evidence=None,
     tags=None,
-    profile: str = "finance-news",
+    profile: str = "china-market",
 ) -> ContentItem:
     return ContentItem(
         id=item_id,
@@ -69,7 +69,7 @@ def make_orchestrator(*, gate: bool = True) -> HorizonOrchestrator:
     orchestrator.config = SimpleNamespace(
         processing=ProcessingConfig(
             tradability_gate=gate,
-            profile_settings={"finance-news": ProfileSettingsConfig(threshold=6.0)},
+            profile_settings={"china-market": ProfileSettingsConfig(threshold=6.0)},
         ),
     )
     orchestrator.console = Console(record=True)
@@ -133,7 +133,7 @@ def test_backlog_fill_skips_gated_items() -> None:
 
 
 def test_analysis_log_records_tradability_and_agrees_with_the_gate(tmp_path: Path) -> None:
-    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    settings = {"china-market": ProfileSettingsConfig(threshold=6.0)}
     items = [
         make_item("diana", 6.0, tradability=0, evidence="hard"),
         make_item("real", 6.0, tradability=2, evidence="hard"),
@@ -160,7 +160,7 @@ def test_analysis_log_records_tradability_and_agrees_with_the_gate(tmp_path: Pat
 
 
 def test_analysis_log_switch_off_keeps_the_old_verdict(tmp_path: Path) -> None:
-    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    settings = {"china-market": ProfileSettingsConfig(threshold=6.0)}
     items = [make_item("diana", 6.0, tradability=0)]
     path = write_analysis_log(
         items,
@@ -203,7 +203,7 @@ def test_tech_blog_is_out_of_scope():
 
 def test_in_scope_profile_below_the_cap_is_reported_every_run(tmp_path: Path):
     """白名单内的板块阈值掉到封顶值以下时，每次运行都要在汇总里报出来。"""
-    settings = {"finance-news": ProfileSettingsConfig(threshold=4.0)}
+    settings = {"china-market": ProfileSettingsConfig(threshold=4.0)}
     console = Console(record=True, width=200)
     write_analysis_log(
         [make_item("a", 6.0, tradability=1)],
@@ -221,7 +221,7 @@ def test_cross_check_prints_counts_without_a_verdict(tmp_path: Path, monkeypatch
     """交叉校验只报数：T 既非 0 也不等于 G 时，不打退化提示，也不下误杀结论。"""
     import src.processing.analysis_log as log_mod
 
-    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    settings = {"china-market": ProfileSettingsConfig(threshold=6.0)}
     seen = {"a": ["AI硬件"], "b": [], "c": []}
     monkeypatch.setattr(
         log_mod, "_theme_matcher", lambda: (lambda item: seen[item.id])
@@ -251,7 +251,7 @@ def test_cross_check_flags_a_matcher_that_themes_everything(tmp_path: Path, monk
     """被拦条目全部挂上题材：匹配器把一切都挂上，这个信号失去区分力。"""
     import src.processing.analysis_log as log_mod
 
-    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    settings = {"china-market": ProfileSettingsConfig(threshold=6.0)}
     monkeypatch.setattr(log_mod, "_theme_matcher", lambda: (lambda item: ["AI硬件"]))
 
     console = Console(record=True, width=220)
@@ -275,7 +275,7 @@ def test_cross_check_flags_a_signal_that_never_fires(tmp_path: Path, monkeypatch
     """被拦条目一条都没挂上题材：题材表与被拦集合没有交集，信号空转。"""
     import src.processing.analysis_log as log_mod
 
-    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    settings = {"china-market": ProfileSettingsConfig(threshold=6.0)}
     monkeypatch.setattr(log_mod, "_theme_matcher", lambda: (lambda item: []))
 
     console = Console(record=True, width=220)
@@ -299,7 +299,7 @@ def test_cross_check_stays_quiet_on_a_single_gated_item(tmp_path: Path, monkeypa
     """单条被拦不做退化判断：样本太小，任何结论都不成立。"""
     import src.processing.analysis_log as log_mod
 
-    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    settings = {"china-market": ProfileSettingsConfig(threshold=6.0)}
     monkeypatch.setattr(log_mod, "_theme_matcher", lambda: (lambda item: []))
 
     console = Console(record=True, width=220)
@@ -316,7 +316,7 @@ def test_cross_check_stays_quiet_on_a_single_gated_item(tmp_path: Path, monkeypa
 
 def test_missing_tradability_is_reported_as_a_failure(tmp_path: Path):
     """模型不产出 tradability 时，闸门条件永不成立，必须报成缺失而不是「拦掉 0」。"""
-    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    settings = {"china-market": ProfileSettingsConfig(threshold=6.0)}
     console = Console(record=True, width=220)
     write_analysis_log(
         [make_item(str(i), 6.5) for i in range(3)],
@@ -332,7 +332,7 @@ def test_missing_tradability_is_reported_as_a_failure(tmp_path: Path):
 
 def test_partial_missing_tradability_is_counted_only(tmp_path: Path):
     """部分缺失只报数，不升级成故障：旧数据混在新数据里是正常情况。"""
-    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    settings = {"china-market": ProfileSettingsConfig(threshold=6.0)}
     console = Console(record=True, width=220)
     write_analysis_log(
         [make_item("a", 6.5, tradability=1), make_item("b", 6.5)],
@@ -352,7 +352,7 @@ def test_cross_check_prints_the_overall_baseline_next_to_the_gated_rate(
     """被拦条目的挂题材率要和整体挂题材率并排印，否则读不出分歧有多大。"""
     import src.processing.analysis_log as log_mod
 
-    settings = {"finance-news": ProfileSettingsConfig(threshold=6.0)}
+    settings = {"china-market": ProfileSettingsConfig(threshold=6.0)}
     seen = {"a": ["AI硬件"], "b": ["算力"], "c": [], "d": [], "e": [], "f": []}
     monkeypatch.setattr(
         log_mod, "_theme_matcher", lambda: (lambda item: seen[item.id])
@@ -376,3 +376,11 @@ def test_cross_check_prints_the_overall_baseline_next_to_the_gated_rate(
     text = console.export_text()
     assert "被拦 3 条里落题材 2 条（67%）" in text
     assert "整体 2/6（33%）" in text
+
+
+def test_only_china_market_is_in_scope():
+    """2026-12-17 用户确认：tradability 只保留在中国股市版块，其他版块不做这项判断。"""
+    orchestrator = make_orchestrator()
+    item = make_item("fin", 6.0, tradability=0, profile="finance-news")
+    assert orchestrator.passes_profile_filter(item)
+    assert not _tradability_gated(orchestrator, item)
