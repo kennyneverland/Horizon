@@ -583,6 +583,7 @@ class HorizonOrchestrator:
                 analyzed_items,
             )
             important_items = filtering_result.items
+            self._require_digest_items(important_items)
 
             # Show per-sub-source selection breakdown
             selected_counts: Dict[str, int] = defaultdict(int)
@@ -1308,6 +1309,14 @@ class HorizonOrchestrator:
             topic_dedup_removed=topic_dedup_removed,
             balanced_digest=balanced_digest,
         )
+
+    def _require_digest_items(self, items: List[ContentItem]) -> None:
+        """入报 0 条时停止出空报并让 CI 标红，避免静默推送空页面。"""
+        if not items:
+            self.console.print(
+                "[bold red]入报 0 条：停止生成空报，本次运行标记失败[/bold red]"
+            )
+            raise RuntimeError("早报筛选结果为 0 条，停止生成空报")
 
     async def select_digest_items(
         self,

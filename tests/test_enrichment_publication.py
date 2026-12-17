@@ -111,13 +111,18 @@ def test_all_enrichment_failures_abort_publication(pipeline, tmp_path, monkeypat
         notifier.send_failure.assert_awaited_once()
 
 
-def test_empty_selection_still_publishes_empty_digest(pipeline, monkeypatch):
+def test_empty_selection_aborts_publication(pipeline, tmp_path, monkeypatch):
+    """2026-12-17 起入报 0 条不再静默发空报：停止发布并通知失败。"""
     orchestrator, _ = pipeline
     monkeypatch.setattr(orchestrator, "select_digest_items", AsyncMock(return_value=SimpleNamespace(items=[])))
     monkeypatch.setattr(orchestrator, "enrich_items", AsyncMock(return_value=EnrichmentBatchResult()))
 
-    asyncio.run(orchestrator.run())
+    with pytest.raises(RuntimeError, match="0 条"):
+        asyncio.run(orchestrator.run())
 
-    assert len(list(orchestrator.storage.summaries_dir.glob("*.md"))) == 1
-    assert orchestrator.webhook_notifier.send_daily_summary.await_args.kwargs["important_items"] == []
-    orchestrator.webhook_notifier.send_failure.assert_not_awaited()
+    assert not list(orchestrator.storage.summaries_dir.glob("*.md"))
+    assert not (tmp_path / "docs" / "_posts").exists()
+    orchestrator.webhook_notifier.send_daily_summary.assert_not_awaited()
+    orchestrator.wechat_notifier.send_daily_summary.assert_not_awaited()
+    orchestrator.webhook_notifier.send_failure.assert_awaited_once()
+    orchestrator.wechat_notifier.send_failure.assert_awaited_once()

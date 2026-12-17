@@ -48,6 +48,11 @@ def _tradability_of(item: Any) -> Optional[int]:
     return getattr(_analysis_of(item), "tradability", None)
 
 
+def _tradability_strict_of(item: Any) -> Optional[int]:
+    """严格观察口径的 0/1/2，只落盘，不参与判定。"""
+    return getattr(_analysis_of(item), "tradability_strict", None)
+
+
 def _evidence_of(item: Any) -> Optional[str]:
     """hard / planned / rumor。"""
     return getattr(_analysis_of(item), "evidence", None)
@@ -233,6 +238,7 @@ def write_analysis_log(
     #     这类给 9 分、判 0 都合理；要看的是其中有没有明确 A 股主体。
     gated_themed = 0
     gated_high = 0
+    strict_zero = 0
     # tradability 缺失计数：模型不产出这个字段时，闸门条件永远不成立，
     # 汇总行会一直显示「拦掉 0」——看起来像闸门宽松，实际是没生效。
     trad_missing = 0
@@ -242,6 +248,9 @@ def write_analysis_log(
         score = _score_of(item)
         penalty = _penalty_of(item)
         tradability = _tradability_of(item)
+        tradability_strict = _tradability_strict_of(item)
+        if tradability_strict == 0:
+            strict_zero += 1
         if tradability is None:
             trad_missing += 1
         # tradability = 0 的条目分数封顶 4.0，与 passes_profile_filter 同一口径。
@@ -289,6 +298,7 @@ def write_analysis_log(
                     "passed": cleared,
                     # 淘汰原因要能复盘：tradability=0 是被闸门拦的，不是分低。
                     "tradability": tradability,
+                    "tradability_strict": tradability_strict,
                     "evidence": _evidence_of(item),
                     "themes": themes,
                 },
@@ -308,6 +318,9 @@ def write_analysis_log(
             f"（过线 {passed}，落题材 {themed}，其中 rumor 过线 {rumor_passed}，" 
             f"tradability 拦掉 {gated_count}，其中原分≥8 的 {gated_high} 条、"
             f"落题材的 {gated_themed} 条）\n"
+        )
+        console.print(
+            f"      严格观察：tradability_strict=0 共 {strict_zero} 条（只落盘，不参与拦截）\n"
         )
         # 全缺失要报成故障，不是报成 0 条被拦。
         if trad_missing:

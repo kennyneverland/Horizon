@@ -203,6 +203,10 @@ def _trim_by_domestic_balance(
             item for item in result.items if _is_domestic(orchestrator, item, extra)
         ]
         foreign = len(result.items) - len(domestic)
+        # 没有国外源时，这条规则无法满足「国内源少于国外源」；继续删只会把
+        # 当天所有国内条目清空（2026-12-17 早报 4 条国内源被逐条删到 0）。
+        if foreign == 0:
+            break
         if len(domestic) < foreign:
             break
         if not domestic:

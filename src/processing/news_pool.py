@@ -34,6 +34,7 @@ from .analysis_log import (
     _source_label,
     _tags_of,
     _tradability_of,
+    _tradability_strict_of,
 )
 
 logger = logging.getLogger(__name__)
@@ -85,6 +86,7 @@ def _row_of(item: Any) -> dict:
         # 它们与 score 同类，是判定输入而非「模型生成的背景/影响」，
         # 存下来不会把二手结论混进事实字段。
         "tradability": _tradability_of(item),
+        "tradability_strict": _tradability_strict_of(item),
         "evidence": _evidence_of(item),
         "tags": _tags_of(item),
         "excerpt": _excerpt_of(item),

@@ -80,6 +80,9 @@ class ContentAnalysis(BaseModel):
     # 先跑一周看分布再决定是否进权重。0=纯海外主体无 A 股供应链，
     # 1=有产业链但间接，2=可直接映射。
     tradability: Optional[int] = Field(default=None, ge=0, le=2)
+    # 严格观察口径：2026-12-15 审计加严的判定，只落盘、不参与筛选。
+    # 2026-12-17 早报 0 条后先退回宽口径 tradability，等 12-18 回验后再定。
+    tradability_strict: Optional[int] = Field(default=None, ge=0, le=2)
     # 证据强度：既成事实 / 计划中 / 传闻。渲染层只给后两种加标记——
     # 硬逻辑是默认态，每条都挂标签会变成噪声。
     evidence: Optional[str] = Field(default=None)
