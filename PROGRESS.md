@@ -6653,3 +6653,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - `.github/workflows/daily-summary.yml` 的 `workflow_dispatch` 新增 `skip_push` 布尔输入，默认 false。
 - 勾选 `skip_push` 时：在 Prepare config 后把 `data/config.json` 的 `webhook.enabled` 置 false，Run Horizon 不推文字版；`Push long image` 步骤跳过，不生成/不推送长图。页面仍正常生成并部署到 GitHub Pages。
 - 新增 `tests/test_manual_run_skip_push_1217.py` 1 条；全量 pytest 通过。
+
+### 12-17 新闻筛选评级优化：0 条事件与数据单独存档为附件
+- 新增 `docs/NEWS_FILTER_MODEL_ATTACH_2026-12-17.md`：记录 12-17 早报 0 条事件时间线（12-15 严格提示词 → 12-17 过线 5 → 去重剩 4 → 国内源清空 0）、12-14～12-17 漏斗与 G/H/T 对照、12-17 过线 5 条与高分被拦 5 条明细、存档文件与日志摘录、12-18 回验使用说明。
+- 主文档 `docs/NEWS_FILTER_MODEL.md` 增加附件入口（材料来源、第八节备注、第十节相关文档表、第十一节附件），供 12-18 验收评估直接引用。
+- 说明：12-17 `data/analysis/20261217.jsonl` 生成于修复前，不含 `tradability_strict` 字段；12-18 起才落该观察字段。
