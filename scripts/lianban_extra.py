@@ -1737,6 +1737,7 @@ EXTRA_CSS = """
 .zr{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-bottom:1px solid #f4f6f8;font-size:13px}
 .zn{flex:1;min-width:0;color:#2b3440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zr b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bfc{min-width:0}
 .bfc .zh{font-size:12px;color:#8a94a6;margin:2px 0 4px}
 .bfh{font-size:15px;font-weight:700;color:#2b3440;margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid #e6e9ef}
 .bfc .bfzh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -1749,7 +1750,7 @@ EXTRA_CSS = """
 .bfr .bp.up{color:#d14343}
 .bfr .bp.down{color:#2e9e5b}
 .bfr .bl{overflow:hidden;text-overflow:ellipsis}
-.bfr .t b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bfr .t b{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bfr .s{font-size:11.5px;line-height:1.7;color:#98a2b3;font-variant-numeric:tabular-nums}
 .zp{width:46px;text-align:right;font-size:11px;color:#98a2b3;font-variant-numeric:tabular-nums}
 .quote{border-left:3px solid #d9dee7;padding:2px 0 2px 14px;color:#4c5866;font-size:15px}
@@ -2070,7 +2071,7 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         return (
             "<div class='bfr'><div class='t'>"
             f"<span class='l'><span class='n'>{name}</span>{''.join(head)}</span>"
-            f"<b class='{cls}'>板块主力净额 {_yi(net)}</b></div>"
+            f"<b class='{cls}'>{_yi(net)}</b></div>"
             + (f"<div class='s'>{' · '.join(bits)}</div>" if bits else "")
             + "</div>"
         )

@@ -115,11 +115,14 @@ def test_board_flow_html_has_both_titles_and_rows(monkeypatch):
     assert html.count("<div class='bfs'>") == 2
     assert html.count("<div class='bfl'>") == 2
     assert "@media (max-width:720px){.bfl{grid-template-columns:1fr}}" in le.EXTRA_CSS
+    # 2026-12-17 长图版式：网格项必须能收缩，否则内容把单列撑出卡片右边界。
+    assert ".bfc{min-width:0}" in le.EXTRA_CSS
+    assert ".bfr .t b{flex:none;" in le.EXTRA_CSS
     # 2026-12-17 审计 P1-5：领涨股与板块主力净额拆成两个字段，不再把板块净额贴在个股名后。
     assert (
         "<span class='l'><span class='n'>电子</span>"
         "<span class='bp up'>今日涨跌幅：+1.50%</span>"
-        "<span class='bl'>领涨股：甲</span></span><b class='up'>板块主力净额 +5.00亿</b>"
+        "<span class='bl'>领涨股：甲</span></span><b class='up'>+5.00亿</b>"
     ) in html
     assert html.count(">板块主力净额</span>") == 4
     assert "板块主力净额" not in html.split("<div class='bfg'>", 1)[0]
@@ -224,7 +227,7 @@ def test_board_flow_filters_style_concepts_and_negative_net_label():
     assert "昨日涨停" not in html.split("<div class='bfg'>", 1)[1]
     assert "昨日首板" not in html.split("<div class='bfg'>", 1)[1]
     assert "已剔除走势/资金属性板块 3 个" in html
-    assert "板块主力净额 -5.27亿" in html
+    assert "<b class='down'>-5.27亿</b>" in html
     assert "领涨股：ST新元 +19.92%" in html
     assert "涨幅居前" not in html
     assert "ST 股，不展示" not in html
