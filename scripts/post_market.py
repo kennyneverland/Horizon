@@ -58,6 +58,7 @@ from src.processing import (  # noqa: E402
     next_day,
     opening,
     price_stage,
+    prior_review,
     resonance,
     resonance_judge,
     session,
@@ -5204,6 +5205,16 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
             strength = doc.get("strength_all") or []
         except (OSError, ValueError):
             strength = []
+    strength_by_key = {
+        _theme_key(x.get("name")): x
+        for x in strength
+        if isinstance(x, dict) and str(x.get("name") or "").strip()
+    }
+    line_today = {
+        _theme_key(x.get("line")): int(x.get("today") or 0)
+        for x in ((payload.get("matrix") or {}).get("lines") or [])
+        if isinstance(x, dict) and str(x.get("line") or "").strip()
+    }
     for v in miss + hit_items:
         rows = []
         for s in v.get("stocks") or []:
@@ -5211,7 +5222,41 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
             code = codes.get(name)
             rows.append({"name": name, "pct": pct.get(code) if code else None})
         v["stock_pct"] = rows
-        v["sector_pct"] = sector.get(_theme_key(str(v.get("theme") or "")))
+        theme_key = _theme_key(str(v.get("theme") or ""))
+        st = strength_by_key.get(theme_key) or {}
+        sector_pct = sector.get(theme_key)
+        if sector_pct is None and st.get("pct") is not None:
+            sector_pct = st.get("pct")
+        v["sector_pct"] = sector_pct
+        v["theme_net"] = st.get("net")
+        v["in_mainline"] = bool(line_today.get(theme_key, 0) >= 2) or "进主线追踪" in str(v.get("why") or "")
+        v["stock_today"] = []
+        for s in v.get("stocks") or []:
+            name = str(s.get("name") or "").strip()
+            if not name:
+                continue
+            code = codes.get(name)
+            tr = today_rows.get(name) or {}
+            try:
+                tb = int(tr.get("boards") or 0)
+            except (TypeError, ValueError):
+                tb = 0
+            v["stock_today"].append(
+                {
+                    "name": name,
+                    "pct": pct.get(code) if code else None,
+                    "boards": tb or None,
+                    "limit_up": name in (v.get("member_ups") or []) or bool(tb),
+                }
+            )
+        v["theme_today"] = {
+            "zt_count": v.get("theme_zt_count"),
+            "zt_names": list(v.get("theme_zt_names") or [])[:5],
+            "sector_pct": sector_pct,
+            "net_yi": st.get("net"),
+            "in_mainline": v["in_mainline"],
+            "code_why": str(v.get("why") or ""),
+        }
         v["signal_eval"] = _signal_eval(
             v.get("signal"), v.get("stocks"), rows, prev_rows, today_rows, strength
         )
@@ -8808,6 +8853,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     except Exception as exc:  # noqa: BLE001
         payload.setdefault("errors", []).append(f"prior_result: {exc}")
         print(f"source failed: prior_result: {exc}", file=sys.stderr)
+    if not args.no_llm and payload.get("prior_result"):
+        try:
+            prior_review.review_prior_result(
+                payload,
+                payload["prior_result"],
+                conf=_load_ai_conf(Path(args.config)),
+                out_dir=Path("data/prior_review"),
+            )
+        except Exception as exc:  # noqa: BLE001
+            payload.setdefault("errors", []).append(f"prior_review: {exc}")
+            print(f"prior review failed: {exc}", file=sys.stderr)
     # 今日人气榜：同花顺 + 东方财富两源自建，不依赖连板网（它那份要登录）。
     # 放在模型调用之后、渲染之前——它不进模型输入，取不到就少一块，不挡整份。
     try:

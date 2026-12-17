@@ -1443,6 +1443,10 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             signal = f"{theme_raw}板块内个股{signal}"
         return f"昨日晚报判断「{_esc(signal.rstrip(chr(12290)))}」；"
 
+    def _ai_review(v: Dict[str, Any]) -> str:
+        ai = v.get("ai_review") if isinstance(v.get("ai_review"), dict) else {}
+        return str(ai.get("review") or "").strip().rstrip("。；;，,")
+
     def _eval_obs(v: Dict[str, Any], ev: Dict[str, Any]) -> list:
         """把 signal_eval 转成读者能读的今日观察：先核对昨日条件，再列个股涨跌。"""
         checks = [
@@ -1503,10 +1507,16 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             obs = _eval_obs(v, ev)
             met = ev.get("condition_met")
             layer = str(v.get("layer") or "").strip()
+            ai_text = _ai_review(v)
             if layer:
                 # 2026-12-17 审计 P0-2/P1-4：兑现分两层（题材、个股），不再用
-                # 「全部兑现」盖住「条件未成立」。
-                today_txt = "今日观察：" + ("；".join(obs) if obs else (why or "暂无法核对昨日判断的条件"))
+                # 「全部兑现」盖住「条件未成立」。有模型回验时优先用模型句，
+                # 但兑现分层与统计仍由代码定。
+                today_txt = (
+                    "今日回验：" + _esc(ai_text)
+                    if ai_text
+                    else "今日观察：" + ("；".join(obs) if obs else (why or "暂无法核对昨日判断的条件"))
+                )
                 if layer == "全部兑现":
                     tail = f"，全部兑现（题材与个股均兑现；{why}）。" if why else "，全部兑现。"
                 elif layer == "部分兑现（题材兑现，个股未兑现）":
@@ -1521,6 +1531,9 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
                     tail = f"，个股兑现（推荐成员{ups}涨停；{theme}题材当日 {cnt} 家涨停）。"
                 else:
                     tail = f"，{_esc(layer)}" + (f"：{_esc(why)}。" if why else "。")
+            elif ai_text:
+                today_txt = "今日回验：" + _esc(ai_text)
+                tail = f"，已兑现（{why}）。" if why else "，已兑现。"
             elif not obs and why:
                 # 老台账没有 signal_eval：保留原依据，不凭空补观察。
                 today_txt = f"今日观察：{why}"
@@ -1559,10 +1572,15 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         advice = _advice(theme_raw, v.get("signal"))
         ev = v.get("signal_eval") if isinstance(v.get("signal_eval"), dict) else {}
         obs = _eval_obs(v, ev)
-        today_txt = "今日观察：" + ("；".join(obs) if obs else "暂无法核对昨日判断的条件")
+        ai_text = _ai_review(v)
+        today_txt = (
+            "今日回验：" + _esc(ai_text)
+            if ai_text
+            else "今日观察：" + ("；".join(obs) if obs else "暂无法核对昨日判断的条件")
+        )
         met = ev.get("condition_met")
         if met is False:
-            tail = "，与昨日判断不一致，未兑现。"
+            tail = "，昨日推荐未兑现。" if ai_text else "，与昨日判断不一致，未兑现。"
         elif met is True:
             tail = "，与昨日判断一致。"
         else:
