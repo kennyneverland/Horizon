@@ -92,6 +92,8 @@ def test_review_prior_result_attaches_valid_review_and_persists(monkeypatch, tmp
     saved = json.loads((tmp_path / "2026-12-17.json").read_text(encoding="utf-8"))
     assert saved["reviews"][0]["theme"] == "机器人概念"
     assert saved["model"] == "test-model"
+    assert saved["input"]["items"][0]["signal"].startswith("兆威机电")
+    assert saved["input"]["items"][0]["theme_today"]["zt_count"] == 12
 
 
 def test_review_rejects_invented_number_and_falls_back(monkeypatch, tmp_path):

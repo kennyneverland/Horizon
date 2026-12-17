@@ -285,6 +285,8 @@ def review_prior_result(
         "reviews": [],
         "rejected": [],
         "errors": [],
+        # 当天送给模型的原句与事实快照：两周后复盘可直接逐条复核，不必只靠联表。
+        "input": input_doc,
     }
     items = input_doc.get("items") or []
     if not items:
