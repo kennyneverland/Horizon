@@ -4,7 +4,7 @@
 |---|---|---|
 | `scripts/post_market.py` | 439,824 | `8280f473` |
 | `scripts/post_market_page.py` | 109,739 | `c538e959` |
-| `scripts/lianban_extra.py` | 102,376 | `ff3f1ee2` |
+| `scripts/lianban_extra.py` | 102,385 | `519f1707` |
 | `scripts/renqi.py` | 15,760 | `e923fd14` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
 | `scripts/long_image.py` | 32,846 | `3db2c677` |
