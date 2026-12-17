@@ -6747,3 +6747,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - 按用户确认，`_save_market_history` 新增顶层 `turnover` 字段，保存 `extra.turnover` 的 `source` / `date` / `errors`；`breadth` 原有成交额字段不变，旧文件不回溯改写。
 - 新增落盘用例 1 条（`tests/test_turnover_source.py`），12-18 晚报起生效；验收见 `docs/ACCEPT_2026-12-17.md` 第十二节、`docs/TODO_2026-12-17.md` 第十三节。
+
+
+## 2026-12-17 深夜：资金流向领涨股恢复 ST、补同花顺涨幅
+
+- 按用户决定：资金流向近期趋势恢复展示 ST 领涨股（市场事实，不作推荐剔除）；板块净额为负也统一写「领涨股」；新增 `src/processing/ths_quotes.py`，用同花顺 `a_share_quotes_by_code` 批量补领涨股涨幅，页面/文字版/模型输入同步。
+- 2026-12-17 收盘实测 151 行、69 个去重代码全部匹配（ST新元 +19.92%、广和通 +19.99%、正海磁材 +10.67%）；同花顺失败只降级不阻断，原因记 `leader_pct_error`。
+- 更正上一轮「源站无字段所以无法补」的说法：应查同花顺等行情源；完整成分涨幅仍不补。新增 `tests/test_ths_quotes.py`，更新旧断言；12-18 晚报起生效。
