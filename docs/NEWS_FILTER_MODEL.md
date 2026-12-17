@@ -147,7 +147,7 @@
 | 未排期 | 早报遗留 | strength 三档标注（需模型标注 + 人工抽检）；行业口径条目占比（从 gh-pages 数概念 vs 行业条目比例）；P1-12 候选数文案 613 vs 594 对账 |
 
 > 12-17 早报因 `tradability` 加严提示词与国内源清空落到 0 条；当日漏斗、G/H/T、过线与高分被拦明细见附件 `docs/NEWS_FILTER_MODEL_ATTACH_2026-12-17.md`。12-18 验收按「宽口径修复首日」与 12-14/15 对照，不与 12-16/17 严格口径直接同比。
-> 12-17 手动重跑（skip_push）结果：分析 591、过线 10、入报 9；`tradability_strict` 已落盘，但 `tradability=0` 仍 539/591，宽口径未恢复；页面保留重跑版，`data/analysis`、`news_pool`、`opening` 已还原为 `c3e35f6` 上午原始快照。详见附件第九节。
+> 12-17 手动重跑（skip_push）结果：分析 591、过线 10、入报 9；`tradability_strict` 已落盘，但 `tradability=0` 仍 539/591，宽口径未恢复；页面保留重跑版，`data/analysis`、`news_pool`、`opening` 已还原为 `c3e35f6` 上午原始快照。详见附件第九节；第三态完整数据见独立附录 `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md`。
 > 12-17 晚按用户要求做 12-18 第四态调整：共享提示词完全移除 `tradability` 规则与字段，仅 `profiles/china-market/analysis.md` 保留有限 tradability 判断（未点名公司的题材/产业链映射可判 1，完全落不到中国股市才判 0）；`GATED_PROFILES` 只保留 `china-market`，其他板块不做这项判断也不拦截；`tradability_strict` 不再要求模型产出。12-18 验收按四状态对照（12-15 前旧状态、12-15～12-17 严格状态、12-17 重跑状态、12-18 新状态），详见附件第十节。
 
 ## 九、边界与明确不做
@@ -176,9 +176,11 @@
 | `src/processing/theme_next_day.py`、`scripts/check_theme_next_day.py` | 次日盘面硬校验 |
 | `tests/test_tradability_gate.py`、`tests/test_us_movers_log.py` | 本专项测试 |
 | `docs/NEWS_FILTER_MODEL_ATTACH_2026-12-17.md` | 附件：12-17 早报 0 条事件与数据存档（供 12-18 回验验收） |
+| `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md` | 附录：12-17 第二份早报（第三态）状态、漏斗、过线与入报明细、两字段交叉及 12-18 验收用法 |
 
 ## 十一、附件
 
 | 附件 | 内容 | 用途 |
 |---|---|---|
 | `docs/NEWS_FILTER_MODEL_ATTACH_2026-12-17.md` | 12-17 早报 0 条事件时间线、12-14～12-17 漏斗与 G/H/T 对照、12-17 过线 5 条与高分被拦 5 条明细、日志摘录、12-18 回验使用说明 | 12-18 回验验收评估参考；主文档第八节判据的当日数据依据 |
+| `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md` | 12-17 第二份早报（第三态）状态定义、漏斗总表、分板块与 tradability 交叉、10 条过线/9 条入报明细、高分被拦代表条目、12-18 验收用法 | 四状态对照的第三态样本；供 12-18 验收评估下一步方向 |

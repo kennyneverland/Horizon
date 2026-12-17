@@ -6678,3 +6678,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - `src/processing/tradability.py` 的 `GATED_PROFILES` 只保留 `china-market`，其他板块不做这项判断也不参与闸门；`analysis_log` 缺失统计仅统计 `china-market`。
 - 测试更新：`tests/test_tradability_gate.py` 默认板块改为 china-market 并新增其他板块不在作用域断言；`tests/test_morning_zero_1217.py`、`tests/test_third_party_audit_1215.py` 改为断言共享提示无 tradability、中国股市 profile 有细则；全量 pytest 通过。
 - 文档同步修正附件第十节、第七节四状态对照与主文档第八节备注。
+
+### 12-17 新闻筛选评级优化：第三态（第二份早报）状态与数据单独成附录
+- 新增 `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md`：记录第三态定义、漏斗总表、分板块漏斗与 tradability、两字段交叉、10 条过线与 9 条入报明细、高分被拦代表条目、数据落盘与日志要点、12-18 验收用法。
+- 数据：分析 591、原始分达阈值 60、被 `tradability=0` 拦 50、过线 10、去重 9、入报 9；`tradability` 0=539/1=27/2=25，`tradability_strict` 0=555/1=8/2=27/缺 1；535/591 两字段同判 0；与 12-15 宽口径 355/582 对照，宽口径未恢复。
+- 主文档第十节/第十一节与附件第七/八/九节增加入口；修正附件第七节「12-17 页面保持空报」为页面保留重跑版（gh-pages 3a678b2）。
+- 说明：第三态只作四状态对照样本，不作 12-18 同比基线；下一步方向待 12-18 数据后按主文档第八节三条判据评估。

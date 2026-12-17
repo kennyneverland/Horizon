@@ -89,7 +89,7 @@ Opening block: boards=True pool=True broken=True prev=True prev_from=archive tod
 3. **四状态对照**：把 12-18 与三种历史状态并排看：① 12-15 前旧状态（宽口径，12-15 过线 52）；② 12-15 15:37～12-17 第一次早报的严格状态（12-16 过线 6、12-17 第一次过线 5 且入报 0）；③ 12-17 手动重跑状态（严格口径未移出，过线 10、入报 9，539/591 判 0，535/591 与严格字段同判 0）；④ 12-18 新状态（严格口径移出共享提示，仅中国股市保留有限 tradability 判断，其他板块不判断不拦截）。对照记录各状态的分析数、过线数、中国股市 `tradability` 0/1/2 分布、G/H/T、各板块填充率，不要只看入报总数。
 4. **国内源清空修复核对**：12-18 日志若出现 `domestic balance: trimmed ...`，确认不会再在 `foreign=0` 时把某组国内源删空；若再次入报 0 条，应看到 `_require_digest_items` 的「入报 0 条：停止生成空报」报错并触发失败通知，而不是生成空报页面。
 5. **比较口径注意**：12-16、12-17 第一次是严格提示词样本，12-17 重跑是严格口径未移出的修复样本，12-14、12-15 是旧宽口径样本，12-18 是「共享提示词移除 tradability + 仅中国股市保留有限判断」新状态；四者不可直接同比过线率，应按状态分别归因，重点看 12-18 是否从个位数过线恢复、中国股市板块是否仍能挡住完全无关条目，以及其他板块是否恢复不受 tradability 拦截。
-6. **已发页面不回改**：12-17 页面保持空报原样，不因回验改写；修复从 12-18 起生效。
+6. **已发页面不回改**：12-17 上午空报已由 11:32 重跑部署覆盖为 9 条版（gh-pages 3a678b2），后续不再回改；12-18 起按新状态执行。
 
 ## 八、关联提交与文件
 
@@ -101,6 +101,7 @@ Opening block: boards=True pool=True broken=True prev=True prev_from=archive tod
 | 12-17 修复提交 | `13bdd05`（`src/ai/prompting/analysis.py`、`src/processing/source_cap.py`、`src/orchestrator.py`、`src/processing/analysis_log.py`、`src/processing/news_pool.py`、`src/models.py`、`tests/test_morning_zero_1217.py`） |
 | 12-17 跳过推送开关 | `a856179`（`.github/workflows/daily-summary.yml`） |
 | 过程记录 | `docs/PROGRESS.md` 12-17 各节 |
+| 第三态完整附录 | `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md` |
 
 ## 九、12-17 手动重跑记录（skip_push，11:32～12:08）
 
@@ -112,6 +113,7 @@ Opening block: boards=True pool=True broken=True prev=True prev_from=archive tod
 - 与宽口径对照：12-15 宽口径 `tradability=0` 为 355/582（61%）、过线 52 条；12-17 重跑仍为 539/591（91%）、过线 10 条。重跑数据中 535/591 条的 `tradability` 与 `tradability_strict` 同为 0，说明模型仍在用严格标准判 `tradability`，宽口径没有真正恢复。提示词里仍保留严格口径原文（虽改名为 `tradability_strict`），从现象看很可能被模型同时套用到两个字段；这是待验证的机制判断，不是已证实因果。
 - 对 12-18 验收的含义：`13bdd05` 的国内源清空修复和入报 0 条拦截已生效（本次入报 9、未触发拦截），`tradability_strict` 观察字段已生效；但过线数量仍低，12-18 验收时不能假设「宽口径已恢复」。需先处理提示词里严格口径对 `tradability` 的串扰，再按主文档第八节三条判据评估基线周。
 - 重跑时点影响：11:32 起跑，`Opening block read 6459s after 09:45; board moves ... dropped`，开盘异动实时板块表被丢弃；新闻窗口为 12-16 11:32～12-17 11:32，与 09:45 早报口径不同。故重跑只用于验证修复，不作为正式早报口径或 12-18 验收的同比基线。
+- 第三态完整数据（10 条过线/9 条入报明细、两字段交叉、高分被拦代表条目、12-18 验收用法）见独立附录 `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md`。
 
 ## 十、12-17 晚提示词调整（12-18 生效，第四态）
 
