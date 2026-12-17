@@ -47,3 +47,28 @@ def test_physical_ai_composite_and_infra_alias(monkeypatch):
     hint = le._strength_hint(payload, rows)
     assert "物理AI 取多模态AI+无人驾驶等权平均" in hint
     assert "数值为今日涨跌幅" in hint
+
+def test_edge_ai_composite(monkeypatch):
+    boards = [
+        {"name": "AI眼镜", "pct": 1.73, "net": -5.5},
+        {"name": "智能座舱", "pct": 1.13, "net": -21.01},
+        {"name": "智能音箱", "pct": 2.31, "net": 8.4},
+        {"name": "智能穿戴", "pct": 1.36, "net": 0.73},
+    ]
+    monkeypatch.setattr(
+        pm, "_ths_block_all", lambda kind="gnzjl", pages=0: boards if kind == "gnzjl" else []
+    )
+    payload = {
+        "date": "2026-12-17",
+        "matrix": {"lines": [{"line": "端侧AI", "today": 5, "prev": 0}]},
+        "extra": {},
+    }
+    rows = pm._concept_strength(payload)
+    assert rows is not None
+    by_name = {r["name"]: r for r in rows}
+    # (1.73 + 1.13 + 2.31 + 1.36) / 4 = 1.6325 -> +1.6%
+    assert by_name["端侧AI"]["pct"] == "+1.6%"
+    assert by_name["端侧AI"]["matched"] == "AI眼镜+智能座舱+智能音箱+智能穿戴"
+    assert by_name["端侧AI"]["composite"] == "AI眼镜+智能座舱+智能音箱+智能穿戴"
+    assert payload["extra"]["strength_meta"]["hit"] == 1
+    assert not payload["extra"].get("strength_missing")
