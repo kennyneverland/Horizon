@@ -1,0 +1,149 @@
+# 新闻筛选评级优化 · 附录：2026-12-17 第二份早报（第三态）状态与数据
+
+- 用途：作为「新闻筛选评级优化」专项的四状态样本存档，供 2026-12-18 验收评估下一步方向时直接引用。
+- 范围：只记录 2026-12-17 11:32 手动触发（`skip_push`）的第二份早报状态与数据；不改变上午第一份早报的原始快照，也不把本次重跑当作正式早报口径或 12-18 的同比基线。
+- 一句话结论：第三态是「新闻仍偏少、模型仍执行严格口径、严格口径未移出系统提示或分字段判定」。`13bdd05` 修复已让入报从 0 条恢复到 9 条，但 `tradability=0` 仍有 539/591（91.2%），且 535/591（90.5%）与 `tradability_strict=0` 同判，宽口径没有真正恢复。
+
+## 一、第三态的状态定义
+
+| 项 | 记录 |
+|---|---|
+| 时间 | 2026-12-17 11:32～12:08（北京时间） |
+| 触发方式 | 手动触发 `daily-summary`，勾选 `skip_push` |
+| 推送 | 跳过微信文字推送与长图；页面照常部署（gh-pages 提交 `3a678b2`，为重跑版 9 条） |
+| 提示词状态 | 12-15 加严的严格口径原文仍在共享系统提示中，只是改名为 `tradability_strict`；模型仍可把严格标准同时套到 `tradability` |
+| 筛选修复 | `13bdd05` 已生效：`foreign=0` 不再清空国内源；入报 0 条会抛错；`tradability_strict` 已落盘 |
+| 新闻窗口 | 12-16 11:32～12-17 11:32，与 09:45 早报口径不同 |
+| 开盘异动 | 11:32 起跑，日志报 `Opening block read 6459s after 09:45; board moves ... dropped`，实时板块表被丢弃 |
+| 数据位置 | 重跑原始数据在 `bf5054b`；主分支的 `data/analysis/20261217.jsonl`、`data/news_pool/2026-12-17.json`、`data/opening/20261217.json` 已还原为上午原始快照 `c3e35f6`；页面保留重跑版 |
+
+## 二、漏斗总表（第三态）
+
+| 指标 | 12-17 上午第一份（严格态） | 12-17 第二份（第三态） | 说明 |
+|---|---:|---:|---|
+| 分析条数 | 579 | 591 | 第二份新闻窗口整体后移 11 小时 32 分 |
+| 原始分达阈值（`score + penalty >= threshold`） | — | 60 | 含落标扣分还原 |
+| 其中被 `tradability=0` 封顶 4.0 拦掉 | — | 50 | 占原始分达阈值 60 条的 83.3% |
+| 过线 | 5 | 10 | 50 条被拦后只剩 10 条 |
+| 跨组去重后 | 4 | 9 | 10 条中同题去重去掉 1 条 |
+| 均衡配比后 | 0/0 | 9/9 | 上午因 `foreign=0` 清空国内源落到 0；第二份修复后未再清空 |
+| 入报 | 0 | 9 | 财经要闻 1/8、中国股市 4/10、其他科技 0/5、AI 硬件 3/5、AI 应用 1/5 |
+| G / H / T | 546 / 5 / 72 | 539 / 4 / 73 | 整体落题材 92/591 |
+
+- 第二份 `data/morning_history/2026-12-17.json` 记录：`analyzed=591`、`reported=9`、`themed=8`、`stocks=44`。
+- `tradability` 拦截 539 条，比上午的 546 条少 7 条，但相对 591 条分析总量仍占 91.2%，不是宽口径恢复。
+
+## 三、分板块漏斗与 `tradability`
+
+| 板块 | 分析 | 原始分达阈值 | 其中被闸门拦 | 过线 | 入报 | `tradability=0` |
+|---|---:|---:|---:|---:|---:|---:|
+| 财经要闻（finance-news） | 204 | 16 | 15 | 1 | 1 | 200 |
+| 中国股市（china-market） | 116 | 7 | 2 | 5 | 4 | 81 |
+| 其他科技（tech-news） | 116 | 9 | 9 | 0 | 0 | 114 |
+| AI 硬件（ai-hardware） | 81 | 8 | 5 | 3 | 3 | 71 |
+| AI 应用（ai-app） | 74 | 20 | 19 | 1 | 1 | 73 |
+| 合计 | 591 | 60 | 50 | 10 | 9 | 539 |
+
+- 中国股市过线 5 条，跨组去重去掉 1 条同题房企债券融资稿，入报 4 条。
+- 其他科技 116 条全被 `tradability=0` 拦在 9 条原始分达阈值之外；AI 应用 20 条原始分达阈值中 19 条被拦，是过线偏少的主要来源。
+
+## 四、`tradability` 与 `tradability_strict` 交叉
+
+### 4.1 两个字段的分布
+
+| 字段 | 0 | 1 | 2 | 缺失 |
+|---|---:|---:|---:|---:|
+| `tradability` | 539（91.2%） | 27（4.6%） | 25（4.2%） | 0 |
+| `tradability_strict` | 555（93.9%） | 8 | 27 | 1 |
+
+### 4.2 两字段交叉计数
+
+| `tradability` \ `tradability_strict` | strict=0 | strict=1 | strict=2 | strict 缺失 | 合计 |
+|---|---:|---:|---:|---:|---:|
+| tradability=0 | 535 | 1 | 3 | 0 | 539 |
+| tradability=1 | 19 | 7 | 0 | 1 | 27 |
+| tradability=2 | 1 | 0 | 24 | 0 | 25 |
+| 合计 | 555 | 8 | 27 | 1 | 591 |
+
+- 535/591（90.5%）两个字段同为 0；`tradability=0` 的 539 条里，只有 4 条 `tradability_strict` 非 0。
+- 与 12-15 宽口径对照：12-15 `tradability=0` 为 355/582（61.0%）、过线 52 条；本次为 539/591（91.2%）、过线 10 条。
+- 从分布看，模型很可能把严格标准同时套用到了 `tradability`；这是基于落盘分布的机制判断，不是已经证实的因果。
+
+## 五、10 条过线与 9 条入报明细
+
+### 5.1 10 条过线
+
+| # | 板块 | 标题 | 判定用原始分 | 落标扣分 | 落盘最终分 | 阈值 | tradability | strict | 结果 |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | ai-hardware | STMicroelectronics signs second multi-billion-dollar deal to supply AWS with AI data center lasers | 8.0 | 0.0 | 8.0 | 6.5 | 1 | 0 | 入报 |
+| 2 | ai-hardware | US MATCH Act faces 90% passage odds as Netherlands seeks ASML repair exemption | 7.0 | 0.0 | 7.0 | 6.5 | 1 | 0 | 入报 |
+| 3 | ai-hardware | Nexchip to take 27% of CNY550 million Hefei venture for 2.5D and 3D chip packaging | 7.0 | 0.0 | 7.0 | 6.5 | 2 | 2 | 入报 |
+| 4 | china-market | 高盛上调中国工商银行A股评级至买进，下调邮储银行A股至中性 - 新浪网 | 6.5 | 0.0 | 6.5 | 6.0 | 2 | 2 | 入报 |
+| 5 | ai-app | ByteDance launches Seedance 2.6 with improved video editing and extension | 6.0 | 0.0 | 6.0 | 6.0 | 1 | 0 | 入报 |
+| 6 | finance-news | US Retail Sales Flat as Cheaper Gasoline Offsets Broad Gains - Bloomberg.com | 6.0 | 0.0 | 6.0 | 6.0 | 1 | 缺失 | 入报 |
+| 7 | china-market | Scaling a ‘crown jewel’: China pushes cruise ship serial production with Shanghai base | 6.0 | 0.3 | 5.7 | 6.0 | 1 | 1 | 入报 |
+| 8 | china-market | 新华时评｜努力稳住房地产市场，这个“稳”字怎么看 | 6.0 | 0.3 | 5.7 | 6.0 | 1 | 0 | 入报 |
+| 9 | china-market | China Eases Property Developers’ Bond Financing Rules as Debt Issuance Shrinks - Caixin Global | 6.0 | 0.3 | 5.7 | 6.0 | 1 | 0 | 入报 |
+| 10 | china-market | China Allows Developers to Use Corporate Bond Financing for New Projects, Other Purposes Than Just Repaying Debt - Yicai Global | 6.0 | 0.3 | 5.7 | 6.0 | 1 | 0 | 过线，同题去重未入报 |
+
+> 口径说明：`analysis_log` 中 `score` 是落标扣分后的最终分；阈值判定会把 `penalty` 加回去再比较，因此「判定用原始分」=`score + penalty`。`score_gated` 是闸门封顶后的分，过线条目与 `score` 相同。
+
+### 5.2 9 条入报及题材方向
+
+| # | 板块 | 标题 | 分 | 题材与方向 |
+|---:|---|---|---:|---|
+| 1 | ai-hardware | STMicroelectronics signs second multi-billion-dollar deal to supply AWS with AI data center lasers | 8.0 | 光通信模块（正面）、CPO概念（正面） |
+| 2 | ai-hardware | US MATCH Act faces 90% passage odds as Netherlands seeks ASML repair exemption | 7.0 | 半导体材料（负面） |
+| 3 | ai-hardware | Nexchip to take 27% of CNY550 million Hefei venture for 2.5D and 3D chip packaging | 7.0 | 先进封装（中性）、集成电路制造（中性） |
+| 4 | china-market | 高盛上调中国工商银行A股评级至买进，下调邮储银行A股至中性 - 新浪网 | 6.5 | 银行（正面） |
+| 5 | ai-app | ByteDance launches Seedance 2.6 with improved video editing and extension | 6.0 | AI视频（正面）、抖音概念（字节概念）（正面） |
+| 6 | finance-news | US Retail Sales Flat as Cheaper Gasoline Offsets Broad Gains - Bloomberg.com | 6.0 | 汽车（负面） |
+| 7 | china-market | Scaling a ‘crown jewel’: China pushes cruise ship serial production with Shanghai base | 5.7 | 无 |
+| 8 | china-market | 新华时评｜努力稳住房地产市场，这个“稳”字怎么看 | 5.7 | 房地产开发（正面）、银行（正面） |
+| 9 | china-market | China Eases Property Developers’ Bond Financing Rules as Debt Issuance Shrinks - Caixin Global | 5.7 | 房地产开发（正面） |
+
+## 六、高分被 `tradability=0` 拦掉的代表条目
+
+原始分达阈值 60 条中有 50 条被闸门封顶拦掉；以下为其中原始分最高的代表条目（均为 `tradability=0`）：
+
+| 板块 | 判定用原始分 | 标题 |
+|---|---:|---|
+| ai-hardware | 8.0 | Micron and Apple Expand Partnership with American-made Memory |
+| ai-hardware | 8.0 | Samsung to Spend Up to $133 Billion to Expand US Chipmaking Operations |
+| ai-hardware | 8.0 | Anthropic Seeks $17 Billion For Nvidia Chips: Sources |
+| ai-app | 8.0 | 梁汝波：豆包工作日活破 1200 万，豆包工作和飞书企业客户 ARR 超过 65 亿元 |
+| china-market | 7.5 | 刚收购恒大物业的太盟再出手，这一次目标是雅居乐 |
+| tech-news | 7.0 | Micron and Apple expand partnership with American-made memory |
+| ai-hardware | 7.0 | High NA EUV Arrives in Albany: The Ecosystem Behind 2 nm and Beyond |
+| ai-app | 7.0 | Cyera, a cybersecurity startup focused on agent safety, raises $1B |
+| ai-app | 7.0 | Cognition acquires Zellic, its second cyber acquisition in as many months |
+| tech-news | 7.0 | Ramp’s valuation nearly doubles in 6 months with $3B raise |
+
+## 七、数据落盘与日志要点
+
+- 重跑原始数据归档在 `bf5054b`：`data/analysis/20261217.jsonl`（591 行）、`data/morning_history/2026-12-17.json`（9 条入报）、`data/news_pool/2026-12-17.json`、`data/opening/20261217.json`、`log/gate_shadow.jsonl`。
+- 主分支当前保留的是上午原始快照 `c3e35f6`：`data/analysis/20261217.jsonl` 579 行、过线 5；`data/opening/20261217.json` 为 09:45 快照（`sealed_open=24`、`broken_open=6`）。
+- 运行日志要点：`skip_push` 已执行（未推微信文字、未跑长图）；页面部署为 gh-pages `3a678b2`；11:32 起跑导致 `Opening block read 6459s after 09:45; board moves ... dropped`。
+- 本次重跑的「9 条入报」是修复 `13bdd05` 后的页面结果，不能反向当作 09:45 正式早报的入报数；上午正式快照仍是 0 条入报。
+
+## 八、对 12-18 验收与下一步方向的用法
+
+1. **第三态只作对照，不作基线**：12-18 是第四态（共享提示词不含 `tradability`，仅中国股市 profile 保留有限判断），不能拿 12-17 重跑的过线 10 条当同比基线；应按四状态分别归因：12-15 前旧宽口径、12-15～12-17 严格态、12-17 重跑第三态、12-18 新状态。
+2. **先看作用域是否收窄**：12-18 `data/analysis/20261218.jsonl` 中应只有 `china-market` 行有 `tradability`，其他板块该字段为空且不参与闸门；`tradability_strict` 预期为空/缺失。`analysis_log` 的缺失统计只统计 `china-market`，其他板块全缺不再报「tradability 全部缺失」。
+3. **再看中国股市是否恢复**：若中国股市仍只有个位数过线，先查其 `tradability=0` 占比，以及原始分达阈值但被闸门拦掉的数量；其他板块过线少则看分数与阈值，不看 `tradability`。
+4. **按主文档第八节三条判据验收**：① 财经要闻填充率 ≥5/8；② 交叉校验只报 G/H/T 与两端退化，不设效果阈值；③ rumor 过线占比 <5%。同时记录各板块填充率、过线数、G/H/T 与两字段分布。
+5. **下一步方向待 12-18 数据出来再定**：若第四态下中国股市仍被大面积拦、或其他板块未恢复，再评估是否恢复多板块 `tradability`、或调整中国股市 profile 的提示词措辞；任何此类调整需先经确认，不在本附录中预设结论。
+
+## 九、关联提交与文件
+
+| 项 | 位置 |
+|---|---|
+| 主文档 | `docs/NEWS_FILTER_MODEL.md` |
+| 12-17 事件附件 | `docs/NEWS_FILTER_MODEL_ATTACH_2026-12-17.md` |
+| 上午原始快照 | `c3e35f6` |
+| 修复提交 | `13bdd05` |
+| 手动触发跳过推送开关 | `a856179` |
+| 重跑原始数据 | `bf5054b` |
+| 主分支数据还原 | `7a599d7` |
+| 第四态提示词调整 | `afced3e`、`4f5bba0` |
+| 12-17 页面版本 | gh-pages `3a678b2`（9 条重跑版） |
