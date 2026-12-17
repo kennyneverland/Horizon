@@ -1,0 +1,226 @@
+{
+ "date": "2026-12-17",
+ "counts": {
+  "analyzed": 591,
+  "reported": 9,
+  "themed": 8,
+  "stocks": 44
+ },
+ "items": [
+  {
+   "id": "rss:www.digitimes.com_rss_daily.xml:9934fe6675878568",
+   "title": "STMicroelectronics signs second multi-billion-dollar deal to supply AWS with AI data center lasers",
+   "url": "https://www.digitimes.com/news/a20261217PR201/aws-stmicroelectronics-amazon-data-center-data.html",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "光通信模块",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "苏州天脉(301626)",
+      "方正科技(600601)（近 10 日走弱）",
+      "泰晶科技(603738)（近 10 日走弱）",
+      "联特科技(301205)（近 10 日走弱）",
+      "美格智能(002881)（前一日已涨停）"
+     ]
+    },
+    {
+     "name": "CPO概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "通富微电(002156)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）",
+      "泰晶科技(603738)（近 10 日走弱）",
+      "中石科技(300684)（近 10 日走弱）",
+      "联特科技(301205)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.digitimes.com_rss_daily.xml:b6a66cd55ebadfbf",
+   "title": "US MATCH Act faces 90% passage odds as Netherlands seeks ASML repair exemption",
+   "url": "https://www.digitimes.com/news/a20261217PD205/asml-netherlands-equipment-duv-chips.html",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "半导体材料",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:www.digitimes.com_rss_daily.xml:96bf25ae53148c3f",
+   "title": "Nexchip to take 27% of CNY550 million Hefei venture for 2.5D and 3D chip packaging",
+   "url": "https://www.digitimes.com/news/a20261217VL205/nexchip-packaging-3d-high-end-capacity.html",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "先进封装",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "长信科技(300088)（近 10 日走弱）",
+      "通富微电(002156)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "集成电路制造",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "盛合晶微(688820)（近 10 日走弱）",
+      "中芯国际(688981)（近 10 日走弱）",
+      "晶合集成(688249)（近 10 日走弱）",
+      "华虹宏力(688347)（近 10 日走弱）",
+      "粤芯半导(301660)（10 日数据不足）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:13e920b5ad4cc0b0",
+   "title": "高盛上调中国工商银行A股评级至买进，下调邮储银行A股至中性 - 新浪网",
+   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1razIzZFIxSjNQaHNyMGZDRjJIa3kxamF5dGRkYV9BUTVXUk5IaU8wUU9yeHVvS21ITFJocHpkZjJ4SmIxOWtwTS1mZXVaYmdqQTM0Vml0RWpOeE1qOHNmb2I3bDVTVkxHRWtMVlRXUzFrZw?oc=5",
+   "source": "google_news/新浪网",
+   "profile": "china-market",
+   "score": 6.5,
+   "themes": [
+    {
+     "name": "银行",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "工商银行(601398)（近 10 日走弱）",
+      "交通银行(601328)（近 10 日走弱）",
+      "建设银行(601939)（近 10 日走弱）",
+      "中国银行(601988)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:3e3f0bf3d6de999e",
+   "title": "ByteDance launches Seedance 2.6 with improved video editing and extension",
+   "url": "https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "AI视频",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "虹软科技(688088)（近 10 日走弱）",
+      "米奥会展(300795)（近 10 日走弱）",
+      "思美传媒(002712)（近 10 日走弱）",
+      "流金科技(920021)（近 10 日走弱）",
+      "华是科技(301218)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "抖音概念(字节概念)",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "富森美(002818)",
+      "广博股份(002103)（近 10 日走弱）",
+      "海光信息(688041)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:fd67651c5eb18fc2",
+   "title": "US Retail Sales Flat as Cheaper Gasoline Offsets Broad Gains - Bloomberg.com",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNR1gxOElfb1VTNXJKb19VYnY3NXlVUUwwNXprTkxNanEzY2RMVjllQWZqTmNqQXJwWDNvSnZFVmFkVDBzWkxGb3Y1N3puMWpBbXJnSkxJS0pOaGh3emQ3N1pYN0lJNVk1bURtMHpiZ2lUN19ncUQzaFJUODdHT1VLQzdqQmNhRFJBazU0eV9ueUgzYzM3V2RDdHBmc3NLbXl4SGkzQ0lhNGs1Z250ZUNwNlRR?oc=5",
+   "source": "google_news/Bloomberg.com",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "汽车",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:www.scmp.com_rss_92_feed:6898feec25badafc",
+   "title": "Scaling a ‘crown jewel’: China pushes cruise ship serial production with Shanghai base",
+   "url": "https://www.scmp.com/economy/china-economy/article/3378303/scaling-crown-jewel-china-pushes-cruise-ship-serial-production-shanghai-base",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": []
+  },
+  {
+   "id": "rss:rsshub.ktachibana.party_yicai_news:713b2b0f3a3e1392",
+   "title": "新华时评｜努力稳住房地产市场，这个“稳”字怎么看",
+   "url": "https://www.yicai.com/news/103494572.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "房地产开发",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "广宇集团(002133)",
+      "中国国贸(600007)",
+      "外高桥(600648)（近 10 日走弱）",
+      "合肥城建(002208)（近 10 日走弱）",
+      "大名城(600094)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "银行",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "交通银行(601328)（近 10 日走弱）",
+      "建设银行(601939)（近 10 日走弱）",
+      "工商银行(601398)（近 10 日走弱）",
+      "中国银行(601988)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:81d6734282f6ad67",
+   "title": "China Eases Property Developers’ Bond Financing Rules as Debt Issuance Shrinks - Caixin Global",
+   "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNMjZfeGtYZ0ZJNHFqU3ByR05LTDdqUnZ5NTV6enB1QVRWLTl3NUNUbjRWR0xzMkRvR3NhUnhrdTR4QlpzN0JRc0tJUjgwSlFmRklXRmstWkRhai1nLTB0a1NlNy0wbzJpbnk3VDBRbm51Z2RwLW00VWNKRzNybnVJdzd6Q0tzYWcwWlg4YkZCR1RYZkxEOXlLZWJ3ZnczMDR6dG5VLWZycTdmRElTcjZvTFBrWWVMcUxxWmplNVBldE8zcjdXdjRqcFhJcUg?oc=5",
+   "source": "google_news/Caixin Global",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "房地产开发",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "广宇集团(002133)",
+      "中国国贸(600007)",
+      "外高桥(600648)（近 10 日走弱）",
+      "合肥城建(002208)（近 10 日走弱）",
+      "大名城(600094)（近 10 日走弱）"
+     ]
+    }
+   ]
+  }
+ ]
+}
