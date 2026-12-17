@@ -11,6 +11,7 @@ from scripts.post_market_page import (
     _prior_result_html,
     _recap_html,
     _regulatory_html,
+    _renqi_html,
 )
 from src.processing import focus_ledger
 
@@ -239,6 +240,43 @@ def test_normalize_board_tags_only_trusts_zt_pool():
     assert stocks["二六三"]["tag"] == "2连板 · 虚拟数字人"
     assert stocks["广和通"]["tag"] == "首板 · 机器视觉"
     assert "诺禾致源（首板）" not in read["sections"][0]["p"]
+
+
+def test_renqi_keeps_source_window_board_tag_and_definition():
+    """P1-8：人气榜「N天M板」与涨停池当日连板数是两个口径，并存并写明定义。"""
+    payload = {
+        "em_zt": [{"c": "002268", "n": "电科网安", "lbc": 1}],
+        "renqi": {
+            "rows": [
+                {
+                    "rank": 1,
+                    "name": "电科网安",
+                    "pct": "+10.01%",
+                    "code": "002268",
+                    "ths": 1,
+                    "em": 1,
+                    "tag": "11天6板",
+                    "streak": 1,
+                }
+            ]
+        },
+    }
+    read = {
+        "focus": {
+            "外溢": [
+                {
+                    "theme": "数据安全",
+                    "stocks": [{"name": "电科网安", "tag": "11天6板 · 数据安全", "note": ""}],
+                }
+            ]
+        }
+    }
+    pm._normalize_board_tags(payload, read)
+    assert read["focus"]["外溢"][0]["stocks"][0]["tag"] == "首板 · 数据安全"
+    assert payload["renqi"]["rows"][0]["tag"] == "11天6板"
+    html = _renqi_html(payload)
+    assert "11天6板" in html
+    assert "近 N 个交易日内涨停 M 次（非连续板数）" in html
 
 
 def test_strength_shows_missing_line_and_regulatory_definition():
