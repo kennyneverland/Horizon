@@ -149,6 +149,7 @@
 > 12-17 早报因 `tradability` 加严提示词与国内源清空落到 0 条；当日漏斗、G/H/T、过线与高分被拦明细见附件 `docs/NEWS_FILTER_MODEL_ATTACH_2026-12-17.md`。12-18 验收按「宽口径修复首日」与 12-14/15 对照，不与 12-16/17 严格口径直接同比。
 > 12-17 手动重跑（skip_push）结果：分析 591、过线 10、入报 9；`tradability_strict` 已落盘，但 `tradability=0` 仍 539/591，宽口径未恢复；页面保留重跑版，`data/analysis`、`news_pool`、`opening` 已还原为 `c3e35f6` 上午原始快照。详见附件第九节；第三态完整数据见独立附录 `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md`。
 > 12-17 晚按用户要求做 12-18 第四态调整：共享提示词完全移除 `tradability` 规则与字段，仅 `profiles/china-market/analysis.md` 保留有限 tradability 判断（未点名公司的题材/产业链映射可判 1，完全落不到中国股市才判 0）；`GATED_PROFILES` 只保留 `china-market`，其他板块不做这项判断也不拦截；`tradability_strict` 不再要求模型产出。12-18 验收按四状态对照（12-15 前旧状态、12-15～12-17 严格状态、12-17 重跑状态、12-18 新状态），详见附件第十节。
+> 12-18 验收除数量判据外，还须并排比对四状态的新闻内容输出优劣（入选价值、漏报/误杀、噪声/误放、板块结构、可读性）；口径与记录表见 `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md` 第八节 8.1，不能只看入报条数或过线数。
 
 ## 九、边界与明确不做
 
