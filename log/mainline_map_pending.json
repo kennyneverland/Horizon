@@ -1,10 +1,11 @@
 {
- "updated": "2026-12-16T20:59:37",
- "snapshot_built": "12-15",
+ "updated": "2026-12-17T17:52:51",
+ "snapshot_built": "12-16",
  "unmapped": [
   "事件驱动",
+  "基础建设",
   "未归类",
-  "汽车类"
+  "物理AI"
  ],
  "rows": [
   {
@@ -15,16 +16,61 @@
    "weak": []
   },
   {
+   "line": "基础建设",
+   "hot_days": 1,
+   "fingerprint": "pool:基础建设",
+   "strong": [
+    {
+     "theme": "基础建设",
+     "conf": 1.0,
+     "rule": "name",
+     "tier": 4
+    },
+    {
+     "theme": "建筑装饰",
+     "conf": 1.0,
+     "rule": "members",
+     "tier": 1
+    },
+    {
+     "theme": "PPP模式",
+     "conf": 0.682,
+     "rule": "members",
+     "tier": 1
+    },
+    {
+     "theme": "基建市政工程",
+     "conf": 0.636,
+     "rule": "members",
+     "tier": 1
+    }
+   ],
+   "weak": [
+    {
+     "theme": "新型城镇化",
+     "conf": 0.455,
+     "rule": "members",
+     "tier": 0
+    },
+    {
+     "theme": "园林工程",
+     "conf": 0.318,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
+  },
+  {
    "line": "未归类",
-   "hot_days": 17,
+   "hot_days": 18,
    "fingerprint": "none",
    "strong": [],
    "weak": []
   },
   {
-   "line": "汽车类",
+   "line": "物理AI",
    "hot_days": 1,
-   "fingerprint": "none",
+   "fingerprint": "pool:物理AI",
    "strong": [],
    "weak": []
   }
