@@ -6664,3 +6664,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 重跑日志：分析 591、过线 10、G=539、H=4、T=73，跨组去重剩 9、入报 9；tradability 0=539/1=27/2=25；tradability_strict 0=555/1=8/2=27/缺 1，字段已落盘。
 - 诊断：原始分加落标扣分达阈值 60 条中 50 条被 tradability=0 封顶拦掉；539/591 判 0（12-15 宽口径 355/582），且 535/591 与 tradability_strict 同判 0，提示词里保留的严格口径原文疑被模型同时套用到 tradability，宽口径未恢复。待确认是否在 12-18 前调整提示词（把严格口径移出共享系统提示或分字段判定）。
 - 存档处理：data/analysis/20261217.jsonl、data/news_pool/2026-12-17.json、data/opening/20261217.json 从 c3e35f6 还原为上午原始快照；重跑原始数据在 bf5054b；已记入 NEWS_FILTER_MODEL_ATTACH_2026-12-17.md 第九节与主文档第八节备注。
+
+### 12-17 晚：严格口径移出共享提示词，12-18 起中国股市保留中等 tradability 判断
+- 按用户要求做四状态对照的第四态：12-18 起不再把严格 A 股承接口径放在共享系统提示；`ANALYSIS_RULES` 的 `tradability` 改为粗筛定义（0 完全无关/1 间接映射/2 直接涉及），删除 `tradability_strict` 输出要求；低优先类只压分，不因低优先一律判 0。
+- `profiles/china-market/analysis.md` 增加「tradability 判定（中国股市）」中等强度细则：未点名公司但能对应题材/产业链判 1，只有完全落不到中国股市才判 0。
+- `analysis_log` 严格观察行改为仅当有 `tradability_strict` 非空值时打印；模型/落盘字段保留兼容历史数据。
+- 测试更新：`tests/test_morning_zero_1217.py` 改断言严格口径不在共享提示、中国股市 profile 有细则；`tests/test_third_party_audit_1215.py` 旧严格断言改为新口径；全量 pytest 通过。
+- 说明：12-18 早报为首个新口径样本，验收时按四状态对照：①12-15 前旧状态 ②12-15～12-17 严格状态 ③12-17 重跑状态 ④12-18 新状态。

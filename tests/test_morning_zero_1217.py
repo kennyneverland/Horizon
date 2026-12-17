@@ -2,6 +2,7 @@
 
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -103,14 +104,18 @@ def test_strict_tradability_is_logged_but_does_not_block(tmp_path):
     assert row["passed"] is True
 
 
-def test_prompt_separates_wide_tradability_and_strict_shadow():
+def test_prompt_moves_strict_caliber_out_of_shared_rules():
+    """2026-12-17 用户确认：严格口径移出共享系统提示，仅中国股市保留中等 tradability 判断。"""
     rules = analysis.ANALYSIS_RULES
-    assert "tradability_strict 是只落盘、不参与筛选的严格观察口径" in rules
+    assert "tradability_strict" not in rules
+    assert "只有同行业、同主题、海外扩产或海外初创融资" not in rules
+    assert "tradability 只做粗筛" in rules
     prompt = analysis.analysis_system_prompt(SimpleNamespace(analysis_prompt=""))
-    assert '"tradability_strict"' in prompt
     assert '"tradability"' in prompt
-    # 严格口径已从参与筛选的 tradability 规则里移出。
-    assert "tradability 只按「有没有具体 A 股承接」判" not in rules
+    assert '"tradability_strict"' not in prompt
+    china = (Path(__file__).resolve().parents[1] / "profiles/china-market/analysis.md").read_text(encoding="utf-8")
+    assert "# tradability 判定（中国股市）" in china
+    assert "不要因为「没有点名具体 A 股上市公司」" in china
 
 
 def test_empty_digest_stops_and_marks_failure():

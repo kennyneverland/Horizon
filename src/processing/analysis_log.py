@@ -239,6 +239,7 @@ def write_analysis_log(
     gated_themed = 0
     gated_high = 0
     strict_zero = 0
+    strict_seen = 0
     # tradability 缺失计数：模型不产出这个字段时，闸门条件永远不成立，
     # 汇总行会一直显示「拦掉 0」——看起来像闸门宽松，实际是没生效。
     trad_missing = 0
@@ -249,6 +250,8 @@ def write_analysis_log(
         penalty = _penalty_of(item)
         tradability = _tradability_of(item)
         tradability_strict = _tradability_strict_of(item)
+        if tradability_strict is not None:
+            strict_seen += 1
         if tradability_strict == 0:
             strict_zero += 1
         if tradability is None:
@@ -319,9 +322,10 @@ def write_analysis_log(
             f"tradability 拦掉 {gated_count}，其中原分≥8 的 {gated_high} 条、"
             f"落题材的 {gated_themed} 条）\n"
         )
-        console.print(
-            f"      严格观察：tradability_strict=0 共 {strict_zero} 条（只落盘，不参与拦截）\n"
-        )
+        if strict_seen:
+            console.print(
+                f"      严格观察：tradability_strict=0 共 {strict_zero} 条（只落盘，不参与拦截）\n"
+            )
         # 全缺失要报成故障，不是报成 0 条被拦。
         if trad_missing:
             if trad_missing == len(items):
