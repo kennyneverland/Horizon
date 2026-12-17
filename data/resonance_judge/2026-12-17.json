@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-17",
+  "generated_at": "2026-12-17T10:34:26",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "数字水印",
+      "移动支付",
+      "通信设备",
+      "EDR概念",
+      "人造肉",
+      "机器人概念",
+      "算力",
+      "核电"
+    ],
+    "news_counts": {
+      "数字水印": 2,
+      "移动支付": 1,
+      "通信设备": 10,
+      "EDR概念": 1,
+      "人造肉": 0,
+      "机器人概念": 40,
+      "算力": 12,
+      "核电": 11
+    },
+    "search_counts": {
+      "数字水印": 2,
+      "移动支付": 1,
+      "通信设备": 10,
+      "EDR概念": 1,
+      "人造肉": 0,
+      "机器人概念": 0,
+      "算力": 0,
+      "核电": 10
+    }
+  },
+  "themes": [
+    {
+      "name": "数字水印",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有盘面涨跌播报，无实质事件"
+    },
+    {
+      "name": "移动支付",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有资金流向与涨幅描述，无催化"
+    },
+    {
+      "name": "通信设备",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 7,
+          "why": "CPO配套产品批量交付且产能扩张",
+          "title": "天孚通信CPO配套产品批量交付，产能同步扩张，通信设备指数盘中最高涨超3%",
+          "date": "2026-12-17",
+          "source": "东财搜索/界面新闻",
+          "url": "https://stock.eastmoney.com/a/202612173957898321.html"
+        },
+        {
+          "idx": 6,
+          "why": "拿下大功率激光器芯片大单",
+          "title": "源杰科技拿下大功率激光器芯片大单，中证全指通信设备指数涨超3%，天弘通信设备基金覆盖光模块、CPO等产业链环节",
+          "date": "2026-12-16",
+          "source": "东财搜索/21世纪经济报道",
+          "url": "https://fund.eastmoney.com/a/202612163956774969.html"
+        }
+      ],
+      "reason": "头部公司订单落地与产能扩张驱动上涨"
+    },
+    {
+      "name": "EDR概念",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有板块异动播报，无具体事件"
+    },
+    {
+      "name": "人造肉",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻池为空，无解释性信息"
+    },
+    {
+      "name": "机器人概念",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 50,
+          "why": "Anthropic携手Arm开发软件标准",
+          "title": "【电报解读】Anthropic携手Arm开发软件标准推动AI技术控制实体设备，工业AI加速商业化落地，这家公司打造“自动化+AI+机器人”的业务生态协同",
+          "date": "2026-12-17",
+          "source": "rss",
+          "url": "https://www.cls.cn/detail/2564416"
+        },
+        {
+          "idx": 49,
+          "why": "11月工业机器人产量同比增长17.2%",
+          "title": "11月中国工业机器人产量同比增长17.2% - 中国新闻网",
+          "date": "2026-12-16",
+          "source": "google_news/中国新闻网",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE05S3dkR2U5Nl82eU5QSlQwSFpSdkoyNmVPT0JsQlBMZVE0OU5VbVhTNEw4S3ZzYjQ4b2RfX2xfUHh6YmZjcWs4Z3ZMVlV0Tl8zSlN0MjZTd3M3Q0RJcklJX1JhN3diUnZL?oc=5"
+        },
+        {
+          "idx": 46,
+          "why": "宝山打造千亿级机器人产业新赛道",
+          "title": "机器人进厂“打工”， 宝山打造千亿级机器人产业新赛道2026-12-15 - 上海市人民政府",
+          "date": "2026-12-16",
+          "source": "google_news/上海市人民政府",
+          "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPV3hSRm50ZmtjSy0tOTFycTJDbkdjeExZOUZBZlFBNGdiWldTSms1akVmTVFNVzlaeXNjQnhIaHoxQUdTX1ptS0xmWHFjbXc5c0lvX191ZjQzX0owSFo4Rlc3aDQ4Y0dNOEN3djF5ZHZXWThQd3BEZW1ITExudmtvaGVXUW9ObXkxbXc?oc=5"
+        }
+      ],
+      "reason": "海外巨头布局、产量数据及地方产业政策共振"
+    },
+    {
+      "name": "算力",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "多为会议观点或盘面播报，缺乏当日强催化"
+    },
+    {
+      "name": "核电",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 75,
+          "why": "两部门在全国范围核发核电零碳电力证书",
+          "title": "国家发改委、国家能源局：在全国范围核发核电零碳电力证书",
+          "date": "2026-12-17",
+          "source": "东财搜索/财联社",
+          "url": "https://finance.eastmoney.com/a/202612173957981552.html"
+        },
+        {
+          "idx": 72,
+          "why": "宁德时代与国家核电成立第二核能公司",
+          "title": "宁德时代、国家核电等在湛江成立第二核能公司",
+          "date": "2026-12-17",
+          "source": "东财搜索/人民财讯",
+          "url": "https://finance.eastmoney.com/a/202612173957932581.html"
+        }
+      ],
+      "reason": "政策利好发布叠加龙头企业合作落地"
+    }
+  ],
+  "rejected": []
+}

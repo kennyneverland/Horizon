@@ -1,0 +1,41 @@
+{
+ "date": "2026-12-17",
+ "dropped": [
+  {
+   "bucket": "活跃",
+   "theme": "核电",
+   "names": [
+    "兰石重装"
+   ],
+   "signal_before": "兰石重装（首板）若板块持续发酵，则关注核聚变设备",
+   "signal_after": "（首板）若板块持续发酵，则关注核聚变设备"
+  },
+  {
+   "bucket": "活跃",
+   "theme": "AI应用",
+   "names": [
+    "绿盟科技"
+   ],
+   "signal_before": "绿盟科技（首板）若网络安全板块走强，则AI安全逻辑强化",
+   "signal_after": "（首板）若网络安全板块走强，则AI安全逻辑强化"
+  }
+ ],
+ "subject_filled": [
+  {
+   "bucket": "活跃",
+   "theme": "核电",
+   "subject": "百利电气",
+   "board": "首板",
+   "signal_before": "（首板）若板块持续发酵，则关注核聚变设备",
+   "signal_after": "百利电气（首板）（首板）若板块持续发酵，则关注核聚变设备"
+  },
+  {
+   "bucket": "活跃",
+   "theme": "AI应用",
+   "subject": "诺禾致源",
+   "board": "",
+   "signal_before": "（首板）若网络安全板块走强，则AI安全逻辑强化",
+   "signal_after": "诺禾致源（首板）若网络安全板块走强，则AI安全逻辑强化"
+  }
+ ]
+}

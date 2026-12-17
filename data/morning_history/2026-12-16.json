@@ -126,5 +126,275 @@
     }
    ]
   }
- ]
+ ],
+ "eval": {
+  "as_of": "2026-12-17",
+  "themes": {
+   "total": 7,
+   "matched": 4,
+   "unmatched": 3,
+   "hits": 2,
+   "hit_rate": 0.5,
+   "rows": [
+    {
+     "name": "存储芯片",
+     "direction": "positive",
+     "pct": -0.12,
+     "items": 1,
+     "hit": false
+    },
+    {
+     "name": "英伟达概念",
+     "direction": "negative",
+     "pct": 0.64,
+     "items": 1,
+     "hit": false
+    },
+    {
+     "name": "华为汽车",
+     "direction": "neutral",
+     "pct": 0.54,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "云计算",
+     "direction": "positive",
+     "pct": 0.77,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "光伏发电",
+     "direction": "negative",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "数据中心",
+     "direction": "neutral",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "算力概念",
+     "direction": "neutral",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    }
+   ]
+  },
+  "stocks": {
+   "total": 22,
+   "matched": 5,
+   "unmatched": 17,
+   "hits": 2,
+   "hit_rate": 0.4,
+   "beat_index": 0.6,
+   "index_pct": -0.17,
+   "rows": [
+    {
+     "name": "万丰奥威",
+     "code": "002085",
+     "theme": "华为汽车",
+     "direction": "neutral",
+     "pct": -0.61,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "众业达",
+     "code": "002441",
+     "theme": "数据中心",
+     "direction": "neutral",
+     "pct": -0.12,
+     "hit": false,
+     "beat_index": true
+    },
+    {
+     "name": "模塑科技",
+     "code": "000700",
+     "theme": "华为汽车",
+     "direction": "neutral",
+     "pct": 7.01,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "长荣股份",
+     "code": "300195",
+     "theme": "数据中心",
+     "direction": "neutral",
+     "pct": 0.44,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "齐心集团",
+     "code": "002301",
+     "theme": "云计算",
+     "direction": "positive",
+     "pct": -0.79,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "万通发展(600246)（近 10 日走弱）",
+     "code": "",
+     "theme": "云计算",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "中兴通讯(000063)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "中富电路(300814)（近 10 日走弱）",
+     "code": "",
+     "theme": "华为汽车",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "中微公司(688012)（近 10 日走弱）",
+     "code": "",
+     "theme": "存储芯片",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "凌志软件(688588)（近 10 日走弱）",
+     "code": "",
+     "theme": "云计算",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "大位科技(600589)（近 10 日走弱）",
+     "code": "",
+     "theme": "云计算",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "好上好(001298)（近 10 日走弱）",
+     "code": "",
+     "theme": "存储芯片",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "富临精工(300432)（近 10 日走弱）",
+     "code": "",
+     "theme": "华为汽车",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "恒铭达(002947)（近 10 日走弱）",
+     "code": "",
+     "theme": "数据中心",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "旋极信息(300324)（近 10 日走弱）",
+     "code": "",
+     "theme": "数据中心",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "朗科科技(300042)（近 10 日走弱）",
+     "code": "",
+     "theme": "数据中心",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "浪潮信息(000977)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "美格智能(002881)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "通富微电(002156)（近 10 日走弱）",
+     "code": "",
+     "theme": "存储芯片",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "长信科技(300088)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "长电科技(600584)（近 10 日走弱）",
+     "code": "",
+     "theme": "存储芯片",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "青云科技(688316)（近 10 日走弱）",
+     "code": "",
+     "theme": "云计算",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    }
+   ]
+  }
+ }
 }

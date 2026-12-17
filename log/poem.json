@@ -480,5 +480,53 @@
     "poem_by": "文天祥（宋）"
    }
   ]
+ },
+ {
+  "date": "2026-12-17",
+  "at": "2026-12-17 18:35:50",
+  "banned": [
+   "《次北固山下》",
+   "《游山西村》",
+   "《登高》",
+   "《白雪歌送武判官归京》",
+   "《行路难》",
+   "《过零丁洋》",
+   "《酬乐天扬州初逢席上见赠》",
+   "《雁门太守行》"
+  ],
+  "trace": [
+   {
+    "attempt": "first",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "沉舟侧畔千帆过，病树前头万木春",
+    "poem_from": "《酬乐天扬州初逢席上见赠》",
+    "poem_by": "刘禹锡（唐）"
+   },
+   {
+    "attempt": "banned-retry",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "山重水复疑无路，柳暗花明又一村",
+    "poem_from": "《游山西村》",
+    "poem_by": "陆游（宋）"
+   },
+   {
+    "attempt": "swap-retry-1",
+    "verdict": "ok",
+    "source": "model",
+    "poem": "春潮带雨晚来急，野渡无人舟自横",
+    "poem_from": "《滁州西涧》",
+    "poem_by": "韦应物（唐）"
+   },
+   {
+    "attempt": "final",
+    "verdict": "printed",
+    "source": "model",
+    "poem": "春潮带雨晚来急，野渡无人舟自横",
+    "poem_from": "《滁州西涧》",
+    "poem_by": "韦应物（唐）"
+   }
+  ]
  }
 ]
