@@ -726,8 +726,7 @@ def _pullback_summary_html(rows, pos):
         return ""
     lead = (
         "<div class='wl-g'>由模型从题材池完整成员里筛选："
-        "当日未涨停、距 60 日高点还有 5% 以上空间、"
-        "60 日涨幅不超 30%。不是第三方榜单。"
+        "当日未涨停、60 日涨幅不超 30%。不是第三方榜单。"
         "</div>"
     )
     return (

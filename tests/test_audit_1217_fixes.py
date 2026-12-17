@@ -270,7 +270,7 @@ def _pane_row(rank, code, name, gain60, from_high60):
     )
 
 
-def test_prefilter_xushi_requires_from_high60_at_most_minus_5():
+def test_prefilter_xushi_only_drops_gain60_above_30():
     rows = ''.join(
         [
             _pane_row(1, "603166", "福达股份", "+23.9%", "+0.0%"),
@@ -287,7 +287,26 @@ def test_prefilter_xushi_requires_from_high60_at_most_minus_5():
     )
     out = pm.parse_filter(page)
     names = [r["name"] for r in out["优选蓄势"]["rows"]]
-    assert names == ["盾安环境", "边界五"]
+    assert names == ["福达股份", "金道科技", "盾安环境", "边界五", "差一点"]
+
+
+def test_pullback_does_not_filter_on_from_high(monkeypatch):
+    pool = {"机器人": {"members": [
+        {"code": "603166", "name": "福达股份"},
+        {"code": "301279", "name": "金道科技"},
+        {"code": "000003", "name": "涨幅过高"},
+    ]}}
+    kline = {
+        "603166": {"from_high": "+0.0%", "gain60": "+23.9%", "today": "+1.0%"},
+        "301279": {"from_high": "-4.9%", "gain60": "+13.2%", "today": "+2.0%"},
+        "000003": {"from_high": "-20.0%", "gain60": "+30.1%", "today": "+1.0%"},
+    }
+    monkeypatch.setattr(pm, "_load_theme_pool", lambda: pool)
+    monkeypatch.setattr(pm, "_kline_60_with_retry", lambda code: (kline[code], "ok"))
+    payload = {"matrix": {"day": {"lines": [{"name": "机器人"}]}, "dates": []}, "em_zt": []}
+    out = pm._pullback_candidates(payload)
+    names = [r["name"] for r in out["机器人"]]
+    assert names == ["福达股份", "金道科技"]
 
 
 def test_prior_focus_input_reads_previous_xushi():
