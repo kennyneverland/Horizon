@@ -257,3 +257,33 @@ def test_strength_shows_missing_line_and_regulatory_definition():
     )
     assert "地铁设计" in reg and "—" in reg
     assert "今年 X 板＝今年以来累计涨停次数" in reg
+
+
+def _pane_row(rank, code, name, gain60, from_high60):
+    return (
+        f'<tr><td>{rank}</td>'
+        f'<td><span data-stk="{code}" data-nm="{name}"></span>'
+        f'<i class="bkt">减速器</i><i class="mlt">结构</i></td>'
+        f'<td>x</td><td>+1%</td><td>+2%</td><td>+3%</td>'
+        f'<td>{gain60}</td><td>{from_high60}</td><td>+1%</td><td>1.1</td></tr>'
+    )
+
+
+def test_prefilter_xushi_requires_from_high60_at_most_minus_5():
+    rows = ''.join(
+        [
+            _pane_row(1, "603166", "福达股份", "+23.9%", "+0.0%"),
+            _pane_row(2, "301279", "金道科技", "+13.2%", "+0.0%"),
+            _pane_row(3, "002011", "盾安环境", "+0.9%", "-11.7%"),
+            _pane_row(4, "000001", "边界五", "+10.0%", "-5.0%"),
+            _pane_row(5, "000002", "差一点", "+10.0%", "-4.9%"),
+            _pane_row(6, "000003", "涨幅过高", "+30.1%", "-20.0%"),
+        ]
+    )
+    page = (
+        '<div class="ppane" data-p="1" data-tpl="优选蓄势" data-total="6">'
+        '<div class="pwhy">蓄势说明</div><table>' + rows + '</table></div>'
+    )
+    out = pm.parse_filter(page)
+    names = [r["name"] for r in out["优选蓄势"]["rows"]]
+    assert names == ["盾安环境", "边界五"]
