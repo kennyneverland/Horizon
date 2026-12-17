@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import ast
+import asyncio
 import pathlib
 
 import pytest
@@ -80,3 +81,23 @@ def test_prior_watch_defaults_to_the_same_label(monkeypatch):
     )
     out = pm._prior_watch_input({"kpi": {}}, "2026-12-11")
     assert out["morning"]["window"] == pm.opening.CUT_LABEL
+
+
+def test_late_opening_run_drops_block_and_does_not_save_snapshot(opening, tmp_path, monkeypatch):
+    """延迟超过 15 分钟的重跑不能把盘中实时快照写成 09:45 存档。"""
+
+    async def fake_wait(hour, minute):
+        return float(opening.LATE_BOARDS_SECONDS + 1)
+
+    async def fail_client(*args, **kwargs):
+        raise AssertionError("late run should not open a network client")
+
+    saved = []
+    monkeypatch.setattr(opening, "_wait_until", fake_wait)
+    monkeypatch.setattr(opening, "save_snapshot", lambda *args, **kwargs: saved.append(args))
+    monkeypatch.setattr(opening.httpx, "AsyncClient", fail_client)
+
+    result = asyncio.run(opening.fetch_opening("20261217", at=(9, 45), store=tmp_path))
+
+    assert result is None
+    assert saved == []

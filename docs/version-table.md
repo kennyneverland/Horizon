@@ -15,7 +15,7 @@
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 38,068 | `c65b3cf0` |
 | `src/processing/asia_open.py` | 20,795 | `03b600d2` |
-| `src/processing/opening.py` | 33,345 | `e8732471` |
+| `src/processing/opening.py` | 33,388 | `01402a4d` |
 | `src/processing/overnight.py` | 12,341 | `2c20ed5b` |
 | `src/processing/session.py` | 3,810 | `e79970aa` |
 | `src/processing/premarket.py` | 12,541 | `4e65d207` |

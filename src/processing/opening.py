@@ -639,6 +639,15 @@ async def fetch_opening(
     late = 0.0
     if at is not None:
         late = await _wait_until(*at)
+    # 09:45 之后才读到的池子与板块都是实时快照，不能写成 09:45 口径。
+    # 2026-12-17 11:32 手动重跑就是这样把 24/6 覆盖成 17/13，晚间又经缓存
+    # 恢复进页面；超过 15 分钟直接整段丢弃，既不落盘也不冒充 09:45。
+    if late > LATE_BOARDS_SECONDS:
+        logger.warning(
+            "Opening block read %.0fs after %s; live snapshot, block dropped",
+            late, CUT_LABEL,
+        )
+        return None
     started = datetime.now()
     async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS, follow_redirects=True) as client:
         boards_task = _get(client, THS_URL, {}, HEADERS)
@@ -661,15 +670,6 @@ async def fetch_opening(
         )
 
     boards = parse_boards(boards_resp.content) if boards_resp is not None else []
-    # A late run still counts seals correctly, but its board table is a live
-    # reading. Drop it rather than relabel it: a missing line reads as "no data",
-    # a 10:35 move under a 09:45 heading reads as a fact.
-    if late > LATE_BOARDS_SECONDS and boards:
-        logger.warning(
-            "Opening block read %.0fs after %s; board moves are a live snapshot, dropped",
-            late, CUT_LABEL,
-        )
-        boards = []
     if today is None and not boards:
         logger.warning("Opening block unavailable: no pool and no boards")
         return None
