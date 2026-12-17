@@ -6648,3 +6648,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
   3) `orchestrator._require_digest_items`：入报 0 条时打印错误并抛 RuntimeError，停止生成空报、CI 标红、发送失败通知。
 - 测试：新增 tests/test_morning_zero_1217.py 5 条；tests/test_enrichment_publication.py 空选旧断言改为「停止发布并通知失败」（行为变更依据：2026-12-17 用户确认入报 0 条需标红/告警）；全量 pytest 通过。
 - 说明：已发 12-17 页面不回改；12-18 早报按修复后口径运行，严格版观察数据供 12-18 回验。
+
+### 12-17 手动重跑早报支持跳过微信推送（已加，手动触发时可选）
+- `.github/workflows/daily-summary.yml` 的 `workflow_dispatch` 新增 `skip_push` 布尔输入，默认 false。
+- 勾选 `skip_push` 时：在 Prepare config 后把 `data/config.json` 的 `webhook.enabled` 置 false，Run Horizon 不推文字版；`Push long image` 步骤跳过，不生成/不推送长图。页面仍正常生成并部署到 GitHub Pages。
+- 新增 `tests/test_manual_run_skip_push_1217.py` 1 条；全量 pytest 通过。
