@@ -15,6 +15,12 @@ on:
     # 计数、丢掉实盘板块表，而不是把 10:35 的涨跌当成 09:45 印出去（见 opening.py）。
     - cron: '20 2 * * *'
   workflow_dispatch:      # 手动触发；外部定时器也走这条
+    inputs:
+      skip_push:
+        description: "跳过微信推送，仅生成并发布页面"
+        required: false
+        default: false
+        type: boolean
 
 # The daily run and the docs deploy both force-push to gh-pages, so they share
 # one queue: a second run waits for the first instead of overwriting its output.
@@ -131,6 +137,17 @@ jobs:
 
       - name: Prepare GitHub Actions config
         run: cp data/config.github.json data/config.json
+
+      - name: Disable WeChat push for manual run
+        if: inputs.skip_push == true
+        run: |
+          python3 - <<'PY'
+          import json
+          p = 'data/config.json'
+          d = json.load(open(p, encoding='utf-8'))
+          d.setdefault('webhook', {})['enabled'] = False
+          json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
+          PY
 
       - name: Run Horizon
         env:
@@ -256,7 +273,7 @@ jobs:
       # 长图版：必须在部署之后拍，拍的是已经上线的那一版；文字版推送在 Python 里，
       # 这一步只多发一条纯图消息，两条都落在微信里，可分别转发。
       - name: Push long image
-        if: env.SUMMARY_SKIPPED != '1'
+        if: env.SUMMARY_SKIPPED != '1' && inputs.skip_push != true
         env:
           HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
           OSS_ENDPOINT: ${{ secrets.OSS_ENDPOINT }}
