@@ -660,6 +660,9 @@ def _focus_html(
                 continue
             signal = item.get("signal") or ""
             sig = f"<div class='wl-g'>{_esc(signal)}</div>" if signal else ""
+            reason = str(item.get("reason") or "").strip()
+            if reason:
+                sig += f"<div class='wl-g'>连续入选理由：{_esc(reason)}</div>"
             # 主线只留主攻；补涨已由下方独立块承接，这里不再重复分档。
             inner = f"<ul class='wl-u'>{''.join(li for _, li in rows)}</ul>"
             badge = str(item.get("badge") or "").strip()
