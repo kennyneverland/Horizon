@@ -6638,3 +6638,13 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 核实：`data/renqi/history.jsonl` 目前只有 14 个交易日（2026-11-27 至 2026-12-16）；`stats_for` 的 d30/d365 实际都只统计了这 14 天，页面却因 `history_days >= 5` 就展示「近30日/近1年」，造成 14/14/14、9/11/11 这类短样本冒充长窗口。
 - 修复：`renqi.collect` 返回 `history_start`；新增 `renqi.window_ready(doc, days)`，按历史起始日到当天的自然日跨度判断；页面 `_renqi_html` 与 `renqi.push_lines` 改为：连续上榜历史≥5日显示，近30日需跨度≥30日，近1年需跨度≥365日；页面提示补充「历史记录不足 30 日 / 1 年时，不显示对应区间次数」。
 - 新增 `tests/test_renqi_windows_1216.py` 4 条；全量 pytest 通过。已发 12-16 页面不回改，12-17 起生效。
+
+### 12-17 早报 0 条故障：回退 tradability 加严提示词并修国内源清空（已修，12-18 起生效）
+- 现象：12-17 早报 579 条分析、5 条过线（全在中国股市），跨组去重剩 4 条，随后 domestic balance 以「国内源不得多于国外源」在 foreign=0 时把 4 条国内源逐条删到 0，入报 0；页面只剩空报提示。
+- 归因：12-15 efcd8c4 在 ANALYSIS_RULES 加严 tradability 判定后，12-16 首次早报过线从 12-15 的 52 条骤降到 6 条，12-17 再降到 5 条；tradability=0 封顶 4.0 低于所有板块阈值，五板块中四个板块全空。12-16 晚间晚报/人气榜提交与早报筛选无关。
+- 修复：
+  1) `source_cap._trim_by_domestic_balance`：foreign == 0 时停止删除国内源，避免无外盘条目时清空。
+  2) `analysis.py`：tradability 恢复 12-15 前宽口径；12-15 严格口径改为 `tradability_strict` 观察字段，只落盘不参与筛选（analysis_log / news_pool 落盘，汇总行报数量）。
+  3) `orchestrator._require_digest_items`：入报 0 条时打印错误并抛 RuntimeError，停止生成空报、CI 标红、发送失败通知。
+- 测试：新增 tests/test_morning_zero_1217.py 5 条；tests/test_enrichment_publication.py 空选旧断言改为「停止发布并通知失败」（行为变更依据：2026-12-17 用户确认入报 0 条需标红/告警）；全量 pytest 通过。
+- 说明：已发 12-17 页面不回改；12-18 早报按修复后口径运行，严格版观察数据供 12-18 回验。
