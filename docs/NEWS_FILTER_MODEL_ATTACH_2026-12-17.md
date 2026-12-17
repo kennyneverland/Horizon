@@ -84,7 +84,7 @@ Opening block: boards=True pool=True broken=True prev=True prev_from=archive tod
 
 ## 七、12-18 回验验收时怎么用
 
-1. **先看修复是否生效**：12-18 `data/analysis/20261218.jsonl` 应出现 `tradability_strict` 字段；`tradability` 分布应回到宽口径水平（对照 12-15：0=355/582、1=201、2=26、过线 52）。若 12-18 仍只有个位数过线，按 12-16/17 的严格口径排查提示词是否残留。
+1. **先看修复是否生效**：12-18 `data/analysis/20261218.jsonl` 应出现 `tradability_strict` 字段；`tradability` 分布应回到宽口径水平（对照 12-15：0=355/582、1=201、2=26、过线 52）。若 12-18 仍只有个位数过线，按 12-16/17 的严格口径排查提示词是否残留（12-17 手动重跑已验证：修复后仍只有 10 条过线，详见第九节）。
 2. **按主文档第八节三条判据验收**：① 财经要闻填充率 ≥5/8；② 交叉校验只报 G/H/T 与两端退化，不设效果阈值；③ rumor 过线占比 <5%。同时记录各板块填充率、过线数、G/H/T。
 3. **严格观察口径对照**：记录 12-18 汇总行「严格观察：tradability_strict=0 共 N 条（只落盘，不参与拦截）」，并与宽口径 `tradability=0` 的条数比较；差值就是严格口径会多拦的条目，作为后续是否恢复严格版的观察样本，不参与筛选。
 4. **国内源清空修复核对**：12-18 日志若出现 `domestic balance: trimmed ...`，确认不会再在 `foreign=0` 时把某组国内源删空；若再次入报 0 条，应看到 `_require_digest_items` 的「入报 0 条：停止生成空报」报错并触发失败通知，而不是生成空报页面。
@@ -101,3 +101,14 @@ Opening block: boards=True pool=True broken=True prev=True prev_from=archive tod
 | 12-17 修复提交 | `13bdd05`（`src/ai/prompting/analysis.py`、`src/processing/source_cap.py`、`src/orchestrator.py`、`src/processing/analysis_log.py`、`src/processing/news_pool.py`、`src/models.py`、`tests/test_morning_zero_1217.py`） |
 | 12-17 跳过推送开关 | `a856179`（`.github/workflows/daily-summary.yml`） |
 | 过程记录 | `docs/PROGRESS.md` 12-17 各节 |
+
+## 九、12-17 手动重跑记录（skip_push，11:32～12:08）
+
+- 触发：用户于 12-17 11:32 手动触发 `daily-summary`，勾选 `skip_push`；日志确认 `Disable WeChat push for manual run` 已执行，未运行 `Push long image`，页面照常部署（gh-pages 提交 `3a678b2`）。
+- 页面与数据：页面保留重跑版（9 条入报）；`data/analysis/20261217.jsonl`、`data/news_pool/2026-12-17.json`、`data/opening/20261217.json` 已按约定还原为 `c3e35f6` 上午原始快照（579 行、过线 5、09:45 开盘快照 sealed_open=24/broken_open=6）。重跑原始数据保留在 `bf5054b` 与本次运行日志中。
+- 重跑结果：分析 591 条 → 过线 10 → 跨组去重 9 → 均衡配比 9/9 → 入报 9（财经要闻 1/8、中国股市 4/10、其他科技 0/5、AI 硬件 3/5、AI 应用 1/5）。
+- 闸门与观察字段：G=539、H=4、T=73，整体落题材 92/591；`tradability` 分布 0=539、1=27、2=25；`tradability_strict` 分布 0=555、1=8、2=27、缺失 1。`tradability_strict` 已按修复后口径落盘。
+- 过线分布：财经要闻 1/204、中国股市 5/116、其他科技 0/116、AI 硬件 3/81、AI 应用 1/74。原始分加落标扣分达到阈值的共 60 条，其中 50 条被 `tradability=0` 封顶 4.0 拦掉：财经要闻 16 条中拦 15、中国股市 7 条中拦 2、其他科技 9 条中拦 9、AI 硬件 8 条中拦 5、AI 应用 20 条中拦 19。
+- 与宽口径对照：12-15 宽口径 `tradability=0` 为 355/582（61%）、过线 52 条；12-17 重跑仍为 539/591（91%）、过线 10 条。重跑数据中 535/591 条的 `tradability` 与 `tradability_strict` 同为 0，说明模型仍在用严格标准判 `tradability`，宽口径没有真正恢复。提示词里仍保留严格口径原文（虽改名为 `tradability_strict`），从现象看很可能被模型同时套用到两个字段；这是待验证的机制判断，不是已证实因果。
+- 对 12-18 验收的含义：`13bdd05` 的国内源清空修复和入报 0 条拦截已生效（本次入报 9、未触发拦截），`tradability_strict` 观察字段已生效；但过线数量仍低，12-18 验收时不能假设「宽口径已恢复」。需先处理提示词里严格口径对 `tradability` 的串扰，再按主文档第八节三条判据评估基线周。
+- 重跑时点影响：11:32 起跑，`Opening block read 6459s after 09:45; board moves ... dropped`，开盘异动实时板块表被丢弃；新闻窗口为 12-16 11:32～12-17 11:32，与 09:45 早报口径不同。故重跑只用于验证修复，不作为正式早报口径或 12-18 验收的同比基线。
