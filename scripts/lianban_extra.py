@@ -405,6 +405,7 @@ def fetch_board_flow(timeout: float = 20.0) -> Dict[str, Any]:
             "turnover": _num(raw[4]) if len(raw) > 4 else None,
             "leader": str(raw[5] or "") if len(raw) > 5 else "",
             "leader_code": str(raw[6] or "") if len(raw) > 6 else "",
+            "leader_pct": None,
             "limit_up": raw[8] if len(raw) > 8 else None,
             "tail_delta": _num(raw[9]) if len(raw) > 9 else None,
             "net_3d": _rngv(3),
@@ -2054,12 +2055,9 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
             head.append(f"<span class='bp {_pct_class(pct_txt)}'>今日涨跌幅：{pct_txt}</span>")
         leader = str(r.get("leader") or "").strip()
         if leader:
-            is_st = "ST" in leader.upper() or "退" in leader
-            label = "领涨股" if (isinstance(net, (int, float)) and net >= 0 and isinstance(r.get("pct"), (int, float)) and r.get("pct") > 0) else "涨幅居前"
-            if is_st:
-                head.append("<span class='bl'>" + label + "：—（源站领涨为 ST 股，不展示）</span>")
-            else:
-                head.append("<span class='bl'>" + label + "：" + _esc(leader) + "</span>")
+            leader_pct = r.get("leader_pct")
+            pct_txt = f" {leader_pct:+.2f}%" if isinstance(leader_pct, (int, float)) else ""
+            head.append("<span class='bl'>领涨股：" + _esc(leader) + pct_txt + "</span>")
         bits: List[str] = []
         if any(isinstance(r.get(k), (int, float)) for k in ("net_3d", "net_5d", "net_10d")):
             bits.append("3日 " + _yi(r.get("net_3d")))

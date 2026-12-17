@@ -65,6 +65,7 @@ from src.processing import (  # noqa: E402
     theme_next_day,
     theme_streak,
     ths_members,
+    ths_quotes,
     zt_pool,
 )
 from src.processing.theme_key import normalize_theme_name  # noqa: E402
@@ -3948,7 +3949,7 @@ def _board_flow_model(extra: Dict[str, Any]) -> Dict[str, Any]:
                 k: r.get(k)
                 for k in (
                     "name", "pct", "net", "net_3d", "net_5d", "net_10d",
-                    "tail_delta", "turnover", "limit_up", "leader",
+                    "tail_delta", "turnover", "limit_up", "leader", "leader_pct",
                 )
             }
 
@@ -4040,6 +4041,9 @@ def _attach_board_flow(payload: Dict[str, Any], date: str) -> None:
         bf = fetch_board_flow()
         if str(bf.get("date") or "") != date:
             raise ValueError(f"live date {bf.get('date') or '(none)'} != {date}")
+        ths_quotes.attach_leader_pct(bf)
+        if bf.get("leader_pct_error"):
+            errors.append(f"ths leader_pct: {bf['leader_pct_error']}")
         extra["board_flow"] = bf
         return
     except Exception as exc:  # noqa: BLE001
@@ -4058,12 +4062,16 @@ def _attach_board_flow(payload: Dict[str, Any], date: str) -> None:
                 "status": "closed" if now.strftime("%H:%M") >= "15:00" else "intraday",
             }
         )
+        ths_quotes.attach_leader_pct(bf)
+        if bf.get("leader_pct_error"):
+            errors.append(f"ths leader_pct: {bf['leader_pct_error']}")
         extra["board_flow"] = bf
         return
     except Exception as exc:  # noqa: BLE001
         errors.append(f"eastmoney board_flow: {exc}")
     try:
         bf = _ths_board_flow()
+        ths_quotes.attach_leader_pct(bf)
         extra["board_flow"] = bf
     except Exception as exc:  # noqa: BLE001
         errors.append(f"ths board_flow: {exc}")
@@ -7401,10 +7409,9 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
                     head.append(f"今日涨跌幅：{r['pct']:+.2f}%")
                 leader = str(r.get("leader") or "").strip()
                 if leader:
-                    is_st = "ST" in leader.upper() or "退" in leader
-                    net = r.get("net")
-                    label_l = "领涨股" if (isinstance(net, (int, float)) and net >= 0 and isinstance(r.get("pct"), (int, float)) and r.get("pct") > 0) else "涨幅居前"
-                    head.append(f"{label_l}：" + ("—（ST 股不展示）" if is_st else leader))
+                    leader_pct = r.get("leader_pct")
+                    pct_txt = f" {leader_pct:+.2f}%" if isinstance(leader_pct, (int, float)) else ""
+                    head.append(f"领涨股：{leader}{pct_txt}")
                 head.append(f"板块主力净额：{_num(r.get('net'))}亿")
                 bits = []
                 if has5:

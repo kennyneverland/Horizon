@@ -200,12 +200,16 @@ def test_missing_5d_rows_are_not_ranked():
 
 
 def test_board_flow_filters_style_concepts_and_negative_net_label():
-    """2026-12-17 审计 P1-14/P1-5：走势属性概念不上榜；负净额不写领涨、ST 领涨不展示。"""
+    """2026-12-17 审计 P1-14/P1-5：走势属性概念不上榜；负净额与 ST 领涨均保留，领涨股补涨幅。"""
     bf = {
         "source": "lianban",
         "status": "closed",
         "industry": [
-            {"name": "机械设备", "pct": -0.04, "net": -5.27, "leader": "ST新元", "net_5d": -1.0},
+            {
+                "name": "机械设备", "pct": -0.04, "net": -5.27,
+                "leader": "ST新元", "leader_code": "sz300472", "leader_pct": 19.92,
+                "net_5d": -1.0,
+            },
         ],
         "concept": [
             {"name": "昨日涨停", "pct": 1.0, "net": -3.03, "net_5d": -50.0},
@@ -221,10 +225,15 @@ def test_board_flow_filters_style_concepts_and_negative_net_label():
     assert "昨日首板" not in html.split("<div class='bfg'>", 1)[1]
     assert "已剔除走势/资金属性板块 3 个" in html
     assert "板块主力净额 -5.27亿" in html
-    assert "涨幅居前：—（源站领涨为 ST 股，不展示）" in html
+    assert "领涨股：ST新元 +19.92%" in html
+    assert "涨幅居前" not in html
+    assert "ST 股，不展示" not in html
     model = pm._board_flow_model({"board_flow": bf})
     names = [r["name"] for r in model["concept"]["in"] + model["concept"]["out"]]
     assert "机器人概念" in names and "昨日涨停" not in names
     assert "昨日涨停" in model["excluded"]
+    assert model["industry"]["out"][0]["leader"] == "ST新元"
+    assert model["industry"]["out"][0]["leader_pct"] == 19.92
     lines = pm._board_flow_lines(payload)
     assert all("昨日涨停" not in x or "已剔除" in x for x in lines)
+    assert any("领涨股：ST新元 +19.92%" in x for x in lines)
