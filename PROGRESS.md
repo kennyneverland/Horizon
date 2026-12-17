@@ -6759,3 +6759,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - 用户回复「同意你的做法」：确认 P1-8「同一只票全篇只能有一个连板值」属口径混用而非事实冲突，不强行统一。推荐位连板标注只认当日涨停池（电科网安 12-17 为「首板」）；今日人气榜保留源站「N天M板」并写明「近 N 个交易日内涨停 M 次（非连续板数），与个股当日连板数分开看」。
 - 新增 `tests/test_audit_1217_fixes.py::test_renqi_keeps_source_window_board_tag_and_definition` 锁定两口径并存；全量 pytest 通过。P1-8 关闭，记录见 `docs/ACCEPT_2026-12-17.md` 第十四节、`docs/TODO_2026-12-17.md` 第十五节。
+
+## 2026-12-18 凌晨：昨日回验改由模型写条件—结论对照句
+
+- 用户 12-17 深夜同意模型介入昨日回验，用于每日核对今日实际与昨日判断差别、持续校正模型观点输出。
+- 新增 `src/processing/prior_review.py`：代码提供昨日 signal 与今日事实（个股涨跌/涨停/连板、题材涨停家数/板块涨幅/主力净额/是否进主线），模型输出 `condition_status`/`conclusion_status`/`review`；校验数字均来自输入并拦截“条件已触发却写条件未成立”，失败回退现有文案，不动兑现统计。
+- `_prior_result` 补充 `stock_today`/`theme_today` 事实；页面“昨日推荐今日是否兑现”优先展示“今日回验：…”；结果落盘 `data/prior_review/{date}.json` 并纳入 workflow 提交。新增 `tests/test_prior_review_model.py` 8 条，全量 pytest 通过。12-18 晚报起生效。
