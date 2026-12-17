@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from src.processing import eastmoney, turnover
 import scripts.lianban_extra as le
+import scripts.post_market as pm
 
 
 def _rows(n: int = 25, last: float = 13514.17, prev: float = 14017.40):
@@ -132,6 +135,26 @@ def test_eastmoney_market_turnover_history_sums_sh_sz(monkeypatch):
         {"date": "2026-12-16", "turnover_yi": 14017.4},
         {"date": "2026-12-17", "turnover_yi": 13514.17},
     ]
+
+
+def test_save_market_history_persists_turnover_errors(tmp_path, monkeypatch):
+    monkeypatch.setattr(pm, "HISTORY_DIR", tmp_path)
+    payload = {
+        "extra": {
+            "turnover": {
+                "source": "eastmoney",
+                "date": "2026-12-18",
+                "errors": ["ths: thsdk not installed"],
+            },
+            "breadth": {"today": {"turnover_yi": 13514.17}},
+        },
+        "matrix": {"lines": [{"line": "测试线"}], "dates": []},
+    }
+    pm._save_market_history(payload, "2026-12-18")
+    rec = json.loads((tmp_path / "2026-12-18.json").read_text(encoding="utf-8"))
+    assert rec["turnover"]["source"] == "eastmoney"
+    assert rec["turnover"]["errors"] == ["ths: thsdk not installed"]
+    assert rec["breadth"]["today"]["turnover_yi"] == 13514.17
 
 
 def test_lianban_rank_wrappers_share_implementation():

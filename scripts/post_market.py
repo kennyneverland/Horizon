@@ -3527,6 +3527,9 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
         # 「涨跌比处 60 日中性区间」「下跌阶段占比创 60 日极端高位」永远无法复核。
         # 这里把 breadth 整块（含 pct_rank_60d）存进 market_history。
         "breadth": (payload.get("extra") or {}).get("breadth") or {},
+        # 成交额来源与降级原因：source/date 已在 breadth 里，errors 只在这里留档，
+        # 便于事后区分「同花顺成功」「切了东财」还是「退回连板网」以及为什么。
+        "turnover": (payload.get("extra") or {}).get("turnover") or {},
         "regulatory": regulatory,
         # 387 个概念板块的当日涨跌幅，判板块走强走弱用。
         "strength_all": strength_all,

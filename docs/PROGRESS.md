@@ -6741,3 +6741,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 口径保持「沪深两市成交额」，不含北交所；12-17 实测同花顺 13,514.17 亿、较前日 -503.23 亿，与连板网 13,514.2 亿一致；审计 13,604.19 亿为沪深京全 A 含北交所口径，已定位不混用。
 - 同步覆盖页面顶部「两市成交」与 `breadth` 的当日、20 日均值、60/250 日分位、近 5 日成交额；同花顺提供 260 日历史后，`pct_rank_250d.window` 由实际 60 天补足为真实 250 天。
 - 新增 `src/processing/turnover.py`、`eastmoney.market_turnover_history`、`tests/test_turnover_source.py` 9 条；全量 pytest 通过。12-18 晚报起生效，12-17 已发页面不回改；验收见 `docs/ACCEPT_2026-12-17.md` 第十一节、`docs/TODO_2026-12-17.md` 第十二节。
+
+
+## 2026-12-17 深夜补充：成交额降级原因写入 market_history
+
+- 按用户确认，`_save_market_history` 新增顶层 `turnover` 字段，保存 `extra.turnover` 的 `source` / `date` / `errors`；`breadth` 原有成交额字段不变，旧文件不回溯改写。
+- 新增落盘用例 1 条（`tests/test_turnover_source.py`），12-18 晚报起生效；验收见 `docs/ACCEPT_2026-12-17.md` 第十二节、`docs/TODO_2026-12-17.md` 第十三节。
