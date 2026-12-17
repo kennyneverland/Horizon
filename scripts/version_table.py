@@ -43,6 +43,7 @@ FILES = (
     "src/processing/conduction.py",
     "src/processing/theme_weight.py",
     "src/processing/eastmoney.py",
+    "src/processing/turnover.py",
     "src/processing/lianban_calendar.py",
     "src/processing/digest_rules.py",
     "src/processing/focus_ledger.py",

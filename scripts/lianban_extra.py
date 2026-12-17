@@ -26,6 +26,10 @@ from datetime import date as _date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlencode
 
+# 仓库根置顶，供 src.processing 解析（直接 `python scripts/lianban_extra.py` 时脚本目录不是仓库根）。
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.processing import turnover as turnover_source  # noqa: E402
+
 try:  # httpx 由 workflow 装上；缺失时退回 urllib，不让整篇因为一个可选块崩掉
     import httpx
 except ImportError:  # pragma: no cover - 只在依赖没装时走到
@@ -1171,21 +1175,13 @@ def parse_forecast(page: str) -> Dict[str, Any]:
 
 
 def _rank_window(values: List[float], x: float, limit: int = 250) -> Dict[str, Any]:
-    """分位 + 实际取到的窗口长度。页面行数不够时，分位照实有行算，并把实际窗口一起交代，不把 200 天写成 250 天。
-
-    抽出来是为了能单独测：当日分位高低直接影响「放量还是缩量」的结论，算错一个窗口就把整段归因带偏。
-    """
-    vals = [v for v in values if isinstance(v, (int, float))]
-    window = vals[-limit:] if limit else vals
-    return {"pct": _pct_rank(window, x), "window": len(window)}
+    """分位 + 实际取到的窗口长度；实现见 ``src.processing.turnover``。"""
+    return turnover_source.rank_window(values, x, limit=limit)
 
 
 def _pct_rank(values: List[float], x: float) -> Optional[float]:
     """Where today sits inside the window, 0-100. Higher = higher value."""
-    vals = [v for v in values if isinstance(v, (int, float))]
-    if not vals or not isinstance(x, (int, float)):
-        return None
-    return round(sum(1 for v in vals if v <= x) / len(vals) * 100, 1)
+    return turnover_source.pct_rank(values, x)
 
 
 def parse_themes(page: str) -> List[Dict[str, Any]]:
@@ -1474,6 +1470,16 @@ def collect_extra(timeout_ms: int = 60000, date: str = "") -> Dict[str, Any]:
         out["breadth"] = market_breadth()
     except Exception as exc:  # noqa: BLE001
         out["breadth_error"] = f"{type(exc).__name__}: {exc}"
+    # 成交额主源同花顺、东财兜底；两个都失败才保留连板网原值。先解析一次，
+    # 盘面页渲染失败时 breadth 仍能拿到新口径。
+    resolved_turnover = turnover_source.resolve_turnover_history(date=date)
+    if out.get("breadth"):
+        turnover_source.apply_breadth_turnover(out["breadth"], resolved_turnover)
+    out["turnover"] = {
+        "source": resolved_turnover.get("source") or "lianban",
+        "date": (resolved_turnover.get("rows") or [{}])[-1].get("date") or "",
+        "errors": resolved_turnover.get("errors") or [],
+    }
     try:
         page = render(timeout_ms)
     except Exception as exc:  # noqa: BLE001 - the page degrades, the run does not
@@ -1482,6 +1488,7 @@ def collect_extra(timeout_ms: int = 60000, date: str = "") -> Dict[str, Any]:
     strength = parse_strength(page)
     flows = parse_flows(page)
     panel = parse_panel(page)
+    turnover_source.apply_panel_turnover(panel, resolved_turnover)
     overseas = fetch_overseas(date)
     if not strength and not flows:
         out["error"] = "rendered page had neither block"

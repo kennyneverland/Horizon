@@ -38,6 +38,7 @@ POOL_URL = "https://push2ex.eastmoney.com/getTopic{topic}Pool"
 POOL_UT = "7eea3edcaed734bea9cbfc24409ed989"
 DATACENTER_URL = "https://datacenter-web.eastmoney.com/api/data/v1/get"
 CLIST_URL = "https://push2.eastmoney.com/api/qt/clist/get"
+KLINE_URL = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
 
 # 涨停池按首次封板时间排，跌停池按封单资金排，炸板池按首次封板时间排。
 _POOL_SORT = {"ZT": "fbt:asc", "DT": "fund:asc", "ZB": "fbt:asc"}
@@ -89,6 +90,49 @@ def _iso(date: str) -> str:
     if len(digits) != 8:
         return date
     return f"{digits[:4]}-{digits[4:6]}-{digits[6:]}"
+
+
+def _index_turnover(secid: str, count: int = 260, timeout: float = TIMEOUT) -> Dict[str, float]:
+    """一只指数最近 ``count`` 个交易日的成交额（亿元），按日期索引。"""
+    query = urllib.parse.urlencode(
+        {
+            "secid": secid,
+            "klt": 101,
+            "fqt": 0,
+            "beg": 0,
+            "end": "20500101",
+            "lmt": count,
+            "fields1": "f1,f2,f3,f4,f5,f6",
+            "fields2": "f51,f57",
+        }
+    )
+    doc = _get_json(f"{KLINE_URL}?{query}", timeout=timeout)
+    data = doc.get("data") or {}
+    rows: Dict[str, float] = {}
+    for line in data.get("klines") or []:
+        parts = str(line).split(",")
+        if len(parts) < 2:
+            continue
+        try:
+            amount = float(parts[1])
+        except (TypeError, ValueError):
+            continue
+        if parts[0] and amount > 0:
+            rows[parts[0]] = amount / 1e8
+    return rows
+
+
+def market_turnover_history(count: int = 260, timeout: float = TIMEOUT) -> List[Dict[str, Any]]:
+    """沪深两市成交额历史：上证指数 + 深证成指，单位亿元，不含北交所。"""
+    sh = _index_turnover("1.000001", count=count, timeout=timeout)
+    sz = _index_turnover("0.399001", count=count, timeout=timeout)
+    dates = sorted(set(sh) & set(sz))[-count:]
+    if len(dates) < 2:
+        raise ValueError(f"东财指数日线有效交易日不足 2 天（上证 {len(sh)}、深证 {len(sz)}）")
+    return [
+        {"date": d, "turnover_yi": round(sh[d] + sz[d], 2)}
+        for d in dates
+    ]
 
 
 def pool(topic: str, date: str, page_size: int = 1000) -> Dict[str, Any]:
