@@ -1,0 +1,103 @@
+# 新闻筛选评级优化 · 附件：2026-12-17 早报 0 条事件与数据存档
+
+> 归属主文档：`docs/NEWS_FILTER_MODEL.md`。本附件单独存档 2026-12-17 早报 0 条事件的时间线、当日数据快照与 12-14～12-17 对照，供 12-18 回验验收评估时直接引用；不改写主文档已有判据。
+> 数据口径：`data/analysis/<date>.jsonl` 为评分埋点逐条记录；G = 被闸门拦掉条数，H = 被拦条目中原始分 `score ≥ 8` 的条数，T = 被拦条目中落上题材（`themes` 非空）的条数。
+
+## 一、事件一句话
+
+2026-12-17 早报分析 579 条，仅 5 条过线且全部落在中国股市；跨组去重后剩 4 条，随后 `domestic balance` 在 `foreign == 0` 时把 4 条国内源逐条删到 0，入报 0 条，页面变成空报。直接触发因素是 12-15 15:37 `efcd8c4` 在早报 `ANALYSIS_RULES` 里加严 `tradability` 判定，叠加 `source_cap` 在国内源占满时的清空缺陷。
+
+## 二、时间线（北京时间）
+
+| 时间 | 事件 | 证据 |
+|---|---|---|
+| 12-15 15:37 | `efcd8c4` 加严早报 `tradability`：只有同行业/同主题、点不出具体 A 股承接的一律判 0 | `git show efcd8c4 -- src/ai/prompting/analysis.py` |
+| 12-16 早报 | 严格口径首次生效：分析 574、过线 6（1.0%），较 12-15 的 52 条骤降 | `data/analysis/20261216.jsonl` |
+| 12-17 09:03 | 12-17 早报起跑（GitHub Actions `daily-summary`） | 运行日志 01:03:20 UTC |
+| 12-17 09:08 | 抓取 600 条；美股异动筛选召回 40、过窗口 40、最终 16 | 运行日志 01:08:52 UTC |
+| 12-17 09:35 | 评分埋点完成：579 条 → 过线 5、落题材 83、tradability 拦 546（其中原分≥8 的 5 条、落题材 72 条） | 运行日志 01:35:09 UTC |
+| 12-17 09:35 | 跨组去重删 1 条剩 4 条；`domestic balance` 以 `foreign=0` 裁掉全部 4 条国内源；`Balanced digest selected 0/0 items` | 运行日志 01:35:15 UTC |
+| 12-17 09:45 | 开盘异动正常取数：`sealed_open=24`、`broken_open=6`、`auction=5`、`late=0.0s` | `data/opening/20261217.json`、运行日志 01:45:01 UTC |
+| 12-17 09:45 | 入报统计：抓取 600 / 去重后 579 / 分析后 579 / **入报 0**；生成并部署空报页面，文字版与长图照常推送 | 运行日志 01:45:01～01:47:15 UTC |
+| 12-17 11:09 | `13bdd05` 修复：`tradability` 回退宽口径、严格版改 `tradability_strict` 只落盘；`source_cap` 在 `foreign == 0` 时停止删除；入报 0 条时 `_require_digest_items` 抛错并通知失败 | `git show 13bdd05` |
+| 12-17 11:17 | `a856179` 手动触发新增 `skip_push` 开关（跳过微信推送，仅生成并发布页面） | `git show a856179` |
+
+## 三、12-14～12-17 漏斗与闸门对照
+
+| 日期 | 分析条数 | 过线 | 过线率 | G（被拦） | H（原分≥8） | T（被拦且落题材） | 整体落题材 | 口径 |
+|---|---|---|---|---|---|---|---|---|
+| 12-14 | 488 | 31 | 6.4% | 328 | 0 | 23 | 76 | 宽口径 |
+| 12-15 | 582 | 52 | 8.9% | 355 | 0 | 28 | 84 | 宽口径（15:37 才改提示词） |
+| 12-16 | 574 | 6 | 1.0% | 534 | 5 | 65 | 78 | 严格口径首日 |
+| 12-17 | 579 | 5 | 0.9% | 546 | 5 | 72 | 83 | 严格口径 + 国内源清空 |
+
+- 12-17 按板块过线/分析：财经要闻 0/204、其他科技 0/116、中国股市 5/92、AI 硬件 0/84、AI 应用 0/83。
+- 12-17 `tradability` 分布：0 共 546 条、1 共 8 条、2 共 25 条；`evidence` 中 rumor 过线 0 条。
+- 12-17 交叉校验：被拦 546 条里落题材 72 条（13%），整体 83/579（14%）。
+- 12-17 日志中 226 条 `Conduction gate dropped` 是题材传导归因剔除，不删新闻条目，与入报 0 条无关。
+
+## 四、12-17 过线的 5 条明细
+
+| 标题 | 板块 | 原始分 | 落标扣分 | 阈值 | 判定用分 | tradability | 题材 |
+|---|---|---|---|---|---|---|---|
+| 从「下一个iPhone」到「感觉像死产品」：苹果Vision Pro黯然退场 | 中国股市 | 6.2 | 0.3 | 6.0 | 6.5 | 2 | 无 |
+| 盘前必读丨美股芯片股强劲反弹；科创半导体ETF华夏增持2股 | 中国股市 | 7.0 | 0.0 | 6.0 | 7.0 | 2 | 光通信模块、半导体 |
+| 芯片股大反攻！闪迪西部数据涨超11%，原油飙升近3%金银齐跳水 | 中国股市 | 8.5 | 0.0 | 6.0 | 8.5 | 1 | 半导体 |
+| 高盛：调整汽车相关股目标价 上调福耀玻璃及敏实集团评级至「买入」 | 中国股市 | 5.7 | 0.3 | 6.0 | 6.0 | 2 | 无 |
+| 连续增持持股升至超7% 兆易创新朱一明启动10亿元增持计划 | 中国股市 | 5.7 | 0.3 | 6.0 | 6.0 | 2 | 无 |
+
+- 判定用分 = `score_gated + penalty`；落标扣分只参与排序，不参与去留判定（代码注释口径）。
+- 跨组去重保留「芯片股大反攻」，丢掉「盘前必读」；剩余 4 条随后被 `domestic balance` 全部裁掉。
+- 完整字段（含 id、url、source、evidence）见 `data/analysis/20261217.jsonl` 中 `passed=true` 的 5 行。
+
+## 五、12-17 高分被拦（H）的 5 条明细
+
+| 标题 | 板块 | 原始分 | 阈值 | tradability | 题材 |
+|---|---|---|---|---|---|
+| Apple commits US$8.5 billion to Micron's Virginia fab for first US-made LPDDR5X | AI 硬件 | 8.0 | 6.5 | 0 | 无 |
+| Micron and Apple Expand Partnership with American-made Memory | AI 硬件 | 8.0 | 6.5 | 0 | 无 |
+| Gov. Abbott looks to cement his legacy with TSMC's $22 billion Texas buildout plan | AI 硬件 | 8.0 | 6.5 | 0 | 无 |
+| 梁汝波：豆包工作日活破 1200 万，豆包工作和飞书企业客户 ARR 超过 65 亿元 | AI 应用 | 8.0 | 6.0 | 0 | 抖音概念(字节概念) |
+| Volkswagen Group approves $4B Audi plant in Georgia - WardsAuto | 其他科技 | 8.0 | 6.5 | 0 | 无 |
+
+- 这 5 条是 H 清单，不是误杀证据；12-18 回验时可按需核对其中是否有明确 A 股主体。
+
+## 六、12-17 存档文件与日志摘录
+
+- `data/analysis/20261217.jsonl`：579 行；字段为 `date`、`id`、`title`、`url`、`source`、`profile`、`score`、`score_gated`、`gated`、`penalty`、`threshold`、`passed`、`tradability`、`evidence`、`themes`。**该文件生成于修复前，不含 `tradability_strict` 字段**；12-18 起的新文件才会落该字段。
+- `data/news_pool/2026-12-17.json`：579 条候选，559 条带原文摘要；`counts` = `{analyzed: 579, pool: 579, with_excerpt: 559}`。
+- `data/opening/20261217.json`：09:45 开盘快照，`sealed_open=24`、`broken_open=6`、`auction=5`、`max_board=4`。
+- 原始存档提交：`c3e35f6`（12-17 09:45 CST，即 01:45 UTC，落盘日历/开盘快照/评分埋点与主线基线）。
+- 运行日志关键行（Actions job 日志，UTC）：
+
+```text
+评分埋点：579 条 → 20261217.jsonl（过线 5，落题材 83，其中 rumor 过线 0，tradability 拦掉 546，其中原分≥8 的 5 条、落题材的 72 条）
+交叉校验：被拦 546 条里落题材 72 条（13%），整体 83/579（14%）
+⭐️ Selected 5 items with profile filters
+profile pass-rate (kept/analysed): finance-news 0/204, tech-news 0/116, china-market 5/92, ai-hardware 0/84, ai-app 0/83
+🧹 Removed 1 topic duplicates → 4 unique items (cross-group)
+• domestic balance: trimmed 4 domestic item(s) to keep Chinese sources below foreign sources
+⚖️ Balanced digest selected 0/0 items
+Counts: 抓取 600 | 去重后 579 | 分析后 579 | 入报 0
+Opening block: boards=True pool=True broken=True prev=True prev_from=archive today_sealed_open=24 late=0.0s
+```
+
+## 七、12-18 回验验收时怎么用
+
+1. **先看修复是否生效**：12-18 `data/analysis/20261218.jsonl` 应出现 `tradability_strict` 字段；`tradability` 分布应回到宽口径水平（对照 12-15：0=355/582、1=201、2=26、过线 52）。若 12-18 仍只有个位数过线，按 12-16/17 的严格口径排查提示词是否残留。
+2. **按主文档第八节三条判据验收**：① 财经要闻填充率 ≥5/8；② 交叉校验只报 G/H/T 与两端退化，不设效果阈值；③ rumor 过线占比 <5%。同时记录各板块填充率、过线数、G/H/T。
+3. **严格观察口径对照**：记录 12-18 汇总行「严格观察：tradability_strict=0 共 N 条（只落盘，不参与拦截）」，并与宽口径 `tradability=0` 的条数比较；差值就是严格口径会多拦的条目，作为后续是否恢复严格版的观察样本，不参与筛选。
+4. **国内源清空修复核对**：12-18 日志若出现 `domestic balance: trimmed ...`，确认不会再在 `foreign=0` 时把某组国内源删空；若再次入报 0 条，应看到 `_require_digest_items` 的「入报 0 条：停止生成空报」报错并触发失败通知，而不是生成空报页面。
+5. **比较口径注意**：12-16、12-17 是严格提示词样本，12-14、12-15 是宽口径样本，12-18 是修复后宽口径首日；同比时不要跨口径直接比较过线率，应把 12-14/15 作为宽口径参照。
+6. **已发页面不回改**：12-17 页面保持空报原样，不因回验改写；修复从 12-18 起生效。
+
+## 八、关联提交与文件
+
+| 项 | 位置 |
+|---|---|
+| 主文档 | `docs/NEWS_FILTER_MODEL.md` |
+| 12-15 加严提示词 | `efcd8c4`（`src/ai/prompting/analysis.py`） |
+| 12-17 存档提交 | `c3e35f6`（`data/analysis/20261217.jsonl`、`data/opening/20261217.json` 等） |
+| 12-17 修复提交 | `13bdd05`（`src/ai/prompting/analysis.py`、`src/processing/source_cap.py`、`src/orchestrator.py`、`src/processing/analysis_log.py`、`src/processing/news_pool.py`、`src/models.py`、`tests/test_morning_zero_1217.py`） |
+| 12-17 跳过推送开关 | `a856179`（`.github/workflows/daily-summary.yml`） |
+| 过程记录 | `docs/PROGRESS.md` 12-17 各节 |
