@@ -398,3 +398,12 @@ def test_check_repeat_reasons_logs_missing_mainline_pullback(capsys):
     pm._check_repeat_reasons("2026-12-17", read)
     err = capsys.readouterr().err
     assert "主线低位补涨连续入选但未写理由：机器人概念" in err
+
+
+def test_prompt_enforces_signal_theme_and_mainline_tag_scope():
+    """P1-7/P1-17：signal 不跨题材，主线票 tag 子题材须与主线相关。"""
+    prompt = pm.SUMMARY_PROMPT
+    assert "不得跨题材套用" in prompt
+    assert "只能是本条 theme" in prompt
+    assert "子题材必须与所属主线相关" in prompt
+    assert "不写无关行业标签" in prompt
