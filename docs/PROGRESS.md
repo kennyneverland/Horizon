@@ -6785,3 +6785,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 根因：长图 430px 视口下 `.bfl` 为单列，但 `.bfc` 网格项缺 `min-width:0`，内容把列撑到约 412px，超出米白卡片右边界约 45px。
 - 修改：`scripts/lianban_extra.py` 增加 `.bfc{min-width:0}`、`.bfr .t b{flex:none}`；行内净额只显示 `±X.XX亿`，列名保留在表头「板块主力净额」，文字版 `_board_flow_lines` 仍带「板块主力净额：」。
 - 验证：用 12-17 `market_history` 真实 `board_flow` 在 430px/DPR2 复渲染，文档宽 430、所有 `.bfr .l` 无横向裁切、右侧数值列右边界 398px（卡片内容右边界）；`tests/test_board_flow_1216.py`、`tests/test_long_image_push.py` 通过。已发 12-17 长图不回改，下一期起生效。
+
+## 2026-12-18 凌晨：更正待办口径，端侧AI 映射仍为未完成事项
+
+- 用户指出 lianban 新题材「端侧AI」未完成映射；前一条“今日无待办”表述遗漏该项，现补记到 `docs/TODO_2026-12-17.md` 第二十一节。
+- 现状：`data/ths_theme_map.json` 无 `端侧AI`；同花顺 390 个概念无同名单一板块；未拍板前保持显式未映射，不硬映射。
