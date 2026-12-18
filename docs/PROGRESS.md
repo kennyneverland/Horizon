@@ -6826,3 +6826,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 按用户要求，`src/processing/ths_quotes.py` 的领涨股涨幅补全由仅同花顺改为 `ths → eastmoney → tencent` 逐级兜底；东财用 `push2.eastmoney.com/api/qt/ulist.np/get` 批量 `f12,f3`，腾讯用 `qt.gtimg.cn`。
 - 每级失败原因记 `leader_pct_fallback_errors`，全部失败才写 `leader_pct_error` 并进 `payload.errors`；`leader_pct_source` 记录实际命中来源。新增兜底/解析/全失败测试，相关测试通过。12-18 已发页面不回改，12-21 起生效。
 - 本机实测东财 `push2` 会转为 `RemoteDisconnected`；强制前两级失败后腾讯兜底匹配 86/86 代码、151/151 行。
+
+## 2026-12-18 晚补记：P1-6 观察点成交额门槛加代码硬校验
+
+- 12-18 watch 仍沿用 1.6 万亿（较今日 1.35 万亿 +18.5%，超 ±10%），仅靠提示词未生效。
+- `scripts/post_market.py` 新增 `_clamp_watch_turnover`：识别 watch 中「成交额」条件的数值，超出今日成交额 ±10% 时夹到边界（高取 0.01 万亿下界、低取 0.01 万亿上界），并同步改写 sections 与 risk 中的同一门槛，保证正文与 JSON 同源；12-18 数据复算 1.6 万亿→1.48 万亿。
+- 新增 `tests/test_watch_threshold.py` 两条（超界夹取并同步、界内不动）；全量 pytest 通过。12-18 已发页面不回改，12-21 起生效。

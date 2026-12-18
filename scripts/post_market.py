@@ -4595,6 +4595,62 @@ def _reconcile_watch(
     return out
 
 
+def _clamp_watch_turnover(
+    watch: List[Dict[str, Any]],
+    sections: List[Dict[str, Any]],
+    doc: Dict[str, Any],
+    today_turnover_yi: Any,
+) -> List[Dict[str, Any]]:
+    """P1-6 硬校验：成交额观察门槛必须落在今日值 ±10% 内，超界则夹到边界并同步正文。"""
+    try:
+        today = float(today_turnover_yi)
+    except (TypeError, ValueError):
+        return watch
+    if today <= 0:
+        return watch
+    lo, hi = today * 0.9, today * 1.1
+    for w in watch or []:
+        if not isinstance(w, dict):
+            continue
+        cond = str(w.get("if") or "")
+        if "成交额" not in cond:
+            continue
+        m = re.search(r"(\d+(?:\.\d+)?)\s*(万亿|亿)", cond)
+        if not m:
+            continue
+        raw_num = m.group(1)
+        unit = m.group(2)
+        val = float(raw_num)
+        val_yi = val * 10000 if unit == "万亿" else val
+        if lo <= val_yi <= hi:
+            continue
+        if val_yi > hi:
+            new_yi = int(hi // 100) * 100
+        else:
+            new_yi = int(-(-lo // 100) * 100)
+        if new_yi <= 0:
+            continue
+        if unit == "万亿":
+            new_num = f"{new_yi / 10000:.2f}".rstrip("0").rstrip(".")
+        else:
+            new_num = str(new_yi)
+        old_tok = m.group(0)
+        new_tok = new_num + unit
+        if old_tok == new_tok:
+            continue
+        w["if"] = cond.replace(old_tok, new_tok, 1)
+        for sec in sections or []:
+            if isinstance(sec, dict) and isinstance(sec.get("p"), str):
+                sec["p"] = sec["p"].replace(old_tok, new_tok)
+        if isinstance(doc.get("risk"), str):
+            doc["risk"] = doc["risk"].replace(old_tok, new_tok)
+        print(
+            f"watch: 成交额门槛 {old_tok} 超出今日 {today:.0f} 亿的 ±10%，已调整为 {new_tok}",
+            file=sys.stderr,
+        )
+    return watch
+
+
 def _prior_watch_from_trace(source_date: str) -> Dict[str, Any]:
     """读上一期 ai_trace 的正文（sections / risk），不从 JSON 的 watch 字段猜。"""
     if not source_date:
@@ -5322,7 +5378,7 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     }
 
 
-def _parse_read(text: str) -> Dict[str, Any]:
+def _parse_read(text: str, today_turnover_yi: Any = None) -> Dict[str, Any]:
     """Accept the JSON contract; fall back to paragraphs so a bad reply still prints.
 
     The model is told to emit bare JSON. Models sometimes wrap it in a fence or
@@ -5408,6 +5464,9 @@ def _parse_read(text: str) -> Dict[str, Any]:
                     }
                 )
             watch_points = _reconcile_watch(sections, str(doc.get("risk") or ""), watch_points)
+            watch_points = _clamp_watch_turnover(
+                watch_points, sections, doc, today_turnover_yi
+            )
             focus = {}
             raw_focus = doc.get("focus")
             if isinstance(raw_focus, dict):
@@ -5837,7 +5896,12 @@ def llm_read(
             "检查 max_tokens 与 focus/dissent 的字数上限",
             file=sys.stderr,
         )
-    read = _parse_read(str(text or ""))
+    today_turnover_yi = (
+        ((payload.get("extra") or {}).get("breadth") or {})
+        .get("today", {})
+        .get("turnover_yi")
+    )
+    read = _parse_read(str(text or ""), today_turnover_yi)
     banned = {f"《{t}》" for t in recent_titles}
     blank_reason = "empty"
     used_fallback = False
@@ -5874,7 +5938,7 @@ def llm_read(
         except Exception as exc:  # noqa: BLE001 - 重试失败就保留首次结果
             print(f"poem: 重试失败: {exc}", file=sys.stderr)
         else:
-            read2 = _parse_read(str(text2 or ""))
+            read2 = _parse_read(str(text2 or ""), today_turnover_yi)
             verdict2 = _poem_verdict(read2, banned, banned_texts)
             _note("banned-retry", read2, verdict2)
             if verdict2 == "ok":
@@ -5926,7 +5990,7 @@ def llm_read(
                 break
             try:
                 doc3 = _post(poem_body)
-                read3 = _parse_read(str(doc3["choices"][0]["message"]["content"] or ""))
+                read3 = _parse_read(str(doc3["choices"][0]["message"]["content"] or ""), today_turnover_yi)
             except Exception as exc:  # noqa: BLE001 - 失败就继续下一次，最多三次
                 print(f"poem: 第 {attempt} 次补诗请求失败: {exc}", file=sys.stderr)
                 continue
