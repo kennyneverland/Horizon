@@ -2,33 +2,33 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 443,910 | `a78ba421` |
-| `scripts/post_market_page.py` | 109,781 | `b6d10949` |
+| `scripts/post_market.py` | 445,823 | `906d94bc` |
+| `scripts/post_market_page.py` | 109,868 | `01f8ba03` |
 | `scripts/lianban_extra.py` | 102,385 | `519f1707` |
 | `scripts/renqi.py` | 15,760 | `e923fd14` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
 | `scripts/long_image.py` | 32,846 | `3db2c677` |
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
-| `src/ai/enricher.py` | 68,688 | `2ca1aa23` |
-| `src/ai/summarizer.py` | 89,329 | `41792dbb` |
+| `src/ai/enricher.py` | 70,105 | `97e59cb8` |
+| `src/ai/summarizer.py` | 90,355 | `09f6ba50` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
-| `src/processing/next_day.py` | 38,350 | `f1796885` |
+| `src/processing/next_day.py` | 42,574 | `243e6785` |
 | `src/processing/asia_open.py` | 20,795 | `03b600d2` |
 | `src/processing/opening.py` | 33,388 | `01402a4d` |
 | `src/processing/overnight.py` | 12,341 | `2c20ed5b` |
 | `src/processing/session.py` | 3,810 | `e79970aa` |
 | `src/processing/premarket.py` | 12,541 | `4e65d207` |
-| `src/processing/conduction.py` | 8,847 | `650a8374` |
+| `src/processing/conduction.py` | 9,118 | `145a56c6` |
 | `src/processing/theme_weight.py` | 10,783 | `c6bbe238` |
 | `src/processing/eastmoney.py` | 18,825 | `ac842a52` |
 | `src/processing/turnover.py` | 7,766 | `256108db` |
 | `src/processing/ths_quotes.py` | 7,339 | `bec0fc2d` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
-| `src/processing/digest_rules.py` | 24,747 | `fd5ec4d3` |
+| `src/processing/digest_rules.py` | 25,507 | `ab9f7e53` |
 | `src/processing/focus_ledger.py` | 24,201 | `e7607d2e` |
 | `src/processing/focus_history.py` | 24,196 | `0b3447df` |
-| `src/processing/price_stage.py` | 11,486 | `477ad16e` |
+| `src/processing/price_stage.py` | 17,001 | `2bb30d14` |
 | `.github/workflows/daily-summary.yml` | 19,925 | `6c6141f2` |
 | `.github/workflows/post-market.yml` | 27,718 | `8c5e6728` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
