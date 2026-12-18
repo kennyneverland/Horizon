@@ -151,6 +151,7 @@
 > 12-17 晚按用户要求做 12-18 第四态调整：共享提示词完全移除 `tradability` 规则与字段，仅 `profiles/china-market/analysis.md` 保留有限 tradability 判断（未点名公司的题材/产业链映射可判 1，完全落不到中国股市才判 0）；`GATED_PROFILES` 只保留 `china-market`，其他板块不做这项判断也不拦截；`tradability_strict` 不再要求模型产出。12-18 验收按四状态对照（12-15 前旧状态、12-15～12-17 严格状态、12-17 重跑状态、12-18 新状态），详见附件第十节。
 > 12-18 验收除数量判据外，还须并排比对四状态的新闻内容输出优劣（入选价值、漏报/误杀、噪声/误放、板块结构、可读性）；口径与记录表见 `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md` 第八节 8.1，不能只看入报条数或过线数。
 > 12-18 边界样本逐条复盘见 `docs/AUDIT_2026-12-18_news_filter_content.md`：12-18 入报 33 条中保留 21、可留 6、噪声 6；被拦 11 条均低分合理，`H=0`；中国股市 28/108 条缺 `tradability`，列为 12-21 观察项；配额驱动仍暂不上。
+> 12-18 晚用户确认后已执行两项：五类噪声写入 rubric 负面清单（不上关键词黑名单）；去重改为「同一事件最多保留 2 个不同角度」（`deduplication.py` 的 `keep_extra` + `merge_topic_duplicates`），重大政策/跨板块按同规则、默认一事件一条。配额驱动继续暂缓至 12-25 或 2027-01-02 双周复盘；`tradability` 维持仅中国股市。自 12-21 早报起生效。
 
 ## 九、边界与明确不做
 
@@ -179,7 +180,10 @@
 | `tests/test_tradability_gate.py`、`tests/test_us_movers_log.py` | 本专项测试 |
 | `docs/NEWS_FILTER_MODEL_ATTACH_2026-12-17.md` | 附件：12-17 早报 0 条事件与数据存档（供 12-18 回验验收） |
 | `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md` | 附录：12-17 第二份早报（第三态）状态、漏斗、过线与入报明细、两字段交叉及 12-18 验收用法 |
-| `docs/AUDIT_2026-12-18_news_filter_content.md` | 12-18 边界样本逐条复盘：33 条入报、11 条被拦、四状态 H/T 与 12-17 重跑 9 条；含优化建议与 12-21 续看 |
+| `docs/AUDIT_2026-12-18_news_filter_content.md` | 12-18 边界样本逐条复盘：33 条入报、11 条被拦、四状态 H/T 与 12-17 重跑 9 条；含优化建议、12-21 续看与第九节「已执行」 |
+| `src/ai/prompting/analysis.py`、`profiles/*/analysis.md` | 共享低优先句与各板块 rubric 负面清单（12-18 晚补五类噪声） |
+| `src/ai/prompting/deduplication.py`、`src/orchestrator.py::merge_topic_duplicates` | 同事件去重提示词与合并逻辑（`keep_extra` 最多保留 1 个第二角度） |
+| `tests/test_news_filter_rubric_1218.py`、`tests/test_topic_dedup.py` | 五类噪声条目与去重多角度例外测试 |
 
 ## 十一、附件
 

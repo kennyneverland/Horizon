@@ -23,6 +23,7 @@ Score these at 5 or below unless the item explicitly ties them to commercial or 
 - Open-source project launches, repository milestones, and design-system releases.
 - Vulnerability disclosures, CVE analysis, and security-research statistics.
 - Benchmark results with no supply, cost, or capacity consequence.
+- 海外公司招聘、扩编或单一人事变动，未给出产能、订单、价格或客户数据。
 
 # Reader priorities
 

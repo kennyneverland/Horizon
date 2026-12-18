@@ -1095,8 +1095,9 @@ class HorizonOrchestrator:
 
         Sends all item titles, tags, and summaries to AI in a single call.
         The highest-scored item of each duplicate group is kept as the primary.
-        Source text and community comments from duplicate items are merged into
-        the primary's source text and comments respectively.
+        A group may keep at most one additional item when the model marks it in
+        ``keep_extra`` as a genuinely different angle; all remaining duplicates
+        are merged into the primary's source text and comments.
 
         Falls back to returning items unchanged if the AI call fails.
         """
@@ -1128,6 +1129,7 @@ class HorizonOrchestrator:
                 return items
 
             duplicate_groups = result.get("duplicates", [])
+            keep_extra_raw = result.get("keep_extra", [])
         except AIProviderUnavailableError:
             raise
         except Exception as e:
@@ -1145,6 +1147,13 @@ class HorizonOrchestrator:
         # Keep valid indices only; groups that share an item describe one topic
         if not isinstance(duplicate_groups, list):
             duplicate_groups = []
+        if not isinstance(keep_extra_raw, list):
+            keep_extra_raw = []
+        keep_extra_set = {
+            idx
+            for idx in keep_extra_raw
+            if isinstance(idx, int) and not isinstance(idx, bool)
+        }
         parent = list(range(len(items)))
 
         def find(idx: int) -> int:
@@ -1177,8 +1186,23 @@ class HorizonOrchestrator:
             # Highest analysis score wins; ties keep the earlier (higher-ranked) item
             primary_idx = min(members, key=lambda idx: (-score_of(idx), idx))
             primary = items[primary_idx]
+            extra_candidates = [
+                idx
+                for idx in members
+                if idx != primary_idx and idx in keep_extra_set
+            ]
+            extra_idx = (
+                min(extra_candidates, key=lambda idx: (-score_of(idx), idx))
+                if extra_candidates
+                else None
+            )
+            if extra_idx is not None and log:
+                self.console.print(
+                    f"   [dim]dedup: keep extra [{extra_idx}] "
+                    f"{items[extra_idx].title} (different angle)[/dim]"
+                )
             for dup_idx in members:
-                if dup_idx == primary_idx:
+                if dup_idx == primary_idx or dup_idx == extra_idx:
                     continue
                 dup = items[dup_idx]
                 # Merge the duplicate's source text before the primary's community

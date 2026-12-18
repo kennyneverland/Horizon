@@ -6841,3 +6841,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 四状态对照：12-15 过线层 Oracle 8 条/OpenAI 4 条/Cloudflare 2 条/豆包 2 条重复，实际页面未存档；12-16/17 严格态 H 样本中 Apple+阿里、Micron/Apple、Samsung 扩产、Anthropic 买芯片、豆包 DAU/ARR 被拦，确认作用域过宽；12-17 重跑 9 条中 1 条券商评级噪声、3 条地产债同题；12-18 第四态最均衡但仍有 6/33 噪声。
 - 数据质量：12-18 中国股市 108 条中 28 条无 `tradability`（25.9%），其中 2 条过线；缺失按原分走，未造成误拦，闸门覆盖率 74.1%，列入 12-21 观察。
 - 建议：维持仅中国股市 `tradability`；噪声五类进 rubric 负面清单（不上关键词黑名单）；去重多角度例外先用 12-15/12-17 样本定规则；配额驱动继续暂缓，等 12-25 或 2027-01-02 双周复盘。
+
+## 2026-12-18 晚：新闻筛选两项优化落地（rubric 五类噪声 + 去重两角度例外）
+
+- 用户确认后按 12-18 复盘建议执行：五类噪声写入 rubric 负面清单（共享 `src/ai/prompting/analysis.py` + tech-news/ai-hardware/ai-app/china-market/finance-news 五个 `analysis.md`），不上关键词黑名单；新增 `tests/test_news_filter_rubric_1218.py`。
+- 去重改为「同一事件最多保留 2 个不同角度」：`src/ai/prompting/deduplication.py` 输出新增 `keep_extra`（每组至多 1 个第二角度，兼容无该字段的旧输出）；`src/orchestrator.py::merge_topic_duplicates` 保留最高分 primary + 至多 1 条不同角度，其余仍合并正文/评论；`tests/test_topic_dedup.py` 新增 3 条用例。
+- 配额驱动继续暂缓至 12-25 或 2027-01-02 双周复盘；`tradability` 维持仅中国股市保留。改动自 12-21 早报起生效，12-18 已发页面不回改。
+- 定向与全量 pytest 通过；复盘文档补「已执行」段，TODO 第二十八节标记已拍板。

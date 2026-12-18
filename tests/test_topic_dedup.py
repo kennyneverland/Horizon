@@ -140,3 +140,50 @@ def test_account_failure_stops_dedup_instead_of_continuing_pipeline(monkeypatch)
     orchestrator.config = SimpleNamespace(ai=None)
     with pytest.raises(AIProviderUnavailableError):
         asyncio.run(orchestrator.merge_topic_duplicates([make_item("one", 9), make_item("two", 8)], log=False))
+
+
+def test_keep_extra_keeps_one_second_angle_and_merges_rest(monkeypatch) -> None:
+    items = [
+        make_item("0", 9.0, content="article 0"),
+        make_item("1", 8.0, content="article 1"),
+        make_item("2", 7.0, content="article 2"),
+    ]
+    result = run_dedup(
+        monkeypatch, items, {"duplicates": [[0, 1, 2]], "keep_extra": [1]}
+    )
+
+    assert [item.id for item in result] == ["0", "1"]
+    assert "article 2" in result[0].content
+    assert "article 1" not in result[0].content
+
+
+def test_keep_extra_limits_to_one_extra_per_event(monkeypatch) -> None:
+    items = [
+        make_item(str(i), 9.0 - i, content=f"article {i}") for i in range(4)
+    ]
+    result = run_dedup(
+        monkeypatch,
+        items,
+        {"duplicates": [[0, 1, 2, 3]], "keep_extra": [2, 1]},
+    )
+
+    # 1 的分数高于 2，只能保留一个第二角度。
+    assert [item.id for item in result] == ["0", "1"]
+    assert "article 2" in result[0].content
+    assert "article 3" in result[0].content
+    assert "article 1" not in result[0].content
+
+
+def test_keep_extra_primary_index_is_ignored(monkeypatch) -> None:
+    items = [
+        make_item("0", 9.0, content="article 0"),
+        make_item("1", 8.0, content="article 1"),
+        make_item("2", 7.0, content="article 2"),
+    ]
+    result = run_dedup(
+        monkeypatch, items, {"duplicates": [[0, 1, 2]], "keep_extra": [0]}
+    )
+
+    assert [item.id for item in result] == ["0"]
+    assert "article 1" in result[0].content
+    assert "article 2" in result[0].content

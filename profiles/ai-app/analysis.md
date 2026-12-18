@@ -23,6 +23,7 @@ Score these at 5 or below unless the item explicitly ties them to commercial or 
 - Open-source project launches, repository milestones, and design-system releases.
 - Pure research papers and leaderboard results with no product or revenue consequence.
 - Consumer app reviews, prompt tips, and tutorial content.
+- 泛泛的 AI 工具/模型发布，未给出定价、付费客户、收入或成本影响；仅功能演示或版本更新按 5 分以下。
 
 # Reader priorities
 

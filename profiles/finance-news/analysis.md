@@ -36,6 +36,7 @@ Score **5 or below** regardless of how widely an item was covered, unless it sta
 - Business operations at a single consumer brand, retailer, restaurant chain or non-listed company with no read-through to a major index, a listed peer, or a technology chain.
 - Labour, HR, workplace, or lifestyle stories that do not change an earnings outlook or a sector's cost structure in a priceable way.
 - Sector operations or consolidation in an industry outside that list — a restaurant chain's traffic, a steelmaker buying a domestic peer, a cement or property developer's sales — reported without a stated effect on a major index constituent, a broad listed peer group, or one of the tracked industries.
+- 券商评级复述、单一目标价调整，未给出新的宏观/产业事实或可核对传导。
 
 These preferences shift scores within the 7-10 band. Keep the existing credibility bar: reported facts must stay distinguishable from forecasts and market chatter, and unverified rumour or stock-touting content should not score high merely because it is topical.
 

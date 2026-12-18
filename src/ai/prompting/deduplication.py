@@ -5,12 +5,13 @@ TOPIC_DEDUP_SYSTEM = """You are a news deduplication assistant. Identify groups 
 Rules:
 - Group items ONLY if they report on the identical event (same product release, same incident, same announcement)
 - Items about the same product but different events are NOT duplicates ("Gemma 4 released" vs "Gemma 4 jailbroken")
-- One digest carries exactly ONE item per event. Keep the highest-scored one and group every other item on that event with it, regardless of angle
-- Different angles are not separate events: the policy text, the market reaction, the sector read-through and the company statement are four angles of one event and belong in one group
-- Two headlines that give different totals, different players or different wording for the same transaction are the same event, not two events; group them
-- Only split when the two items describe genuinely different events, not different framings of one event
+- One digest normally carries ONE item per event. Exception: keep at most TWO items on the same event when they are genuinely different angles with distinct information value (e.g., one is the policy/announcement/fact, the other is market reaction, sector read-through, or company statement with new facts)
+- Same-angle repeats, rewrites, wire copies, headline variations, or a 3rd+ item on the same event are duplicates and must be grouped
+- When keeping a second angle, the first item in the group must be the highest-scored primary; list the second item's index in keep_extra (at most one extra index per event)
+- Only use the second-angle exception when the extra item adds facts or a transmission path the primary lacks; if in doubt, merge
+- Major policy/regulatory events follow the same rule: keep at most two distinct angles (e.g., policy text and market/financing impact), merge same-angle repeats
 - A wire story that leads with the same fact and then tacks on a second one ("bank loans for buybacks hit 600bn, and province Y issues a computing plan") is still the same event as the item on that first fact alone; group them
-- Err on the side of merging items that describe the same event"""
+- Err on the side of merging items that describe the same event when they are not clearly different angles"""
 
 TOPIC_DEDUP_USER = """The following news items have already been sorted by importance score (descending). Identify which items are duplicates of each other.
 
@@ -18,11 +19,12 @@ TOPIC_DEDUP_USER = """The following news items have already been sorted by impor
 
 Return a JSON object listing only the groups that contain duplicates (2+ items). Each group is a list of indices; the first index in each group is the primary item to keep, and it must be the highest-scored item in that group.
 
-Every item on the same event belongs in the same group. Do not keep a second item on that event out because it takes a different angle — the digest shows one item per event.
+If you keep ONE second distinct angle in a group, put its index in keep_extra (at most one extra index per group); otherwise return an empty list. Do not use keep_extra for same-angle repeats, rewrites, wire copies, or a 3rd+ item on the same event.
 
 Respond with valid JSON only:
 {{
-  "duplicates": [[<primary_idx>, <dup_idx>, ...], ...]
+  "duplicates": [[<primary_idx>, <dup_idx>, ...], ...],
+  "keep_extra": [<idx>, ...]
 }}
 
-If there are no duplicates at all, return: {{"duplicates": []}}"""
+If there are no duplicates at all, return: {{"duplicates": [], "keep_extra": []}}"""

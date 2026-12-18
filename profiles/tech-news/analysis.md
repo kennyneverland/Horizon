@@ -23,6 +23,8 @@ Score these at 5 or below unless the item explicitly ties them to commercial or 
 - Open-source project launches, repository milestones, and design-system releases.
 - Vulnerability disclosures, CVE analysis, and security-research statistics.
 - Kernel, database, and infrastructure internals.
+- 单一生育/医美/诊所类消费医疗创业公司的出售、关停或转型，未点名 A 股/港股上市主体或可核对的产业链影响。
+- 美国政治人物言论、人物八卦或国会人物稿，未给出可核对的产业或政策事实。
 
 # Reader priorities
 
