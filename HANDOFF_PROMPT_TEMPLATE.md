@@ -13,7 +13,7 @@
 ---
 
 ```text
-你要立即接手如下交接项目，开始执行项目任务，开始前，请务必完整仔细通读如下交接内容。仓库位置、文档位置与本地环境设置（新会话先照此设置；当前最新交接为 2026-12-18：`docs/HANDOFF_2026-12-18.md`、`docs/TODO_2026-12-18.md`、`docs/ACCEPT_2026-12-17.md` 第二十三节）
+你要立即接手如下交接项目，开始执行项目任务，开始前，请务必完整仔细通读如下交接内容。仓库位置、文档位置与本地环境设置（新会话先照此设置；当前最新交接为 2026-12-18：`docs/HANDOFF_2026-12-18.md`、`docs/TODO_2026-12-18.md`、`docs/TODO_2026-12-19.md`、`docs/OPEN_ITEMS.md`、`docs/ACCEPT_2026-12-17.md` 第二十三节）
 
 - 仓库根目录：{{REPO_ROOT}}（Windows；下文相对路径均相对它）
 - 文档位置：全部交接与专项文档在 docs/；本轮新增交接文档为 {{HANDOFF_FILES}}；根目录 README*.md 是上游产品文档，不是交接必读
@@ -47,7 +47,7 @@
 2. docs/NEW_ASSISTANT_BRIEF.md — 新助手接手叮嘱（六条主线 + 最新交接补充 + 完整文档清单）
 3. docs/HANDOFF_GATE.md — 主营闸门交接说明（开新上下文先读；四档口径、本地环境、踩坑、抓取与运维经验）
 4. docs/ROADMAP_AND_OPS.md — 优化路线与运维手册（核心原则、优先级总表、配套文档清单）
-5. docs/TODO_{{LATEST_DATE}}.md — 下一步验收与待办总表（时点表 + 共振/新闻评级/题材管理三专项 + 挂项 + 明确不做）
+5. docs/TODO_{{LATEST_DATE}}.md — 当日待办执行清单（12-19 见 docs/TODO_2026-12-19.md）；12-19 起的未结待验收与待办总表见 docs/OPEN_ITEMS.md
 6. docs/ACCEPT_2026-12-17.md — 最新验收唯一权威记录（第二十三节为 12-18 验收；若后续新建 ACCEPT 文件，按最新文件替换）
 7. docs/LESSONS.md — 教训与可复用规则
 8. docs/PROGRESS.md — 进度台账（为什么；只追加不重写历史）
@@ -57,6 +57,11 @@
 - docs/AUDIT_2026-12-18_evening_quality.md — 12-18 晚报第三方审计处理记录（P1/P2 待改清单）
 - docs/AUDIT_2026-12-18_news_filter_content.md — 12-18 新闻筛选边界样本逐条复盘与已执行项
 - docs/TODO_2026-12-18.md — 12-18 待办执行清单（含 5 条确认口径与 P1/P2）
+- docs/TODO_2026-12-19.md — 12-19 待验收与待办（周六；题材管理 ⑦/⑨）
+- docs/OPEN_ITEMS.md — 未结待验收与待办总表（12-19 起）
+- docs/PRIOR_REVIEW_MODEL.md — 昨日观点回验模型：口径、落盘、验收与待改项
+- docs/DATA_SIZE.md — 落盘保存内容与容量统计（2026-12-18 基线）
+- docs/API_FALLBACKS.md — 外部抓取接口降级与踩坑处理（thsdk/东财/腾讯/新浪）
 - docs/RESONANCE_MODEL.md — 共振捕捉模型：进度、待办与验收计划（含附录 A 顾问备忘）
 - docs/RESONANCE_ADVISOR_SYNTHESIS.md — 第三方顾问七轮建议整合详细原文（与附录 A 冲突以它为准）
 - docs/THEME_OPS_MODEL.md — 题材管理与优化：进度、口径与验收计划
@@ -97,7 +102,7 @@
 - 根目录 README.md、README_zh.md、README_ja.md
 
 任务要求：
-1. 先完整通读上述文档，再按 docs/TODO_{{LATEST_DATE}}.md 的「下一步」与当日时点表自主推进；优先处理最近一个未过期的硬时点。
+1. 先完整通读上述文档，再按 docs/TODO_{{LATEST_DATE}}.md 与 docs/OPEN_ITEMS.md 的时点表自主推进；优先处理最近一个未过期的硬时点（12-19 周六无早晚报，先看周末闸与题材 ⑦/⑨）。
 2. 动手前确认：今天日期、最新交接文档与提交号、git status 是否干净；记录冲突时以更晚、带提交号者为准。
 3. 约束：12-18 已发页面与落盘数据不回改，修复自 12-21 起生效；阈值不动（C_RESONANCE=0.1、C_WATCH=0.05、M_FLOOR=8、N_MAX_FOR_C=150）；观察性改造不参与决策；只追加不重写历史；不 rebase；对外文案禁内部术语（台账/分母/三类/样本/口径/验证，禁用「另有」）；事实与判断分离、报数带口径；品牌名 Kenny's Horizon 不得改；早晚报不得提及连板网信源名；lianban 配额限制不许测试；无法本地核实的（Actions 日志/推送）如实说明。
 4. 提交：代码、测试、文档分开提交，commit message 带文件；push 前 git fetch origin main + git merge origin/main --no-edit；推送后比对 git rev-parse --short HEAD 与 git ls-remote origin refs/heads/main。

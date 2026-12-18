@@ -216,3 +216,8 @@ GBK 编码 HTML 表格，90 个行业，2 页。用于把「食品饮料」「�
 - 同花顺 `ths_quotes` 为主；东财 `push2.eastmoney.com/api/qt/ulist.np/get`（`f12,f3` 批量）兜底；腾讯 `qt.gtimg.cn` 末级兜底。
 - 只补领涨股一只，不拉完整成分涨幅；逐级记录 `leader_pct_source` / `leader_pct_fallback_errors`，全部失败写 `leader_pct_error` 并进 `payload.errors`。
 
+
+## 附：接口降级与容量统计文档（2026-12-18 夜）
+
+- 接口降级与踩坑处理：`docs/API_FALLBACKS.md`（thsdk 版本号/认证、东财/腾讯/新浪兜底、板块资金流三层、落盘留痕）。
+- 落盘保存内容与容量统计：`docs/DATA_SIZE.md`（2026-12-18 基线：仓库 293.7 MB、`data/` 31.2 MB）。

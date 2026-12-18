@@ -6875,3 +6875,12 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - `docs/DATA_SOURCES.md` 补 12-18 大盘成交额与领涨股涨幅兜底源；`docs/LESSONS.md` 补第六十七条“拍板后回扫旧文档状态”；`docs/HANDOFF_GATE.md`、`docs/ROADMAP_AND_OPS.md` 顶部指向最新交接入口。
 - 版本表 `--write` / `--check` 保持一致。
 
+
+## 2026-12-18 夜（续）：补齐 12-19 与交接缺口文档
+
+- 新增 `docs/TODO_2026-12-19.md`：12-19 周六无早晚报，验收周末闸；待办为题材管理第三批 ⑨ 人工补丁登记、⑦ `theme_keywords` 接定期任务（现状：`data/theme_pool/_patches.md` 不存在、`mine_theme_terms.py` 无 `data_as_of` 且 workflows 无引用）。
+- 新增 `docs/OPEN_ITEMS.md`：汇总 12-19 至 2027-01-02/03 的待验收与待办。
+- 新增 `docs/PRIOR_REVIEW_MODEL.md`：昨日观点回验模型口径、落盘、12-18 首日 3 接受 1 拒绝与待改项。
+- 新增 `docs/DATA_SIZE.md`：2026-12-18 落盘基线（仓库 293.7 MB、`data/` 31.2 MB、9544 文件；统计含本地 `.venv`，越线单文件在 `.venv` 不在 git 跟踪范围）。
+- 新增 `docs/API_FALLBACKS.md`：thsdk 版本号/认证/接口、东财/腾讯/新浪兜底、板块资金流三层与留痕字段。
+- 同步 `HANDOFF_2026-12-18.md`、`NEW_ASSISTANT_BRIEF.md`、`HANDOFF_PROMPT_TEMPLATE.md`、`DATA_SOURCES.md`、`THEME_OPS_MODEL.md`、`TODO_2026-12-18.md` 入口与文档清单。

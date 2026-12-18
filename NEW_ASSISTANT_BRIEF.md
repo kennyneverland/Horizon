@@ -200,6 +200,11 @@
 | `docs/INCIDENT_2026-12-11_morning_cron_late.md` | 12-11 00:56 早报空跑一次并判红（事故记录） |
 | `docs/DISCUSS_2026-12-10_share_card.md` | 分享卡片：讨论结论 |
 | `docs/MONDAY_RESULT_2026-12-07.md` | 12-07 首跑验收结果 |
+| `docs/PRIOR_REVIEW_MODEL.md` | 昨日观点回验模型：口径、落盘、验收与待改项（12-18 建） |
+| `docs/DATA_SIZE.md` | 落盘保存内容与容量统计（12-18 基线） |
+| `docs/API_FALLBACKS.md` | 外部抓取接口降级与踩坑处理（thsdk/东财/腾讯/新浪） |
+| `docs/OPEN_ITEMS.md` | 未结待验收与待办总表（12-19 起） |
+| `docs/TODO_2026-12-19.md` | 12-19 待验收与待办（周六；题材 ⑦/⑨） |
 | `docs/version-table.md` | 版本表（CI 硬闸，由 `scripts/version_table.py --write` 生成，不要手改） |
 
 **第三层：历史记录（查历史用，不是现行清单）**
@@ -223,4 +228,5 @@
 - **大盘成交额**：12-18 晚报起主源同花顺、东财兜底、都失败保留连板网原值；口径沪深两市不含北交所。
 - **昨日回验**：模型回验 12-18 起生效，结果落盘 `data/prior_review/{date}.json`；12-18 为 3 条接受、1 条拒绝。
 - **已知遗留**：全量 pytest 仅 `tests/test_mcp_run_store.py::test_list_runs_returns_desc_order` 偶发失败，单独重跑通过；12-18 已发页面与落盘数据不回改，修复自 12-21 起生效。
+- **12-18 夜补文档**：新增 `docs/PRIOR_REVIEW_MODEL.md`、`docs/DATA_SIZE.md`、`docs/API_FALLBACKS.md`、`docs/OPEN_ITEMS.md`、`docs/TODO_2026-12-19.md`；12-19 待验收与待办见 `docs/TODO_2026-12-19.md`，12-19 起未结总表见 `docs/OPEN_ITEMS.md`。
 

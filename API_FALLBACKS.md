@@ -1,0 +1,87 @@
+# 外部抓取接口降级与踩坑处理
+
+> 用途：汇总同花顺、东财、腾讯、新浪、连板网等外部接口的主备顺序、失败留痕、口径变化与踩过的坑。数据源清单见 `docs/DATA_SOURCES.md`；具体历史验收见 `docs/AUDIT_2026-12-16_sector_flow_layers.md`、`docs/ACCEPT_2026-12-17.md`。
+
+## 一、通用纪律
+
+1. **逐级降级、独立留痕**：每个源独立 try/except，失败写 `errors` 或专用 `*_error` / `fallback_errors`；不因一个可选源失败阻断整份早晚报。
+2. **不用旧快照凑数**：取不到就整块不渲染或保留原值并标注来源；热榜取不到不扩容，不用旧快照。
+3. **空值就是空值**：源没有的字段写 `null`，不以 0 顶替；页面不把 null 写成 0。
+4. **口径不混算**：换源后行数、名称体系、复权口径可能变化；跨源只做逐级兜底，不把两套口径相加。
+5. **日期闸**：源返回的日期不是目标交易日就视为失败或跳过；不能拿昨天的数冒充今天。
+6. **配额源不测试性全量抓取**：lianban 每 IP 每天约 40 个题材页配额；429 是滚动限流，按 20/45/90/180 秒退避，抓取中途不切换出口 IP。
+7. **不反复重试已整段不可用的源**：东财 502/连接重置时换源比退避更有效；只有像亚太开盘这种可重试场景才重试一轮。
+
+## 二、接口总表
+
+| 场景 | 主源 | 兜底顺序 | 失败处理 | 实现 |
+|---|---|---|---|---|
+| 大盘成交额 | 同花顺 `thsdk.klines` | 东财 `push2his` 指数日线 → 保留连板网原值 | `extra.turnover.source=lianban`，`errors` 留痕 | `src/processing/turnover.py`、`scripts/lianban_extra.py` |
+| 领涨股涨幅 | 同花顺 `a_share_quotes_by_code` | 东财 `ulist.np/get` → 腾讯 `qt.gtimg.cn` | `leader_pct_source`、`leader_pct_fallback_errors`；全失败 `leader_pct_error` 进 `payload.errors`，不阻断主表 | `src/processing/ths_quotes.py` |
+| 板块资金流 | 连板网 | 东财 `clist` → 同花顺 `block_quotes` | 每层失败写 `payload.errors`；仅当日实时，非今日跳过东财/同花顺兜底 | `scripts/post_market.py`、`src/processing/eastmoney.py` |
+| 个股 60 日/K 线 | 腾讯前复权（主域名→备用入口） | 东财 `push2his`（`fqt=1`，实测后复权）→ 新浪（不复权） | 命中后两级打 warning 标明口径变化 | `src/processing/price_stage.py` |
+| 亚太开盘 | 东财 `ulist.np/get`（`f46/f60`） | 新浪 `b_NKY/b_KOSPI`；台湾 TWSE；港股新浪 `rt_hk` | 东京/首尔重试一轮；单市场失败不拖累整行；无当日开盘价不出行 | `src/processing/asia_open.py` |
+| 隔夜美股 | 新浪 `gb_*` | —（不设实时兜底，按新浪收盘） | 缺行不补；标明所属交易日 | `src/processing/overnight.py` |
+| 昨日观点回验 | 模型 | 校验失败/调用失败回退确定性文案 | `status=failed/invalid/rejected`，不阻断出报 | `src/processing/prior_review.py` |
+| 热榜 | 同花顺热榜 | 无 | 失败直接抛，取不到不扩容、不用旧快照 | `src/processing/ths_hot_list.py` |
+| 人气榜 | 同花顺+东财两源自建 | 不依赖连板网 | 取不到少一块，不挡整份 | `scripts/post_market.py` `collect_renqi` |
+| 诗句 | 模型选诗 | 撞库 3 次失败用本地备选库 | `data/poems_fallback.json` | `scripts/post_market.py` |
+
+## 三、同花顺 thsdk（反复踩坑）
+
+### 3.1 版本号陷阱
+
+- 本地 `thsdk.__version__` 报 **3.0.0**，但公共 PyPI 最新包版本是 **2.0.3**；`2.0.3` 包内 `__version__` 就是 `3.0.0`，两者是同一份代码。
+- 判断装了什么版本，看 `importlib.metadata.version("thsdk")` 或 `site-packages/thsdk-<ver>.dist-info`，不要看 `__version__`。
+- 已核实 2.0.3 包含 `auth()`、`industry_block_quotes`、`concept_block_quotes`，字段名与 `_rows` 一致；CI 安装 2.0.3 可用，无需锁 3.0.0。
+
+### 3.2 认证与 API 形态
+
+- `thsdk.auth()` **无参即成功**，按“显式凭据→环境变量→已有会话→临时账户”落到临时账户，不需要扫码，也不需要本机同花顺客户端。
+- 当前是模块级函数式 API（`thsdk.resolve_block`、`block_constituents`、`klines` 等），**没有** `THS` 类；旧文档里 `with THS() as ths` 不适用。
+- `post-market.yml` 安装 `thsdk` 失败只打 warning，后果是第二层同花顺兜底不可用，不影响东财兜底。
+
+### 3.3 取数注意
+
+- 指数代码必须带市场前缀：上证 `USHI1A0001`、深证成指 `USZI399001`；`klines` 的 `turnover` 单位为元。
+- `industry_block_quotes(limit=500)` / `concept_block_quotes(limit=500)` 只有当日主力净额、成交额、涨幅等当日字段；`net_3d/net_5d/net_10d/tail_delta/limit_up/leader` 为 `null`。`date != 今日` 时跳过，不拿实时数据补历史。
+- 概念规模/成分只用 `resolve_block(name=...)` 精确匹配板块 ID 后取，不用模糊包含；近名不等于同一板块。
+
+## 四、东方财富
+
+- **稳定用法**：`push2his` 指数/个股日线（`f57` 成交额；`fqt=1` 实测为后复权，不是前复权）；`ulist.np/get` 批量行情（领涨股涨幅 `f12,f3`，每批 50 个）。
+- **易失败用法**：`clist` 板块资金流翻页（`pz=100`，最多 6 页）会遇到 502、连接重置；整段不可用时不要对它反复重试，直接降到下一层。
+- **亚太**：`ulist.np/get` 取 `f46` 开盘、`f60` 昨收、`f86` 时间戳；实测会 302 到 `push2delay`，代码用 `follow_redirects=True` 跟随；失败重试一轮后走新浪。
+- **日期闸**：东财休市日也可能带当前时间戳返回上一交易日行情；必须用 `session_days`（新浪报价日期）和 `f86` 双重校验，不能只看时间戳。
+
+## 五、腾讯与新浪
+
+- **腾讯 K 线**：`web.ifzq.gtimg.cn/appstock/app/fqkline/get` 前复权；主域名 501 时先走腾讯备用入口（`TENCENT_KLINE_PROXY`），仍失败才退东财/新浪。
+- **腾讯领涨股涨幅**：`qt.gtimg.cn` 末级兜底，只补领涨股一只，不拉完整成分涨幅。
+- **新浪 K 线**：不复权，作为最后兜底；命中时 logger 打 `fell back to SINA (unadjusted)`，事后可追溯哪只票换了口径。
+- **新浪美股/亚太**：`hq.sinajs.cn` 需 `Referer: https://finance.sina.com.cn`；TWSE 不能带新浪 Referer（会返回空 body）。
+
+## 六、板块资金流三层口径
+
+| 层 | 源 | 字段 | 备注 |
+|---|---|---|---|
+| 第一层 | 连板网 `/live/wb.json` + `wbrng.json` | 当日 + 近 3/5/10 日、尾盘 Δ、涨停数、领涨股、成交额 | 日期不符不用；每 IP 配额受限 |
+| 第二层 | 东财 `clist` | 当日 + 3/5/10 日；无 `tail_delta/limit_up/turnover` | `fallback_level=1` |
+| 第三层 | 同花顺 `thsdk` | 仅当日 `net`、`turnover`、`pct`；多日字段全 `null` | `fallback_level=2`；`source=ths` 不能写“连续 N 日” |
+
+- 页面来源映射：`lianban→第三方信源`、`eastmoney→东财`、`ths→同花顺`；`status` 为 `closed`（15:00 后）或 `intraday`。
+- 每层成功即停；三层都失败才不渲染该块，失败逐层写 `payload.errors`。
+
+## 七、落盘留痕字段
+
+- 成交额：`extra.turnover = {source, date, errors}`；`extra.breadth.today.turnover_source`、`turnover_scope`。
+- 领涨股：`board_flow.leader_pct_source`（`ths` / `eastmoney` / `tencent`，可能用 `+` 拼接）、`leader_pct_matched`、`leader_pct_requested`、`leader_pct_fallback_errors`、`leader_pct_error`。
+- 板块资金：`board_flow.source`、`fallback_level`、`status`、`as_of`、`missing_fields`。
+- 回验：`data/prior_review/{date}.json` 的 `status`、`rejected`、`errors`。
+
+## 八、验收关注点
+
+- 12-21 晚报：若同花顺领涨股涨幅失败，确认 `leader_pct_source=eastmoney/tencent`、`leader_pct_fallback_errors` 有值、页面涨幅恢复且不阻断主表。
+- 12-21 晚报：大盘成交额若同花顺失败，看 `extra.turnover.source` 是否为 `eastmoney`；两级都失败应为 `lianban` 且有 `errors`。
+- 12-21 早报：亚太开盘若东财失败，看新浪/TWSE 是否补上；休市行是否标“休市”而不是缺行。
+- 任何时候：`null` 不写成 0；`source=ths` 不写“连续 N 日”；不同来源的板块名不混用。
