@@ -150,6 +150,7 @@
 > 12-17 手动重跑（skip_push）结果：分析 591、过线 10、入报 9；`tradability_strict` 已落盘，但 `tradability=0` 仍 539/591，宽口径未恢复；页面保留重跑版，`data/analysis`、`news_pool`、`opening` 已还原为 `c3e35f6` 上午原始快照。详见附件第九节；第三态完整数据见独立附录 `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md`。
 > 12-17 晚按用户要求做 12-18 第四态调整：共享提示词完全移除 `tradability` 规则与字段，仅 `profiles/china-market/analysis.md` 保留有限 tradability 判断（未点名公司的题材/产业链映射可判 1，完全落不到中国股市才判 0）；`GATED_PROFILES` 只保留 `china-market`，其他板块不做这项判断也不拦截；`tradability_strict` 不再要求模型产出。12-18 验收按四状态对照（12-15 前旧状态、12-15～12-17 严格状态、12-17 重跑状态、12-18 新状态），详见附件第十节。
 > 12-18 验收除数量判据外，还须并排比对四状态的新闻内容输出优劣（入选价值、漏报/误杀、噪声/误放、板块结构、可读性）；口径与记录表见 `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md` 第八节 8.1，不能只看入报条数或过线数。
+> 12-18 边界样本逐条复盘见 `docs/AUDIT_2026-12-18_news_filter_content.md`：12-18 入报 33 条中保留 21、可留 6、噪声 6；被拦 11 条均低分合理，`H=0`；中国股市 28/108 条缺 `tradability`，列为 12-21 观察项；配额驱动仍暂不上。
 
 ## 九、边界与明确不做
 
@@ -178,6 +179,7 @@
 | `tests/test_tradability_gate.py`、`tests/test_us_movers_log.py` | 本专项测试 |
 | `docs/NEWS_FILTER_MODEL_ATTACH_2026-12-17.md` | 附件：12-17 早报 0 条事件与数据存档（供 12-18 回验验收） |
 | `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md` | 附录：12-17 第二份早报（第三态）状态、漏斗、过线与入报明细、两字段交叉及 12-18 验收用法 |
+| `docs/AUDIT_2026-12-18_news_filter_content.md` | 12-18 边界样本逐条复盘：33 条入报、11 条被拦、四状态 H/T 与 12-17 重跑 9 条；含优化建议与 12-21 续看 |
 
 ## 十一、附件
 
