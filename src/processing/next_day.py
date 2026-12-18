@@ -796,6 +796,11 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             signal = _cell(row.get("signal") or "")
             early = _cell(row.get("early") or "")
             named = set(row.get("early_names") or [])
+            # 重点观察的 signal 主语也已经在这一行点过名，同样不再进「另可关注」。
+            sig_key = re.sub(r"\s+", "", signal)
+            named.update(
+                n for n in names if n and re.sub(r"\s+", "", str(n)) in sig_key
+            )
             # 回执已经点过名的票不再重复；剩下的才进「另可关注」。
             others = "、".join(
                 cell
