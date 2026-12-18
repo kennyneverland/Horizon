@@ -120,3 +120,20 @@
 - 12-16/12-17 上午：`data/analysis/20261216.jsonl`、`data/analysis/20261217.jsonl`。
 - 12-17 第三态重跑：`bf5054b`（`data/analysis/20261217.jsonl`、`data/news_pool/2026-12-17.json`、`data/morning_history/2026-12-17.json`）。
 - 12-15：`data/analysis/20261215.jsonl`（实际入报未存档）。
+
+## 九、已执行（2026-12-18 晚，用户确认后）
+
+用户回复「同意」，按第六节建议落地以下四项：
+
+1. **五类噪声写入 rubric 负面清单（不上关键词黑名单）**：
+   - 共享低优先句 `src/ai/prompting/analysis.py`：补生活/人物/娱乐/消费医疗创业、海外公司招聘扩编/单一人事变动、泛泛的 AI 工具/模型发布、香港本地养老金/收费/零售、券商评级复述/单一目标价调整。
+   - `profiles/tech-news/analysis.md`：补单一生育/医美/诊所类消费医疗创业公司、美国政治人物言论；`profiles/ai-hardware/analysis.md` 补海外公司招聘扩编；`profiles/ai-app/analysis.md` 补泛泛 AI 工具/模型发布；`profiles/china-market/analysis.md` 补香港本地养老金/收费/零售，券商评级复述仅在附带新基本面事实或可核对传导时保留；`profiles/finance-news/analysis.md` 补券商评级复述。
+   - 新增 `tests/test_news_filter_rubric_1218.py` 锁定上述条目，并断言共享规则不含 `tradability`。
+2. **去重改「同一事件最多保留 2 个不同角度」**：
+   - `src/ai/prompting/deduplication.py` 提示词改为：默认一事件一条；确属不同角度（事实/政策原文 vs 市场反应、板块传导、含新事实的公司表态）时最多保留两条，模型在 `keep_extra` 标记第二角度索引，每组至多 1 个；同角度重复、改写、通稿、第 3 条及以后仍合并；重大政策/监管事件同规则；输出兼容旧格式 `{"duplicates": [[...]]}`，无 `keep_extra` 时行为不变。
+   - `src/orchestrator.py::merge_topic_duplicates` 解析 `keep_extra`：每组保留最高分 primary + 最多 1 条不同角度（分数高者优先），其余重复仍合并正文与评论；第二角度不合并正文，日志打印 `dedup: keep extra [idx] title (different angle)`。
+   - `tests/test_topic_dedup.py` 新增 3 条：3 条组保留前 2、多条 `keep_extra` 只取 1 条、primary 索引出现在 `keep_extra` 时忽略。
+3. **配额驱动继续暂缓**：不执行，等 12-25 或 2027-01-02 双周复盘。
+4. **`tradability` 维持仅中国股市保留**：不改代码。
+
+口径：改动自 12-21 早报起生效，12-18 已发页面与落盘数据不回改。相关定向测试与全量 pytest 通过。
