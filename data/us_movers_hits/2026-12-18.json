@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-18",
+  "window_hours": 24,
+  "max_per_query": 2,
+  "queries": {
+    "Credo Technology": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Astera Labs": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "ARM": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Robinhood Markets": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "NVIDIA": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Advanced Micro Devices": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Monolithic Power Systems": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Seagate Technology": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    }
+  },
+  "totals": {
+    "recalled": 40,
+    "in_window": 40,
+    "kept": 16
+  }
+}

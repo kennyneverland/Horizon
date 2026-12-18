@@ -1,0 +1,797 @@
+{
+ "date": "2026-12-18",
+ "counts": {
+  "analyzed": 588,
+  "reported": 33,
+  "themed": 26,
+  "stocks": 159
+ },
+ "items": [
+  {
+   "id": "google_news:article:00985d0831ab1955",
+   "title": "欧洲央行年内第三次加息25个基点 - 新浪财经",
+   "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBLSTBWenBWTXR2cnktWXgwMTFJLWpweXQ2eWtNV080QTdlbnlqaWdpQzI0bG1ZS3ZCWVJGQ2hVcmVneEtlSXNqdjRXRVNudllpU2VESUxIN016QVZIamFsMDhWcUxDWDBSVDdycWdYSG5NSXlPUTRpbEJVWlA?oc=5",
+   "source": "google_news/新浪财经",
+   "profile": "finance-news",
+   "score": 9.0,
+   "themes": [
+    {
+     "name": "银行",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "交通银行(601328)（近 10 日走弱）",
+      "工商银行(601398)（近 10 日走弱）",
+      "中国银行(601988)（近 10 日走弱）",
+      "建设银行(601939)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telegram:zaihuapd:45844",
+   "title": "欧盟委员会因成瘾性对 TikTok 处以 19.1 亿欧元罚款，TikTok 强烈反对并将上诉",
+   "url": "https://digital-strategy.ec.europa.eu/en/news/commission-fines-tiktok-eur191-billion-breaching-digital-services-act?hl=zh-CN",
+   "source": "telegram",
+   "profile": "ai-app",
+   "score": 9.0,
+   "themes": []
+  },
+  {
+   "id": "rss:www.digitimes.com_rss_daily.xml:1efaf56cb9e115c7",
+   "title": "Micron's record quarter rides on memory prices as consumer demand softens",
+   "url": "https://www.digitimes.com/news/a20261218VL200/micron-demand-nand-dram-shipments.html",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "存储芯片",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "好上好(001298)",
+      "通富微电(002156)",
+      "中微公司(688012)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "高带宽内存",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "拓荆科技(688072)",
+      "北方华创(002371)",
+      "晶方科技(603005)（近 10 日走弱）",
+      "香农芯创(300475)（近 10 日走弱）",
+      "精智达(688627)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "消费电子",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:www.semiconductor-digest.com_feed_:b9e187176fbcb74b",
+   "title": "Micron Announces $25 Billion Advanced HBM Packaging Facility in New York",
+   "url": "https://www.semiconductor-digest.com/micron-announces-25-billion-advanced-hbm-packaging-facility-in-new-york/?utm_source=rss&utm_medium=rss&utm_campaign=micron-announces-25-billion-advanced-hbm-packaging-facility-in-new-york",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "先进封装",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "盛合晶微（近 10 日走弱）",
+      "长信科技(300088)",
+      "通富微电(002156)",
+      "长电科技(600584)（近 10 日走弱）",
+      "华海诚科(688535)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "高带宽内存",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "拓荆科技(688072)",
+      "晶方科技(603005)（近 10 日走弱）",
+      "中微公司(688012)（近 10 日走弱）",
+      "华海诚科(688535)（近 10 日走弱）",
+      "精智达(688627)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "存储芯片",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "大普微(301666)",
+      "好上好(001298)",
+      "帝科股份(300842)（近 10 日走弱）",
+      "华天科技(002185)（近 10 日走弱）",
+      "江波龙(301308)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_cls_telegraph:139cd8575526e7b4",
+   "title": "工信部等九部门印发《国家人形机器人产业标准体系建设指南（2026版）》",
+   "url": "https://www.cls.cn/detail/2565610",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "机器人",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "景业智能(688290)",
+      "迈赫股份(301199)",
+      "江苏北人(688218)",
+      "信捷电气(603416)",
+      "博实股份(002698)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:337ec6a489702829",
+   "title": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
+   "url": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "数据中心",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "长荣股份(300195)",
+      "日海智能(002313)",
+      "众业达(002441)",
+      "朗科科技(300042)（近 10 日走弱）",
+      "恒铭达(002947)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "配电设备",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "三友联众(300932)",
+      "众智科技(301361)",
+      "万控智造(603070)",
+      "聚星科技(920111)",
+      "新宏泰(603016)"
+     ]
+    },
+    {
+     "name": "芯片概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "奥普光电(002338)（近 10 日走弱）",
+      "华东重机(002685)（近 10 日走弱）",
+      "高新发展(000628)（近 10 日走弱）",
+      "上海新阳(300236)（近 10 日走弱）",
+      "沪电股份(002463)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.digitimes.com_rss_daily.xml:22e30a1cac4fb9c8",
+   "title": "AI data centers draw HDD capacity as prices rise for 7th straight quarter",
+   "url": "https://www.digitimes.com/news/a20261217PD200/hdd-data-capacity-demand-market.html",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "数据中心",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "长荣股份(300195)",
+      "众业达(002441)",
+      "朗科科技(300042)（近 10 日走弱）",
+      "恒铭达(002947)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.semiconductor-digest.com_feed_:ae99371c3fa68d81",
+   "title": "STMicroelectronics Expands Optical Interconnect Manufacturing with InP Laser Technology",
+   "url": "https://www.semiconductor-digest.com/stmicroelectronics-expands-optical-interconnect-manufacturing-with-inp-laser-technology/?utm_source=rss&utm_medium=rss&utm_campaign=stmicroelectronics-expands-optical-interconnect-manufacturing-with-inp-laser-technology",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "光通信模块",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "美格智能(002881)",
+      "泰晶科技(603738)",
+      "方正科技(600601)（近 10 日走弱）",
+      "联特科技(301205)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:feeds.bloomberg.com_markets_news.rss:04832828bc5f584c",
+   "title": "Japan’s Inflation Picks Up on Electricity Costs Ahead of BOJ",
+   "url": "https://www.bloomberg.com/news/articles/2026-12-17/japan-s-inflation-picks-up-on-electricity-costs-ahead-of-boj",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "公用事业",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "迪森股份(300335)",
+      "胜利股份(000407)",
+      "能辉科技(301046)",
+      "淮河能源(600575)",
+      "节能风电(601016)"
+     ]
+    },
+    {
+     "name": "燃气",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:feeds.bloomberg.com_technology_news.rss:bd4abb84cab31489",
+   "title": "Fertility Startup Kindbody Divesting Clinics, Pivoting Business",
+   "url": "https://www.bloomberg.com/news/articles/2026-12-17/fertility-startup-kindbody-divesting-clinics-pivoting-business",
+   "source": "rss",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:4f4941152d5bb26e",
+   "title": "Congress found a guy they’re madder at than Jensen Huang",
+   "url": "https://www.theverge.com/policy/1058656/commerce-secretary-howard-lutnick-senate-hearing",
+   "source": "rss",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "英伟达概念",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:1ce8526f9b17074c",
+   "title": "FDA approves Novo's next-generation obesity injection, Glemway",
+   "url": "https://www.cnbc.com/2026/12/17/fda-approves-novos-next-generation-obesity-injection-glemway.html",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:423099555c125a35",
+   "title": "Interest rates held at 4% in knife-edge vote but February rise possible",
+   "url": "https://www.bbc.co.uk/news/articles/c6ly7lr2zzr1o?at_medium=RSS&at_campaign=rss",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "家居用品",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_yicai_news:ee8e417443886ed2",
+   "title": "盘前必读丨美股大涨纳指劲升4.14%；宁德时代注销超12万份股票期权",
+   "url": "https://www.yicai.com/news/103496076.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "存储芯片",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "雅创电子(301099)",
+      "上海贝岭(600171)",
+      "思科瑞(688053)",
+      "澜起科技(688008)",
+      "深圳华强(000062)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "英伟达概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "胜宏科技(300476)",
+      "中电港(001287)（近 10 日走弱）",
+      "浪潮信息(000977)（近 10 日走弱）",
+      "超图软件(300036)（近 10 日走弱）",
+      "景旺电子(603228)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "数据中心",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "顺钠股份(000533)",
+      "日海智能(002313)",
+      "顺络电子(002138)",
+      "梦网科技(002123)（近 10 日走弱）",
+      "安诺其(300067)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.ft.com_chinese-economy?format=rss:9c57bb0f706005d5",
+   "title": "China signals extension of US trade war truce",
+   "url": "https://www.ft.com/content/3c0ab26b-4e82-4f1a-ac42-af2f9279d9ea?syn-25a6b1a6=1",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "电池",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "五矿新能(688779)",
+      "湖南裕能(301358)",
+      "滨海能源(000695)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:39297aeb78db0cb9",
+   "title": "Tencent launches Hy Image 3.5 with 2K image generation at $0.03 per image",
+   "url": "https://technode.com/2026/12/17/tencent-launches-hy-image-3-5-with-2k-image-generation-at-0-03-per-image/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "AIGC概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "焦点科技(002315)",
+      "汉仪股份(301270)",
+      "三人行(605168)（近 10 日走弱）",
+      "垒知集团(002398)（近 10 日走弱）",
+      "利欧股份(002131)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "AI智能体",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "创意信息(300366)（近 10 日走弱）",
+      "美格智能(002881)",
+      "焦点科技(002315)",
+      "视觉中国(000681)",
+      "利欧股份(002131)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "腾讯云",
+     "direction": "positive",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:a1142d87ec361aff",
+   "title": "DeepSeek invests in embodied AI startup Grid Robotics",
+   "url": "https://technode.com/2026/12/17/deepseek-invests-in-embodied-ai-startup-grid-robotics/",
+   "source": "rss",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "机器人",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "景业智能(688290)",
+      "迈赫股份(301199)",
+      "江苏北人(688218)",
+      "信捷电气(603416)",
+      "博实股份(002698)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telegram:zaihuapd:45833",
+   "title": "🍎 苹果缩减 Vision Pro 销售，美国 99% 门店无法网购自提",
+   "url": "https://www.bloomberg.com/news/articles/2026-12-16/apple-vision-pro-headset-out-of-stock-at-99-of-apple-stores-for-online-pickup",
+   "source": "telegram",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "telegram:zaihuapd:45834",
+   "title": "美参议院通过法案拟禁中国汽车输美至 2042 年，外交部回应",
+   "url": "https://m.thepaper.cn/newsDetail_forward_34721527?hl=zh-CN",
+   "source": "telegram",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "汽车",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    },
+    {
+     "name": "通信",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:c82c265aa9aa342d",
+   "title": "Varcoe: CoolIT expects to double workforce, adding more than 800 jobs next year, amid AI boom - Calgary Herald",
+   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPWG9xZVI1eXoxS0h1UmlUTW5ScDYtN0tZWGZKOEg3NTlxdnM2NG54Vl9pNFNQZmR2U1BnSFRvNXg3R1ZOOEFBRHRPdG00Rkp3UlFueWMxNEdUdV9fc2xYZVpDbldrTGd4dFFkNmxWQ3VPQnJCeUtFejI4LWFlb3pVRE43ZnNSRnVnVVNXeE5GbzgwaU1JZG9ENjRSM0M?oc=5",
+   "source": "google_news/Calgary Herald",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "液冷服务器",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "中兴通讯(000063)",
+      "依米康(300249)",
+      "南方泵业(300145)",
+      "中富电路(300814)（近 10 日走弱）",
+      "中石科技(300684)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:fa4f02f578d66bec",
+   "title": "Google doubles Gemini API rates as AI-assisted coding costs surge - Mashable",
+   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNLTNsSGV4TFJfQXNWanZ6QThTYlBmOHlwbFRzSmpGYW1mT182WWljekhjRWp1LVp5QV9wZ2pFUXBUMG5ub1NOLWlreDI4YnVXckFVbW1RZDBzdWVPVm5PenYzeGtZZ09sLVdONnVsMHVWckN2U1JPaDN2OVhESUxWNUd2RnE4MVI3VjFybkJOakoxV2lYeVE?oc=5",
+   "source": "google_news/Mashable",
+   "profile": "ai-app",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "google_news:article:621d53314c286802",
+   "title": "Alibaba's AI Model Services Annualized Revenue Tops CNY 30 Billion, Hitting Target Three Months Early - BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5kaFZvVGVEcFI5MzlQQ0oyRE14Zk1WOFN1eUNBY1BXM2FicFNxUkNrODZtTGtScmZvc0FzLVdBaXhtWUZZMjdnSW53NTYtX2pkZ2ZyUWUxUktNSW5lR0JJQ1BFcTZmdWxjb09SZTI1U3RzeTF5OGc?oc=5",
+   "source": "google_news/BigGo Finance",
+   "profile": "ai-app",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "阿里概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "蜂助手(301382)（近 10 日走弱）",
+      "数据港(603881)（近 10 日走弱）",
+      "城地香江(603887)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "算力概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "中兴通讯(000063)",
+      "厦门信达(000701)",
+      "新易盛(300502)",
+      "长信科技(300088)",
+      "农尚环境(300536)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "数据中心",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "安科瑞(300286)",
+      "科泰电源(300153)",
+      "北京科锐(002350)",
+      "美利云(000815)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:1dfe481c01b65bda",
+   "title": "美国工厂产出首次收缩，PMI 跌至九个月低点|标普|PMI|GDP|工厂产出_新浪新闻 - 手机新浪网",
+   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5VbXNTMHVQeG02cmQxVTFGcGxKMEh1RlU0WXRSUnhHbUZaV2hyY3VZaUtOdDljdERWMXRFS3B1WXpSMkpoN0NfQ1QxQS1fbk9Sd3hTZFZMc3I4MHp3bEE0Zy1zYw?oc=5",
+   "source": "google_news/手机新浪网",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "工业母机",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:a6da2e241fc634dd",
+   "title": "Morgan Stanley Bearish on China's Property Market: New Home Sales Value Seen Falling Another 26% in 2027, With Starts and Investment Also Plunging 30% - BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE43V1o3V2ZLa2ZWVkVkTWswN253aU83NXVqNXNhYXRxdnRkVzlnejBKYzduZG5MZXZQM0p4YnhkTGhsZTZPdkVGTm5zdmF3ME9xOHUwOVBsQXhadzNCYmtJUzFYVE5ZeGtUWTNPelNybUY4bFQzZWc?oc=5",
+   "source": "google_news/BigGo Finance",
+   "profile": "china-market",
+   "score": 6.6,
+   "themes": [
+    {
+     "name": "房地产开发",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    },
+    {
+     "name": "房屋建设",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:techcrunch.com_category_artificial-intelligence_feed_:74aae614aadca34a",
+   "title": "Lovable now lets you vibe-code native iOS and Android apps",
+   "url": "https://techcrunch.com/2026/12/17/lovable-now-lets-you-vibe-code-native-ios-and-android-apps/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "google_news:article:20510e5a1018b237",
+   "title": "IDC: China to hold 41% of global semiconductor capacity by 2030 as South Korea's share falls - Tech Wire Asia",
+   "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQZU1VYWE2WGcyZDVLTE9KSExGc05nR2NxSl8yYUxyYTFkNEVTR2hwU0RWX0lDMkNjLWFWc3dtZ0UyN3otTTctNDltUUhBeDNVTGN3akJ1SnRLaGxIQjNkS2FHSHY2M1h5ZWxkTXVscFB4MG5ZQVVqWXZiOWg1MkhtZ3BJekg?oc=5",
+   "source": "google_news/Tech Wire Asia",
+   "profile": "china-market",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "集成电路制造",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "盛合晶微(688820)（近 10 日走弱）",
+      "晶合集成(688249)（近 10 日走弱）",
+      "中芯国际(688981)（近 10 日走弱）",
+      "华虹宏力(688347)（近 10 日走弱）",
+      "粤芯半导(301660)（10 日数据不足）"
+     ]
+    },
+    {
+     "name": "半导体设备",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "屹唐股份(688729)",
+      "晶升股份(688478)",
+      "金海通(603061)",
+      "联动科技(301369)",
+      "盛美上海(688082)"
+     ]
+    },
+    {
+     "name": "半导体材料",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "沪硅产业(688126)",
+      "创达新材(920012)",
+      "恒坤新材(688727)（近 10 日走弱）",
+      "凯德石英(920179)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:ade17064e8626762",
+   "title": "China’s Valin Wire Jumps by Limit After Unveiling Plan to Build Flexible PCB Plant, Buy PCB Maker - Yicai Global",
+   "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQVmVjbGx1VFFjdGgyZ1o3OEkyWHpvbWpWZUl0X3puLS1kTmRUNDBUN0J6akNPNUM1eFRFRDdOT1oxMEUwOHNQdFlkamFXUG9RcWJiTjEwTDMtRzZUTWw1NkVYVHVvbGMteXRPZHcwa1RjYzZGcm5NSnRCanJOUFVVSzFXdDA0aTM3cW1UOUhTUkJ1eUxDX0NiUUZPaTJLZ2VLYldGWTdMekFncFFNZlhTSXgtalFOck5NTkFUSjZqTVJiZElMeEhZ?oc=5",
+   "source": "google_news/Yicai Global",
+   "profile": "china-market",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "机器人",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "瑞松科技(688090)",
+      "凯尔达(688255)",
+      "三丰智能(300276)",
+      "巨能股份(920578)",
+      "新睿电子(920211)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "PCB",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "裕兴股份(300305)",
+      "一博科技(301366)",
+      "胜宏科技(300476)",
+      "沪电股份(002463)（近 10 日走弱）",
+      "四会富仕(300852)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:f45089fc3f780abf",
+   "title": "Chinese companies hunt for access to AI chips in cat-and-mouse game with US - Reuters",
+   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNeWdsSWt5TEhQb0dsRElmSGJ0OVUxUng2WTBCRk1BTF9yZkVUT2pFY3BydnZ6dUs5dEVGOEVFUWwxeFlMVkNDRkljbGpQU3gzNy13eEdNSm1tNkswal96YmZpc3kxWlZkU0FWSmZpamMwbldLcTZERFgyaXY1WHRqMERqR1dNSFRuTmlZWldVSi1IMVJyc1FEQW5mUUJ2RTVod1NxaEhJbzczcWtfVnBpNFc0UFk3dXRVc0E?oc=5",
+   "source": "google_news/Reuters",
+   "profile": "china-market",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "英伟达概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "铂科新材(300811)",
+      "蘅东光(920045)（近 10 日走弱）",
+      "紫光股份(000938)（近 10 日走弱）",
+      "豪恩汽电(301488)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.scmp.com_rss_92_feed:7eed2dc3ca1de7e9",
+   "title": "Hong Kong pension regulator plans wide-ranging MPF fee cuts after US$13b loss",
+   "url": "https://www.scmp.com/business/money/article/3378497/hong-kong-pension-regulator-plans-wide-ranging-mpf-fee-cuts-after-us13b-loss",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": []
+  },
+  {
+   "id": "google_news:article:68573ffebad89c10",
+   "title": "小摩：维持三花智控(02050)“增持”评级 H股目标价下调至33港元-证券之星 - 证券之星",
+   "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1lMHBHWGJRbk8zVkRVV3ZPbWp6T0h5YmFYOFdKMVY1dFFEZFluZDJwaWZST1JpS3ozT2dxSHhwRlUwRkMxa01CY2ZmbzZsQlliRkl3anJULVBTd1ZoX1E?oc=5",
+   "source": "google_news/证券之星",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "液冷服务器",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "三联锻造(001282)",
+      "拓邦股份(002139)",
+      "闽发铝业(002578)",
+      "中富电路(300814)（近 10 日走弱）",
+      "中石科技(300684)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "机器人",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "申昊科技(300853)",
+      "雷赛智能(002979)",
+      "派斯林(600215)",
+      "宇树科技(688836)",
+      "信邦智能(301112)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:26572fa5a82707ac",
+   "title": "China's Dongshan Precision plans CNY 5.1 billion headquarters and optoelectronics cluster project; shares jump over 8% in afternoon trading, ranking third in A-share turnover - BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5nUUVjdVUwMjVzZU0zNU51NHhtNTJzTzNrRGgyTU53VzhPZHpuRFdzS0oxei03NXB1dVpPdGUtUHhzZmI3WS1JZFkycDB5ODRoMnJTSnRFUkN1Mml3MDAwQmRrdWlDTWwyX014Zlp2MWVnd2tDZmc?oc=5",
+   "source": "google_news/BigGo Finance",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "光通信模块",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "苏州天脉(301626)",
+      "泰晶科技(603738)",
+      "聚辰股份(688123)（近 10 日走弱）",
+      "方正科技(600601)（近 10 日走弱）",
+      "振华科技(000733)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:37a89e440f820632",
+   "title": "Yuexiu Property Launches 12.1 Billion Yuan Corporate Bond Offering Following Official Implementation of New Real Estate Enterprise Bond Issuance Regulations - eu.36kr.com",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5hT3JJVk8xSjE1NXJCVjFTbzhyOUxEekZzNmdyOGdTa3JyOEZOZ08xUS1oaGVvREI2WWFNUGctcDBSUE9VQXlkU2ExX1ZuU3JVTmtR?oc=5",
+   "source": "google_news/eu.36kr.com",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "住宅开发",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "广宇集团(002133)",
+      "光明地产(600708)",
+      "合肥城建(002208)",
+      "中国武夷(000797)",
+      "大名城(600094)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telegram:zaihuapd:45843",
+   "title": "苹果收紧中国大陆 Apple 账户换区规则：需绑定 +86 手机号并设 90 天等待期",
+   "url": "https://support.apple.com/zh-cn/118283",
+   "source": "telegram",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "苹果概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": []
+    }
+   ]
+  }
+ ]
+}
