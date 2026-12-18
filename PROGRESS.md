@@ -6811,3 +6811,12 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 用户反馈 12-18 早报 AI应用重点观察与另可关注同为诺禾致源，且条件提网络安全、标签写基因测序。核查确认早报沿用 12-17 晚报 `focus`；该错配属 P1-7，已在 12-18 凌晨提示词修复覆盖，12-18 晚报起生效；同页诺禾“首板”误标、百利电气重复“（首板）”分别属 P1-3/P2-11，已由 `_normalize_board_tags` 修复。
 - 另发现福达股份同样重复；根因 `src/processing/next_day.py::render_matrix` 只排除 `early_names`，未排除 signal 主语。已修：signal 中出现的本条股票名一并排除出「另可关注」。新增 `test_another_watch_excludes_signal_subject`，相关测试通过。
 - 12-18 已发早报不回改，下一期早报（12-21 周一）起生效。12-18 早报其他核对：开盘快照 09:45:01、25/5/3 与早报一致；analysis 588 行、仅 china-market 80 行有 tradability；财经要闻 7 条。
+
+## 2026-12-18 晚：12-18 双报验收完成；修复昨日推荐涨跌幅取数为空
+
+- 12-18 早报（第四态）三条判据通过：财经要闻 7/8；`G=11、H=0、T=2`，无 8 分以上被拦、无两端退化；rumor 过线 `1/75=1.33%`。入报 33 条（财经 7、中国股市 10、其他科技 6、AI 硬件 5、AI 应用 5）；四状态内容表已填 `docs/NEWS_FILTER_MODEL_APPENDIX_2026-12-17_RERUN.md` 8.1。
+- 12-18 晚报发布与推送正常（18:37:01；3 endpoints/2 banners；长图 3 段验证）；成交额 `ths 13466.43 亿`、`pct_rank_250d.window=250`；`board_flow` 151 行，领涨股涨幅因同花顺 `query_failed` 全部缺省、页面只显示名称，降级符合口径。
+- 验收发现 `data/prior_review/2026-12-18.json` 的 `stock_today[].pct` 全为 null：根因 `_name_code_map(payload)` 只读当日 payload，昨日推荐票取不到代码。已在 `scripts/post_market.py` 合并 `data/stock_codes.json` 的 `rows` 兜底（payload 优先），新增 `test_name_code_map_uses_stock_codes_fallback_for_prior_names`；本地验证 7 只推荐票均可取到代码与涨跌幅。12-18 已发页面与落盘数据不回改，12-21 起生效。
+- 同时修复页面摘要「2 个部分兑现」缺括号说明：`post_market_page.py` 的 `weak` 分支改为「N 个部分兑现（题材有涨停，未成板块效应）」，新增 `test_prior_result_summary_labels_weak_partial_layer`。
+- 基线周汇总：12-14/12-18 单日三条判据全过；12-16/17 严格态财经要闻 0/8，整周不满足全过；是否按第四态上配额驱动、是否恢复多板块 `tradability` 待用户拍板。
+- 验收记录见 `docs/ACCEPT_2026-12-17.md` 第二十三节、`docs/TODO_2026-12-17.md` 第二十六节。
