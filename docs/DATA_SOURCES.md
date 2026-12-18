@@ -199,3 +199,20 @@ https://data.10jqka.com.cn/funds/hyzjl/field/tradezdf/order/desc/page/1/
 ```
 
 GBK 编码 HTML 表格，90 个行业，2 页。用于把「食品饮料」「零售」这类行业名题材映射到有涨跌幅的行业指数。
+
+---
+
+## 附：2026-12-18 新增/变更源
+
+**大盘成交额（2026-12-18 晚报起）**：
+
+- 主源：同花顺指数日线（`thsdk.klines`，沪深两市不含北交所）。
+- 兜底：东财 `push2his` 指数日线（`f57` 成交额）。
+- 两级都失败：保留连板网原值；口径为上证指数 + 深证成指，不含北交所。
+- 实现：`src/processing/turnover.py`；12-18 验收值 `turnover_yi=13466.43`、`turnover_source=ths`。
+
+**领涨股涨幅兜底（2026-12-18 晚补）**：
+
+- 同花顺 `ths_quotes` 为主；东财 `push2.eastmoney.com/api/qt/ulist.np/get`（`f12,f3` 批量）兜底；腾讯 `qt.gtimg.cn` 末级兜底。
+- 只补领涨股一只，不拉完整成分涨幅；逐级记录 `leader_pct_source` / `leader_pct_fallback_errors`，全部失败写 `leader_pct_error` 并进 `payload.errors`。
+
