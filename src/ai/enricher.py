@@ -354,6 +354,16 @@ class ContentEnricher:
                     member_rows += 1
                     out.setdefault(name, code)
                     out.setdefault(self._ticker_key(name), code)
+        sc_path = Path("data/stock_codes.json")
+        if sc_path.exists():
+            try:
+                rows = (json.loads(sc_path.read_text(encoding="utf-8")) or {}).get("rows") or {}
+                for name, meta in rows.items():
+                    code = str((meta or {}).get("code") or "").strip()
+                    if name and code:
+                        out.setdefault(name, code)
+            except Exception:  # noqa: BLE001 - 补表失败不影响题材池字典
+                pass
         logger.warning(
             "Focus stage: 题材池成员 %d 条 → 名字到代码字典 %d 个键",
             member_rows,
@@ -389,6 +399,11 @@ class ContentEnricher:
         """
 
         codes = self._load_name_codes()
+        from datetime import datetime, timedelta, timezone
+        from ..processing.opening import _prev_trading_day
+
+        today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")
+        prev_day = _prev_trading_day(today) or today
 
         def fetch(name: str) -> Optional[dict]:
             text = str(name or "")
@@ -396,7 +411,7 @@ class ContentEnricher:
             code = m.group(1) if m else codes.get(self._ticker_key(text))
             if not code:
                 return None
-            hit, reason = price_stage.stage(code)
+            hit, reason = price_stage.stage_as_of(code, prev_day)
             if hit is None and reason == "short_history":
                 # 上市不满 61 个交易日，本来就没有 60 日口径。返回一个只带标记的
                 # 空壳，让排序那边标成「10 日数据不足」；取不到（net_error /
@@ -1099,12 +1114,22 @@ class ContentEnricher:
         # 正主优先：新闻主体是本组某只票时，它必须排在首位。2026-12-10 的
         # 「中无人机 37 亿合同」里，签约方是它自己，映射却只有五只外围票，
         # 而且全跌——读者会以为这条线只有外围在动。
+        analysis = getattr(getattr(item, "processing", None), "analysis", None)
+        subject = str(getattr(analysis, "subject", "") or "").strip() if analysis else ""
         lead, outside = pick_rules.lead_of(
-            str(getattr(item, "title", "") or ""), final, self._name_code_map()
+            str(getattr(item, "title", "") or ""), final, self._name_code_map(),
+            subject=subject,
         )
         if board is not None:
             board["lead"] = lead or ""
             board["lead_missing"] = outside
+            guard = pick_rules.guard_reason(outside) if outside else ""
+            if guard:
+                board["lead_reason"] = f"已剔除：{guard}"
+            elif outside and outside in self._name_code_map():
+                board["lead_reason"] = "非本题材成员（A 股，属其他题材）"
+            elif outside:
+                board["lead_reason"] = "非 A 股上市公司（港股/美股等），本组只列 A 股成员"
         if lead:
             head = [n for n in final if pick_rules.base_name(n) == lead]
             rest = [n for n in final if pick_rules.base_name(n) != lead]

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -229,6 +230,143 @@ def _fetch_closes(code: str) -> Tuple[list, str]:
         logger.warning("kline(%s) fell back to SINA (unadjusted)", code)
         return alt, "ok"
     return [], reason if reason == "net_error" else alt_reason
+
+
+def _date_key(raw: Any) -> str:
+    """2026-12-17 / 20261217 -> 20261217。"""
+    return re.sub(r"\D", "", str(raw or ""))[:8]
+
+
+def _bars_tencent(code: str) -> Tuple[list, list, str]:
+    symbol = _tencent_symbol(code)
+    errors = []
+    for index, (label, base) in enumerate(TENCENT_KLINE_URLS):
+        url = f"{base}?param={symbol},day,,,{FETCH_BARS},qfq"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8", "replace"))
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{label}: {exc}")
+            continue
+        node = (data.get("data") or {}).get(symbol) or {}
+        rows = node.get("qfqday") or node.get("day") or []
+        dates, closes = [], []
+        for row in rows:
+            if not isinstance(row, (list, tuple)) or len(row) < 3:
+                continue
+            try:
+                closes.append(float(row[2]))
+                dates.append(_date_key(row[0]))
+            except (TypeError, ValueError):
+                continue
+        if closes:
+            return dates, closes, "ok"
+        errors.append(f"{label}: empty klines")
+    return [], [], "bad_code" if any("empty klines" in e for e in errors) else "net_error"
+
+
+def _bars_em(code: str) -> Tuple[list, list, str]:
+    query = urllib.parse.urlencode({
+        "secid": secid(code), "klt": 101, "fqt": 1, "lmt": FETCH_BARS,
+        "fields1": "f1,f2,f3", "fields2": "f51,f53",
+    })
+    try:
+        req = urllib.request.Request(f"{KLINE_URL}?{query}", headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception as exc:  # noqa: BLE001
+        return [], [], "net_error"
+    dates, closes = [], []
+    for line in (data.get("data") or {}).get("klines") or []:
+        parts = str(line).split(",")
+        if len(parts) < 2:
+            continue
+        try:
+            closes.append(float(parts[1]))
+            dates.append(_date_key(parts[0]))
+        except ValueError:
+            continue
+    return (dates, closes, "ok") if closes else ([], [], "bad_code")
+
+
+def _bars_sina(code: str) -> Tuple[list, list, str]:
+    url = (f"{SINA_KLINE}?symbol={_sina_symbol(code)}"
+           f"&scale=240&ma=no&datalen={FETCH_BARS}")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            rows = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception:  # noqa: BLE001
+        return [], [], "net_error"
+    if not isinstance(rows, list):
+        return [], [], "bad_code"
+    dates, closes = [], []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        try:
+            closes.append(float(row.get("close")))
+            dates.append(_date_key(row.get("day")))
+        except (TypeError, ValueError):
+            continue
+    return (dates, closes, "ok") if closes else ([], [], "bad_code")
+
+
+def _fetch_bars(code: str) -> Tuple[list, list, str]:
+    dates, closes, reason = _bars_tencent(code)
+    if closes:
+        return dates, closes, "ok"
+    dates, closes, em_reason = _bars_em(code)
+    if closes:
+        return dates, closes, "ok"
+    dates, closes, alt_reason = _bars_sina(code)
+    if closes:
+        return dates, closes, "ok"
+    return [], [], reason if reason == "net_error" else alt_reason
+
+
+def _calc_stage(code: str, closes: list, date: str = "") -> Tuple[Optional[Dict[str, Any]], str]:
+    if len(closes) < 61:
+        return None, "short_history"
+    last, base, high, prev = closes[-1], closes[-61], max(closes[-60:]), closes[-2]
+    if base <= 0 or high <= 0 or prev <= 0:
+        logger.warning("kline(%s) failed: non-positive price", code)
+        return None, "bad_code"
+    pct = limit_up_pct(code)
+    change = (last / prev - 1) * 100
+    gain10_num = None
+    if len(closes) >= 11 and closes[-11] > 0:
+        gain10_num = round((last / closes[-11] - 1) * 100, 1)
+    return ({
+        "date": date,
+        "gain10": (f"{gain10_num:+.1f}%" if gain10_num is not None else ""),
+        "gain10_num": gain10_num, "gain10_ok": gain10_num is not None,
+        "today": f"{change:+.1f}%", "today_num": round(change, 2),
+        "gain60": f"{(last / base - 1) * 100:+.1f}%",
+        "from_high": f"{(last / high - 1) * 100:+.1f}%",
+        "gain60_num": round((last / base - 1) * 100, 1),
+        "from_high_num": round((last / high - 1) * 100, 1),
+        "close": last, "prev_close": prev,
+        "limit_up": change >= pct - LIMIT_TOLERANCE,
+    }, "ok")
+
+
+def stage_as_of(code: str, as_of: str) -> Tuple[Optional[Dict[str, Any]], str]:
+    """按指定交易日（YYYY-MM-DD 或 YYYYMMDD）收盘算位置。
+
+    早报 09:45 拉日线时，源站可能已经把当天盘中那一根算进去；不截断就会把
+    「今日盘中」当成「昨日收盘」，盘面回执与晚报/第三方对不上（2026-12-18 审计）。
+    """
+    dates, closes, reason = _fetch_bars(code)
+    if not closes:
+        return None, reason
+    key = _date_key(as_of)
+    pairs = [(d, c) for d, c in zip(dates, closes) if c > 0 and (not key or d <= key)]
+    if not pairs:
+        return None, "short_history" if len(closes) < 61 else "bad_code"
+    dates, closes = zip(*pairs)
+    return _calc_stage(code, list(closes), str(dates[-1]))
 
 
 def stage(code: str) -> Tuple[Optional[Dict[str, Any]], str]:

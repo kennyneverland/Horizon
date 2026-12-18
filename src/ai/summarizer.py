@@ -243,23 +243,23 @@ def _focus_line(theme: dict) -> str:
     # 对读者是同一个格式的两个数字，不翻译就看不出差别。
     if window and days:
         if days >= window * 0.8:
-            bits.append(f"{window}个交易日被重点关注{days}次（几乎每天）")
+            bits.append(f"近{window}个交易日中{days}天入选晚报关注（几乎每天）")
         elif days == 1:
-            bits.append(f"{window}个交易日仅被重点关注1次")
+            bits.append(f"近{window}个交易日中仅1天入选晚报关注")
         else:
-            bits.append(f"{window}个交易日被重点关注{days}次")
+            bits.append(f"近{window}个交易日中{days}天入选晚报关注")
     elif days:
-        bits.append(f"被重点关注{days}次")
+        bits.append(f"晚报关注{days}次")
     if streak >= 2:
-        bits.append(f"连续{streak}日")
+        bits.append(f"连续{streak}个交易日入选")
     if rank and total:
         # 印百分位而不是“第 4/48”：48 是窗口内被重点关注过的题材总数，
         # 不是主线题材数，写出来会被误读成“在主线里比”。
         pct = rank / total * 100
         if pct <= 50:
-            bits.append(f"强度居前{pct:.0f}%")
+            bits.append(f"强度在{total}个被关注题材中排前{pct:.0f}%")
         else:
-            bits.append(f"强度居后{100 - pct:.0f}%")
+            bits.append(f"强度在{total}个被关注题材中排后{100 - pct:.0f}%")
     elif full > 0:
         bits.append(f"强度 {score:.2f}/{full:.2f}")
     # 盘面越强越该提醒：这条线已经被充分交易，强度排前不等于还能跟。
@@ -269,8 +269,8 @@ def _focus_line(theme: dict) -> str:
         return ""
     key = str(theme.get("focus_key") or "").strip()
     if str(theme.get("focus_via") or "") == "line" and key:
-        return f"  - 盘面（主线「{key}」）：" + " · ".join(bits)
-    return "  - 盘面：" + " · ".join(bits)
+        return f"  - 盘面（晚报关注题材「{key}」）：" + " · ".join(bits)
+    return "  - 盘面（晚报关注）：" + " · ".join(bits)
 
 
 def _chunked_line(head: str, bits: list, per: int = 3) -> str:
@@ -323,7 +323,9 @@ def _board_line(theme: dict, item: object = None) -> str:
         bits.append(f"中位 {median:+.2f}%")
     if priced < n:
         bits.append(f"{n - priced} 只无行情")
-    text = "盘面回执：" + "，".join(bits)
+    date = str(board.get("date") or "")
+    label = f"盘面回执（{date} 收盘，本组 {n} 只）：" if date else "盘面回执："
+    text = label + "，".join(bits)
     if board.get("all_down") and _priced_after_close(item):
         text += "；次日定价，收盘后才发布，昨日跌不代表市场否定这条消息"
     return "  - " + text
@@ -403,7 +405,7 @@ def _member_name(member: object) -> str:
     return str(member or "").strip()
 
 
-def _dedupe_line(theme: dict, seen: dict, index: int) -> str:
+def _dedupe_line(theme: dict, seen: dict, index: int, section: str = "") -> str:
     """同一题材第二次出现时只留一行索引，不重印成员表。
 
     早报里同一题材常被几条新闻各打一块，名单一字不差，既占版面又像重复
@@ -416,26 +418,31 @@ def _dedupe_line(theme: dict, seen: dict, index: int) -> str:
     slot = seen.get(key)
     names = {_member_name(m) for m in (theme.get("members") or [])}
     names.discard("")
-    if not slot or slot.get("index") == index:
+    if not slot or (slot.get("index") == index and slot.get("section") == section):
         return ""
     fresh = sorted(names - (slot.get("members") or set()))
     slot["members"] = (slot.get("members") or set()) | names
+    slot_section = str(slot.get("section") or "")
+    ref = (
+        f"见「{_escape_markdown(slot_section)}」第 {slot['index']} 条"
+        if slot_section else f"见第 {slot['index']} 条"
+    )
     line = (
         f"- **{_escape_markdown(theme.get('name') or '')}**"
-        f" · 同题材：见第 {slot['index']} 条"
+        f" · 同题材：{ref}"
     )
     if fresh:
         line += " · 新增：" + "、".join(fresh)
     return line
 
 
-def _remember_theme(theme: dict, seen: dict, index: int) -> None:
+def _remember_theme(theme: dict, seen: dict, index: int, section: str = "") -> None:
     key = _theme_key(theme)
     if not key:
         return
     names = {_member_name(m) for m in (theme.get("members") or [])}
     names.discard("")
-    seen.setdefault(key, {"index": index, "members": set()})["members"] |= names
+    seen.setdefault(key, {"index": index, "section": section, "members": set()})["members"] |= names
 
 
 def _render_theme_annotation(
@@ -444,6 +451,7 @@ def _render_theme_annotation(
     seen: dict = None,
     index: int = 0,
     item: object = None,
+    section: str = "",
 ) -> str:
     """One heading per direction, one line per theme, one disclaimer at the end.
 
@@ -467,7 +475,7 @@ def _render_theme_annotation(
             continue
         lines = [f"**{heading}**", ""]
         for theme in rows:
-            skip = _dedupe_line(theme, seen, index)
+            skip = _dedupe_line(theme, seen, index, section)
             if skip:
                 lines.append(skip)
                 continue
@@ -487,15 +495,17 @@ def _render_theme_annotation(
                     labels.append(label)
                 parts.append("、".join(labels))
             lines.append("- " + " · ".join(parts))
-            _remember_theme(theme, seen, index)
+            _remember_theme(theme, seen, index, section)
             board_line = _board_line(theme, item)
             if board_line:
                 lines.append(board_line)
             if board.get("lead_missing"):
+                reason = str(board.get("lead_reason") or "不在本组")
                 lines.append(
                     "  - 主体 "
                     + _escape_markdown(str(board["lead_missing"]))
-                    + " 不在本组（已剔除或非本题材成员）"
+                    + " "
+                    + _escape_markdown(reason)
                 )
             carrier_line = _carrier_line(theme, members, brief_doc)
             if carrier_line:
@@ -513,7 +523,7 @@ def _render_theme_annotation(
     if pending:
         lines = ["**方向待定**", ""]
         for theme in pending:
-            skip = _dedupe_line(theme, seen, index)
+            skip = _dedupe_line(theme, seen, index, section)
             if skip:
                 lines.append(skip)
                 continue
@@ -522,7 +532,7 @@ def _render_theme_annotation(
             if members:
                 row += " · " + "、".join(_member_label(m) for m in members)
             lines.append(row)
-            _remember_theme(theme, seen, index)
+            _remember_theme(theme, seen, index, section)
             focus_line = _focus_line(theme)
             if focus_line:
                 lines.append(focus_line)
@@ -847,6 +857,7 @@ class DailySummarizer:
                     anchor_id=view_item.anchor_id,
                     title_override=view_item.title,
                     score_override=view_item.score,
+                    section=group.name,
                 )
                 for view_item in group.items
             )
@@ -1213,8 +1224,8 @@ class DailySummarizer:
     # 不表态的句子。
     _MACRO_DIRECTION = {
         "sox": (
-            "半导体、存储、设备偏强，设备端弹性更大",
-            "半导体、存储、设备承压，先看设备端估值",
+            "半导体、存储、设备偏强",
+            "半导体、存储、设备承压",
         ),
         "gold": ("黄金股偏强", "黄金股承压"),
         "oil": (
@@ -1659,7 +1670,12 @@ class DailySummarizer:
         news = (brief or {}).get("news") or []
         if not news:
             return []
-        existing = [getattr(item, "title", "") for item in items]
+        existing = []
+        for item in items:
+            existing.append(getattr(item, "title", ""))
+            analysis = getattr(getattr(item, "processing", None), "analysis", None)
+            if analysis and getattr(analysis, "summary", ""):
+                existing.append(analysis.summary)
         kept: list[dict] = []
         for row in news:
             title = str(row.get("title") or "").strip()
@@ -1674,11 +1690,9 @@ class DailySummarizer:
             return []
         rows = []
         for row in kept:
-            stamp = " ".join(
-                part
-                for part in (_escape_markdown(row.get("time") or ""), _escape_markdown(row.get("tone") or ""))
-                if part
-            )
+            # 要闻补充没有做受益/受损分析，源站的「利好/利空」标签不单独印，
+            # 否则读者会把一条油价上涨当成对所有板块都利好（2026-12-18 审计）。
+            stamp = _escape_markdown(row.get("time") or "")
             rows.append(f"- **{stamp}** {_escape_markdown(row['title'])}")
         return rows
 
@@ -1769,6 +1783,7 @@ class DailySummarizer:
         anchor_id: Optional[str] = None,
         title_override: Optional[str] = None,
         score_override: float | str | None = None,
+        section: str = "",
     ) -> str:
         """Format a single ContentItem into Markdown."""
         artifact = item.processing.artifacts.get(language) if item.processing else None
@@ -1880,6 +1895,7 @@ class DailySummarizer:
                 seen=self.__dict__.setdefault("_theme_seen", {}),
                 index=index,
                 item=item,
+                section=section,
             )
             if theme_block:
                 lines.extend(["", theme_block])

@@ -1814,6 +1814,31 @@ def _sort_lhb_by_ratio(payload: Dict[str, Any]) -> None:
     items.sort(key=key)
 
 
+def _align_signal_with_position(read: Any, pos: Dict[str, Any]) -> None:
+    """已在 60 日最高收盘的票，signal 不得再写「站上/突破前期平台」。"""
+    for bucket in ((read or {}).get("focus") or {}).values():
+        for item in bucket or []:
+            if not isinstance(item, dict):
+                continue
+            signal = str(item.get("signal") or "").strip()
+            if not signal:
+                continue
+            own = [str(st.get("name") or "").strip() for st in item.get("stocks") or [] if isinstance(st, dict)]
+            subject = next((n for n in own if n and n in signal), own[0] if own else "")
+            p = pos.get(subject) or {}
+            raw = str(p.get("from_high") or "").replace("%", "").replace("+", "").strip()
+            try:
+                from_high = float(raw)
+            except (TypeError, ValueError):
+                continue
+            if from_high < -0.5:
+                continue
+            new = re.sub(r"若放量站上[^，,。；;]*", "若继续放量走强", signal)
+            new = re.sub(r"若[^，,。；;]*(?:突破|站上)[^，,。；;]*", "若继续放量走强", new)
+            if new != signal:
+                item["signal"] = _tidy_signal(new)
+
+
 def _fill_focus_position(payload: Dict[str, Any], read: Any) -> None:
     """给明日关注里不在三张面板的票补 60 日位置。
 
@@ -1880,6 +1905,7 @@ def _fill_focus_position(payload: Dict[str, Any], read: Any) -> None:
                     continue
                 merge(name, code, set())
 
+    _align_signal_with_position(read, pos)
     if missing or counts["ok"]:
         print(
             f"focus_pos: 未取到日线 {missing} 只"
@@ -2825,7 +2851,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
  "focus": {{
   "潜伏": [
    {{"theme": "该票在候选表里的 sector 题材标签，只写板块名，不加括注",
-    "signal": "这个题材什么条件下才算启动：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字",
+    "signal": "这个题材什么条件下才算启动：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字；必须同时写触发与失效（若A则B，否则C）；条件须与个股当前60日位置一致（已在60日高点不得写「站上/突破前期平台」）；板块名须与题材或该股 tag 一致",
     "reason": "仅连续入选蓄势的题材必填：与上一期相比的位置/筹码/结构变化，一句可核对事实，不超过 40 字；非连续入选留空字符串",
     "stocks": [{{"name": "个股名，只能来自优选蓄势前 5",
                "tag": "它在题材里的角色，如 收敛最紧的一档；不超过 14 字",
@@ -2833,7 +2859,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   ],
   "主线": [
    {{"theme": "题材名，必须与 theme_watch 里的一致",
-    "signal": "这个题材明天确认或证伪的信号：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字",
+    "signal": "这个题材明天确认或证伪的信号：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字；必须同时写触发与失效（若A则B，否则C）；条件须与个股当前60日位置一致（已在60日高点不得写「站上/突破前期平台」）；板块名须与题材或该股 tag 一致",
     "reason": "仅连续入选主线低位补涨的题材必填：与上一期相比的位置/筹码/结构变化，一句可核对事实，不超过 40 字；非连续入选留空字符串",
     "stocks": [{{"name": "个股名：主攻优先「主线强攻」前 5，补涨只能取 mainline_pullback[该题材]",
                "role": "主攻｜补涨，二选一",
@@ -2842,7 +2868,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   ],
   "活跃": [
    {{"theme": "题材名，必须与 theme_watch 里的一致；龙虎榜兜底那条写 龙虎榜净买入",
-    "signal": "这个题材明天确认或证伪的信号：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字",
+    "signal": "这个题材明天确认或证伪的信号：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字；必须同时写触发与失效（若A则B，否则C）；条件须与个股当前60日位置一致（已在60日高点不得写「站上/突破前期平台」）；板块名须与题材或该股 tag 一致",
     "stocks": [{{"name": "个股名，来自该题材 members、放量上攻的 rows，或 lhb 里 theme／sector 对得上的票",
                "tag": "连板高度 · 子题材；来自龙虎榜的写 龙虎榜；不超过 14 字",
                "note": "它在题材里的角色与位置，不超过 36 字"}}]}}

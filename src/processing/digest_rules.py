@@ -565,27 +565,44 @@ def apply_digest_with_rules(orchestrator, items, base_balance, *, log: bool = Tr
         leftovers = [item for item in items if id(item) not in chosen]
         leftovers.sort(key=_score_of, reverse=True)
 
-        added = 0
-        for item in leftovers:
-            if len(selected) >= max_items:
-                break
+        def _group_of(item):
             if digest.group_by == "profile":
                 category = (
                     item.processing.classification.profile if item.processing else None
                 )
             else:
                 category = item.metadata.get("category")
-            group_key = (
+            return (
                 category_to_group.get(category, default_group)
                 if isinstance(category, str)
                 else default_group
             )
-            cap = _overflow_cap(group_key)
-            if cap is not None and counts.get(group_key, 0) >= cap:
-                continue
-            selected.append(item)
-            counts[group_key] = counts.get(group_key, 0) + 1
-            added += 1
+
+        added = 0
+        # 先补未满组，再允许溢出：否则高分票会把「财经要闻 7/8」的空位跳过，
+        # 补到已满的「其他科技 5→6」（2026-12-18 审计 P2）。
+        for allow_overflow in (False, True):
+            for item in leftovers:
+                if len(selected) >= max_items:
+                    break
+                if id(item) in chosen:
+                    continue
+                group_key = _group_of(item)
+                limit = limits.get(group_key)
+                cap = _overflow_cap(group_key)
+                current = counts.get(group_key, 0)
+                if not allow_overflow:
+                    if limit is None or current >= limit:
+                        continue
+                else:
+                    if cap is not None and current >= cap:
+                        continue
+                    if limit is not None and current < limit:
+                        continue
+                selected.append(item)
+                chosen.add(id(item))
+                counts[group_key] = current + 1
+                added += 1
 
         if added and log:
             orchestrator.console.print(

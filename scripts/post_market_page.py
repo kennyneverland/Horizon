@@ -1877,6 +1877,7 @@ def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
                         # 主线内部的主攻／补涨要传到早报：补涨票是次日热点
                         # 候选，早报的开盘验证要盯它有没有启动。
                         "role": str(s.get("role") or "").strip(),
+                        "pos": dict((payload.get("focus_pos") or {}).get(name) or {}),
                     }
                 )
             if not stocks and bucket != "潜伏":

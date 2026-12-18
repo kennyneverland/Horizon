@@ -326,6 +326,7 @@ def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
             names: List[str] = []
             roles: List[str] = []
             tags: List[str] = []
+            positions: List[Any] = []
             for s in row.get("stocks") or []:
                 name = str(s.get("name") if isinstance(s, dict) else s).strip()
                 if not name:
@@ -335,6 +336,7 @@ def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
                 # 晚报给每只票写了状态（「8天6板 · 量子科技」「首板 · 液冷服务器」），
                 # 这是判断「条件成不成立」唯一的现成读数，过去整条丢掉了。
                 tags.append(str(s.get("tag") or "").strip() if isinstance(s, dict) else "")
+                positions.append(dict(s.get("pos") or {}) if isinstance(s, dict) else {})
             rows.append(
                 {
                     "theme": theme,
@@ -345,6 +347,7 @@ def buckets(doc: Optional[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
                     # 缺省补空串，渲染时按主攻处理。
                     "roles": roles,
                     "tags": tags,
+                    "positions": positions,
                     # 晚报给这条线写的成立条件（「首板晋级率提升至20%以上且板块
                     # 净流入」）。它一直在块里，是 cross 没往下传，读者才只看得到票。
                     "signal": str(row.get("signal") or "").strip(),
@@ -557,32 +560,48 @@ def cross(
     # 早报 09:45 后才成文，开盘窗口的封板快照这时已经在手上。
     sealed = _early_sealed(opening_snapshot(today, data_dir))
     rows: List[Dict[str, Any]] = []
+    omitted: List[Dict[str, Any]] = []
     claimed: set[str] = set()
     for bucket in BUCKET_ORDER:
         for row in buckets(doc).get(bucket) or []:
             stocks = list(row.get("stocks") or [])
             roles = list(row.get("roles") or [])
             tags = list(row.get("tags") or [])
+            positions = list(row.get("positions") or [])
             signal = row.get("signal") or ""
+            blocked_removed: List[str] = []
             if blocked_set:
                 roles = roles + [""] * (len(stocks) - len(roles))
                 tags = tags + [""] * (len(stocks) - len(tags))
+                positions = positions + [{}] * (len(stocks) - len(positions))
                 keep = [
                     i
                     for i, n in enumerate(stocks)
                     if re.sub(r"\s+", "", str(n)) not in blocked_set
                 ]
                 if len(keep) != len(stocks):
+                    blocked_removed = [stocks[i] for i in range(len(stocks)) if i not in keep]
                     stocks = [stocks[i] for i in keep]
                     roles = [roles[i] for i in keep]
                     tags = [tags[i] for i in keep]
+                    positions = [positions[i] for i in keep]
                 if any(b in signal for b in blocked_set):
                     signal = ""
                 if not stocks:
+                    omitted.append(
+                        {
+                            "bucket": bucket,
+                            "theme": row["theme"],
+                            "count": len(blocked_removed),
+                        }
+                    )
                     continue
             hit = [t for t in themes if _related(row["theme"], t)]
             claimed.update(hit)
+            pos_by_name = dict(zip(stocks, positions))
             names, roles, tags = _defer_limit_up(stocks, roles, tags, marks)
+            positions = [pos_by_name.get(n) or {} for n in names]
+            signal = _sanitize_signal(signal, names, marks)
             early_text, early_names = _early_note(names, marks, sealed, signal, tags)
             rows.append(
                 {
@@ -593,10 +612,12 @@ def cross(
                     "stocks": names,
                     "roles": roles,
                     "tags": tags,
+                    "positions": positions,
                     "limit_up": [marks.get(name, 0) for name in names],
                     "early": early_text,
                     # 已被回执点名的票不再进「另可关注」，避免同一只票说两遍。
                     "early_names": early_names,
+                    "blocked_count": len(blocked_removed),
                     "matched": hit,
                     "stories": len(hit),
                 }
@@ -604,6 +625,7 @@ def cross(
     fresh = [t for t in themes if t not in claimed]
     result = {
         "rows": rows,
+        "omitted": omitted,
         "fresh": fresh,
         "source_date": str((doc or {}).get("_source_date") or ""),
         "gap_days": int((doc or {}).get("_gap_days") or 0),
@@ -632,6 +654,44 @@ def cross(
 def _cell(text: str) -> str:
     """A markdown table cell: pipes and newlines would break the row."""
     return str(text or "").replace("|", "／").replace("\n", " ").strip()
+
+
+def _theme_norm(text: Any) -> str:
+    """题材名归一：去括号、去概念/板块/指数后缀、去空白，用于行内去重。"""
+    raw = re.sub(r"[（(][^）)]*[）)]", "", str(text or ""))
+    return re.sub(r"(概念|板块|指数)$", "", re.sub(r"\s+", "", raw))
+
+
+def _dedupe_parens(text: str) -> str:
+    """「百利电气（首板）（首板）」→「百利电气（首板）」。"""
+    return re.sub(r"((?:（[^（）]{1,8}）))\s*\1+", r"\1", str(text or ""))
+
+
+def _sanitize_signal(signal: str, names: List[str], marks: Dict[str, int]) -> str:
+    """用前一交易日涨停池校正 signal 里的板数标签。
+
+    2026-12-18 审计：诺禾致源 12-17 涨 15.06% 未涨停，signal 却写「首板」。
+    以涨停池为准：不在池里的票去掉「（首板）/（N连板）」，在池里的改成实际板数。
+    """
+    text = _dedupe_parens(str(signal or ""))
+    for name in names:
+        if not name:
+            continue
+        board = int(marks.get(name) or 0)
+        if board > 0:
+            correct = "首板" if board == 1 else f"{board}连板"
+            text = re.sub(
+                re.escape(name) + r"\s*[（(]\s*(?:首板|\d+\s*连板|\d+\s*板)\s*[）)]",
+                f"{name}（{correct}）",
+                text,
+            )
+        else:
+            text = re.sub(
+                re.escape(name) + r"\s*[（(]\s*(?:首板|\d+\s*连板|\d+\s*板)\s*[）)]",
+                name,
+                text,
+            )
+    return text
 
 
 #: 观察点里每条新闻要点保留的字数。一行要塞两个题材，再长会在手机上折成三四行。
@@ -738,7 +798,7 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
     """
     labels = labels or {}
     rows = result.get("rows") or []
-    if not rows:
+    if not rows and not (result.get("omitted") or []):
         return ""
 
     title = labels.get("title") or "今日建议关注题材"
@@ -773,7 +833,8 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             # 与行标题同名的题材不再括注一遍。比较用未经 badge 改写的原值，
             # 否则「机器人概念（14 家涨停）」与「机器人概念」对不上，会重复印。
             news = "/".join(
-                t for t in (row.get("matched") or []) if t != row["theme"]
+                t for t in (row.get("matched") or [])
+                if _theme_norm(t) != _theme_norm(row["theme"])
             )
             if news:
                 parts.append("（" + _cell(news) + "）")
@@ -784,6 +845,8 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             marks = marks + [0] * (len(names) - len(marks))
             tags = list(row.get("tags") or [])
             tags = tags + [""] * (len(names) - len(tags))
+            positions = list(row.get("positions") or [])
+            positions = positions + [{}] * (len(names) - len(positions))
             tier = BUCKET_LABELS.get(bucket, bucket)
             stocks = "、".join(
                 _stock_cell(n, r, b, tier, t)
@@ -830,6 +893,36 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
                     # 没被回执点名的票（多为晚报推荐名单）单独一行，
                     # 混在回执行后面读者分不清哪只是今早断板的。
                     lines.append("  另可关注：" + others)
+            removed = int(row.get("blocked_count") or 0)
+            if removed:
+                lines.append(f"  未列入：{removed} 只（监管异动名单，按规则不列）")
+            pos_bits = []
+            for n, pos in zip(names, positions):
+                if not isinstance(pos, dict):
+                    continue
+                gain60 = str(pos.get("gain60") or "").strip()
+                from_high = str(pos.get("from_high") or "").strip()
+                if not gain60 and not from_high:
+                    continue
+                bit = n
+                if gain60:
+                    bit += f" 60日{gain60}"
+                if from_high:
+                    bit += f"、距60日高点{from_high}"
+                    if from_high.lstrip("+-").strip("0.%") == "":
+                        bit += "（60日最高收盘）"
+                pos_bits.append(bit)
+            if pos_bits:
+                lines.append("  位置（晚报收盘）：" + "；".join(pos_bits))
+        lines.append("")
+    omitted = result.get("omitted") or []
+    if omitted:
+        lines.append("**未承接说明：**")
+        for row in omitted:
+            lines.append(
+                f"- {row.get('bucket')}·{row.get('theme')}：晚报标的在监管异动名单，"
+                f"按规则整条未列入（{int(row.get('count') or 1)} 只）"
+            )
         lines.append("")
     note = _watch_note(result)
     if note:

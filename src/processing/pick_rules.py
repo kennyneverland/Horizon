@@ -159,10 +159,14 @@ def board_stats(
     利空的线会被瞒掉，这一点用户已明确否掉。
     """
     pcts: List[float] = []
+    dates = []
     for name in names:
-        value = (stages.get(name) or {}).get("today_num")
+        stage = stages.get(name) or {}
+        value = stage.get("today_num")
         if isinstance(value, (int, float)):
             pcts.append(float(value))
+        if stage.get("date"):
+            dates.append(str(stage["date"]))
     if not pcts:
         return {}
     up = sum(1 for pct in pcts if pct > 0)
@@ -172,11 +176,13 @@ def board_stats(
         "up": up,
         "median": round(statistics.median(pcts), 2),
         "all_down": up == 0,
+        "date": max(dates) if dates else "",
     }
 
 
 def lead_of(
-    title: str, names: List[str], codes: Optional[Dict[str, str]] = None
+    title: str, names: List[str], codes: Optional[Dict[str, str]] = None,
+    subject: str = "",
 ) -> Tuple[Optional[str], str]:
     """新闻主体是不是本组里的某只票；不在组里的，指出它是谁。
 
@@ -194,6 +200,12 @@ def lead_of(
         plain = base_name(name)
         if len(plain) >= 3 and plain in text:
             return plain, ""
+    subject = str(subject or "").strip()
+    if len(subject) >= 2 and subject in text:
+        for name in names:
+            if base_name(name) == subject:
+                return subject, ""
+        return None, subject
     for name in codes or {}:
         if len(str(name)) >= 4 and str(name) in text:
             return None, str(name)
