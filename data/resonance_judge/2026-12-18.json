@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-18",
+  "generated_at": "2026-12-18T10:34:52",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "自由贸易港",
+      "网约车",
+      "旅游及酒店",
+      "PVDF概念",
+      "草甘膦",
+      "互联网电商",
+      "机器人概念",
+      "核电"
+    ],
+    "news_counts": {
+      "自由贸易港": 4,
+      "网约车": 7,
+      "旅游及酒店": 10,
+      "PVDF概念": 6,
+      "草甘膦": 2,
+      "互联网电商": 0,
+      "机器人概念": 40,
+      "核电": 11
+    },
+    "search_counts": {
+      "自由贸易港": 4,
+      "网约车": 7,
+      "旅游及酒店": 10,
+      "PVDF概念": 0,
+      "草甘膦": 2,
+      "互联网电商": 0,
+      "机器人概念": 0,
+      "核电": 10
+    }
+  },
+  "themes": [
+    {
+      "name": "自由贸易港",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 3,
+          "why": "国家移民管理局推出6项政策支持海南自贸港",
+          "title": "国家移民管理推出6项政策措施，支持高标准建设海南自由贸易港",
+          "date": "2026-12-17",
+          "source": "东财搜索/中证金牛座",
+          "url": "https://finance.eastmoney.com/a/202612173958040758.html"
+        },
+        {
+          "idx": 2,
+          "why": "海南自贸港封关运作一年，制度红利加速落地",
+          "title": "海南自由贸易港封关运作一年整体运行平稳有序—— 制度红利加速落地见效",
+          "date": "2026-12-18",
+          "source": "东财搜索/经济日报",
+          "url": "https://finance.eastmoney.com/a/202612183958348615.html"
+        }
+      ],
+      "reason": "监管发布支持政策及运行平稳报道，构成实质利好。"
+    },
+    {
+      "name": "网约车",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻多为盘面播报或中性行业讨论，无明确催化事件。"
+    },
+    {
+      "name": "旅游及酒店",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "全部为板块拉升、涨停等盘面复述，无实质事件驱动。"
+    },
+    {
+      "name": "PVDF概念",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 26,
+          "why": "Arkema宣布扩大中国PVDF产能35%",
+          "title": "Arkema Expands PVDF Capacity in China by 35% - European Coatings",
+          "date": "2026-12-17",
+          "source": "google_news/European Coatings",
+          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNREhYM2RuWEphOGItWjdXUVRJeTlxWHAzNmk5TTdvdW9CcWg4LUJXVVQ3ckhNYV9ETjdMNVVCaWxBNDdibUpzQi03VHZNck52WU5Scm9xQmtMVk5LWm1zdXBRX2FwLVFYZUdaOFJqUEhNR3l4b25FS0F1akh5WUtIejhCSHY2QUNhZkdaN1VfZkk0d21BeDNQYlJDa1lVelJJVVl3?oc=5"
+        },
+        {
+          "idx": 24,
+          "why": "受电池需求推动，海外巨头上调扩产目标",
+          "title": "Arkema Raises China PVDF Expansion Target by 35% on Battery Boom - ChemAnalyst",
+          "date": "2026-12-12",
+          "source": "google_news/ChemAnalyst",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNRTdjclNOWlMzU1EwRVF1RjJDaEViOC1IQTRpNjAyZ1kzZV9GemRNeEZSeXo0d0w2YkpqaTlpVGZHSUxnV2R4VVoyTGhhZU9qcFoybFJ4MjFNNi1UbjlUT1FXRmF1Tzl5MzhxNkdxZVRHS19YZE03U1d3TS16NHpKaHRkTkJ0bmRxNTJhcU9YMTNsb3NOSTBoNk1tY0J1LUphUTJBeVVPMW1NelBFd1E?oc=5"
+        }
+      ],
+      "reason": "海外同业大幅扩产印证行业景气度提升。"
+    },
+    {
+      "name": "草甘膦",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有资金流向和涨幅数据，缺乏基本面或政策催化。"
+    },
+    {
+      "name": "互联网电商",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻输入，无法找到解释上涨的事件。"
+    },
+    {
+      "name": "机器人概念",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 67,
+          "why": "工信部印发人形机器人产业标准体系建设指南",
+          "title": "工信部等九部门印发《国家人形机器人产业标准体系建设指南（2026版）》",
+          "date": "2026-12-18",
+          "source": "rss",
+          "url": "https://www.cls.cn/detail/2565610"
+        },
+        {
+          "idx": 68,
+          "why": "AIROB消费级四足机器人首次公开亮相",
+          "title": "AIROB消费级四足机器人Brio首次公开亮相",
+          "date": "2026-12-18",
+          "source": "rss",
+          "url": "https://www.qbitai.com/2026/12/517780.html"
+        }
+      ],
+      "reason": "国家级产业政策出台及技术新品发布形成共振。"
+    },
+    {
+      "name": "核电",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 71,
+          "why": "明年起核电将有零碳电力证书",
+          "title": "明年起核电将有零碳电力证书",
+          "date": "2026-12-17",
+          "source": "东财搜索/新华财经",
+          "url": "https://finance.eastmoney.com/a/202612173958066430.html"
+        },
+        {
+          "idx": 73,
+          "why": "两部门发文核发核电零碳电力证书",
+          "title": "核电迎来官方“绿色身份证”！两部门：核电零碳电力证书与可再生能源绿色电力证书独立核发管理",
+          "date": "2026-12-17",
+          "source": "东财搜索/每日经济新闻",
+          "url": "https://finance.eastmoney.com/a/202612173958283618.html"
+        }
+      ],
+      "reason": "官方赋予核电绿色身份，政策利好直接驱动。"
+    }
+  ],
+  "rejected": []
+}

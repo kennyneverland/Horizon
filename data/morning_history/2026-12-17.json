@@ -222,5 +222,377 @@
     }
    ]
   }
- ]
+ ],
+ "eval": {
+  "as_of": "2026-12-18",
+  "themes": {
+   "total": 10,
+   "matched": 3,
+   "unmatched": 7,
+   "hits": 0,
+   "hit_rate": 0.0,
+   "rows": [
+    {
+     "name": "先进封装",
+     "direction": "neutral",
+     "pct": -1.26,
+     "items": 1,
+     "hit": false
+    },
+    {
+     "name": "AI视频",
+     "direction": "positive",
+     "pct": -1.41,
+     "items": 1,
+     "hit": false
+    },
+    {
+     "name": "抖音概念(字节概念)",
+     "direction": "positive",
+     "pct": -1.52,
+     "items": 1,
+     "hit": false
+    },
+    {
+     "name": "银行",
+     "direction": "positive",
+     "pct": null,
+     "items": 2,
+     "hit": null
+    },
+    {
+     "name": "房地产开发",
+     "direction": "positive",
+     "pct": null,
+     "items": 2,
+     "hit": null
+    },
+    {
+     "name": "光通信模块",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "CPO概念",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "半导体材料",
+     "direction": "negative",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "集成电路制造",
+     "direction": "neutral",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "汽车",
+     "direction": "negative",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    }
+   ]
+  },
+  "stocks": {
+   "total": 31,
+   "matched": 4,
+   "unmatched": 27,
+   "hits": 1,
+   "hit_rate": 0.25,
+   "beat_index": 0.25,
+   "index_pct": 0.1,
+   "rows": [
+    {
+     "name": "中国国贸",
+     "code": "600007",
+     "theme": "房地产开发",
+     "direction": "positive",
+     "pct": -1.37,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "富森美",
+     "code": "002818",
+     "theme": "抖音概念(字节概念)",
+     "direction": "positive",
+     "pct": 1.69,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "广宇集团",
+     "code": "002133",
+     "theme": "房地产开发",
+     "direction": "positive",
+     "pct": -2.23,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "苏州天脉",
+     "code": "301626",
+     "theme": "光通信模块",
+     "direction": "positive",
+     "pct": -0.83,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "中国银行(601988)（近 10 日走弱）",
+     "code": "",
+     "theme": "银行",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "中石科技(300684)（近 10 日走弱）",
+     "code": "",
+     "theme": "CPO概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "中芯国际(688981)（近 10 日走弱）",
+     "code": "",
+     "theme": "集成电路制造",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "交通银行(601328)（近 10 日走弱）",
+     "code": "",
+     "theme": "银行",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "华是科技(301218)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI视频",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "华虹宏力(688347)（近 10 日走弱）",
+     "code": "",
+     "theme": "集成电路制造",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "合肥城建(002208)（近 10 日走弱）",
+     "code": "",
+     "theme": "房地产开发",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "外高桥(600648)（近 10 日走弱）",
+     "code": "",
+     "theme": "房地产开发",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "大名城(600094)（近 10 日走弱）",
+     "code": "",
+     "theme": "房地产开发",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "工商银行(601398)（近 10 日走弱）",
+     "code": "",
+     "theme": "银行",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "广博股份(002103)（近 10 日走弱）",
+     "code": "",
+     "theme": "抖音概念(字节概念)",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "建设银行(601939)（近 10 日走弱）",
+     "code": "",
+     "theme": "银行",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "思美传媒(002712)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI视频",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "方正科技(600601)（近 10 日走弱）",
+     "code": "",
+     "theme": "光通信模块",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "晶合集成(688249)（近 10 日走弱）",
+     "code": "",
+     "theme": "集成电路制造",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "泰晶科技(603738)（近 10 日走弱）",
+     "code": "",
+     "theme": "光通信模块",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "流金科技(920021)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI视频",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "海光信息(688041)（近 10 日走弱）",
+     "code": "",
+     "theme": "抖音概念(字节概念)",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "盛合晶微(688820)（近 10 日走弱）",
+     "code": "",
+     "theme": "集成电路制造",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "米奥会展(300795)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI视频",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "粤芯半导(301660)（10 日数据不足）",
+     "code": "",
+     "theme": "集成电路制造",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "美格智能(002881)（前一日已涨停）",
+     "code": "",
+     "theme": "光通信模块",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "联特科技(301205)（近 10 日走弱）",
+     "code": "",
+     "theme": "光通信模块",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "虹软科技(688088)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI视频",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "通富微电(002156)（近 10 日走弱）",
+     "code": "",
+     "theme": "CPO概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "长信科技(300088)（近 10 日走弱）",
+     "code": "",
+     "theme": "先进封装",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "长电科技(600584)（近 10 日走弱）",
+     "code": "",
+     "theme": "CPO概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    }
+   ]
+  }
+ }
 }

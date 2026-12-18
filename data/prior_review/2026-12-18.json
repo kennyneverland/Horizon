@@ -1,0 +1,172 @@
+{
+  "checked_on": "2026-12-18",
+  "source_date": "2026-12-17",
+  "model": "qwen3.8-flash",
+  "status": "ok",
+  "reviews": [
+    {
+      "theme": "算力",
+      "condition_status": "unknown",
+      "conclusion_status": "unknown",
+      "review": "证通电子涨跌数据缺失无法核对溢价；题材仅1家涨停且无板块涨幅数据，今日暂无法核对",
+      "source": "model"
+    },
+    {
+      "theme": "核电",
+      "condition_status": "not_triggered",
+      "conclusion_status": "unknown",
+      "review": "百利电气数据缺失无法确认发酵；虽进主线但板块微跌0.32%，核聚变设备关注点无法核对",
+      "source": "model"
+    },
+    {
+      "theme": "减速器",
+      "condition_status": "unknown",
+      "conclusion_status": "not_occurred",
+      "review": "福达股份数据缺失无法核对放量；板块跌1.7%、主力流出45.94亿，启动加速结论未出现",
+      "source": "model"
+    }
+  ],
+  "rejected": [
+    {
+      "theme": "机器人概念",
+      "reason": "数字不在输入中：328"
+    }
+  ],
+  "errors": [],
+  "input": {
+    "checked_on": "2026-12-18",
+    "source_date": "2026-12-17",
+    "items": [
+      {
+        "theme": "机器人概念",
+        "bucket": "主线",
+        "signal": "鸣志电器（2连板）若无法晋级3板，则需警惕板块退潮风险",
+        "stocks": [
+          "鸣志电器",
+          "襄阳轴承",
+          "景业智能"
+        ],
+        "stock_today": [
+          {
+            "name": "鸣志电器",
+            "pct": null,
+            "boards": null,
+            "limit_up": false
+          },
+          {
+            "name": "襄阳轴承",
+            "pct": null,
+            "boards": null,
+            "limit_up": false
+          },
+          {
+            "name": "景业智能",
+            "pct": null,
+            "boards": null,
+            "limit_up": false
+          }
+        ],
+        "theme_today": {
+          "zt_count": 4,
+          "zt_names": [
+            "露笑科技",
+            "巨轮智能",
+            "神驰机电",
+            "百傲化学"
+          ],
+          "sector_pct": -1.41,
+          "net_yi": -328.15,
+          "in_mainline": false,
+          "code_why": "题材当日 4 家涨停（露笑科技、巨轮智能、神驰机电、百傲化学）"
+        }
+      },
+      {
+        "theme": "算力",
+        "bucket": "活跃",
+        "signal": "证通电子（首板）若次日溢价明显，则算力租赁方向可追",
+        "stocks": [
+          "证通电子"
+        ],
+        "stock_today": [
+          {
+            "name": "证通电子",
+            "pct": null,
+            "boards": null,
+            "limit_up": false
+          }
+        ],
+        "theme_today": {
+          "zt_count": 1,
+          "zt_names": [
+            "中创环保"
+          ],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "题材当日 1 家涨停（中创环保）"
+        }
+      },
+      {
+        "theme": "核电",
+        "bucket": "活跃",
+        "signal": "百利电气（首板）（首板）若板块持续发酵，则关注核聚变设备",
+        "stocks": [
+          "百利电气"
+        ],
+        "stock_today": [
+          {
+            "name": "百利电气",
+            "pct": null,
+            "boards": null,
+            "limit_up": false
+          }
+        ],
+        "theme_today": {
+          "zt_count": 3,
+          "zt_names": [
+            "海陆重工",
+            "华东数控",
+            "康强电子"
+          ],
+          "sector_pct": -0.32,
+          "net_yi": -43.05,
+          "in_mainline": true,
+          "code_why": "题材当日 3 家涨停（海陆重工、华东数控、康强电子）"
+        }
+      },
+      {
+        "theme": "减速器",
+        "bucket": "潜伏",
+        "signal": "福达股份（未在涨停池）若放量站上前期平台，则启动加速",
+        "stocks": [
+          "福达股份",
+          "金道科技"
+        ],
+        "stock_today": [
+          {
+            "name": "福达股份",
+            "pct": null,
+            "boards": null,
+            "limit_up": false
+          },
+          {
+            "name": "金道科技",
+            "pct": null,
+            "boards": null,
+            "limit_up": false
+          }
+        ],
+        "theme_today": {
+          "zt_count": 1,
+          "zt_names": [
+            "巨轮智能"
+          ],
+          "sector_pct": -1.7,
+          "net_yi": -45.94,
+          "in_mainline": false,
+          "code_why": "题材当日 1 家涨停（巨轮智能）"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-18",
+ "dropped": [
+  {
+   "bucket": "活跃",
+   "theme": "机器人概念",
+   "names": [
+    "粤宏远A"
+   ],
+   "signal_before": "粤宏远A（2连板）若明日无法晋级，则警惕题材一日游",
+   "signal_after": "（2连板）若明日无法晋级，则警惕题材一日游"
+  },
+  {
+   "bucket": "活跃",
+   "theme": "农业",
+   "names": [
+    "康芝药业"
+   ],
+   "signal_before": "康芝药业（首板）若明日溢价超过5%，则带动医药农业双主线",
+   "signal_after": "（首板）若明日溢价超过5%，则带动医药农业双主线"
+  }
+ ],
+ "subject_filled": [
+  {
+   "bucket": "活跃",
+   "theme": "机器人概念",
+   "subject": "华阳智能",
+   "board": "",
+   "signal_before": "（2连板）若明日无法晋级，则警惕题材一日游",
+   "signal_after": "华阳智能（2连板）若明日无法晋级，则警惕题材一日游"
+  },
+  {
+   "bucket": "活跃",
+   "theme": "农业",
+   "subject": "神农种业",
+   "board": "",
+   "signal_before": "（首板）若明日溢价超过5%，则带动医药农业双主线",
+   "signal_after": "神农种业（首板）若明日溢价超过5%，则带动医药农业双主线"
+  }
+ ],
+ "board_claims_removed": [
+  {
+   "bucket": "活跃",
+   "theme": "机器人概念",
+   "subject": "华阳智能",
+   "signal_before": "华阳智能（2连板）若明日无法晋级，则警惕题材一日游",
+   "signal_after": "华阳智能若明日无法晋级，则警惕题材一日游"
+  },
+  {
+   "bucket": "活跃",
+   "theme": "农业",
+   "subject": "神农种业",
+   "signal_before": "神农种业（首板）若明日溢价超过5%，则带动医药农业双主线",
+   "signal_after": "神农种业若明日溢价超过5%，则带动医药农业双主线"
+  }
+ ]
+}
