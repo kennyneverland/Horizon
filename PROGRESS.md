@@ -6818,7 +6818,7 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 12-18 晚报发布与推送正常（18:37:01；3 endpoints/2 banners；长图 3 段验证）；成交额 `ths 13466.43 亿`、`pct_rank_250d.window=250`；`board_flow` 151 行，领涨股涨幅因同花顺 `query_failed` 全部缺省、页面只显示名称，降级符合口径。
 - 验收发现 `data/prior_review/2026-12-18.json` 的 `stock_today[].pct` 全为 null：根因 `_name_code_map(payload)` 只读当日 payload，昨日推荐票取不到代码。已在 `scripts/post_market.py` 合并 `data/stock_codes.json` 的 `rows` 兜底（payload 优先），新增 `test_name_code_map_uses_stock_codes_fallback_for_prior_names`；本地验证 7 只推荐票均可取到代码与涨跌幅。12-18 已发页面与落盘数据不回改，12-21 起生效。
 - 同时修复页面摘要「2 个部分兑现」缺括号说明：`post_market_page.py` 的 `weak` 分支改为「N 个部分兑现（题材有涨停，未成板块效应）」，新增 `test_prior_result_summary_labels_weak_partial_layer`。
-- 基线周汇总：12-14/12-18 单日三条判据全过；12-16/17 严格态财经要闻 0/8，整周不满足全过；是否按第四态上配额驱动、是否恢复多板块 `tradability` 待用户拍板。
+- 基线周汇总：12-14/12-18 单日三条判据全过；12-16/17 严格态财经要闻 0/8，整周不满足全过；是否按第四态上配额驱动、是否恢复多板块 `tradability` 待用户拍板。（12-18 晚已拍板：配额驱动暂缓到 12-25，`tradability` 维持仅中国股市，见本节后文）
 - 验收记录见 `docs/ACCEPT_2026-12-17.md` 第二十三节、`docs/TODO_2026-12-17.md` 第二十六节。
 
 ## 2026-12-18 晚补记：领涨股涨幅补东财/腾讯兜底
@@ -6866,4 +6866,12 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - `docs/NEWS_FILTER_MODEL.md` 新增第十二节：埋点数据是否足够（含三个数据缺口）、是否做正式复盘与优化、已执行两项修复、配额驱动暂缓到 12-25、是否调用新闻阅读/股票分析技能。
 - 明确：数据够做机制诊断与内容抽检，不够定阈值/上配额；不做全量技能调用，股票分析会引入前视偏差；边界样本逐条评估见 `docs/AUDIT_2026-12-18_news_filter_content.md`。
+
+## 2026-12-18 深夜：交接文档与全仓状态同步
+
+- 新增 `docs/HANDOFF_2026-12-18.md`：汇总 12-15～12-18 关键提交、12-18 早/晚报验收与审计状态、新闻筛选两项修复、成交额换源、待办与 12-21/12-25 验收项、硬约束与交接文档清单。
+- `docs/NEW_ASSISTANT_BRIEF.md` 追加第十节 12-18 交接补充；`docs/HANDOFF_PROMPT_TEMPLATE.md` 当前示例更新为 2026-12-18，并补入 12-18 审计文档与待办清单。
+- 更正旧状态表述：`docs/ACCEPT_2026-12-17.md` 的“待人工填写/待用户拍板”、`docs/TODO_2026-12-17.md` 的旧待拍板项、`docs/PROGRESS.md` 的旧待拍板句均补记 12-18 晚已拍板结果；`docs/NEWS_FILTER_MODEL.md` 第四节状态更新为截至 12-18（去重已做、券商评级进 rubric、tradability 仅中国股市）。
+- `docs/DATA_SOURCES.md` 补 12-18 大盘成交额与领涨股涨幅兜底源；`docs/LESSONS.md` 补第六十七条“拍板后回扫旧文档状态”；`docs/HANDOFF_GATE.md`、`docs/ROADMAP_AND_OPS.md` 顶部指向最新交接入口。
+- 版本表 `--write` / `--check` 保持一致。
 

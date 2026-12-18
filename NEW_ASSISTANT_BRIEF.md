@@ -213,3 +213,14 @@
 
 - `docs/configuration.md`、`docs/scrapers.md`、`docs/scoring.md`、`docs/profiles.md`、`docs/extractors.md`、`docs/twitter-cookies.md`、`docs/chatgpt.md`、`docs/agent-skill.md`、`docs/horizon-hub-design.md`、`docs/index.md`
 - 根目录 `README.md`、`README_zh.md`、`README_ja.md`
+
+## 十、2026-12-18 交接补充（12-18 夜）
+
+- **最新入口**：`docs/HANDOFF_2026-12-18.md`、`docs/TODO_2026-12-18.md`、`docs/ACCEPT_2026-12-17.md` 第二十三节（12-18 验收）；12-18 专项文档见 `docs/AUDIT_2026-12-18_morning_quality.md`、`docs/AUDIT_2026-12-18_evening_quality.md`、`docs/AUDIT_2026-12-18_news_filter_content.md`。
+- **12-18 早报审计**：P0=0、P1=9、P2=13，修复提交 `f46e804`；方向类问题只加提示词，待 12-21 早报验收后再定是否硬校验。
+- **12-18 晚报审计**：P0=0、P1=10、P2=11；5 条口径已确认（回检方向词、兑现统一主线追踪口径、资金榜五类属性板块剔除、回检模板一一对应、英文标题译中文并括号保留原文）；其余 P1/P2 列入 `docs/TODO_2026-12-18.md`，代码尚未全部落地；已落地重叠项为 `_clamp_watch_turnover` 与领涨股涨幅东财/腾讯兜底。
+- **新闻筛选**：五类噪声写入 rubric 负面清单、去重 `keep_extra` 最多保留两个不同角度（跨板块不互并）已落地，12-21 起生效；配额驱动继续暂缓到 12-25；`tradability` 维持仅中国股市；主文档 `docs/NEWS_FILTER_MODEL.md` 第十二节已收齐数据是否足够、三个缺口、是否调用技能等结论。
+- **大盘成交额**：12-18 晚报起主源同花顺、东财兜底、都失败保留连板网原值；口径沪深两市不含北交所。
+- **昨日回验**：模型回验 12-18 起生效，结果落盘 `data/prior_review/{date}.json`；12-18 为 3 条接受、1 条拒绝。
+- **已知遗留**：全量 pytest 仅 `tests/test_mcp_run_store.py::test_list_runs_returns_desc_order` 偶发失败，单独重跑通过；12-18 已发页面与落盘数据不回改，修复自 12-21 起生效。
+

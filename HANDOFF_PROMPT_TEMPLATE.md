@@ -4,7 +4,7 @@
 
 使用说明：
 - `{{REPO_ROOT}}`：本机仓库根目录；换机器时替换。
-- `{{LATEST_DATE}}`：最新一份 `HANDOFF_<日期>.md`、`TODO_<日期>.md`、`ACCEPT_<日期>.md` 的日期（当前示例为 `2026-12-14`）；若当天新写了交接文档，三处一起替换。
+- `{{LATEST_DATE}}`：最新一份 `HANDOFF_<日期>.md`、`TODO_<日期>.md`、`ACCEPT_<日期>.md` 的日期；当前最新验收记录为 `docs/ACCEPT_2026-12-17.md` 第二十三节（12-18 验收），`ACCEPT` 日期与实际文件不一致时以文件清单为准（当前示例为 `2026-12-18`）；若当天新写了交接文档，三处一起替换。
 - `{{HANDOFF_FILES}}`：本轮新增或重点交接的文档列表，至少包含最新的 `docs/HANDOFF_<日期>.md`、`docs/NEW_ASSISTANT_BRIEF.md` 对应节、`docs/TODO_<日期>.md`、`docs/ACCEPT_<日期>.md`。
 - `{{CONNECTORS}}`：当前可用连接器，按会话实际菜单填写。
 - 文档清单四层结构如无新增文档，不需要改动；新增专项文档时补进对应层。
@@ -13,7 +13,7 @@
 ---
 
 ```text
-你要立即接手如下交接项目，开始执行项目任务，开始前，请务必完整仔细通读如下交接内容。仓库位置、文档位置与本地环境设置（新会话先照此设置）
+你要立即接手如下交接项目，开始执行项目任务，开始前，请务必完整仔细通读如下交接内容。仓库位置、文档位置与本地环境设置（新会话先照此设置；当前最新交接为 2026-12-18：`docs/HANDOFF_2026-12-18.md`、`docs/TODO_2026-12-18.md`、`docs/ACCEPT_2026-12-17.md` 第二十三节）
 
 - 仓库根目录：{{REPO_ROOT}}（Windows；下文相对路径均相对它）
 - 文档位置：全部交接与专项文档在 docs/；本轮新增交接文档为 {{HANDOFF_FILES}}；根目录 README*.md 是上游产品文档，不是交接必读
@@ -48,11 +48,15 @@
 3. docs/HANDOFF_GATE.md — 主营闸门交接说明（开新上下文先读；四档口径、本地环境、踩坑、抓取与运维经验）
 4. docs/ROADMAP_AND_OPS.md — 优化路线与运维手册（核心原则、优先级总表、配套文档清单）
 5. docs/TODO_{{LATEST_DATE}}.md — 下一步验收与待办总表（时点表 + 共振/新闻评级/题材管理三专项 + 挂项 + 明确不做）
-6. docs/ACCEPT_{{LATEST_DATE}}.md — 最新验收唯一权威记录
+6. docs/ACCEPT_2026-12-17.md — 最新验收唯一权威记录（第二十三节为 12-18 验收；若后续新建 ACCEPT 文件，按最新文件替换）
 7. docs/LESSONS.md — 教训与可复用规则
 8. docs/PROGRESS.md — 进度台账（为什么；只追加不重写历史）
 
 二、专项模型与口径（接手对应专项前必读）
+- docs/AUDIT_2026-12-18_morning_quality.md — 12-18 早报第三方审计修复记录
+- docs/AUDIT_2026-12-18_evening_quality.md — 12-18 晚报第三方审计处理记录（P1/P2 待改清单）
+- docs/AUDIT_2026-12-18_news_filter_content.md — 12-18 新闻筛选边界样本逐条复盘与已执行项
+- docs/TODO_2026-12-18.md — 12-18 待办执行清单（含 5 条确认口径与 P1/P2）
 - docs/RESONANCE_MODEL.md — 共振捕捉模型：进度、待办与验收计划（含附录 A 顾问备忘）
 - docs/RESONANCE_ADVISOR_SYNTHESIS.md — 第三方顾问七轮建议整合详细原文（与附录 A 冲突以它为准）
 - docs/THEME_OPS_MODEL.md — 题材管理与优化：进度、口径与验收计划
@@ -95,7 +99,7 @@
 任务要求：
 1. 先完整通读上述文档，再按 docs/TODO_{{LATEST_DATE}}.md 的「下一步」与当日时点表自主推进；优先处理最近一个未过期的硬时点。
 2. 动手前确认：今天日期、最新交接文档与提交号、git status 是否干净；记录冲突时以更晚、带提交号者为准。
-3. 约束：阈值不动（C_RESONANCE=0.1、C_WATCH=0.05、M_FLOOR=8、N_MAX_FOR_C=150）；观察性改造不参与决策；只追加不重写历史；不 rebase；对外文案禁内部术语（台账/分母/三类/样本/口径/验证，禁用「另有」）；事实与判断分离、报数带口径；品牌名 Kenny's Horizon 不得改；早晚报不得提及连板网信源名；lianban 配额限制不许测试；无法本地核实的（Actions 日志/推送）如实说明。
+3. 约束：12-18 已发页面与落盘数据不回改，修复自 12-21 起生效；阈值不动（C_RESONANCE=0.1、C_WATCH=0.05、M_FLOOR=8、N_MAX_FOR_C=150）；观察性改造不参与决策；只追加不重写历史；不 rebase；对外文案禁内部术语（台账/分母/三类/样本/口径/验证，禁用「另有」）；事实与判断分离、报数带口径；品牌名 Kenny's Horizon 不得改；早晚报不得提及连板网信源名；lianban 配额限制不许测试；无法本地核实的（Actions 日志/推送）如实说明。
 4. 提交：代码、测试、文档分开提交，commit message 带文件；push 前 git fetch origin main + git merge origin/main --no-edit；推送后比对 git rev-parse --short HEAD 与 git ls-remote origin refs/heads/main。
 5. 交付：说明今日已做、生效时点、下一时点验收项、本地无法核实项；若需再次交接，先把决定、进展与教训写入 docs/PROGRESS.md、docs/LESSONS.md 并提交。
 ```
