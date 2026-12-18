@@ -347,6 +347,32 @@ def _secid(code: str) -> str:
     return f"1.{code}" if code.startswith("6") else f"0.{code}"
 
 
+_STOCK_CODES_FALLBACK: Optional[Dict[str, str]] = None
+
+
+def _stock_codes_fallback() -> Dict[str, str]:
+    """全市场票名→代码兜底，供昨日推荐票（不在今日 payload 里）回查涨跌幅。"""
+    global _STOCK_CODES_FALLBACK
+    if _STOCK_CODES_FALLBACK is not None:
+        return _STOCK_CODES_FALLBACK
+    out: Dict[str, str] = {}
+    path = Path(__file__).resolve().parents[1] / "data" / "stock_codes.json"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        doc = {}
+    rows = doc.get("rows") if isinstance(doc, dict) else {}
+    if isinstance(rows, dict):
+        for name, info in rows.items():
+            code = info.get("code") if isinstance(info, dict) else info
+            key = str(name or "").replace(" ", "")
+            val = str(code or "").strip()
+            if key and len(val) == 6 and val.isdigit():
+                out[key] = val
+    _STOCK_CODES_FALLBACK = out
+    return out
+
+
 def _name_code_map(payload: Dict[str, Any]) -> Dict[str, str]:
     """票名 → 代码。focus 里的个股只有名字，取日线前得先把代码找回来。"""
     out: Dict[str, str] = {}
@@ -367,6 +393,8 @@ def _name_code_map(payload: Dict[str, Any]) -> Dict[str, str]:
             put(member.get("name"), member.get("code"))
     for row in payload.get("em_zt") or []:
         put(row.get("n"), row.get("c"))
+    for name, code in _stock_codes_fallback().items():
+        out.setdefault(name, code)
     return out
 
 

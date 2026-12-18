@@ -1404,7 +1404,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             if stock_only:
                 seg.append(f"{stock_only} 个个股兑现")
             if weak:
-                seg.append(f"{weak} 个部分兑现")
+                seg.append(f"{weak} 个部分兑现（题材有涨停，未成板块效应）")
             line += "，" + "、".join(seg) if seg else f"，{hit_total} 个兑现"
     elif judged_total:
         line += "，全部兑现" if hit_total >= judged_total else f"，{hit_total} 个兑现"

@@ -231,3 +231,26 @@ def test_prior_result_exposes_theme_and_stock_facts(monkeypatch):
     assert v["theme_today"]["net_yi"] == -38.01
     assert v["theme_today"]["in_mainline"] is True
     assert v["stock_today"][0]["name"] == "兆威机电"
+
+
+def test_name_code_map_uses_stock_codes_fallback_for_prior_names():
+    codes = pm._name_code_map({})
+    assert codes.get("鸣志电器") == "603728"
+    assert codes.get("证通电子") == "002197"
+    assert codes.get("百利电气") == "600468"
+
+
+def test_prior_result_summary_labels_weak_partial_layer():
+    html = _prior_result_html(
+        {
+            "prior_result": {
+                "source_date": "2026-12-17",
+                "total": 4,
+                "hit": 4,
+                "layers": {"部分兑现（题材有涨停，未成板块效应）": 2},
+                "items": [],
+                "no_sample": [],
+            }
+        }
+    )
+    assert "2 个部分兑现（题材有涨停，未成板块效应）" in html
