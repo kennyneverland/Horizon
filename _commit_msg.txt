@@ -1,6 +1,0 @@
-fix: P1-6 观察点成交额门槛硬校验（±10% 夹边界并同步正文）
-
-- post_market.py 新增 _clamp_watch_turnover，watch 成交额门槛超出今日 ±10% 时夹到边界，并同步 sections/risk
-- _parse_read 接收 llm_read 传入的 today_turnover_yi，避免引用不存在的 payload
-- 新增 tests/test_watch_threshold.py，全量 pytest 通过
-- 更新验收/待办/进度/版本表
