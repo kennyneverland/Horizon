@@ -25,6 +25,7 @@ def make_item(
     *,
     content: str | None = None,
     source_type: SourceType = SourceType.RSS,
+    profile: str = "tech-news",
 ) -> ContentItem:
     return ContentItem(
         id=item_id,
@@ -33,10 +34,10 @@ def make_item(
         url=f"https://example.com/{item_id}",
         content=content,
         published_at=datetime.now(timezone.utc),
-        profile="tech-news",
+        profile=profile,
         processing=ProcessingResult(
             classification=ClassificationResult(
-                profile="tech-news", method="source_override"
+                profile=profile, method="source_override"
             ),
             analysis=ContentAnalysis(score=score, reason="test", summary=item_id),
         ),
@@ -187,3 +188,19 @@ def test_keep_extra_primary_index_is_ignored(monkeypatch) -> None:
     assert [item.id for item in result] == ["0"]
     assert "article 1" in result[0].content
     assert "article 2" in result[0].content
+
+
+def test_cross_profile_items_are_not_merged(monkeypatch) -> None:
+    items = [
+        make_item("0", 9.0, profile="china-market", content="article 0"),
+        make_item("1", 8.5, profile="finance-news", content="article 1"),
+        make_item("2", 8.0, profile="china-market", content="article 2"),
+    ]
+    result = run_dedup(
+        monkeypatch, items, {"duplicates": [[0, 1, 2]], "keep_extra": []}
+    )
+
+    # 0 与 2 同板块合并；1 属于另一板块，不参与合并。
+    assert [item.id for item in result] == ["0", "1"]
+    assert "article 2" in result[0].content
+    assert "article 1" not in result[0].content

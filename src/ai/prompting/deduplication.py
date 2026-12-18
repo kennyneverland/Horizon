@@ -10,6 +10,7 @@ Rules:
 - When keeping a second angle, the first item in the group must be the highest-scored primary; list the second item's index in keep_extra (at most one extra index per event)
 - Only use the second-angle exception when the extra item adds facts or a transmission path the primary lacks; if in doubt, merge
 - Major policy/regulatory events follow the same rule: keep at most two distinct angles (e.g., policy text and market/financing impact), merge same-angle repeats
+- Items from different profiles/sections are never duplicates; do not group them (a cross-section item stays in its own section)
 - A wire story that leads with the same fact and then tacks on a second one ("bank loans for buybacks hit 600bn, and province Y issues a computing plan") is still the same event as the item on that first fact alone; group them
 - Err on the side of merging items that describe the same event when they are not clearly different angles"""
 

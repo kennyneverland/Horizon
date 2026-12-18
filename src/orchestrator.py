@@ -1173,9 +1173,16 @@ class HorizonOrchestrator:
             })
             if len(members) < 2:
                 continue
-            grouped.update(members)
-            for idx in members[1:]:
-                parent[find(idx)] = find(members[0])
+            # 跨板块不合并：只在同一 profile 内并组。
+            by_profile: Dict[object, List[int]] = defaultdict(list)
+            for idx in members:
+                by_profile[getattr(items[idx], "profile", None)].append(idx)
+            for part in by_profile.values():
+                if len(part) < 2:
+                    continue
+                grouped.update(part)
+                for idx in part[1:]:
+                    parent[find(idx)] = find(part[0])
         clusters: Dict[int, List[int]] = defaultdict(list)
         for idx in sorted(grouped):
             clusters[find(idx)].append(idx)

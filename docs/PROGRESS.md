@@ -6845,6 +6845,6 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 ## 2026-12-18 晚：新闻筛选两项优化落地（rubric 五类噪声 + 去重两角度例外）
 
 - 用户确认后按 12-18 复盘建议执行：五类噪声写入 rubric 负面清单（共享 `src/ai/prompting/analysis.py` + tech-news/ai-hardware/ai-app/china-market/finance-news 五个 `analysis.md`），不上关键词黑名单；新增 `tests/test_news_filter_rubric_1218.py`。
-- 去重改为「同一事件最多保留 2 个不同角度」：`src/ai/prompting/deduplication.py` 输出新增 `keep_extra`（每组至多 1 个第二角度，兼容无该字段的旧输出）；`src/orchestrator.py::merge_topic_duplicates` 保留最高分 primary + 至多 1 条不同角度，其余仍合并正文/评论；`tests/test_topic_dedup.py` 新增 3 条用例。
+- 去重改为「同一事件最多保留 2 个不同角度」：`src/ai/prompting/deduplication.py` 输出新增 `keep_extra`（每组至多 1 个第二角度，兼容无该字段的旧输出）；`src/orchestrator.py::merge_topic_duplicates` 保留最高分 primary + 至多 1 条不同角度，同一重复组按 profile 分组、跨板块不互并，其余仍合并正文/评论；`tests/test_topic_dedup.py` 新增 4 条用例。
 - 配额驱动继续暂缓至 12-25 或 2027-01-02 双周复盘；`tradability` 维持仅中国股市保留。改动自 12-21 早报起生效，12-18 已发页面不回改。
 - 定向与全量 pytest 通过；复盘文档补「已执行」段，TODO 第二十八节标记已拍板。

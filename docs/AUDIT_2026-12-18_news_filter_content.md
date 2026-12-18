@@ -130,9 +130,9 @@
    - `profiles/tech-news/analysis.md`：补单一生育/医美/诊所类消费医疗创业公司、美国政治人物言论；`profiles/ai-hardware/analysis.md` 补海外公司招聘扩编；`profiles/ai-app/analysis.md` 补泛泛 AI 工具/模型发布；`profiles/china-market/analysis.md` 补香港本地养老金/收费/零售，券商评级复述仅在附带新基本面事实或可核对传导时保留；`profiles/finance-news/analysis.md` 补券商评级复述。
    - 新增 `tests/test_news_filter_rubric_1218.py` 锁定上述条目，并断言共享规则不含 `tradability`。
 2. **去重改「同一事件最多保留 2 个不同角度」**：
-   - `src/ai/prompting/deduplication.py` 提示词改为：默认一事件一条；确属不同角度（事实/政策原文 vs 市场反应、板块传导、含新事实的公司表态）时最多保留两条，模型在 `keep_extra` 标记第二角度索引，每组至多 1 个；同角度重复、改写、通稿、第 3 条及以后仍合并；重大政策/监管事件同规则；输出兼容旧格式 `{"duplicates": [[...]]}`，无 `keep_extra` 时行为不变。
-   - `src/orchestrator.py::merge_topic_duplicates` 解析 `keep_extra`：每组保留最高分 primary + 最多 1 条不同角度（分数高者优先），其余重复仍合并正文与评论；第二角度不合并正文，日志打印 `dedup: keep extra [idx] title (different angle)`。
-   - `tests/test_topic_dedup.py` 新增 3 条：3 条组保留前 2、多条 `keep_extra` 只取 1 条、primary 索引出现在 `keep_extra` 时忽略。
+   - `src/ai/prompting/deduplication.py` 提示词改为：默认一事件一条；确属不同角度（事实/政策原文 vs 市场反应、板块传导、含新事实的公司表态）时最多保留两条，模型在 `keep_extra` 标记第二角度索引，每组至多 1 个；同角度重复、改写、通稿、第 3 条及以后仍合并；重大政策/监管事件同规则；不同板块（profile）之间不互并；输出兼容旧格式 `{"duplicates": [[...]]}`，无 `keep_extra` 时行为不变。
+   - `src/orchestrator.py::merge_topic_duplicates` 解析 `keep_extra`：每组保留最高分 primary + 最多 1 条不同角度（分数高者优先），同一重复组按 profile 分组，跨板块不互并；其余重复仍合并正文与评论；第二角度不合并正文，日志打印 `dedup: keep extra [idx] title (different angle)`。
+   - `tests/test_topic_dedup.py` 新增 4 条：3 条组保留前 2、多条 `keep_extra` 只取 1 条、primary 索引出现在 `keep_extra` 时忽略、跨板块不合并。
 3. **配额驱动继续暂缓**：不执行，等 12-25 或 2027-01-02 双周复盘。
 4. **`tradability` 维持仅中国股市保留**：不改代码。
 
