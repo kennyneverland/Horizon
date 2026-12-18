@@ -4072,7 +4072,7 @@ def _attach_board_flow(payload: Dict[str, Any], date: str) -> None:
             raise ValueError(f"live date {bf.get('date') or '(none)'} != {date}")
         ths_quotes.attach_leader_pct(bf)
         if bf.get("leader_pct_error"):
-            errors.append(f"ths leader_pct: {bf['leader_pct_error']}")
+            errors.append(f"leader_pct: {bf['leader_pct_error']}")
         extra["board_flow"] = bf
         return
     except Exception as exc:  # noqa: BLE001
@@ -4093,7 +4093,7 @@ def _attach_board_flow(payload: Dict[str, Any], date: str) -> None:
         )
         ths_quotes.attach_leader_pct(bf)
         if bf.get("leader_pct_error"):
-            errors.append(f"ths leader_pct: {bf['leader_pct_error']}")
+            errors.append(f"leader_pct: {bf['leader_pct_error']}")
         extra["board_flow"] = bf
         return
     except Exception as exc:  # noqa: BLE001

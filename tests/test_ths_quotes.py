@@ -90,10 +90,22 @@ def test_attach_leader_pct_degrades_without_blocking(monkeypatch):
         raise RuntimeError("ths down")
 
     monkeypatch.setattr(ths_quotes, "fetch_leader_pct", boom)
+    monkeypatch.setattr(
+        ths_quotes,
+        "fetch_leader_pct_eastmoney",
+        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("eastmoney down")),
+    )
+    monkeypatch.setattr(
+        ths_quotes,
+        "fetch_leader_pct_tencent",
+        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("tencent down")),
+    )
     ths_quotes.attach_leader_pct(bf)
     assert bf["industry"][0]["leader_pct"] is None
     assert bf["leader_pct_source"] == ""
     assert "ths down" in bf["leader_pct_error"]
+    assert "eastmoney down" in bf["leader_pct_error"]
+    assert "tencent down" in bf["leader_pct_error"]
 
 
 def test_attach_board_flow_enriches_leader_pct(monkeypatch):
@@ -118,3 +130,45 @@ def test_attach_board_flow_enriches_leader_pct(monkeypatch):
     row = payload["extra"]["board_flow"]["industry"][0]
     assert row["leader_pct"] == 19.92
     assert payload["extra"]["board_flow"]["leader_pct_source"] == "ths"
+
+def test_attach_leader_pct_falls_back_to_eastmoney(monkeypatch):
+    bf = {"industry": [{"name": "机械设备", "leader": "ST新元", "leader_code": "sz300472"}]}
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("ths down")
+
+    monkeypatch.setattr(ths_quotes, "fetch_leader_pct", boom)
+    monkeypatch.setattr(
+        ths_quotes,
+        "fetch_leader_pct_eastmoney",
+        lambda codes, timeout=12.0: {"300472": 19.92},
+    )
+    monkeypatch.setattr(
+        ths_quotes,
+        "fetch_leader_pct_tencent",
+        lambda *a, **k: pytest.fail("东财成功后不应再请求腾讯"),
+    )
+    ths_quotes.attach_leader_pct(bf)
+    assert bf["industry"][0]["leader_pct"] == 19.92
+    assert bf["leader_pct_source"] == "eastmoney"
+    assert bf["leader_pct_matched"] == 1
+    assert "ths: RuntimeError: ths down" in bf["leader_pct_fallback_errors"]
+    assert "leader_pct_error" not in bf
+
+
+def test_fetch_leader_pct_eastmoney_parses_diff(monkeypatch):
+    payload = b'{"data":{"diff":[{"f12":"600673","f3":-1.47},{"f12":"300472","f3":5.94}]}}'
+
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return payload
+
+    monkeypatch.setattr(ths_quotes.urllib.request, "urlopen", lambda req, timeout=12: Resp())
+    out = ths_quotes.fetch_leader_pct_eastmoney(["sh600673", "sz300472"])
+    assert out == {"600673": -1.47, "300472": 5.94}
