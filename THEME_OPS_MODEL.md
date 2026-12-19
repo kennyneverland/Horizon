@@ -75,6 +75,7 @@
 | 12-19 | 第三批 ⑨ 人工补丁登记：建 `data/theme_pool/_patches.md` 并补录 8 行（`_code_supplement.tsv` 7 条回填 9 行、`_pcb_full.tsv` 179 只过期留档不进判定层） | 已完成（fec87ef、ee957ff）；`_code_supplement.tsv` 7 条单人核对、待独立复核 |
 | 12-19 | 第三批 ⑦ `theme_keywords` 接定期任务：`theme-pool.yml` 加「Mine theme keywords (Sunday only)」步骤，重跑 633 组、`data_as_of=2026-12-19`、新增 0 组/删除 0 组/新增 42 词/删除 40 词 | 已完成（ed02eac、d9b9d70、1f99c45）；待 12-20 22:00 首次周日触发验收 |
 | 12-19 | 新建协同团队工作文档 `docs/THEME_OPS_COLLAB.md`（工作范围/成果/经验/缺口分待验收·待办·待拍板；按原团队交接模板重排；口径与数字已与本文件核对） | 已推送 39f1c6e；主团队按此了解本专项进展 |
+| 12-19 | 状态盘点与首批修正：`check_mainline_map.py` 实跑 39 线/212 挂载/207 名，在册 207/759 = 27.3%，当日可达 77/759 = 10.1%，实际用到 90/759 = 11.9%；更新 `MAINLINE_MAP_GAP.md` 顶部横幅（原 12-08 的 99/759 = 13.0%）与 `mainline_map.json` note（删「固定 16 行」旧说）；第三批 ⑧ 四模块只读重盘，四模块均有实际调用方（concept_source / theme_alias / focus_ledger / zt_pool），初步结论均保留 | 已完成；⑧ 正式处置仍按排期 12-21～22 |
 
 ## 四、环节现状
 
@@ -456,7 +457,7 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 
 ### P1：文档与实现不一致
 
-7. `mainline_map.json` 的 `note` 写「固定 16 行」，实际 33 行。修法：更新 note，并说明扩行规则。
+7. `mainline_map.json` 的 `note` 写「固定 16 行」，实际 33 行。修法：更新 note，并说明扩行规则。（**2026-12-19 已修**：note 补记行名流动、每日动态解析 + 自动映射；当前 39 条线、212 个挂载、207 个有效题材名）
 8. 本文件「结构事实」表的新鲜度列需随每次抓取更新，避免又出现「文档说 A、产物是 B」。
 9. `priority_themes.json` 的 `source` 里带本机绝对路径（`C:\Users\<用户名>\...`）。修法：改仓库
    相对路径并重跑一次。验收：该文件里不再出现盘符路径。
