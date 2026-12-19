@@ -1897,7 +1897,7 @@ def _strength_hint(payload: Dict[str, Any], rows: List[Dict[str, Any]]) -> str:
     板块的数据；2026-12-02 换成全量后页面仍印旧文案，就是这一处没跟上。
     """
     meta = ((payload or {}).get("extra") or {}).get("strength_meta") or {}
-    src = str(meta.get("src") or next((r.get("src") for r in rows if r.get("src")), ""))
+    src = str(meta.get("src") or next((r.get("src") for r in rows if r.get("src") and r.get("src") != "行业"), ""))
     pool, total, hit = meta.get("pool"), meta.get("total"), meta.get("hit")
     if src == "同花顺全量":
         head = "同花顺概念板块指数" + (f"（全量 {pool} 个板块）" if pool else "（全量）")
@@ -1918,6 +1918,10 @@ def _strength_hint(payload: Dict[str, Any], rows: List[Dict[str, Any]]) -> str:
     comps = [f"{r['name']} 取{r['composite']}等权平均" for r in rows if r.get("composite")]
     if comps:
         bits.append("；".join(comps))
+    # 2026-12-18 审计 P2-17：点名哪几条用的是行业指数，读者才知道不是概念指数。
+    ind = [str(r.get("name") or "") for r in rows if r.get("src") == "行业" and r.get("name")]
+    if ind:
+        bits.append("行业指数（非概念）：" + "、".join(ind))
     bits.append("从上到下由强到弱")
     return " · ".join(bits)
 

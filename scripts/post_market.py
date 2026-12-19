@@ -5002,6 +5002,17 @@ def _morning_member_name(raw: Any) -> str:
     return re.sub(r"[（(]\d{6}[)）].*$", "", text).strip()
 
 
+def _stock_name_key(name: Any) -> str:
+    """股票名比对用：去空格，全角字母数字转半角。
+
+    2026-12-18 审计 P2-15：开盘高标里的「粤宏远Ａ」（全角 Ａ）与涨停池里的
+    「粤宏远A」（半角 A）按字面比不相等，收盘仍涨停也被当成炸板、从盘后对比里
+    漏掉。展示名照原样，比对只用这份归一化后的键。
+    """
+    s = str(name or "").replace(" ", "")
+    return "".join(chr(ord(c) - 0xFEE0) if "！" <= c <= "～" else c for c in s)
+
+
 def _morning_today(
     payload: Dict[str, Any], date: str, data_dir: Optional[Path] = None
 ) -> Dict[str, Any]:
@@ -5133,7 +5144,9 @@ def _morning_today(
         "limit_up": kpi.get("limit_up"),
         "max_board": kpi.get("max_board"),
         "lianban": kpi.get("lianban"),
-        "opening_kept": [n for n in opened_names if n in zt_names],
+        "opening_kept": [
+            n for n in opened_names if _stock_name_key(n) in {_stock_name_key(x) for x in zt_names}
+        ],
         "top_themes": theme_counts[:5],
     }
     return {
@@ -7407,10 +7420,13 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     降序的行，每行带 ``src`` 标明这一块用的是哪家口径。
     """
     lines = (payload.get("matrix") or {}).get("lines") or []
+    # 2026-12-18 审计 P1-12：主线强度只列在榜主线（今日有涨停的线）；昨日有、今日归零的
+    # 断档线单独放「今日断档主线」，不进强度表、也不参与强弱排序（页面表头早已这么写，
+    # 之前这里把 today==0 的线也收进来，两处口径对不上）。
     themes = [
         (str(r.get("line") or "").strip(), int(r.get("today") or 0))
         for r in lines
-        if str(r.get("line") or "").strip() and (r.get("today") or r.get("prev"))
+        if str(r.get("line") or "").strip() and int(r.get("today") or 0) > 0
     ]
     if not themes:
         return []
@@ -7658,7 +7674,9 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         # 涨跌幅和条长是两个维度，颜色分涨跌、长度分幅度，读者不用换算。
         r["bar"] = max(2, min(100, int(round(abs(r["value"]) / top * 100))))
         r["pct"] = pct_text(r["value"])
-        r["src"] = src
+        # 行业池补中的行保留 src="行业"，其余行写全局源（同花顺全量/东财）。
+        if r.get("src") != "行业":
+            r["src"] = src
         del r["value"]
     return rows
 
@@ -7679,7 +7697,7 @@ def _strength_note(payload: Dict[str, Any]) -> List[str]:
     extra = payload.get("extra") or {}
     rows = extra.get("strength_em") or []
     meta = extra.get("strength_meta") or {}
-    src = str(meta.get("src") or next((r.get("src") for r in rows if r.get("src")), ""))
+    src = str(meta.get("src") or next((r.get("src") for r in rows if r.get("src") and r.get("src") != "行业"), ""))
     pool, total, hit = meta.get("pool"), meta.get("total"), meta.get("hit")
     if src == "同花顺全量":
         head = (
@@ -7719,7 +7737,16 @@ def _strength_note(payload: Dict[str, Any]) -> List[str]:
         head += f"全量 {_up + _dn} 个板块中上涨 {_up} 个、下跌 {_dn} 个。"
     # 行业分类的题材（食品饮料、零售、地产链）概念池里没有，用行业池补，
     # 表头必须说清楚，否则读者以为全是概念指数。
-    if extra.get("industry_all"):
+    # 2026-12-18 审计 P2-17：表头区分概念指数与行业指数，并点名哪几条用的是行业指数
+    # （行上的 src 之前被统一覆盖成全局源，导致下面这层区分拿不到信息）。
+    ind_rows = [str(r.get("name") or "") for r in rows if r.get("src") == "行业" and r.get("name")]
+    if ind_rows:
+        head += (
+            "行业分类的题材改用同花顺行业指数（非概念指数）："
+            + "、".join(ind_rows)
+            + "，括号内是实际对应的行业名。"
+        )
+    elif extra.get("industry_all"):
         head += "行业分类的题材用同花顺行业指数补中，括号内是实际对应的行业名。"
     comps = [f"{r['name']} 取{r['composite']}等权平均" for r in rows if r.get("composite")]
     if comps:
