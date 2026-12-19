@@ -2055,6 +2055,9 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         hint += " · 缺近5日基数的板块未参与排序"
     if excluded:
         hint += f" · 已剔除走势/资金属性板块 {len(excluded)} 个（" + "、".join(excluded) + "）"
+    # 2026-12-18 审计 P2-13：概念段 3 日净额全缺时写明原因（源站只给 5/10 日）。
+    if concept and not any(isinstance(r.get("net_3d"), (int, float)) for r in concept):
+        hint += " · 概念段源站仅提供 5/10 日净额，3 日缺"
 
     def _rows(rows: List[Dict[str, Any]], descending: bool) -> List[Dict[str, Any]]:
         return board_flow_rank(rows, all_rows, descending, 5)

@@ -2798,6 +2798,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
     「涨跌比从 28.6% 升至 94.4%」有数值没参照词，两句合起来仍不合规。
     合格写法：「涨跌比 94.4%，较前一日 28.6% 回升 65.8 个百分点」、
     「成交额 1.42 万亿，较前一日减少 6.3%」。不许只写「略降」「小幅回升」这类无幅度的词。
+    成交额变化一律照抄 breadth.turnover_change（如「较前日 -48亿」，四舍五入到亿），不得自己相减、不得截断成 -47 亿；写成交额就写「1.35 万亿（-48 亿）」，与页头同一写法。
     「涨跌比从昨日 94.4% 骤降至 18.7%」这种只报两个数、不报差值的写法**不算**交代幅度：
     参照词有了，幅度还是没有，读者要自己减。必须写出「较前一日下降 75.7 个百分点」。
     盘面总结第一句写到涨跌比就要带差值，不许留到「重点信号」里再补。
@@ -4615,6 +4616,9 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
             "trin": float(trin.group(1)) if trin else None,
             "new_high_63": value("新高/新低63日"),
             "turnover": value("两市成交"),
+            # 2026-12-18 审计 P2-10：成交额变化直接给页头那句（如「较前日 -48亿」），
+            # 模型照抄即可，不再自己相减或截断成 -47 亿。
+            "turnover_change": sub("两市成交"),
             "margin_balance": margin.get("value"),
             "margin_change": margin.get("sub"),
         },
@@ -5426,12 +5430,27 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     no_sample = [v for v in verdicts if v.get("status") == "no_sample"]
     # 只在「主线低位补涨」出现、不在「明日关注」展示的题材：单列一行，不进兑现分母。
     pullback_only: List[str] = []
+    pullback_merged: List[str] = []
     for rows in (prev.get("model") or {}).values():
         for row in rows or []:
             if isinstance(row, dict) and row.get("shown") is False:
                 theme = str(row.get("theme") or "").strip()
                 if theme and theme not in pullback_only:
                     pullback_only.append(theme)
+    # 2026-12-18 审计 P2-16：上一期同时进了主线的补涨题材（补涨股挂在主线条目下），
+    # 不在 pullback_only 里；单记一份，页面写明「已并入主线、不重复计」。
+    for rows in (prev.get("model") or {}).values():
+        for row in rows or []:
+            if not isinstance(row, dict) or row.get("shown") is False:
+                continue
+            theme = str(row.get("theme") or "").strip()
+            if not theme or theme in pullback_only or theme in pullback_merged:
+                continue
+            if any(
+                isinstance(s, dict) and str(s.get("role") or "").strip() == "补涨"
+                for s in (row.get("stocks") or [])
+            ):
+                pullback_merged.append(theme)
 
     # 未成立条目补实际涨跌：个股走批量行情，板块用当日题材表里的板块涨幅。
     codes = _name_code_map(payload)
@@ -5584,6 +5603,7 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
         "miss": miss,
         "no_sample": no_sample,
         "pullback_only": pullback_only,
+        "pullback_merged": pullback_merged,
     }
 
 
@@ -7886,6 +7906,9 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
     hint = f"（{src}口径 · {'按近5日主力净额排序' if has5 else '按当日主力净额排序'}"
     if excluded:
         hint += " · 已剔除走势/资金属性板块：" + "、".join(excluded)
+    # 2026-12-18 审计 P2-13：概念段 3 日净额全缺时写明原因（源站只给 5/10 日）。
+    if concept and not any(isinstance(r.get("net_3d"), (int, float)) for r in concept):
+        hint += " · 概念段源站仅提供 5/10 日净额，3 日缺"
     hint += "）"
     return [hint] + out
 

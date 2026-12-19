@@ -439,6 +439,9 @@ def _theme_zt_detail(
         except (TypeError, ValueError):
             today = 0
         line_count = max(line_count, today)
+    # 2026-12-18 审计 P1-4：兑现计数统一取主线追踪口径（矩阵当日家数；矩阵没列时
+    # 用题材库成员里的涨停票数）；同花顺概念口径只作参考另记 ths_count，
+    # 不再并进 names/count，避免同一页对同一题材给出 3 家与 4 家两个数。
     names: List[str] = []
     for card in members:
         card_theme = _norm(card.get("theme"))
@@ -448,14 +451,20 @@ def _theme_zt_detail(
             nm = str(m.get("name") or "").strip()
             if nm and nm in zt_names and nm not in names:
                 names.append(nm)
-    for nm in _concept_zt_names(theme, zt_rows, concepts):
-        if nm not in names:
-            names.append(nm)
+    ths_names = [nm for nm in _concept_zt_names(theme, zt_rows, concepts)]
+    # 主线追踪列了这条线：家数以矩阵为准（与主线追踪同一份数）；
+    # 矩阵没列（不在主线追踪里的题材）才回退到涨停名单计数。
+    if line_count:
+        out_names, count = names, line_count
+    else:
+        out_names = names or ths_names
+        count = len(out_names)
     return {
-        "count": max(line_count, len(names)),
+        "count": count,
         "line_count": line_count,
-        "names": names,
+        "names": out_names,
         "line_hit": line_count >= 2,
+        "ths_count": len(ths_names),
     }
 
 
@@ -498,12 +507,20 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
             why_bits: List[str] = []
             if member_ups:
                 why_bits.append("推荐成员涨停：" + "、".join(member_ups[:3]))
+            ths_count = int(detail.get("ths_count") or 0)
             if theme_names:
-                why_bits.append(
-                    f"题材当日 {theme_count} 家涨停（" + "、".join(theme_names[:5]) + "）"
+                why = (
+                    f"题材当日 {theme_count} 家涨停（主线追踪口径："
+                    + "、".join(theme_names[:5])
+                    + "）"
                 )
+                if ths_count:
+                    why += f"；同花顺概念口径 {ths_count} 家"
+                why_bits.append(why)
             elif detail["line_hit"]:
                 why_bits.append(f"进主线追踪（{detail['line_count']} 家涨停）")
+            elif ths_count:
+                why_bits.append(f"同花顺概念口径 {ths_count} 家（仅参考）")
             why = "；".join(why_bits)
             hit = bool(stock_hit or theme_hit or theme_names)
             if hit:

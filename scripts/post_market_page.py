@@ -821,6 +821,10 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             title = str(item.get("title") or "").strip()
             if not title:
                 continue
+            # 2026-12-18 审计 P2-21：英文源标题（标题里一个中文都没有）不直接展示给读者，
+            # 宁可这张卡少一条，也不把英文原文当读者正文。
+            if not any("一" <= c <= "鿿" for c in title):
+                continue
             link = str(item.get("url") or "").strip()
             text = (
                 f"<a href='{_esc(link)}' target='_blank' rel='noopener'>{_esc(title)}</a>"
@@ -893,6 +897,7 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             bits.append(f"距共振线还差 <b>{gap:.2f}</b> 个百分点")
         hot_tag = "<span class='tag hot'>已过热</span>" if row.get("hot") else ""
         related = row.get("news_related") or []
+        r_html = _news_links(related)
         is_concept_watch = (
             row.get("caliber") == "concept" and row.get("level") != "resonance"
         )
@@ -904,11 +909,10 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             tag = "<span class='tag mute'>有报道但未形成共振</span>"
         else:
             tag = "<span class='tag mute'>未找到相关新闻</span>"
-        if row.get("news_count") and group != "conflict":
+        if row.get("news_count") and group != "conflict" and r_html:
             news_tag = "<span class='tag up'>已有相关新闻</span>"
         else:
             news_tag = ""
-        r_html = _news_links(related)
         if group == "conflict" and r_html:
             news_line = f"<div class='line-n'>反向消息：{r_html}</div>"
         elif r_html:
@@ -1394,56 +1398,71 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
 
     src_date = str(data.get("source_date") or "")
     head = f"{src_date[5:]} 晚报" if len(src_date) >= 10 else "前一晚晚报"
-    line = f"<p><b>{_esc(head)}</b> 推荐 {ledger_total} 个题材，今天 {judged_total} 个能看出结果"
+    # 2026-12-18 审计 P2-11：小结统一成「N 个全部兑现 / N 个部分兑现 / N 个个股兑现 /
+    # N 个未兑现 / N 个暂不判断」，合计等于推荐数；不再写「能看出结果」这类含糊说法。
+    seg: List[str] = []
     layers = data.get("layers") or {}
     if judged_total and layers:
         full = int(layers.get("全部兑现") or 0)
         partial = int(layers.get("部分兑现（题材兑现，个股未兑现）") or 0)
         stock_only = int(layers.get("个股兑现") or 0)
+        miss_n = int(layers.get("未兑现") or 0)
         weak = sum(
             int(v or 0)
             for k, v in layers.items()
             if k not in ("全部兑现", "部分兑现（题材兑现，个股未兑现）", "个股兑现", "未兑现")
         )
-        if full >= judged_total:
-            line += "，全部兑现"
-        else:
-            seg = []
-            if full:
-                seg.append(f"{full} 个全部兑现")
-            if partial:
-                seg.append(f"{partial} 个部分兑现（题材兑现，个股未兑现）")
-            if stock_only:
-                seg.append(f"{stock_only} 个个股兑现")
-            if weak:
-                seg.append(f"{weak} 个部分兑现（题材有涨停，未成板块效应）")
-            line += "，" + "、".join(seg) if seg else f"，{hit_total} 个兑现"
+        if full:
+            seg.append(f"{full} 个全部兑现")
+        if partial:
+            seg.append(f"{partial} 个部分兑现（题材兑现，个股未兑现）")
+        if stock_only:
+            seg.append(f"{stock_only} 个个股兑现")
+        if weak:
+            seg.append(f"{weak} 个部分兑现（题材有涨停，未成板块效应）")
+        if miss_n:
+            seg.append(f"{miss_n} 个未兑现")
     elif judged_total:
-        line += "，全部兑现" if hit_total >= judged_total else f"，{hit_total} 个兑现"
+        if hit_total:
+            seg.append(f"{hit_total} 个兑现")
+        if judged_total - hit_total:
+            seg.append(f"{judged_total - hit_total} 个未兑现")
     if no_sample:
-        # 名单直接写在头条里（12-11 用户要求）：只给「另 5 个」读者还得往下找是谁。
-        # 12-12 再拆一支：名字在题材库里找不到对应物的（name_aligned is False），
-        # 拿它比涨停池本来就比不出结果，说「没出现炒作迹象」是错判——单独写一句
-        # 「尚需对齐」，不并进「没炒」。字段缺失（老台账、取不到题材库）走原句。
+        # 名单直接写在小结里（12-11 用户要求）：只给「另 5 个」读者还得往下找是谁。
+        # 名字在题材库里找不到对应物的（name_aligned is False）写「题材名待对齐」，
+        # 不并进「未兑现」。
         quiet = [v for v in no_sample if v.get("name_aligned") is not False]
         unaligned = [v for v in no_sample if v.get("name_aligned") is False]
         if quiet:
             names = "、".join(_esc(str(v.get("theme") or "")) for v in quiet)
-            line += f"；另 {len(quiet)} 个题材（{names}）今天未出现明显资金炒作迹象，题材成员无涨停"
+            seg.append(f"{len(quiet)} 个暂不判断（{names}，题材成员今日无涨停）")
         if unaligned:
             names = "、".join(_esc(str(v.get("theme") or "")) for v in unaligned)
             # 2026-12-18 审计 P2-20：读者文案不写「题材名与盘面分类尚需对齐」这类内部术语。
-            line += f"；{names}今日暂无对应盘面数据，不做判断"
+            seg.append(f"{len(unaligned)} 个暂不判断（{names}，题材名待对齐）")
+    line = f"<p><b>{_esc(head)}</b>推荐 {ledger_total} 个题材：" + ("、".join(seg) if seg else "暂无结论")
     parts = [line + "。</p>"]
     pullback_only = [
         str(x).strip() for x in (data.get("pullback_only") or []) if str(x).strip()
     ]
-    if pullback_only:
-        parts.append(
-            f"<p class='note'>另有主线低位补涨 {len(pullback_only)} 个题材（"
-            f"{'、'.join(_esc(x) for x in pullback_only)}），"
-            "属主线内的低位候选，不纳入上方兑现统计。</p>"
-        )
+    pullback_merged = [
+        str(x).strip() for x in (data.get("pullback_merged") or []) if str(x).strip()
+    ]
+    if pullback_only or pullback_merged:
+        extra_bits = ""
+        if pullback_merged:
+            extra_bits = (
+                f"；另有 {len(pullback_merged)} 个题材的补涨与主线重合，已并入主线、不重复计（"
+                f"{'、'.join(_esc(x) for x in pullback_merged)}）"
+            )
+        if pullback_only:
+            parts.append(
+                f"<p class='note'>另有主线低位补涨 {len(pullback_only)} 个题材（"
+                f"{'、'.join(_esc(x) for x in pullback_only)}），"
+                f"属主线内的低位候选，不纳入上方兑现统计{extra_bits}。</p>"
+            )
+        else:
+            parts.append(f"<p class='note'>另有主线低位补涨{extra_bits.lstrip('；')}。</p>")
 
     # 昨日判断的写法与未兑现共用（12-16 用户要求）：昨日晚报判断「…」；今日观察：…，已兑现。
     def _advice(theme_raw: str, signal_raw: Any) -> str:
