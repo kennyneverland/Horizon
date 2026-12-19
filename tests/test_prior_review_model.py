@@ -60,7 +60,7 @@ def _model_reply(**overrides):
         "theme": "机器人概念",
         "condition_status": "triggered",
         "conclusion_status": "not_occurred",
-        "review": "个股今日未晋级3板，触发了昨日风险条件；但板块今日未退潮，风险提示暂未应验。",
+        "review": "个股今日未晋级3板，触发了昨日风险条件；但板块今日未退潮，风险提示暂未应验，偏空结论今日未兑现。",
     }
     row.update(overrides)
     return json.dumps({"reviews": [row]}, ensure_ascii=False)
@@ -146,7 +146,7 @@ def test_page_uses_ai_review_before_code_wording():
     prior["items"][0]["ai_review"] = {
         "condition_status": "triggered",
         "conclusion_status": "not_occurred",
-        "review": "个股今日未晋级3板，触发了昨日风险条件；但板块今日未退潮，风险提示暂未应验。",
+        "review": "个股今日未晋级3板，触发了昨日风险条件；但板块今日未退潮，风险提示暂未应验，偏空结论今日未兑现。",
     }
     html = _prior_result_html({"prior_result": prior})
     assert "今日回验：个股今日未晋级3板，触发了昨日风险条件；但板块今日未退潮，风险提示暂未应验" in html

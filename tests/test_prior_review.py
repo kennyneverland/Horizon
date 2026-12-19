@@ -431,7 +431,7 @@ def test_prior_result_html_splits_unaligned_names():
         }
     )
     assert "另 1 个题材（酿酒）今天未出现明显资金炒作迹象，题材成员无涨停" in html
-    assert "虚拟人、一带一路因题材名与盘面分类尚需对齐，今日不做判断" in html
+    assert "虚拟人、一带一路今日暂无对应盘面数据，不做判断" in html
     # 对不上的两条不许并进「没炒」那句。
     quiet_part = html.split("今天未出现明显资金炒作迹象")[0]
     assert "（酿酒）" in quiet_part

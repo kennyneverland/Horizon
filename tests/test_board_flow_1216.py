@@ -122,7 +122,7 @@ def test_board_flow_html_has_both_titles_and_rows(monkeypatch):
     assert (
         "<span class='l'><span class='n'>电子</span>"
         "<span class='bp up'>今日涨跌幅：+1.50%</span>"
-        "<span class='bl'>领涨股：甲</span></span><b class='up'>+5.00亿</b>"
+        "<span class='bl'>领涨股：甲 —（取数失败）</span></span><b class='up'>+5.00亿</b>"
     ) in html
     assert html.count(">板块主力净额</span>") == 4
     assert "板块主力净额" not in html.split("<div class='bfg'>", 1)[0]
@@ -144,7 +144,10 @@ def test_board_flow_model_and_lines(monkeypatch):
     assert "**行业板块**" in lines and "**概念题材**" in lines
     assert any("行业 · 净流入前5" in x for x in lines)
     row = next(x for x in lines if x.startswith("- 电子"))
-    assert "今日涨跌幅：+1.50% 领涨股：甲 板块主力净额：+5.00亿" in row
+    # 2026-12-18 审计 P1-7：领涨股与板块当日净额分列两行。
+    assert "今日涨跌幅：+1.50%" in row
+    assert any("领涨股：甲（—（取数失败））" in x for x in lines)
+    assert "  板块当日净额：+5.00亿" in lines
 
 
 def test_attach_board_flow_falls_back_to_eastmoney(monkeypatch):
@@ -239,4 +242,4 @@ def test_board_flow_filters_style_concepts_and_negative_net_label():
     assert model["industry"]["out"][0]["leader_pct"] == 19.92
     lines = pm._board_flow_lines(payload)
     assert all("昨日涨停" not in x or "已剔除" in x for x in lines)
-    assert any("领涨股：ST新元 +19.92%" in x for x in lines)
+    assert any("领涨股：ST新元（+19.92%）" in x for x in lines)
