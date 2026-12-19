@@ -77,6 +77,11 @@
 - `data/mainline_map.json` 的 note 补记：矩阵行名已改为流动、映射表每日动态解析 + 自动映射；原文「固定 16 行」为 12-06 时点记录已过时（主文档 P1 第 7 项）。
 - 第三批 ⑧ 四模块调用链只读重盘（正式处置仍按排期 12-21～22）：`concept_source` 被 `build_theme_from_limitup.py` 加载并调 `fetch_primary` / `filter_themes`；`theme_alias` 被 `post_market.py` 共振同义表调用（`combined_mapping` / `build_from_members` / `MANUAL`）；`focus_ledger` 被 `post_market.py` 多处调用（`latest_before` / `BUCKETS` / `stats` / `verify` / `record`）；`zt_pool` 被 `post_market.py`、`build_theme_from_limitup.py`、`build_theme_streak.py`、`check_theme_next_day.py` 调用。初步结论：四模块均保留，旧「零导入」名单已全部失效。
 
+### （八）12-20 项提前动手（12-19 晚）
+
+- #16 `_code_supplement.tsv` 7 条独立复核（12-19 完成）：用独立于原写入方的全 A 股名称-代码表 `data/stock_codes.json`（5581 只）逐条核对 7 条 name→code，**7/7 一致**；并与 `data/theme_pool/pool.json` 成员名、`log/industry_em.json` 行业分类交叉印证（北京银行→银行、春立医疗/安杰思→医疗器械、英科再生→塑料制品、三一重能→风能、中策橡胶→轮胎、金徽酒→白酒，均与名称相符）。结论：7 条全部通过，无需修改。生效时点：即时（数据未改，仅验收结论）。
+- #15 concept 索引扩容已启动（12-19 16:23）：从 `pool.json` 去重得 5387 个六位代码，扣除索引已有 1411，待抓 **3976 只**；后台进程顺序抓取同花顺 F10 概念页（约 2.2 秒/只，预计约 2.6～2.8 小时、19:00 前后完成），每 50 只落盘一次索引、每只写入 `.cache/stock_concepts_raw.json` 断点缓存，日志 `log/_expand_concepts.log`。抓完需跑 `scripts/build_theme_crosswalk.py` 重建 crosswalk 并对照条数，完成后再补记验收。
+
 ## 三、经验（已写进 LESSONS.md / PROGRESS）
 
 1. 报覆盖率必须同时报分母和上限（矩阵当天行数）；「在册 / 可达 / 实际用到」三个数不能混。
@@ -132,7 +137,7 @@
 
 | # | 事项 | 待定选项 |
 |---|---|---|
-| 1 | concept 索引扩容（1411→5383） | **已定：扩容**（12-19 用户裁定）；容量无风险（见第七节 12-20）；未开始抓取前仍为 1411 |
+| 1 | concept 索引扩容（1411→5383） | **已定：扩容**（12-19 用户裁定）；容量无风险（见第七节 12-20）；12-19 16:23 已启动后台抓取（待抓 3976 只，日志 `log/_expand_concepts.log`），完成前索引仍为 1411 |
 | 2 | 「资金承载」标注是否上版式 | 现只落日志与回填字段（enricher 第 1131 行），上版式待确认 |
 | 3 | 故障分级与每日请求预算是否成文实现 | 见 4.2；需拍板是否本专项承接、何时做 |
 | 4 | 市值字段是否补 | 不补则「推荐票市值中位数」「绩优滞涨占比」继续暂缓 |
