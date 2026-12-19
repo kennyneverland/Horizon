@@ -795,12 +795,20 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
     def _is_conflict(r: Dict[str, Any]) -> bool:
         return bool(r.get("news_conflict") or r.get("judge_direction") == "down")
 
+    # 有能展示给读者的中文标题才算「有相关新闻」；全是英文原文的等同未找到。
+    def _shown_news(r: Dict[str, Any]) -> bool:
+        return any(
+            isinstance(it, dict)
+            and any("一" <= c <= "鿿" for c in str(it.get("title") or ""))
+            for it in (r.get("news_related") or [])
+        )
+
     conflict_rows = [r for r in strong_rows if _is_conflict(r)]
     no_news_rows = [
-        r for r in strong_rows if not _is_conflict(r) and not r.get("news_related")
+        r for r in strong_rows if not _is_conflict(r) and not _shown_news(r)
     ]
     other_rows = [
-        r for r in strong_rows if not _is_conflict(r) and r.get("news_related")
+        r for r in strong_rows if not _is_conflict(r) and _shown_news(r)
     ]
 
     def _rel_text(rel: Any) -> str:
@@ -905,7 +913,9 @@ def _resonance_html(payload: Dict[str, Any]) -> str:
             tag = "<span class='tag mute'>新闻内容反向</span>"
         elif is_concept_watch:
             tag = "<span class='tag mute'>盘面强度未到共振线</span>"
-        elif related:
+        elif r_html:
+            # 2026-12-19 复核：英文原文标题全被过滤（或翻译失败）时下面没有新闻行，
+            # 标签不能还写「有报道」，回退为「未找到相关新闻」。
             tag = "<span class='tag mute'>有报道但未形成共振</span>"
         else:
             tag = "<span class='tag mute'>未找到相关新闻</span>"
@@ -1449,20 +1459,23 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         str(x).strip() for x in (data.get("pullback_merged") or []) if str(x).strip()
     ]
     if pullback_only or pullback_merged:
-        extra_bits = ""
-        if pullback_merged:
-            extra_bits = (
-                f"；另有 {len(pullback_merged)} 个题材的补涨与主线重合，已并入主线、不重复计（"
-                f"{'、'.join(_esc(x) for x in pullback_merged)}）"
-            )
+        # 2026-12-19 复核：只有合并项、没有单独补涨项时，不再拼「另有主线低位补涨另有…」
+        # （重复「另有」且前半句无宾语），直接成句。
+        merged_txt = (
+            f"另有 {len(pullback_merged)} 个题材的补涨与主线重合，已并入主线、不重复计（"
+            f"{'、'.join(_esc(x) for x in pullback_merged)}）"
+            if pullback_merged
+            else ""
+        )
         if pullback_only:
+            tail = f"；{merged_txt}" if merged_txt else ""
             parts.append(
                 f"<p class='note'>另有主线低位补涨 {len(pullback_only)} 个题材（"
                 f"{'、'.join(_esc(x) for x in pullback_only)}），"
-                f"属主线内的低位候选，不纳入上方兑现统计{extra_bits}。</p>"
+                f"属主线内的低位候选，不纳入上方兑现统计{tail}。</p>"
             )
         else:
-            parts.append(f"<p class='note'>另有主线低位补涨{extra_bits.lstrip('；')}。</p>")
+            parts.append(f"<p class='note'>{merged_txt}。</p>")
 
     # 昨日判断的写法与未兑现共用（12-16 用户要求）：昨日晚报判断「…」；今日观察：…，已兑现。
     def _advice(theme_raw: str, signal_raw: Any) -> str:
