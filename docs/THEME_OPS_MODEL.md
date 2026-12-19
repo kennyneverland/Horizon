@@ -80,6 +80,7 @@
 | 12-19 | #16 `_code_supplement.tsv` 7 条独立复核：用独立全 A 股名称-代码表 `data/stock_codes.json`（5581 只）逐条核对 name→code，7/7 一致；与 `pool.json` 成员名、`log/industry_em.json` 行业分类交叉印证相符 | 已完成；7 条全部通过，无需修改 |
 | 12-19 | #15 concept 索引扩容启动（16:23）：`pool.json` 去重 5387 个代码，扣除已有 1411，待抓 3976 只；后台顺序抓取同花顺 F10 概念页（约 2.2 秒/只），每 50 只落盘索引 + `.cache/stock_concepts_raw.json` 续跑缓存，日志 `log/_expand_concepts.log` | 进行中，预计 19:00 前后完成；完成后重建 crosswalk 并补记验收 |
 | 12-19 | 同花顺官方 Financial-API 小样本实测：涨停池（12-18）57 只且 57 只均有涨停原因，本地东财 zt_pool 50 只全部被覆盖（API 多 7 只，属源间口径差）；cn_concept 目录 390 个；华为昇腾 886058.TI 成分 117 只；热股榜 30 只；均 HTTP 200 + code=0 | 接口可用；先作补充/兜底，是否接入定期任务待定 |
+| 12-19 | #5 三项回看指标首算：新增 `scripts/compute_gate_metrics.py`，结果落 `data/gate_metrics/2026-12-19.json`；carrier 占推荐票比例 35.31%（阈值 ≥5%）、涨停漏判率 5.48%（阈值 ≤10%）、资金承载标注覆盖率 0.0%（0/2801，标注未实现，已排 #10） | 前两项达标；覆盖率属未实现，是否豁免触发待用户确认 |
 
 ## 四、环节现状
 
