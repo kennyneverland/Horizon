@@ -73,7 +73,7 @@ COOLDOWN = 30.0
 ATTEMPTS = 2
 # The disclosure is the useful part and the page is verbose; ~110 characters
 # keeps the business link ("封装光刻机冷却系统配套") and drops the boilerplate tail.
-DESC_LIMIT = 110
+DESC_LIMIT = 0  # 0 = 不截断，保留 F10 展开行完整解析
 # A stock can belong to 48 concepts (中京电子); the brief needs the ones that
 # name a tradeable theme, not the whole taxonomy.
 MAX_CONCEPTS = 12
@@ -107,7 +107,7 @@ def _clean(cell: str) -> str:
 
 def _clip(text: str, limit: int = DESC_LIMIT) -> str:
     """Cut at a sentence boundary so the disclosure never ends mid-word."""
-    if len(text) <= limit:
+    if limit <= 0 or len(text) <= limit:
         return text
     cut = text[:limit]
     for mark in ("。", "；", "，", "、"):
@@ -133,7 +133,8 @@ def parse_concepts(html: str) -> Tuple[str, List[List[str]]]:
     out: List[List[str]] = []
     seen = set()
     for table in _TABLE_RE.findall(html):
-        for row in _ROW_RE.findall(table):
+        rows = _ROW_RE.findall(table)
+        for idx, row in enumerate(rows):
             cells = [_clean(c) for c in _CELL_RE.findall(row)]
             if len(cells) < 3 or not cells[0].isdigit():
                 continue
@@ -144,6 +145,15 @@ def parse_concepts(html: str) -> Tuple[str, List[List[str]]]:
                 leaders, desc = cells[2], cells[3]
             else:
                 leaders, desc = "", cells[2]
+            # 摘要单元格只有约 45 字，完整解析在紧随其后的 extend_content 展开行
+            if idx + 1 < len(rows):
+                nxt = rows[idx + 1]
+                full_cells = [_clean(c) for c in _CELL_RE.findall(nxt)]
+                # 展开行是 colspan=4 的单格行；<tr class="extend_content"> 的 class 在捕获组之外
+                if len(full_cells) == 1:
+                    full = full_cells[0]
+                    if len(full) > len(desc):
+                        desc = full
             seen.add(concept)
             out.append([concept, leaders[:60], _clip(desc)])
     return name, out

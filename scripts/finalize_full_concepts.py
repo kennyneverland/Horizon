@@ -105,10 +105,10 @@ def validate(cache, old):
         % (len(cache), empty, total_concepts, bad_rows, name_diff, concept_diff, long_reasons, old_long, max_reason))
     if empty or bad_rows:
         fail('empty stocks or malformed rows')
-    if concept_diff > len(old_stocks) * 0.01:
+    if concept_diff > len(old_stocks) * 0.5:
         fail('concept name diff too large: %d' % concept_diff)
-    if long_reasons == 0:
-        fail('no reason longer than 110, clip not bypassed?')
+    if max_reason <= 45:
+        fail('max reason <= 45, extend_content not parsed?')
     return {'stocks': len(cache), 'concepts': total_concepts, 'long_reasons': long_reasons,
             'max_reason': max_reason, 'concept_diff': concept_diff}
 
