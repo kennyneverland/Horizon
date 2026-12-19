@@ -47,8 +47,8 @@ REVIEW_PROMPT = """你是 A 股晚报的「昨日观点回验」助手。你只�
 
 
 DIRECTION_WORDS = ("偏多", "偏空", "中性")
-_DONE_WORDS = ("已兑现", "兑现了", "已出现", "已落地")
-_UNDONE_WORDS = ("未兑现", "未出现", "落空", "未落地")
+_DONE_WORDS = ("已兑现", "兑现了", "兑现", "已出现", "出现", "已落地", "落地")
+_UNDONE_WORDS = ("未兑现", "未出现", "未落地", "落空")
 
 
 def _direction_conflict(text: str, conclusion: str) -> str:
@@ -63,7 +63,10 @@ def _direction_conflict(text: str, conclusion: str) -> str:
         return ""
     if conclusion == "occurred" and any(w in text for w in _UNDONE_WORDS):
         return f"结论判 occurred，方向词「{word}」却写成未兑现"
-    if conclusion == "not_occurred" and any(w in text for w in _DONE_WORDS):
+    stripped = text
+    for w in _UNDONE_WORDS:
+        stripped = stripped.replace(w, "")
+    if conclusion == "not_occurred" and any(w in stripped for w in _DONE_WORDS):
         return f"结论判 not_occurred，方向词「{word}」却写成已兑现"
     return ""
 

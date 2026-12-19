@@ -186,7 +186,7 @@ def high_position(raw: Any, *, long: bool = True) -> str:
     if num is not None:
         # 2026-12-18 审计 P2-14：距高点 ≥ -0.05%（含四舍五入后的 -0.0%）一律写「创 60 日新高」，
         # 全页不再出现「-0.0%」。
-        if abs(num) < 0.05:
+        if -0.05 <= num < 0.05:
             return "创 60 日新高"
         if sign == "+" or num > 0:
             return f"高于前高 {text}"
@@ -2064,12 +2064,13 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         if isinstance(r.get("pct"), (int, float)):
             pct_txt = f"{r['pct']:+.2f}%"
             head.append(f"<span class='bp {_pct_class(pct_txt)}'>今日涨跌幅：{pct_txt}</span>")
+        # 2026-12-18 审计 P1-7：读者页同样把领涨股与板块净额分列两行，涨幅取不到写「—（取数失败）」。
+        leader_line = ""
         leader = str(r.get("leader") or "").strip()
         if leader:
             leader_pct = r.get("leader_pct")
-            # 2026-12-18 审计 P1-7：涨幅取不到写「—（取数失败）」，不留空。
             pct_txt = f" {leader_pct:+.2f}%" if isinstance(leader_pct, (int, float)) else " —（取数失败）"
-            head.append("<span class='bl'>领涨股：" + _esc(leader) + pct_txt + "</span>")
+            leader_line = "<div class='s'><span class='bl'>领涨股：" + _esc(leader) + pct_txt + "</span></div>"
         bits: List[str] = []
         if any(isinstance(r.get(k), (int, float)) for k in ("net_3d", "net_5d", "net_10d")):
             bits.append("3日 " + _yi(r.get("net_3d")))
@@ -2083,6 +2084,7 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
             "<div class='bfr'><div class='t'>"
             f"<span class='l'><span class='n'>{name}</span>{''.join(head)}</span>"
             f"<b class='{cls}'>{_yi(net)}</b></div>"
+            + leader_line
             + (f"<div class='s'>{' · '.join(bits)}</div>" if bits else "")
             + "</div>"
         )

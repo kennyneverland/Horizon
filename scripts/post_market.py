@@ -1519,7 +1519,8 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
             "theme gate: 已进主线票池的票从外溢表剔除 " + "、".join(dict.fromkeys(removed)),
             file=sys.stderr,
         )
-    assert not left, f"外溢表与主线票池重复：{left}"
+    if left:
+        raise RuntimeError(f"外溢表与主线票池重复：{left}")
     if flagged:
         print("theme gate: 标注概念外溢 " + " · ".join(flagged), file=sys.stderr)
 
@@ -5180,14 +5181,16 @@ def _batch_pct(codes: Any, day: str) -> Dict[str, float]:
     ]
     for i in range(0, len(uniq), 40):
         query = ",".join(_sina_symbol(c) for c in uniq[i : i + 40])
-        try:
-            req = urllib.request.Request(
-                "https://qt.gtimg.cn/q=" + query, headers={"User-Agent": UA}
-            )
-            text = urllib.request.urlopen(req, timeout=12).read().decode("gbk", "replace")
-        except Exception as exc:  # noqa: BLE001 - 补一个读数，取不到不该挡出报
-            print(f"prior result quote failed: {exc}", file=sys.stderr)
-            continue
+        text = ""
+        for attempt in (1, 2):
+            try:
+                req = urllib.request.Request(
+                    "https://qt.gtimg.cn/q=" + query, headers={"User-Agent": UA}
+                )
+                text = urllib.request.urlopen(req, timeout=12).read().decode("gbk", "replace")
+                break
+            except Exception as exc:  # noqa: BLE001 - 补一个读数，取不到不该挡出报
+                print(f"prior result quote failed (try {attempt}): {exc}", file=sys.stderr)
         for line in text.split(";"):
             if '"' not in line:
                 continue
@@ -5434,6 +5437,12 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
         nm = str(r.get("name") or "").strip()
         if nm:
             today_rows[nm] = r
+    zt_ready = bool(today_rows)
+    if not zt_ready:
+        print(
+            "prior result: 涨停池为空或未取到，limit_up 记 null（不当成未涨停）",
+            file=sys.stderr,
+        )
     strength = ((payload.get("extra") or {}).get("strength_all") or [])
     if not strength:
         try:
@@ -5478,18 +5487,22 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
             except (TypeError, ValueError):
                 tb = 0
             # 2026-12-18 审计 P1-3/P1-19：涨停以涨停池字段为准，不按 member_ups 推断；
-            # 同时补成交额与量比，取不到的写 null 并注明取数失败（已重试）。
+            # 涨停池没取到（为空）时 limit_up 记 null，区分「当日无涨停」与「没取到」。
             extra_q = (quote_extras.get(code) or {}) if code else {}
             row = {
                 "name": name,
                 "pct": pct.get(code) if code else None,
-                "limit_up": bool(tb),
-                "boards": tb or None,
+                "limit_up": bool(tb) if zt_ready else None,
+                "boards": (tb or None) if zt_ready else None,
                 "amount_wan": extra_q.get("amount_wan"),
                 "vol_ratio": extra_q.get("vol_ratio"),
             }
-            if code and code not in pct:
+            if not code:
+                row["pct_note"] = "代码缺失，未取行情"
+            elif code not in pct:
                 row["pct_note"] = "取数失败（已重试）"
+            if code and code in pct and not extra_q:
+                row["extras_note"] = "成交额/量比取数失败（已重试）"
             v["stock_today"].append(row)
         v["theme_today"] = {
             "zt_count": v.get("theme_zt_count"),
