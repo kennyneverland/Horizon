@@ -72,6 +72,9 @@
 | 12-16 | 物理AI 映射按涨停数反查：lianban 3 家（千里科技、思特奇、天奇股份），同花顺 多模态AI 2 家 + 机器视觉 3 家、并集 5 家，仅重合思特奇 1 家，不通过；主线强度独立别名表保留，回退 90649ec | 待定：物理AI 改标无对应或另找口径 |
 | 12-16 | 事件后核查：`data/ths_theme_map.json` 与 7f063e8 逐字一致（map 67 / alias 7 / dedupe 1 / concept_merge 1 / cover 34）；`post_market.py`、`lianban_extra.py`、`test_strength_mapping_1216.py` 与 483ee23 一致；仅 PROGRESS / THEME_OPS_MODEL 文档变化 | 无其他映射设置受影响 |
 | 12-16 | 用户定物理AI 强度口径：多模态AI+无人驾驶；12-16 两项 -0.01% / +0.16% 等权 +0.1%；并集涨停 5 家覆盖 lianban 3 只（思特奇、千里科技、天奇股份），另含天融信、鸣志电器 | 已改代码与测试，12-17 起生效 |
+| 12-19 | 第三批 ⑨ 人工补丁登记：建 `data/theme_pool/_patches.md` 并补录 8 行（`_code_supplement.tsv` 7 条回填 9 行、`_pcb_full.tsv` 179 只过期留档不进判定层） | 已完成（fec87ef、ee957ff）；`_code_supplement.tsv` 7 条单人核对、待独立复核 |
+| 12-19 | 第三批 ⑦ `theme_keywords` 接定期任务：`theme-pool.yml` 加「Mine theme keywords (Sunday only)」步骤，重跑 633 组、`data_as_of=2026-12-19`、新增 0 组/删除 0 组/新增 42 词/删除 40 词 | 已完成（ed02eac、d9b9d70、1f99c45）；待 12-20 22:00 首次周日触发验收 |
+| 12-19 | 新建协同团队工作文档 `docs/THEME_OPS_COLLAB.md`（工作范围/成果/经验/缺口分待验收·待办·待拍板；按原团队交接模板重排；口径与数字已与本文件核对） | 已推送 39f1c6e；主团队按此了解本专项进展 |
 
 ## 四、环节现状
 
@@ -448,6 +451,8 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 6. **两张表「读活写死」**（本轮新增）：`theme_keywords.json` 的生成器 12-06 已删、
    `theme_aliases.json` 的写入方零导入，而读方仍在跑。修法见 5.9：要么补回生成器，要么停读并
    切到 `theme_index` 行内词表。验收：不存在「读一张停更表却当它是新的」的路径。
+
+> **2026-12-19 状态补注**（以「三、进度」为准）：P0 第 1 项隔日回验已于 12-15 接线并落盘 `data/theme_next_day/<date>.json`，待首跑验收；第 4 项桥接已于 12-12 重建；第 5 项热榜抓取已于 12-12 接每日任务；第 6 项 `theme_keywords` 12-19 已接周日任务，`theme_aliases` 并入 12-24 第 14 项；P1 第 10 项旧「零导入」名单已失效，12-21～22 重盘调用链后逐模块定论（见 13.1）。
 
 ### P1：文档与实现不一致
 
@@ -1055,3 +1060,4 @@ CI 网络下压测访客账号（连续跑几天看成功率、是否被限）�
 
 - 12-19 待验收与待办见 `docs/TODO_2026-12-19.md`：第三批 ⑨ 人工补丁登记、⑦ `theme_keywords` 接定期任务；12-19 为周六，无早晚报。
 - 12-19 起未结总表见 `docs/OPEN_ITEMS.md`。
+- 协同团队工作文档：`docs/THEME_OPS_COLLAB.md`（12-19 建立并重排）；本文件与协同文档口径以本文件为准，进度、缺口与排期须两边同步。
