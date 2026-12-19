@@ -227,10 +227,9 @@ def test_prior_result_html_renders_numbers():
     assert "昨日推荐今日是否兑现" in html
     # 总数是前一晚推荐的全部（6 个看得出结果 + 1 个没出现），不是只算看得出结果的那 6 个。
     assert "推荐 7 个题材" in html
-    assert "今天 6 个能看出结果" in html
+    # 12-18 审计 P2-11：小结统一为「N 个X」句式，合计等于推荐数。
     assert "4 个兑现" in html
-    # 名单写在头条里，读者不用往下找；说法要给出「对读者意味着什么」。
-    assert "另 1 个题材（龙虎榜净买入）今天未出现明显资金炒作迹象，题材成员无涨停" in html
+    assert "1 个暂不判断（龙虎榜净买入，题材成员今日无涨停）" in html
     # 兑现的也要点名并给依据。
     assert "今日观察：进主线追踪（2 家涨停），已兑现" in html
     assert "信创" in html and "前排股不出现大幅低开" in html
@@ -355,10 +354,9 @@ def test_prior_result_html_counts_whole_ledger():
         }
     )
     assert "推荐 9 个题材" in html
-    assert "今天 4 个能看出结果" in html
-    assert "全部兑现" in html
-    # 5 个没出现炒作迹象的，名字直接写在头条里。
-    assert "另 5 个题材（酿酒、虚拟人、休闲食品、氢能源、一带一路）今天未出现明显资金炒作迹象，题材成员无涨停" in html
+    assert "4 个兑现" in html
+    # 5 个暂不判断的，名字直接写在小结里。
+    assert "5 个暂不判断（酿酒、虚拟人、休闲食品、氢能源、一带一路，题材成员今日无涨停）" in html
     # 4 个兑现的都要点名，并带上依据。
     for theme in ("芯片", "旅游", "数字经济(量子科技)", "机器人概念"):
         assert theme in html, theme
@@ -395,7 +393,7 @@ def test_prior_result_html_no_extra_hint_when_all_fit():
     assert "看不出结果" not in html
     assert "无法判断" not in html
     assert "未出现明显资金炒作迹象" not in html
-    assert "全部兑现" in html
+    assert "推荐 1 个题材：1 个兑现" in html
 
 
 def test_name_aligned_maps_virtual_human_to_same_line():
@@ -430,11 +428,11 @@ def test_prior_result_html_splits_unaligned_names():
             }
         }
     )
-    assert "另 1 个题材（酿酒）今天未出现明显资金炒作迹象，题材成员无涨停" in html
-    assert "虚拟人、一带一路今日暂无对应盘面数据，不做判断" in html
-    # 对不上的两条不许并进「没炒」那句。
-    quiet_part = html.split("今天未出现明显资金炒作迹象")[0]
-    assert "（酿酒）" in quiet_part
+    assert "1 个暂不判断（酿酒，题材成员今日无涨停）" in html
+    assert "2 个暂不判断（虚拟人、一带一路，题材名待对齐）" in html
+    # 对不上的两条不许并进「未涨停」那一段。
+    quiet_part = html.split("2 个暂不判断")[0]
+    assert "（酿酒，" in quiet_part
     assert "虚拟人" not in quiet_part
     assert "另有" not in html
     for word in ("台账", "分母", "三类", "样本", "口径", "验证"):
@@ -458,7 +456,7 @@ def test_prior_result_html_falls_back_when_alignment_missing():
             }
         }
     )
-    assert "另 2 个题材（酿酒、虚拟人）今天未出现明显资金炒作迹象，题材成员无涨停" in html
+    assert "2 个暂不判断（酿酒、虚拟人，题材成员今日无涨停）" in html
     assert "尚需对齐" not in html
 
 
