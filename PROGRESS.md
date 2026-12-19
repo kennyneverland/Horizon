@@ -6890,3 +6890,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 硬约束“不碰工作流文件”与 `docs/TODO_2026-12-19.md` 3.2 要求改 `.github/workflows/theme-pool.yml` 存在表述冲突；统一为：工作流文件默认不擅自改，已排期任务明确要求改时先出最小 diff 经用户确认，只改目标文件的目标步骤，不改其他工作流/触发条件/权限/分支保护。
 - 明确实际 git 仓库为 `C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon`；会话绑定的 `D:\OneDrive\文档\KuKu\Horizon项目功能迭代` 不是仓库。
 - 同步 `docs/HANDOFF_PROMPT_TEMPLATE.md`、`docs/HANDOFF_2026-12-18.md`、`docs/TODO_2026-12-19.md`、`docs/NEW_ASSISTANT_BRIEF.md`。
+
+## 2026-12-19（周六）
+
+- 题材第三批 ⑨：建 `data/theme_pool/_patches.md`（fec87ef）。纯建档，不改 `pool.json` 与判定层；`_code_supplement.tsv`、`_pcb_full.tsv` 无来源与时间，列入「待补登记」。
+- 题材第三批 ⑦：`mine_theme_terms.py` 写 `data_as_of` 并打印新旧表增减（ed02eac）；手动重跑 633 组、`data_as_of=2026-12-19`、新增 0 组/删除 0 组/新增 42 词/删除 40 词（d9b9d70）；`theme-pool.yml` 经用户确认最小 diff 加周日步骤并一并提交 `theme_keywords.json`（1f99c45）。
+- 12-18 晚报审计修复（自 12-21 晚报生效）：`stock_today` 涨停以涨停池字段为准并补成交额/量比/取数失败（已重试）告警；`prior_review` 兜底不再按 `member_ups` 推断涨停、新增方向词（偏多/偏空/中性）校验；回检模板改「整体结论 1 条 + 每个观察点/风险各 1 条」，按 then/否则切分，切不出写「该观察点无独立结论」，整体结论单独渲染；资金榜五类属性板块全剔（含高股息100、央企50、破净）并在提示词禁止重点信号引用；领涨股与板块当日净额分列两行，涨幅失败写「—（取数失败）」；海能达类已进主线票池的票从外溢表剔除并断言；非涨停票不写晋级/溢价；距高点 ≥ -0.05% 写「创 60 日新高」；读者文案去「题材名与盘面分类尚需对齐」。提交 f526cc5、a951eb7；测试 530f4e7、69a1e0b。
+- 12-19 未完成：第 4、10、11、12、13、15、16、17、21 条（见 `docs/TODO_2026-12-18.md` 第五节）。
+- 12-19 周末闸：本地无 12-19 页面与当日落盘；Actions 日志本地无法核实。
