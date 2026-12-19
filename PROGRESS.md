@@ -6884,3 +6884,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 新增 `docs/DATA_SIZE.md`：2026-12-18 落盘基线（仓库 293.7 MB、`data/` 31.2 MB、9544 文件；统计含本地 `.venv`，越线单文件在 `.venv` 不在 git 跟踪范围）。
 - 新增 `docs/API_FALLBACKS.md`：thsdk 版本号/认证/接口、东财/腾讯/新浪兜底、板块资金流三层与留痕字段。
 - 同步 `HANDOFF_2026-12-18.md`、`NEW_ASSISTANT_BRIEF.md`、`HANDOFF_PROMPT_TEMPLATE.md`、`DATA_SOURCES.md`、`THEME_OPS_MODEL.md`、`TODO_2026-12-18.md` 入口与文档清单。
+
+## 2026-12-18 夜（续）：澄清工作流改动规则与仓库路径
+
+- 硬约束“不碰工作流文件”与 `docs/TODO_2026-12-19.md` 3.2 要求改 `.github/workflows/theme-pool.yml` 存在表述冲突；统一为：工作流文件默认不擅自改，已排期任务明确要求改时先出最小 diff 经用户确认，只改目标文件的目标步骤，不改其他工作流/触发条件/权限/分支保护。
+- 明确实际 git 仓库为 `C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon`；会话绑定的 `D:\OneDrive\文档\KuKu\Horizon项目功能迭代` 不是仓库。
+- 同步 `docs/HANDOFF_PROMPT_TEMPLATE.md`、`docs/HANDOFF_2026-12-18.md`、`docs/TODO_2026-12-19.md`、`docs/NEW_ASSISTANT_BRIEF.md`。

@@ -15,13 +15,13 @@
 ```text
 你要立即接手如下交接项目，开始执行项目任务，开始前，请务必完整仔细通读如下交接内容。仓库位置、文档位置与本地环境设置（新会话先照此设置；当前最新交接为 2026-12-18：`docs/HANDOFF_2026-12-18.md`、`docs/TODO_2026-12-18.md`、`docs/TODO_2026-12-19.md`、`docs/OPEN_ITEMS.md`、`docs/ACCEPT_2026-12-17.md` 第二十三节）
 
-- 仓库根目录：{{REPO_ROOT}}（Windows；下文相对路径均相对它）
+- 仓库根目录：{{REPO_ROOT}}（Windows；下文相对路径均相对它）。注意：会话绑定的 D:\OneDrive\文档\KuKu\Horizon项目功能迭代 不是 git 仓库，不作为仓库操作目录；实际仓库以本行为准
 - 文档位置：全部交接与专项文档在 docs/；本轮新增交接文档为 {{HANDOFF_FILES}}；根目录 README*.md 是上游产品文档，不是交接必读
 - 命令通道（本机）：local_exec_command 走 cmd，命令前缀 cd /d <仓库根> & chcp 65001，多条用 & 连接；多行 Python 先写 scripts\_xNN.py 再跑、跑完删；小文件用 local_read_file，大文件（如 docs/PROGRESS.md）返回二进制提示时改用脚本读
 - Python 与测试：用 .venv\Scripts\python.exe（含 openai/feedparser/pytest）；跑测试 .venv\Scripts\python.exe -m pytest tests -q --no-header -p no:cacheprovider（全量约 1600+ 项）
 - git：本机已配代理，git fetch origin main + git merge origin/main --no-edit（不 rebase）；推送后比对 git rev-parse --short HEAD 与 git ls-remote origin refs/heads/main；看 gh-pages 页面先 git fetch origin gh-pages --depth=1 再 git show FETCH_HEAD:post-market/<date>.html
 - 提交前自检：.venv\Scripts\python.exe scripts\version_table.py --check（改动被版本表收录的文件后先 --write）
-- 注意：docs/HANDOFF_GATE.md 第六节的本地环境写于 12-05，如与本次实测冲突，以 .venv\Scripts\python.exe 与直接调用 git 为准；不要用 kuku_github 连接器拉仓库内容（以本地仓库为准）
+- 注意：docs/HANDOFF_GATE.md 第六节的本地环境写于 12-05，如与本次实测冲突，以 .venv\Scripts\python.exe 与直接调用 git 为准；不要用 kuku_github 连接器拉仓库内容（以本地仓库为准）；工作流文件默认不擅自改，已排期任务明确要求改时先出最小 diff 经用户确认，只改目标文件的目标步骤，不改其他工作流/触发条件/权限/分支保护
 - 可用连接器（可选）：{{CONNECTORS}}
 
 长期记忆（用户侧稳定事实，不进仓库文档；发送前按当前长期记忆核对更新）：
@@ -36,6 +36,8 @@
 - signal 缺主语要补：剔名造成断句时补回主语。
 - 已发页面不回改，修复从下一期起生效（12-18 页面与落盘不回改，修复自 12-21 起生效）。
 - 仓库可见性尚未拍板，助手不得擅自改。
+- 仓库位置：实际 git 仓库为 C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon；会话绑定的 D:\OneDrive\文档\KuKu\Horizon项目功能迭代 不是仓库。
+- 工作流文件：默认不擅自改；已排期任务明确要求改工作流时，先出最小 diff 经用户确认，只改目标文件的目标步骤，不改其他工作流、触发条件、权限或分支保护（12-19 theme_keywords 接定期任务按此改 .github/workflows/theme-pool.yml）。
 - 周六周日不出晚报、周末不出早报；周末闸已上线，由 worker 触发后任务应整步跳过（周末闸规则本次确认生效）。
 - 两份记录冲突时，以更晚、带提交号的那份为准。
 - 12-18 晚报 5 条口径：① 回检结论句写明确方向词（偏多/偏空/中性），按方向词对照事实；② 兑现统一取主线追踪口径，同花顺概念口径仅参考并标注；③ 资金榜五类属性板块全部剔除（含高股息100、央企50、破净）；④ 回检模板改为“整体结论 1 条 + 每个观察点/风险各 1 条”；⑤ 英文标题译中文、原文放括号，接受翻译误差。
@@ -111,7 +113,7 @@
 任务要求：
 1. 先完整通读上述文档，再按 docs/TODO_{{LATEST_DATE}}.md 与 docs/OPEN_ITEMS.md 的时点表自主推进；优先处理最近一个未过期的硬时点（12-19 周六无早晚报，先看周末闸与题材 ⑦/⑨）。
 2. 动手前确认：今天日期、最新交接文档与提交号、git status 是否干净；记录冲突时以更晚、带提交号者为准。
-3. 约束：12-18 已发页面与落盘数据不回改，修复自 12-21 起生效；阈值不动（C_RESONANCE=0.1、C_WATCH=0.05、M_FLOOR=8、N_MAX_FOR_C=150）；观察性改造不参与决策；只追加不重写历史；不 rebase；对外文案禁内部术语（台账/分母/三类/样本/口径/验证，禁用「另有」）；事实与判断分离、报数带口径；品牌名 Kenny's Horizon 不得改；早晚报不得提及连板网信源名；lianban 配额限制不许测试；无法本地核实的（Actions 日志/推送）如实说明。
+3. 约束：12-18 已发页面与落盘数据不回改，修复自 12-21 起生效；阈值不动（C_RESONANCE=0.1、C_WATCH=0.05、M_FLOOR=8、N_MAX_FOR_C=150）；观察性改造不参与决策；只追加不重写历史；不 rebase；不擅自改仓库可见性、分支保护；工作流文件仅按上述规则改目标步骤；对外文案禁内部术语（台账/分母/三类/样本/口径/验证，禁用「另有」）；事实与判断分离、报数带口径；品牌名 Kenny's Horizon 不得改；早晚报不得提及连板网信源名；lianban 配额限制不许测试；无法本地核实的（Actions 日志/推送）如实说明。
 4. 提交：代码、测试、文档分开提交，commit message 带文件；push 前 git fetch origin main + git merge origin/main --no-edit；推送后比对 git rev-parse --short HEAD 与 git ls-remote origin refs/heads/main。
 5. 交付：说明今日已做、生效时点、下一时点验收项、本地无法核实项；若需再次交接，先把决定、进展与教训写入 docs/PROGRESS.md、docs/LESSONS.md 并提交。
 ```
