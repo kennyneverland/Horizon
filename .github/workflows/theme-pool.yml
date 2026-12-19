@@ -77,14 +77,16 @@ jobs:
           echo "pool args: ${args[*]}"
           python scripts/build_theme_pool.py "${args[@]}"
 
-      # 2026-12-19 第三批⑦：theme_keywords 每周日随题材池同批重算。本工作流每晚三趟，
-      # 必须按北京时间判断，仅周日跑，周一至周六跳过，避免每晚覆盖。只动数据管道，不改候选逻辑。
-      - name: Mine theme keywords (Sunday only)
+      # 2026-12-19 第三批⑦：theme_keywords 每周日随题材池同批重算。本工作流每晚三趟
+      # （北京 22:00 / 22:55 / 23:50），只在周日首趟（北京 22 点）跑，周一至周六与周日后两趟跳过，
+      # 避免每晚覆盖、也避免同日重跑三次。只动数据管道，不改候选逻辑。
+      - name: Mine theme keywords (Sunday first run only)
         run: |
           set -euo pipefail
           DOW=$(TZ=Asia/Shanghai date +%u)
-          if [ "$DOW" != "7" ]; then
-            echo "theme_keywords: 今天不是周日（北京星期 ${DOW}），跳过"
+          HOUR=$(TZ=Asia/Shanghai date +%H)
+          if [ "$DOW" != "7" ] || [ "$HOUR" != "22" ]; then
+            echo "theme_keywords: 只在周日首趟（北京 22 点）跑；现在北京星期 ${DOW} ${HOUR} 点，跳过"
             exit 0
           fi
           python scripts/mine_theme_terms.py
@@ -109,7 +111,11 @@ jobs:
               echo "pool unchanged"
               exit 0
             fi
-            git commit -q -m "chore(theme-pool): 每日轮转更新题材成员池"
+            if git diff --cached --quiet -- data/theme_keywords.json; then
+              git commit -q -m "chore(theme-pool): 每日轮转更新题材成员池"
+            else
+              git commit -q -m "chore(theme-pool): 题材成员池轮转 + theme_keywords 周日重算"
+            fi
             if git push -q origin HEAD:main; then
               echo "pool: 已提交 $(git rev-parse --short HEAD)"
               exit 0
