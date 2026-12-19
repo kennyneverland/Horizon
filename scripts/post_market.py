@@ -1409,6 +1409,31 @@ def _attach_fund_note(payload: Dict[str, Any], read: Any) -> None:
         print("fund_note: 0 只（无票命中业绩行）", file=sys.stderr)
 
 
+def _overflow_name(st: Any) -> str:
+    return str(st.get("name") or "").replace(" ", "") if isinstance(st, dict) else ""
+
+
+def _assert_no_overflow_overlap(
+    pre_overlap: List[str], removed: List[str], overflow: List[Any]
+) -> None:
+    """外溢表剔除后的后置校验。
+
+    pre_overlap 是剔除前快照中与主线/活跃/蓄势票池重名的票；removed 是剔除时实际
+    删掉的票；overflow 是最终外溢表。三者对不上（快照里的票没被记入剔除名单，
+    或仍留在最终外溢表里）就报错中止，不再静默放过。
+    """
+    done = set(removed)
+    final_names = {
+        _overflow_name(st)
+        for x in overflow or []
+        for st in (x.get("stocks") or [])
+        if _overflow_name(st)
+    }
+    left = sorted(n for n in pre_overlap if n not in done or n in final_names)
+    if left:
+        raise RuntimeError(f"外溢表与主线票池重复：{left}")
+
+
 def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
     """给每只推荐票标一下题材归属有没有证据。
 
@@ -1483,44 +1508,44 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
                 kept_rows.append(item)
         focus[bucket] = kept_rows
     focus["外溢"] = [x for x in overflow if x.get("stocks")]
-    # 2026-12-18 审计 P1-6：进了主线/活跃/蓄势票池的票不再留在外溢表（海能达类），
-    # 生成后断言两处没有同一只票；残留的只记日志并剔除。
+    # 2026-12-18 审计 P1-6：进了主线/活跃/蓄势票池的票不再留在外溢表（海能达类）。
+    # 12-19 复核整改：原断言在剔除之后才取交集，永远为空、形同虚设。改为两段式后置校验：
+    # 先对剔除前的外溢表拍快照，记下「本应被剔除」的票；剔除完成后再核对这批票
+    # 既已记入剔除名单，也确已不在最终外溢表里，否则直接报错中止。
     in_pool = set()
     for bucket in ("主线", "活跃", "潜伏"):
         for item in focus.get(bucket) or []:
             if not isinstance(item, dict):
                 continue
             for st in item.get("stocks") or []:
-                nm = str(st.get("name") or "").replace(" ", "") if isinstance(st, dict) else ""
+                nm = _overflow_name(st)
                 if nm:
                     in_pool.add(nm)
+    pre_overlap = sorted(
+        {
+            _overflow_name(st)
+            for x in focus["外溢"]
+            for st in (x.get("stocks") or [])
+            if _overflow_name(st) in in_pool
+        }
+    )
     removed = []
     for x in focus["外溢"]:
         kept = []
         for st in x.get("stocks") or []:
-            nm = str(st.get("name") or "").replace(" ", "") if isinstance(st, dict) else ""
+            nm = _overflow_name(st)
             if nm and nm in in_pool:
                 removed.append(nm)
                 continue
             kept.append(st)
         x["stocks"] = kept
     focus["外溢"] = [x for x in focus["外溢"] if x.get("stocks")]
-    left = sorted(
-        {
-            str(st.get("name") or "").replace(" ", "")
-            for x in focus["外溢"]
-            for st in (x.get("stocks") or [])
-            if isinstance(st, dict)
-        }
-        & in_pool
-    )
     if removed:
         print(
             "theme gate: 已进主线票池的票从外溢表剔除 " + "、".join(dict.fromkeys(removed)),
             file=sys.stderr,
         )
-    if left:
-        raise RuntimeError(f"外溢表与主线票池重复：{left}")
+    _assert_no_overflow_overlap(pre_overlap, removed, focus["外溢"])
     if flagged:
         print("theme gate: 标注概念外溢 " + " · ".join(flagged), file=sys.stderr)
 
