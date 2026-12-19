@@ -2793,6 +2793,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 个股理由只写两句：先一句可核对的事实（引用 net_pct_fmcap、seat_kind、seat_buy_pct、turnover、vol_ratio、vol_vs_ma20、gain60、from_high 里的具体数字），再一句推论；拿不出数字的那句删掉。
 - 不写「待点火」「关注量能配合」「等待右侧信号」「持续观察」，一律改成可核对的触发条件：A 且 B。
 - 题材名与该股当日所属板块对不上，写「概念外溢（不作推荐依据）」，不得作为推荐理由。
+- 资金榜已剔除走势、持仓、业绩、股本、事件五类属性板块（含高股息100、央企50、破净股等），「重点信号」不得把这些被剔除的属性板块当作板块异动依据引用。
 - 位置一个字都不要写：页面已经回填了「创 60 日新高 / 距高点 −X%」，note 里再出现「距60日高」「距高点」「创新高」「高于前高」「贴近前高」这类位置描述就是重复。尤其不许自己按盘中最高价另算一份：页面那份是收盘口径，另算必然对不上。- 个股带 theme_flag=概念外溢（不作推荐依据）时，照常推荐，但题材名不能当推荐理由，改用资金、量价、公告这类可核对的事实。
 - 业绩只作风险提示：理由末尾可以加一句「近一期净利同比 −X%」，但经营指标不许作为不推荐的理由。A 股炒的是预期和题材，业绩差常常正是弹性的来源。
 
@@ -2890,12 +2891,14 @@ watch 的硬性要求：
 5. 正文与 watch 必须同源：watch 的 if／then 必须能在本次正文里逐字找到；连续两期不得原样复用同一组门槛。
 
 review 的硬性要求：
-1. prior_watch 非空时，watch 里每一条条件都要回检，prior_watch.conclusions 里每一条结论也要回检，一条不落，顺序与输入一致；不许合并，也不许只挑判得了的写。
-2. 条件判定用 triggered（触发｜未触发｜无法判定），结论判定用 conclusion_verdict（成立｜不成立｜无法判定）；条件未触发不等于结论不成立，不得把「未触发」写成「未成立」。
-3. 数据不足以判就写「无法判定」，并在 evidence 里说明缺哪个数——不许用推测把它补成触发或未触发、成立或不成立。
-4. evidence 必须点名具体读数，并标明是早盘还是收盘；「盘面符合预期」「走势印证判断」这类空话不算依据。
-5. 回检的是昨日的话，不是今天的判断：这一段只回答「昨天说的那个条件和结论兑现了没有」，不要借它重写今天的主线结论。
-6. prior_watch 为空时 review 给空数组，不要自己编几条来填。
+1. prior_watch 非空时，review 固定为「整体结论 1 条 + prior_watch.watch 里每条观察点/风险各 1 条」：第一条 kind 写「整体结论」、if 写「整体结论」；其余按输入顺序，一条观察点/风险对应一条，一条不落，不许合并，也不许只挑判得了的写。
+2. 整体结论这一条：conclusion_evidence 必须写明确方向词「偏多」「偏空」或「中性」，说明昨日判断整体偏多、偏空还是中性，再按今天的事实说它兑现与否；不许写「不完全同意」「部分认可」这类含糊说法。方向词必须与判定一致：判成立就写该方向的结论今日兑现，判不成立就写今日未兑现。
+3. 每个观察点/风险这一条：then 取上一期原句「若…则 B；否则 C」里的 B；conclusion 按 triggered 取分支——触发取 B，未触发取 C（否则分支）；原句没有「否则」分支、或切不出 B／C 时，conclusion 一律写「该观察点无独立结论」，conclusion_verdict 写「无法判定」。不许把整体结论那一句复制到每一条的 conclusion 里。
+4. 条件判定用 triggered（触发｜未触发｜无法判定），结论判定用 conclusion_verdict（成立｜不成立｜无法判定）；条件未触发不等于结论不成立，不得把「未触发」写成「未成立」。
+5. 数据不足以判就写「无法判定」，并在 evidence 里说明缺哪个数——不许用推测把它补成触发或未触发、成立或不成立。
+6. evidence 必须点名具体读数，并标明是早盘还是收盘；「盘面符合预期」「走势印证判断」这类空话不算依据。
+7. 回检的是昨日的话，不是今天的判断：这一段只回答「昨天说的那个条件和结论兑现了没有」，不要借它重写今天的主线结论。
+8. prior_watch 为空时 review 给空数组，不要自己编几条来填。
 
 focus 的硬性要求：三类各 2 到 3 条题材（蓄势可为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨必须 1 只——只有 mainline_pullback 里该题材为空时才允许空着），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。每条 signal 都要有主语：先写哪只票、它现在几板，再说要看什么——「2板后能否引领板块加速」这种没主语的写法，读者没法自己核对；主语只能取本条 stocks 里的票名，写到票池外的名字会被代码剔掉，句子就断了。写法固定为「个股名（N连板）」开头，例如「华新精科（4连板）若无法晋级5板，则需警惕板块退潮风险。」 signal 里提到的板块／题材，只能是本条 theme，或本条 stocks 中该股在输入里标注的题材之一，不得跨题材套用。
 
@@ -5048,6 +5051,45 @@ def _theme_key(text: Any) -> str:
     return re.sub(r"\s+", "", raw)
 
 
+def _batch_quote_extras(codes: Any, day: str) -> Dict[str, Dict[str, Any]]:
+    """当日成交额（万元）与量比，一次批量取；失败重试一次。
+
+    只给昨日回验的 stock_today 补字段；取不到就不写，不拿别的字段顶替。
+    """
+    out: Dict[str, Dict[str, Any]] = {}
+    uniq = [
+        c
+        for c in dict.fromkeys(str(x or "").strip() for x in codes or [])
+        if len(c) == 6 and c.isdigit()
+    ]
+    for i in range(0, len(uniq), 40):
+        query = ",".join(_sina_symbol(c) for c in uniq[i : i + 40])
+        text = ""
+        for attempt in (1, 2):
+            try:
+                req = urllib.request.Request(
+                    "https://qt.gtimg.cn/q=" + query, headers={"User-Agent": UA}
+                )
+                text = urllib.request.urlopen(req, timeout=12).read().decode("gbk", "replace")
+                break
+            except Exception as exc:  # noqa: BLE001 - 补字段，取不到不该挡出报
+                print(f"prior result quote extras failed (try {attempt}): {exc}", file=sys.stderr)
+        for line in text.split(";"):
+            if '"' not in line:
+                continue
+            fields = line.split('"')[1].split("~")
+            if len(fields) < 50:
+                continue
+            stamp = str(fields[30] or "")
+            if day and len(stamp) >= 8 and f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}" != day:
+                continue
+            try:
+                out[fields[2]] = {"amount_wan": float(fields[37]), "vol_ratio": float(fields[49])}
+            except (TypeError, ValueError):
+                continue
+    return out
+
+
 def _batch_pct(codes: Any, day: str) -> Dict[str, float]:
     """当日涨跌幅（%），一次批量取。
 
@@ -5285,7 +5327,16 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
         for v in miss + hit_items
         for s in v.get("stocks") or []
     ]
-    pct = _batch_pct([c for c in wanted if c], day)
+    want_codes = [c for c in wanted if c]
+    pct = _batch_pct(want_codes, day)
+    quote_extras = _batch_quote_extras(want_codes, day)
+    failed_quotes = [c for c in dict.fromkeys(want_codes) if c not in pct]
+    if failed_quotes:
+        print(
+            f"prior result: 个股行情取数失败（已重试）{len(failed_quotes)} 只："
+            + "、".join(failed_quotes),
+            file=sys.stderr,
+        )
     sector = {
         _theme_key(item.get("theme")): item.get("sector_strength_pct")
         for item in payload.get("today_themes") or []
@@ -5351,14 +5402,20 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
                 tb = int(tr.get("boards") or 0)
             except (TypeError, ValueError):
                 tb = 0
-            v["stock_today"].append(
-                {
-                    "name": name,
-                    "pct": pct.get(code) if code else None,
-                    "boards": tb or None,
-                    "limit_up": name in (v.get("member_ups") or []) or bool(tb),
-                }
-            )
+            # 2026-12-18 审计 P1-3/P1-19：涨停以涨停池字段为准，不按 member_ups 推断；
+            # 同时补成交额与量比，取不到的写 null 并注明取数失败（已重试）。
+            extra_q = (quote_extras.get(code) or {}) if code else {}
+            row = {
+                "name": name,
+                "pct": pct.get(code) if code else None,
+                "limit_up": bool(tb),
+                "boards": tb or None,
+                "amount_wan": extra_q.get("amount_wan"),
+                "vol_ratio": extra_q.get("vol_ratio"),
+            }
+            if code and code not in pct:
+                row["pct_note"] = "取数失败（已重试）"
+            v["stock_today"].append(row)
         v["theme_today"] = {
             "zt_count": v.get("theme_zt_count"),
             "zt_names": list(v.get("theme_zt_names") or [])[:5],
@@ -5404,7 +5461,87 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     }
 
 
-def _parse_read(text: str, today_turnover_yi: Any = None) -> Dict[str, Any]:
+_NO_INDEPENDENT_CONCLUSION = "该观察点无独立结论"
+_DIRECTION_WORDS = ("偏多", "偏空", "中性")
+
+
+def _split_then_else(then: Any) -> Tuple[str, str]:
+    """把「若…则 B；否则 C」的 then 拆成 (B, C)；无「否则」时 C 为空串。"""
+    t = str(then or "").strip()
+    for sep in ("；否则", ";否则", "，否则", ",否则", "否则"):
+        if sep in t:
+            a, b = t.split(sep, 1)
+            b = b.strip(" ，,；;。")
+            if b.startswith("则"):
+                b = b[1:].strip(" ，,；;。")
+            return a.strip(" ，,；;。"), b
+    return t.strip(" ，,；;。"), ""
+
+
+def _normalize_watch_review(
+    review: List[Dict[str, Any]], prior_watch: Optional[Dict[str, Any]]
+) -> List[Dict[str, Any]]:
+    """回检模板：整体结论 1 条 + 每个观察点/风险各 1 条（12-18 审计第 2/18 条）。
+
+    - 模型把同一句整体结论复制到多条时，只留第一条作整体结论，其余按上一期
+      「若…则 B；否则 C」切 then 句：触发取 B、未触发取 C，切不出写
+      「该观察点无独立结论」；
+    - prior_watch 里有、模型没回检的条目补一条「无法判定」，不静默丢掉。
+    """
+    watch = [w for w in ((prior_watch or {}).get("watch") or []) if isinstance(w, dict)]
+    by_if = {str(w.get("if") or "").strip(): w for w in watch if str(w.get("if") or "").strip()}
+    counts: Dict[str, int] = {}
+    for r in review:
+        c = str(r.get("conclusion") or "").strip()
+        if c:
+            counts[c] = counts.get(c, 0) + 1
+    overall_done = any(str(r.get("kind") or "") == "整体结论" for r in review)
+    for r in review:
+        cond = str(r.get("if") or "").strip()
+        c = str(r.get("conclusion") or "").strip()
+        dup = bool(c) and counts.get(c, 0) > 1
+        restated = c.startswith(("若", "如果")) and "则" in c
+        if dup and not overall_done and any(k in c for k in _DIRECTION_WORDS):
+            r["kind"] = "整体结论"
+            overall_done = True
+            continue
+        if not (not c or dup or restated):
+            continue
+        w = by_if.get(cond) or {}
+        then_a, else_b = _split_then_else(w.get("then"))
+        triggered = str(r.get("triggered") or "").strip()
+        if triggered == "未触发":
+            new_c = else_b or _NO_INDEPENDENT_CONCLUSION
+        else:
+            new_c = then_a or _NO_INDEPENDENT_CONCLUSION
+        r["conclusion"] = new_c
+        if new_c == _NO_INDEPENDENT_CONCLUSION and not str(r.get("conclusion_verdict") or "").strip():
+            r["conclusion_verdict"] = "无法判定"
+    have = {str(r.get("if") or "").strip() for r in review}
+    for w in watch:
+        cond = str(w.get("if") or "").strip()
+        if not cond or cond in have:
+            continue
+        then_a, _else = _split_then_else(w.get("then"))
+        review.append(
+            {
+                "if": cond,
+                "then": str(w.get("then") or "").strip(),
+                "verdict": "无法判定",
+                "evidence": "",
+                "kind": str(w.get("kind") or "观察点").strip(),
+                "triggered": "无法判定",
+                "conclusion": then_a or _NO_INDEPENDENT_CONCLUSION,
+                "conclusion_verdict": "无法判定",
+                "conclusion_evidence": "模型未回检该条",
+            }
+        )
+    return review
+
+
+def _parse_read(
+    text: str, today_turnover_yi: Any = None, prior_watch: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
     """Accept the JSON contract; fall back to paragraphs so a bad reply still prints.
 
     The model is told to emit bare JSON. Models sometimes wrap it in a fence or
@@ -5566,6 +5703,8 @@ def _parse_read(text: str, today_turnover_yi: Any = None) -> Dict[str, Any]:
                         }
                     )
                 review.append(row)
+            if prior_watch is not None:
+                review = _normalize_watch_review(review, prior_watch)
             return {
                 "poem": str(doc.get("poem") or "").strip(),
                 "poem_from": str(doc.get("poem_from") or "").strip(),
@@ -5927,7 +6066,9 @@ def llm_read(
         .get("today", {})
         .get("turnover_yi")
     )
-    read = _parse_read(str(text or ""), today_turnover_yi)
+    read = _parse_read(
+        str(text or ""), today_turnover_yi, _prior_watch_input(payload, _payload_date(payload))
+    )
     banned = {f"《{t}》" for t in recent_titles}
     blank_reason = "empty"
     used_fallback = False
@@ -5964,7 +6105,9 @@ def llm_read(
         except Exception as exc:  # noqa: BLE001 - 重试失败就保留首次结果
             print(f"poem: 重试失败: {exc}", file=sys.stderr)
         else:
-            read2 = _parse_read(str(text2 or ""), today_turnover_yi)
+            read2 = _parse_read(
+                str(text2 or ""), today_turnover_yi, _prior_watch_input(payload, _payload_date(payload))
+            )
             verdict2 = _poem_verdict(read2, banned, banned_texts)
             _note("banned-retry", read2, verdict2)
             if verdict2 == "ok":
@@ -7507,8 +7650,11 @@ def _strength_lines(payload: Dict[str, Any]) -> List[str]:
 # / -0.01%」对不出任何行情（2026-11-27 就是这样一行排在第 4 位）。名单类
 # （专精特新、MSCI 成分）同理：涨跌幅属于名单里的股票，不属于「这个板块」。
 _ACCOUNT_TAG_RE = re.compile(
-    r"^(融资融券|股权激励|机构重仓|基金重仓|社保重仓|QFII|深股通|沪股通|转债标的|"
-    r"专精特新|MSCI|标普|富时罗素|昨日涨停|昨日连板|预盈预增|预亏预减|破净股|低价股)"
+    r"^(融资融券|股权激励|机构重仓|基金重仓|社保重仓|QFII|北向|陆股通|深股通|沪股通|转债标的|"
+    r"专精特新|MSCI|标普|富时罗素|昨日涨停|昨日连板|昨日首板|昨日触板|昨日炸板|"
+    r"预盈预增|预亏预减|业绩预增|业绩预减|高送转|送转|"
+    r"高股息|央企|中字头|中特估|红利|国企改革|破净|低价股|高价股|次新股|"
+    r"微盘股|小盘股|大盘股|中盘股|权重股)"
 )
 
 
@@ -7576,11 +7722,14 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
                 if isinstance(r.get("pct"), (int, float)):
                     head.append(f"今日涨跌幅：{r['pct']:+.2f}%")
                 leader = str(r.get("leader") or "").strip()
+                # 2026-12-18 审计 P1-7：领涨股与板块净额分列两行；涨幅取不到写「—（取数失败）」。
+                leader_line = ""
                 if leader:
                     leader_pct = r.get("leader_pct")
-                    pct_txt = f" {leader_pct:+.2f}%" if isinstance(leader_pct, (int, float)) else ""
-                    head.append(f"领涨股：{leader}{pct_txt}")
-                head.append(f"板块主力净额：{_num(r.get('net'))}亿")
+                    pct_txt = f"{leader_pct:+.2f}%" if isinstance(leader_pct, (int, float)) else "—（取数失败）"
+                    leader_line = f"  领涨股：{leader}（{pct_txt}）"
+                net_val = r.get("net")
+                net_txt = f"{_num(net_val)}亿" if isinstance(net_val, (int, float)) else "—（取数失败）"
                 bits = []
                 if has5:
                     bits.append(f"3日 {_num(r.get('net_3d'))} · 5日 {_num(r.get('net_5d'))} · 10日 {_num(r.get('net_10d'))}")
@@ -7589,6 +7738,9 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
                 if r.get("limit_up") is not None:
                     bits.append(f"涨停 {r['limit_up']}")
                 out.append("- " + " ".join(head) + ((" " + " · ".join(bits)) if bits else ""))
+                if leader_line:
+                    out.append(leader_line)
+                out.append(f"  板块当日净额：{net_txt}")
     if not out:
         return []
     hint = f"（{src}口径 · {'按近5日主力净额排序' if has5 else '按当日主力净额排序'}"

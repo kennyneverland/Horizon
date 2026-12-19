@@ -1983,11 +1983,17 @@ def board_flow_rank(
 
 _BOARD_FLOW_STYLE_EXACT = {
     "昨日涨停", "昨日连板", "昨日首板", "昨日触板", "昨日涨停_含一字", "昨日连板_含一字",
-    "ST板块", "融资融券", "沪股通", "深股通", "沪深股通", "机构重仓", "基金重仓",
-    "QFII重仓", "社保重仓", "预盈预增", "预亏预减", "次新股", "高送转", "破净股",
-    "低价股", "高价股", "微盘股", "小盘股", "大盘股", "中盘股", "权重股", "题材股",
-    "热门股", "最近多板", "昨日打二板以上表现", "昨日高振幅", "昨日高换手",
+    "ST板块", "融资融券", "沪股通", "深股通", "沪深股通", "北向资金", "陆股通",
+    "机构重仓", "基金重仓", "QFII重仓", "社保重仓", "预盈预增", "预亏预减",
+    "业绩预增", "业绩预减", "次新股", "高送转", "送转", "破净股", "低价股", "高价股",
+    "微盘股", "小盘股", "大盘股", "中盘股", "权重股", "题材股", "热门股", "最近多板",
+    "昨日打二板以上表现", "昨日高振幅", "昨日高换手",
+    # 2026-12-18 审计 P1-8：属性类五类全剔，含高股息100、央企50、破净。
+    "高股息精选", "高股息100", "央企50", "央企改革", "中字头", "中特估", "红利指数",
 }
+
+# 属性类板块的前缀（同花顺每天可能换个尾缀：高股息100／高股息精选、央企50／央企改革）。
+_BOARD_FLOW_STYLE_PREFIX = ("高股息", "央企", "国企改革", "红利", "破净", "昨日")
 
 
 def board_flow_is_style(name: Any) -> bool:
@@ -1997,7 +2003,7 @@ def board_flow_is_style(name: Any) -> bool:
         return False
     if nm in _BOARD_FLOW_STYLE_EXACT:
         return True
-    if nm.startswith("昨日") or "含一字" in nm:
+    if nm.startswith(_BOARD_FLOW_STYLE_PREFIX) or "含一字" in nm:
         return True
     return False
 
@@ -2057,7 +2063,8 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         leader = str(r.get("leader") or "").strip()
         if leader:
             leader_pct = r.get("leader_pct")
-            pct_txt = f" {leader_pct:+.2f}%" if isinstance(leader_pct, (int, float)) else ""
+            # 2026-12-18 审计 P1-7：涨幅取不到写「—（取数失败）」，不留空。
+            pct_txt = f" {leader_pct:+.2f}%" if isinstance(leader_pct, (int, float)) else " —（取数失败）"
             head.append("<span class='bl'>领涨股：" + _esc(leader) + pct_txt + "</span>")
         bits: List[str] = []
         if any(isinstance(r.get(k), (int, float)) for k in ("net_3d", "net_5d", "net_10d")):

@@ -24,7 +24,7 @@ REVIEW_PROMPT = """你是 A 股晚报的「昨日观点回验」助手。你只�
 
 输入 JSON：
 - checked_on：今天日期；source_date：昨日日期。
-- items：昨日推荐题材，每条含 theme、bucket、signal（昨日晚报原句）、stocks（推荐成员名）、stock_today（成员今日涨跌幅、是否涨停、当日连板数）、theme_today（题材今日涨停家数、板块涨幅、主力净额、是否进主线追踪、代码按推荐兑现口径记的依据）。
+- items：昨日推荐题材，每条含 theme、bucket、signal（昨日晚报原句）、stocks（推荐成员名）、stock_today（成员今日涨跌幅 pct、是否涨停 limit_up、当日连板数 boards、成交额 amount_wan 万元、量比 vol_ratio；limit_up 为 null 表示当日没取到涨停事实，pct 为空且带 pct_note 表示取数失败（已重试））、theme_today（题材今日涨停家数、板块涨幅、主力净额、是否进主线追踪、代码按推荐兑现口径记的依据）。
 - signal 是自然语言，常见结构是「若 A，则 B」：A 是昨日条件，B 是昨日结论（可能是看多结论，也可能是风险提示，如「需警惕板块退潮风险」）。
 
 逐条输出：
@@ -36,13 +36,36 @@ REVIEW_PROMPT = """你是 A 股晚报的「昨日观点回验」助手。你只�
 规则：
 1. 注意否定与风险句。例：「兆威机电若无法晋级3板，则需警惕板块退潮风险」中，条件 A 是「无法晋级3板」；今天未晋级3板＝条件已触发（triggered），不是条件未成立。结论 B 是「板块退潮风险」；今天板块未退潮＝结论未出现（not_occurred）。
 2. 不要把「题材兑现/推荐成员涨停」直接当成昨日条件成立；也不要把风险条件触发说成看多条件落空。
-3. 只能使用输入里的事实和数字，不得编造、四舍五入或新增股票名、百分比、家数、金额；输入没有的数据写 unknown，并在 review 写「今日数据暂无法核对」。
+3. 只能使用输入里的事实和数字，不得编造、四舍五入或新增股票名、百分比、家数、金额；输入没有的数据写 unknown，并在 review 写「今日数据暂无法核对」；个股行情带「取数失败（已重试）」或 limit_up 为 null 时，写「个股行情取数失败（已重试）」，不许拿涨幅或题材涨停家数反推它涨停没涨停。
 4. 若 signal 不是「若…则…」结构，condition_status 填 unknown，按 signal 表达的核心预期判断 conclusion_status；无法判断就填 unknown。
 5. review 不要用「条件未成立」来指代风险条件已触发；不要写交易指令。
 6. 每条输入对应一条输出，不要漏、不要多、不要改题材名。
+7. review 必须写明昨日结论的方向词：「偏多」「偏空」或「中性」（风险提示类结论写「偏空」）。方向词与 conclusion_status 必须一致：判 occurred 就写该方向今日兑现，判 not_occurred 就写该方向今日未兑现；conclusion_status 为 unknown 时可写「中性」。不许写「不完全同意」「部分认可」这类没有方向词的结论句。
 
 只输出 JSON，不要解释、不要代码块：
 {"reviews":[{"theme":"...","condition_status":"triggered","conclusion_status":"not_occurred","review":"..."}]}"""
+
+
+DIRECTION_WORDS = ("偏多", "偏空", "中性")
+_DONE_WORDS = ("已兑现", "兑现了", "已出现", "已落地")
+_UNDONE_WORDS = ("未兑现", "未出现", "落空", "未落地")
+
+
+def _direction_conflict(text: str, conclusion: str) -> str:
+    """回检结论句必须带方向词，且方向词与结论判定一致（12-18 审计第 1 条）。"""
+    if conclusion == "unknown":
+        return ""
+    hits = [w for w in DIRECTION_WORDS if w in text]
+    if not hits:
+        return "review 缺方向词（偏多／偏空／中性）"
+    word = hits[0]
+    if word == "中性":
+        return ""
+    if conclusion == "occurred" and any(w in text for w in _UNDONE_WORDS):
+        return f"结论判 occurred，方向词「{word}」却写成未兑现"
+    if conclusion == "not_occurred" and any(w in text for w in _DONE_WORDS):
+        return f"结论判 not_occurred，方向词「{word}」却写成已兑现"
+    return ""
 
 
 CONDITION_STATES = {"triggered", "not_triggered", "unknown"}
@@ -114,13 +137,16 @@ def build_input(payload: Dict[str, Any], prior_result: Dict[str, Any]) -> Dict[s
             continue
         stock_today = v.get("stock_today")
         if not isinstance(stock_today, list):
-            member_ups = set(v.get("member_ups") or [])
+            # 2026-12-18 审计 P1-3/P1-19：老台账没有行情字段时一律留 null，
+            # 不再拿 member_ups 推断涨停——没取到就是没取到，交给模型写无法核对。
             stock_today = [
                 {
                     "name": _text(s.get("name")),
                     "pct": s.get("pct"),
                     "boards": None,
-                    "limit_up": _text(s.get("name")) in member_ups,
+                    "limit_up": None,
+                    "amount_wan": None,
+                    "vol_ratio": None,
                 }
                 for s in (v.get("stock_pct") or [])
                 if isinstance(s, dict) and _text(s.get("name"))
@@ -245,6 +271,9 @@ def _validate(
         phrase in text for phrase in ("条件未成立", "条件不成立", "未触发条件", "未触发晋级条件", "未达晋级条件")
     ):
         return None, "条件已触发却写成条件未成立"
+    bad_dir = _direction_conflict(text, conclusion)
+    if bad_dir:
+        return None, bad_dir
     return {
         "theme": theme,
         "condition_status": condition,

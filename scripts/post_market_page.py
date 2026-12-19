@@ -1326,6 +1326,18 @@ def _recap_html(read: Dict[str, Any]) -> str:
         new_style = bool(triggered or c_verdict or conclusion)
         if not cond:
             continue
+        # 2026-12-18 审计第 2/18 条：整体结论单独 1 条，不再拆成「昨日条件／昨日结论」两行。
+        if str(item.get("kind") or "").strip() == "整体结论":
+            c_ev = str(item.get("conclusion_evidence") or "").strip()
+            if c_verdict in ("成立", "不成立", "无法判定"):
+                body = f" —— <b>{_esc(c_verdict)}</b>"
+            else:
+                body = ""
+            if c_ev:
+                body += "：" + _esc(c_ev)
+            if body:
+                parts.append(f"<p><b>整体结论</b>{body}</p>")
+            continue
         if not new_style and verdict not in ("成立", "未成立", "无法判定"):
             continue
         then = str(item.get("then") or "").strip()
@@ -1420,7 +1432,8 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
             line += f"；另 {len(quiet)} 个题材（{names}）今天未出现明显资金炒作迹象，题材成员无涨停"
         if unaligned:
             names = "、".join(_esc(str(v.get("theme") or "")) for v in unaligned)
-            line += f"；{names}因题材名与盘面分类尚需对齐，今日不做判断"
+            # 2026-12-18 审计 P2-20：读者文案不写「题材名与盘面分类尚需对齐」这类内部术语。
+            line += f"；{names}今日暂无对应盘面数据，不做判断"
     parts = [line + "。</p>"]
     pullback_only = [
         str(x).strip() for x in (data.get("pullback_only") or []) if str(x).strip()
