@@ -178,14 +178,18 @@ def high_position(raw: Any, *, long: bool = True) -> str:
     text = str(raw if raw is not None else "").strip()
     if not text:
         return ""
-    if text.startswith("+"):
-        try:
-            num = float(text.lstrip("+").rstrip("%"))
-        except ValueError:
-            return f"高于前高 {text}"
+    sign = text[0] if text[0] in "+-" else ""
+    try:
+        num = float(text.rstrip("%"))
+    except ValueError:
+        num = None
+    if num is not None:
+        # 2026-12-18 审计 P2-14：距高点 ≥ -0.05%（含四舍五入后的 -0.0%）一律写「创 60 日新高」，
+        # 全页不再出现「-0.0%」。
         if abs(num) < 0.05:
             return "创 60 日新高"
-        return f"高于前高 {text}"
+        if sign == "+" or num > 0:
+            return f"高于前高 {text}"
     return f"距高点 {text}" if long else text
 
 

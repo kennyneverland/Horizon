@@ -1140,6 +1140,22 @@ def _sanitize_focus_notes(payload: Dict[str, Any], read: Any) -> None:
 _BOARD_TAG_RE = re.compile(r"^(?:首板|\d+连板|\d+板|\d+天\d+板)$")
 
 
+def _drop_promotion(text: str) -> str:
+    """非涨停票不写「晋级」「溢价」：删掉含这两个词的分句（12-18 审计 P1-5）。"""
+    if not text or not any(k in text for k in ("晋级", "溢价")):
+        return text
+    parts = re.split(r"([，,；;。])", text)
+    out = []
+    for i in range(0, len(parts), 2):
+        seg = parts[i]
+        sep = parts[i + 1] if i + 1 < len(parts) else ""
+        if "晋级" in seg or "溢价" in seg:
+            continue
+        out.append(seg + sep)
+    new = "".join(out).strip("，,；; ")
+    return new or "明日看承接与量能"
+
+
 def _canonical_board_label(boards: int) -> str:
     return "首板" if boards <= 1 else f"{boards}连板"
 
@@ -1203,6 +1219,14 @@ def _normalize_board_tags(payload: Dict[str, Any], read: Any) -> None:
             new_sig = _fix_signal(sig, name)
             if new_sig != sig:
                 st["signal"] = new_sig
+        if name not in zt_boards:
+            # 2026-12-18 审计 P1-5：非涨停票不写「晋级」「溢价」（涨停状态以涨停池为准）。
+            for key in ("note", "signal"):
+                old_txt = str(st.get(key) or "")
+                new_txt = _drop_promotion(old_txt)
+                if old_txt and new_txt != old_txt:
+                    st[key] = new_txt
+                    changed.append(name)
 
     for bucket, rows in (read.get("focus") or {}).items():
         for item in rows or []:
@@ -1248,6 +1272,20 @@ def _normalize_board_tags(payload: Dict[str, Any], read: Any) -> None:
             new = _strip_non_zt(text)
             if new != text:
                 sec["p"] = new
+    # 题材 signal 的主语是非涨停票时，同样不写「晋级」「溢价」。
+    if non_zt:
+        for _bucket, rows in (read.get("focus") or {}).items():
+            for item in rows or []:
+                if not isinstance(item, dict) or not item.get("signal"):
+                    continue
+                sig = str(item.get("signal") or "")
+                hit_non = [nm for nm in non_zt if nm in sig]
+                hit_zt = [nm for nm in zt_boards if nm in sig]
+                if hit_non and not hit_zt:
+                    new_sig = _drop_promotion(sig)
+                    if new_sig != sig:
+                        item["signal"] = new_sig
+                        changed.append(hit_non[0])
     if changed:
         print("board tags: 按涨停池统一首板/连板标注 " + "、".join(dict.fromkeys(changed)), file=sys.stderr)
 
@@ -1445,6 +1483,43 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
                 kept_rows.append(item)
         focus[bucket] = kept_rows
     focus["外溢"] = [x for x in overflow if x.get("stocks")]
+    # 2026-12-18 审计 P1-6：进了主线/活跃/蓄势票池的票不再留在外溢表（海能达类），
+    # 生成后断言两处没有同一只票；残留的只记日志并剔除。
+    in_pool = set()
+    for bucket in ("主线", "活跃", "潜伏"):
+        for item in focus.get(bucket) or []:
+            if not isinstance(item, dict):
+                continue
+            for st in item.get("stocks") or []:
+                nm = str(st.get("name") or "").replace(" ", "") if isinstance(st, dict) else ""
+                if nm:
+                    in_pool.add(nm)
+    removed = []
+    for x in focus["外溢"]:
+        kept = []
+        for st in x.get("stocks") or []:
+            nm = str(st.get("name") or "").replace(" ", "") if isinstance(st, dict) else ""
+            if nm and nm in in_pool:
+                removed.append(nm)
+                continue
+            kept.append(st)
+        x["stocks"] = kept
+    focus["外溢"] = [x for x in focus["外溢"] if x.get("stocks")]
+    left = sorted(
+        {
+            str(st.get("name") or "").replace(" ", "")
+            for x in focus["外溢"]
+            for st in (x.get("stocks") or [])
+            if isinstance(st, dict)
+        }
+        & in_pool
+    )
+    if removed:
+        print(
+            "theme gate: 已进主线票池的票从外溢表剔除 " + "、".join(dict.fromkeys(removed)),
+            file=sys.stderr,
+        )
+    assert not left, f"外溢表与主线票池重复：{left}"
     if flagged:
         print("theme gate: 标注概念外溢 " + " · ".join(flagged), file=sys.stderr)
 
