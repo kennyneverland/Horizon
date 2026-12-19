@@ -77,7 +77,40 @@ def test_prior_result_missing_code_note(monkeypatch):
 def test_theme_pool_workflow_keywords_only_sunday_first_trip():
     t = Path(".github/workflows/theme-pool.yml").read_text(encoding="utf-8")
     assert 'DOW=$(TZ=Asia/Shanghai date +%u)' in t
-    assert 'HOUR=$(TZ=Asia/Shanghai date +%H)' in t
-    assert '[ "$HOUR" != "22" ]' in t
+    assert 'data_as_of' in t
+    assert 'TODAY=$(TZ=Asia/Shanghai date +%Y-%m-%d)' in t
+    assert 'if [ "$DONE" = "$TODAY" ]; then' in t
+    assert 'HOUR' not in t.split("Mine theme keywords")[1].split("Commit pool")[0]
     assert "theme_keywords 周日重算" in t
     assert "git diff --cached --quiet -- data/theme_keywords.json" in t
+
+
+def test_overflow_post_check_catches_residual():
+    # 剔除前快照里有、剔除后仍在 → 报错
+    try:
+        pm._assert_no_overflow_overlap(["海能达"], [], [{"theme": "通信", "stocks": [{"name": "海能达"}]}])
+    except RuntimeError as e:
+        assert "海能达" in str(e)
+    else:
+        raise AssertionError("应报错")
+    # 记入剔除但快照里的票未记 → 报错
+    try:
+        pm._assert_no_overflow_overlap(["海能达"], [], [])
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("应报错")
+    # 已剔除且不在最终外溢表 → 通过
+    pm._assert_no_overflow_overlap(["海能达"], ["海能达"], [{"theme": "通信", "stocks": [{"name": "中际旭创"}]}])
+    # 快照为空 → 通过
+    pm._assert_no_overflow_overlap([], [], [{"theme": "通信", "stocks": [{"name": "中际旭创"}]}])
+
+
+def test_theme_pool_crons_three_and_step_uses_day_marker():
+    t = Path(".github/workflows/theme-pool.yml").read_text(encoding="utf-8")
+    crons = [l.split("cron:", 1)[1].strip().strip('"') for l in t.splitlines() if "- cron:" in l]
+    assert crons == ["0 14 * * *", "55 14 * * *", "50 15 * * *"]
+    step = t.split("Mine theme keywords")[1].split("Commit pool")[0]
+    # 三趟 cron 里 22:00 与 22:55 同属 22 点，不能按小时判断；必须按当日是否已重算判断
+    assert "HOUR" not in step and "date +%H" not in step
+    assert "data_as_of" in step and 'if [ "$DONE" = "$TODAY" ]' in step
