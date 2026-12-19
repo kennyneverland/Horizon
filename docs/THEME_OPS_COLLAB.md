@@ -70,6 +70,13 @@
 - 与主团队确认协作规则（12-19）：主团队已同步至 0b90edb 并通读本文件；其补充处标注「【主团队补记 2026-12-19】」及原因；docs/TODO_2026-12-19.md 中第三批 ⑦、⑨ 不再另记一套，专项新进展以本文件与 THEME_OPS_MODEL.md 为准。
 
 
+### （七）12-19 状态盘点与首批动手（周六，无早晚报）
+
+- 状态复算（`scripts/check_mainline_map.py` 12-19 实跑）：主线映射表 39 条线 / 212 个挂载 / 207 个有效题材名；在册覆盖 207/759 = 27.3%；矩阵当前 14 行，当日可达 77/759 = 10.1%，实际用到 90/759 = 11.9%。较 12-18 实测（38 线/211 挂载/206 名）多 1 条线（核电 → 核能核电，12-19 凌晨自动映射提交 23e3f59）。
+- `docs/MAINLINE_MAP_GAP.md` 顶部横幅更新为 12-19 实跑值（原仍为 12-08 的 99/759 = 13.0%），保留 12-08 数值作为历史对照。
+- `data/mainline_map.json` 的 note 补记：矩阵行名已改为流动、映射表每日动态解析 + 自动映射；原文「固定 16 行」为 12-06 时点记录已过时（主文档 P1 第 7 项）。
+- 第三批 ⑧ 四模块调用链只读重盘（正式处置仍按排期 12-21～22）：`concept_source` 被 `build_theme_from_limitup.py` 加载并调 `fetch_primary` / `filter_themes`；`theme_alias` 被 `post_market.py` 共振同义表调用（`combined_mapping` / `build_from_members` / `MANUAL`）；`focus_ledger` 被 `post_market.py` 多处调用（`latest_before` / `BUCKETS` / `stats` / `verify` / `record`）；`zt_pool` 被 `post_market.py`、`build_theme_from_limitup.py`、`build_theme_streak.py`、`check_theme_next_day.py` 调用。初步结论：四模块均保留，旧「零导入」名单已全部失效。
+
 ## 三、经验（已写进 LESSONS.md / PROGRESS）
 
 1. 报覆盖率必须同时报分母和上限（矩阵当天行数）；「在册 / 可达 / 实际用到」三个数不能混。
@@ -105,17 +112,17 @@
 
 | 时点 | 事项 | 说明 |
 |---|---|---|
-| 12-21～22 | 第三批 ⑧ 四模块处置 | concept_source / theme_alias / focus_ledger / zt_pool：旧「零导入」名单已失效（concept_source 已接 fetch_primary，theme_alias 与 focus_ledger 在 post_market.py 被调用），先重盘调用链，逐模块给「保留/收窄/删局部」，不照旧名单删 |
+| 12-21～22 | 第三批 ⑧ 四模块处置 | concept_source / theme_alias / focus_ledger / zt_pool：旧「零导入」名单已失效（concept_source 已接 fetch_primary，theme_alias 与 focus_ledger 在 post_market.py 被调用），先重盘调用链，逐模块给「保留/收窄/删局部」，不照旧名单删；12-19 只读重盘已完成，四模块均有实际调用方，初步结论均保留（见二（七）） |
 | 12-23 | 第 13 项 同花顺概念进模型候选 | 动判断层，落地后观察一周；单独提交，与第 14 项错开 |
 | 12-24 | 第 14 项 别名表 + theme_aliases 补写方 | 只收有据可查的别名（人工显式条目 + 成员表反推），不做自动同义合并 |
 | 12-25 | 共振 v3 转正判定 + 共振参数综合回顾 | 共振专项主责，本专项仅知会、不排工；13/14 压在其前是为了让 v3 判定对应一段稳定口径 |
-| 题材侧（原缺口） | 12-18 新行「海南」无同花顺板块映射；「电力」概念池对不上；地产链靠行业池补；物理AI、端侧AI 在 ths_theme_map.json（共振/隔日回验口径）仍无映射；docs/MAINLINE_MAP_GAP.md 顶部横幅仍是 12-08 的 99/759 = 13.0%，与当前 206/759 = 27.1% 不一致 | 改映射须过三关与三条基准回归；主线映射在册 27.1%，距 ≥70% 目标仍远，上限受矩阵当天行数约束 |
+| 题材侧（原缺口） | 12-18 新行「海南」无同花顺板块映射；「电力」概念池对不上；地产链靠行业池补；物理AI、端侧AI 在 ths_theme_map.json（共振/隔日回验口径）仍无映射 | 改映射须过三关与三条基准回归；主线映射在册 207/759 = 27.3%（12-19），距 ≥70% 目标仍远，上限受矩阵当天行数（14 行）约束；MAINLINE_MAP_GAP 横幅已于 12-19 更新 |
 | 已到期（12-19） | 回看三项指标：carrier 占推荐票比例、涨停漏判率、资金承载标注覆盖率 | 12-06 定「跑 2–4 周后看」，样本已够（gate_shadow 8030 行、focus_ledger 两个月）；涉及 gate_shadow / focus_ledger，属跨专项改动，先经用户确认 |
 | 低成本 | 补 git tag rule-YYYYMMDD | 仓库一个 tag 都没有；rule_version 字段已做，打 tag 未做 |
 | 待排期 | CI 失败通知（当时 P0 第 2 件） | PROGRESS 447 明写「未动」，各 workflow 无失败通知；属跨专项，先经用户确认 |
 | 待排期 | 统一回填脚本 backfill.py（D+1/D+3/D+10 宽表）+ verify_watchlist.py 接 workflow | backfill.py 未建；verify_watchlist.py 只在 12-16 手动复跑过；属跨专项，先经用户确认 |
 | 未排期 | 每日请求预算计数器（lianban 每 IP 40 页、超预算即停）；故障分级（数据源挂→降级照常出报；逻辑挂→停推）成文/实现；文档收敛（「原则与口径」+ 自动生成「当前状态」） | 均未见落地；12-17 早报 0 条入报抛错算故障分级半个；OPEN_ITEMS.md 未结总表算文档收敛部分缓解 |
-| 未排期挂项 | 成员表覆盖≥95%（卡点在扩 ths_theme_map.json 映射）；题材权重与 lianban heat 合并口径；complete=False 的 141 个题材；新题材混入分类标签（定增股、控制权变更）并入豁免；focus_themes 蓄势档为空；mainline_map.json note 写 16 行实为 33 行；结构事实表新鲜度列随抓取更新 | 均需单独决定或排期 |
+| 未排期挂项 | 成员表覆盖≥95%（卡点在扩 ths_theme_map.json 映射）；题材权重与 lianban heat 合并口径；complete=False 的 141 个题材；新题材混入分类标签（定增股、控制权变更）并入豁免；focus_themes 蓄势档为空；结构事实表新鲜度列随抓取更新 | 均需单独决定或排期 |
 
 ### 4.3 待拍板 / 待定复核
 
