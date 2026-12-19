@@ -77,6 +77,18 @@ jobs:
           echo "pool args: ${args[*]}"
           python scripts/build_theme_pool.py "${args[@]}"
 
+      # 2026-12-19 第三批⑦：theme_keywords 每周日随题材池同批重算。本工作流每晚三趟，
+      # 必须按北京时间判断，仅周日跑，周一至周六跳过，避免每晚覆盖。只动数据管道，不改候选逻辑。
+      - name: Mine theme keywords (Sunday only)
+        run: |
+          set -euo pipefail
+          DOW=$(TZ=Asia/Shanghai date +%u)
+          if [ "$DOW" != "7" ]; then
+            echo "theme_keywords: 今天不是周日（北京星期 ${DOW}），跳过"
+            exit 0
+          fi
+          python scripts/mine_theme_terms.py
+
       # checkout@v4 是 detached HEAD，裸 `git push` 没有上游分支会直接失败。
       # 与 post-market.yml 的台账/信号版本同一写法：先对齐远端索引，再只暂存
       # data/theme_pool，别人这期间推的改动一个不碰。
@@ -92,7 +104,7 @@ jobs:
           for attempt in 1 2 3; do
             git fetch -q --depth=1 origin main
             git reset -q --mixed FETCH_HEAD
-            git add data/theme_pool/pool.json
+            git add data/theme_pool/pool.json data/theme_keywords.json
             if git diff --cached --quiet; then
               echo "pool unchanged"
               exit 0
