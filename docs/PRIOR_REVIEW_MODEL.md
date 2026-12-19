@@ -1,5 +1,7 @@
 # 昨日观点回验模型（Prior Review）
 
+> 名称说明：用户口语中的「训练模型回验」（2026-12-19 确认）即本专项，不是另一件独立事项。
+
 > 用途：记录“让模型重复核验自己昨日观点以优化下次判断”的口径、实现、落盘、验收与待改项。正式生效：2026-12-18 晚报起。代码：`src/processing/prior_review.py`；调用：`scripts/post_market.py:8979-8989`；测试：`tests/test_prior_review_model.py`。
 
 ## 一、为什么做
