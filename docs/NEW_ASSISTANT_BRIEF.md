@@ -230,3 +230,5 @@
 - **已知遗留**：全量 pytest 仅 `tests/test_mcp_run_store.py::test_list_runs_returns_desc_order` 偶发失败，单独重跑通过；12-18 已发页面与落盘数据不回改，修复自 12-21 起生效。
 - **12-18 夜补文档**：新增 `docs/PRIOR_REVIEW_MODEL.md`、`docs/DATA_SIZE.md`、`docs/API_FALLBACKS.md`、`docs/OPEN_ITEMS.md`、`docs/TODO_2026-12-19.md`；12-19 待验收与待办见 `docs/TODO_2026-12-19.md`，12-19 起未结总表见 `docs/OPEN_ITEMS.md`。
 
+
+- **仓库与工作流规则（12-18 夜补）**：实际 git 仓库为 C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon；会话绑定的 D:\OneDrive\文档\KuKu\Horizon项目功能迭代 不是仓库。工作流文件默认不擅自改；已排期任务明确要求改时，先出最小 diff 经用户确认，只改目标文件的目标步骤，不改其他工作流/触发条件/权限/分支保护。
