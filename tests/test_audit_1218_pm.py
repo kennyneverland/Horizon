@@ -129,7 +129,7 @@ def test_prior_result_stock_today_uses_market_fields_not_member_ups(monkeypatch)
     monkeypatch.setattr(pm, "_name_code_map", lambda payload: {"兆威机电": "002786"})
     monkeypatch.setattr(pm, "_batch_pct", lambda codes, day: {"002786": 10.0})
     monkeypatch.setattr(pm, "_batch_quote_extras", lambda codes, day: {"002786": {"amount_wan": 12345.0, "vol_ratio": 1.8}})
-    monkeypatch.setattr(pm.zt_pool, "normalize_rows", lambda rows: [])
+    monkeypatch.setattr(pm.zt_pool, "normalize_rows", lambda rows: [{"name": "乙", "boards": 1}])
     res = pm._prior_result({"date": "2026-12-18"}, "2026-12-18")
     st = res["items"][0]["stock_today"][0]
     # 不在涨停池：不按 member_ups 推断涨停

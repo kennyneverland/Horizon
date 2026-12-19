@@ -121,8 +121,8 @@ def test_board_flow_html_has_both_titles_and_rows(monkeypatch):
     # 2026-12-17 审计 P1-5：领涨股与板块主力净额拆成两个字段，不再把板块净额贴在个股名后。
     assert (
         "<span class='l'><span class='n'>电子</span>"
-        "<span class='bp up'>今日涨跌幅：+1.50%</span>"
-        "<span class='bl'>领涨股：甲 —（取数失败）</span></span><b class='up'>+5.00亿</b>"
+        "<span class='bp up'>今日涨跌幅：+1.50%</span></span><b class='up'>+5.00亿</b></div>"
+        "<div class='s'><span class='bl'>领涨股：甲 —（取数失败）</span></div>"
     ) in html
     assert html.count(">板块主力净额</span>") == 4
     assert "板块主力净额" not in html.split("<div class='bfg'>", 1)[0]
