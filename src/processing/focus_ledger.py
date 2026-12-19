@@ -452,19 +452,29 @@ def _theme_zt_detail(
             if nm and nm in zt_names and nm not in names:
                 names.append(nm)
     ths_names = [nm for nm in _concept_zt_names(theme, zt_rows, concepts)]
-    # 主线追踪列了这条线：家数以矩阵为准（与主线追踪同一份数）；
-    # 矩阵没列（不在主线追踪里的题材）才回退到涨停名单计数。
+    # 主线追踪列了这条线：家数以矩阵为准（与主线追踪同一份数），名单也必须是
+    # 同一批票；名单条数与矩阵家数对不上时只写家数、不列名单，避免「3 家」
+    # 后面跟 4 个名字。矩阵没列的题材才回退到涨停名单计数，并标明口径来源。
     if line_count:
-        out_names, count = names, line_count
+        basis = "line"
+        out_names = names if len(names) == line_count else []
+        count = line_count
+    elif names:
+        basis = "library"
+        out_names, count = names, len(names)
+    elif ths_names:
+        basis = "ths"
+        out_names, count = list(ths_names), len(ths_names)
     else:
-        out_names = names or ths_names
-        count = len(out_names)
+        basis = ""
+        out_names, count = [], 0
     return {
         "count": count,
         "line_count": line_count,
         "names": out_names,
         "line_hit": line_count >= 2,
         "ths_count": len(ths_names),
+        "basis": basis,
     }
 
 
@@ -508,14 +518,18 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
             if member_ups:
                 why_bits.append("推荐成员涨停：" + "、".join(member_ups[:3]))
             ths_count = int(detail.get("ths_count") or 0)
+            basis = str(detail.get("basis") or "")
             if theme_names:
+                label = {"line": "主线追踪口径", "library": "涨停池口径", "ths": "同花顺概念口径"}.get(
+                    basis, "涨停池口径"
+                )
                 why = (
-                    f"题材当日 {theme_count} 家涨停（主线追踪口径："
+                    f"题材当日 {theme_count} 家涨停（{label}："
                     + "、".join(theme_names[:5])
                     + "）"
                 )
-                if ths_count:
-                    why += f"；同花顺概念口径 {ths_count} 家"
+                if ths_count and basis != "ths":
+                    why += f"；同花顺概念口径 {ths_count} 家（仅参考）"
                 why_bits.append(why)
             elif detail["line_hit"]:
                 why_bits.append(f"进主线追踪（{detail['line_count']} 家涨停）")

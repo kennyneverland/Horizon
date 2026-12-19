@@ -2845,7 +2845,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - strength_trend 是概念板块连续走强／走弱，只给两端各 8 个：strengthening 是连续收正且今天高于区间均值的板块，weakening 相反；run 是连续同向天数（正为涨、负为跌），gap 是今天涨幅减区间均值，net 是今天的主力净额（亿元，流入减流出），days 是实际有落盘的天数。days 少于 3 时不要写「连续几天」，只描述今天。判板块是走强还是走弱用它，它覆盖 387 个概念板块，比 money_flow 的 5+5 全。
 - mainline_10d 是每条产业线过去 10 个交易日的涨停家数：dates 与每条 counts 一一对应、最新在前，overheat_at 是连板网自己标的过热线（当日家数达到这个数就算过热），hot_days 是这 10 天里过热几天。给的是全量线，不只今天前八——一条线今天掉出前八，不代表它昨天没在主线上。判「主线是延续还是退潮」用它，别只看 industry_lines 那 8 条。
 - morning_today 是今日早报的落盘：overnight 是早报隔夜外围与传导，opening 是早报 09:45 开盘异动，close 是收盘对照，hits 是早报点到、今日真涨停的个股（theme 是它在今日主线/题材里的归属，sector 是涨停池板块）。盘面变动归因段里，hits 里的票要写进对应主线题材的催化，写成「早报 09:11 提到 X，今日涨停」，只作并列事实、不写成因果；隔夜外围与开盘异动的兑现由页面固定段交代，正文不要重复报开盘封板数。morning_today 为空就不提。
-- prior_watch 是前一个交易日晚报正文里写下的观察点与明日风险（watch 逐字取自上一期正文，source_date 是上一期日期），连同昨日结论 conclusions 与今天早盘与收盘的读数。回检分两件事：①昨日条件是否触发（triggered 用 触发/未触发/无法判定）；②昨日结论是否成立（conclusion_verdict 用 成立/不成立/无法判定）。条件未触发不等于结论不成立，两者分开写，不得把「条件未触发」写成「未成立」。morning 是早盘窗口（约 09:45）的封板快照，close 是收盘，必须点明早盘还是收盘。prior_watch 为空表示昨日没有可回检的条件，review 留空数组。
+- prior_watch 是前一个交易日晚报正文里写下的观察点与明日风险（watch 逐字取自上一期正文，source_date 是上一期日期），连同昨日结论 conclusions 与今天早盘与收盘的读数。回检分两件事：①昨日条件是否触发（triggered 用 触发/未触发/无法判定）；②昨日结论是否成立（conclusion_verdict 用 成立/不成立/无法判定）。条件未触发不等于结论不成立，两者分开写，不得把「条件未触发」写成「未成立」。morning 是早盘窗口（约 09:45）的封板快照，close 是收盘，必须点明早盘还是收盘。prior_watch 为空表示昨日没有可回检的条件，review 留空数组。回检成交额条件时用 close.turnover_yi 的原始值（亿元）与阈值直接比较，写成「今日两市成交 13,466 亿，低于阈值 13,500 亿（条件未触发）」这种带原始值和阈值比较的句子，watch 里若带 turnover_check 就照抄它的数字；不得用「1.35 万亿」这类约数判断触发与否，也不得写「较前一日减少47亿」这类截断值。今日成交额与变化照抄 breadth.turnover 与 breadth.turnover_change。
 - prior_focus 是上一期晚报「蓄势（优选潜伏）」与「主线低位补涨」入选的题材与个股（xushi_themes 为上一期蓄势题材名列表，mainline_pullback_themes 为上一期主线低位补涨题材名列表，source_date 为上一期日期）；用于判断本期蓄势、主线低位补涨是否连续入选。
   形态字段已算好，直接用，不要自己从 counts 重数：active_run 是今天起连续有涨停的天数，zero_run 是连续挂零的天数，absent_days 是 10 天里一共几天为 0，peak_value 与 peak_day_offset 是 10 日峰值和它出现在第几天（0 = 今天），new_entrant 是今天有涨停而昨天为 0（新进），dropped 是昨天有而今天为 0（归零），rank_today 是今天按涨停家数的排名，off_list_not_zero 表示今天还有涨停但已跌出前八。「归零」按当天 0 家涨停算，不按跌出排名算；跌出前列但未归零的线还在，只是不热，不要写成退出。一条线归零只有连续两天（zero_run ≥ 2）才能写「退出主线」；只有一天的归零写「今日零家涨停」并给出前一日的家数。
 - flow_history 是最近十个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。缺某一天就是那天没跑到，不许补、不许当成 0。
@@ -4990,6 +4990,25 @@ def _prior_watch_input(payload: Dict[str, Any], date: str) -> Dict[str, Any]:
         "turnover_yi": breadth.get("turnover_yi"),
         "turnover_vs_ma20_x": breadth.get("turnover_vs_ma20_x"),
     }
+    # 2026-12-18 审计 P2-10：带成交额门槛的观察点先算好原始值比较，模型照抄，
+    # 不再用两位小数的「1.35 万亿」判断条件是否触发。
+    ty = close.get("turnover_yi")
+    if isinstance(ty, (int, float)) and ty > 0:
+        for w in watch:
+            if not isinstance(w, dict):
+                continue
+            cond = str(w.get("if") or "")
+            if "成交额" not in cond:
+                continue
+            m = re.search(r"(\d+(?:\.\d+)?)\s*(万亿|亿)", cond)
+            if not m:
+                continue
+            th_yi = float(m.group(1)) * (10000 if m.group(2) == "万亿" else 1)
+            rel = "高于" if ty >= th_yi else "低于"
+            w["turnover_check"] = (
+                f"今日两市成交 {ty:,.0f} 亿，{rel}阈值 {m.group(0)}"
+                f"（差 {abs(ty - th_yi):,.0f} 亿）；回检必须写原始值与阈值比较"
+            )
     return {
         "source_date": source_date,
         "watch": watch,
@@ -6118,6 +6137,119 @@ def _poem_verdict(read: Dict[str, Any], banned: Any, banned_texts: Any) -> str:
     if _poem_key(poem) in {str(x) for x in (banned_texts or ()) if str(x)}:
         return "duplicate"
     return "ok"
+
+
+_CJK_RE = re.compile(r"[一-鿿]")
+
+
+def _has_cjk(text: Any) -> bool:
+    return bool(_CJK_RE.search(str(text or "")))
+
+
+def _foreign_news_items(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    res = payload.get("resonance") or {}
+    for key in ("resonated", "strong_only"):
+        for row in res.get(key) or []:
+            if not isinstance(row, dict):
+                continue
+            for field in ("news", "news_related"):
+                for it in row.get(field) or []:
+                    if not isinstance(it, dict):
+                        continue
+                    title = str(it.get("title") or "").strip()
+                    if title and not _has_cjk(title):
+                        out.append(it)
+    return out
+
+
+def translate_foreign_news(payload: Dict[str, Any], conf: Dict[str, Any], timeout: float = 90.0) -> int:
+    """2026-12-18 审计 P2-21：英文源标题译成中文标题并括注原文。
+
+    读者页的「相关新闻」必须是中文；模型不可用或失败时保持原样，页面照旧
+    跳过不含中文的标题（宁可少一条也不印英文原文）。
+    """
+    items = _foreign_news_items(payload)
+    if not items:
+        return 0
+    key_env = conf.get("api_key_env") or "DASHSCOPE_API_KEY"
+    api_key = os.environ.get(key_env, "").strip()
+    if not api_key:
+        print(f"no {key_env}; skip foreign news translation", file=sys.stderr)
+        return 0
+    url = str(conf.get("base_url") or "").rstrip("/") + "/chat/completions"
+    titles = [str(it.get("title") or "").strip() for it in items]
+    body = {
+        "model": conf.get("model") or "qwen3.8-flash",
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "你是财经新闻翻译。把输入的英文新闻标题逐条译成中文标题："
+                    "公司名、机构名、人名用中文常见译名并在首次出现时括注英文原名；"
+                    "保留关键数字与幅度；每条用一句话说清谁做了什么，不超过 40 个汉字。"
+                    '只输出 JSON：{"titles":[{"i":0,"zh":"..."}]}，i 对应输入序号，'
+                    "不增删条目，不输出英文原句。"
+                ),
+            },
+            {"role": "user", "content": json.dumps({"titles": titles}, ensure_ascii=False)},
+        ],
+        "temperature": 0.2,
+        "max_tokens": 1500,
+        "enable_thinking": False,
+        "response_format": {"type": "json_object"},
+    }
+
+    def _post(payload_body: Dict[str, Any]) -> Dict[str, Any]:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload_body, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            return json.loads(response.read().decode("utf-8", "replace"))
+
+    try:
+        try:
+            doc = _post(body)
+        except urllib.error.HTTPError as exc:
+            if exc.code != 400:
+                raise
+            body.pop("response_format", None)
+            body.pop("enable_thinking", None)
+            doc = _post(body)
+        text = str(doc["choices"][0]["message"]["content"] or "")
+    except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+        print(f"foreign news translation failed: {exc}", file=sys.stderr)
+        return 0
+    text = text.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    s, e = text.find("{"), text.rfind("}")
+    if s < 0 or e <= s:
+        return 0
+    try:
+        data = json.loads(text[s : e + 1])
+    except ValueError:
+        return 0
+    done = 0
+    for row in data.get("titles") or []:
+        if not isinstance(row, dict):
+            continue
+        try:
+            idx = int(row.get("i"))
+        except (TypeError, ValueError):
+            continue
+        zh = str(row.get("zh") or "").strip()
+        if not (0 <= idx < len(items)) or not _has_cjk(zh):
+            continue
+        orig = titles[idx]
+        items[idx]["title"] = f"{zh}（原文 {orig}）"
+        items[idx]["title_original"] = orig
+        items[idx]["title_zh"] = zh
+        done += 1
+    return done
 
 
 def llm_read(
@@ -9219,6 +9351,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             overheat=_overheat,
             judge=_judge,
         )
+        # 2026-12-18 审计 P2-21：英文源的相关新闻标题译成中文并括注原文。
+        if not args.no_llm:
+            try:
+                n_zh = translate_foreign_news(payload, _load_ai_conf(Path(args.config)))
+                if n_zh:
+                    print(f"resonance: 英文标题译中文 {n_zh} 条", file=sys.stderr)
+            except Exception as exc:  # noqa: BLE001 - 翻译失败不挡页面
+                print(f"resonance translate failed: {exc}", file=sys.stderr)
     except Exception as exc:  # noqa: BLE001
         payload.setdefault("errors", []).append(f"resonance: {exc}")
 
