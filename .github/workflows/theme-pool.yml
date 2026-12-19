@@ -78,15 +78,21 @@ jobs:
           python scripts/build_theme_pool.py "${args[@]}"
 
       # 2026-12-19 第三批⑦：theme_keywords 每周日随题材池同批重算。本工作流每晚三趟
-      # （北京 22:00 / 22:55 / 23:50），只在周日首趟（北京 22 点）跑，周一至周六与周日后两趟跳过，
-      # 避免每晚覆盖、也避免同日重跑三次。只动数据管道，不改候选逻辑。
-      - name: Mine theme keywords (Sunday first run only)
+      # （北京 22:00 / 22:55 / 23:50），周日只跑一趟：按词表里的 data_as_of 是否已是今天
+      # （北京日期）判断——22:00 那趟成功后写为当天，22:55 与 23:50 两趟看到已重算即跳过；
+      # 22:00 那趟若没跑成，22:55 会补跑。周一至周六一律跳过。只动数据管道，不改候选逻辑。
+      - name: Mine theme keywords (Sunday, once per day)
         run: |
           set -euo pipefail
           DOW=$(TZ=Asia/Shanghai date +%u)
-          HOUR=$(TZ=Asia/Shanghai date +%H)
-          if [ "$DOW" != "7" ] || [ "$HOUR" != "22" ]; then
-            echo "theme_keywords: 只在周日首趟（北京 22 点）跑；现在北京星期 ${DOW} ${HOUR} 点，跳过"
+          if [ "$DOW" != "7" ]; then
+            echo "theme_keywords: 只在周日跑；今天北京星期 ${DOW}，跳过"
+            exit 0
+          fi
+          TODAY=$(TZ=Asia/Shanghai date +%Y-%m-%d)
+          DONE=$(python -c "import json;print(json.load(open('data/theme_keywords.json',encoding='utf-8')).get('data_as_of',''))" 2>/dev/null || true)
+          if [ "$DONE" = "$TODAY" ]; then
+            echo "theme_keywords: 今天（${TODAY}）已重算过，本趟跳过"
             exit 0
           fi
           python scripts/mine_theme_terms.py
