@@ -349,7 +349,7 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 | 文件 | 性质 | 注意 |
 |---|---|---|
 | `theme_pool/_code_supplement.tsv` | 7 条人工补的 name→code（北京银行、春立医疗、安杰思…） | `build_theme_pool.py` 会读它补代码，**不是临时文件** |
-| `theme_pool/_pcb_full.tsv` | PCB 题材完整成员表（name/code/rank，含光洋股份等） | 手工整理，**没有脚本读它**，来源与整理时间无记录 |
+| `theme_pool/_pcb_full.tsv` | PCB 题材完整成员表（name/code/rank，含光洋股份等） | 2026-12-03 手工中间产物，**已过期、没有脚本读它**；来源、时间与核对方式见 `theme_pool/_patches.md`，仅留档、不作强度基准 |
 | `theme_index.json.gz.b64` + `.p2/.p3/.p4` | **同一份数据的四个分片，不是四份备份** | `theme_index_refresh.write_parts` 按 `PART_COUNT=4` 切块，`read_index` 用字节拼接还原，**删任何一片都会读坏** |
 | `stock_concepts.json.gz.b64` + `.p2/.p3/.p4` | 同上（个股概念索引） | 同上，四片各 142599 字节，是切块不是副本 |
 | `cache_backup/` | 12-05 的抓取备份（`industry_em` 2.9MB、`industry_sina`、`theme_keywords` 等） | 备份用途，非主链输入；可清理，但需先确认无脚本回读 |
@@ -468,7 +468,7 @@ analysis_log 共用）、`mainline`、`mainline_resolve`、`theme_index_refresh`
 13. **新题材里混入分类标签**：12-12 新增「定增股」「控制权变更」，与已豁免的四类标签同性质。
     修法：并入批量豁免清单，避免每轮重新判断。
 14. **`focus_themes` 蓄势档为空**：12-11 只落三档。先确认是当天无票，还是分支未走到。
-15. **人工补丁无登记**：`_code_supplement.tsv`、`_pcb_full.tsv` 没有来源与时间记录。
+15. **人工补丁无登记（2026-12-19 已补登记）**：`_code_supplement.tsv`、`_pcb_full.tsv` 的来源、时间与核对方式已补入 `theme_pool/_patches.md`；`_pcb_full.tsv` 标为过期留档。
     建议加 `theme_pool/_patches.md`，记谁补了什么、为什么、何时补，与下架/更名同等对待。
 
 ### 12-16 事件后新增待办（物理AI 映射反查与主线强度别名表）
