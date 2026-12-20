@@ -55,6 +55,7 @@ from src.processing import (  # noqa: E402
     focus_ledger,
     macro,
     market_calendar,
+    market_cap_loop,
     next_day,
     opening,
     price_stage,
@@ -9419,6 +9420,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         focus_ledger.verify(payload, date)
         focus_ledger.record(payload, date, summary)
+        # 市值分档自动闭环：分档统计落盘，模型读统计决定下一交易日的排序权重。
+        try:
+            market_cap_loop.run_day(
+                date,
+                conf=_load_ai_conf(Path(args.config)) if not args.no_llm else None,
+                use_model=not args.no_llm,
+            )
+        except Exception as exc:  # noqa: BLE001
+            print(f"source failed: market_cap_loop: {exc}", file=sys.stderr)
     except Exception as exc:  # noqa: BLE001
         payload.setdefault("errors", []).append(f"ledger: {exc}")
         # 上面那段统一打印在 ledger 之前，这里追加的永远看不到。

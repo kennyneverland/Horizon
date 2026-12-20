@@ -471,6 +471,14 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
                 r["float_mv"] = mv
     if all_codes and not mv_map:
         logger.warning("float_mv empty for %d codes", len(all_codes))
+    # 推荐票排序实际读取市值档权重（由 market_cap_loop 前一晚写入；失败保持原顺序）。
+    try:
+        from . import market_cap_loop
+        _w = market_cap_loop.load_weights()
+        for rows in model.values():
+            market_cap_loop.sort_stocks(rows, _w)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("market cap weights skipped: %s", exc)
 
     if not lianban and not model:
         return None

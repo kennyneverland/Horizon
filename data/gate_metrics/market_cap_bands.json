@@ -1,0 +1,31 @@
+{
+  "computed_at": "2026-12-20 12:48:39",
+  "window_days": 20,
+  "verified_days": 12,
+  "days_with_samples": [],
+  "total_n": 0,
+  "bands": {
+    "small": {
+      "label": "小盘(<50亿)",
+      "n": 0,
+      "hit_rate": null,
+      "avg_pct": null,
+      "limit_up_rate": null
+    },
+    "mid": {
+      "label": "中盘(50-200亿)",
+      "n": 0,
+      "hit_rate": null,
+      "avg_pct": null,
+      "limit_up_rate": null
+    },
+    "large": {
+      "label": "大盘(>=200亿)",
+      "n": 0,
+      "hit_rate": null,
+      "avg_pct": null,
+      "limit_up_rate": null
+    }
+  },
+  "note": "命中率=推荐票所属题材次日兑现占比；涨停率=推荐票自身次日涨停占比；缺涨跌幅不计入均值"
+}
