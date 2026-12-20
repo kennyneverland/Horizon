@@ -1420,3 +1420,9 @@ summary」，把结果拼成 `written` 列表；而 `docs/_posts/*.md` 在 `.git
 
 - 现象：硬约束写“不碰工作流文件”，12-19 TODO 又要求改 `.github/workflows/theme-pool.yml`，文档用“若交接约束仍禁止直接改工作流文件，先出 diff”留下含糊。
 - 规则：硬约束与排期冲突时，明确默认规则、例外条件、确认方式和改动边界；工作流文件默认不擅自改，已排期任务明确要求时先出最小 diff 经用户确认，只改目标文件的目标步骤，不改其他工作流、触发条件、权限或分支保护。
+
+## 第七十条：行尾纪律：统一 LF、加 `.gitattributes`，改他人文件保持原行尾（2026-12-20）
+
+- 现象：Windows 侧编辑把 `scripts/post_market.py`、`docs/PROGRESS.md`、`docs/THEME_OPS_MODEL.md`、`docs/THEME_OPS_COLLAB.md` 等文件从 LF 写成 CRLF，造成整文件级 diff 噪声（post_market.py 19092 行、PROGRESS.md 13955 行、MODEL 2229 行、COLLAB 404 行），去空白后实际改动仅约 10 行。
+- 处置：全仓 49 个文本文件行尾统一回 LF（`git diff -w` 确认无内容变化）；新增 `.gitattributes`：`* text=auto eol=lf`，二进制扩展名标 `binary`；`scripts/version_table.py` 写表固定 `newline="\n"`，Windows 下不再写出 CRLF；重算版本表并 `--check` 通过。
+- 规则：改文件前先看原行尾，读写用 `newline=""` 或字节模式，写回保持原样；确需统一时单独一次提交只改行尾，并在提交说明写明「仅行尾变更」。

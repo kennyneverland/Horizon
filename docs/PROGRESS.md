@@ -6988,3 +6988,12 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 本地复核（主团队）：已拉取至 60a3c91；`tests/test_market_cap_loop.py` 2 项 + `tests/test_focus_ledger_market_cap.py` 1 项共 3 项通过；`docs/TODO_2026-12-21.md` 已由团队在 33b0784 并入本闭环章节，主团队仅补一条 12-21 晚报观察项，不改专项文档。
 - 待确认：abc2882 把 `scripts/post_market.py`、1b234e7/6b67070 把 `docs/PROGRESS.md`、`docs/THEME_OPS_MODEL.md`、`docs/THEME_OPS_COLLAB.md` 由 LF 换成了 CRLF，造成整文件级 diff 噪声（post_market.py 19092 行、PROGRESS.md 13955 行、MODEL 2229 行）；不影响运行，但是否统一换回 LF 或加 `.gitattributes` 待用户拍板。
 - 团队另于 60a3c91 新增 `docs/FAILURE_GRADING.md`（故障分级成文），对应 12-19 下一步计划 #12。
+
+
+## 2026-12-20：行尾统一治理（LF + .gitattributes）
+
+- 背景：协同团队 12-20 提交（abc2882、1b234e7、6b67070）把 scripts/post_market.py、docs/PROGRESS.md、docs/THEME_OPS_MODEL.md、docs/THEME_OPS_COLLAB.md 由 LF 写成 CRLF，产生整文件级 diff 噪声；已提醒协同团队，用户 12-20 定由主团队修掉。
+- 处置：全仓 49 个 CRLF 文本文件统一转 LF（`git diff -w` 确认除行尾外无内容差异），分代码/测试（9d8b508）、文档（1810768，含版本表重算）、数据与日志（967de4c）三次提交；新增 `.gitattributes`：`* text=auto eol=lf`，二进制扩展名标 `binary`。
+- 附带修正：`scripts/version_table.py` 写表固定 `newline="\n"`（b329feb），Windows 下不再写出 CRLF；`--write` 后 `--check` 一致（36 行）。
+- 验证：12 个测试文件 58 项通过（含 test_market_cap_loop、test_focus_ledger_market_cap、test_workflow_contract 等）；`post_market.py`、`focus_ledger.py` 编译通过；全仓跟踪的文本文件 CRLF 归零。
+- 教训写入 `docs/LESSONS.md` 第七十条。
