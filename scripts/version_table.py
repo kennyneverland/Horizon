@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.write:
         table_path.parent.mkdir(parents=True, exist_ok=True)
-        table_path.write_text(render(root), encoding="utf-8")
+        table_path.write_text(render(root), encoding="utf-8", newline="\n")
         print(f"已写入 {table_path.relative_to(root)}：{len(FILES)} 行")
         return 0
     if not args.check:
