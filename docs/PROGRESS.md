@@ -6980,3 +6980,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 模型调权：模型读分档统计输出 0.5–1.5 权重，写 `data/strategy/market_cap_weights.json`，含版本、理由、生效日与历史，可改回 1.0 回滚；样本不足或模型失败保持原权重。
 - 实际生效：`focus_ledger.record()` 按权重排序推荐票并写 `band`/`band_weight`；`scripts/post_market.py` 每晚回验落盘后调用 `market_cap_loop.run_day()`。首轮无回验样本，权重默认 1.0，待 12-21 回验后生效。
 - 验证：`tests/test_market_cap_loop.py`、`tests/test_focus_ledger_market_cap.py` 共 3 项通过；`version_table.py --check` 一致。
+
+
+## 2026-12-20：推荐票市值分档自动闭环（协同团队）本地复核
+
+- 协同团队提交 ade6c8a（回验补每只推荐票次日涨跌幅/涨停/连板）与 abc2882（市值分档统计 + 模型调权 + 排序读取 + 每晚接入）：`src/processing/market_cap_loop.py`、`scripts/market_cap_loop.py`、`focus_ledger.verify()/record()`、`post_market.py` 调用；产出 `data/gate_metrics/market_cap_bands.json`、`data/strategy/market_cap_weights.json`。首轮无回验样本，权重默认 1.0，待 12-21 回验数据写入后生效。
+- 本地复核（主团队）：已拉取至 60a3c91；`tests/test_market_cap_loop.py` 2 项 + `tests/test_focus_ledger_market_cap.py` 1 项共 3 项通过；`docs/TODO_2026-12-21.md` 已由团队在 33b0784 并入本闭环章节，主团队仅补一条 12-21 晚报观察项，不改专项文档。
+- 待确认：abc2882 把 `scripts/post_market.py`、1b234e7/6b67070 把 `docs/PROGRESS.md`、`docs/THEME_OPS_MODEL.md`、`docs/THEME_OPS_COLLAB.md` 由 LF 换成了 CRLF，造成整文件级 diff 噪声（post_market.py 19092 行、PROGRESS.md 13955 行、MODEL 2229 行）；不影响运行，但是否统一换回 LF 或加 `.gitattributes` 待用户拍板。
+- 团队另于 60a3c91 新增 `docs/FAILURE_GRADING.md`（故障分级成文），对应 12-19 下一步计划 #12。
