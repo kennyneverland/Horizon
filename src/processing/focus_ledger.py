@@ -310,6 +310,33 @@ def _fetch_float_mv(codes: List[str], timeout: float = 12.0) -> Dict[str, float]
     return out
 
 
+def _fetch_quotes(codes: List[str], timeout: float = 12.0) -> Dict[str, Dict[str, Any]]:
+    """腾讯行情批量取当日最新价与涨跌幅（字段 3/32）；失败返回空表。"""
+    uniq = sorted({c for c in codes if len(c) == 6 and c.isdigit()})
+    out: Dict[str, Dict[str, Any]] = {}
+    for i in range(0, len(uniq), 60):
+        batch = uniq[i:i + 60]
+        q = ",".join(("sh" if c.startswith("6") else "bj" if c.startswith(("4", "8", "92")) else "sz") + c
+                     for c in batch)
+        try:
+            req = urllib.request.Request("https://qt.gtimg.cn/q=" + q, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                text = resp.read().decode("gbk", "replace")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("quote fetch failed: %s", exc)
+            continue
+        for line in text.split(";"):
+            if '"' not in line:
+                continue
+            fields = line.split('"')[1].split("~")
+            if len(fields) > 32 and len(str(fields[2])) == 6:
+                try:
+                    out[str(fields[2])] = {"price": round(float(fields[3]), 2), "pct": round(float(fields[32]), 2)}
+                except (TypeError, ValueError):
+                    continue
+    return out
+
+
 def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) -> Optional[Path]:
     """落当天这一份：连板网三张表 + 模型三类。读不到模型输出也照落，留空即可。"""
     focus = (read or {}).get("focus") or {}
@@ -557,6 +584,20 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
     }
     members = (payload.get("extra") or {}).get("theme_members") or []
     concepts = payload.get("concepts") or {}
+    zt_boards = {str(r.get("name") or "").strip(): r.get("boards") for r in zt_rows}
+    name_code = _name_code_map()
+    want: List[str] = []
+    for _rows in (prev.get("model") or {}).values():
+        for _row in _rows:
+            if isinstance(_row, dict) and _row.get("shown") is not False:
+                for _s in _row.get("stocks") or []:
+                    if isinstance(_s, dict):
+                        _c = str(_s.get("code") or name_code.get(str(_s.get("name") or "").strip()) or "")
+                        if _c:
+                            want.append(_c)
+    quotes = _fetch_quotes(want)
+    if want and not quotes:
+        logger.warning("verify quotes empty for %d codes", len(want))
     verdicts = []
     for bucket, rows in (prev.get("model") or {}).items():
         for row in rows:
@@ -628,6 +669,10 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
                     {
                         "name": str(s.get("name") or "").strip(),
                         "role": str(s.get("role") or "").strip(),
+                        "code": str(s.get("code") or name_code.get(str(s.get("name") or "").strip()) or ""),
+                        "pct": (quotes.get(str(s.get("code") or name_code.get(str(s.get("name") or "").strip()) or "")) or {}).get("pct"),
+                        "limit_up": str(s.get("name") or "").strip() in zt_names,
+                        "boards": zt_boards.get(str(s.get("name") or "").strip()),
                     }
                     for s in row.get("stocks") or []
                     if isinstance(s, dict) and str(s.get("name") or "").strip()

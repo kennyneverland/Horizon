@@ -26,7 +26,7 @@
 | `src/processing/ths_quotes.py` | 7,339 | `bec0fc2d` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 25,507 | `ab9f7e53` |
-| `src/processing/focus_ledger.py` | 28,876 | `fd48e054` |
+| `src/processing/focus_ledger.py` | 32,041 | `e18a023a` |
 | `src/processing/focus_history.py` | 24,196 | `0b3447df` |
 | `src/processing/price_stage.py` | 17,001 | `2bb30d14` |
 | `.github/workflows/daily-summary.yml` | 19,925 | `6c6141f2` |
