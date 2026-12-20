@@ -1,0 +1,21 @@
+# 统一行尾为 LF（2026-12-20 主团队定）：避免 Windows 侧编辑把整文件行尾改成 CRLF 造成整文件级 diff 噪声
+* text=auto eol=lf
+
+# 二进制文件不做行尾转换
+*.b64 binary
+*.p2 binary
+*.p3 binary
+*.p4 binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.graffle binary
+*.xlsx binary
+*.pdf binary
+*.zip binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

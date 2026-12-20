@@ -16,7 +16,7 @@ def test_reads_name_code_pairs(tmp_path: Path):
 
 
 # \u7f3a\u5931\u8865\u7801\u8868\u4e0d\u80fd\u8ba9\u6293\u53d6\u6574\u8f6e\u6302\u6389
-
+
 
 def test_missing_file_is_empty(tmp_path: Path):
     assert load_code_supplement(tmp_path / "none.tsv") == {}
