@@ -22,6 +22,7 @@ import json
 import logging
 import os
 import re
+import urllib.request
 from datetime import date as _date
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -269,6 +270,46 @@ def _name_aligned(theme: Any) -> Optional[bool]:
     return any(k in name or name in k for k in keys for name in norms)
 
 
+def _name_code_map() -> Dict[str, str]:
+    """全 A 股名称→代码（data/stock_codes.json），取不到返回空表。"""
+    path = Path(__file__).resolve().parent.parent.parent / "data" / "stock_codes.json"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        rows = doc.get("rows") or {}
+        return {str(k).replace(" ", ""): str(v.get("code") or "").strip() for k, v in rows.items()
+                if isinstance(v, dict) and str(v.get("code") or "").strip()}
+    except Exception:  # noqa: BLE001 - 缺表时市值留空，不阻断台账
+        logger.warning("stock_codes.json unreadable; market cap left empty")
+        return {}
+
+
+def _fetch_float_mv(codes: List[str], timeout: float = 12.0) -> Dict[str, float]:
+    """腾讯行情批量取当日流通市值（亿元），字段 44；失败返回空表。"""
+    uniq = sorted({c for c in codes if len(c) == 6 and c.isdigit()})
+    out: Dict[str, float] = {}
+    for i in range(0, len(uniq), 60):
+        batch = uniq[i:i + 60]
+        q = ",".join(("sh" if c.startswith("6") else "bj" if c.startswith(("4", "8", "92")) else "sz") + c
+                     for c in batch)
+        try:
+            req = urllib.request.Request("https://qt.gtimg.cn/q=" + q, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                text = resp.read().decode("gbk", "replace")
+        except Exception as exc:  # noqa: BLE001 - 行情失败只留空并告警
+            logger.warning("float_mv fetch failed: %s", exc)
+            continue
+        for line in text.split(";"):
+            if '"' not in line:
+                continue
+            fields = line.split('"')[1].split("~")
+            if len(fields) > 45 and len(str(fields[2])) == 6:
+                try:
+                    out[str(fields[2])] = round(float(fields[44]), 2)
+                except (TypeError, ValueError):
+                    continue
+    return out
+
+
 def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) -> Optional[Path]:
     """落当天这一份：连板网三张表 + 模型三类。读不到模型输出也照落，留空即可。"""
     focus = (read or {}).get("focus") or {}
@@ -277,6 +318,7 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
     # 位置的名单，分不出「还在低位」与「已经涨到高位」。这里补两列；取不到的
     # 留空串，与 lianban 三档的写法一致——空表示没有这个数，不是 0。
     pos = payload.get("focus_pos") or {}
+    name_code = _name_code_map()
     member_map = _theme_members(payload)
     model: Dict[str, List[Dict[str, Any]]] = {}
     for bucket in BUCKETS:
@@ -295,9 +337,11 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
                 if not name:
                     continue
                 hit = pos.get(name.replace(" ", "")) or {}
+                code = str(s.get("code") or name_code.get(name.replace(" ", ""), "")).strip()
                 stocks.append(
                     {
                         "name": name,
+                        "code": code,
                         "role": str(s.get("role") or "").strip(),
                         "gain60": str(hit.get("gain60") or "").strip(),
                         "from_high60": str(hit.get("from_high") or "").strip(),
@@ -381,6 +425,25 @@ def record(payload: Dict[str, Any], day: str, read: Optional[Dict[str, Any]]) ->
                     "boards": item.get("boards"),
                 }
             )
+
+    # 当日流通市值（亿元）：给「推荐票市值中位数」用，只写当日实时值，不回溯历史。
+    all_codes = [str(s.get("code") or "") for rows in model.values() for r in rows for s in r["stocks"]]
+    for rows in lianban.values():
+        all_codes.extend(str(r.get("code") or "") for r in rows)
+    mv_map = _fetch_float_mv(all_codes)
+    for rows in model.values():
+        for r in rows:
+            for s in r["stocks"]:
+                mv = mv_map.get(str(s.get("code") or ""))
+                if mv is not None:
+                    s["float_mv"] = mv
+    for rows in lianban.values():
+        for r in rows:
+            mv = mv_map.get(str(r.get("code") or ""))
+            if mv is not None:
+                r["float_mv"] = mv
+    if all_codes and not mv_map:
+        logger.warning("float_mv empty for %d codes", len(all_codes))
 
     if not lianban and not model:
         return None

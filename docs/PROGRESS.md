@@ -6953,3 +6953,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - 只保留「推荐票市值中位数」；「绩优滞涨占比」作废（用户 12-20：A 股基本不炒作过往业绩，只炒作题材、情绪和业务预期）。
 - 现状：focus_ledger.model 推荐票仅存 name/role/gain60/from_high60，无 code 与市值；腾讯行情可覆盖 106/106 但仅实时值。下一步需在推荐票落盘时补 code 与当日流通市值，从下一期起按日计算中位数；历史日期不回填。
+
+## 2026-12-20：推荐票市值中位数落地实现
+
+- `src/processing/focus_ledger.py` 每晚 `record()` 为推荐票补 `code` 与 `float_mv`（当日流通市值，亿元，腾讯行情字段 44；按 `data/stock_codes.json` 名称→代码映射；行情失败留空并告警，不阻断台账）。model 三档与 lianban 三档均补。
+- 新增 `scripts/compute_market_cap_median.py`：按日读 focus_ledger 的 model 推荐票 `float_mv`，输出当日中位数与覆盖率到 `data/gate_metrics/market_cap_median.json`；无字段的历史日期不出现、不回填。
+- 新增 `tests/test_focus_ledger_market_cap.py`；生效时点：下一期晚报落盘（12-21）起。
