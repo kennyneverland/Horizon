@@ -85,6 +85,15 @@
 - #5 三项回看指标首算（12-19，`scripts/compute_gate_metrics.py` → `data/gate_metrics/2026-12-19.json`；gate_shadow 11 日 12-07～12-18、zt_pool 10 日）：**carrier 占推荐票比例 35.31%**（票级均值，阈值 ≥5%，未触发）；**涨停漏判率 5.48%**（均值，阈值 ≤10%，通过，仅 12-09 单日 11.32% 超线不动作）；**资金承载标注覆盖率 0.0%（0/2801）**，因标注尚未实现（#10 已排 12-26），12-19 用户定：不按「退回闸门」处理，记入 12-26 #10，上版式后复算。
 - #15 concept 索引完整解析理由（12-20 完成）：第一轮全量重抓（01:36 DONE 5382/5382）后校验发现解析仍截在 45 字——同花顺 F10 完整解析位于概念行后的隐藏展开行 `extend_content`，原解析只读摘要单元格；校验中止并回滚旧索引。修复 `stock_concepts.py` 解析展开行并设 `DESC_LIMIT=0`（f0caa2d），以 000006 验证理由 30→124 字、概念测试全过；第二轮 07:19～10:49 重抓 5382/5382 失败 0，11:30 收尾写回：**67,582 条概念中 30,046 条 >110 字、最长 967 字**，索引 4 片共 **11.69MB**（旧 3.17MB），crosswalk `pair_count` 19,146→**19,150**、`by_theme` 758 不变，`check_theme_map_keys --quiet` 通过（efcede1）。497 只概念列表与 12-19 不同，属源站 12 小时更新。旧索引 095720e 与中途快照 360f0b8 仍在 git 历史（约 5.5MB），用户确认暂不改写历史。
 
+### （九）12-20 推荐票市值分档自动闭环
+
+- 目标：推荐票市值不只落盘中位数，而是形成「回验→分档统计→模型调权→次日排序读取」自动闭环，不靠人工查看。
+- 回验：`focus_ledger.verify()` 为每只推荐票写次日涨跌幅、是否涨停、连板数（ade6c8a）。
+- 分档：小盘 <50 亿 / 中盘 50–200 亿 / 大盘 ≥200 亿，近 20 个回验交易日统计命中率、平均涨跌幅、涨停率，落 `data/gate_metrics/market_cap_bands.json`。
+- 调权：模型读分档统计输出 0.5–1.5 权重，写 `data/strategy/market_cap_weights.json`（版本、理由、生效日、历史）；样本不足或模型失败保持原权重。
+- 生效：`focus_ledger.record()` 按权重排序推荐票并写 `band` / `band_weight`；`post_market.py` 每晚回验落盘后调用。首轮无回验样本，权重默认 1.0，12-21 回验后开始生效（abc2882）。
+- 边界：推荐因子整体合理性仍按定期复盘判断，不在日常自动调权范围；计划已并入 `docs/TODO_2026-12-21.md`（33b0784）。
+
 ## 三、经验（已写进 LESSONS.md / PROGRESS）
 
 1. 报覆盖率必须同时报分母和上限（矩阵当天行数）；「在册 / 可达 / 实际用到」三个数不能混。
@@ -113,6 +122,7 @@
 |---|---|---|
 | 12-20（日）22:00 | theme_keywords 首次周日跑 | 日志有新增/删除组数与词数；data_as_of 为 12-20；周一至周六不跑；gate_shadow 读取正常；无候选逻辑改动 |
 | 12-20（日） | 第 12 项美股映射首次写回 | **12-20 已核对**：`check_us_movers_map.py` 152/152 命中、0 失效；`sync_us_movers_map.py` 报告池 759 active、命中 152/152，无失效项故无需 `--apply` 写回（未生成 decisions.json）；「连续两周无静默空热度」从本次核对起算 |
+| 12-21（一）晚报 | 推荐票市值分档自动闭环首轮 | `data/gate_metrics/market_cap_bands.json` 有样本；`data/strategy/market_cap_weights.json` 记版本与理由；`focus_ledger.record()` 输出 `band`/`band_weight`；日志有 `market_cap_loop:` 行 |
 | 12-27（日） | 月度全量桥接 + 落盘月检 | theme-crosswalk 10:00 自动跑成功、built_at 晚于题材池；月检看 data/size_log.jsonl 与阈值 |
 | 每周 | 热榜 fresh/warming 周对照 | 含 FRESH_MAX_AGE_DAYS=5 / WARMING_MAX_AGE_DAYS=20 两档回验；冰雪产业×旅游观察 |
 

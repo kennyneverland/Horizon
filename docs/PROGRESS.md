@@ -6971,3 +6971,12 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 用户补充：复杂口径设计与核心策略模块仍需定期复盘——先积累一定时间的数据，再由助手分析一轮、判断下一步优化方向（新闻筛选、共振模块等维持原机制不变）。
 - 对其他可用「代码+模型」配合自动解决的事项，尽量实现自动闭环（落盘→回验→优化→被系统实际读取生效），不靠人工接力。
 - 分类原则：判据清晰、可自动回验的运营/数据/指标类事项走自动闭环；涉及核心策略与复杂口径的，不强行自动调参，按周期复盘决定方向。
+
+## 2026-12-20：推荐票市值分档自动闭环落地
+
+- 计划并入 `docs/TODO_2026-12-21.md`（33b0784）：回验字段、分档汇总、模型自动调整、接入每晚任务，以及「各推荐因子整体合理性仍按定期复盘」边界。
+- 回验字段（ade6c8a）：`focus_ledger.verify()` 为每只推荐票写 `code`、次日 `pct`、`limit_up`、`boards`；取数失败留空并告警。
+- 分档统计（abc2882）：新增 `src/processing/market_cap_loop.py`，按流通市值小盘 <50 亿 / 中盘 50–200 亿 / 大盘 ≥200 亿，近 20 个回验交易日统计命中率、平均涨跌幅、涨停率，落 `data/gate_metrics/market_cap_bands.json`。
+- 模型调权：模型读分档统计输出 0.5–1.5 权重，写 `data/strategy/market_cap_weights.json`，含版本、理由、生效日与历史，可改回 1.0 回滚；样本不足或模型失败保持原权重。
+- 实际生效：`focus_ledger.record()` 按权重排序推荐票并写 `band`/`band_weight`；`scripts/post_market.py` 每晚回验落盘后调用 `market_cap_loop.run_day()`。首轮无回验样本，权重默认 1.0，待 12-21 回验后生效。
+- 验证：`tests/test_market_cap_loop.py`、`tests/test_focus_ledger_market_cap.py` 共 3 项通过；`version_table.py --check` 一致。
