@@ -1848,8 +1848,8 @@ class DailySummarizer:
         if len(compact) != 8:
             return ""
         try:
-            # snapshot 缺席（任务创建失败）时才走这里，同样按 09:45 读。
-            data = await opening.fetch_opening(compact, at=(9, 45))
+            # snapshot 缺席（任务创建失败）时才走这里，同样按 09:45 口径、09:50 取数。
+            data = await opening.fetch_opening(compact, at=opening.READ_AT)
         except Exception as exc:  # noqa: BLE001 - 少一块不该让早报失败
             logger.warning("Opening block unavailable: %s", exc)
             return ""

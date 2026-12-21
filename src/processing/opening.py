@@ -96,6 +96,10 @@ CST = timezone(timedelta(hours=8))
 # being described; anything later happened after this snapshot was taken.
 CUT = 94500
 CUT_LABEL = "09:45"
+# 2026-12-21 用户要求：取数时间留出余量，09:45 口径不变，09:50 再去读。
+# 涨停池/炸板池按 fbt <= 09:45:00 固定截断，晚 5 分钟读仍是同一批；
+# 同花顺概念板块是实时读数，09:50 的读数落在既有 15 分钟容差内。
+READ_AT = (9, 50)
 # 09:30:00 — sealed before this means the auction did it, which reads differently
 # from a name that sealed on the first few ticks.
 AUCTION = 93000
@@ -763,7 +767,8 @@ async def fetch_opening(
     """One run, a handful of GETs. Returns ``None`` when nothing usable came back.
 
     ``date`` is YYYYMMDD in Beijing time. ``at`` delays the read to a fixed clock
-    time — the digest fires at 09:35 and this block describes 09:45. ``store``
+    time — the digest fires at 09:35, the block describes 09:45 and reads at 09:50
+    (``READ_AT``) to leave margin for data publication. ``store``
     enables the archive: yesterday comes from the newest file, and today's counts
     are written back for tomorrow. A weekend or holiday returns no pool, which is
     not a failure: the block simply does not print.
@@ -774,6 +779,8 @@ async def fetch_opening(
     # 09:45 之后才读到的池子与板块都是实时快照，不能写成 09:45 口径。
     # 2026-12-17 11:32 手动重跑就是这样把 24/6 覆盖成 17/13，晚间又经缓存
     # 恢复进页面；超过 15 分钟直接整段丢弃，既不落盘也不冒充 09:45。
+    # 2026-12-21 起定时取数放到 09:50（READ_AT），09:45~09:50 这 5 分钟余量
+    # 在 15 分钟容差之内，不改变 09:45 口径。
     if late > LATE_BOARDS_SECONDS:
         logger.warning(
             "Opening block read %.0fs after %s; live snapshot, block dropped",

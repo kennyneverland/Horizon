@@ -32,10 +32,10 @@ def test_cut_matches_its_label(opening):
     assert opening.CUT_LABEL == f"{hh:02d}:{mm:02d}"
 
 
-def _fetch_opening_at_calls(path: pathlib.Path) -> list[tuple[int, int]]:
-    """源码里每个 ``fetch_opening(...)`` 调用的 ``at=`` 常量。"""
+def _fetch_opening_at_calls(path: pathlib.Path) -> list:
+    """源码里每个 ``fetch_opening(...)`` 调用的 ``at=``：字面量元组或 opening.READ_AT。"""
     tree = ast.parse(path.read_text(encoding="utf-8"))
-    found: list[tuple[int, int]] = []
+    found: list = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
@@ -44,7 +44,12 @@ def _fetch_opening_at_calls(path: pathlib.Path) -> list[tuple[int, int]]:
         if name != "fetch_opening":
             continue
         for kw in node.keywords:
-            if kw.arg != "at" or not isinstance(kw.value, ast.Tuple):
+            if kw.arg != "at":
+                continue
+            if isinstance(kw.value, ast.Attribute) and kw.value.attr == "READ_AT":
+                found.append("READ_AT")
+                continue
+            if not isinstance(kw.value, ast.Tuple):
                 continue
             values = []
             for elt in kw.value.elts:
@@ -60,11 +65,14 @@ def _fetch_opening_at_calls(path: pathlib.Path) -> list[tuple[int, int]]:
     "rel",
     ["src/orchestrator.py", "src/ai/summarizer.py"],
 )
-def test_every_fetch_opening_waits_until_0945(rel):
-    # 两个入口（正常路径与 snapshot 缺席的兜底路径）必须同一个时点
+def test_every_fetch_opening_waits_until_0945(rel, opening):
+    # 两个入口（正常路径与 snapshot 缺席的兜底路径）必须同一个取数时点：
+    # 2026-12-21 起取数余量放到 09:50（READ_AT），描述口径仍是 09:45。
+    assert opening.READ_AT == (9, 50)
     calls = _fetch_opening_at_calls(ROOT / rel)
     assert calls, f"{rel} 里找不到带 at= 的 fetch_opening 调用"
-    assert all(c == (9, 45) for c in calls), calls
+    resolved = [opening.READ_AT if c == "READ_AT" else c for c in calls]
+    assert all(c == (9, 50) for c in resolved), calls
 
 
 def test_prior_watch_defaults_to_the_same_label(monkeypatch):

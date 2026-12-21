@@ -205,3 +205,9 @@ def test_concept_flow_retries_short_page():
     rows = asyncio.run(opening._ths_concept_flow(Client()))
     assert calls["p4"] == 2
     assert len(rows) == 387
+
+def test_opening_read_margin_0950_window_stays_0945():
+    """2026-12-21：取数时间放宽到 09:50，描述窗口仍是 09:45（前 15 分钟）。"""
+    assert opening.READ_AT == (9, 50)
+    assert opening.CUT == 94500
+    assert opening.CUT_LABEL == "09:45"
