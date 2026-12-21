@@ -37,6 +37,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 BASE = "https://lianban.net"
 LISTING = BASE + "/ticai/"
 OUT_DEFAULT = Path("data/theme_pool/pool.json")
@@ -119,6 +123,10 @@ def _member(raw: str, code: str, rank: Optional[int]) -> Dict[str, Any]:
 
 
 def fetch(url: str) -> str:
+    if url.startswith(BASE):
+        from src.processing.request_budget import consume
+
+        consume("lianban", 40, note="lianban 题材页/列表")
     request = urllib.request.Request(
         url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"}
     )

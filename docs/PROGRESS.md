@@ -7080,3 +7080,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 修复：`scripts/long_image.py` 增加 `--max-aspect`（默认 0.85）：每段 CSS 高 ≤ 宽 × 0.85（440 宽 → 374px，3 倍图 1122px），切点候选从 h2/h3 扩到段落、列表、表格等块级元素，避免切在行中间；`--max-aspect 0` 可关闭。
 - 代价：段数明显变多——12-21 晚报页面 21216 CSS px 由 4 段变为约 57 段，早报约 63 段；推送仍是一次请求、一条消息。
 - 验证：`tests/test_long_image_push.py` 4 项通过；用 12-21 晚报页面本地复渲染确认单段宽 1320px、高 ≤ 1122px。自 12-22 早报起生效，已发 12-21 长图不回改。
+
+## 2026-12-21：每日请求预算计数器（12-22 排期提前落地）
+
+- 新增 `src/processing/request_budget.py`：按来源、按自然日计数，写入 `data/request_budget.json`；达到上限抛 `BudgetExceeded`，不写计数。
+- `scripts/build_theme_pool.py` 的 lianban `fetch()` 每次请求前 `consume("lianban", 40)`，超 40 页即停；日志打印「请求预算：lianban 当日 n/40」。
+- 新增 `tests/test_request_budget.py` 3 条；pytest 通过。自 12-22 起生效，旧数据不回改。
