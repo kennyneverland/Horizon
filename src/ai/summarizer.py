@@ -101,6 +101,22 @@ def _title_with_original(item, title: str, language: str) -> str:
     return title
 
 
+def _us_close_stamp(stamp: str) -> str:
+    """数据日期是北京日期时，标成它对应的美东上一交易日收盘（12-21 审计第 8 条）。"""
+    raw = str(stamp or "").strip()
+    m = re.match(r"^(\d{4})-?(\d{2})-?(\d{2})$", raw)
+    if not m:
+        return raw
+    try:
+        d = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return raw
+    d = d - timedelta(days=1)
+    while d.weekday() >= 5:
+        d = d - timedelta(days=1)
+    return f"美东 {d.month}-{d.day} 收盘"
+
+
 def _weekday_cn(date: str, *, long: bool = False) -> str:
     """``2026-11-23`` → ``周一``（``long=True`` 时 ``星期一``）；解析不了返回空串。"""
     try:
@@ -949,6 +965,13 @@ class DailySummarizer:
                 )
                 for view_item in group.items
             )
+        # 五个板块整块缺席时给读者一句说明（12-21 审计第 16 条）：
+        # 其他科技源当日 0 条或 403，不静默消失。
+        if language == "zh" and not any(
+            getattr(g, "profile_id", "") == "tech-news" for g in view.groups
+        ):
+            toc_sections.append("<span class=\"toc-group\">其他科技行业动态</span>（今日无入选）")
+            body_sections.append("## 其他科技行业动态\n\n今日无入选（科技类信源当日 0 条或 403，详见运行日志）。\n")
         # 中国股市当天没有达标新闻时，没有可挂的汇总段落，退到汇总末尾。
         if language == "zh" and not morning_placed:
             entries = self._morning_news_entries(items, labels, brief)
@@ -1189,12 +1212,22 @@ class DailySummarizer:
                 mapping = []
 
         indices_line = ""
+        a50_line = ""
         if indices:
+            # A50 期指是当日早盘报价，不能和美股收盘混在一行（12-21 审计第 15 条）。
+            us_rows = [r for r in indices if str(r.get("name") or "") != "A50期指"]
+            a50_rows = [r for r in indices if str(r.get("name") or "") == "A50期指"]
             bits = [
                 f"{_escape_markdown(row['name'])} {_pct_value(row['pct']):+.2f}%"
-                for row in indices
+                for row in us_rows
             ]
-            indices_line = _chunked_line(labels["premarket"], bits)
+            indices_line = _chunked_line(labels["premarket"], bits) if bits else ""
+            if a50_rows:
+                a_bits = [
+                    f"{_escape_markdown(row['name'])} {_pct_value(row['pct']):+.2f}%"
+                    for row in a50_rows
+                ]
+                a50_line = f"今日亚太盘前（{date} 早盘）：" + " · ".join(a_bits)
         movers_line = ""
         etf_line = ""
         if mapping:
@@ -1297,6 +1330,8 @@ class DailySummarizer:
         # 这句注解释的是上面那几行美股数据，所以只在有美股行的时候才挂。
         if indices_line or movers_line:
             lines.append(f"*{note}*")
+        if a50_line:
+            lines.append(a50_line)
         # 到了 09:30 这一刻，东京与首尔已交易一个半小时、台北半小时、香港刚开盘，
         # 所以这行给的是各市场今日的开盘价，是全天唯一当日的数据。
         if asia_line:
@@ -1386,7 +1421,7 @@ class DailySummarizer:
             else:
                 parts.append(f"{x.get('name')} {_signed(float(x['pct']), 2, '%')}")
         head = f"外部因子：{' · '.join(parts)}"
-        stamp = str(macro.get("as_of") or "").strip()
+        stamp = _us_close_stamp(str(macro.get("as_of") or ""))
         if stamp:
             head += f"（{stamp}）"
         missing = [n for n in (macro.get("missing_names") or []) if n]
@@ -1479,7 +1514,7 @@ class DailySummarizer:
             return ""
         parts = [f"{x['name']} {_signed(float(x['pct']), 2, '%')}" for x in items]
         head = f"AI 链：{' · '.join(parts)}"
-        stamp = str(chain.get("as_of") or "").strip()
+        stamp = _us_close_stamp(str(chain.get("as_of") or ""))
         if stamp:
             head += f"（{stamp}）"
         missing = [n for n in (chain.get("missing_names") or []) if n]
