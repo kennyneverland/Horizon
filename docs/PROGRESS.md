@@ -7006,3 +7006,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 修复：分组键改为优先取已解析的 `processing.classification.profile`，无则把 list/tuple 归一为 tuple、空值回退 `auto`；同板块才合并的语义不变。新增 2 条用例（list 型 profile 不崩且同板块合并；list 型 profile 仍按解析后的 profile 区分不跨板块合并）。
 - 验证：`tests/test_topic_dedup.py`、`tests/test_balanced_digest.py`、`tests/test_mcp_service_smoke.py` 共 55 项通过；版本表已重算并 `--check` 一致。
 - 教训写入 `docs/LESSONS.md` 第七十一条。
+
+
+## 2026-12-21：早报重跑成功；微信长图宽度修复（dpr 不再降倍）
+
+- 12-21 早报重跑成功：`Selected 23 items` → 去重 `dedup: keep` 正常 → 平衡后 `19/19 items`；长图 3 段上传校验通过、3 个端点推送成功。昨日 `unhashable type: list` 修复已生效。
+- 问题：用户反馈微信长图在 iPhone 16 Pro Max 上不能全屏显示。根因：`scripts/long_image.py` 原逻辑在整页超过 20000 像素高时把 dpr 降到 2 倍，图宽只有 430×2=860 像素；iPhone 16 Pro Max 物理宽 1320 像素（440pt@3x），微信按原始像素展示，图比屏幕窄，看起来版式不对。
+- 修复：dpr 固定用请求值（默认 3 倍）不再因页面过长降倍；页面过长改为多切几段（每段仍 ≤ 20000 像素高）；默认宽度 430→440（对应最宽 iPhone 逻辑宽），输出宽 1320 像素与 16 Pro Max 对齐。`tests/test_long_image_push.py` 3 项通过。
