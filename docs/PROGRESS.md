@@ -7034,3 +7034,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 日期与混排：外部因子/AI 链日期改「美东 M-D 收盘」；A50 期指单列「今日亚太盘前」。
 - 空板块：其他科技 0 条时目录与正文显式说明「今日无入选」。改动 `summarizer.py`、`theme_direction.py`、`prompting/analysis.py`，相关 pytest 通过，版本表一致。
 
+## 2026-12-21：审计第 4/15 条按用户意见修订
+
+- 第 4 条：新增题材方向 `impact`（渲染为「影响」）。`ashare_themes.py` 增 `IMPACT` 与标签；`theme_direction.py` 提示词规定出口管制/制裁/加税/限制类一律判 impact，reason 必须写「受益方：…；受损方：…」，被限制环节不得列为受益方；`summarizer._render_theme_annotation` 与 `format_theme_line` 单列「影响」块；`summarizer` 方向待定判定接纳 impact。新增 `test_impact_direction_renders_beneficiary_and_loser`。
+- 第 15 条：复核 `overnight.parse_a50`——只取早于当日的日 K（`day >= today` 丢弃），取的是 A50 上一交易日收盘，属隔夜外围而非当日早盘；撤回单列「今日亚太盘前」，A50 期指放回隔夜外围行。
+- 同步旧测试 3 处：外部因子/AI 链日期断言改为「美东 12-10 收盘」；英文标题括注原文后，失败项断言改为检查失败项原文不出现。全量 pytest 通过，版本表一致。自 12-22 早报起生效。
