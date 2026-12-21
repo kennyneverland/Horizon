@@ -490,8 +490,23 @@ def shoot(
         info = page.evaluate(
             """() => ({
                 total: document.documentElement.scrollHeight,
-                marks: [...document.querySelectorAll('h1, h2, h3, h4, p, li, tr, blockquote, table, ul, ol, section')]
-                    .map(e => Math.round(e.getBoundingClientRect().top + window.scrollY))
+                marks: (() => {
+                    // 块级元素起点 + 每一行文字的起点：每段只有 374 CSS px 高，
+                    // 没有块级断点时退到行首，保证切点不落在行中间。
+                    const out = [...document.querySelectorAll('h1, h2, h3, h4, p, li, tr, blockquote, table, ul, ol, section')]
+                        .map(e => Math.round(e.getBoundingClientRect().top + window.scrollY));
+                    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                    let node;
+                    while ((node = walker.nextNode())) {
+                        if (!node.textContent.trim()) continue;
+                        const range = document.createRange();
+                        range.selectNodeContents(node);
+                        for (const box of range.getClientRects()) {
+                            if (box.height > 4) out.push(Math.round(box.top + window.scrollY));
+                        }
+                    }
+                    return out;
+                })()
             })"""
         )
         # 像素密度固定为请求的倍数（默认 3 倍）：图宽 = width × dpr，不小于
