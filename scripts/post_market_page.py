@@ -23,7 +23,10 @@ from renqi import window_ready
 
 
 def _esc(value: Any) -> str:
-    return _html.escape(str(value if value is not None else ""))
+    # 2026-12-21 验收：全角字母数字统一半角展示（「粤宏远Ａ」→「粤宏远A」）。
+    raw = str(value if value is not None else "")
+    raw = "".join(chr(ord(c) - 0xFEE0) if "！" <= c <= "～" else c for c in raw)
+    return _html.escape(raw)
 
 
 _FIELD_WORDS = [
@@ -1462,7 +1465,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         # 2026-12-19 复核：只有合并项、没有单独补涨项时，不再拼「另有主线低位补涨另有…」
         # （重复「另有」且前半句无宾语），直接成句。
         merged_txt = (
-            f"另有 {len(pullback_merged)} 个题材的补涨与主线重合，已并入主线、不重复计（"
+            f"另有 {len(pullback_merged)} 个题材的补涨与主线重合，已并入主线，补涨清单不再重复列出（"
             f"{'、'.join(_esc(x) for x in pullback_merged)}）"
             if pullback_merged
             else ""

@@ -2058,6 +2058,8 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
     # 2026-12-18 审计 P2-13：概念段 3 日净额全缺时写明原因（源站只给 5/10 日）。
     if concept and not any(isinstance(r.get("net_3d"), (int, float)) for r in concept):
         hint += " · 概念段源站仅提供 5/10 日净额，3 日缺"
+    elif concept and any(not isinstance(r.get("net_3d"), (int, float)) for r in concept):
+        hint += " · 表中「3日 —」为源站未提供该板块 3 日净额"
 
     def _rows(rows: List[Dict[str, Any]], descending: bool) -> List[Dict[str, Any]]:
         return board_flow_rank(rows, all_rows, descending, 5)
