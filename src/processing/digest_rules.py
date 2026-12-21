@@ -17,8 +17,56 @@ ever edited by hand, these functions can move into it unchanged.
 from __future__ import annotations
 
 from typing import List, Optional
+from urllib.parse import urlsplit
 
 from .tradability import gated
+
+
+def _url_dedup_key(item) -> Optional[str]:
+    """同一篇文章的 URL 归一化键：忽略协议、尾斜杠和 Google News 的 oc 参数。"""
+    raw = str(getattr(item, "url", "") or "").strip()
+    if not raw:
+        return None
+    try:
+        parts = urlsplit(raw)
+    except Exception:  # noqa: BLE001 - 非法 URL 退回原串
+        return raw.lower()
+    host = (parts.netloc or "").lower()
+    path = (parts.path or "").rstrip("/")
+    if not host:
+        return raw.lower()
+    if host.endswith("news.google.com"):
+        return f"{host}{path}"
+    return f"{host}{path}?{parts.query}" if parts.query else f"{host}{path}"
+
+
+def _dedup_same_url(items, *, log: bool = False, orchestrator=None):
+    """同一 URL 的稿子只留分最高的一条，不分板块。
+
+    同一篇文章被两个板块同时选中时，AI 语义去重按「跨板块不互并」放过，
+    页面会出现两条同一链接的稿子（12-21 早报 Kaifa 稿中文、英文两个译名
+    各占一条）。URL 完全相同就是同一篇文章，与板块无关，先确定性去掉。
+    """
+    best = {}
+    for idx, item in enumerate(items):
+        key = _url_dedup_key(item)
+        if not key:
+            continue
+        prev = best.get(key)
+        if prev is None or _score_of(item) > _score_of(items[prev]):
+            best[key] = idx
+    keep_ids = {id(items[i]) for i in best.values()}
+    kept = [
+        item
+        for item in items
+        if _url_dedup_key(item) is None or id(item) in keep_ids
+    ]
+    removed = len(items) - len(kept)
+    if log and removed and orchestrator is not None:
+        orchestrator.console.print(
+            f"   [dim]dedup(url): 同一链接去重 {removed} 条[/dim]\n"
+        )
+    return kept, removed
 
 # The three technology groups read as one section with sub-headings rather than
 # as three peers of 财经新闻 and 中国股市.
@@ -201,6 +249,14 @@ async def filter_items_with_cross_group_dedup(
     if log:
         _log_profile_pass_rate(orchestrator, items, deduped)
 
+    # 同一 URL 的稿子不分板块只留一条；被去掉的不回补位池，免得又从后门回来。
+    before_url_ids = {id(item) for item in deduped}
+    if deduped:
+        deduped, _url_removed = _dedup_same_url(
+            deduped, log=log, orchestrator=orchestrator
+        )
+    url_removed_ids = before_url_ids - {id(item) for item in deduped}
+
     from ..orchestrator import BalancedDigestResult, FilteringPipelineResult
 
     removed = 0
@@ -240,7 +296,11 @@ async def filter_items_with_cross_group_dedup(
         )
 
     # 差一点没过阈值的同组条目：只在配额补不满时才用，见 SPARE_MARGIN。
-    passed_ids = {id(item) for item in deduped} | {id(item) for item in dropped}
+    passed_ids = (
+        {id(item) for item in deduped}
+        | {id(item) for item in dropped}
+        | url_removed_ids
+    )
     below: List = []
     for item in items:
         if id(item) in passed_ids:

@@ -37,6 +37,70 @@ CHINA_MARKET_PROFILE = "china-market"
 _ZERO_NOTE = re.compile(r"^0+(?:\.0+)?\s*亿元?$")
 
 
+_NAME_BY_CODE: Optional[Dict[str, str]] = None
+_CODE_RE = re.compile(r"(?<!\d)(\d{6})(?!\d)")
+
+
+def _company_by_code() -> Dict[str, str]:
+    """代码 → 公司名，取自 ``data/stock_codes.json``；文件缺失时返回空表。"""
+    global _NAME_BY_CODE
+    if _NAME_BY_CODE is None:
+        mapping: Dict[str, str] = {}
+        try:
+            rows = (
+                json.loads(
+                    Path("data/stock_codes.json").read_text(encoding="utf-8")
+                )
+                or {}
+            ).get("rows") or {}
+        except Exception:  # noqa: BLE001 - 缺表不挡渲染
+            rows = {}
+        for name, meta in rows.items():
+            code = str((meta or {}).get("code") or "").strip()
+            if code and name:
+                mapping.setdefault(code, str(name).strip())
+        _NAME_BY_CODE = mapping
+    return _NAME_BY_CODE
+
+
+def _attach_company_name(text: str) -> str:
+    """标题/正文里只写 6 位代码时补公司名：``300308`` → ``中际旭创(300308)``。"""
+    if not text:
+        return text
+    names = _company_by_code()
+
+    def repl(match: "re.Match[str]") -> str:
+        code = match.group(1)
+        name = names.get(code)
+        if not name or name in text:
+            return code
+        return f"{name}({code})"
+
+    return _CODE_RE.sub(repl, text)
+
+
+def _looks_english_text(text: str) -> bool:
+    cjk = len(re.findall(_CJK, text))
+    latin = len(re.findall(r"[A-Za-z]", text))
+    return latin > cjk * 2
+
+
+def _title_with_original(item, title: str, language: str) -> str:
+    """英文源标题译成中文后，括号保留原文（只对中文版）。"""
+    if language != "zh" or not title:
+        return title
+    original = str(getattr(item, "title", "") or "").strip()
+    if (
+        original
+        and original != title
+        and _looks_english_text(original)
+        and re.search(_CJK, title)
+        and original not in title
+    ):
+        return f"{title}（{original}）"
+    return title
+
+
 def _weekday_cn(date: str, *, long: bool = False) -> str:
     """``2026-11-23`` → ``周一``（``long=True`` 时 ``星期一``）；解析不了返回空串。"""
     try:
@@ -733,8 +797,14 @@ class DailySummarizer:
                         index=index,
                         global_index=global_index,
                         group_count=len(profile_items),
-                        title=normalize_language(
-                            artifact.title if artifact else item.title, language
+                        title=_attach_company_name(
+                            _title_with_original(
+                                item,
+                                normalize_language(
+                                    artifact.title if artifact else item.title, language
+                                ),
+                                language,
+                            )
                         ),
                         score=(
                             analysis.score
@@ -1789,6 +1859,7 @@ class DailySummarizer:
         artifact = item.processing.artifacts.get(language) if item.processing else None
         analysis = item.processing.analysis if item.processing else None
         _title = title_override or (artifact.title if artifact else item.title)
+        _title = _attach_company_name(_title_with_original(item, _title, language))
         title = _escape_markdown(_title)
         raw_url = str(item.url)
         url = _safe_url(raw_url)
@@ -1810,7 +1881,9 @@ class DailySummarizer:
 
         summary = _escape_markdown(summary)
         primary_content = (
-            _escape_markdown(primary_block.content) if primary_block else ""
+            _attach_company_name(_escape_markdown(primary_block.content))
+            if primary_block
+            else ""
         )
 
         if language == "zh":
