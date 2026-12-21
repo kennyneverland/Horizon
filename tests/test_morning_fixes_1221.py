@@ -83,3 +83,34 @@ def test_english_original_kept_in_parentheses(monkeypatch):
     # 中文源标题不加括号
     zh_item = SimpleNamespace(title="人形机器人概念股拉升")
     assert summarizer._title_with_original(zh_item, "人形机器人概念股拉升", "zh") == "人形机器人概念股拉升"
+
+
+def test_board_line_uses_priced_denominator_and_formats_date():
+    from src.ai import summarizer
+    theme = {"board": {"n": 5, "priced": 3, "up": 3, "median": 1.48, "date": "20261218"}}
+    line = summarizer._board_line(theme)
+    assert "盘面回执（2026-12-18 收盘，有行情 3 只）：3/3 上涨，中位 +1.48%，2 只无行情" in line
+
+
+def test_render_matrix_turns_tomorrow_into_today_and_guards_words():
+    from src.processing import next_day
+    result = {
+        "rows": [
+            {
+                "bucket": "活跃",
+                "theme": "机器人概念",
+                "signal": "华阳智能若明日无法晋级，则警惕题材一日游",
+                "stocks": ["华阳智能"],
+                "roles": [""],
+                "limit_up": [0],
+                "tags": ["涨停（池未收录）"],
+            }
+        ],
+        "fresh": [],
+    }
+    out = next_day.render_matrix(result)
+    assert "若今日无法走强" in out
+    assert "晋级" not in out
+    assert "明日" not in out
+    assert "池未收录" not in out
+
