@@ -1,46 +1,38 @@
 {
- "updated": "2026-12-18T17:39:32",
- "snapshot_built": "12-17",
+ "updated": "2026-12-21T21:00:18",
+ "snapshot_built": "12-18",
  "unmapped": [
   "事件驱动",
   "未归类",
-  "核电",
-  "物理AI"
+  "海南"
  ],
  "rows": [
   {
    "line": "事件驱动",
-   "hot_days": 11,
+   "hot_days": 12,
    "fingerprint": "none",
    "strong": [],
    "weak": []
   },
   {
    "line": "未归类",
-   "hot_days": 19,
+   "hot_days": 20,
    "fingerprint": "none",
    "strong": [],
    "weak": []
   },
   {
-   "line": "核电",
-   "hot_days": 2,
+   "line": "海南",
+   "hot_days": 1,
    "fingerprint": "none",
    "strong": [
     {
-     "theme": "核能核电",
+     "theme": "海南自贸",
      "conf": 0.9,
      "rule": "contains",
      "tier": 2
     }
    ],
-   "weak": []
-  },
-  {
-   "line": "物理AI",
-   "hot_days": 2,
-   "fingerprint": "pool:物理AI",
-   "strong": [],
    "weak": []
   }
  ]
