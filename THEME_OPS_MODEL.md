@@ -1146,3 +1146,8 @@ CI 网络下压测访客账号（连续跑几天看成功率、是否被限）�
 - `request_budget.consume(source, limit)` 按自然日计数并落盘 `data/request_budget.json`；达到上限抛 `BudgetExceeded`，调用方停止请求。
 - lianban 题材页抓取入口 `build_theme_pool.fetch()` 已接 `consume("lianban", 40)`；超预算即停，日志留「请求预算：lianban 当日 n/40」。
 - 验收：跑一次抓取看 `data/request_budget.json` 的 count 递增；第 41 次抛 `BudgetExceeded` 且不写计数。
+
+### 同花顺概念成员表补全（12-21）
+
+- 按 `ths_block_catalog` 390 个官方概念逐一对 `stock_concepts` 反查，补入 143 个缺失概念，成员表共 471 块；官方概念覆盖 387/390。
+- 剩余 3 个为沪股通、融资融券、深股通，个股概念页无记录，按非题材概念留空，不硬造成员。
