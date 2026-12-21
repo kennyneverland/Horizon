@@ -666,9 +666,14 @@ class HorizonOrchestrator:
                     item for item in important_items
                     if item.processing and lang in item.processing.artifacts
                 ]
+                try:
+                    _summarizer_client = self.ai_client
+                except Exception:  # noqa: BLE001 - 无密钥时重点注意题材降级不印，不挡早报
+                    _summarizer_client = None
                 summarizer = DailySummarizer(
                     profile_names=self.profiles.names,
                     profile_order=self.config.digest.profile_order,
+                    ai_client=_summarizer_client,
                 )
                 summary = await summarizer.generate_summary(
                     language_items,

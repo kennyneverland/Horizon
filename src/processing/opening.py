@@ -664,7 +664,9 @@ def _parse_gnzjl_rows(html: str) -> List[Dict[str, Any]]:
             net = float(cells[6].replace(",", ""))
         except ValueError:
             net = None
-        out.append({"n": cells[1], "p": pct, "f": net})
+        leader = cells[8] if len(cells) > 8 else ""
+        leader_change = cells[9] if len(cells) > 9 else ""
+        out.append({"n": cells[1], "p": pct, "f": net, "l": leader, "lc": leader_change})
     return out
 
 

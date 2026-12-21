@@ -774,9 +774,12 @@ class DailySummarizer:
         self,
         profile_names: Optional[Dict[str, Dict[str, str]]] = None,
         profile_order: Optional[List[str]] = None,
+        ai_client: object = None,
     ):
         self.profile_names = profile_names or {}
         self.profile_order = profile_order or []
+        # 2026-12-21：早报「重点注意题材」需模型综合判断；不传则降级不印。
+        self.ai_client = ai_client
 
     @staticmethod
     def _profile_id(item: ContentItem) -> str:
@@ -1109,7 +1112,9 @@ class DailySummarizer:
             logger.info("Cross matrix: 晚报三类桶为空，跳过（早报题材 %d 个）", len(themes))
             return ""
         snapshot = next_day.opening_snapshot(date)
-        block = next_day.render_morning_watch(result, snapshot)
+        strength_items = next_day.watch_strength_items(result, snapshot, limit=5)
+        focus = await self._watch_focus(items, result, snapshot, strength_items, date)
+        block = next_day.render_morning_watch(result, snapshot, focus=focus)
         # 三态分布落盘，便于回看「晚报点的线第二天到底有没有事」。落盘失败不影响早报。
         dist = theme_verify.summarize(result)
         theme_verify.dump(date, result)
@@ -1143,6 +1148,133 @@ class DailySummarizer:
             f"，晚报日期 {result.get('source_date')}（落后 {gap} 天）" if gap else "",
         )
         return "\n\n---\n\n" + block
+
+    async def _watch_focus(
+        self,
+        items: List[ContentItem],
+        result: dict,
+        snapshot: Optional[dict],
+        strength_items: List[dict],
+        date: str,
+    ) -> List[dict]:
+        """重点注意题材：模型综合早盘强度、开盘异动、隔夜映射与候选新闻。
+
+        只从候选题材里选；无 client、模型失败或校验不过一律返回空表，
+        版面写「模型未返回有效判断」，不拿规则结果冒充模型判断。
+        """
+        client = getattr(self, "ai_client", None)
+        if client is None:
+            return []
+        from .prompting.watch_focus import WATCH_FOCUS_SYSTEM, WATCH_FOCUS_USER
+        from .utils import parse_json_response
+
+        def _fold(text: object) -> str:
+            return re.sub(r"[\s（）()·]", "", str(text or ""))
+
+        strength_txt = "\n".join(
+            f"- {it['theme']}（{it['tag']}{'·' + it['bucket'] if it.get('bucket') else ''}）："
+            f"强度 {it['grade']}（{it['score']} 分），涨停 {it['limit_up'] if it['limit_up'] is not None else '—'} 家，"
+            f"板块 {next_day._fmt_pct(it['pct'])}，资金净额 {next_day._fmt_net(it['net'])}；依据：{'、'.join(it['reasons']) or '—'}"
+            for it in strength_items
+        ) or "—"
+
+        today = (snapshot or {}).get("today") if isinstance(snapshot, dict) else None
+        opening_bits: List[str] = []
+        if isinstance(today, dict):
+            opening_bits.append(f"09:45 封板 {today.get('sealed_open')} 只")
+            if today.get("broken_open") is not None:
+                opening_bits.append(f"炸板 {today.get('broken_open')} 只")
+            opening_bits.append(f"最高 {today.get('max_board') or 0} 板")
+            tops = [
+                f"{x.get('name')} {x.get('lbc')} 板"
+                for x in (today.get("top_boards") or [])
+                if isinstance(x, dict) and x.get("name") and x.get("lbc")
+            ]
+            if tops:
+                opening_bits.append("连板：" + "、".join(tops))
+        for b in (snapshot or {}).get("boards") or [] if isinstance(snapshot, dict) else []:
+            if isinstance(b, dict) and b.get("board"):
+                opening_bits.append(f"行业 {b['board']} {b.get('change')}%")
+        opening_txt = "；".join(opening_bits) or "—"
+
+        over = getattr(self, "_overnight_snapshot", None) or {}
+        over_bits: List[str] = []
+        idx_txt = "、".join(
+            f"{r.get('name')} {r.get('pct'):+.2f}%"
+            for r in (over.get("indices") or [])
+            if isinstance(r, dict) and r.get("name") and isinstance(r.get("pct"), (int, float))
+        )
+        if idx_txt:
+            over_bits.append(idx_txt)
+        for key in ("macro_line", "macro_map", "event_note"):
+            val = str(over.get(key) or "").strip()
+            if val:
+                over_bits.append(val)
+        overnight_txt = "；".join(over_bits) or "—"
+
+        news_lines: List[str] = []
+        news_themes: List[str] = []
+        for i, item in enumerate(items[:10], 1):
+            title = str(getattr(item, "title", "") or "").strip()
+            score = getattr(getattr(item, "processing", None), "analysis", None)
+            score = getattr(score, "score", "") if score else ""
+            summary = getattr(getattr(getattr(item, "processing", None), "analysis", None), "summary", "") or ""
+            themes = [
+                str(t.get("name") or "").strip()
+                for t in (getattr(item, "metadata", None) or {}).get("ashare_themes") or []
+                if isinstance(t, dict) and t.get("name")
+            ]
+            for t in themes:
+                if t not in news_themes:
+                    news_themes.append(t)
+            news_lines.append(
+                f"[{i}] {title}（评分 {score}｜题材：{'、'.join(themes) or '—'}）：{str(summary)[:70]}"
+            )
+        news_txt = "\n".join(news_lines) or "—"
+
+        candidates: List[str] = []
+        for it in strength_items:
+            if it.get("theme") and it["theme"] not in candidates:
+                candidates.append(it["theme"])
+        for t in news_themes[:8]:
+            if t not in candidates:
+                candidates.append(t)
+        if not candidates:
+            return []
+        try:
+            response = await client.complete(
+                system=WATCH_FOCUS_SYSTEM,
+                user=WATCH_FOCUS_USER.format(
+                    date=date,
+                    strength=strength_txt,
+                    opening=opening_txt,
+                    overnight=overnight_txt,
+                    news=news_txt,
+                    candidates="、".join(candidates),
+                ),
+            )
+        except Exception as exc:  # noqa: BLE001 - 可选节，失败不挡出报
+            logger.warning("Watch focus model failed: %s", exc)
+            return []
+        parsed = parse_json_response(response)
+        if not isinstance(parsed, dict):
+            logger.warning("Watch focus: model output not JSON")
+            return []
+        allowed = {_fold(c) for c in candidates}
+        out: List[dict] = []
+        for row in parsed.get("focus") or []:
+            if not isinstance(row, dict):
+                continue
+            theme = str(row.get("theme") or "").strip()
+            why = str(row.get("why") or "").strip()
+            if not theme or not why or _fold(theme) not in allowed:
+                continue
+            if any(_fold(theme) == _fold(x["theme"]) for x in out):
+                continue
+            out.append({"theme": theme, "why": why[:120], "risk": str(row.get("risk") or "").strip()[:80] or "—"})
+            if len(out) >= 3:
+                break
+        return out
 
     async def _overnight_block(
         self,
