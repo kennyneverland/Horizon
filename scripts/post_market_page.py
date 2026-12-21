@@ -1420,7 +1420,7 @@ def _prior_result_html(payload: Dict[str, Any]) -> str:
         weak = sum(
             int(v or 0)
             for k, v in layers.items()
-            if k not in ("全部兑现", "部分兑现（题材兑现，个股未兑现）", "个股兑现", "未兑现")
+            if k not in ("全部兑现", "部分兑现（题材兑现，个股未兑现）", "个股兑现", "未兑现", "暂不判断")
         )
         if full:
             seg.append(f"{full} 个全部兑现")

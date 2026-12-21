@@ -665,6 +665,9 @@ def verify(payload: Dict[str, Any], day: str) -> Optional[Path]:
                 layer = "部分兑现（题材有涨停，未成板块效应）"
             elif hit:
                 layer = "部分兑现"
+            elif status == "no_sample":
+                # 2026-12-21 验收：无样本的题材进 no_sample，不计入未兑现（否则 8≠7）。
+                layer = "暂不判断"
             else:
                 layer = "未兑现"
             verdict = {

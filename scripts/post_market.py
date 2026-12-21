@@ -5008,7 +5008,7 @@ def _prior_watch_input(payload: Dict[str, Any], date: str) -> Dict[str, Any]:
             th_yi = float(m.group(1)) * (10000 if m.group(2) == "万亿" else 1)
             rel = "高于" if ty >= th_yi else "低于"
             w["turnover_check"] = (
-                f"今日两市成交 {ty:,.0f} 亿，{rel}阈值 {m.group(0)}"
+                f"今日两市成交 {ty / 10000:.2f} 万亿（{ty:,.0f} 亿），{rel}阈值 {m.group(0)}"
                 f"（差 {abs(ty - th_yi):,.0f} 亿）；回检必须写原始值与阈值比较"
             )
     return {
@@ -7946,7 +7946,7 @@ def _strength_lines(payload: Dict[str, Any]) -> List[str]:
 _ACCOUNT_TAG_RE = re.compile(
     r"^(融资融券|股权激励|机构重仓|基金重仓|社保重仓|QFII|北向|陆股通|深股通|沪股通|转债标的|"
     r"专精特新|MSCI|标普|富时罗素|昨日涨停|昨日连板|昨日首板|昨日触板|昨日炸板|"
-    r"预盈预增|预亏预减|业绩预增|业绩预减|高送转|送转|"
+    r"预盈预增|预亏预减|业绩预增|业绩预减|业绩预升|业绩预降|业绩扭亏|业绩首亏|高送转|送转|"
     r"高股息|央企|中字头|中特估|红利|国企改革|破净|低价股|高价股|次新股|"
     r"微盘股|小盘股|大盘股|中盘股|权重股)"
 )
@@ -8043,6 +8043,8 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
     # 2026-12-18 审计 P2-13：概念段 3 日净额全缺时写明原因（源站只给 5/10 日）。
     if concept and not any(isinstance(r.get("net_3d"), (int, float)) for r in concept):
         hint += " · 概念段源站仅提供 5/10 日净额，3 日缺"
+    elif concept and any(not isinstance(r.get("net_3d"), (int, float)) for r in concept):
+        hint += " · 表中「3日 —」为源站未提供该板块 3 日净额"
     hint += "）"
     return [hint] + out
 
