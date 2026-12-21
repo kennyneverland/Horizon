@@ -114,3 +114,25 @@ def test_render_matrix_turns_tomorrow_into_today_and_guards_words():
     assert "明日" not in out
     assert "池未收录" not in out
 
+
+def test_impact_direction_renders_beneficiary_and_loser():
+    from src.ai.summarizer import _render_theme_annotation
+    from src.processing.ashare_themes import format_theme_line
+
+    themes = [
+        {
+            "name": "半导体设备",
+            "direction": "impact",
+            "members": ["北方华创（002371）"],
+            "direction_reason": "受益方：国产替代设备；受损方：被限制出口的美系设备",
+        }
+    ]
+    block = _render_theme_annotation(themes, None, seen={}, index=0, item=None)
+    assert "**影响**" in block
+    assert "受益方：国产替代设备" in block
+    assert "受损方：被限制出口的美系设备" in block
+    assert "积极影响" not in block
+    assert "方向待定" not in block
+    line = format_theme_line(themes)
+    assert "影响：" in line
+    assert "受益方" in line and "受损方" in line

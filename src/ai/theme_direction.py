@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Literal, Optional, Sequence
 from pydantic import BaseModel, Field
 
 from .utils import gather_ai_tasks, parse_json_response
-from ..processing.ashare_themes import NEGATIVE, NEUTRAL, POSITIVE, matching_text
+from ..processing.ashare_themes import IMPACT, NEGATIVE, NEUTRAL, POSITIVE, matching_text
 from ..processing.mainline import format_state
 
 logger = logging.getLogger(__name__)
@@ -38,7 +38,8 @@ SYSTEM_PROMPT = """你是 A 股题材影响判定助手。给定一条新闻和�
 - 逐个题材独立判断。不要用整条新闻的情绪套给所有题材。
 - 判断对象是该题材所对应板块及其成分股的基本面或预期，不是新闻里被点名的那家公司本身。
 - 同一件事对不同题材经常方向相反。例如出口管制对国产替代题材偏积极、对依赖海外供应链的题材偏消极；价格战对头部厂商偏积极、对二线厂商偏消极。
-- 三个方向：positive（积极影响）、negative（负面影响）、neutral（只是提到该题材，读不出任何方向）。neutral 不是「不好判断」的出口：读得出倾向就必须二选一。
+- 四个方向：positive（积极影响）、negative（负面影响）、neutral（只是提到该题材，读不出任何方向）、impact（影响：有明确方向但受益方与受损方并存，如出口管制、制裁、加税）。neutral 不是「不好判断」的出口；出口管制/制裁/加税/限制类一律判 impact，不得判 positive。
+- 判 impact 时 reason 必须写成「受益方：…；受损方：…」两句，各写具体环节；被限制出口的设备/技术环节属受损方，不得列为受益方。
 - 利好与利空同时存在时，取量级更大、对成分股影响更直接的那一侧作主方向，再用「，但…」半句把反向风险写进 reason。只有通篇读不出方向（例如只是把该题材列进一份名单）才判 neutral。
 - 题材名后面【】内的内容是主线状态与成员名单，不属于题材名。输出 name 时只写题材名本身，不要带【】及其内容。
 - 先看题材成员是谁，再判断方向。同一件事对「站在受限方」的成员是利空，对「站在替代方」的成员是利好。例如海外芯片获取受限，对成员全是国产芯片设计的题材偏积极；对成员是海外卡租赁商的题材偏消极。
@@ -53,7 +54,7 @@ SYSTEM_PROMPT = """你是 A 股题材影响判定助手。给定一条新闻和�
 - reason 不超过 26 个汉字：前半句是主判断的依据，后半句用「，但…」交代反向风险。不要复述新闻内容。
 
 输出格式：只输出一个 JSON 对象，不要任何解释文字。
-{"themes": [{"name": "<题材名>", "direction": "positive|negative|neutral", "reason": "<方向依据>"}]}
+{"themes": [{"name": "<题材名>", "direction": "positive|negative|neutral|impact", "reason": "<方向依据>"}]}
 name 必须与给定题材名逐字一致，不要新增题材，不要漏掉给定题材。"""
 
 
@@ -61,7 +62,7 @@ class ThemeVerdict(BaseModel):
     """One theme's direction for one item."""
 
     name: str
-    direction: Literal["positive", "negative", "neutral"]
+    direction: Literal["positive", "negative", "neutral", "impact"]
     reason: str = ""
 
 
@@ -192,6 +193,7 @@ class ThemeDirectionJudge:
             f"新闻内容：{text}\n\n"
             f"已匹配题材：{names}\n\n"
             f"请判断这条新闻把上述每一个题材往哪个方向推：{POSITIVE}（积极影响）、"
-            f"{NEGATIVE}（负面影响），或 {NEUTRAL}（只是提到、读不出方向）。"
+            f"{NEGATIVE}（负面影响）、{NEUTRAL}（只是提到、读不出方向），"
+            f"或 {IMPACT}（影响：受益方与受损方并存，如出口管制、制裁、加税）。"
             f"必须给主方向，反向风险写进 reason，按给定格式输出 JSON。"
         )

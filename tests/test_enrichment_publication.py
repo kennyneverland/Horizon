@@ -82,9 +82,10 @@ def test_partial_enrichment_excludes_failures_from_digest_and_delivery(pipeline,
     post_path, = (tmp_path / "docs" / "_posts").glob("*.md")
     for text in (summary, post_path.read_text(encoding="utf-8")):
         assert "从 2 条内容中筛选出 1 条重要资讯" in text
-        assert "中文标题" in text
+        # 中文版英文源标题括注原文（12-21 审计），成功项的原文保留、失败项的不得出现
+        assert "中文标题（Original English title 0）" in text
         assert "中文摘要。" in text
-        assert "Original English title" not in text
+        assert "Original English title 1" not in text
         assert "English analysis fallback" not in text
         assert str(failed.url) not in text
     delivery = orchestrator.webhook_notifier.send_daily_summary.await_args.kwargs

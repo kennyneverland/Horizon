@@ -56,7 +56,7 @@ def test_ai_chain_line_carries_values_and_map():
     line = DailySummarizer._ai_chain_line(chain)
     assert "英伟达 -5.46%" in line
     assert "博通 +1.99%" in line
-    assert "2026-12-11" in line
+    assert "美东 12-10 收盘" in line
     assert "算力、光模块、服务器" in line
     # 非财报季不写指引类判断。
     assert "超预期" not in line

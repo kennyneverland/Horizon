@@ -13,7 +13,7 @@ from urllib.parse import quote, urlsplit
 
 from .localization import normalize_language
 from ..models import ContentItem
-from ..processing.ashare_themes import NEGATIVE, NEUTRAL, POSITIVE, source_footer
+from ..processing.ashare_themes import IMPACT, NEGATIVE, NEUTRAL, POSITIVE, source_footer
 from ..processing.conduction import direction_note
 from ..processing import fedwatch, market_calendar, next_day, session, theme_verify
 from ..processing.asia_open import OPEN_BELL as ASIA_OPEN_BELL, fetch_asia_open
@@ -561,7 +561,7 @@ def _render_theme_annotation(
     """
     seen = {} if seen is None else seen
     blocks: list[str] = []
-    for direction, heading in ((POSITIVE, "积极影响"), (NEGATIVE, "负面影响")):
+    for direction, heading in ((POSITIVE, "积极影响"), (NEGATIVE, "负面影响"), (IMPACT, "影响")):
         # 没有成员股的题材不挂：一行只剩题材名和理由，读者会以为那是可以
         # 直接买的标的池，而实际上池子里一个名字都没取到。
         rows = [
@@ -615,7 +615,7 @@ def _render_theme_annotation(
     pending = [
         theme
         for theme in themes
-        if theme.get("direction") not in (POSITIVE, NEGATIVE, NEUTRAL)
+        if theme.get("direction") not in (POSITIVE, NEGATIVE, NEUTRAL, IMPACT)
         and (theme.get("members") or [])
     ]
     if pending:
@@ -1212,22 +1212,12 @@ class DailySummarizer:
                 mapping = []
 
         indices_line = ""
-        a50_line = ""
         if indices:
-            # A50 期指是当日早盘报价，不能和美股收盘混在一行（12-21 审计第 15 条）。
-            us_rows = [r for r in indices if str(r.get("name") or "") != "A50期指"]
-            a50_rows = [r for r in indices if str(r.get("name") or "") == "A50期指"]
             bits = [
                 f"{_escape_markdown(row['name'])} {_pct_value(row['pct']):+.2f}%"
-                for row in us_rows
+                for row in indices
             ]
-            indices_line = _chunked_line(labels["premarket"], bits) if bits else ""
-            if a50_rows:
-                a_bits = [
-                    f"{_escape_markdown(row['name'])} {_pct_value(row['pct']):+.2f}%"
-                    for row in a50_rows
-                ]
-                a50_line = f"今日亚太盘前（{date} 早盘）：" + " · ".join(a_bits)
+            indices_line = _chunked_line(labels["premarket"], bits)
         movers_line = ""
         etf_line = ""
         if mapping:
@@ -1330,8 +1320,6 @@ class DailySummarizer:
         # 这句注解释的是上面那几行美股数据，所以只在有美股行的时候才挂。
         if indices_line or movers_line:
             lines.append(f"*{note}*")
-        if a50_line:
-            lines.append(a50_line)
         # 到了 09:30 这一刻，东京与首尔已交易一个半小时、台北半小时、香港刚开盘，
         # 所以这行给的是各市场今日的开盘价，是全天唯一当日的数据。
         if asia_line:

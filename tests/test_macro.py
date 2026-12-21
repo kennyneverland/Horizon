@@ -139,7 +139,7 @@ def _payload(**over):
 def test_macro_lines_report_values_with_stamp():
     head, maps = DailySummarizer._macro_lines(_payload())
     assert "费城半导体 -4.69%" in head
-    assert "2026-12-11" in head
+    assert "美东 12-10 收盘" in head
     # 美元 -0.04% 没到 1%，不进传导句
     assert "美元" not in maps
 

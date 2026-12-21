@@ -107,10 +107,13 @@ NEGATIVE = "negative"
 # stay distinguishable from that, so neutral is a verdict and a missing one is
 # not.
 NEUTRAL = "neutral"
+# 出口管制/制裁/限制类：有方向但非单向利好利空，单列「影响」并分写受益方/受损方
+IMPACT = "impact"
 DIRECTION_LABELS = {
     POSITIVE: "积极影响",
     NEGATIVE: "负面影响",
     NEUTRAL: "可能相关",
+    IMPACT: "影响",
 }
 
 # 题材池只取 lianban 列表页热度排名前 200 的题材。该列表每个交易日收盘后按
@@ -970,7 +973,7 @@ def format_theme_line(themes: Sequence[Dict[str, Any]]) -> str:
     A theme arrives from the heat list, a model pick or the lexical sweep;
     either way its names are the page's strength ranking, cut to three.
     """
-    groups: Dict[str, List[str]] = {POSITIVE: [], NEGATIVE: [], "": []}
+    groups: Dict[str, List[str]] = {POSITIVE: [], NEGATIVE: [], IMPACT: [], "": []}
     for theme in themes:
         direction = theme.get("direction")
         if direction == NEUTRAL:
@@ -989,7 +992,7 @@ def format_theme_line(themes: Sequence[Dict[str, Any]]) -> str:
         groups[direction if direction in groups else ""].append(label)
 
     parts: List[str] = []
-    for direction in (POSITIVE, NEGATIVE):
+    for direction in (POSITIVE, NEGATIVE, IMPACT):
         if groups[direction]:
             parts.append(f"{DIRECTION_LABELS[direction]}：{'，'.join(groups[direction])}")
     if groups[""]:
