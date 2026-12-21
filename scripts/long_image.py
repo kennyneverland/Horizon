@@ -443,15 +443,17 @@ BRAND_JS = """() => {
 def shoot(
     target: str,
     out: Path,
-    width: int = 430,
-    dpr: float = 3,
+    width: int = 440,
+    dpr: float = 3.0,
     theme: str = "hermes",
     max_px: int = MAX_PIXEL_HEIGHT,
 ) -> list:
     """整页截图：量高度 → 按标题切段 → 逐段拍。返回落盘的 PNG 列表。
 
-    像素密度按每段的高度反推，总高压在 max_h 以内再定 DPR，下限 2 倍——手机上
-    看仍是一倍屏的两倍清晰度；超长页不会被相册或微信二次压缩。
+    像素密度固定用请求的 DPR（默认 3 倍），不再因为页面过长而降倍：图宽
+    = width × dpr，必须不小于手机物理宽（iPhone 16 Pro Max 为 440pt / 1320px），
+    否则微信按原始像素显示，图比屏幕窄、看起来不能全屏。页面过长时改为多
+    切几段，每段仍压在 max_px 像素高以内。
     """
     from playwright.sync_api import sync_playwright
 
@@ -485,9 +487,10 @@ def shoot(
                     .map(e => Math.round(e.getBoundingClientRect().top + window.scrollY))
             })"""
         )
-        # 像素密度先定：整页能塞进一张图就用请求的倍数，塞不进退到 2 倍，
-        # 再用「像素上限 ÷ 倍数」算出每段允许多高，按标题切。
-        eff = round(max(2.0, min(dpr, max_px / max(info["total"], 1))), 2)
+        # 像素密度固定为请求的倍数（默认 3 倍）：图宽 = width × dpr，不小于
+        # 手机物理宽（iPhone 16 Pro Max 为 440pt / 1320px），微信里才能铺满屏；
+        # 页面过长时不降 dpr，改为多切几段，每段仍压在 max_px 像素高以内。
+        eff = round(float(dpr), 2)
         slices = _plan_slices(info["marks"], info["total"], int(max_px / eff))
         print(
             f"page: {info['total']} css px → {len(slices)} 段，dpr {eff}，"
@@ -672,7 +675,7 @@ def main(argv: Optional[list] = None) -> int:
     ap.add_argument("--html", help="本地 HTML 路径（调样式用，不轮询）")
     ap.add_argument("--title", default="Horizon 长图")
     ap.add_argument("--out", default="", help="本地 PNG 落盘路径")
-    ap.add_argument("--width", type=int, default=430, help="CSS 像素宽，iPhone 逻辑宽")
+    ap.add_argument("--width", type=int, default=440, help="CSS 像素宽，按最宽 iPhone 逻辑宽（16 Pro Max 440pt）")
     ap.add_argument("--dpr", type=float, default=3.0, help="像素密度，3=三倍图")
     ap.add_argument("--theme", default="hermes", choices=["hermes", "none"])
     ap.add_argument("--wait", type=int, default=300, help="等页面就绪的秒数")
