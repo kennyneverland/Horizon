@@ -209,3 +209,5 @@
 - **12-21 用户拍板物理AI 口径**：采用「多模态AI + 无人驾驶」并集（覆盖 52.8%、倍数 5.97x，超 main 上限 2.45x），按 reference 档写入 `data/ths_theme_map.json` 的 `composite` 与 `width_note.cover`；`theme_next_day` 已支持并集成员回验。端侧AI 待 lianban 抓到成员后再评估，不提前写。
 
 - **12-21 智能座舱补全**：用 `stock_concepts` 反查得到「智能座舱」174 只并写入成员表；端侧AI 四概念并集 445 只，12-17 涨停池命中 9/48。端侧AI 题材池成员仍缺，暂不写合成映射。
+
+- **12-21 每日请求预算计数器落地（12-22 排期）**：新增 `request_budget`，按来源按日计数写 `data/request_budget.json`；`build_theme_pool.fetch()` 对 lianban 每次请求前 `consume("lianban", 40)`，超 40 页抛 `BudgetExceeded` 即停。新增 3 条测试通过。
