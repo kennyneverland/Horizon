@@ -52,6 +52,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from mainline_matrix import build as build_matrix  # noqa: E402
 from src.processing import (  # noqa: E402
     eastmoney,
+    failure_stats,
     focus_ledger,
     macro,
     market_calendar,
@@ -8932,6 +8933,11 @@ def _publish_closed(args: argparse.Namespace, day: str, reason: str) -> int:
         payload["renqi"] = {}
     for err in payload["errors"]:
         print(f"source failed: {err}", file=sys.stderr)
+    try:
+        for _w in failure_stats.record_and_check(date, payload["errors"]):
+            print(f"::warning::{_w}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"source failed: failure_stats: {exc}", file=sys.stderr)
 
     page_url = f"{args.base_url.rstrip('/')}/{day}.html"
     html = render_html(payload, {}, page_url)
