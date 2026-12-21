@@ -1426,3 +1426,9 @@ summary」，把结果拼成 `written` 列表；而 `docs/_posts/*.md` 在 `.git
 - 现象：Windows 侧编辑把 `scripts/post_market.py`、`docs/PROGRESS.md`、`docs/THEME_OPS_MODEL.md`、`docs/THEME_OPS_COLLAB.md` 等文件从 LF 写成 CRLF，造成整文件级 diff 噪声（post_market.py 19092 行、PROGRESS.md 13955 行、MODEL 2229 行、COLLAB 404 行），去空白后实际改动仅约 10 行。
 - 处置：全仓 49 个文本文件行尾统一回 LF（`git diff -w` 确认无内容变化）；新增 `.gitattributes`：`* text=auto eol=lf`，二进制扩展名标 `binary`；`scripts/version_table.py` 写表固定 `newline="\n"`，Windows 下不再写出 CRLF；重算版本表并 `--check` 通过。
 - 规则：改文件前先看原行尾，读写用 `newline=""` 或字节模式，写回保持原样；确需统一时单独一次提交只改行尾，并在提交说明写明「仅行尾变更」。
+
+## 第七十一条：`ProfileRoute` 可能是 list，任何拿 `item.profile` 做键/集合前先归一（2026-12-21）
+
+- 现象：12-21 早报在去重阶段报 `TypeError: unhashable type: 'list'`，整期失败；根因是 `ContentItem.profile` 可为 `str` 或 `List[str]`，`merge_topic_duplicates` 直接拿它当字典键。
+- 规则：凡需要哈希/比较/分组的场景，优先用已解析的 `processing.classification.profile`；确需用原始 `profile` 时先归一（list→tuple，空→auto）。同类代码（URL 去重已处理、主题去重漏处理）应同步回扫。
+- 新增用例时同时覆盖「不崩」与「语义不变」（list 型 profile 仍不跨板块合并）。
