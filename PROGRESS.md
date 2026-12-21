@@ -7013,3 +7013,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 12-21 早报重跑成功：`Selected 23 items` → 去重 `dedup: keep` 正常 → 平衡后 `19/19 items`；长图 3 段上传校验通过、3 个端点推送成功。昨日 `unhashable type: list` 修复已生效。
 - 问题：用户反馈微信长图在 iPhone 16 Pro Max 上不能全屏显示。根因：`scripts/long_image.py` 原逻辑在整页超过 20000 像素高时把 dpr 降到 2 倍，图宽只有 430×2=860 像素；iPhone 16 Pro Max 物理宽 1320 像素（440pt@3x），微信按原始像素展示，图比屏幕窄，看起来版式不对。
 - 修复：dpr 固定用请求值（默认 3 倍）不再因页面过长降倍；页面过长改为多切几段（每段仍 ≤ 20000 像素高）；默认宽度 430→440（对应最宽 iPhone 逻辑宽），输出宽 1320 像素与 16 Pro Max 对齐。`tests/test_long_image_push.py` 3 项通过。
+
+## 2026-12-21：早报验收后修 3 项（同 URL 去重、纯代码补名、英文标题括号原文）
+
+- 12-21 早报验收发现 3 项缺陷（`docs/TODO_2026-12-21.md` 第七节），当日修复，自 12-22 早报起生效，已发 12-21 页面不回改。
+- 同 URL 跨板块重复：`src/processing/digest_rules.py` 新增 `_dedup_same_url`，在 AI 语义去重前先按归一化 URL（忽略协议、尾斜杠、Google News `oc` 参数）确定性地去重，同一链接只留分最高的一条，被去掉的不回补位池。修的是 12-21「凯法科技」与「Kaifa Technology」同一链接两板块各出一条。
+- 纯代码补公司名：`src/ai/summarizer.py` 新增 `_attach_company_name`，标题与正文出现 6 位代码且未写公司名时，按 `data/stock_codes.json` 补为「中际旭创(300308)」；已有公司名不重复插。
+- 英文标题译中文并括号保留原文：`src/ai/summarizer.py` 新增 `_title_with_original`，中文版渲染时英文源标题在中文标题后括注原文，已含原文不重复；源标题为中文的不动。
+- 验证：新增 `tests/test_morning_fixes_1221.py` 4 项；`test_topic_dedup`、`test_news_filter_rubric_1218`、`test_summarizer`、`test_balanced_digest`、`test_render_snapshots` 共 87 项通过；版本表已重算并 `--check` 一致。提交 `c514f8d`（代码）、`faeb3e8`（测试）。
