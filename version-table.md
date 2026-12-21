@@ -11,7 +11,7 @@
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
-| `src/ai/summarizer.py` | 95,451 | `7196ae35` |
+| `src/ai/summarizer.py` | 94,818 | `21d91e1d` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 43,652 | `536e7e15` |
 | `src/processing/asia_open.py` | 20,795 | `03b600d2` |
