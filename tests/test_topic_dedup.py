@@ -204,3 +204,30 @@ def test_cross_profile_items_are_not_merged(monkeypatch) -> None:
     assert [item.id for item in result] == ["0", "1"]
     assert "article 2" in result[0].content
     assert "article 1" not in result[0].content
+
+
+def test_list_profile_route_items_do_not_crash_dedup(monkeypatch) -> None:
+    # 12-21 早报回归：source 的 profile 配成列表时，item.profile 是 list，
+    # 旧实现直接拿它当字典键会抛 TypeError: unhashable type: 'list'。
+    items = [
+        make_item("0", 9.0, content="article 0"),
+        make_item("1", 8.5, content="article 1"),
+    ]
+    for item in items:
+        item.profile = ["china-market", "finance-news"]
+    result = run_dedup(monkeypatch, items, {"duplicates": [[0, 1]]})
+
+    assert [item.id for item in result] == ["0"]
+    assert "article 1" in result[0].content
+
+
+def test_list_profile_route_still_respects_resolved_profile(monkeypatch) -> None:
+    items = [
+        make_item("0", 9.0, profile="china-market", content="article 0"),
+        make_item("1", 8.5, profile="finance-news", content="article 1"),
+    ]
+    for item in items:
+        item.profile = ["china-market", "finance-news"]
+    result = run_dedup(monkeypatch, items, {"duplicates": [[0, 1]]})
+
+    assert [item.id for item in result] == ["0", "1"]
