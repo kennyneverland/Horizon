@@ -676,7 +676,11 @@ class ContentEnricher:
                 # 「多空交织」是中立话术，读者要的是主方向。同一题材被两条新闻
                 # 读成相反方向时，首条那个判断仍然成立，这里只交代还有反向解读，
                 # 不再把整条线写成「没有方向」。
-                theme["direction_reason"] = "取首条判断，另有反向解读"
+                base_reason = str(theme.get("direction_reason") or "").strip()
+                note = "另有反向解读，注意反向风险"
+                theme["direction_reason"] = (
+                    f"{base_reason}；{note}" if base_reason and note not in base_reason else note
+                )
                 if name in kept:
                     theme["direction"] = NEUTRAL
                 kept.add(name)

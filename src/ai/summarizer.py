@@ -381,17 +381,35 @@ def _board_line(theme: dict, item: object = None) -> str:
     priced = int(board.get("priced") or 0)
     if not n or not priced:
         return ""
-    bits = [f"{int(board.get('up') or 0)}/{n} 上涨"]
+    # 分母用「有行情」只数：无行情的票既非上涨也非下跌，不能算进分母
+    # （12-21 审计第 5 条：3 只有行情全涨写成 3/5 上涨，读者会以为 2 只下跌）。
+    denom = priced
+    bits = [f"{int(board.get('up') or 0)}/{denom} 上涨"]
     median = board.get("median")
     if isinstance(median, (int, float)):
         bits.append(f"中位 {median:+.2f}%")
     if priced < n:
         bits.append(f"{n - priced} 只无行情")
     date = str(board.get("date") or "")
-    label = f"盘面回执（{date} 收盘，本组 {n} 只）：" if date else "盘面回执："
+    m = re.match(r"^(\d{4})(\d{2})(\d{2})$", date)
+    if m:
+        date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    scope = f"有行情 {priced} 只" if priced < n else f"本组 {n} 只"
+    label = f"盘面回执（{date} 收盘，{scope}）：" if date else "盘面回执："
     text = label + "，".join(bits)
     if board.get("all_down") and _priced_after_close(item):
-        text += "；次日定价，收盘后才发布，昨日跌不代表市场否定这条消息"
+        # 周末发布的报告没有「收盘后才发布」一说（12-21 审计第 14 条）。
+        weekend = False
+        stamp = getattr(item, "published_at", None)
+        if isinstance(stamp, datetime):
+            try:
+                weekend = stamp.astimezone(_CN_TZ).weekday() >= 5
+            except (ValueError, OSError):
+                weekend = False
+        if weekend:
+            text += "；周末发布，下一交易日定价，昨日跌不代表市场否定这条消息"
+        else:
+            text += "；收盘后发布，次日定价，昨日跌不代表市场否定这条消息"
     return "  - " + text
 
 

@@ -765,6 +765,8 @@ def _stock_cell(
     if role == "补涨":
         return f"{name}（{tier}补涨）"
     tag = _strip_board_label(tag)
+    # 「（池未收录）」是内部数据状态，不上版面（12-21 审计第 12 条）。
+    tag = tag.replace("（池未收录）", "").replace("(池未收录)", "").strip()
     if tag:
         return f"{name}（{tag}）"
     if boards > 1:
@@ -856,7 +858,18 @@ def render_matrix(result: Dict[str, Any], labels: Optional[Dict[str, str]] = Non
             # 「 · 」把判据、盘面回执和票串成一条长句——那样在手机上折行后
             # 分不清哪句是判据、哪句是已经发生的事。
             # 「条件」改叫「重点观察」：它说的是今天该盯什么，不是筛选条件。
-            signal = _cell(row.get("signal") or "")
+            # 承接的是前一交易日晚报写的「明日」条件句，早报当日读要改成「今日」
+            # （12-21 审计第 1 条）；非涨停股不写「晋级」「溢价」（第 2 条）。
+            raw_signal = str(row.get("signal") or "").replace("明日", "今日")
+            # 条件句里点到未涨停的票，不写涨停专属词（晋级 / 溢价）；
+            # 不点名的泛指句（如「首板晋级率」）不改。
+            marks_raw = list(row.get("limit_up") or [])
+            marks_raw += [0] * (len(row.get("stocks") or []) - len(marks_raw))
+            for s_name, s_mark in zip(row.get("stocks") or [], marks_raw):
+                plain = str(s_name or "").strip()
+                if plain and not int(s_mark or 0) and plain in raw_signal:
+                    raw_signal = raw_signal.replace("晋级", "走强").replace("溢价", "涨幅")
+            signal = _cell(raw_signal)
             early = _cell(row.get("early") or "")
             named = set(row.get("early_names") or [])
             # 重点观察的 signal 主语也已经在这一行点过名，同样不再进「另可关注」。
