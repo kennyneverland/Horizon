@@ -11,11 +11,11 @@
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
-| `src/ai/summarizer.py` | 94,818 | `21d91e1d` |
+| `src/ai/summarizer.py` | 94,997 | `9c005d35` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
-| `src/processing/next_day.py` | 43,652 | `536e7e15` |
+| `src/processing/next_day.py` | 58,754 | `f2480403` |
 | `src/processing/asia_open.py` | 20,795 | `03b600d2` |
-| `src/processing/opening.py` | 33,388 | `01402a4d` |
+| `src/processing/opening.py` | 38,675 | `b4d295a5` |
 | `src/processing/overnight.py` | 12,341 | `2c20ed5b` |
 | `src/processing/session.py` | 3,810 | `e79970aa` |
 | `src/processing/premarket.py` | 12,541 | `4e65d207` |
