@@ -7060,3 +7060,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 用户拍板物理AI 采用「多模态AI + 无人驾驶」并集，覆盖 52.8%、倍数 5.97x（531/89），超 main 上限 2.45x，按 reference 档写进 `data/ths_theme_map.json` 的 `composite` 与 `width_note.cover`。
 - `ths_members.load_composite` 读取合成口径；`theme_next_day.resolve_members` 优先按并集取成员并写 `concept`、`board_members`、`ratio` 与 note；`check_themes` 已接入。
 - 端侧AI 暂不写（lianban 无成员样本，覆盖率不可算）。新增 `tests/test_theme_next_day.py` 两条（合成并集、现表物理AI 531 只），pytest 与 `check_theme_map_keys.py --quiet` 通过；自 12-22 回验起生效，旧数据不回改。
+
+## 2026-12-21 夜：早盘观察强度回验、取数余量 09:50、晚报验收
+
+- 强度指标回验（5d6f84a）：用 14:20 实时数据回放（概念 380 个、涨停 80 家），评分前 12 均 7 分「强」，与 AI/信创主线一致；修两处：gnzjl 单页不足 40 行隔 0.5 秒重试一次并告警、新晋候选改为全部评分后取前 3；测试 `tests/test_morning_watch_1221.py` 增两用例；已知边界：榜外板块涨停数缺失封顶「中」、新晋限 3 席（7 分信创落选）待拍板。
+- 取数余量（4c20226）：`opening.READ_AT=(9,50)`，描述口径仍 09:45（涨停池 `fbt<=09:45:00`），09:45～09:50 为 5 分钟余量；orchestrator 与 summarizer 兜底统一读取；`tests/test_opening_window.py` 同步断言。
+- 12-21 晚报验收（825f67c）：18:38 生成、三端推送成功、ready-check 命中；涨停 86/跌停 10/连板 9/最高板 4/封板率 73.5%/成交 13599 亿/涨跌比 86.0% 与页面一致；昨日 7 题材兑现 6、暂不判断 1（农业）。记 3 个内容问题：兑现小结合计 8≠7 且与「0 个没兑现」冲突、海南条件误写「未提供涨停家数」、不重复计与兑现 6 个冲突；均待 12-22 晚报修复。
