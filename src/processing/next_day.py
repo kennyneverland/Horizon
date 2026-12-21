@@ -395,9 +395,26 @@ def _early_sealed(snapshot: Optional[Dict[str, Any]]) -> Optional[Dict[str, int]
     if snapshot is None:
         return None
     today = snapshot.get("today")
-    if not isinstance(today, dict) or "max_board" not in today:
+    if not isinstance(today, dict):
         return None
-    out: Dict[str, int] = {}
+    # 2026-12-21：快照新增 09:45 全部封板票（含首板）；旧快照回退 top_boards。
+    sealed_rows = today.get("sealed_open_rows")
+    if isinstance(sealed_rows, list) and sealed_rows:
+        out: Dict[str, int] = {}
+        for row in sealed_rows:
+            if not isinstance(row, dict):
+                continue
+            name = str(row.get("n") or "").strip()
+            try:
+                boards = int(row.get("lbc") or 1)
+            except (TypeError, ValueError):
+                boards = 1
+            if name:
+                out[name] = max(boards, 1)
+        return out
+    if "max_board" not in today:
+        return None
+    out = {}
     for row in today.get("top_boards") or []:
         if not isinstance(row, dict):
             continue
@@ -950,3 +967,343 @@ def render_verify_block(result: Dict[str, Any]) -> str:
     保留空实现只为旧调用方不抛 AttributeError；新代码不要再调它。
     """
     return ""
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-21 早报「早盘观察（承接昨日晚报）」
+#
+# 旧「今日建议关注题材」只有晚报复述 + 一行早盘动向，读者会误读成早报新推荐。
+# 新块三个小节：① 09:45 早盘强度（同花顺概念板块涨停数/涨幅/资金净额，承接 7 题材
+# + 新晋）；② 昨日晚报条件逐条检验（原文 → 09:45 状态 → 触发/未触发 → 结论）；
+# ③ 口径行。只做观察，不新增推荐个股、不进台账。
+# ---------------------------------------------------------------------------
+MORNING_WATCH_TITLE = "早盘观察（承接昨日晚报）"
+# 连板网题材名 → 同花顺概念板块名。只收能一一对上的，宁缺不错。
+# （与晚报主线强度同一套对应关系，子集；同花顺概念池无「电力」同名板块，
+#   电力不硬指绿色电力，宁可标「—」。）
+_WATCH_BOARD_ALIASES = {
+    "芯片": ("芯片概念", "芯片", "半导体", "国产芯片", "半导体概念"),
+    "农业": ("农业种植", "农牧饲渔", "种业", "转基因"),
+    "机器人概念": ("机器人概念", "人形机器人", "机器人"),
+    "机器人": ("机器人概念", "人形机器人", "机器人"),
+    "海南": ("海南自贸区",),
+    "光通信": ("共封装光学(CPO)", "CPO", "光通信", "光模块"),
+    "商业航天": ("商业航天", "航天概念"),
+    "智能电网": ("智能电网", "特高压"),
+    "家电": ("家用电器", "家电"),
+    "华为": ("华为概念", "华为"),
+}
+
+_NEG_CONDITION_WORDS = (
+    "无法晋级", "无法继续涨停", "断板", "无法封板", "不能晋级",
+    "未能晋级", "无法走强", "无法连板", "无法继续走强",
+)
+_POS_CONDITION_WORDS = ("晋级", "继续涨停", "涨停", "封板", "连板", "走强")
+
+
+def _watch_theme_map() -> Dict[str, str]:
+    """data/ths_theme_map.json 的题材→同花顺概念映射；缺失返回空表。"""
+    try:
+        raw = json.loads(Path("data/ths_theme_map.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out: Dict[str, str] = {}
+    for key in ("map", "alias"):
+        block = raw.get(key) or {}
+        if isinstance(block, dict):
+            for name, concept in block.items():
+                if isinstance(concept, str) and concept.strip():
+                    out.setdefault(str(name).strip(), concept.strip())
+    return out
+
+
+def _match_watch_board(theme: str, by_name: Dict[str, Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    key = re.split(r"[（(]", str(theme or ""))[0].strip()
+    if not key:
+        return None
+    mapped = _watch_theme_map().get(str(theme or "").strip())
+    names = [key, key + "概念", key + "板块", key + "指数"]
+    if mapped:
+        names.append(mapped)
+    names.extend(_WATCH_BOARD_ALIASES.get(key, ()))
+    for name in names:
+        hit = by_name.get(name)
+        if hit is not None:
+            return hit
+    return None
+
+
+def _watch_board_metrics(
+    theme: str, concepts: Optional[Dict[str, Any]]
+) -> Dict[str, Any]:
+    """09:45 概念板块指标：涨停数（同花顺 block_top，仅前 20）、涨幅与资金净额（gnzjl）。"""
+    out: Dict[str, Any] = {"board": "", "pct": None, "net": None, "limit_up": None}
+    if not isinstance(concepts, dict):
+        return out
+    boards = [b for b in (concepts.get("boards") or []) if isinstance(b, dict) and b.get("n")]
+    top = [b for b in (concepts.get("top") or []) if isinstance(b, dict) and b.get("n")]
+    by_name: Dict[str, Dict[str, Any]] = {}
+    for b in boards:
+        by_name[str(b["n"])] = b
+    for b in top:
+        by_name.setdefault(str(b["n"]), b)
+    hit = _match_watch_board(theme, by_name)
+    if hit is None:
+        return out
+    name = str(hit.get("n") or "")
+    out["board"] = name
+    if isinstance(hit.get("p"), (int, float)):
+        out["pct"] = float(hit["p"])
+    if isinstance(hit.get("f"), (int, float)):
+        out["net"] = float(hit["f"])
+    for t in top:
+        if str(t.get("n") or "") == name:
+            try:
+                out["limit_up"] = int(t.get("lu") or 0)
+            except (TypeError, ValueError):
+                out["limit_up"] = None
+            if out["pct"] is None and isinstance(t.get("p"), (int, float)):
+                out["pct"] = float(t["p"])
+            break
+    return out
+
+
+def _condition_clause(signal: str) -> str:
+    text = str(signal or "").strip().rstrip("。；;.")
+    if "则" in text:
+        text = text.rsplit("则", 1)[-1].strip()
+    return text.rstrip("。；;.")
+
+
+def _condition_check(
+    row: Dict[str, Any],
+    sealed: Optional[Dict[str, int]],
+    marks: Dict[str, int],
+) -> Dict[str, Any]:
+    """昨日晚报条件在 09:45 的检验结果。
+
+    只判「票在不在板上」这一类：条件点到且昨日涨停（或 09:45 已封板）的票，
+    用涨停状态字段判 触发/未触发；条件点到溢价/量能/均线的，快照里没有对应
+    字段，写「暂无法判定」，不拿别的数顶替。未触发不写「不成立」。
+    """
+    signal = str(row.get("signal") or "").replace("明日", "今日").strip()
+    names = [str(n or "").strip() for n in (row.get("stocks") or [])]
+    # 与旧渲染同一口径（12-21 审计第 1/2 条）：非涨停股不写「晋级」「溢价」。
+    row_marks = list(row.get("limit_up") or [])
+    row_marks += [0] * (len(names) - len(row_marks))
+    for s_name, s_mark in zip(names, row_marks):
+        if s_name and not int(s_mark or 0) and s_name in signal:
+            signal = signal.replace("晋级", "走强").replace("溢价", "涨幅")
+    tags = list(row.get("tags") or [])
+    tags += [""] * (len(names) - len(tags))
+    tag_of = {n: str(t) for n, t in zip(names, tags) if n}
+    out: Dict[str, Any] = {
+        "condition": signal,
+        "states": [],
+        "trigger": None,
+        "conclusion": _condition_clause(signal),
+        "why": "",
+    }
+    if not signal:
+        out["why"] = "no_signal"
+        return out
+    referenced = [n for n in names if n and n in signal]
+    if not referenced:
+        out["why"] = "no_stock"
+        return out
+    if any(w in signal for w in _NEG_CONDITION_WORDS):
+        kind = "neg"
+    elif any(w in signal for w in _POS_CONDITION_WORDS):
+        kind = "pos"
+    else:
+        out["why"] = "not_limit_up_condition"
+        return out
+    # 只有昨日涨停或 09:45 已封板的票才有「晋级/未封板」可判。
+    judgeable = [n for n in referenced if marks.get(n) or (sealed and n in sealed)]
+    if sealed is None or not judgeable:
+        out["why"] = "no_state"
+        return out
+    for n in referenced:
+        if n in sealed:
+            out["states"].append(f"{n} 09:45 涨停（{sealed[n]} 板）")
+        else:
+            prev = int(marks.get(n) or 0)
+            prev_txt = "昨首板" if prev <= 1 and prev else (f"昨 {prev} 板" if prev else "非昨日涨停")
+            extra = _strip_board_label(tag_of.get(n) or "")
+            inside = prev_txt + (f"·{extra}" if extra else "")
+            out["states"].append(f"{n} 09:45 未封板（{inside}）")
+    if kind == "neg":
+        out["trigger"] = any(n not in sealed for n in judgeable)
+    else:
+        out["trigger"] = any(n in sealed for n in judgeable)
+    return out
+
+
+def _fmt_pct(value: Optional[float]) -> str:
+    return "—" if value is None else f"{value:+.2f}%"
+
+
+def _fmt_net(value: Optional[float]) -> str:
+    return "—" if value is None else f"{value:+.2f} 亿"
+
+
+def render_morning_watch(
+    result: Dict[str, Any],
+    snapshot: Optional[Dict[str, Any]] = None,
+    labels: Optional[Dict[str, str]] = None,
+) -> str:
+    """早报「早盘观察（承接昨日晚报）」：早盘强度 + 条件检验 + 口径行。"""
+    labels = labels or {}
+    rows = result.get("rows") or []
+    if not rows and not (result.get("omitted") or []):
+        return ""
+    source_date = str(result.get("source_date") or "")
+    src_label = f"{source_date} 晚报" if source_date else "前一交易日 晚报"
+    marks = limit_up_marks(source_date)
+    sealed = _early_sealed(snapshot)
+    concepts = (snapshot or {}).get("concepts") if isinstance(snapshot, dict) else None
+    title = labels.get("title") or MORNING_WATCH_TITLE
+
+    lines: List[str] = [
+        f"### {title}",
+        "",
+        "*本板块 = 昨日 18:30 晚报题材条件 + 今日 09:45 开盘数据检验；"
+        "不是早报新增推荐，推荐以晚报「明日关注」为准*",
+        "",
+    ]
+
+    # ① 早盘强度：承接 7 题材 + 新晋，按 涨停数 → 涨幅 排序。
+    strength: List[Dict[str, Any]] = []
+    used_boards: set = set()
+    for row in rows:
+        m = _watch_board_metrics(str(row.get("theme") or ""), concepts)
+        if m["board"]:
+            used_boards.add(m["board"])
+        strength.append(
+            {
+                "theme": str(row.get("theme") or ""),
+                "tag": "承接",
+                "bucket": BUCKET_LABELS.get(str(row.get("bucket") or ""), str(row.get("bucket") or "")),
+                **m,
+            }
+        )
+    top = (concepts or {}).get("top") if isinstance(concepts, dict) else None
+    new_count = 0
+    for b in top or []:
+        if not isinstance(b, dict) or not b.get("n"):
+            continue
+        name = str(b["n"])
+        if name in used_boards:
+            continue
+        try:
+            lu = int(b.get("lu") or 0)
+        except (TypeError, ValueError):
+            lu = 0
+        if lu < 2:
+            continue
+        used_boards.add(name)
+        strength.append(
+            {
+                "theme": name,
+                "tag": "新晋",
+                "bucket": "",
+                "board": name,
+                "pct": float(b["p"]) if isinstance(b.get("p"), (int, float)) else None,
+                "net": None,
+                "limit_up": lu,
+            }
+        )
+        new_count += 1
+        if new_count >= 3:
+            break
+    # 新晋板块的资金净额从全量概念表补。
+    if isinstance(concepts, dict):
+        by_name = {str(b.get("n")): b for b in (concepts.get("boards") or []) if isinstance(b, dict)}
+        for item in strength:
+            if item["tag"] == "新晋" and item["net"] is None:
+                raw = by_name.get(item["board"])
+                if raw and isinstance(raw.get("f"), (int, float)):
+                    item["net"] = float(raw["f"])
+
+    strength.sort(
+        key=lambda x: (
+            0 if x["limit_up"] is not None else 1,
+            -(x["limit_up"] or 0),
+            -(x["pct"] if x["pct"] is not None else -999.0),
+        )
+    )
+    lines.append("**一、早盘强度（09:45 同花顺概念板块）**")
+    lines.append("")
+    for item in strength:
+        lu = "—" if item["limit_up"] is None else f"{item['limit_up']} 家"
+        tag = item["tag"] + (f"·{item['bucket']}" if item["bucket"] else "")
+        tag += f"｜来源：{src_label}" if item["tag"] == "承接" else "｜09:45"
+        extra = ""
+        if item["board"] and _fold(item["board"]) != _fold(item["theme"]):
+            extra = f"（同花顺板块：{item['board']}）"
+        lines.append(
+            f"- **{item['theme']}**（{tag}）：09:45 涨停 {lu} · 板块 {_fmt_pct(item['pct'])} · 资金净额 {_fmt_net(item['net'])}{extra}"
+        )
+    lines.append("")
+    if concepts:
+        lines.append(
+            "*口径：涨停数为同花顺概念板块涨停家数（09:45 实时快照，仅前 20 概念有值，其余标「—」）；"
+            "板块涨幅与资金净额为同花顺概念资金流（09:45，净额=流入−流出，非大单口径）；按涨停数→板块涨幅排序*"
+        )
+    else:
+        lines.append("*09:45 同花顺概念板块快照未取到，指标标「—」；承接题材不省略*")
+    lines.append("")
+
+    # ② 昨日晚报条件逐条检验。
+    lines.append(f"**二、昨日晚报条件逐条检验（来源：{src_label} · 检验时点：09:45）**")
+    lines.append("")
+    for row in rows:
+        theme = str(row.get("theme") or "")
+        bucket = BUCKET_LABELS.get(str(row.get("bucket") or ""), str(row.get("bucket") or ""))
+        names = list(row.get("stocks") or [])
+        roles = list(row.get("roles") or [])
+        roles += [""] * (len(names) - len(roles))
+        marks_row = list(row.get("limit_up") or [])
+        marks_row += [0] * (len(names) - len(marks_row))
+        tags = list(row.get("tags") or [])
+        tags += [""] * (len(names) - len(tags))
+        roster = "、".join(
+            _stock_cell(n, r, b, bucket, t)
+            for n, r, b, t in zip(names, roles, marks_row, tags)
+        )
+        check = _condition_check(row, sealed, marks)
+        lines.append(
+            f"- **{theme}**（{bucket}）｜来源：{src_label} ｜ 检验时点：09:45"
+        )
+        if roster:
+            lines.append(f"  晚报名单：{_cell(roster)}")
+        if not check["condition"]:
+            lines.append("  晚报未写成立条件（不参与条件检验）")
+            continue
+        lines.append(f"  原文条件：「{_cell(check['condition'])}」")
+        states = "、".join(check["states"]) if check["states"] else "—"
+        if check["trigger"] is True:
+            lines.append(
+                f"  09:45 状态：{states} → 条件触发 → 结论「{_cell(check['conclusion'])}」成立（以收盘为准）"
+            )
+        elif check["trigger"] is False:
+            lines.append(f"  09:45 状态：{states} → 条件未触发 → 结论不适用（以收盘为准）")
+        else:
+            lines.append(f"  09:45 状态：{states} → 暂无法判定（需涨幅/量能等盘中数据）→ 以收盘为准")
+    lines.append("")
+    omitted = result.get("omitted") or []
+    if omitted:
+        lines.append("**未承接说明：**")
+        for row in omitted:
+            lines.append(
+                f"- {row.get('bucket')}·{row.get('theme')}：晚报标的在监管异动名单，"
+                f"按规则整条未列入（{int(row.get('count') or 1)} 只）"
+            )
+        lines.append("")
+
+    # ③ 口径行。
+    lines.append(
+        "*口径：本板块为早盘观察，非投资建议；推荐以晚报「明日关注」为准。"
+        "09:45 状态为时点快照，以收盘为准，终判见今日晚报。*"
+    )
+    return "\n".join(lines).rstrip() + "\n"

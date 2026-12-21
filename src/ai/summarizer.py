@@ -1072,9 +1072,9 @@ class DailySummarizer:
                 name = str(theme.get("name") or "").strip()
                 if name and name not in themes:
                     themes.append(name)
+        # 2026-12-21 改版：早盘观察以晚报 7 题材 + 09:45 数据为主体，早报无题材也照印。
         if not themes:
-            logger.info("Cross matrix: 早报无题材，跳过")
-            return ""
+            logger.info("Cross matrix: 早报无题材，仅印晚报承接观察")
         doc = getattr(self, "_brief_doc", None)
         if not doc:
             logger.info("Cross matrix: 未读到 %s 晚报，跳过（早报题材 %d 个）", date, len(themes))
@@ -1108,7 +1108,8 @@ class DailySummarizer:
         if not rows:
             logger.info("Cross matrix: 晚报三类桶为空，跳过（早报题材 %d 个）", len(themes))
             return ""
-        block = next_day.render_matrix(result)
+        snapshot = next_day.opening_snapshot(date)
+        block = next_day.render_morning_watch(result, snapshot)
         # 三态分布落盘，便于回看「晚报点的线第二天到底有没有事」。落盘失败不影响早报。
         dist = theme_verify.summarize(result)
         theme_verify.dump(date, result)

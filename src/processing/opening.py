@@ -78,6 +78,17 @@ THS_FIELDS = (
 # 这个接口单页上限 200，多一页都不收（"limitmust be less than or equal to 200"）。
 THS_PAGE_SIZE = 200
 THS_MAX_PAGES = 10
+# 同花顺概念资金流（全量 387 个，服务端渲染 GBK 表格，每页 50 个）与涨停家数前 20 板块。
+# 2026-12-21 早报「早盘观察」用：09:45 取一次概念板块涨幅/资金净额/涨停数，落进开盘快照。
+THS_GNZJL_URL = (
+    "https://data.10jqka.com.cn/funds/gnzjl/field/tradezdf/order/desc/page/{page}/"
+)
+THS_GNZJL_PAGES = 9
+THS_BLOCK_TOP_URL = (
+    "https://data.10jqka.com.cn/dataapi/limit_up/block_top"
+    "?filter=HS,GEM2STAR&date={date}"
+)
+THS_BLOCK_TOP_REFERER = "https://data.10jqka.com.cn/datacenterph/limitup/limtupInfo.html"
 
 CST = timezone(timedelta(hours=8))
 # The cut, in HHMMSS. The digest now fires at 09:35 and this block reads 09:45,
@@ -242,21 +253,23 @@ def load_archived(store: Path, day: str) -> Optional[Dict[str, Any]]:
     return {"date": day, **today, "from_archive": True}
 
 
-def save_snapshot(date: str, today: Dict[str, Any], store: Path) -> None:
+def save_snapshot(
+    date: str, today: Dict[str, Any], store: Path,
+    concepts: Optional[Dict[str, Any]] = None,
+) -> None:
     """Write today's counts for the next run to compare against."""
     try:
         directory = Path(store)
         directory.mkdir(parents=True, exist_ok=True)
+        document: Dict[str, Any] = {
+            "date": date,
+            "fetched_at": datetime.now(CST).isoformat(timespec="seconds"),
+            "today": today,
+        }
+        if concepts:
+            document["concepts"] = concepts
         _store_path(store, date).write_text(
-            json.dumps(
-                {
-                    "date": date,
-                    "fetched_at": datetime.now(CST).isoformat(timespec="seconds"),
-                    "today": today,
-                },
-                ensure_ascii=False,
-                indent=1,
-            ),
+            json.dumps(document, ensure_ascii=False, indent=1),
             encoding="utf-8",
         )
     except Exception as exc:  # noqa: BLE001 - an archive miss costs a baseline, not the block
@@ -382,6 +395,12 @@ def _counts(sealed: List[Dict[str, Any]], broken: List[Dict[str, Any]]) -> Dict[
         "total_broken": len(broken),
         "heights": heights,
         "max_board": max((int(k) for k in heights), default=0),
+        # 09:45 时点封板的全部个股（含首板），供早报「条件检验」判未封板/涨停状态。
+        "sealed_open_rows": [
+            {"n": r.get("n"), "c": r.get("c"), "lbc": r.get("lbc")}
+            for r in sealed_open
+            if r.get("n")
+        ],
         "top_boards": [
             {"name": r.get("n"), "code": r.get("c"), "lbc": r.get("lbc"), "hybk": r.get("hybk")}
             for r in sorted(
@@ -622,6 +641,106 @@ async def _verified_previous(
     return None
 
 
+def _parse_gnzjl_rows(html: str) -> List[Dict[str, Any]]:
+    """同花顺概念资金流页：第 2 列板块名、第 4 列涨跌幅、第 7 列净额(亿)。
+
+    净额是「流入资金−流出资金」的概念资金净额，页面不写主力/大单口径，
+    早报按原样标为资金净额，不冒充主力净额。
+    """
+    out: List[Dict[str, Any]] = []
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
+        cells = [
+            re.sub(r"<[^>]+>", "", c).strip()
+            for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+        ]
+        if len(cells) < 7 or not cells[1]:
+            continue
+        try:
+            pct = float(cells[3].rstrip("%"))
+        except ValueError:
+            continue
+        net: Optional[float]
+        try:
+            net = float(cells[6].replace(",", ""))
+        except ValueError:
+            net = None
+        out.append({"n": cells[1], "p": pct, "f": net})
+    return out
+
+
+async def _ths_concept_flow(client: httpx.AsyncClient) -> List[Dict[str, Any]]:
+    """同花顺全量概念资金流（8 页 × 50）。失败返回空表，不挡开盘块。"""
+
+    async def one(page: int) -> List[Dict[str, Any]]:
+        try:
+            response = await client.get(
+                THS_GNZJL_URL.format(page=page),
+                headers={**HEADERS, "Referer": "https://data.10jqka.com.cn/funds/gnzjl/"},
+            )
+            response.raise_for_status()
+            return _parse_gnzjl_rows(response.content.decode("gbk", "ignore"))
+        except Exception as exc:  # noqa: BLE001 - 概念板块是早盘观察的加分项
+            logger.warning("Opening block gnzjl page %s failed: %s", page, exc)
+            return []
+
+    # 逐页取：2026-12-21 实测并发 8 页时部分页被源站拦掉（只回 324~371/387），
+    # 串行 8 页约 1~2 秒，换完整 387 个板块。中间某页失败就停，已拿到的照用。
+    seen: set = set()
+    rows: List[Dict[str, Any]] = []
+    for page in range(1, THS_GNZJL_PAGES + 1):
+        chunk = await one(page)
+        if not chunk:
+            chunk = await one(page)  # 单页瞬时失败重试一次
+        if not chunk:
+            if page >= 8:
+                break
+            continue
+        for row in chunk:
+            if row["n"] in seen:
+                continue
+            seen.add(row["n"])
+            rows.append(row)
+    return rows
+
+
+async def _ths_block_top(client: httpx.AsyncClient, date: str) -> List[Dict[str, Any]]:
+    """同花顺概念板块涨停家数前 20（当日实时）。失败返回空表。"""
+    try:
+        response = await client.get(
+            THS_BLOCK_TOP_URL.format(date=date),
+            headers={**HEADERS, "Referer": THS_BLOCK_TOP_REFERER},
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Opening block block_top failed: %s", exc)
+        return []
+    if payload.get("status_code") != 0:
+        logger.warning(
+            "Opening block block_top status %s: %s",
+            payload.get("status_code"), payload.get("status_msg"),
+        )
+        return []
+    out: List[Dict[str, Any]] = []
+    for row in payload.get("data") or []:
+        name = str(row.get("name") or "").strip()
+        if not name:
+            continue
+        try:
+            pct = float(row.get("change"))
+        except (TypeError, ValueError):
+            continue
+        out.append(
+            {
+                "n": name,
+                "p": pct,
+                "lu": int(row.get("limit_up_num") or 0),
+                "lb": int(row.get("continuous_plate_num") or 0),
+            }
+        )
+    return out
+
+
 async def fetch_opening(
     date: str,
     *,
@@ -653,8 +772,11 @@ async def fetch_opening(
         boards_task = _get(client, THS_URL, {}, HEADERS)
         sealed_task = _pool(client, EM_ZT_URL, date, retries=POOL_RETRIES)
         broken_task = _pool(client, EM_ZB_URL, date, retries=POOL_RETRIES)
-        boards_resp, sealed, broken = await asyncio.gather(
-            boards_task, sealed_task, broken_task
+        # 概念板块与涨停数只在开市且有涨停池时才有意义；先并行取，后面按 today 决定用不用。
+        concepts_task = _ths_concept_flow(client)
+        top_task = _ths_block_top(client, date)
+        boards_resp, sealed, broken, concept_rows, top_rows = await asyncio.gather(
+            boards_task, sealed_task, broken_task, concepts_task, top_task
         )
         today = _counts(sealed or [], broken or []) if sealed else None
         # 炸板池没通时 ``_counts`` 会算出 0，再配上同比就成了「炸板 0 只，-13」
@@ -674,10 +796,20 @@ async def fetch_opening(
         logger.warning("Opening block unavailable: no pool and no boards")
         return None
 
+    concepts_doc: Optional[Dict[str, Any]] = None
+    if today and (concept_rows or top_rows):
+        concepts_doc = {
+            "window": CUT_LABEL,
+            "source": "同花顺概念资金流 + 概念板块涨停家数",
+            "boards": concept_rows,
+            "top": top_rows,
+        }
+
     if today and store:
-        save_snapshot(date, today, store)
+        save_snapshot(date, today, store, concepts=concepts_doc)
 
     result = {
+        "concepts": concepts_doc,
         "boards": boards[:TOP_BOARDS],
         "board_count": len(boards),
         "today": today,
