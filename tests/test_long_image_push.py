@@ -92,3 +92,15 @@ def test_banner_count_excludes_empty_slots(monkeypatch, tmp_path, capsys) -> Non
     assert "push: 2 endpoints, 1 banners" in out
     assert "push[1/2]: banner=no" in out
     assert "push[2/2]: banner=yes" in out
+
+
+def test_slices_stay_under_the_aspect_cap() -> None:
+    """2026-12-21 晚报：推送页按高度缩放长图，段高超过 0.85×宽就铺不满手机屏。"""
+    from scripts.long_image import _plan_slices
+
+    marks = list(range(0, 10000, 40))
+    slices = _plan_slices(marks, 9000, 374)
+
+    assert sum(height for _, height in slices) == 9000
+    assert all(height <= 374 for _, height in slices)
+    assert len(slices) >= 24

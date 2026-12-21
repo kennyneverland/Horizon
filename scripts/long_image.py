@@ -322,6 +322,12 @@ def wait_ready(url: str, timeout: int = 300, marker: str = "") -> str:
 
 MAX_PIXEL_HEIGHT = 20000
 
+# 推送页（Server酱 / 微信里打开的消息详情）会把图片按显示高度等比缩小：实测 1320px 宽的
+# 晚报长图（15000~18000px 高）在 iPhone 16 Pro Max 上只显示成 84px 宽（约 28pt），字看不清。
+# 所以每段的宽高比必须压到手机屏内能铺满整宽：段高 ≤ 宽 × 0.85
+# （440 CSS px 宽 → 374 CSS px 高，3 倍图 1122px）。2026-12-21 晚报实拍得出。
+MAX_SLICE_ASPECT = 0.85
+
 
 def _plan_slices(marks: list, total: int, max_h: int) -> list:
     """按标题位置把整页切成若干段，每段不超过 max_h，切点落在标题上。
@@ -447,13 +453,14 @@ def shoot(
     dpr: float = 3.0,
     theme: str = "hermes",
     max_px: int = MAX_PIXEL_HEIGHT,
+    max_aspect: float = MAX_SLICE_ASPECT,
 ) -> list:
     """整页截图：量高度 → 按标题切段 → 逐段拍。返回落盘的 PNG 列表。
 
-    像素密度固定用请求的 DPR（默认 3 倍），不再因为页面过长而降倍：图宽
-    = width × dpr，必须不小于手机物理宽（iPhone 16 Pro Max 为 440pt / 1320px），
-    否则微信按原始像素显示，图比屏幕窄、看起来不能全屏。页面过长时改为多
-    切几段，每段仍压在 max_px 像素高以内。
+    像素密度固定用请求的 DPR（默认 3 倍）：图宽 = width × dpr（1320px，对齐
+    iPhone 16 Pro Max）。页面过长时不再降 dpr，改为多切几段；每段除了压在
+    max_px 像素高以内，还要满足宽高比 ≤ max_aspect——推送页会按高度把长图
+    等比缩小，段太高就只剩一条窄边，铺不满手机宽。
     """
     from playwright.sync_api import sync_playwright
 
@@ -483,7 +490,7 @@ def shoot(
         info = page.evaluate(
             """() => ({
                 total: document.documentElement.scrollHeight,
-                marks: [...document.querySelectorAll('h2, h3')]
+                marks: [...document.querySelectorAll('h1, h2, h3, h4, p, li, tr, blockquote, table, ul, ol, section')]
                     .map(e => Math.round(e.getBoundingClientRect().top + window.scrollY))
             })"""
         )
@@ -491,10 +498,14 @@ def shoot(
         # 手机物理宽（iPhone 16 Pro Max 为 440pt / 1320px），微信里才能铺满屏；
         # 页面过长时不降 dpr，改为多切几段，每段仍压在 max_px 像素高以内。
         eff = round(float(dpr), 2)
-        slices = _plan_slices(info["marks"], info["total"], int(max_px / eff))
+        max_css = int(max_px / eff)
+        if max_aspect and max_aspect > 0:
+            max_css = min(max_css, max(120, int(width * float(max_aspect))))
+        slices = _plan_slices(info["marks"], info["total"], max_css)
         print(
             f"page: {info['total']} css px → {len(slices)} 段，dpr {eff}，"
-            f"每段 ≤ {int(max_px / eff)} css px / {max_px} 像素高"
+            f"每段 ≤ {max_css} css px / {int(max_css * eff)} 像素高"
+            + (f"（宽高比 ≤ {max_aspect}，铺满手机宽）" if max_aspect and max_aspect > 0 else "")
         )
 
         page.close()
@@ -691,6 +702,8 @@ def main(argv: Optional[list] = None) -> int:
     ap.add_argument("--key-prefix", default="horizon/")
     ap.add_argument("--max-height", type=int, default=MAX_PIXEL_HEIGHT,
                     help="单张图最大 CSS 高度，超过就按标题切段")
+    ap.add_argument("--max-aspect", type=float, default=MAX_SLICE_ASPECT,
+                    help="每段高度 ÷ 宽度上限；0.85 在手机推送页能铺满整宽，0 表示不限制")
     args = ap.parse_args(argv)
 
     if not args.url and not args.html:
@@ -704,7 +717,8 @@ def main(argv: Optional[list] = None) -> int:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     out = Path(args.out) if args.out else Path(f"/tmp/horizon-long-{stamp}.png")
     paths = shoot(
-        target, out, width=args.width, dpr=args.dpr, theme=args.theme, max_px=args.max_height
+        target, out, width=args.width, dpr=args.dpr, theme=args.theme, max_px=args.max_height,
+        max_aspect=args.max_aspect,
     )
     print(f"shot: {len(paths)} 张，合计 {sum(p.stat().st_size for p in paths) / 1024:.0f} KB")
 
