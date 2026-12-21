@@ -1176,7 +1176,19 @@ class HorizonOrchestrator:
             # 跨板块不合并：只在同一 profile 内并组。
             by_profile: Dict[object, List[int]] = defaultdict(list)
             for idx in members:
-                by_profile[getattr(items[idx], "profile", None)].append(idx)
+                item = items[idx]
+                processing = getattr(item, "processing", None)
+                classification = getattr(processing, "classification", None) if processing else None
+                profile_key = getattr(classification, "profile", None) if classification else None
+                if not isinstance(profile_key, str) or not profile_key:
+                    raw_profile = getattr(item, "profile", None)
+                    if isinstance(raw_profile, (list, tuple)):
+                        profile_key = tuple(str(p).strip() for p in raw_profile)
+                    elif isinstance(raw_profile, str) and raw_profile.strip():
+                        profile_key = raw_profile.strip()
+                    else:
+                        profile_key = "auto"
+                by_profile[profile_key].append(idx)
             for part in by_profile.values():
                 if len(part) < 2:
                     continue
