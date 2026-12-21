@@ -7087,3 +7087,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 新增 `src/processing/request_budget.py`：按来源、按自然日计数，写入 `data/request_budget.json`；达到上限抛 `BudgetExceeded`，不写计数。
 - `scripts/build_theme_pool.py` 的 lianban `fetch()` 每次请求前 `consume("lianban", 40)`，超 40 页即停；日志打印「请求预算：lianban 当日 n/40」。
 - 新增 `tests/test_request_budget.py` 3 条；pytest 通过。自 12-22 起生效，旧数据不回改。
+
+## 2026-12-21：同花顺官方概念成员表批量补全
+
+- 以 `ths_block_catalog.json` 的 390 个同花顺概念为准，用 `stock_concepts`（5382 只、67582 条记录）反查补全缺失成员。
+- 本次补入 143 个概念，成员表由 328 增至 471 块；390 个官方概念中已覆盖 387 个，仅剩沪股通、融资融券、深股通 3 个在个股概念页无记录（非题材概念）。
+- 端侧AI 四概念并集仍为 445 只；端侧AI 题材池成员仍缺，暂不写合成映射。
