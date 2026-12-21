@@ -1,0 +1,62 @@
+{
+ "next_date": "2026-12-21",
+ "prev_date": "2026-12-18",
+ "market_total": 86,
+ "prev_market_total": 50,
+ "themes": 2,
+ "distribution": {
+  "amplified": 0,
+  "flat": 2,
+  "absent": 0
+ },
+ "warnings": [],
+ "rows": [
+  {
+   "theme": "英伟达概念",
+   "tier": "-",
+   "source": "ths",
+   "concept": "英伟达概念",
+   "pool_key": "英伟达概念",
+   "board_members": 79,
+   "lianban_members": 66,
+   "ratio": 1.2,
+   "next_limit_up": 1,
+   "prev_limit_up": 0,
+   "delta": 1,
+   "next_codes": [
+    "688225"
+   ],
+   "market_total": 86,
+   "in_concept_rate": 0.0127,
+   "market_share": 0.0116,
+   "verdict": "flat",
+   "verdict_label": "次日未放大",
+   "in_main_reading": true,
+   "note": ""
+  },
+  {
+   "theme": "半导体",
+   "tier": "-",
+   "source": "ths",
+   "concept": "半导体",
+   "pool_key": "半导体",
+   "board_members": 188,
+   "lianban_members": 90,
+   "ratio": 2.09,
+   "next_limit_up": 0,
+   "prev_limit_up": 3,
+   "delta": -3,
+   "next_codes": [],
+   "market_total": 86,
+   "in_concept_rate": 0.0,
+   "market_share": 0.0,
+   "verdict": "flat",
+   "verdict_label": "次日未放大",
+   "in_main_reading": true,
+   "note": ""
+  }
+ ],
+ "analysis_date": "2026-12-18",
+ "source_analysis": "20261218",
+ "date": "2026-12-21"
+}

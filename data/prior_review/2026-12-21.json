@@ -1,0 +1,320 @@
+{
+  "checked_on": "2026-12-21",
+  "source_date": "2026-12-18",
+  "model": "qwen3.8-flash",
+  "status": "ok",
+  "reviews": [
+    {
+      "theme": "海南",
+      "condition_status": "not_triggered",
+      "conclusion_status": "unknown",
+      "review": "海汽集团未晋级二板，条件未触发；凯撒旅业涨停但题材未进主线，偏多结论无法完全核对",
+      "source": "model"
+    },
+    {
+      "theme": "芯片",
+      "condition_status": "not_triggered",
+      "conclusion_status": "unknown",
+      "review": "露笑科技未涨停，条件未触发；虽进主线追踪但推荐股无涨停，碳化硅分支强度验证结论无法核对",
+      "source": "model"
+    },
+    {
+      "theme": "电力",
+      "condition_status": "not_triggered",
+      "conclusion_status": "unknown",
+      "review": "梅雁吉祥未涨停，条件未触发；板块仅3家涨停且无数据支持绿电走强，偏多结论无法核对",
+      "source": "model"
+    },
+    {
+      "theme": "幽门螺杆菌概念",
+      "condition_status": "unknown",
+      "conclusion_status": "unknown",
+      "review": "英诺特涨3.79%但缺均线数据，启动确认条件及结论今日数据暂无法核对",
+      "source": "model"
+    }
+  ],
+  "rejected": [
+    {
+      "theme": "数字经济",
+      "reason": "数字不在输入中：128"
+    },
+    {
+      "theme": "机器人概念",
+      "reason": "数字不在输入中：245"
+    }
+  ],
+  "errors": [],
+  "input": {
+    "checked_on": "2026-12-21",
+    "source_date": "2026-12-18",
+    "items": [
+      {
+        "theme": "海南",
+        "bucket": "主线",
+        "signal": "海汽集团（首板）若明日晋级二板，则确立主线地位",
+        "stocks": [
+          "海汽集团",
+          "凯撒旅业",
+          "中国中免"
+        ],
+        "stock_today": [
+          {
+            "name": "海汽集团",
+            "pct": 3.14,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 34105.0,
+            "vol_ratio": 5.53
+          },
+          {
+            "name": "凯撒旅业",
+            "pct": 10.06,
+            "limit_up": true,
+            "boards": 2,
+            "amount_wan": 7838.0,
+            "vol_ratio": 0.51
+          },
+          {
+            "name": "中国中免",
+            "pct": -0.17,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 75378.0,
+            "vol_ratio": 0.51
+          }
+        ],
+        "theme_today": {
+          "zt_count": 1,
+          "zt_names": [
+            "凯撒旅业"
+          ],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "推荐成员涨停：凯撒旅业；题材当日 1 家涨停（同花顺概念口径：凯撒旅业）"
+        }
+      },
+      {
+        "theme": "芯片",
+        "bucket": "主线",
+        "signal": "露笑科技（首板）若明日继续涨停，则验证碳化硅分支强度",
+        "stocks": [
+          "露笑科技",
+          "诚邦股份",
+          "电科芯片"
+        ],
+        "stock_today": [
+          {
+            "name": "露笑科技",
+            "pct": 4.74,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 165011.0,
+            "vol_ratio": 5.72
+          },
+          {
+            "name": "诚邦股份",
+            "pct": 0.56,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 83109.0,
+            "vol_ratio": 1.18
+          },
+          {
+            "name": "电科芯片",
+            "pct": 2.33,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 184609.0,
+            "vol_ratio": 2.0
+          }
+        ],
+        "theme_today": {
+          "zt_count": 3,
+          "zt_names": [],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": true,
+          "code_why": "进主线追踪（3 家涨停）"
+        }
+      },
+      {
+        "theme": "数字经济",
+        "bucket": "主线",
+        "signal": "海能达（2连板）若明日晋级三板，则打开量化交易空间",
+        "stocks": [
+          "太极股份",
+          "数字认证",
+          "海能达"
+        ],
+        "stock_today": [
+          {
+            "name": "太极股份",
+            "pct": 9.99,
+            "limit_up": true,
+            "boards": 3,
+            "amount_wan": 35062.0,
+            "vol_ratio": 0.88
+          },
+          {
+            "name": "数字认证",
+            "pct": 13.6,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 82494.0,
+            "vol_ratio": 1.72
+          },
+          {
+            "name": "海能达",
+            "pct": 10.05,
+            "limit_up": true,
+            "boards": 3,
+            "amount_wan": 18534.0,
+            "vol_ratio": 0.44
+          }
+        ],
+        "theme_today": {
+          "zt_count": 17,
+          "zt_names": [
+            "海能达",
+            "太极股份",
+            "吉大正元",
+            "三未信安",
+            "格尔软件"
+          ],
+          "sector_pct": 3.5,
+          "net_yi": 128.31,
+          "in_mainline": true,
+          "code_why": "推荐成员涨停：太极股份、海能达；题材当日 17 家涨停（主线追踪口径：海能达、太极股份、吉大正元、三未信安、格尔软件）；同花顺概念口径 18 家（仅参考）"
+        }
+      },
+      {
+        "theme": "机器人概念",
+        "bucket": "活跃",
+        "signal": "华阳智能若明日无法晋级，则警惕题材一日游",
+        "stocks": [
+          "华阳智能",
+          "雷赛智能",
+          "申昊科技"
+        ],
+        "stock_today": [
+          {
+            "name": "华阳智能",
+            "pct": -0.39,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 32218.0,
+            "vol_ratio": 0.78
+          },
+          {
+            "name": "雷赛智能",
+            "pct": 5.4,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 121697.0,
+            "vol_ratio": 1.03
+          },
+          {
+            "name": "申昊科技",
+            "pct": 3.87,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 27789.0,
+            "vol_ratio": 1.38
+          }
+        ],
+        "theme_today": {
+          "zt_count": 20,
+          "zt_names": [
+            "粤宏远Ａ",
+            "力鼎光电",
+            "鹿山新材",
+            "慈星股份",
+            "联域股份"
+          ],
+          "sector_pct": 2.78,
+          "net_yi": 245.65,
+          "in_mainline": false,
+          "code_why": "题材当日 20 家涨停（主线追踪口径：粤宏远Ａ、力鼎光电、鹿山新材、慈星股份、联域股份）；同花顺概念口径 13 家（仅参考）"
+        }
+      },
+      {
+        "theme": "电力",
+        "bucket": "活跃",
+        "signal": "梅雁吉祥（首板）若明日继续涨停，则确认绿电分支走强",
+        "stocks": [
+          "华电辽能",
+          "英力特",
+          "梅雁吉祥"
+        ],
+        "stock_today": [
+          {
+            "name": "华电辽能",
+            "pct": 1.02,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 230797.0,
+            "vol_ratio": 1.14
+          },
+          {
+            "name": "英力特",
+            "pct": -2.49,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 27921.0,
+            "vol_ratio": 2.12
+          },
+          {
+            "name": "梅雁吉祥",
+            "pct": 0.0,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 49720.0,
+            "vol_ratio": 3.18
+          }
+        ],
+        "theme_today": {
+          "zt_count": 3,
+          "zt_names": [
+            "星光股份",
+            "协鑫集成",
+            "深 赛 格"
+          ],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "题材当日 3 家涨停（同花顺概念口径：星光股份、协鑫集成、深 赛 格）"
+        }
+      },
+      {
+        "theme": "幽门螺杆菌概念",
+        "bucket": "潜伏",
+        "signal": "英诺特若明日放量站上5日线，则启动确认",
+        "stocks": [
+          "英诺特"
+        ],
+        "stock_today": [
+          {
+            "name": "英诺特",
+            "pct": 3.79,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 10715.0,
+            "vol_ratio": 1.47
+          }
+        ],
+        "theme_today": {
+          "zt_count": 2,
+          "zt_names": [
+            "润达医疗",
+            "众生药业"
+          ],
+          "sector_pct": 1.74,
+          "net_yi": 4.2,
+          "in_mainline": false,
+          "code_why": "题材当日 2 家涨停（同花顺概念口径：润达医疗、众生药业）"
+        }
+      }
+    ]
+  }
+}

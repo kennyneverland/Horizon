@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-21",
+  "generated_at": "2026-12-21T10:35:30",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "电子身份证",
+      "跨境支付(CIPS)",
+      "数字货币",
+      "量子科技",
+      "财税数字化",
+      "蚂蚁集团概念",
+      "数字水印",
+      "MLOps概念"
+    ],
+    "news_counts": {
+      "电子身份证": 7,
+      "跨境支付(CIPS)": 8,
+      "数字货币": 10,
+      "量子科技": 13,
+      "财税数字化": 3,
+      "蚂蚁集团概念": 8,
+      "数字水印": 6,
+      "MLOps概念": 2
+    },
+    "search_counts": {
+      "电子身份证": 7,
+      "跨境支付(CIPS)": 7,
+      "数字货币": 10,
+      "量子科技": 10,
+      "财税数字化": 3,
+      "蚂蚁集团概念": 8,
+      "数字水印": 6,
+      "MLOps概念": 2
+    }
+  },
+  "themes": [
+    {
+      "name": "电子身份证",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻均为盘面涨跌复述，无实质事件驱动"
+    },
+    {
+      "name": "跨境支付(CIPS)",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 9,
+          "why": "银联国际与香港转数快互联互通落地",
+          "title": "跨境支付互联再添新实践 银联国际与香港“转数快”二维码互联互通合作落地",
+          "date": "2026-12-16",
+          "source": "东财搜索/证券日报",
+          "url": "https://finance.eastmoney.com/a/202612163956159379.html"
+        },
+        {
+          "idx": 10,
+          "why": "跨境支付通延伸澳门实现双向实时转账",
+          "title": "大湾区支付“由线成网”！跨境支付通延伸澳门，两地居民可双向实时转账",
+          "date": "2026-12-16",
+          "source": "东财搜索/券商中国",
+          "url": "https://forex.eastmoney.com/a/202612163956791844.html"
+        }
+      ],
+      "reason": "内地与港澳跨境支付系统互联有新进展"
+    },
+    {
+      "name": "数字货币",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 22,
+          "why": "中国牵头制定全球首个法定数字货币ISO标准",
+          "title": "打破各自为战！中国牵头制定全球首个法定数字货币ISO国际标准",
+          "date": "2026-12-16",
+          "source": "东财搜索/国际金融报",
+          "url": "https://finance.eastmoney.com/a/202612163957228466.html"
+        }
+      ],
+      "reason": "国际标准突破构成明确利好催化"
+    },
+    {
+      "name": "量子科技",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻多为概念活跃播报，缺乏具体产业事件"
+    },
+    {
+      "name": "财税数字化",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有资金流向和涨幅描述，无政策或业务突破"
+    },
+    {
+      "name": "蚂蚁集团概念",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 43,
+          "why": "蚂蚁加入香港金管局量子金融专家小组",
+          "title": "香港金管局成立量子金融专家小组 蚂蚁集团作为科技企业代表加入",
+          "date": "2026-12-21",
+          "source": "东财搜索/科创板日报",
+          "url": "https://bank.eastmoney.com/a/202612213960199625.html"
+        },
+        {
+          "idx": 46,
+          "why": "蚂蚁与迪士尼达成数年战略联盟",
+          "title": "迪士尼中国及上海迪士尼度假区分别与蚂蚁集团达成数年战略联盟",
+          "date": "2026-12-18",
+          "source": "东财搜索/界面新闻",
+          "url": "https://finance.eastmoney.com/a/202612183959219543.html"
+        }
+      ],
+      "reason": "机构合作及海外巨头结盟提振预期"
+    },
+    {
+      "name": "数字水印",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "全为板块异动快讯，未见技术或订单落地"
+    },
+    {
+      "name": "MLOps概念",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅提及个股连板和资金流入，无行业催化剂"
+    }
+  ],
+  "rejected": []
+}

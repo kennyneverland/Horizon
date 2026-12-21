@@ -561,5 +561,46 @@
     "poem_by": "周鼎（今）"
    }
   ]
+ },
+ {
+  "date": "2026-12-21",
+  "at": "2026-12-21 18:36:58",
+  "banned": [
+   "《次北固山下》",
+   "《游山西村》",
+   "《滁州西涧》",
+   "《登高》",
+   "《白雪歌送武判官归京》",
+   "《行路难》",
+   "《过零丁洋》",
+   "《酬乐天扬州初逢席上见赠》",
+   "《雁门太守行》"
+  ],
+  "trace": [
+   {
+    "attempt": "first",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "潮平两岸阔，风正一帆悬",
+    "poem_from": "《次北固山下》",
+    "poem_by": "王湾（唐）"
+   },
+   {
+    "attempt": "banned-retry",
+    "verdict": "ok",
+    "source": "model",
+    "poem": "等闲识得东风面，万紫千红总是春",
+    "poem_from": "《春日》",
+    "poem_by": "朱熹（宋）"
+   },
+   {
+    "attempt": "final",
+    "verdict": "printed",
+    "source": "model",
+    "poem": "等闲识得东风面，万紫千红总是春",
+    "poem_from": "《春日》",
+    "poem_by": "朱熹（宋）"
+   }
+  ]
  }
 ]
