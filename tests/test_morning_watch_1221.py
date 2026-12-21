@@ -147,3 +147,61 @@ def test_parse_gnzjl_rows_reads_name_pct_net_and_leader():
     html = """<table><tr><td>1</td><td>MLOps概念</td><td>1020.45</td><td>7.35%</td><td>41.45</td><td>29.04</td><td>12.41</td><td>18</td><td>拓尔思</td><td>20.00%</td></tr></table>"""
     rows = opening._parse_gnzjl_rows(html)
     assert rows == [{"n": "MLOps概念", "p": 7.35, "f": 12.41, "l": "拓尔思", "lc": "20.00%"}]
+
+def test_new_candidates_picked_by_score_not_raw_order():
+    """2026-12-21 回验：新晋候选先评分再取前 3，不能被 block_top 原序截断。"""
+    snapshot = {
+        "today": {"sealed_open_rows": []},
+        "concepts": {
+            "boards": [
+                {"n": "A", "p": 0.5, "f": -5.0},
+                {"n": "B", "p": 1.0, "f": 5.0},
+                {"n": "C", "p": 1.0, "f": 5.0},
+                {"n": "D", "p": 4.0, "f": 50.0},
+            ],
+            "top": [
+                {"n": "A", "p": 0.5, "lu": 10, "lb": 0},
+                {"n": "B", "p": 1.0, "lu": 10, "lb": 0},
+                {"n": "C", "p": 1.0, "lu": 10, "lb": 0},
+                {"n": "D", "p": 4.0, "lu": 10, "lb": 0},
+            ],
+        },
+    }
+    items = next_day.watch_strength_items({"rows": []}, snapshot, limit=3)
+    themes = [it["theme"] for it in items]
+    assert themes == ["D", "B", "C"]
+    assert "A" not in themes
+
+def test_concept_flow_retries_short_page():
+    """2026-12-21 回验：gnzjl 单页只回 7/50 行时重试一次，补齐热点板块净额。"""
+    calls = {"p4": 0}
+
+    def html(n, prefix):
+        cells = "".join(
+            f"<tr><td>1</td><td>{prefix}{i}</td><td>0</td><td>1.00%</td><td>0</td><td>0</td><td>1.00</td><td>0</td><td></td><td></td></tr>"
+            for i in range(n)
+        )
+        return f"<table>{cells}</table>"
+
+    class Resp:
+        def __init__(self, text):
+            self.content = text.encode("gbk")
+
+        def raise_for_status(self):
+            return None
+
+    class Client:
+        async def get(self, url, headers=None):
+            page = int(url.split("/page/")[1].split("/")[0])
+            if page == 4:
+                calls["p4"] += 1
+                return Resp(html(7, "p4_") if calls["p4"] == 1 else html(50, "p4_"))
+            if page <= 7:
+                return Resp(html(50, f"p{page}_"))
+            if page == 8:
+                return Resp(html(37, "p8_"))
+            return Resp("<table></table>")
+
+    rows = asyncio.run(opening._ths_concept_flow(Client()))
+    assert calls["p4"] == 2
+    assert len(rows) == 387

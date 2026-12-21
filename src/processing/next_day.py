@@ -1128,12 +1128,21 @@ def _watch_strength(item: Dict[str, Any]) -> Dict[str, Any]:
     return {"score": score, "grade": grade, "reasons": reasons}
 
 
+def _watch_sort_key(item: Dict[str, Any]):
+    return (
+        -item["score"],
+        0 if item["limit_up"] is not None else 1,
+        -(item["limit_up"] or 0),
+        -(item["pct"] if item["pct"] is not None else -999.0),
+    )
+
+
 def watch_strength_items(
     result: Dict[str, Any],
     snapshot: Optional[Dict[str, Any]] = None,
     limit: int = 5,
 ) -> List[Dict[str, Any]]:
-    """承接 7 题材 + 新晋（涨停≥2 的同花顺概念前 3），评分排序后取前 N。"""
+    """承接 7 题材 + 新晋（涨停≥2 的同花顺概念按评分取前 3），评分排序后取前 N。"""
     rows = result.get("rows") or []
     concepts = (snapshot or {}).get("concepts") if isinstance(snapshot, dict) else None
     strength: List[Dict[str, Any]] = []
@@ -1151,7 +1160,17 @@ def watch_strength_items(
         item.update(_watch_strength(item))
         strength.append(item)
     top = (concepts or {}).get("top") if isinstance(concepts, dict) else None
-    new_count = 0
+    by_name = {}
+    if isinstance(concepts, dict):
+        by_name = {
+            str(b.get("n")): b
+            for b in (concepts.get("boards") or [])
+            if isinstance(b, dict)
+        }
+    # 新晋：先给 block_top 里涨停≥2 的候选全部评分，再按评分取前 3。
+    # 2026-12-21 回验：按 block_top 原序先截前 3 再评分，评分更高的候选会中途落选；
+    # 改为全部评分后截取，入选与展示都按同一套评分排序。
+    fresh: List[Dict[str, Any]] = []
     for b in top or []:
         if not isinstance(b, dict) or not b.get("n"):
             continue
@@ -1165,39 +1184,29 @@ def watch_strength_items(
         if lu < 2:
             continue
         used_boards.add(name)
+        raw = by_name.get(name)
+        net = (
+            float(raw["f"])
+            if raw and isinstance(raw.get("f"), (int, float))
+            else None
+        )
         item = {
             "theme": name,
             "tag": "新晋",
             "bucket": "",
             "board": name,
             "pct": float(b["p"]) if isinstance(b.get("p"), (int, float)) else None,
-            "net": None,
+            "net": net,
             "limit_up": lu,
             "lb": int(b.get("lb") or 0) if isinstance(b.get("lb"), (int, float)) else None,
             "leader": "",
             "leader_change": "",
         }
-        strength.append(item)
-        new_count += 1
-        if new_count >= 3:
-            break
-    if isinstance(concepts, dict):
-        by_name = {str(b.get("n")): b for b in (concepts.get("boards") or []) if isinstance(b, dict)}
-        for item in strength:
-            if item["tag"] == "新晋" and item["net"] is None:
-                raw = by_name.get(item["board"])
-                if raw and isinstance(raw.get("f"), (int, float)):
-                    item["net"] = float(raw["f"])
-            if item["tag"] == "新晋":
-                item.update(_watch_strength(item))
-    strength.sort(
-        key=lambda x: (
-            -x["score"],
-            0 if x["limit_up"] is not None else 1,
-            -(x["limit_up"] or 0),
-            -(x["pct"] if x["pct"] is not None else -999.0),
-        )
-    )
+        item.update(_watch_strength(item))
+        fresh.append(item)
+    fresh.sort(key=_watch_sort_key)
+    strength.extend(fresh[:3])
+    strength.sort(key=_watch_sort_key)
     return strength[: max(0, limit)]
 
 

@@ -691,12 +691,23 @@ async def _ths_concept_flow(client: httpx.AsyncClient) -> List[Dict[str, Any]]:
     rows: List[Dict[str, Any]] = []
     for page in range(1, THS_GNZJL_PAGES + 1):
         chunk = await one(page)
-        if not chunk:
-            chunk = await one(page)  # 单页瞬时失败重试一次
+        # 2026-12-21 回验：第 4 页偶发只回 7/50 行（HTTP 200，非空但截断），
+        # 信创/AI智能体/数据要素等热点板块因此拿不到净额、被少算 1 分。
+        # 空页或前 7 页不足 40 行都按不完整处理，隔 0.5 秒重试一次；仍短则告警并照用。
+        if not chunk or (page <= 7 and len(chunk) < 40):
+            await asyncio.sleep(0.5)
+            retry = await one(page)
+            if retry:
+                chunk = retry
         if not chunk:
             if page >= 8:
                 break
             continue
+        if page <= 7 and len(chunk) < 40:
+            logger.warning(
+                "Opening block gnzjl page %s short: %s rows (expected 50)",
+                page, len(chunk),
+            )
         for row in chunk:
             if row["n"] in seen:
                 continue
