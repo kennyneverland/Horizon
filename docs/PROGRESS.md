@@ -7021,3 +7021,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 纯代码补公司名：`src/ai/summarizer.py` 新增 `_attach_company_name`，标题与正文出现 6 位代码且未写公司名时，按 `data/stock_codes.json` 补为「中际旭创(300308)」；已有公司名不重复插。
 - 英文标题译中文并括号保留原文：`src/ai/summarizer.py` 新增 `_title_with_original`，中文版渲染时英文源标题在中文标题后括注原文，已含原文不重复；源标题为中文的不动。
 - 验证：新增 `tests/test_morning_fixes_1221.py` 4 项；`test_topic_dedup`、`test_news_filter_rubric_1218`、`test_summarizer`、`test_balanced_digest`、`test_render_snapshots` 共 87 项通过；版本表已重算并 `--check` 一致。提交 `c514f8d`（代码）、`faeb3e8`（测试）。
+
+## 2026-12-21：第三方早报审计处理（修 6 项，3 项有疑议，余待排期）
+
+- 附件《Horizon早报内容质量审计_2026-12-21.docx》：P1=7、P2=10。已修：早报承接条件句「明日」→「今日」；未涨停股条件句「晋级」→「走强」、「溢价」→「涨幅」（仅点名的未涨停股）；盘面回执分母改有行情只数、日期格式 2026-12-18；「取首条判断，另有反向解读」改读者口径；「涨停（池未收录）」去内部术语；周末发布改「周末发布，下一交易日定价」。改动 `src/processing/next_day.py`、`src/ai/summarizer.py`、`src/ai/enricher.py`。
+- 疑议：审计称 Anthropic 未上市，但库内 12-11/12-15 新闻显示 Anthropic 已 IPO 并有券商覆盖与目标价；「长江通信」为题材成员池入列非近名；霍尔木兹句在模型生成的「影响」块而非原文。详见 `docs/TODO_2026-12-21.md` 7.2。
