@@ -23,8 +23,8 @@
 
 ## 四、告警与开关（待接线，12-22 验收）
 
-- [ ] 推送前检查：页面文件存在且非空、`summary` 关键字段存在；不满足则不推送并记 `LOGIC_FAIL`。
-- [ ] 环境变量开关：`HORIZON_FAIL_ON_LOGIC=1`（默认开）时，L 级直接非零退出；`HORIZON_FAIL_ON_LOGIC=0` 仅本地调试用。
+- [x] 推送前检查（12-20 已接）：`post_market.py` 推送前校验页面文件存在且非空；不满足则不推送并记 `LOGIC_FAIL`（`summary` 不做硬校验，避免模型降级时误停）。
+- [x] 环境变量开关（12-20 已接）：`HORIZON_FAIL_ON_LOGIC=1`（默认开）时，L 级非零退出；`HORIZON_FAIL_ON_LOGIC=0` 仅本地调试用。
 - [ ] S 级连续 3 日统计：读 `payload["errors"]` 按源聚合，写 `data/failure_stats.json`，超阈值打 `::warning::`。
 - [ ] 日志统一前缀：`SOURCE_FAIL` / `LOGIC_FAIL`，便于 Actions 注解与检索。
 

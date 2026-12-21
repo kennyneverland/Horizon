@@ -8943,6 +8943,12 @@ def _publish_closed(args: argparse.Namespace, day: str, reason: str) -> int:
     print(f"page: {day_path} ({len(html.encode('utf-8'))} B)")
     print(f"closed: {day} {payload['closed']['line']}")
 
+    # 故障分级（docs/FAILURE_GRADING.md）：页面为空/未生成属逻辑故障，停止推送。
+    fail_on_logic = os.environ.get("HORIZON_FAIL_ON_LOGIC", "1").strip() != "0"
+    if fail_on_logic and (not day_path.exists() or not html.strip()):
+        print("LOGIC_FAIL: page missing or empty; push stopped", file=sys.stderr)
+        return 1
+
     if args.no_push:
         print("push skipped (--no-push)")
         return 0
