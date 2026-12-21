@@ -6997,3 +6997,12 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 附带修正：`scripts/version_table.py` 写表固定 `newline="\n"`（b329feb），Windows 下不再写出 CRLF；`--write` 后 `--check` 一致（36 行）。
 - 验证：12 个测试文件 58 项通过（含 test_market_cap_loop、test_focus_ledger_market_cap、test_workflow_contract 等）；`post_market.py`、`focus_ledger.py` 编译通过；全仓跟踪的文本文件 CRLF 归零。
 - 教训写入 `docs/LESSONS.md` 第七十条。
+
+
+## 2026-12-21：早报运行失败排查与修复（去重分组遇到 list 型 profile）
+
+- 现象：12-21 早报（北京时间 09:03 左右）运行失败，`TypeError: unhashable type: 'list'`，失败点在 `orchestrator.merge_topic_duplicates`：已完成评分埋点（434 条→20261221.jsonl，过线 22）并选出 22 条后，在「同事件去重」分组时崩溃，未生成页面。
+- 根因：`ContentItem.profile` 类型为 `ProfileRoute = Optional[Union[str, List[str]]]`，部分来源的 profile 配成列表时 `item.profile` 为 list；`merge_topic_duplicates` 直接拿 `item.profile` 当字典键（`by_profile[getattr(items[idx], "profile", None)]`），list 不可哈希而报错。此前去重路径（`_deduplicate_items`）已把 list 归一成 tuple，本处漏了。
+- 修复：分组键改为优先取已解析的 `processing.classification.profile`，无则把 list/tuple 归一为 tuple、空值回退 `auto`；同板块才合并的语义不变。新增 2 条用例（list 型 profile 不崩且同板块合并；list 型 profile 仍按解析后的 profile 区分不跨板块合并）。
+- 验证：`tests/test_topic_dedup.py`、`tests/test_balanced_digest.py`、`tests/test_mcp_service_smoke.py` 共 55 项通过；版本表已重算并 `--check` 一致。
+- 教训写入 `docs/LESSONS.md` 第七十一条。
