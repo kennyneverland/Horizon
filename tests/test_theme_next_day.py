@@ -51,6 +51,19 @@ class TestResolveMembers:
         assert r["lianban_members"] == 2
         assert r["ratio"] == 2.0
 
+    def test_composite_union(self):
+        concepts = {"A": _members(["600001", "600002"]), "B": _members(["600002", "600003"])}
+        composite = {"X": {"concepts": ["A", "B"], "note": "合成口径"}}
+        r = tnd.resolve_members(
+            "X", concepts=concepts, composite=composite,
+            pool={"X": _members(["600001", "600002", "600003", "600004"])},
+        )
+        assert r["source"] == "ths"
+        assert r["concept"] == "A+B"
+        assert r["codes"] == {"600001", "600002", "600003"}
+        assert r["board_members"] == 3
+        assert r["ratio"] == 0.75
+
     def test_alias_resolves_pool_key(self):
         r = tnd.resolve_members("机场", **_resolved())
         assert r["source"] == "pool"
@@ -340,6 +353,14 @@ def test_benchmark_themes_resolve_from_shipped_tables():
     theme_map = th.load_theme_map(root / "data" / "ths_theme_map.json")
     alias = th.load_alias(root / "data" / "ths_theme_map.json")
     pool = tnd.load_pool(root / "data" / "theme_pool" / "pool.json")
+    composite = th.load_composite(root / "data" / "ths_theme_map.json")
+    r = tnd.resolve_members(
+        "物理AI", concepts=concepts, theme_map=theme_map, alias=alias, pool=pool,
+        composite=composite,
+    )
+    assert r["source"] == "ths", "物理AI"
+    assert r["concept"] == "多模态AI+无人驾驶", "物理AI"
+    assert r["board_members"] == 531, "物理AI"
     for name in ("DeepSeek应用", "人形机器人", "华为昇腾"):
         r = tnd.resolve_members(
             name, concepts=concepts, theme_map=theme_map, alias=alias, pool=pool

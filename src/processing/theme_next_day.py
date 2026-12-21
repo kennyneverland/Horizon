@@ -126,6 +126,7 @@ def resolve_members(
     theme_map: Optional[Dict[str, str]] = None,
     alias: Optional[Dict[str, str]] = None,
     pool: Optional[Dict[str, Any]] = None,
+    composite: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """题材名 -> 成员代码集合。三层精确匹配，逐层降级并留下 ``source``。
 
@@ -165,6 +166,24 @@ def resolve_members(
     ptable = pool or {}
 
     key = amap.get(name, name)
+    # 合成口径：同花顺没有同名单板块的题材，用多个概念并集近似。
+    # 放在单概念 map 之前：显式 composite 是用户拍板的口径，优先于别名回落。
+    comp = (composite or {}).get(name) or (composite or {}).get(key) or {}
+    comp_names = [str(c).strip() for c in (comp.get("concepts") or []) if str(c).strip()]
+    if comp_names:
+        parts = [_codes(members.get(c)) for c in comp_names]
+        if all(parts):
+            codes = set().union(*parts)
+            out.update(source=SOURCE_THS, concept="+".join(comp_names), codes=codes,
+                       board_members=len(codes))
+            if key in ptable:
+                lb = len(_codes(ptable.get(key)))
+                out["pool_key"] = key
+                out["lianban_members"] = lb
+                if lb:
+                    out["ratio"] = round(len(codes) / lb, 2)
+            out["note"] = comp.get("note") or ("合成口径（并集）：" + " + ".join(comp_names))
+            return out
     # 原名优先：map 里已有该叫法的映射时，不拿归一名去覆盖它
     concept = tmap.get(name) or tmap.get(key)
     if concept and concept in members:
@@ -308,6 +327,7 @@ def check_themes(
     concept_members = (members_doc or {}).get("concepts") or {}
     theme_map = _ths.load_theme_map(Path(map_path) if map_path else THEME_MAP_PATH)
     alias = _ths.load_alias(Path(map_path) if map_path else THEME_MAP_PATH)
+    composite = _ths.load_composite(Path(map_path) if map_path else THEME_MAP_PATH)
     tiers = load_tiers(Path(map_path) if map_path else THEME_MAP_PATH)
     pool = load_pool(Path(pool_path) if pool_path else POOL_PATH)
     pools = _ths.load_limit_up_pools(Path(zt_dir) if zt_dir else ZT_POOL_DIR)
@@ -331,6 +351,7 @@ def check_themes(
             theme_map=theme_map,
             alias=alias,
             pool=pool,
+            composite=composite,
         )
         row = check_one(
             resolved,

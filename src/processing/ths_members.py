@@ -101,6 +101,24 @@ def load_theme_map(path: Optional[Path] = None) -> Dict[str, str]:
     return dict(mapping or {})
 
 
+def load_composite(path: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
+    """读取 ``composite``：题材名 -> 多个同花顺概念的合成口径（并集）。
+
+    与 ``map`` 分开：``map`` 是单一概念口径；``composite`` 用于同花顺没有
+    同名单板块、但用户确认可用多个概念并集近似的小众题材，并集成员数明显
+    宽于题材池时按 ``width_note.cover`` 的 reference 档使用。
+    """
+    p = Path(path) if path else THEME_MAP_PATH
+    if not p.exists():
+        return {}
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    mapping = doc.get("composite") if isinstance(doc, dict) else None
+    return dict(mapping) if isinstance(mapping, dict) else {}
+
+
 def load_dedupe(path: Optional[Path] = None) -> Dict[str, str]:
     """读取「仅用于呈现去重」的别名表；缺失时返回空表。
 

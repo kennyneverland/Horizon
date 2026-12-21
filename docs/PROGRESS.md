@@ -7054,3 +7054,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 新增「二、重点注意题材（模型综合判断）」：`summarizer._watch_focus` 用模型综合 09:45 早盘强度、开盘异动、隔夜外围映射与当日候选新闻，只从候选题材选 2~3 个，写依据与风险；无 client/失败/校验不过降级留空。`DailySummarizer` 增可选 `ai_client`，orchestrator 无密钥时降级不挡出报。
 - 条件检验只呈现开盘 09:45 即可判定的涨停状态类条件（触发/未触发）；溢价、量能等不可判定条件整条不出现。
 - 新增 `src/ai/prompting/watch_focus.py`；`tests/test_morning_watch_1221.py` 扩至 6 条，全量 pytest 通过，版本表一致。自 12-22 早报起生效。
+
+## 2026-12-21：物理AI 合成口径落表（用户拍板）
+
+- 用户拍板物理AI 采用「多模态AI + 无人驾驶」并集，覆盖 52.8%、倍数 5.97x（531/89），超 main 上限 2.45x，按 reference 档写进 `data/ths_theme_map.json` 的 `composite` 与 `width_note.cover`。
+- `ths_members.load_composite` 读取合成口径；`theme_next_day.resolve_members` 优先按并集取成员并写 `concept`、`board_members`、`ratio` 与 note；`check_themes` 已接入。
+- 端侧AI 暂不写（lianban 无成员样本，覆盖率不可算）。新增 `tests/test_theme_next_day.py` 两条（合成并集、现表物理AI 531 只），pytest 与 `check_theme_map_keys.py --quiet` 通过；自 12-22 回验起生效，旧数据不回改。
