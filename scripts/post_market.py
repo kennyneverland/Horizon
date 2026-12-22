@@ -1089,6 +1089,50 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
         _save_focus_prune(payload, dropped, filled, board_cleaned, board_fixed)
 
 
+def _check_turnover_wording(payload: Dict[str, Any], read: Any) -> None:
+    """2026-12-22 审计 P1-3：成交额方向词必须与量差同号。
+
+    只当哨兵：breadth.turnover_change 为正（放量）时正文出现「缩量」，或为负时
+    出现「放量」，记一条 WARNING 供复盘，不改正文（措辞由提示词约束）。
+    """
+    if not isinstance(read, dict):
+        return
+    try:
+        breadth = (build_model_input(payload).get("breadth") or {})
+        sub_text = str(breadth.get("turnover_change") or "")
+    except Exception:  # noqa: BLE001 - 取不到量差就不检查
+        return
+    hit = re.search(r"([+-]?\d[\d,]*)\s*亿", sub_text)
+    if not hit:
+        return
+    try:
+        change = float(hit.group(1).replace(",", ""))
+    except ValueError:
+        return
+    wrong = "缩量" if change > 0 else ("放量" if change < 0 else None)
+    if not wrong:
+        return
+    texts: List[str] = []
+
+    def walk(node: Any) -> None:
+        if isinstance(node, str):
+            texts.append(node)
+        elif isinstance(node, dict):
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    walk(read)
+    for text in texts:
+        if wrong in text:
+            print(
+                f"turnover: 成交额较前日 {change:+.0f}亿，正文却写「{wrong}」：{text[:80]}",
+                file=sys.stderr,
+            )
+
+
 def _check_focus_contract(read: Any) -> None:
     """明日关注的硬合同：signal 必须带「若」触发条件，活跃档不得整档缺失。
 
@@ -2910,6 +2954,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
     炸板率只用 breadth.zhaban_rate_pct（= 炸板 ÷ (涨停 + 炸板)）与 change_vs_prev.zhaban_rate_pt，
     原样照抄，不得自己另算，也不得引用第三方复盘里的炸板率。
     成交额变化一律照抄 breadth.turnover_change（如「较前日 -48亿」，四舍五入到亿），不得自己相减、不得截断成 -47 亿；写成交额就写「1.35 万亿（-48 亿）」，与页头同一写法。
+    成交额方向词只能用符号定（2026-12-22 审计 P1-3）：breadth.turnover_change 为正只能写「放量」、为负只能写「缩量」、为 0 写「持平」；不得凭涨跌家数、涨停数或「资金退潮」的感觉写方向词，盘面总结、重点信号、昨日回检三段同此规则。反例：12-22 成交额 1.43 万亿、较前日 +741 亿（放量），昨日回检却写「缩量分化」。
     「涨跌比从昨日 94.4% 骤降至 18.7%」这种只报两个数、不报差值的写法**不算**交代幅度：
     参照词有了，幅度还是没有，读者要自己减。必须写出「较前一日下降 75.7 个百分点」。
     盘面总结第一句写到涨跌比就要带差值，不许留到「重点信号」里再补。
@@ -9543,6 +9588,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _prune_focus_signal_names(payload, summary)
     _check_focus_contract(summary)
     _sanitize_focus_notes(payload, summary)
+    _check_turnover_wording(payload, summary)
     _check_repeat_reasons(_payload_date(payload), summary)
     # 外溢票已移出原题材、信号补回的成员也已入池，此时再计「涨停（池未收录）」，
     # 只加到该股仍所属的题材家数上。
