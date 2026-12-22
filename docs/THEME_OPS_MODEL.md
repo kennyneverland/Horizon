@@ -1151,3 +1151,24 @@ CI 网络下压测访客账号（连续跑几天看成功率、是否被限）�
 
 - 按 `ths_block_catalog` 390 个官方概念逐一对 `stock_concepts` 反查，补入 143 个缺失概念，成员表共 471 块；官方概念覆盖 387/390。
 - 剩余 3 个为沪股通、融资融券、深股通，个股概念页无记录，按非题材概念留空，不硬造成员。
+
+## 2026-12-22 补记：#17 第一层提前落地与 Financial-API 配置
+
+### 涨停池主源切换（已完成，12-23 起生效）
+
+- 决定：12-22 晚报审计 P1-6 出现同题材「0 家 vs 1 家」口径冲突；用户裁定提前执行 #17 第一层，涨停池统一为同花顺 Financial-API 口径，东财留兜底。
+- 实现（提交 `f2293af`）：新增 `src/processing/ths_finance.py`；`scripts/post_market.py` 先取同花顺 `GET /api/a-share/special-data/limit-up-pool`，成功且非空则作为 `zt_pool` 主源，失败/空集回退东财 `eastmoney.pool("ZT")`；`zt_pool.save()` 写 `source=ths_finance`。
+- 对照日志：每日两源各取一次，写 `data/zt_pool_compare/<date>.json`（`primary_count`、`fallback_count`、`intersection_count`、`only_primary`、`only_fallback`、`fallback_used`），已纳入 post-market workflow 的每日提交路径。
+- 12-22 实测：同花顺 36 只 / 东财 32 只 / 交集 31 只；同花顺多 000010 *ST美丽、002501 *ST利源、002547 *ST春兴、300068 ST南都、600530 ST交昂；东财多 603360 百傲化学。当日 `data/zt_pool/2026-12-22.json` 已按同花顺重写；已发页面不回改。
+
+### Financial-API 配置（12-22 确认）
+
+- 接口：`https://fuyao.aicubes.cn`；涨停池 `GET /api/a-share/special-data/limit-up-pool`；鉴权请求头 `X-api-key`；参数 `date_ms`（Asia/Shanghai 零点毫秒）、`page`、`size`（最大 200）、`sort_field=continue_day_cnt`、`sort_dir=desc`，按 `pagination.pages` 翻完。
+- Key：环境变量名 `HITHINK_FINANCE_API_KEY`。本机用户环境变量已配置；GitHub 仓库 Repository secrets 已配置同名 Secret（用户 12-22 添加并截图确认，位置与名称正确）。`.github/workflows/post-market.yml` 的 Build 步骤已接 `secrets.HITHINK_FINANCE_API_KEY`；Key 不入库、不进日志。
+- 失败处理：同花顺请求失败/空集自动回退东财并在 `payload.errors` 留痕；不因单一源失败阻断晚报。
+
+### 验收与遗留
+
+- 已验收：12-22 单日两源对照落盘；本地与 GitHub Actions 配置路径已核对；`tests/test_zt_pool.py`、`tests/test_post_market.py`、`tests/test_workflow_contract.py` 通过。
+- 待验收：连续 ≥5 个交易日对照日志；12-23 晚报 P1-6 同题材家数是否统一；盘面卡 KPI 仍为东财口径，若出现池与卡面不一致再定是否同步切换。
+- 后续层：第二层行情/财务影子比对 5～10 个交易日后再切；第三层人气榜/行业分类只作兜底不混用；F10 与 lianban 题材/复盘页保留共存。
