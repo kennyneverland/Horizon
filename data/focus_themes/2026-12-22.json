@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "date": "2026-12-22",
+  "buckets": {
+    "主线": [
+      {
+        "theme": "机器人概念",
+        "role": "",
+        "stocks": [
+          "模塑科技",
+          "昆船智能",
+          "雷赛智能"
+        ]
+      }
+    ],
+    "潜伏": [
+      {
+        "theme": "消费电子",
+        "role": "",
+        "stocks": [
+          "绿联科技"
+        ]
+      }
+    ]
+  },
+  "cited_news": [],
+  "counts": {
+    "themes": 2,
+    "stocks": 4,
+    "cited_news": 0
+  }
+}
