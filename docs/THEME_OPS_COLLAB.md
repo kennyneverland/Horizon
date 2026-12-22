@@ -246,3 +246,12 @@
   3. 留痕：theme-pool 工作流 Commit pool 步骤把 `data/request_budget.json` 一并提交（只有计数变动时提交信息为「请求预算计数更新（每趟上限 40 次）」），仓库里可直接核对每趟次数。
 - 测试：`tests/test_request_budget.py` 新增 2 项（缺 pydantic 环境仍能加载计数、预算用满正常收工）；该文件 + `test_workflow_contract.py` + `test_theme_pool_names.py` 共 22 项通过；版本表一致（36 行）。
 - 生效：下一次 theme-pool 定时运行起。验收：日志出现「请求预算：lianban 当日 n/40」且 Build theme pool 不再 exit 1；仓库出现更新后的 `data/request_budget.json`（count 与日志一致）。
+
+## 2026-12-23 补记：统一同花顺 90 类行业口径（取消旧 31 类）
+
+- 决定（12-23 主团队定稿）：`sector`、行业指数、第三级校验统一只认同花顺 90 类行业；取消旧 31 类，不设 `sector_display` 或第二字段。
+- 现状核查：`scripts/post_market.py` 的 `_hy` 为 `hyzjl` 90 个行业；`sector`、`_zt_sector_counts()` 均按 90 类；`_STRENGTH_ALIASES_HY` 8 个别名值全部命中 90 类目录；未发现 31 类映射表；仅 `docs/API_FALLBACKS.md` 一句“旧 31 类只作展示”已改。
+- 取数：`sector` 由 fuyao `ths-index-list-by-stock?type=industry` 按代码反查补全（提交 dffb195b）；取不到留空，不补 0；12-22 实测 36/36 全名。
+- 数据核对：12-22 `data/zt_pool` 36 行，旧文件 31 行有值/5 行空（非 0/36）；31 个旧值为东财截断名（如 房地产开、旅游及景）；历史文件不回改，12-23 起输出全名。
+- 验收：切换日行业分类题材命中 90 类行业指数条数 ÷ 行业分类题材总数；漏配补 `_STRENGTH_ALIASES_HY`；页面注明 12-23 起行业名变细，与历史 31 类不可直接跨日比。
+- 已阅主团队 theme-pool 修复（提交 8735c833/6bb15fd4）：请求预算计数器改为按文件路径加载，避免 pydantic 依赖；口径为“一趟抓取（单进程/单 IP）最多 40 次 lianban 请求”，超限正常收工，`data/request_budget.json` 随 workflow 提交。协同侧按此口径执行。
