@@ -213,3 +213,11 @@
 - **12-21 每日请求预算计数器落地（12-22 排期）**：新增 `request_budget`，按来源按日计数写 `data/request_budget.json`；`build_theme_pool.fetch()` 对 lianban 每次请求前 `consume("lianban", 40)`，超 40 页抛 `BudgetExceeded` 即停。新增 3 条测试通过。
 
 - **12-21 概念成员表补全**：按官方 390 个同花顺概念，用 `stock_concepts` 反查补入 143 个，成员表 471 块，覆盖 387/390；剩沪股通、融资融券、深股通 3 个无个股概念页记录。
+
+## 2026-12-22 补记：#17 第一层提前落地（涨停池切同花顺 Financial-API）
+
+- 触发：12-22 晚报审计 P1-6「数字经济涨停家数 0 家 vs 1 家」口径冲突；用户裁定先统一涨停池口径，#17 第一层由 12-28 提前到 12-22 执行。
+- 改动（提交 `f2293af`）：新增 `src/processing/ths_finance.py`，`scripts/post_market.py` 的涨停池改为同花顺 `GET /api/a-share/special-data/limit-up-pool` 主源，东财 `zt_pool` 留兜底；同花顺失败或空集才回退东财。两源每日都取一次，差异写 `data/zt_pool_compare/<date>.json`，供连续 ≥5 个交易日对照。
+- Financial-API 配置：接口地址 `https://fuyao.aicubes.cn`，请求头 `X-api-key`；Key 环境变量名 `HITHINK_FINANCE_API_KEY`。本机用户环境变量已配置；GitHub 仓库 Secrets 已由用户添加同名 `HITHINK_FINANCE_API_KEY`（位置：Repository secrets，名称核对正确）；`.github/workflows/post-market.yml` 的 Build 步骤已接线并传入该 Secret，同时把 `data/zt_pool_compare` 纳入每日提交。Key 不入库、不进日志。
+- 12-22 实测（口径：当日收盘涨停池，同花顺 Financial-API vs 东财 `zt_pool`）：同花顺 **36 只**、东财 **32 只**、交集 **31 只**；同花顺多 5 只（000010 *ST美丽、002501 *ST利源、002547 *ST春兴、300068 ST南都、600530 ST交昂），东财多 1 只（603360 百傲化学）。当日 `data/zt_pool/2026-12-22.json` 已按同花顺重写，已发 12-22 晚报不回改，12-23 起生效。
+- 待验收/遗留：① 连续 ≥5 个交易日对照日志；② 12-23 晚报核验 P1-6 同题材涨停家数是否已统一；③ 盘面卡六个数字仍走东财 KPI，本次只切 `zt_pool`，若出现「池 36 / 卡面 32」需再定是否同步切 KPI；④ 第二层行情/财务影子比对与第三层人气榜/行业分类兜底仍按 #17 原排期推进。
