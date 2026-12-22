@@ -1,18 +1,60 @@
 {
- "updated": "2026-12-21T21:00:18",
- "snapshot_built": "12-18",
+ "updated": "2026-12-22T19:12:41",
+ "snapshot_built": "12-21",
  "unmapped": [
   "事件驱动",
+  "人工智能",
+  "军工",
   "未归类",
-  "海南"
+  "汽车类"
  ],
  "rows": [
   {
    "line": "事件驱动",
-   "hot_days": 12,
+   "hot_days": 11,
    "fingerprint": "none",
    "strong": [],
    "weak": []
+  },
+  {
+   "line": "人工智能",
+   "hot_days": 1,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": []
+  },
+  {
+   "line": "军工",
+   "hot_days": 1,
+   "fingerprint": "pool:军工",
+   "strong": [
+    {
+     "theme": "军工",
+     "conf": 1.0,
+     "rule": "name",
+     "tier": 4
+    },
+    {
+     "theme": "军工电子",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
+    },
+    {
+     "theme": "国防军工",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
+    }
+   ],
+   "weak": [
+    {
+     "theme": "商业航天",
+     "conf": 0.304,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
   },
   {
    "line": "未归类",
@@ -22,17 +64,10 @@
    "weak": []
   },
   {
-   "line": "海南",
-   "hot_days": 1,
+   "line": "汽车类",
+   "hot_days": 2,
    "fingerprint": "none",
-   "strong": [
-    {
-     "theme": "海南自贸",
-     "conf": 0.9,
-     "rule": "contains",
-     "tier": 2
-    }
-   ],
+   "strong": [],
    "weak": []
   }
  ]
