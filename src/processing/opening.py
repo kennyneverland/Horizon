@@ -828,6 +828,13 @@ async def fetch_opening(
     if today and store:
         save_snapshot(date, today, store, concepts=concepts_doc)
 
+    # 审计 12-22 第 3 条：日志要能直接读出开盘块何时读、何时落盘（落盘时刻已有
+    # 工作流里的 Copied ZH summary to GitHub Pages 一行），验收不再靠推算。
+    logger.warning(
+        "Opening block read at %s (Beijing)",
+        datetime.now(CST).strftime("%H:%M:%S"),
+    )
+
     result = {
         "concepts": concepts_doc,
         "boards": boards[:TOP_BOARDS],
