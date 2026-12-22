@@ -9406,14 +9406,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Exception as exc:  # noqa: BLE001
             snaps = {}
             payload["errors"].append(f"ths snapshot: {exc}")
+        try:
+            industries = ths_finance.fetch_industries([r.get("c") for r in zt_ths_rows])
+        except Exception as exc:  # noqa: BLE001
+            industries = {}
+            payload["errors"].append(f"ths industries: {exc}")
         for r in zt_ths_rows:
             code = str(r.get("c") or "")
             snap = snaps.get(code) or {}
             em = em_by_code.get(code) or {}
             if snap.get("turnover") not in (None, ""):
                 r["amount"] = snap.get("turnover")
-            if r.get("sector") in (None, "") and em.get("hybk") not in (None, ""):
-                r["sector"] = em.get("hybk")
+            sector = industries.get(code)
+            if sector:
+                r["sector"] = sector
             if r.get("turnover") in (None, "") and em.get("hs") not in (None, ""):
                 r["turnover"] = em.get("hs")
             if r.get("float_mv") in (None, "") and em.get("ltsz") not in (None, ""):

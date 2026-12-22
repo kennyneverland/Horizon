@@ -2,7 +2,7 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 482,154 | `59494e22` |
+| `scripts/post_market.py` | 482,370 | `0f4595a6` |
 | `scripts/post_market_page.py` | 112,602 | `b8bcf713` |
 | `scripts/lianban_extra.py` | 104,101 | `e74d489e` |
 | `scripts/renqi.py` | 15,760 | `e923fd14` |

@@ -23,6 +23,7 @@ API_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-up-pool"
 BREAK_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-break-pool"
 DOWN_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-down-pool"
 SNAPSHOT_URL = "https://fuyao.aicubes.cn/api/a-share/prices/snapshot"
+INDUSTRY_URL = "https://fuyao.aicubes.cn/api/a-share-index/constituents/ths-index-list-by-stock"
 KEY_ENV = "HITHINK_FINANCE_API_KEY"
 TIMEOUT = 20.0
 PAGE_SIZE = 200
@@ -165,6 +166,28 @@ def fetch_snapshot(codes: List[str]) -> Dict[str, Dict[str, Any]]:
         for item in data.get("item") or []:
             if isinstance(item, dict) and item.get("ticker"):
                 out[str(item["ticker"])] = item
+    return out
+
+
+def fetch_industries(codes: List[str]) -> Dict[str, str]:
+    """按股票代码取同花顺 90 类行业（现行一级），返回 {6位代码: 行业名}。"""
+    uniq = [c for c in dict.fromkeys(str(x or "").strip() for x in codes) if c]
+    if not uniq:
+        return {}
+    key = _api_key()
+    out: Dict[str, str] = {}
+    for i in range(0, len(uniq), 100):
+        chunk = uniq[i:i + 100]
+        query = urllib.parse.urlencode({"thscode": ",".join(_thscode(c) for c in chunk), "type": "industry"})
+        data = _get_json(f"{INDUSTRY_URL}?{query}", key)
+        for item in data.get("item") or []:
+            if not isinstance(item, dict):
+                continue
+            code = str(item.get("thscode") or "").split(".", 1)[0]
+            names = [str(x.get("name") or "").strip() for x in (item.get("index_list") or []) if isinstance(x, dict)]
+            names = [n for n in names if n]
+            if code and names:
+                out[code] = names[0]
     return out
 
 
