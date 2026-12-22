@@ -2173,8 +2173,8 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
             faded_rows.append(
                 "<li class='line faded'>"
                 f"<div class='line-h'><b>{_esc(l['line'])}</b>"
-                "<span class='tag mute'>今日 0 家 · 断档</span></div>"
-                f"<div class='line-n'>昨日 {l['prev']} 家 → 今日 <b>0</b> 家"
+                "<span class='tag mute'>今日 0 家（第三方信源口径）· 断档</span></div>"
+                f"<div class='line-n'>昨日 {l['prev']} 家 → 今日 <b>0</b> 家（第三方信源口径）"
                 f"{' · 显著降温' if l['prev'] >= 5 else ''} · "
                 f"当日涨停数<span class='down'>{l['delta1']:+d}</span> · "
                 f"较过去3天日均涨停数<span class='{_pct_class(str(l['delta3']))}'>{l['delta3']:+d}</span> · "

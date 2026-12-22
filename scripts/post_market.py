@@ -8278,7 +8278,7 @@ def _matrix_lines(payload: Dict[str, Any]) -> List[str]:
         if today == 0:
             # 昨日有、今日归零：单独归到「今日 0 涨停」，不混进主线表。
             faded.append(
-                f"- **{row['line']}** 昨日 {prev} 家 → 今日 0 家"
+                f"- **{row['line']}** 昨日 {prev} 家 → 今日 0 家（第三方信源口径）"
                 f"{' · 显著降温' if prev >= 5 else ''}"
                 f"（当日涨停数{row['delta1']:+d} · 今日断档）"
             )
