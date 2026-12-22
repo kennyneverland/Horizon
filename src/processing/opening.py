@@ -905,8 +905,7 @@ def render_block(data: Optional[Dict[str, Any]], labels: Optional[Dict[str, str]
         text += f"（其中竞价段 {today['auction']} 只）"
     if prev_sealed is not None:
         d = _delta(sealed, prev_sealed)
-        mark = "（回填）" if prev.get("backfilled") else ""
-        text += f"，上一交易日同期 {prev_sealed} 只{mark}" + (f"，{d}" if d else "")
+        text += f"，上一交易日同期 {prev_sealed} 只" + (f"，{d}" if d else "")
     lines.append(text)
     # 三段各占一段。Markdown 里没有空行就是同一段的软换行，封板、炸板、连板
     # 会糊成一整句（「…，+5 炸板 7 只…」），读的人分不清哪个数属于哪件事。
@@ -919,9 +918,17 @@ def render_block(data: Optional[Dict[str, Any]], labels: Optional[Dict[str, str]
         text = f"**炸板** {broken} 只"
         if prev_broken is not None:
             d = _delta(broken, prev_broken)
-            mark = "（回填）" if prev.get("backfilled") else ""
-            text += f"，上一交易日同期 {prev_broken} 只{mark}" + (f"，{d}" if d else "")
+            text += f"，上一交易日同期 {prev_broken} 只" + (f"，{d}" if d else "")
         lines.append(text)
+        lines.append("")
+
+    if prev.get("backfilled") and (
+        prev_sealed is not None or prev.get("broken_open") is not None
+    ):
+        lines.append(
+            "注：上一交易日为同花顺按日期补录口径（含当日封板后又开板的个股），"
+            "与当日 09:45 实时快照略有差异。"
+        )
         lines.append("")
 
     heights = today.get("heights") or {}

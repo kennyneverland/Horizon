@@ -804,6 +804,22 @@ class DailySummarizer:
         groups = []
         global_index = 1
         for profile_id, profile_items in ordered_groups:
+            # 同一板块内两条改写后的标题完全相同，就是同一事件被两个源各收了一次：
+            # 只留先到的一条（已按评分排好），避免同一发布占两条。
+            _kept: List[ContentItem] = []
+            _seen_titles: set = set()
+            for _it in profile_items:
+                _art = _it.processing.artifacts.get(language) if _it.processing else None
+                _tt = _attach_company_name(
+                    normalize_language(_art.title if _art else _it.title, language)
+                )
+                _key = re.sub(r"[\s\W_]+", "", str(_tt or "")).lower()
+                if _key and _key in _seen_titles:
+                    logger.info("digest: drop duplicate title in %s: %s", profile_id, _tt)
+                    continue
+                _seen_titles.add(_key)
+                _kept.append(_it)
+            profile_items = _kept
             view_items = []
             for index, item in enumerate(profile_items, start=1):
                 artifact = (
@@ -1208,7 +1224,7 @@ class DailySummarizer:
                 if t not in news_themes:
                     news_themes.append(t)
             news_lines.append(
-                f"[{i}] {title}（评分 {score}｜题材：{'、'.join(themes) or '—'}）：{str(summary)[:70]}"
+                f"《{title}》（题材：{'、'.join(themes) or '—'}）：{str(summary)[:70]}"
             )
         news_txt = "\n".join(news_lines) or "—"
 

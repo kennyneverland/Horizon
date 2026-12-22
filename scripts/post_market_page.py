@@ -1921,7 +1921,15 @@ def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
                 name = str(s.get("name") or "").strip()
                 if not name:
                     continue
-                if bucket != "潜伏" and allowed is not None and _loose(name) not in allowed:
+                # 补涨票按定义当日不在涨停池，不在 members 里；不能按成员表剔掉，
+                # 否则只有补涨票的题材整行消失，早报「承接」集合就漏掉它。
+                role = str(s.get("role") or "").strip()
+                if (
+                    bucket != "潜伏"
+                    and role != "补涨"
+                    and allowed is not None
+                    and _loose(name) not in allowed
+                ):
                     continue
                 stocks.append(
                     {
@@ -1929,7 +1937,7 @@ def _next_day_block(payload: Dict[str, Any], read: Any) -> str:
                         "tag": str(s.get("tag") or "").strip(),
                         # 主线内部的主攻／补涨要传到早报：补涨票是次日热点
                         # 候选，早报的开盘验证要盯它有没有启动。
-                        "role": str(s.get("role") or "").strip(),
+                        "role": role,
                         "pos": dict((payload.get("focus_pos") or {}).get(name) or {}),
                     }
                 )

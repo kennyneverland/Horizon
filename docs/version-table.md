@@ -3,7 +3,7 @@
 | 文件 | 字节 | blob sha |
 |---|---|---|
 | `scripts/post_market.py` | 469,553 | `559784e9` |
-| `scripts/post_market_page.py` | 112,566 | `104f783d` |
+| `scripts/post_market_page.py` | 112,927 | `7f32d7ee` |
 | `scripts/lianban_extra.py` | 104,101 | `e74d489e` |
 | `scripts/renqi.py` | 15,760 | `e923fd14` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
@@ -11,11 +11,11 @@
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
-| `src/ai/summarizer.py` | 100,429 | `39067950` |
+| `src/ai/summarizer.py` | 101,324 | `2b17287f` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 62,629 | `ca291014` |
 | `src/processing/asia_open.py` | 20,795 | `03b600d2` |
-| `src/processing/opening.py` | 39,933 | `c2a36429` |
+| `src/processing/opening.py` | 40,133 | `6db01b7c` |
 | `src/processing/overnight.py` | 12,341 | `2c20ed5b` |
 | `src/processing/session.py` | 3,810 | `e79970aa` |
 | `src/processing/premarket.py` | 12,541 | `4e65d207` |
