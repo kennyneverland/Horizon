@@ -11,7 +11,7 @@ from __future__ import annotations
 import scripts.post_market as pm
 
 
-def test_overflow_moves_to_own_sector(monkeypatch):
+def test_overflow_moves_to_own_sector(monkeypatch, tmp_path):
     monkeypatch.setattr(pm, "_name_code_map", lambda payload: {"贝因美": "002570"})
     payload = {"concepts": {"002570": {"concepts": [{"name": "乳业"}]}}}
     read = {
@@ -32,10 +32,11 @@ def test_overflow_moves_to_own_sector(monkeypatch):
             ]
         }
     }
+    monkeypatch.setattr(pm, "_OVERFLOW_LOG_PATH", tmp_path / "ov.jsonl")
     pm._mark_theme_overflow(payload, read)
     assert read["focus"]["活跃"] == []
     rows = read["focus"]["外溢"]
-    assert [x["theme"] for x in rows] == ["食品加工"]
+    assert [x["theme"] for x in rows] == ["乳业"]
     st = rows[0]["stocks"][0]
     assert st["role"] == ""
     assert st["overflow_from"] == "酿酒"

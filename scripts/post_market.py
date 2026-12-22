@@ -1461,6 +1461,25 @@ def _assert_no_overflow_overlap(
         raise RuntimeError(f"外溢表与主线票池重复：{left}")
 
 
+_OVERFLOW_LOG_PATH = Path(__file__).resolve().parents[1] / "data" / "theme_gate_overflow.jsonl"
+
+
+def _append_overflow_log(hits: List[Dict[str, Any]]) -> None:
+    """把每次「概念外溢」命中追加进 JSONL：票、模型题材名、归属题材、强概念名单。
+
+    写不进去不影响出报，只报一条 WARNING。
+    """
+    if not hits:
+        return
+    try:
+        _OVERFLOW_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with _OVERFLOW_LOG_PATH.open("a", encoding="utf-8") as fh:
+            for row in hits:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError as exc:
+        print(f"theme gate: 外溢日志写入失败：{exc}", file=sys.stderr)
+
+
 def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
     """给每只推荐票标一下题材归属有没有证据。
 
@@ -1470,12 +1489,15 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
 
     2026-12-15 起，外溢票不再留在原题材的「主攻」位，统一移到独立的
     「概念外溢（不作推荐依据）」分区；它仍然保留，只是不再借用原题材当推荐理由。
+    2026-12-22 起，外溢票的归属题材取该股同花顺强概念第一条（无覆盖时退回板块），
+    同一只票只占一行；每次命中写入 data/theme_gate_overflow.jsonl。
     """
     concepts = payload.get("concepts") or {}
     codes = _name_code_map(payload)
     focus = (read or {}).get("focus") or {}
     overflow = focus.setdefault("外溢", [])
     flagged = []
+    candidates: List[Any] = []
     for bucket in ("主线", "活跃", "潜伏"):
         rows = focus.get(bucket) or []
         kept_rows = []
@@ -1508,32 +1530,76 @@ def _mark_theme_overflow(payload: Dict[str, Any], read: Any) -> None:
                 st["overflow_from"] = theme
                 st["role"] = ""
                 flagged.append(f"{name}→{theme}")
-                sector = str(st.get("sector") or "").strip() or str(
-                    hit.get("sector") or ""
-                ).strip()
-                target_theme = sector or theme or "未归类"
-                target = next(
-                    (
-                        x
-                        for x in overflow
-                        if str(x.get("theme") or "").strip() == target_theme
-                    ),
-                    None,
-                )
-                if target is None:
-                    target = {"theme": target_theme, "signal": "", "stocks": []}
-                    overflow.append(target)
-                already = {
-                    str(x.get("name") or "").replace(" ", "")
-                    for x in target.get("stocks") or []
-                    if isinstance(x, dict)
-                }
-                if name not in already:
-                    target.setdefault("stocks", []).append(st)
+                candidates.append((st, name, hit, theme, bucket))
             if kept:
                 item["stocks"] = kept
                 kept_rows.append(item)
         focus[bucket] = kept_rows
+
+    # 模型自己写进「外溢」的条目也按同一口径归位：原题材名留作「外溢自」。
+    for item in overflow:
+        if not isinstance(item, dict):
+            continue
+        item_theme = str(item.get("theme") or "").strip()
+        for st in item.get("stocks") or []:
+            if not isinstance(st, dict):
+                continue
+            name = str(st.get("name") or "").replace(" ", "")
+            hit = concepts.get(codes.get(name) or "") or {}
+            if not str(st.get("overflow_from") or "").strip():
+                st["overflow_from"] = item_theme
+            if not str(st.get("theme_flag") or "").strip():
+                st["theme_flag"] = "概念外溢（不作推荐依据）"
+            candidates.append((st, name, hit, item_theme, "外溢"))
+
+    # 2026-12-22 用户拍板：外溢票的归属题材改由数据决定——取该股同花顺强概念
+    # 的第一条（F10 顺序，排除弱概念）；同花顺无覆盖时退回板块，再退回模型原题材。
+    # 同一只票只占外溢表一行，跨题材重复的按票合并（P2-1 红太阳）。
+    # 每次命中记一条 JSONL，供题材词表桥接复盘：模型写的题材名对不上同花顺
+    # 词表的地方，就是词表缺口。
+    overflow[:] = []
+    grouped: Dict[str, Dict[str, Any]] = {}
+    placed = set()
+    hits: List[Dict[str, Any]] = []
+    for st, name, hit, theme, bucket in candidates:
+        strong = [
+            str(c.get("name") or "")
+            for c in (hit.get("concepts") or [])
+            if c.get("name") and not _concept_is_weak(c.get("name") or "")
+        ]
+        sector = str(st.get("sector") or "").strip() or str(
+            hit.get("sector") or ""
+        ).strip()
+        if strong:
+            owner, owner_src = strong[0], "同花顺强概念"
+        elif sector:
+            owner, owner_src = sector, "板块"
+        else:
+            owner, owner_src = (theme or "未归类"), "模型题材"
+        hits.append(
+            {
+                "date": str(payload.get("date") or (read or {}).get("date") or ""),
+                "name": name,
+                "code": codes.get(name) or "",
+                "bucket": bucket,
+                "model_theme": theme,
+                "owner_theme": owner,
+                "owner_source": owner_src,
+                "strong_concepts": strong,
+                "sector": sector,
+            }
+        )
+        if name and name in placed:
+            continue
+        if name:
+            placed.add(name)
+        target = grouped.get(owner)
+        if target is None:
+            target = {"theme": owner, "signal": "", "stocks": []}
+            grouped[owner] = target
+            overflow.append(target)
+        target["stocks"].append(st)
+    _append_overflow_log(hits)
     focus["外溢"] = [x for x in overflow if x.get("stocks")]
     # 2026-12-18 审计 P1-6：进了主线/活跃/蓄势票池的票不再留在外溢表（海能达类）。
     # 12-19 复核整改：原断言在剔除之后才取交集，永远为空、形同虚设。改为两段式后置校验：
