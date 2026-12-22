@@ -8198,8 +8198,11 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
                 bits = []
                 if has5:
                     bits.append(f"3日 {_num(r.get('net_3d'))} · 5日 {_num(r.get('net_5d'))} · 10日 {_num(r.get('net_10d'))}")
-                if isinstance(r.get("tail_delta"), (int, float)):
-                    bits.append(f"尾盘Δ {_num(r.get('tail_delta'))}")
+                # 2026-12-22 审计 P2-2：尾盘Δ 缺值也要显式标「—」，不整项省略。
+                tail_val = r.get("tail_delta")
+                bits.append(
+                    f"尾盘Δ {_num(tail_val) if isinstance(tail_val, (int, float)) else '—'}"
+                )
                 if r.get("limit_up") is not None:
                     bits.append(f"涨停 {r['limit_up']}")
                 out.append("- " + " ".join(head) + ((" " + " · ".join(bits)) if bits else ""))

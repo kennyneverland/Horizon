@@ -153,7 +153,7 @@ def test_overnight_transmission_renders_external_to_a_share(pm, tmp_path):
     assert "今日亚太" not in html
     assert "A股主要指数分化（科创50 +0.80%、创业板指 -1.77%）" in html
     assert "涨停集中：机器人概念 1 家、芯片 1 家居前" in html
-    assert "从涨跌方向看，外盘普跌而A股指数分化，未形成全面同向传导" in html
+    assert "从涨跌方向看，美股普跌、亚太普跌，A股与美股未同向、A股与亚太未同向" in html
     assert "开盘封板" not in html
     assert page._overnight_transmission_html({}) == ""
 
@@ -164,7 +164,7 @@ def test_overnight_transmission_falls_back_to_evening_overseas(pm, tmp_path):
     html = page._overnight_transmission_html(payload)
     assert "道指 -1.01%" not in html
     assert "早报传导提示" not in html
-    assert "从涨跌方向看，外盘普跌而A股指数分化，未形成全面同向传导" in html
+    assert "从涨跌方向看，美股普跌、亚太普跌，A股与美股未同向、A股与亚太未同向" in html
 
 
 def test_morning_check_html_is_opening_close_only(pm, tmp_path):

@@ -1770,39 +1770,38 @@ def _overnight_transmission_html(payload: Dict[str, Any]) -> str:
         bits.append(f"收盘涨停 {limit_up} 家")
 
     # 只按涨跌方向给对照结论，不写「因为外盘跌所以 A 股……」。
-    us_nums = [x[2] for x in us_rows if x[2] is not None]
-    us_dir = ""
-    us_desc = ""
-    if us_nums:
-        up = sum(1 for n in us_nums if n > 0)
-        down = sum(1 for n in us_nums if n < 0)
-        if down == len(us_nums):
-            us_dir, us_desc = "down", "普跌"
-        elif up == len(us_nums):
-            us_dir, us_desc = "up", "普涨"
-        elif down > up:
-            us_dir, us_desc = "down", "多数下跌"
-        elif up > down:
-            us_dir, us_desc = "up", "多数上涨"
-        else:
-            us_dir, us_desc = "mixed", "涨跌互现"
-    if us_dir and a_dir:
-        if us_dir == "down":
-            if a_dir == "down":
-                verdict = f"外盘{us_desc}与A股回落同向"
-            elif a_dir == "up":
-                verdict = f"外盘{us_desc}而A股主要指数收涨，未同向传导"
-            else:
-                verdict = f"外盘{us_desc}而A股指数分化，未形成全面同向传导"
-        elif us_dir == "up":
-            if a_dir == "up":
-                verdict = f"外盘{us_desc}与A股走强同向"
-            elif a_dir == "down":
-                verdict = f"外盘{us_desc}而A股主要指数收跌，未同向传导"
-            else:
-                verdict = f"外盘{us_desc}而A股指数分化，未形成全面同向传导"
-        else:
-            verdict = "外盘涨跌互现，A股" + ("指数分化" if a_dir == "mixed" else "走出独立方向")
+    # 2026-12-22 审计 P1-5：「外盘多数上涨」把隔夜美股说成整个外盘，与同页
+    # 8 个指数 4 涨 4 跌对不上；改为分开说美股与今日亚太，各自按涨跌家数定性，
+    # 再分别给 A 股与两者的同向/未同向。
+    def _dir_of(rows: List[Tuple[str, str, Any]]) -> Tuple[str, str]:
+        nums = [x[2] for x in rows if x[2] is not None]
+        if not nums:
+            return "", ""
+        up = sum(1 for n in nums if n > 0)
+        down = sum(1 for n in nums if n < 0)
+        if down == len(nums):
+            return "down", "普跌"
+        if up == len(nums):
+            return "up", "收涨"
+        if up > down:
+            return "up", "多数收涨"
+        if down > up:
+            return "down", "多数收跌"
+        return "mixed", "涨跌互现"
+
+    us_dir, us_desc = _dir_of(us_rows)
+    ap_dir, ap_desc = _dir_of(_rows(_group("亚太").get("items")))
+    if (us_dir or ap_dir) and a_dir:
+        parts = []
+        if us_dir:
+            parts.append(f"美股{us_desc}")
+        if ap_dir:
+            parts.append(f"亚太{ap_desc}")
+        rel = []
+        for name, d in (("美股", us_dir), ("亚太", ap_dir)):
+            if d and d != "mixed":
+                rel.append(f"A股与{name}{'同向' if d == a_dir else '未同向'}")
+        verdict = "、".join(parts) + (("，" + "、".join(rel)) if rel else "")
         bits.append("从涨跌方向看，" + verdict)
 
     if not bits:
