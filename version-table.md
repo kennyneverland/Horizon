@@ -25,7 +25,7 @@
 | `src/processing/turnover.py` | 7,766 | `256108db` |
 | `src/processing/ths_quotes.py` | 7,339 | `bec0fc2d` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
-| `src/processing/digest_rules.py` | 27,723 | `e3ee1210` |
+| `src/processing/digest_rules.py` | 29,244 | `085c777a` |
 | `src/processing/focus_ledger.py` | 31,919 | `89f3dfbc` |
 | `src/processing/focus_history.py` | 24,196 | `0b3447df` |
 | `src/processing/price_stage.py` | 17,001 | `2bb30d14` |
