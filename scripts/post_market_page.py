@@ -1239,7 +1239,8 @@ def _renqi_html(payload: Dict[str, Any], seen: Optional[Dict[str, str]] = None) 
     )
 
 # 三张选股面板与人气榜会重复同一只票：2026-12-02 三个面板共 11 行里有 4 行重复，读者会当成四个不同的机会。
-# 去重不是删行：低优先级面板里保留该行，只把两个数字换成「另见 X」，否则一个面板会忽然少一只。
+# 2026-12-22 用户拍板：第三方信源选股参考三块不做去重，同票可在多块各列一次（数据照列）；
+# seen_pick 只给下方人气榜标「另见」用。
 PICK_PRIORITY = ["主线强攻", "放量上攻", "优选蓄势"]
 
 
@@ -2217,32 +2218,22 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
     for label in _pick_order(picks):
         block = picks.get(label) or {}
         body = []
-        dropped = 0
         for r in block.get("rows", []):
             # 面板的 sector 是连板网口径，索引的 themes 是同花顺口径；两个都印，
             # 因为它们经常不是同一个名字（厨房小家电 / 家用电器），读者要的是覆盖面。
             idx = (concepts.get(r.get("code") or "") or {}).get("themes") or []
             idx_themes = [t for t in idx[:2] if t != (r.get("sector") or "")]
-            if label == "主线强攻" and mainline_keys and not _on_mainline(r, idx_themes, mainline_keys):
-                dropped += 1
-                continue
+            # 2026-12-22 用户拍板：第三方信源选股参考三块不做筛选/剔除/去重，
+            # 主线强攻不再按「是否在当日主线」剔票，抓取到几行就呈现几行。
             sub = " · ".join(
                 x
                 for x in [r.get("code") or "", r.get("sector") or "", "/".join(idx_themes)]
                 if x
             )
             name_key = str(r.get("name") or "")
-            if name_key and name_key in seen_pick:
-                body.append(
-                    "<tr>"
-                    f"<td class='rk'>{_esc(str(len(body) + 1))}</td>"
-                    f"<td class='nm'><b>{_esc(r['name'])}</b>"
-                    f"<span class='sub'>{_esc(sub)}</span></td>"
-                    f"<td class='num' colspan='2'>另见「{_esc(seen_pick[name_key])}」</td>"
-                    "</tr>"
-                )
-                continue
-            if name_key:
+            # 三块之间不再用「另见」去重：同一只票可在多块各列一次。
+            # seen_pick 仍记下来，供下方人气榜标「另见」。
+            if name_key and name_key not in seen_pick:
                 seen_pick[name_key] = label
             body.append(
                 "<tr>"
@@ -2256,8 +2247,6 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
         # 副标题只留筛选口径：总只数和「免费可见前 5」都是数据源的取数边界，
         # 不是读者要判断的东西，去掉之后标题下面直接接这一档怎么筛的。
         why = block.get("why") or ""
-        if dropped:
-            why = (why + " " if why else "") + f"已剔除 {dropped} 只题材不在当日主线的票。"
         if not body:
             continue
         pick_blocks.append(

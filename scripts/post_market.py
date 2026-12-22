@@ -126,11 +126,8 @@ ZAOPAN_URL = f"{BASE}/zaopan.html"
 # top five for free. The map is data-p -> label as the page spells it.
 FILTER_PANES = {"0": "主线强攻", "1": "优选蓄势", "3": "放量上攻"}
 
-# 优选蓄势是潜伏池，装的是「位置与结构就绪、今天还没有资金证据」的票。
-# 60 日涨幅已经超过这个数的，属于「涨过一段」，不是蓄势；留在池子里会让
-# 早报的潜伏候选变成追高名单。补涨档另有一个 PULLBACK_GAIN60，两者口径
-# 相同但用途不同，各留各的常量，免得改一个动到另一个。
-PREFILTER_GAIN60_MAX = 30.0
+# 2026-12-22：优选蓄势面板不再按 60 日涨幅预筛（第三方三块不做筛选/剔除/去重）。
+# 自有「明日关注·蓄势」档的 60 日涨幅上限规则不受影响。
 # 2026-12-17 晚用户改判：撤销「距 60 日高点 ≤ -5%」位置门槛。
 # 该条件会误杀前期长时间大跌后开始爬升、60 日高点远低于年内高点的票；
 # 蓄势只保留 60 日涨幅上限，位置仅展示不筛选。12-25 复盘回验时一并回看。
@@ -226,22 +223,9 @@ def parse_filter(page: str) -> Dict[str, Dict[str, Any]]:
                     "vol_ud": cells[9] if len(cells) > 9 else "",
                 }
             )
-        if label == "优选蓄势":
-            kept = []
-            dropped_gain = []
-            for row in rows:
-                value = _pct_value(row.get("gain60"))
-                if value is not None and value > PREFILTER_GAIN60_MAX:
-                    dropped_gain.append(f"{row['name']} {row['gain60']}")
-                    continue
-                kept.append(row)
-            if dropped_gain:
-                print(
-                    f"filter: 优选蓄势剔除 60 日涨幅 > {PREFILTER_GAIN60_MAX:.0f}% 的 "
-                    f"{len(dropped_gain)} 只：" + "、".join(dropped_gain),
-                    file=sys.stderr,
-                )
-            rows = kept
+        # 2026-12-22 用户拍板：第三方信源选股参考三块（主线强攻、优选蓄势、放量上攻）
+        # 不做任何筛选、剔除、去重，抓取到几行就完整呈现几行；原来按 60 日涨幅
+        # 预筛优选蓄势的逻辑已取消。自有「明日关注」的筛选规则不受影响。
 
         # The page states how many names the template picked; the free view
         # shows five. Keeping the total keeps the page from implying five is all.
