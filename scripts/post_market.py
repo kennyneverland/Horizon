@@ -2469,6 +2469,22 @@ def _theme_tokens(text: Any) -> List[str]:
     return [t for t in re.split(r"[^\w\u4e00-\u9fff]+", str(text or "")) if len(t) >= 2]
 
 
+def _zhaban_rate_pct(limit_up: Any, zhaban: Any) -> Optional[float]:
+    """炸板率 = 炸板 ÷ (涨停 + 炸板)，保留一位小数。
+
+    2026-12-22 审计 P1-1：全页只认这一个口径（卡面分项数算出来的），
+    第三方小字里自报的炸板率不再喂给模型。
+    """
+    try:
+        lu, zb = float(limit_up), float(zhaban)
+    except (TypeError, ValueError):
+        return None
+    total = lu + zb
+    if total <= 0:
+        return None
+    return round(zb / total * 100, 1)
+
+
 def _theme_match(theme: Any, labels: Any) -> bool:
     """题材名能不能对上这组标签（sector／themes／今日题材／原始概念）。
 
@@ -2891,6 +2907,8 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
     「涨跌比从 28.6% 升至 94.4%」有数值没参照词，两句合起来仍不合规。
     合格写法：「涨跌比 94.4%，较前一日 28.6% 回升 65.8 个百分点」、
     「成交额 1.42 万亿，较前一日减少 6.3%」。不许只写「略降」「小幅回升」这类无幅度的词。
+    炸板率只用 breadth.zhaban_rate_pct（= 炸板 ÷ (涨停 + 炸板)）与 change_vs_prev.zhaban_rate_pt，
+    原样照拄，不得自己另算，也不得引用第三方复盘里的炸板率。
     成交额变化一律照抄 breadth.turnover_change（如「较前日 -48亿」，四舍五入到亿），不得自己相减、不得截断成 -47 亿；写成交额就写「1.35 万亿（-48 亿）」，与页头同一写法。
     「涨跌比从昨日 94.4% 骤降至 18.7%」这种只报两个数、不报差值的写法**不算**交代幅度：
     参照词有了，幅度还是没有，读者要自己减。必须写出「较前一日下降 75.7 个百分点」。
@@ -4499,9 +4517,26 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
         hit = re.search(r"较前值\s*([+-]?[\d.]+)", sub(label))
         return float(hit.group(1)) if hit else None
 
+    # 2026-12-22 审计 P1-1：炸板率只认一个口径——炸板 ÷ (涨停 + 炸板)，用卡面
+    # 两个分项数算。第三方小字自报的「炸板率 x%（昨 y%）」与它的分项数对不上
+    # （12-22 自报 47.5%，分项算出 46.7%），只拿来打日志，不再喂给模型。
     zb_sub = sub("炸板")
-    zb_rate = re.search(r"率\s*([\d.]+)%", zb_sub)
-    zb_prev = re.search(r"昨\s*([\d.]+)%", zb_sub)
+    zb_today = _zhaban_rate_pct(kpi.get("limit_up"), kpi.get("zhaban"))
+    zb_prev = None
+    _d_lu, _d_zb = delta("涨停"), delta("炸板")
+    if zb_today is not None and _d_lu is not None and _d_zb is not None:
+        zb_prev = _zhaban_rate_pct(
+            float(kpi.get("limit_up")) - _d_lu, float(kpi.get("zhaban")) - _d_zb
+        )
+    _zb_text = re.search(r"率\s*([\d.]+)%", zb_sub)
+    if _zb_text and zb_today is not None:
+        _text_rate = float(_zb_text.group(1))
+        if abs(_text_rate - zb_today) >= 0.05:
+            print(
+                f"zhaban: 第三方自报炸板率 {_text_rate}% 与分项计算 {zb_today}% 不一致，"
+                "采用分项计算值",
+                file=sys.stderr,
+            )
     breadth_sub = sub("上涨/下跌")
     up_ratio = re.search(r"红盘\s*([\d.]+)%", breadth_sub)
     trin = re.search(r"TRIN\s*([\d.]+)", breadth_sub)
@@ -4701,8 +4736,8 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
             "max_board": kpi.get("max_board"),
             "seal_rate_pct": kpi.get("seal_rate_pct"),
             "zhaban": kpi.get("zhaban"),
-            "zhaban_rate_pct": float(zb_rate.group(1)) if zb_rate else None,
-            "zhaban_rate_prev_pct": float(zb_prev.group(1)) if zb_prev else None,
+            "zhaban_rate_pct": zb_today,
+            "zhaban_rate_prev_pct": zb_prev,
             "adv": kpi.get("adv"),
             "dec": kpi.get("dec"),
             "up_ratio_pct": float(up_ratio.group(1)) if up_ratio else None,
@@ -4721,9 +4756,9 @@ def build_model_input(payload: Dict[str, Any]) -> Dict[str, Any]:
             "lianban": delta("连板"),
             "max_board": delta("最高板"),
             "seal_rate_pt": delta("封板率"),
-            "zhaban_rate_pt": round(
-                (float(zb_rate.group(1)) - float(zb_prev.group(1))), 1
-            ) if zb_rate and zb_prev else None,
+            "zhaban_rate_pt": round(zb_today - zb_prev, 1)
+            if zb_today is not None and zb_prev is not None
+            else None,
         },
         "relay": {
             "mean_pct": _num(yl.get("value")),

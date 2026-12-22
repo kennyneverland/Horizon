@@ -75,3 +75,4 @@ todo.txt
 # 一次性临时脚本（改文档或代码时用，不入库）
 t_*.py
 # 2026-12-07：改为入库。CI 上晚报靠它自举同义表，不入库就只剩显式表 3 条。
+data/theme_gate_overflow.jsonl
