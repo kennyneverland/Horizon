@@ -1,0 +1,44 @@
+{
+ "next_date": "2026-12-22",
+ "prev_date": "2026-12-21",
+ "market_total": 32,
+ "prev_market_total": 86,
+ "themes": 1,
+ "distribution": {
+  "amplified": 0,
+  "flat": 1,
+  "absent": 0
+ },
+ "warnings": [],
+ "rows": [
+  {
+   "theme": "无人机",
+   "tier": "-",
+   "source": "ths",
+   "concept": "无人机",
+   "pool_key": "无人机",
+   "board_members": 470,
+   "lianban_members": 140,
+   "ratio": 3.36,
+   "next_limit_up": 4,
+   "prev_limit_up": 12,
+   "delta": -8,
+   "next_codes": [
+    "002101",
+    "603677",
+    "603712",
+    "605118"
+   ],
+   "market_total": 32,
+   "in_concept_rate": 0.0085,
+   "market_share": 0.125,
+   "verdict": "flat",
+   "verdict_label": "次日未放大",
+   "in_main_reading": true,
+   "note": ""
+  }
+ ],
+ "analysis_date": "2026-12-21",
+ "source_analysis": "20261221",
+ "date": "2026-12-22"
+}

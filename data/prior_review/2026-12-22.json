@@ -1,0 +1,102 @@
+{
+  "checked_on": "2026-12-22",
+  "source_date": "2026-12-21",
+  "model": "qwen3.8-flash",
+  "status": "ok",
+  "reviews": [
+    {
+      "theme": "机器视觉",
+      "condition_status": "not_triggered",
+      "conclusion_status": "occurred",
+      "review": "维海德缩量下跌未放量上攻致条件未触发，板块跌2.07%，中性预期中的回落走势出现",
+      "source": "model"
+    }
+  ],
+  "rejected": [
+    {
+      "theme": "数字经济",
+      "reason": "数字不在输入中：129"
+    }
+  ],
+  "errors": [],
+  "input": {
+    "checked_on": "2026-12-22",
+    "source_date": "2026-12-21",
+    "items": [
+      {
+        "theme": "数字经济",
+        "bucket": "主线",
+        "signal": "海能达（3连板）若无法晋级四板，则需警惕板块退潮风险。",
+        "stocks": [
+          "三未信安",
+          "深信服",
+          "海能达"
+        ],
+        "stock_today": [
+          {
+            "name": "三未信安",
+            "pct": -1.65,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 127609.0,
+            "vol_ratio": 1.59
+          },
+          {
+            "name": "深信服",
+            "pct": 1.05,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 218794.0,
+            "vol_ratio": 1.28
+          },
+          {
+            "name": "海能达",
+            "pct": -3.81,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 480292.0,
+            "vol_ratio": 13.07
+          }
+        ],
+        "theme_today": {
+          "zt_count": 1,
+          "zt_names": [
+            "圣龙股份"
+          ],
+          "sector_pct": -2.17,
+          "net_yi": -129.26,
+          "in_mainline": false,
+          "code_why": "题材当日 1 家涨停（同花顺概念口径：圣龙股份）"
+        }
+      },
+      {
+        "theme": "机器视觉",
+        "bucket": "潜伏",
+        "signal": "维海德若机器人板块保持强势且其放量上攻，则启动；否则回落。",
+        "stocks": [
+          "维海德"
+        ],
+        "stock_today": [
+          {
+            "name": "维海德",
+            "pct": -2.88,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 9625.0,
+            "vol_ratio": 0.86
+          }
+        ],
+        "theme_today": {
+          "zt_count": 1,
+          "zt_names": [
+            "力鼎光电"
+          ],
+          "sector_pct": -2.07,
+          "net_yi": -54.96,
+          "in_mainline": false,
+          "code_why": "题材当日 1 家涨停（同花顺概念口径：力鼎光电）"
+        }
+      }
+    ]
+  }
+}
