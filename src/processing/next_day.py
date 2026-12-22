@@ -28,7 +28,7 @@ import logging
 import re
 import urllib.request
 from datetime import date as _date
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
@@ -1164,36 +1164,54 @@ def _watch_strength(item: Dict[str, Any]) -> Dict[str, Any]:
     net = item.get("net")
     score = 0
     reasons: List[str] = []
+    # 2026-12-22 审计 P0-3：逐因子记分落盘；缺数据记 None（不是 0 分）。
+    factors: Dict[str, Optional[int]] = {"limit_up": None, "lb": None, "pct": None, "net": None}
     if isinstance(lu, int):
         if lu >= 5:
+            factors["limit_up"] = 3
             score += 3
             reasons.append(f"涨停 {lu} 家")
         elif lu >= 3:
+            factors["limit_up"] = 2
             score += 2
             reasons.append(f"涨停 {lu} 家")
         elif lu >= 1:
+            factors["limit_up"] = 1
             score += 1
             reasons.append(f"涨停 {lu} 家")
-    if isinstance(lb, int) and lb >= 2:
-        score += 1
-        reasons.append(f"连板 {lb} 家")
+        else:
+            factors["limit_up"] = 0
+    if isinstance(lb, int):
+        factors["lb"] = 1 if lb >= 2 else 0
+        if lb >= 2:
+            score += 1
+            reasons.append(f"连板 {lb} 家")
     if isinstance(pct, (int, float)):
         if pct >= 3:
+            factors["pct"] = 2
             score += 2
             reasons.append(f"涨幅 {pct:+.2f}%")
         elif pct >= 1.5:
+            factors["pct"] = 1
             score += 1
             reasons.append(f"涨幅 {pct:+.2f}%")
         elif pct < 0:
+            factors["pct"] = -1
             score -= 1
             reasons.append(f"涨幅 {pct:+.2f}%")
+        else:
+            factors["pct"] = 0
     if isinstance(net, (int, float)):
         if net > 0:
+            factors["net"] = 1
             score += 1
             reasons.append(f"净流入 {net:+.2f} 亿")
         elif net < 0:
+            factors["net"] = -1
             score -= 1
             reasons.append(f"净流出 {net:+.2f} 亿")
+        else:
+            factors["net"] = 0
     if not isinstance(lu, int):
         grade = "中" if score >= 3 else "弱"
     elif score >= 5:
@@ -1202,7 +1220,7 @@ def _watch_strength(item: Dict[str, Any]) -> Dict[str, Any]:
         grade = "中"
     else:
         grade = "弱"
-    return {"score": score, "grade": grade, "reasons": reasons}
+    return {"score": score, "grade": grade, "reasons": reasons, "factors": factors}
 
 
 def _watch_sort_key(item: Dict[str, Any]):
@@ -1214,13 +1232,11 @@ def _watch_sort_key(item: Dict[str, Any]):
     )
 
 
-def watch_strength_items(
+def _watch_ranked(
     result: Dict[str, Any],
     snapshot: Optional[Dict[str, Any]] = None,
-    limit: int = 5,
 ) -> List[Dict[str, Any]]:
-    """承接 7 题材 + 新晋（block_top 中涨停≥2 且不在承接里的概念），
-    同一评分排序后取前 N；新晋不设席位上限，同分时承接在前。"""
+    """全部候选概念（承接 7 题材 + 新晋）按同一评分排序，不截断。"""
     rows = result.get("rows") or []
     concepts = (snapshot or {}).get("concepts") if isinstance(snapshot, dict) else None
     pool_counts = _watch_pool_counts(concepts, snapshot)
@@ -1288,7 +1304,129 @@ def watch_strength_items(
     fresh.sort(key=_watch_sort_key)
     strength.extend(fresh)
     strength.sort(key=_watch_sort_key)
-    return strength[: max(0, limit)]
+    return strength
+
+
+def watch_strength_items(
+    result: Dict[str, Any],
+    snapshot: Optional[Dict[str, Any]] = None,
+    limit: int = 5,
+) -> List[Dict[str, Any]]:
+    """承接 7 题材 + 新晋（block_top 中涨停≥2 且不在承接里的概念），
+    同一评分排序后取前 N；新晋不设席位上限，同分时承接在前。"""
+    return _watch_ranked(result, snapshot)[: max(0, limit)]
+
+
+def _watch_homogeneity(items: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """P2 同质度指标（2026-12-22 早盘强度审计）：入选概念两两成员重叠率。
+
+    只落盘、不改排名。重叠率 = 两概念共同成员数 / 较小概念成员数（0~1），
+    ≥0.5 记为高重叠对。成员表取 data/ths_concept_members.json；
+    查不到成员的概念列 missing，不补 0。
+    """
+    out: Dict[str, Any] = {
+        "method": "成员重叠率 = 交集成员数 / 较小概念成员数；≥0.5 计高重叠对",
+        "members_source": "data/ths_concept_members.json",
+        "members_available": False,
+        "pairs": [],
+        "max_overlap": None,
+        "high_overlap_pairs": 0,
+        "missing": [],
+    }
+    members = _watch_concept_members() or {}
+    if not members:
+        out["missing"] = [str(it.get("board") or it.get("theme") or "") for it in items]
+        return out
+    sets: List[Any] = []
+    for it in items:
+        name = str(it.get("board") or it.get("theme") or "")
+        entry = members.get(name)
+        codes = set()
+        if isinstance(entry, dict):
+            for m in entry.get("members") or []:
+                if isinstance(m, dict):
+                    c = str(m.get("code") or "").split(".")[0].strip()
+                    if c:
+                        codes.add(c)
+        if codes:
+            sets.append((name, codes))
+        else:
+            out["missing"].append(name)
+    if not sets:
+        return out
+    out["members_available"] = True
+    pairs: List[Dict[str, Any]] = []
+    for i in range(len(sets)):
+        for j in range(i + 1, len(sets)):
+            a, sa = sets[i]
+            b, sb = sets[j]
+            shared = len(sa & sb)
+            overlap = round(shared / min(len(sa), len(sb)), 3) if min(len(sa), len(sb)) else 0.0
+            pairs.append({"a": a, "b": b, "shared": shared, "overlap": overlap})
+    out["pairs"] = pairs
+    if pairs:
+        out["max_overlap"] = max(p["overlap"] for p in pairs)
+        out["high_overlap_pairs"] = sum(1 for p in pairs if p["overlap"] >= 0.5)
+    return out
+
+
+def watch_strength_detail(
+    result: Dict[str, Any],
+    snapshot: Optional[Dict[str, Any]] = None,
+    limit: int = 5,
+) -> Dict[str, Any]:
+    """P0-3 评分明细（2026-12-22 早盘强度审计）：全部候选的因子分/总分/档位/排名/tag，
+    以及入选前 N 的同质度（P2）。只落盘，不改页面与排名。"""
+    ranked = _watch_ranked(result, snapshot)
+    n = max(0, limit)
+    selected = ranked[:n]
+    candidates: List[Dict[str, Any]] = []
+    for idx, it in enumerate(ranked, 1):
+        candidates.append({
+            "rank": idx,
+            "selected": idx <= n,
+            "theme": it.get("theme") or "",
+            "board": it.get("board") or "",
+            "tag": it.get("tag") or "",
+            "bucket": it.get("bucket") or "",
+            "limit_up": it.get("limit_up"),
+            "lb": it.get("lb"),
+            "pct": it.get("pct"),
+            "net": it.get("net"),
+            "factors": it.get("factors") or {},
+            "score": it.get("score"),
+            "grade": it.get("grade"),
+            "reasons": it.get("reasons") or [],
+        })
+    return {
+        "limit": n,
+        "candidate_count": len(ranked),
+        "selected_count": len(selected),
+        "candidates": candidates,
+        "homogeneity": _watch_homogeneity(selected),
+    }
+
+
+def dump_watch_strength(day: str, detail: Dict[str, Any], root: Optional[Any] = None) -> Optional[Path]:
+    """Write the day's strength detail to ``data/opening/YYYYMMDD_strength.json``."""
+    try:
+        key = str(day or "").replace("-", "")
+        if not key:
+            return None
+        base = Path(root) if root else Path("data") / OPENING_DIR
+        base.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "date": str(day),
+            "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "source": "next_day.watch_strength_detail",
+            **detail,
+        }
+        path = base / f"{key}_strength.json"
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        return path
+    except Exception as exc:  # noqa: BLE001 - 落盘失败不该弄挂早报
+        logger.warning("watch_strength dump failed: %s", exc)
+        return None
 
 
 def _condition_clause(signal: str) -> str:

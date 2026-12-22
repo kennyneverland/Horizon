@@ -1109,6 +1109,13 @@ class DailySummarizer:
             return ""
         snapshot = next_day.opening_snapshot(date)
         strength_items = next_day.watch_strength_items(result, snapshot, limit=5)
+        # 2026-12-22 审计 P0-3/P2：评分明细与同质度落盘（只留痕，不改页面与排名）。
+        try:
+            next_day.dump_watch_strength(
+                date, next_day.watch_strength_detail(result, snapshot, limit=5)
+            )
+        except Exception as exc:  # noqa: BLE001 - 落盘失败不影响早报
+            logger.warning("Watch strength detail dump failed: %s", exc)
         focus = await self._watch_focus(items, result, snapshot, strength_items, date)
         block = next_day.render_morning_watch(result, snapshot, focus=focus)
         # 三态分布落盘，便于回看「晚报点的线第二天到底有没有事」。落盘失败不影响早报。
