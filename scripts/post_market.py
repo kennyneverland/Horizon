@@ -1105,6 +1105,47 @@ def _prune_focus_signal_names(payload: Dict[str, Any], read: Any) -> None:
         _save_focus_prune(payload, dropped, filled, board_cleaned, board_fixed)
 
 
+def _check_focus_contract(read: Any) -> None:
+    """明日关注的硬合同：signal 必须带「若」触发条件，活跃档不得整档缺失。
+
+    2026-12-22 晚报：主线机器人概念的 signal 写成「则需警惕板块退潮风险；否则主线延续。」
+    （缺「若…」前提，读者不知道什么条件下退潮），且活跃档整档没有——两处都没有任何日志。
+    残缺的条件句不印：以「则」「否则」开头、没有「若/如果」的句子，整句置空并告警，
+    宁可只列票也不给一句没前提的话。活跃为空同样告警，不静默。
+    """
+    if not isinstance(read, dict):
+        return
+    focus = read.get("focus")
+    if not isinstance(focus, dict):
+        return
+    bad = []
+    for bucket in ("主线", "活跃", "潜伏"):
+        for item in focus.get(bucket) or []:
+            if not isinstance(item, dict):
+                continue
+            signal = str(item.get("signal") or "").strip()
+            if not signal:
+                continue
+            if "若" in signal or "如果" in signal:
+                continue
+            item["signal"] = ""
+            bad.append(
+                {
+                    "bucket": bucket,
+                    "theme": str(item.get("theme") or ""),
+                    "signal": signal,
+                }
+            )
+    if bad:
+        print(
+            "focus: signal 缺「若」触发条件，整句不印："
+            + " · ".join(f"{x['bucket']}/{x['theme']}「{x['signal']}」" for x in bad),
+            file=sys.stderr,
+        )
+    if not (focus.get("活跃") or []):
+        print("focus: 活跃档为空（模型未给出题材）；本期不印活跃块", file=sys.stderr)
+
+
 def _sanitize_focus_notes(payload: Dict[str, Any], read: Any) -> None:
     """清洗模型写在个股 note 里的时点与板数错误（2026-12-15 审计 P1-6）。
 
@@ -2956,7 +2997,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
  "focus": {{
   "潜伏": [
    {{"theme": "该票在候选表里的 sector 题材标签，只写板块名，不加括注",
-    "signal": "这个题材什么条件下才算启动：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字；必须同时写触发与失效（若A则B，否则C）；条件须与个股当前60日位置一致（已在60日高点不得写「站上/突破前期平台」）；板块名须与题材或该股 tag 一致",
+    "signal": "这个题材什么条件下才算启动：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字；必须同时写触发与失效（若A则B，否则C）；句子不得以「则」「否则」开头（先写票名（N连板），再接「若…则…；否则…」）；条件须与个股当前60日位置一致（已在60日高点不得写「站上/突破前期平台」）；板块名须与题材或该股 tag 一致",
     "reason": "仅连续入选蓄势的题材必填：与上一期相比的位置/筹码/结构变化，一句可核对事实，不超过 40 字；非连续入选留空字符串",
     "stocks": [{{"name": "个股名，只能来自优选蓄势前 5",
                "tag": "它在题材里的角色，如 收敛最紧的一档；不超过 14 字",
@@ -2964,7 +3005,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   ],
   "主线": [
    {{"theme": "题材名，必须与 theme_watch 里的一致",
-    "signal": "这个题材明天确认或证伪的信号：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字；必须同时写触发与失效（若A则B，否则C）；条件须与个股当前60日位置一致（已在60日高点不得写「站上/突破前期平台」）；板块名须与题材或该股 tag 一致",
+    "signal": "这个题材明天确认或证伪的信号：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字；必须同时写触发与失效（若A则B，否则C）；句子不得以「则」「否则」开头（先写票名（N连板），再接「若…则…；否则…」）；条件须与个股当前60日位置一致（已在60日高点不得写「站上/突破前期平台」）；板块名须与题材或该股 tag 一致",
     "reason": "仅连续入选主线低位补涨的题材必填：与上一期相比的位置/筹码/结构变化，一句可核对事实，不超过 40 字；非连续入选留空字符串",
     "stocks": [{{"name": "个股名：主攻优先「主线强攻」前 5，补涨只能取 mainline_pullback[该题材]",
                "role": "主攻｜补涨，二选一",
@@ -2973,7 +3014,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   ],
   "活跃": [
    {{"theme": "题材名，必须与 theme_watch 里的一致；龙虎榜兜底那条写 龙虎榜净买入",
-    "signal": "这个题材明天确认或证伪的信号：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字；必须同时写触发与失效（若A则B，否则C）；条件须与个股当前60日位置一致（已在60日高点不得写「站上/突破前期平台」）；板块名须与题材或该股 tag 一致",
+    "signal": "这个题材明天确认或证伪的信号：先写哪只票、它现在几板，再写要看什么；主语只能取本条 stocks 里的票名，一句话，不超过 40 字；必须同时写触发与失效（若A则B，否则C）；句子不得以「则」「否则」开头（先写票名（N连板），再接「若…则…；否则…」）；条件须与个股当前60日位置一致（已在60日高点不得写「站上/突破前期平台」）；板块名须与题材或该股 tag 一致",
     "stocks": [{{"name": "个股名，来自该题材 members、放量上攻的 rows，或 lhb 里 theme／sector 对得上的票",
                "tag": "连板高度 · 子题材；来自龙虎榜的写 龙虎榜；不超过 14 字",
                "note": "它在题材里的角色与位置，不超过 36 字"}}]}}
@@ -3004,7 +3045,7 @@ review 的硬性要求：
 7. 回检的是昨日的话，不是今天的判断：这一段只回答「昨天说的那个条件和结论兑现了没有」，不要借它重写今天的主线结论。
 8. prior_watch 为空时 review 给空数组，不要自己编几条来填。
 
-focus 的硬性要求：三类各 2 到 3 条题材（蓄势可为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨必须 1 只——只有 mainline_pullback 里该题材为空时才允许空着），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。每条 signal 都要有主语：先写哪只票、它现在几板，再说要看什么——「2板后能否引领板块加速」这种没主语的写法，读者没法自己核对；主语只能取本条 stocks 里的票名，写到票池外的名字会被代码剔掉，句子就断了。写法固定为「个股名（N连板）」开头，例如「华新精科（4连板）若无法晋级5板，则需警惕板块退潮风险。」 signal 里提到的板块／题材，只能是本条 theme，或本条 stocks 中该股在输入里标注的题材之一，不得跨题材套用。
+focus 的硬性要求：三类各 2 到 3 条题材（蓄势可为空，活跃不得为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨必须 1 只——只有 mainline_pullback 里该题材为空时才允许空着），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。每条 signal 都要有主语：先写哪只票、它现在几板，再说要看什么——「2板后能否引领板块加速」这种没主语的写法，读者没法自己核对；主语只能取本条 stocks 里的票名，写到票池外的名字会被代码剔掉，句子就断了。写法固定为「个股名（N连板）」开头，例如「华新精科（4连板）若无法晋级5板，则需警惕板块退潮风险。」 signal 里提到的板块／题材，只能是本条 theme，或本条 stocks 中该股在输入里标注的题材之一，不得跨题材套用。
 
 dissent 的硬性要求：
 1. checks 摘 2 到 4 条，覆盖 third_party_review 的主要主张；它只写了一段就摘 1 条，不许为凑数编它没说过的话。
@@ -9415,6 +9456,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _drop_nonmember_focus(payload, summary)
     _ensure_top_mainline(payload, summary)
     _prune_focus_signal_names(payload, summary)
+    _check_focus_contract(summary)
     _sanitize_focus_notes(payload, summary)
     _check_repeat_reasons(_payload_date(payload), summary)
     # 外溢票已移出原题材、信号补回的成员也已入池，此时再计「涨停（池未收录）」，
