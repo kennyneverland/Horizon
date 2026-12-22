@@ -2248,8 +2248,16 @@ def render_html(payload: Dict[str, Any], read: Any, page_url: str) -> str:
         why = block.get("why") or ""
         if not body:
             continue
+        # 2026-12-22 最优建议落地：三块不筛后，主线强攻里可能出现不在当日主线的票，
+        # 标题下加一句口径说明，避免读者误读为「今日主线名单」。
+        calib = (
+            "<p class='hint'>第三方模板口径，非当日主线名单</p>"
+            if label == "主线强攻"
+            else ""
+        )
         pick_blocks.append(
             f"<h2>{_esc(label)}</h2>"
+            + calib
             + (f"<p class='hint'>{_esc(why)}</p>" if why else "")
             + "<table><colgroup><col style='width:26px'><col>"
             "<col style='width:82px'><col style='width:88px'></colgroup>"
