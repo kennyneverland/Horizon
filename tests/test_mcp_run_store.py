@@ -124,8 +124,19 @@ def test_missing_artifact_raises(tmp_path: Path) -> None:
         store.read_json(run_id, "does-not-exist.json")
 
 
-def test_list_runs_returns_desc_order(tmp_path: Path) -> None:
+def test_list_runs_returns_desc_order(tmp_path: Path, monkeypatch) -> None:
+    # 2026-12-22：不再依赖真实时钟（Windows 时钟粒度 15.6ms，两次写入常同一时间戳，
+    # 排序并列时曾偶发失败），改为显式递增的时间戳。
     store = RunStore(tmp_path)
+    stamps = iter(
+        [
+            "2026-12-22T01:00:00+00:00",
+            "2026-12-22T01:00:01+00:00",
+            "2026-12-22T01:00:02+00:00",
+            "2026-12-22T01:00:03+00:00",
+        ]
+    )
+    monkeypatch.setattr(store, "_utc_now", lambda: next(stamps))
     run1 = store.create_run("run-1")
     store.update_meta(run1, {"seq": 1})
     run2 = store.create_run("run-2")
@@ -135,6 +146,17 @@ def test_list_runs_returns_desc_order(tmp_path: Path) -> None:
 
     assert runs[0]["run_id"] == "run-2"
     assert runs[1]["run_id"] == "run-1"
+
+
+def test_list_runs_tie_breaks_same_timestamp_by_run_id(tmp_path: Path, monkeypatch) -> None:
+    store = RunStore(tmp_path)
+    monkeypatch.setattr(store, "_utc_now", lambda: "2026-12-22T01:00:00+00:00")
+    for rid in ("run-1", "run-2", "run-3"):
+        store.create_run(rid)
+
+    runs = store.list_runs(limit=10)
+
+    assert [r["run_id"] for r in runs] == ["run-3", "run-2", "run-1"]
 
 
 @pytest.mark.parametrize(

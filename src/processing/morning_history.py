@@ -64,6 +64,8 @@ def write_morning_history(
     *,
     today: Optional[str] = None,
     analyzed: Optional[int] = None,
+    fetched: Optional[int] = None,
+    merged: Optional[int] = None,
     console: Any = None,
 ) -> Optional[Path]:
     """写当天一份档案，返回路径；写不进去返回 ``None``，不影响出报。"""
@@ -93,6 +95,10 @@ def write_morning_history(
     doc = {
         "date": day,
         "counts": {
+            # 2026-12-22 P1-12 对账：四个时点一起落盘（抓取→去重后→分析后→入报），
+            # 不再只靠 Actions 日志里的 Counts 行。
+            "fetched": fetched,
+            "merged": merged,
             "analyzed": analyzed,
             "reported": len(rows),
             "themed": themed,

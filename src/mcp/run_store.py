@@ -167,7 +167,18 @@ class RunStore:
                 }
             )
 
-        entries.sort(key=lambda x: x["updated_at"] or x["created_at"], reverse=True)
+        # 2026-12-22：同一时钟刻度内创建/更新的两条 run 时间戳完全相同，原来只按
+        # 时间排序，并列时顺序取决于目录遍历顺序（Windows 上会抖动，
+        # test_list_runs_returns_desc_order 偶发失败）。并列时再按 created_at、run_id
+        # 降序，结果稳定。
+        entries.sort(
+            key=lambda x: (
+                x["updated_at"] or x["created_at"],
+                x["created_at"],
+                x["run_id"],
+            ),
+            reverse=True,
+        )
         return entries[: max(0, limit)]
 
     def write_json(self, run_id: str, filename: str, payload: Any) -> Path:

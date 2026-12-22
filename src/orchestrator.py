@@ -628,6 +628,8 @@ class HorizonOrchestrator:
                     self.storage.data_dir / "morning_history",
                     today=today,
                     analyzed=len(analyzed_items),
+                    fetched=len(all_items),
+                    merged=len(merged_items),
                     console=self.console,
                 )
             except Exception as exc:  # noqa: BLE001 - 落盘失败不影响出报
@@ -648,11 +650,10 @@ class HorizonOrchestrator:
             except Exception as exc:  # noqa: BLE001 - 落盘失败不影响出报
                 self.console.print(f"[yellow]News pool skipped: {exc}[/yellow]")
 
-            # P1-12 口径对账：报告统计行写的 total 是 len(all_items)——抓取原始数，
-            # 在陈旧剔除（drop_stale_items）与跨源去重（merge_cross_source_duplicates）
-            # 之前；news_pool 记的「候选」是 analyzed_items。两个数不是同一时点，
-            # 差额 = 陈旧剔除 + 跨源去重 + 分析阶段剔除，本来就不该相等。
-            # 三个数一起打出来，下一份早报的日志就能逐项对上，再决定文案怎么改。
+            # P1-12 口径对账（12-22 定稿）：四个数一起打日志、写 morning_history.counts。
+            # 报告统计行「从 N 条内容中筛选出 M 条」的 N 改用「分析后」数
+            # （len(analyzed_items)），与 news_pool / morning_history 的 analyzed 一致；
+            # 不再用抓取原始数（len(all_items)，在陈旧剔除与跨源去重之前）。
             self.console.print(
                 f"   Counts: 抓取 {len(all_items)} | 去重后 {len(merged_items)} "
                 f"| 分析后 {len(analyzed_items)} | 入报 {len(important_items)}"
@@ -678,7 +679,7 @@ class HorizonOrchestrator:
                 summary = await summarizer.generate_summary(
                     language_items,
                     today,
-                    len(all_items),
+                    len(analyzed_items),
                     language=lang,
                     opening_snapshot=opening_snapshot,
                     event_note=event_note,
@@ -765,7 +766,7 @@ class HorizonOrchestrator:
                     await self.webhook_notifier.send_daily_summary(
                         summary=summary,
                         important_items=language_items,
-                        all_items_count=len(all_items),
+                        all_items_count=len(analyzed_items),
                         date=today,
                         lang=lang,
                         summarizer=summarizer,
