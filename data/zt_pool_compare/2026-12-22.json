@@ -1,0 +1,38 @@
+{
+ "date": "2026-12-22",
+ "primary_count": 36,
+ "fallback_count": 32,
+ "intersection_count": 31,
+ "only_primary": [
+  {
+   "code": "000010",
+   "name": "*ST美丽"
+  },
+  {
+   "code": "002501",
+   "name": "*ST利源"
+  },
+  {
+   "code": "002547",
+   "name": "*ST春兴"
+  },
+  {
+   "code": "300068",
+   "name": "ST南都"
+  },
+  {
+   "code": "600530",
+   "name": "ST交昂"
+  }
+ ],
+ "only_fallback": [
+  {
+   "code": "603360",
+   "name": "百傲化学"
+  }
+ ],
+ "primary_source": "ths_finance",
+ "fallback_source": "eastmoney",
+ "fallback_used": false,
+ "fetched_at": "2026-12-22T21:46:26"
+}

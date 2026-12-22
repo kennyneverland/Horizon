@@ -218,6 +218,7 @@ jobs:
         timeout-minutes: 18
         env:
           DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
           HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
           # Without this, python block-buffers stdout under the runner's capture,
           # so every progress line (concepts, page, read, push) lands with one
@@ -395,7 +396,7 @@ jobs:
           paths=""
           # log/poem.json 是诗句留痕：只写在 runner 上、不提交，第二天就查不到
           # 「模型是主动留空还是重试被挡掉」。它随这批一起提交。
-          for p in data/market_history data/zt_pool data/morning_history data/stock_codes.json data/verify data/focus_prune data/news_pool data/resonance_judge data/prior_review data/ai_trace data/theme_streak.json data/theme_next_day data/ths_hot_list log/poem.json; do
+          for p in data/market_history data/zt_pool data/zt_pool_compare data/morning_history data/stock_codes.json data/verify data/focus_prune data/news_pool data/resonance_judge data/prior_review data/ai_trace data/theme_streak.json data/theme_next_day data/ths_hot_list log/poem.json; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ] || [ -z "$(git status --porcelain $paths 2>/dev/null)" ]; then

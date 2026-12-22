@@ -67,6 +67,7 @@ from src.processing import (  # noqa: E402
     theme_alias,
     theme_next_day,
     theme_streak,
+    ths_finance,
     ths_members,
     ths_quotes,
     zt_pool,
@@ -3876,6 +3877,7 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
 
 
 ZT_DIR = Path("data/zt_pool")
+ZT_COMPARE_DIR = Path("data/zt_pool_compare")
 
 
 def _save_headline(date: str, summary: Dict[str, Any]) -> None:
@@ -3923,8 +3925,16 @@ def _save_zt_pool(payload: Dict[str, Any], date: str) -> None:
     rows = payload.get("em_zt") or []
     if not date or not rows:
         return
+    source = str(payload.get("zt_source") or "eastmoney")
     try:
-        zt_pool.save(rows, date, ZT_DIR, source="eastmoney")
+        zt_pool.save(rows, date, ZT_DIR, source=source)
+        cmp = payload.get("zt_compare")
+        if cmp:
+            ZT_COMPARE_DIR.mkdir(parents=True, exist_ok=True)
+            (ZT_COMPARE_DIR / f"{date}.json").write_text(
+                json.dumps({"date": date, **cmp}, ensure_ascii=False, indent=1),
+                encoding="utf-8",
+            )
     except OSError as exc:
         print(f"zt pool: 写不进去（{exc}），今天这一天缺档", file=sys.stderr)
 
@@ -9373,17 +9383,45 @@ def main(argv: Optional[List[str]] = None) -> int:
             fb = _review_fallback(date)
             if fb:
                 payload["lianban"] = fb
-    # 东财涨停池：lianban 的题材明细面板改版后，这是唯一还能逐只拿到的当日涨停
-    # 名单。一次请求换 28 行，比翻十页便宜；拿不到就少一块，不挡整份晚报。
+    # 涨停池：2026-12-22 起同花顺 Financial-API 为主源，东财留兜底（#17 第一层）。
+    # 两源都取一次：同花顺成功时东财只用于日对照日志，失败时东财顶上。
+    zt_em_rows: List[Dict[str, Any]] = []
+    zt_ths_rows: List[Dict[str, Any]] = []
+    zt_ths_error = ""
     try:
-        payload["em_zt"] = (eastmoney.pool("ZT", date) or {}).get("rows") or []
-        # 这 28 只大多不在面板／龙虎榜上，第一次 attach_concepts 没覆盖到；
-        # 补抓一次，题材归位才有概念标签可用。抓不到的票留空，不影响别的块。
-        if payload["em_zt"] and not args.no_fetch_concepts:
-            more = attach_concepts(payload, fetch_missing=True, save=args.save_concepts)
-            payload["concepts"].update(more)
+        zt_em_rows = (eastmoney.pool("ZT", date) or {}).get("rows") or []
     except Exception as exc:  # noqa: BLE001
         payload["errors"].append(f"eastmoney pool: {exc}")
+    try:
+        zt_ths_rows = ths_finance.fetch_limit_up_pool(date)
+    except Exception as exc:  # noqa: BLE001
+        zt_ths_error = str(exc)
+        payload["errors"].append(f"ths finance pool: {exc}")
+    if zt_ths_rows:
+        payload["em_zt"] = zt_ths_rows
+        payload["zt_source"] = "ths_finance"
+    elif zt_em_rows:
+        payload["em_zt"] = zt_em_rows
+        payload["zt_source"] = "eastmoney"
+    else:
+        payload["em_zt"] = []
+        payload["zt_source"] = ""
+    if zt_ths_rows or zt_em_rows:
+        cmp = zt_pool.compare_rows(zt_ths_rows, zt_em_rows)
+        cmp["primary_source"] = payload["zt_source"]
+        cmp["fallback_source"] = "eastmoney" if zt_em_rows else ""
+        cmp["fallback_used"] = payload["zt_source"] == "eastmoney"
+        if zt_ths_error:
+            cmp["primary_error"] = zt_ths_error
+        payload["zt_compare"] = cmp
+    # 涨停池里的票大多不在面板／龙虎榜上，第一次 attach_concepts 没覆盖到；
+    # 补抓一次，题材归位才有概念标签可用。抓不到的票留空，不影响别的块。
+    if payload.get("em_zt") and not args.no_fetch_concepts:
+        try:
+            more = attach_concepts(payload, fetch_missing=True, save=args.save_concepts)
+            payload["concepts"].update(more)
+        except Exception as exc:  # noqa: BLE001
+            payload["errors"].append(f"concepts(zt): {exc}")
     # 监管异动带的是早盘页当天那一份；日期对不上就整块丢掉，宁可少一块，
     # 也不要把上一交易日的异常波动名单当成今天的印出来。
     regulatory = payload.get("regulatory") or {}

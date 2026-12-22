@@ -7099,3 +7099,5 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 现象：12-22 早报「财经要闻」目录与正文标题出现英文原文，如「美国众议院批准 AI 芯片出口管制一揽子法案（Washington moves to curb foreign access to AI chips…）」，全页 52 处。
 - 根因：12-21 提交 c514f8d 新增 `_title_with_original`，对英文源标题译成中文后括号保留原文，12-22 早报首次生效。用户明确要求去掉英文。
 - 修复：删除 `_title_with_original` 及两处调用（目录与正文），`_attach_company_name` 保留；用例改为断言该函数不存在。自 12-23 早报起生效，已发 12-22 页面不回改。
+
+- 2026-12-22：#17 第一层提前落地。涨停池主源由东财切到同花顺 Financial-API（东财兜底），新增 `src/processing/ths_finance.py`、`zt_pool.compare_rows` 与 `data/zt_pool_compare/` 日对照日志；当日 `data/zt_pool/2026-12-22.json` 已重写为同花顺 36 只（东财 32、交集 31）。12-23 起生效，已发页面不回改。

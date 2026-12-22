@@ -23,8 +23,11 @@ FIELD_MAP = (
     ("first_seal", ("fbt", "first_seal")),
     ("last_seal", ("lbt", "last_seal")),
     ("open_times", ("zbc", "open_times")),
-    ("boards", ("lbc", "boards")),
+    ("boards", ("lbc", "boards", "continue_day_cnt")),
     ("sector", ("hybk", "sector")),
+    ("reason", ("reason", "limit_up_reason")),
+    ("max_seal_amount", ("max_fund", "max_seal_money")),
+    ("is_st", ("is_st",)),
 )
 
 
@@ -40,7 +43,9 @@ def normalize_rows(rows: Iterable[Any]) -> List[Dict[str, Any]]:
             continue
         # 东财 pool 会返回完全重复的记录（2026-12-06：11-30 返回 226 行，但只有 105 只真实股票，
         # 同一只最多重复 4 次、字段全同）。不去重会把题材家数直接吹胀一倍以上。
-        code = str(row.get("c") or row.get("code") or "").strip()
+        code = str(row.get("c") or row.get("code") or row.get("ticker") or "").strip()
+        if "." in code:
+            code = code.split(".", 1)[0]
         if code and code in seen:
             continue
         if code:
@@ -54,6 +59,25 @@ def normalize_rows(rows: Iterable[Any]) -> List[Dict[str, Any]]:
                     break
         slim.append(item)
     return slim
+
+
+def compare_rows(
+    primary: Iterable[Any], fallback: Iterable[Any]
+) -> Dict[str, Any]:
+    """两个涨停池的差异，供源切换的日对照日志用。"""
+    p_rows = normalize_rows(primary)
+    f_rows = normalize_rows(fallback)
+    p = {str(r.get("code") or ""): r for r in p_rows if r.get("code")}
+    f = {str(r.get("code") or ""): r for r in f_rows if r.get("code")}
+    only_p = [{"code": c, "name": p[c].get("name") or ""} for c in sorted(set(p) - set(f))]
+    only_f = [{"code": c, "name": f[c].get("name") or ""} for c in sorted(set(f) - set(p))]
+    return {
+        "primary_count": len(p),
+        "fallback_count": len(f),
+        "intersection_count": len(set(p) & set(f)),
+        "only_primary": only_p,
+        "only_fallback": only_f,
+    }
 
 
 def save(
