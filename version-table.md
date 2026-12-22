@@ -2,7 +2,7 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 478,457 | `c898c0bd` |
+| `scripts/post_market.py` | 479,970 | `36b7a7ca` |
 | `scripts/post_market_page.py` | 112,549 | `c270796c` |
 | `scripts/lianban_extra.py` | 104,101 | `e74d489e` |
 | `scripts/renqi.py` | 15,760 | `e923fd14` |
@@ -30,7 +30,7 @@
 | `src/processing/focus_history.py` | 24,196 | `0b3447df` |
 | `src/processing/price_stage.py` | 17,001 | `2bb30d14` |
 | `.github/workflows/daily-summary.yml` | 19,925 | `6c6141f2` |
-| `.github/workflows/post-market.yml` | 27,718 | `8c5e6728` |
+| `.github/workflows/post-market.yml` | 27,813 | `05f5696a` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
 | `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |
