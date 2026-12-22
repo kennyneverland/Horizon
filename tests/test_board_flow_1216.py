@@ -142,7 +142,7 @@ def test_board_flow_model_and_lines(monkeypatch):
     assert model["industry"]["in"][0]["net_5d"] == 25.0
     lines = pm._board_flow_lines({"extra": {"board_flow": bf}})
     assert "**行业板块**" in lines and "**概念题材**" in lines
-    assert any("行业 · 净流入前5" in x for x in lines)
+    assert any("行业 · 5日净流入前5" in x for x in lines)  # 2026-12-22 审计 P2-3
     row = next(x for x in lines if x.startswith("- 电子"))
     # 2026-12-18 审计 P1-7：领涨股与板块当日净额分列两行。
     assert "今日涨跌幅：+1.50%" in row

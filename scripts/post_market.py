@@ -8180,7 +8180,8 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
         if not rows:
             continue
         out.append(f"**{group}**")
-        for descending, title in ((True, "净流入前5"), (False, "净流出前5")):
+        # 2026-12-22 审计 P2-3：排序键是近 5 日净额，标题把窗口写在前面，如「行业 - 5日净流入前5」。
+        for descending, title in ((True, "5日净流入前5"), (False, "5日净流出前5")):
             out.append(f"**{label} · {title}**")
             for r in _pick(rows, descending):
                 head = [str(r.get("name") or "")]
