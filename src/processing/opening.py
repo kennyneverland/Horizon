@@ -758,6 +758,91 @@ async def _ths_block_top(client: httpx.AsyncClient, date: str) -> List[Dict[str,
     return out
 
 
+
+
+def _member_table() -> Dict[str, Any]:
+    """data/ths_concept_members.json 的 concepts 段（概念→成员）。取不到返回空表。"""
+    try:
+        raw = json.loads(Path("data/ths_concept_members.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    concepts = raw.get("concepts") if isinstance(raw, dict) else None
+    return concepts if isinstance(concepts, dict) else {}
+
+
+def _full_concepts(
+    concept_rows: List[Dict[str, Any]],
+    top_rows: List[Dict[str, Any]],
+    sealed_rows: Optional[List[Dict[str, Any]]],
+) -> List[Dict[str, Any]]:
+    """2026-12-22 审计 P0：09:50 全量概念快照，每个概念一行、带来源与时点。
+
+    涨幅/净额取 gnzjl 全量（367 个）；涨停数/连板数：block_top 前 20 优先（source=block_top），
+    其余用 09:45 封板名单 ∩ 当日概念成员表本地计数（source=members）；没有成员表则
+    lu=None、source=missing，不补 0。
+    """
+    members = _member_table()
+    top = {str(t.get("n")): t for t in (top_rows or []) if isinstance(t, dict) and t.get("n")}
+    sealed: Dict[str, int] = {}
+    for r in sealed_rows or []:
+        if not isinstance(r, dict):
+            continue
+        code = str(r.get("c") or "").split(".")[0].strip()
+        if code:
+            try:
+                sealed[code] = int(r.get("lbc") or 1)
+            except (TypeError, ValueError):
+                sealed[code] = 1
+    out: List[Dict[str, Any]] = []
+    for row in concept_rows or []:
+        name = str(row.get("n") or "")
+        if not name:
+            continue
+        item = {"n": name, "p": row.get("p"), "f": row.get("f"), "l": row.get("l"), "lc": row.get("lc")}
+        if name in top:
+            item["lu"] = int(top[name].get("lu") or 0)
+            item["lb"] = int(top[name].get("lb") or 0)
+            item["lu_source"] = "block_top"
+        elif name in members and isinstance(members[name], dict):
+            hit = []
+            for m in members[name].get("members") or []:
+                if isinstance(m, dict):
+                    code = str(m.get("code") or "").split(".")[0].strip()
+                    if code in sealed:
+                        hit.append(sealed[code])
+            item["lu"] = len(hit)
+            item["lb"] = sum(1 for x in hit if x >= 2)
+            item["lu_source"] = "members" if sealed else "missing"
+            if not sealed:
+                item["lu"] = None
+                item["lb"] = None
+        else:
+            item["lu"] = None
+            item["lb"] = None
+            item["lu_source"] = "missing"
+        out.append(item)
+    return out
+
+
+def _sealed_with_concepts(rows: Optional[List[Dict[str, Any]]]) -> None:
+    """给 09:45 封板股逐只补所属同花顺概念（来自当日成员表），供回验留存率与重叠度。"""
+    members = _member_table()
+    by_code: Dict[str, List[str]] = {}
+    for name, entry in members.items():
+        if not isinstance(entry, dict):
+            continue
+        for m in entry.get("members") or []:
+            if isinstance(m, dict):
+                code = str(m.get("code") or "").split(".")[0].strip()
+                if code:
+                    by_code.setdefault(code, []).append(str(name))
+    for r in rows or []:
+        if not isinstance(r, dict):
+            continue
+        code = str(r.get("c") or "").split(".")[0].strip()
+        r["concepts"] = by_code.get(code, [])
+
+
 async def fetch_opening(
     date: str,
     *,
@@ -824,6 +909,19 @@ async def fetch_opening(
             "boards": concept_rows,
             "top": top_rows,
         }
+        # 2026-12-22 审计 P0：09:50 全量概念快照 + 封板股概念归属，次日可复算任意概念分数。
+        try:
+            sealed_rows = (today or {}).get("sealed_open_rows") or []
+            _sealed_with_concepts(sealed_rows)
+            concepts_doc["all"] = _full_concepts(concept_rows or [], top_rows or [], sealed_rows)
+            concepts_doc["built_at"] = datetime.now(CST).isoformat(timespec="seconds")
+            concepts_doc["lu_sources"] = {
+                "block_top": "同花顺概念板块涨停家数前 20（实时）",
+                "members": "09:45 封板名单 ∩ data/ths_concept_members.json 本地计数",
+                "missing": "无成员表，未取到（不补 0）",
+            }
+        except Exception as exc:  # noqa: BLE001 - 留痕失败不挡早报
+            logger.warning("Opening full concepts snapshot skipped: %s", exc)
 
     if today and store:
         save_snapshot(date, today, store, concepts=concepts_doc)
