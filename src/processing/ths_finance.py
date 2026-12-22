@@ -20,6 +20,9 @@ from typing import Any, Dict, List
 from zoneinfo import ZoneInfo
 
 API_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-up-pool"
+BREAK_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-break-pool"
+DOWN_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-down-pool"
+SNAPSHOT_URL = "https://fuyao.aicubes.cn/api/a-share/prices/snapshot"
 KEY_ENV = "HITHINK_FINANCE_API_KEY"
 TIMEOUT = 20.0
 PAGE_SIZE = 200
@@ -99,3 +102,82 @@ def fetch_limit_up_pool(date: str) -> List[Dict[str, Any]]:
         if pages and page >= pages:
             break
     return rows
+
+
+def _get_json(url: str, key: str) -> Dict[str, Any]:
+    request = urllib.request.Request(
+        url,
+        headers={"X-api-key": key, "Accept": "application/json", "User-Agent": "Horizon/1.0"},
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        doc = json.loads(response.read().decode("utf-8"))
+    if doc.get("code") != 0:
+        raise ValueError(f"{url.split('/')[-1].split('?')[0]} code={doc.get('code')} message={doc.get('message')}")
+    return doc.get("data") or {}
+
+
+def _fetch_pool(url: str, date: str) -> List[Dict[str, Any]]:
+    key = _api_key()
+    rows: List[Dict[str, Any]] = []
+    for page in range(1, MAX_PAGES + 1):
+        query = urllib.parse.urlencode({"date_ms": _date_ms(date), "page": page, "size": PAGE_SIZE})
+        data = _get_json(f"{url}?{query}", key)
+        items = data.get("item") or []
+        if not items:
+            break
+        rows.extend(x for x in items if isinstance(x, dict))
+        pages = int((data.get("pagination") or {}).get("pages") or 0)
+        if pages and page >= pages:
+            break
+    return rows
+
+
+def fetch_limit_down_pool(date: str) -> List[Dict[str, Any]]:
+    return _fetch_pool(DOWN_URL, date)
+
+
+def fetch_limit_break_pool(date: str) -> List[Dict[str, Any]]:
+    return _fetch_pool(BREAK_URL, date)
+
+
+def _thscode(code: str) -> str:
+    code = str(code or "").strip()
+    if "." in code:
+        return code.upper()
+    if code.startswith(("6", "9")):
+        return code + ".SH"
+    if code.startswith(("4", "8")):
+        return code + ".BJ"
+    return code + ".SZ"
+
+
+def fetch_snapshot(codes: List[str]) -> Dict[str, Dict[str, Any]]:
+    """按代码取同花顺行情快照，返回 {6位代码: item}；只用于补成交额等字段。"""
+    uniq = [c for c in dict.fromkeys(str(x or "").strip() for x in codes) if c]
+    if not uniq:
+        return {}
+    key = _api_key()
+    out: Dict[str, Dict[str, Any]] = {}
+    for i in range(0, len(uniq), 100):
+        chunk = uniq[i:i + 100]
+        query = urllib.parse.urlencode({"thscodes": ",".join(_thscode(c) for c in chunk)})
+        data = _get_json(f"{SNAPSHOT_URL}?{query}", key)
+        for item in data.get("item") or []:
+            if isinstance(item, dict) and item.get("ticker"):
+                out[str(item["ticker"])] = item
+    return out
+
+
+def kpi_from_pools(zt_rows: List[Dict[str, Any]], break_rows: List[Dict[str, Any]], down_rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    boards = [int(r.get("lbc") or 0) for r in zt_rows if isinstance(r, dict)]
+    limit_up = len(zt_rows)
+    zhaban = len(break_rows)
+    seal = round(limit_up / (limit_up + zhaban) * 100, 1) if (limit_up + zhaban) else None
+    return {
+        "limit_up": limit_up,
+        "limit_down": len(down_rows),
+        "zhaban": zhaban,
+        "seal_rate_pct": seal,
+        "lianban": sum(1 for n in boards if n >= 2),
+        "max_board": max(boards) if boards else 0,
+    }

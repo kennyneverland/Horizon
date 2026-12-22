@@ -9398,6 +9398,36 @@ def main(argv: Optional[List[str]] = None) -> int:
         zt_ths_error = str(exc)
         payload["errors"].append(f"ths finance pool: {exc}")
     if zt_ths_rows:
+        # 同花顺涨停池不带行业/换手/流通市值：用同花顺行情快照补成交额，
+        # 再用同日东财同代码行补行业、换手、流通市值（仅补字段，不改名单口径）。
+        em_by_code = {str(r.get("c") or r.get("code") or ""): r for r in zt_em_rows}
+        try:
+            snaps = ths_finance.fetch_snapshot([r.get("c") for r in zt_ths_rows])
+        except Exception as exc:  # noqa: BLE001
+            snaps = {}
+            payload["errors"].append(f"ths snapshot: {exc}")
+        for r in zt_ths_rows:
+            code = str(r.get("c") or "")
+            snap = snaps.get(code) or {}
+            em = em_by_code.get(code) or {}
+            if snap.get("turnover") not in (None, ""):
+                r["amount"] = snap.get("turnover")
+            if r.get("sector") in (None, "") and em.get("hybk") not in (None, ""):
+                r["sector"] = em.get("hybk")
+            if r.get("turnover") in (None, "") and em.get("hs") not in (None, ""):
+                r["turnover"] = em.get("hs")
+            if r.get("float_mv") in (None, "") and em.get("ltsz") not in (None, ""):
+                r["float_mv"] = em.get("ltsz")
+            if r.get("last_seal") in (None, "") and em.get("lbt") not in (None, ""):
+                r["last_seal"] = em.get("lbt")
+        try:
+            payload["ths_kpi"] = ths_finance.kpi_from_pools(
+                zt_ths_rows,
+                ths_finance.fetch_limit_break_pool(date),
+                ths_finance.fetch_limit_down_pool(date),
+            )
+        except Exception as exc:  # noqa: BLE001
+            payload["errors"].append(f"ths kpi: {exc}")
         payload["em_zt"] = zt_ths_rows
         payload["zt_source"] = "ths_finance"
     elif zt_em_rows:
@@ -9454,6 +9484,17 @@ def main(argv: Optional[List[str]] = None) -> int:
                 kpi_block[field] = em_kpi[field]
         kpi_block.setdefault("date", date)
         kpi_block["_breadth_source"] = "eastmoney"
+        payload["kpi"] = kpi_block
+
+    # 2026-12-22 用户定：盘面卡六个数与涨停池同源，统一用同花顺池口径；
+    # 同花顺失败时保留上面的东财 KPI 兜底。
+    if payload.get("ths_kpi"):
+        kpi_block = payload.get("kpi") or {}
+        for field, value in (payload["ths_kpi"] or {}).items():
+            if value is not None:
+                kpi_block[field] = value
+        kpi_block.setdefault("date", date)
+        kpi_block["_breadth_source"] = "ths_finance"
         payload["kpi"] = kpi_block
 
     # 「较昨日」那一行原来是源站卡片原文，六个数字换成东财之后它就与今日值对不上：
