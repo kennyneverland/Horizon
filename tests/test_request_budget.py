@@ -61,3 +61,26 @@ def test_theme_pool_loads_budget_without_src_package(tmp_path):
     doc = json.loads((tmp_path / "data" / "request_budget.json").read_text(encoding="utf-8"))
     assert doc["sources"]["lianban"]["count"] == 1
     assert doc["sources"]["lianban"]["limit"] == 40
+
+
+def test_theme_pool_crawl_stops_cleanly_on_budget_exceeded(monkeypatch):
+    """2026-12-22：预算用满按「正常收工」返回，不当单页失败把剩余题材全部空跑。"""
+    import scripts.build_theme_pool as btp
+
+    class BudgetExceeded(RuntimeError):
+        pass
+
+    calls = {"n": 0}
+
+    def fake_fetch(url):
+        calls["n"] += 1
+        if calls["n"] > 1:
+            raise BudgetExceeded("lianban 当日请求预算已用尽（40/40）")
+        return "<html></html>"
+
+    monkeypatch.setattr(btp, "fetch", fake_fetch)
+    monkeypatch.setattr(btp, "parse_theme", lambda html, known: ([], [], [], "", []))
+    rows = [{"name": f"T{i}", "slug": f"t{i}"} for i in range(4)]
+    done, failed, tripped = btp.crawl(rows, {}, 0.0)
+    assert calls["n"] == 2
+    assert done == 0 and len(failed) == 1 and tripped is False

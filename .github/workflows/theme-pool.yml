@@ -113,14 +113,20 @@ jobs:
             git fetch -q --depth=1 origin main
             git reset -q --mixed FETCH_HEAD
             git add data/theme_pool/pool.json data/theme_keywords.json
+            # 2026-12-22：请求预算计数一并提交，仓库里可直接核对每趟次数。
+            if [ -f data/request_budget.json ]; then
+              git add data/request_budget.json
+            fi
             if git diff --cached --quiet; then
               echo "pool unchanged"
               exit 0
             fi
-            if git diff --cached --quiet -- data/theme_keywords.json; then
+            if ! git diff --cached --quiet -- data/theme_keywords.json; then
+              git commit -q -m "chore(theme-pool): 题材成员池轮转 + theme_keywords 周日重算"
+            elif ! git diff --cached --quiet -- data/theme_pool/pool.json; then
               git commit -q -m "chore(theme-pool): 每日轮转更新题材成员池"
             else
-              git commit -q -m "chore(theme-pool): 题材成员池轮转 + theme_keywords 周日重算"
+              git commit -q -m "chore(theme-pool): 请求预算计数更新（每趟上限 40 次）"
             fi
             if git push -q origin HEAD:main; then
               echo "pool: 已提交 $(git rev-parse --short HEAD)"

@@ -1142,11 +1142,13 @@ CI 网络下压测访客账号（连续跑几天看成功率、是否被限）�
 - 端侧AI 测试并集：AI眼镜 195、智能座舱 174、智能音箱 62、智能穿戴 242，去重后 445 只；12-17 涨停池 48 只命中 9 只（含国光电器）。
 - 仍缺端侧AI 题材池成员，覆盖率与倍数无法计算，端侧AI 暂不写合成映射。
 
-### 每日请求预算计数器（12-21 落地，12-22 起生效）
+### 请求预算计数器（12-21 落地，12-22 修正口径与修复）
 
-- `request_budget.consume(source, limit)` 按自然日计数并落盘 `data/request_budget.json`；达到上限抛 `BudgetExceeded`，调用方停止请求。
-- lianban 题材页抓取入口 `build_theme_pool.fetch()` 已接 `consume("lianban", 40)`；超预算即停，日志留「请求预算：lianban 当日 n/40」。
-- 验收：跑一次抓取看 `data/request_budget.json` 的 count 递增；第 41 次抛 `BudgetExceeded` 且不写计数。
+- 口径（12-22 修正）：约束的是「一趟抓取」（一个进程 / 一个出口 IP）最多 40 次 lianban 请求，不是「每日 40 页」——三趟定时任务各自是新 runner、新出口 IP，计数器每趟从 0 开始。
+- `request_budget.consume(source, limit)` 计数并落盘 `data/request_budget.json`（按自然日重置）；达到上限抛 `BudgetExceeded`，抓取按「正常收工」停（已抓部分保存，不再把剩余题材当单页失败空跑）。
+- lianban 题材页抓取入口 `build_theme_pool` 按文件路径加载计数器（不 import src 包，theme-pool 工作流不装依赖）；`main()` 开 INFO 日志，日志留「请求预算：lianban 当日 n/40」。
+- 留痕：theme-pool 工作流提交时一并提交 `data/request_budget.json`，仓库里可直接核对每趟次数。
+- 验收：跑一次抓取看日志出现计数行、`data/request_budget.json` 的 count 递增；第 41 次抛 `BudgetExceeded` 并正常收工。
 
 ### 同花顺概念成员表补全（12-21）
 

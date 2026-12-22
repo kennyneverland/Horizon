@@ -123,7 +123,10 @@ def _member(raw: str, code: str, rank: Optional[int]) -> Dict[str, Any]:
     return row
 
 
-def _budget_consume(source: str, limit: int, *, note: str = "") -> None:
+_BUDGET_MODULE = None
+
+
+def _budget_module():
     """按文件路径加载 request_budget，不 import src 包。
 
     2026-12-22：theme-pool 工作流不装项目依赖，`from src.processing...` 会先执行
@@ -131,15 +134,22 @@ def _budget_consume(source: str, limit: int, *, note: str = "") -> None:
     'pydantic'，三趟定时任务都在列表页第一步退出（#61/#62/#63）。计数器只用标准库，
     按路径加载即可。
     """
-    import importlib.util
+    global _BUDGET_MODULE
+    if _BUDGET_MODULE is None:
+        import importlib.util
 
-    path = REPO_ROOT / "src" / "processing" / "request_budget.py"
-    spec = importlib.util.spec_from_file_location("_request_budget", path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"request_budget 无法加载：{path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    module.consume(source, limit, note=note)
+        path = REPO_ROOT / "src" / "processing" / "request_budget.py"
+        spec = importlib.util.spec_from_file_location("_request_budget", path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"request_budget 无法加载：{path}")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _BUDGET_MODULE = module
+    return _BUDGET_MODULE
+
+
+def _budget_consume(source: str, limit: int, *, note: str = "") -> None:
+    _budget_module().consume(source, limit, note=note)
 
 
 def fetch(url: str) -> str:
@@ -596,6 +606,13 @@ def crawl(
                 print(f"[{i}/{total}] {name}: HTTP {exc.code}", file=sys.stderr)
                 break
             except Exception as exc:  # noqa: BLE001 - 单页失败不挡整趟
+                # 2026-12-22：预算用满是「正常收工」而不是单页失败，已抓部分保留。
+                if type(exc).__name__ == "BudgetExceeded":
+                    print(
+                        f"::warning::pool: {exc}；本轮收工（已抓 {done} 个），已抓部分已保存",
+                        file=sys.stderr,
+                    )
+                    return done, failed_rows, False
                 print(f"[{i}/{total}] {name}: {exc}", file=sys.stderr)
                 break
 

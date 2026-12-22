@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
-"""每日请求预算计数器：按来源记录当日请求数，超预算即停。
+"""请求预算计数器：按来源记录请求数，超预算即停。
 
-lianban 按出口 IP 限流，单日题材页预算 40 页。计数器按自然日重置，
-写入 ``data/request_budget.json``，每次请求前先 consume；达到上限抛
-``BudgetExceeded``，调用方应停止抓取而不是继续撞 429。
+口径（2026-12-22 修正）：约束的是「一趟抓取」（一个进程 / 一个出口 IP）
+最多 40 次 lianban 请求，不是「每日 40 页」——定时任务每趟都是新 runner、
+新出口 IP，计数器每趟从 0 开始。计数写入 ``data/request_budget.json``（按
+自然日重置），每次请求前先 consume；达到上限抛 ``BudgetExceeded``，调用方
+应停止抓取而不是继续撞 429。
 """
 
 from __future__ import annotations

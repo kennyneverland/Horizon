@@ -211,7 +211,7 @@
 
 - **12-21 智能座舱补全**：用 `stock_concepts` 反查得到「智能座舱」174 只并写入成员表；端侧AI 四概念并集 445 只，12-17 涨停池命中 9/48。端侧AI 题材池成员仍缺，暂不写合成映射。
 
-- **12-21 每日请求预算计数器落地（12-22 排期）**：新增 `request_budget`，按来源按日计数写 `data/request_budget.json`；`build_theme_pool.fetch()` 对 lianban 每次请求前 `consume("lianban", 40)`，超 40 页抛 `BudgetExceeded` 即停。新增 3 条测试通过。
+- **12-21 每日请求预算计数器落地（12-22 排期）**：新增 `request_budget`，按来源按日计数写 `data/request_budget.json`；`build_theme_pool.fetch()` 对 lianban 每次请求前 `consume("lianban", 40)`，超 40 页抛 `BudgetExceeded` 即停。新增 3 条测试通过。（12-22 修正：口径为「每趟抓取（单 runner/单 IP）最多 40 次请求」；计数器改为按路径加载修缺 pydantic 导致的退出；计数文件随工作流提交。）
 
 - **12-21 概念成员表补全**：按官方 390 个同花顺概念，用 `stock_concepts` 反查补入 143 个，成员表 471 块，覆盖 387/390；剩沪股通、融资融券、深股通 3 个无个股概念页记录。
 
