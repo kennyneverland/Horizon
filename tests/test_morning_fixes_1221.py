@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""12-21 早报验收后修复：同 URL 跨板块去重、纯代码补公司名、英文标题括号保留原文。"""
+"""12-21 早报验收后修复：同 URL 跨板块去重、纯代码补公司名、英文标题不括注原文（12-22 用户撤销）。"""
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
@@ -68,23 +68,9 @@ def test_company_name_injected_for_bare_code(monkeypatch):
     assert summarizer._attach_company_name("金额 999999 元") == "金额 999999 元"
 
 
-def test_english_original_kept_in_parentheses(monkeypatch):
-    monkeypatch.setattr(summarizer, "_NAME_BY_CODE", {})
-    item = SimpleNamespace(title="Senate approves AI chip export control bills")
-    assert (
-        summarizer._title_with_original(
-            item, "参议院通过 AI 芯片出口管制法案", "zh"
-        )
-        == "参议院通过 AI 芯片出口管制法案（Senate approves AI chip export control bills）"
-    )
-    # 已带原文不重复
-    once = "参议院通过 AI 芯片出口管制法案（Senate approves AI chip export control bills）"
-    assert summarizer._title_with_original(item, once, "zh") == once
-    # 中文源标题不加括号
-    zh_item = SimpleNamespace(title="人形机器人概念股拉升")
-    assert summarizer._title_with_original(zh_item, "人形机器人概念股拉升", "zh") == "人形机器人概念股拉升"
-
-
+def test_english_original_is_not_appended(monkeypatch):
+    """12-22 用户否决：中文版标题不括注英文原文。"""
+    assert not hasattr(summarizer, "_title_with_original")
 def test_board_line_uses_priced_denominator_and_formats_date():
     from src.ai import summarizer
     theme = {"board": {"n": 5, "priced": 3, "up": 3, "median": 1.48, "date": "20261218"}}

@@ -85,22 +85,6 @@ def _looks_english_text(text: str) -> bool:
     return latin > cjk * 2
 
 
-def _title_with_original(item, title: str, language: str) -> str:
-    """英文源标题译成中文后，括号保留原文（只对中文版）。"""
-    if language != "zh" or not title:
-        return title
-    original = str(getattr(item, "title", "") or "").strip()
-    if (
-        original
-        and original != title
-        and _looks_english_text(original)
-        and re.search(_CJK, title)
-        and original not in title
-    ):
-        return f"{title}（{original}）"
-    return title
-
-
 def _us_close_stamp(stamp: str) -> str:
     """数据日期是北京日期时，标成它对应的美东上一交易日收盘（12-21 审计第 8 条）。"""
     raw = str(stamp or "").strip()
@@ -835,12 +819,8 @@ class DailySummarizer:
                         global_index=global_index,
                         group_count=len(profile_items),
                         title=_attach_company_name(
-                            _title_with_original(
-                                item,
-                                normalize_language(
-                                    artifact.title if artifact else item.title, language
-                                ),
-                                language,
+                            normalize_language(
+                                artifact.title if artifact else item.title, language
                             )
                         ),
                         score=(
@@ -2033,7 +2013,7 @@ class DailySummarizer:
         artifact = item.processing.artifacts.get(language) if item.processing else None
         analysis = item.processing.analysis if item.processing else None
         _title = title_override or (artifact.title if artifact else item.title)
-        _title = _attach_company_name(_title_with_original(item, _title, language))
+        _title = _attach_company_name(_title)
         title = _escape_markdown(_title)
         raw_url = str(item.url)
         url = _safe_url(raw_url)
