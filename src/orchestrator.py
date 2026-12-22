@@ -1093,6 +1093,7 @@ class HorizonOrchestrator:
         items: List[ContentItem],
         *,
         log: bool = True,
+        cross_profile: bool = False,
     ) -> List[ContentItem]:
         """Merge items covering the same topic using AI semantic deduplication.
 
@@ -1109,7 +1110,7 @@ class HorizonOrchestrator:
         if len(items) <= 1:
             return items
 
-        from .ai.prompting.deduplication import TOPIC_DEDUP_SYSTEM, TOPIC_DEDUP_USER
+        from .ai.prompting.deduplication import TOPIC_DEDUP_USER, topic_dedup_system
         from .ai.utils import parse_json_response
 
         # Build the item list for the prompt
@@ -1124,7 +1125,7 @@ class HorizonOrchestrator:
         try:
             ai_client = self.ai_client
             response = await ai_client.complete(
-                system=TOPIC_DEDUP_SYSTEM,
+                system=topic_dedup_system(cross_profile),
                 user=TOPIC_DEDUP_USER.format(items=items_text),
             )
             result = parse_json_response(response)
@@ -1154,7 +1155,9 @@ class HorizonOrchestrator:
             duplicate_groups = []
         if not isinstance(keep_extra_raw, list):
             keep_extra_raw = []
-        keep_extra_set = {
+        # 跨板块事件去重是最后一遵，不给「留两个角度」的例外：读者看到两条
+        # 就是同一件事说了两遍。
+        keep_extra_set = set() if cross_profile else {
             idx
             for idx in keep_extra_raw
             if isinstance(idx, int) and not isinstance(idx, bool)
@@ -1177,6 +1180,11 @@ class HorizonOrchestrator:
                 if isinstance(idx, int) and not isinstance(idx, bool) and 0 <= idx < len(items)
             })
             if len(members) < 2:
+                continue
+            if cross_profile:
+                grouped.update(members)
+                for idx in members[1:]:
+                    parent[find(idx)] = find(members[0])
                 continue
             # 跨板块不合并：只在同一 profile 内并组。
             by_profile: Dict[object, List[int]] = defaultdict(list)

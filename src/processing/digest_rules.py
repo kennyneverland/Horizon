@@ -16,6 +16,8 @@ ever edited by hand, these functions can move into it unchanged.
 
 from __future__ import annotations
 
+import inspect
+
 from typing import List, Optional
 from urllib.parse import urlsplit
 
@@ -325,6 +327,35 @@ async def filter_items_with_cross_group_dedup(
         balanced = _fill_group_quotas(
             orchestrator, balanced, deduped, dropped, below, log=log
         )
+    # 事件级跨板块去重（审计 12-22 复发项）：上面那遵 AI 去重不跨板块，同一事件
+    # （如一项芯片出口管制法案）会在 4 个板块各占一条。定稿前对最终选中的条目
+    # 再过一次「只按事件」的去重，被并走的直接去掉、不回补：它的内容已并入主条。
+    _cross_ok = "cross_profile" in inspect.signature(
+        orchestrator.merge_topic_duplicates
+    ).parameters
+    if topic_dedup and _cross_ok and len(balanced.items) > 1:
+        before_cross = list(balanced.items)
+        final_items = await orchestrator.merge_topic_duplicates(
+            before_cross, log=log, cross_profile=True
+        )
+        cross_removed = len(before_cross) - len(final_items)
+        if cross_removed:
+            counts: Dict[str, int] = {}
+            for item in final_items:
+                key = _group_key_for(orchestrator, item)
+                counts[key] = counts.get(key, 0) + 1
+            balanced = BalancedDigestResult(
+                items=final_items,
+                enabled=balanced.enabled,
+                group_counts=counts,
+                group_limits=balanced.group_limits,
+                duplicate_categories=balanced.duplicate_categories,
+            )
+            if log:
+                orchestrator.console.print(
+                    f"{orchestrator.icons['cleanup']} Removed {cross_removed} cross-section "
+                    f"event duplicates → {len(final_items)} items\n"
+                )
     return FilteringPipelineResult(
         items=balanced.items,
         threshold_count=base.threshold_count,

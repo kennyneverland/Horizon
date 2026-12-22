@@ -11,8 +11,19 @@ Rules:
 - Only use the second-angle exception when the extra item adds facts or a transmission path the primary lacks; if in doubt, merge
 - Major policy/regulatory events follow the same rule: keep at most two distinct angles (e.g., policy text and market/financing impact), merge same-angle repeats
 - Items from different profiles/sections are never duplicates; do not group them (a cross-section item stays in its own section)
+- UNLESS the caller asks for cross-section dedup (a second pass over the final digest): then items in different sections that report the identical event MUST be grouped, the highest-scored one is the primary, and no keep_extra applies
 - A wire story that leads with the same fact and then tacks on a second one ("bank loans for buybacks hit 600bn, and province Y issues a computing plan") is still the same event as the item on that first fact alone; group them
 - Err on the side of merging items that describe the same event when they are not clearly different angles"""
+
+CROSS_SECTION_RULE = """
+This pass is CROSS-SECTION: items from different sections that report the identical event (same announcement, policy, product launch, data point) MUST be grouped as duplicates. Keep only the highest-scored primary; do not return keep_extra. Different angles on the same event are still one event and must be merged here."""
+
+
+def topic_dedup_system(cross_profile: bool = False) -> str:
+    if cross_profile:
+        return TOPIC_DEDUP_SYSTEM + "\n" + CROSS_SECTION_RULE
+    return TOPIC_DEDUP_SYSTEM
+
 
 TOPIC_DEDUP_USER = """The following news items have already been sorted by importance score (descending). Identify which items are duplicates of each other.
 
