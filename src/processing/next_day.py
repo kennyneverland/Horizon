@@ -1031,10 +1031,82 @@ def _match_watch_board(theme: str, by_name: Dict[str, Dict[str, Any]]) -> Option
     return None
 
 
+_WATCH_MEMBERS_CACHE: Dict[str, Any] = {"mtime": None, "concepts": {}}
+
+
+def _watch_concept_members() -> Dict[str, Dict[str, Any]]:
+    """data/ths_concept_members.json 的同花顺概念→成员表；按文件 mtime 缓存。"""
+    path = Path("data/ths_concept_members.json")
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        return {}
+    if _WATCH_MEMBERS_CACHE["mtime"] != mtime:
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        concepts = raw.get("concepts") if isinstance(raw, dict) else {}
+        _WATCH_MEMBERS_CACHE["concepts"] = concepts if isinstance(concepts, dict) else {}
+        _WATCH_MEMBERS_CACHE["mtime"] = mtime
+    return _WATCH_MEMBERS_CACHE["concepts"]
+
+
+def _watch_pool_counts(
+    concepts: Optional[Dict[str, Any]], snapshot: Optional[Dict[str, Any]]
+) -> Dict[str, Dict[str, int]]:
+    """09:45 涨停池按同花顺概念成员表归位，给 block_top 前 20 之外的概念补涨停数/连板数。
+
+    2026-12-22：涨停数原来只有 block_top 前 20 有值，榜外概念（如 MLOps）缺数只给「中」。
+    用当日 09:45 封板名单（sealed_open_rows）∩ 同花顺概念成员表计数。12-22 回验：
+    前 20 概念中 19 个与 block_top 完全一致（减速器 4 vs 5，block_top 读取时点晚于
+    09:45），另覆盖 123 个榜外概念。池子没取到时不补（不能拿空池补 0）。
+    """
+    today = (snapshot or {}).get("today") if isinstance(snapshot, dict) else None
+    rows = today.get("sealed_open_rows") if isinstance(today, dict) else None
+    if not isinstance(rows, list) or not rows:
+        return {}
+    sealed: Dict[str, int] = {}
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        code = str(r.get("c") or "").split(".")[0].strip()
+        if not code:
+            continue
+        try:
+            sealed[code] = int(r.get("lbc") or 1)
+        except (TypeError, ValueError):
+            sealed[code] = 1
+    if not sealed:
+        return {}
+    boards = (concepts or {}).get("boards") if isinstance(concepts, dict) else None
+    wanted = {
+        str(b.get("n"))
+        for b in (boards or [])
+        if isinstance(b, dict) and b.get("n")
+    }
+    out: Dict[str, Dict[str, int]] = {}
+    for name, entry in _watch_concept_members().items():
+        if name not in wanted or not isinstance(entry, dict):
+            continue
+        hit: List[int] = []
+        for m in entry.get("members") or []:
+            if not isinstance(m, dict):
+                continue
+            code = str(m.get("code") or "").split(".")[0].strip()
+            if code in sealed:
+                hit.append(sealed[code])
+        out[name] = {"lu": len(hit), "lb": sum(1 for n in hit if n >= 2)}
+    return out
+
+
 def _watch_board_metrics(
-    theme: str, concepts: Optional[Dict[str, Any]]
+    theme: str,
+    concepts: Optional[Dict[str, Any]],
+    pool_counts: Optional[Dict[str, Dict[str, int]]] = None,
 ) -> Dict[str, Any]:
-    """09:45 概念板块指标：涨停数/连板数（block_top 前 20）、涨幅与资金净额（gnzjl）。"""
+    """09:45 概念板块指标：涨停数/连板数（block_top 前 20 优先，榜外由 09:45 涨停池补）、
+    涨幅与资金净额（gnzjl）。"""
     out: Dict[str, Any] = {
         "board": "", "pct": None, "net": None, "limit_up": None,
         "lb": None, "leader": "", "leader_change": "",
@@ -1069,6 +1141,11 @@ def _watch_board_metrics(
             if out["pct"] is None and isinstance(t.get("p"), (int, float)):
                 out["pct"] = float(t["p"])
             break
+    if out["limit_up"] is None and pool_counts:
+        fb = pool_counts.get(name)
+        if isinstance(fb, dict):
+            out["limit_up"] = int(fb.get("lu") or 0)
+            out["lb"] = int(fb.get("lb") or 0)
     return out
 
 
@@ -1142,13 +1219,15 @@ def watch_strength_items(
     snapshot: Optional[Dict[str, Any]] = None,
     limit: int = 5,
 ) -> List[Dict[str, Any]]:
-    """承接 7 题材 + 新晋（涨停≥2 的同花顺概念按评分取前 3），评分排序后取前 N。"""
+    """承接 7 题材 + 新晋（block_top 中涨停≥2 且不在承接里的概念），
+    同一评分排序后取前 N；新晋不设席位上限，同分时承接在前。"""
     rows = result.get("rows") or []
     concepts = (snapshot or {}).get("concepts") if isinstance(snapshot, dict) else None
+    pool_counts = _watch_pool_counts(concepts, snapshot)
     strength: List[Dict[str, Any]] = []
     used_boards: set = set()
     for row in rows:
-        m = _watch_board_metrics(str(row.get("theme") or ""), concepts)
+        m = _watch_board_metrics(str(row.get("theme") or ""), concepts, pool_counts)
         if m["board"]:
             used_boards.add(m["board"])
         item = {
@@ -1167,9 +1246,11 @@ def watch_strength_items(
             for b in (concepts.get("boards") or [])
             if isinstance(b, dict)
         }
-    # 新晋：先给 block_top 里涨停≥2 的候选全部评分，再按评分取前 3。
+    # 新晋：block_top 里涨停≥2 且不在承接里的概念全部评分，与承接合并后统一排序取前 N。
     # 2026-12-21 回验：按 block_top 原序先截前 3 再评分，评分更高的候选会中途落选；
     # 改为全部评分后截取，入选与展示都按同一套评分排序。
+    # 2026-12-22：取消新晋 3 席上限（12-21 信创 7 分排新晋第 4 落选），
+    # 新晋与承接同一评分标准取前 5，同分时承接在前（strength 里承接先于新晋）。
     fresh: List[Dict[str, Any]] = []
     for b in top or []:
         if not isinstance(b, dict) or not b.get("n"):
@@ -1205,7 +1286,7 @@ def watch_strength_items(
         item.update(_watch_strength(item))
         fresh.append(item)
     fresh.sort(key=_watch_sort_key)
-    strength.extend(fresh[:3])
+    strength.extend(fresh)
     strength.sort(key=_watch_sort_key)
     return strength[: max(0, limit)]
 
@@ -1334,8 +1415,11 @@ def render_morning_watch(
         lines.append(
             "*强度评分：涨停数（≥5 得 3、3~4 得 2、1~2 得 1，缺失不得分且最高「中」）"
             "+ 连板数≥2 得 1 + 板块涨幅（≥3% 得 2、≥1.5% 得 1、翻绿 -1）"
-            "+ 资金净额（流入 +1、流出 -1）；≥5 分「强」、3~4 分「中」、其余「弱」；按评分→涨停数→涨幅取前 5。"
-            "涨停数取同花顺概念板块涨停家数（09:45 实时快照，仅前 20 概念有值，其余标「—」）；"
+            "+ 资金净额（流入 +1、流出 -1）；≥5 分「强」、3~4 分「中」、其余「弱」。"
+            "承接题材与涨停≥2 的新晋概念（不含承接）一起按评分→涨停数→涨幅取前 5，"
+            "新晋不设席位上限，同分时承接在前。"
+            "涨停数优先取同花顺概念板块涨停家数（09:45 实时快照，前 20 概念），"
+            "其余按 09:45 涨停池与同花顺概念成员表归位计数，两源都无值才标「—」；"
             "资金净额为同花顺概念资金流（09:45，净额=流入−流出，非大单口径）*"
         )
     else:
