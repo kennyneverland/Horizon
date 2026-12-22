@@ -13,7 +13,7 @@
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
 | `src/ai/summarizer.py` | 101,324 | `2b17287f` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
-| `src/processing/next_day.py` | 62,629 | `ca291014` |
+| `src/processing/next_day.py` | 66,403 | `804031f5` |
 | `src/processing/asia_open.py` | 20,795 | `03b600d2` |
 | `src/processing/opening.py` | 40,457 | `a0d0706a` |
 | `src/processing/overnight.py` | 12,341 | `2c20ed5b` |
