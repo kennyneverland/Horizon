@@ -25,6 +25,7 @@ import argparse
 import atexit
 import gzip
 import json
+import logging
 import os
 import random
 import re
@@ -122,11 +123,28 @@ def _member(raw: str, code: str, rank: Optional[int]) -> Dict[str, Any]:
     return row
 
 
+def _budget_consume(source: str, limit: int, *, note: str = "") -> None:
+    """按文件路径加载 request_budget，不 import src 包。
+
+    2026-12-22：theme-pool 工作流不装项目依赖，`from src.processing...` 会先执行
+    src/processing/__init__.py（import profiles → pydantic），报 No module named
+    'pydantic'，三趟定时任务都在列表页第一步退出（#61/#62/#63）。计数器只用标准库，
+    按路径加载即可。
+    """
+    import importlib.util
+
+    path = REPO_ROOT / "src" / "processing" / "request_budget.py"
+    spec = importlib.util.spec_from_file_location("_request_budget", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"request_budget 无法加载：{path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.consume(source, limit, note=note)
+
+
 def fetch(url: str) -> str:
     if url.startswith(BASE):
-        from src.processing.request_budget import consume
-
-        consume("lianban", 40, note="lianban 题材页/列表")
+        _budget_consume("lianban", 40, note="lianban 题材页/列表")
     request = urllib.request.Request(
         url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"}
     )
@@ -728,6 +746,8 @@ def _step_summary(built: int, themes: Dict[str, Any], before: int, still: int,
 
 
 def main() -> int:
+    # 2026-12-22：让 request_budget 的「请求预算：lianban 当日 n/40」INFO 行进 Actions 日志。
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT_DEFAULT))
     ap.add_argument("--limit", type=int, default=0, help="只抓前 N 个题材，0=全部")
