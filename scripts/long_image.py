@@ -322,11 +322,12 @@ def wait_ready(url: str, timeout: int = 300, marker: str = "") -> str:
 
 MAX_PIXEL_HEIGHT = 20000
 
-# 推送页（Server酱 / 微信里打开的消息详情）会把图片按显示高度等比缩小：实测 1320px 宽的
-# 晚报长图（15000~18000px 高）在 iPhone 16 Pro Max 上只显示成 84px 宽（约 28pt），字看不清。
-# 所以每段的宽高比必须压到手机屏内能铺满整宽：段高 ≤ 宽 × 0.85
-# （440 CSS px 宽 → 374 CSS px 高，3 倍图 1122px）。2026-12-21 晚报实拍得出。
-MAX_SLICE_ASPECT = 0.85
+# 2026-12-21 推送页（Server酱 / 微信里打开的消息详情）曾给正文图片加高度上限（max-h-96），
+# 长图被按高度等比缩成窄条；当晚起临时用宽高比切段（段高 ≤ 宽 × 0.85）绕开。
+# 2026-12-22 Server酱 客服确认已修复并上线：正文取消图片高度上限、长图按屏宽自然展开，
+# 大图弹窗也支持上下滑动。故默认关闭宽高比切段（0 = 不限制），恢复按 max_px 切段的原方式；
+# 若查看端再次限高，可临时传 --max-aspect 0.85 切段兜底。
+MAX_SLICE_ASPECT = 0
 
 
 def _plan_slices(marks: list, total: int, max_h: int) -> list:
@@ -458,9 +459,9 @@ def shoot(
     """整页截图：量高度 → 按标题切段 → 逐段拍。返回落盘的 PNG 列表。
 
     像素密度固定用请求的 DPR（默认 3 倍）：图宽 = width × dpr（1320px，对齐
-    iPhone 16 Pro Max）。页面过长时不再降 dpr，改为多切几段；每段除了压在
-    max_px 像素高以内，还要满足宽高比 ≤ max_aspect——推送页会按高度把长图
-    等比缩小，段太高就只剩一条窄边，铺不满手机宽。
+    iPhone 16 Pro Max）。页面过长时不降 dpr，改为多切几段，每段压在 max_px
+    像素高以内（约 3~4 段）。max_aspect > 0 时才额外限制段高 ÷ 宽，用于查看端
+    再次给图片限高时临时切小段；默认 0 不限制（Server酱 2026-12-22 已取消高度上限）。
     """
     from playwright.sync_api import sync_playwright
 
@@ -490,23 +491,8 @@ def shoot(
         info = page.evaluate(
             """() => ({
                 total: document.documentElement.scrollHeight,
-                marks: (() => {
-                    // 块级元素起点 + 每一行文字的起点：每段只有 374 CSS px 高，
-                    // 没有块级断点时退到行首，保证切点不落在行中间。
-                    const out = [...document.querySelectorAll('h1, h2, h3, h4, p, li, tr, blockquote, table, ul, ol, section')]
-                        .map(e => Math.round(e.getBoundingClientRect().top + window.scrollY));
-                    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-                    let node;
-                    while ((node = walker.nextNode())) {
-                        if (!node.textContent.trim()) continue;
-                        const range = document.createRange();
-                        range.selectNodeContents(node);
-                        for (const box of range.getClientRects()) {
-                            if (box.height > 4) out.push(Math.round(box.top + window.scrollY));
-                        }
-                    }
-                    return out;
-                })()
+                marks: [...document.querySelectorAll('h2, h3')]
+                    .map(e => Math.round(e.getBoundingClientRect().top + window.scrollY))
             })"""
         )
         # 像素密度固定为请求的倍数（默认 3 倍）：图宽 = width × dpr，不小于
@@ -718,7 +704,8 @@ def main(argv: Optional[list] = None) -> int:
     ap.add_argument("--max-height", type=int, default=MAX_PIXEL_HEIGHT,
                     help="单张图最大 CSS 高度，超过就按标题切段")
     ap.add_argument("--max-aspect", type=float, default=MAX_SLICE_ASPECT,
-                    help="每段高度 ÷ 宽度上限；0.85 在手机推送页能铺满整宽，0 表示不限制")
+                    help="每段高度 ÷ 宽度上限；默认 0 不限制（Server酱 12-22 已取消图片限高），"
+                         "查看端再次限高时可传 0.85 临时切段")
     args = ap.parse_args(argv)
 
     if not args.url and not args.html:

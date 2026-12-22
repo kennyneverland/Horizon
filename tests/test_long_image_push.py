@@ -95,7 +95,7 @@ def test_banner_count_excludes_empty_slots(monkeypatch, tmp_path, capsys) -> Non
 
 
 def test_slices_stay_under_the_aspect_cap() -> None:
-    """2026-12-21 晚报：推送页按高度缩放长图，段高超过 0.85×宽就铺不满手机屏。"""
+    """查看端若再次限高：传 max_aspect=0.85 时按宽高比切段仍生效（2026-12-21 方案留作兜底）。"""
     from scripts.long_image import _plan_slices
 
     marks = list(range(0, 10000, 40))
@@ -104,3 +104,17 @@ def test_slices_stay_under_the_aspect_cap() -> None:
     assert sum(height for _, height in slices) == 9000
     assert all(height <= 374 for _, height in slices)
     assert len(slices) >= 24
+
+
+def test_default_restores_max_pixel_height_slicing() -> None:
+    """2026-12-22 Server酱 取消正文图片高度上限：默认不按宽高比切段，回到按 20000 像素高切段。"""
+    from scripts.long_image import MAX_PIXEL_HEIGHT, MAX_SLICE_ASPECT, _plan_slices
+
+    assert MAX_SLICE_ASPECT == 0
+    max_css = int(MAX_PIXEL_HEIGHT / 3)
+    marks = list(range(0, 16000, 400))
+    slices = _plan_slices(marks, 15817, max_css)
+
+    assert sum(height for _, height in slices) == 15817
+    assert all(height <= max_css for _, height in slices)
+    assert len(slices) <= 4
