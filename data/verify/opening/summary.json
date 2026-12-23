@@ -4,6 +4,8 @@
     "sealed_open": 21,
     "still_limit_up": 14,
     "retention_rate": 0.667,
+    "unbroken_count": 3,
+    "unbroken_rate": 0.143,
     "top5_count": 5,
     "top5_hit": 1,
     "top5_hit_rate": 0.2,
@@ -12,19 +14,22 @@
         "concepts": 2,
         "hit_rate": 0.5,
         "avg_close_pct": -0.58,
-        "sealed_retention_rate": 0.5
+        "sealed_retention_rate": 0.5,
+        "sealed_unbroken_rate": 0.0
       },
       "中": {
         "concepts": 12,
         "hit_rate": 0.0,
         "avg_close_pct": -1.37,
-        "sealed_retention_rate": 0.615
+        "sealed_retention_rate": 0.615,
+        "sealed_unbroken_rate": 0.077
       },
       "弱": {
         "concepts": 6,
         "hit_rate": 0.0,
         "avg_close_pct": -2.25,
-        "sealed_retention_rate": 0.636
+        "sealed_retention_rate": 0.636,
+        "sealed_unbroken_rate": 0.182
       }
     },
     "missing": [

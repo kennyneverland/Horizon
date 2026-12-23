@@ -1,6 +1,6 @@
 {
   "date": "2026-12-22",
-  "generated_at": "2026-12-23T10:24:46+08:00",
+  "generated_at": "2026-12-23T10:30:25+08:00",
   "sources": {
     "opening": "data/opening/20261222.json",
     "strength": "recomputed",
@@ -12,12 +12,17 @@
     "open_count": 21,
     "still_limit_up": 14,
     "retention_rate": 0.667,
+    "unbroken_count": 3,
+    "unbroken_rate": 0.143,
     "rows": [
       {
         "code": "000573",
         "name": "粤宏远Ａ",
         "lbc": 4,
         "still_limit_up": true,
+        "unbroken": true,
+        "first_seal": "09:25",
+        "last_seal": 92500,
         "close_pct": 10.0358,
         "concepts": [
           "锂电池概念",
@@ -36,6 +41,9 @@
         "name": "太极股份",
         "lbc": 4,
         "still_limit_up": false,
+        "unbroken": false,
+        "first_seal": null,
+        "last_seal": null,
         "close_pct": null,
         "concepts": [
           "DeepSeek概念",
@@ -93,6 +101,9 @@
         "name": "广田集团",
         "lbc": 2,
         "still_limit_up": true,
+        "unbroken": true,
+        "first_seal": "09:25",
+        "last_seal": 92500,
         "close_pct": 10.3093,
         "concepts": [
           "DeepSeek概念",
@@ -112,6 +123,9 @@
         "name": "力鼎光电",
         "lbc": 2,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:25",
+        "last_seal": 150000,
         "close_pct": 9.9887,
         "concepts": [
           "机器人概念",
@@ -136,6 +150,9 @@
         "name": "中交发展",
         "lbc": 2,
         "still_limit_up": true,
+        "unbroken": true,
+        "first_seal": "09:30",
+        "last_seal": 93000,
         "close_pct": 10.0503,
         "concepts": [
           "充电桩",
@@ -156,6 +173,9 @@
         "name": "凯撒旅业",
         "lbc": 3,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:30",
+        "last_seal": 93203,
         "close_pct": 9.9462,
         "concepts": [
           "旅游概念",
@@ -178,6 +198,9 @@
         "name": "中捷资源",
         "lbc": 2,
         "still_limit_up": false,
+        "unbroken": false,
+        "first_seal": null,
+        "last_seal": null,
         "close_pct": null,
         "concepts": [
           "机器人概念",
@@ -193,6 +216,9 @@
         "name": "石药景峰",
         "lbc": 1,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:31",
+        "last_seal": 93127,
         "close_pct": 10.0223,
         "concepts": [
           "创新药",
@@ -211,6 +237,9 @@
         "name": "秦川机床",
         "lbc": 1,
         "still_limit_up": false,
+        "unbroken": false,
+        "first_seal": null,
+        "last_seal": null,
         "close_pct": null,
         "concepts": [
           "人形机器人",
@@ -236,6 +265,9 @@
         "name": "圣龙股份",
         "lbc": 1,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:32",
+        "last_seal": 93226,
         "close_pct": 9.9934,
         "concepts": [
           "机器人概念",
@@ -259,6 +291,9 @@
         "name": "铭利达",
         "lbc": 1,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:33",
+        "last_seal": 93321,
         "close_pct": 20.0,
         "concepts": [
           "人形机器人",
@@ -283,6 +318,9 @@
         "name": "奇精机械",
         "lbc": 1,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:33",
+        "last_seal": 93433,
         "close_pct": 10.0,
         "concepts": [
           "机器人概念",
@@ -300,6 +338,9 @@
         "name": "龙蟠科技",
         "lbc": 1,
         "still_limit_up": false,
+        "unbroken": false,
+        "first_seal": null,
+        "last_seal": null,
         "close_pct": null,
         "concepts": [
           "液冷服务器",
@@ -326,6 +367,9 @@
         "name": "丰立智能",
         "lbc": 1,
         "still_limit_up": false,
+        "unbroken": false,
+        "first_seal": null,
+        "last_seal": null,
         "close_pct": null,
         "concepts": [
           "人形机器人",
@@ -345,6 +389,9 @@
         "name": "中晶科技",
         "lbc": 1,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:36",
+        "last_seal": 145342,
         "close_pct": 10.0076,
         "concepts": [
           "半导体",
@@ -361,6 +408,9 @@
         "name": "灵动股份",
         "lbc": 2,
         "still_limit_up": false,
+        "unbroken": false,
+        "first_seal": null,
+        "last_seal": null,
         "close_pct": null,
         "concepts": [
           "旅游概念",
@@ -379,6 +429,9 @@
         "name": "七一二",
         "lbc": 2,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:37",
+        "last_seal": 130212,
         "close_pct": 10.0318,
         "concepts": [
           "DeepSeek概念",
@@ -402,6 +455,9 @@
         "name": "兆威机电",
         "lbc": 1,
         "still_limit_up": false,
+        "unbroken": false,
+        "first_seal": null,
+        "last_seal": null,
         "close_pct": null,
         "concepts": [
           "人形机器人",
@@ -426,6 +482,9 @@
         "name": "广东鸿图",
         "lbc": 1,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:41",
+        "last_seal": 94118,
         "close_pct": 10.0275,
         "concepts": [
           "机器人概念",
@@ -458,6 +517,9 @@
         "name": "大庆华科",
         "lbc": 1,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:41",
+        "last_seal": 94851,
         "close_pct": 10.02,
         "concepts": [
           "黑龙江自贸区",
@@ -470,6 +532,9 @@
         "name": "峰璟股份",
         "lbc": 1,
         "still_limit_up": true,
+        "unbroken": false,
+        "first_seal": "09:42",
+        "last_seal": 95415,
         "close_pct": 9.9206,
         "concepts": [
           "特斯拉概念",
@@ -567,7 +632,9 @@
       "close_pct_missing": 0,
       "sealed_open": 10,
       "sealed_still_limit_up": 5,
-      "sealed_retention_rate": 0.5
+      "sealed_retention_rate": 0.5,
+      "sealed_unbroken": 0,
+      "sealed_unbroken_rate": 0.0
     },
     "中": {
       "concepts": 12,
@@ -578,7 +645,9 @@
       "close_pct_missing": 1,
       "sealed_open": 13,
       "sealed_still_limit_up": 8,
-      "sealed_retention_rate": 0.615
+      "sealed_retention_rate": 0.615,
+      "sealed_unbroken": 1,
+      "sealed_unbroken_rate": 0.077
     },
     "弱": {
       "concepts": 6,
@@ -589,7 +658,9 @@
       "close_pct_missing": 1,
       "sealed_open": 11,
       "sealed_still_limit_up": 7,
-      "sealed_retention_rate": 0.636
+      "sealed_retention_rate": 0.636,
+      "sealed_unbroken": 2,
+      "sealed_unbroken_rate": 0.182
     }
   },
   "candidate_count": 20,

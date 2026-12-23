@@ -13,8 +13,11 @@
 输出 ``data/verify/opening/<YYYYMMDD>.json``；``--summary`` 扫全部已落盘日期输出滚动回验表
 （``data/verify/opening/summary.json`` 并打印 Markdown）。
 
-口径：
-- 封板股留存率 = 09:45 封板名单（sealed_open_rows）中收盘仍在涨停池的只数 ÷ 09:45 封板只数。
+口径（2026-12-23 用户拍板：主口径①同花顺可复算，另留未开板子口径）：
+- 封板股留存率（主口径）= 09:45 封板名单（sealed_open_rows）中收盘仍在同花顺收盘涨停池
+  （data/zt_pool）的只数 ÷ 09:45 封板只数。
+- 未开板（子口径）= 收盘仍在涨停池且 first_seal == last_seal（全天一封到底、盘中未炸板回封）
+  的只数 ÷ 09:45 封板只数。
 - 主线命中 = 早盘前 5 概念（或分档候选）与收盘主线名单（focus_themes.buckets.主线）同名，
   去「概念/板块/指数」后缀后相等或互相包含即算命中。
 - 收盘涨幅均值 = 候选概念在 market_history.strength_all 的同名收盘涨幅均值；匹配不到的
@@ -153,6 +156,13 @@ def build(day: str, root: Path = ROOT) -> Optional[Dict[str, Any]]:
     today = opening.get("today") if isinstance(opening.get("today"), dict) else {}
     sealed_rows = today.get("sealed_open_rows") if isinstance(today.get("sealed_open_rows"), list) else []
     members = None
+    def _hhmmss(v: Any) -> str:
+        """'09:25' / 92500 / 150000 → '092500' / '092500' / '150000'；空返回空串。"""
+        x = re.sub(r"\D", "", str(v or ""))
+        if not x:
+            return ""
+        return (x.zfill(4) + "00") if len(x) <= 4 else x.zfill(6)
+
     sealed_out: List[Dict[str, Any]] = []
     for r in sealed_rows:
         if not isinstance(r, dict):
@@ -171,15 +181,25 @@ def build(day: str, root: Path = ROOT) -> Optional[Dict[str, Any]]:
             "name": str(r.get("n") or (hit or {}).get("name") or ""),
             "lbc": r.get("lbc"),
             "still_limit_up": bool(hit),
+            "unbroken": bool(
+                hit
+                and _hhmmss(hit.get("first_seal"))
+                and _hhmmss(hit.get("first_seal")) == _hhmmss(hit.get("last_seal"))
+            ),
+            "first_seal": (hit or {}).get("first_seal"),
+            "last_seal": (hit or {}).get("last_seal"),
             "close_pct": float(hit["pct"]) if hit and isinstance(hit.get("pct"), (int, float)) else None,
             "concepts": [str(x) for x in concepts],
         })
     n_open = len(sealed_out)
     n_still = sum(1 for x in sealed_out if x["still_limit_up"])
+    n_unbroken = sum(1 for x in sealed_out if x["unbroken"])
     sealed_block = {
         "open_count": n_open,
         "still_limit_up": n_still,
         "retention_rate": round(n_still / n_open, 3) if n_open else None,
+        "unbroken_count": n_unbroken,
+        "unbroken_rate": round(n_unbroken / n_open, 3) if n_open else None,
         "rows": sealed_out,
     }
 
@@ -225,6 +245,7 @@ def build(day: str, root: Path = ROOT) -> Optional[Dict[str, Any]]:
         # 该档概念下的 09:45 封板股
         s_rows = [x for x in sealed_out if any(_name_match(cn, n) for cn in x["concepts"] for n in names_g)]
         s_still = sum(1 for x in s_rows if x["still_limit_up"])
+        s_unbroken = sum(1 for x in s_rows if x["unbroken"])
         hits = sum(1 for c in rows_g if hit_mainline(c.get("theme")))
         grades[g] = {
             "concepts": len(rows_g),
@@ -236,6 +257,8 @@ def build(day: str, root: Path = ROOT) -> Optional[Dict[str, Any]]:
             "sealed_open": len(s_rows),
             "sealed_still_limit_up": s_still,
             "sealed_retention_rate": round(s_still / len(s_rows), 3) if s_rows else None,
+            "sealed_unbroken": s_unbroken,
+            "sealed_unbroken_rate": round(s_unbroken / len(s_rows), 3) if s_rows else None,
         }
 
     return {
@@ -285,6 +308,8 @@ def summary(out_dir: Path = OUT_DIR) -> List[Dict[str, Any]]:
             "sealed_open": s.get("open_count"),
             "still_limit_up": s.get("still_limit_up"),
             "retention_rate": s.get("retention_rate"),
+            "unbroken_count": s.get("unbroken_count"),
+            "unbroken_rate": s.get("unbroken_rate"),
             "top5_count": t.get("count"),
             "top5_hit": t.get("hit_count"),
             "top5_hit_rate": t.get("hit_rate"),
@@ -294,6 +319,7 @@ def summary(out_dir: Path = OUT_DIR) -> List[Dict[str, Any]]:
                     "hit_rate": (g.get(k) or {}).get("hit_rate"),
                     "avg_close_pct": (g.get(k) or {}).get("avg_close_pct"),
                     "sealed_retention_rate": (g.get(k) or {}).get("sealed_retention_rate"),
+                    "sealed_unbroken_rate": (g.get(k) or {}).get("sealed_unbroken_rate"),
                 }
                 for k in ("强", "中", "弱")
             },
@@ -303,8 +329,8 @@ def summary(out_dir: Path = OUT_DIR) -> List[Dict[str, Any]]:
 
 
 def _print_summary(rows: List[Dict[str, Any]]) -> None:
-    print("| 日期 | 09:45 封板 | 收盘仍涨停 | 留存率 | 前5命中主线 | 强档命中/留存 | 中档命中/留存 | 弱档命中/留存 |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("| 日期 | 09:45 封板 | 收盘仍涨停 | 留存率 | 未开板 | 前5命中主线 | 强档命中/留存 | 中档命中/留存 | 弱档命中/留存 |")
+    print("|---|---|---|---|---|---|---|---|---|")
     for r in rows:
         g = r["grades"]
 
@@ -315,9 +341,12 @@ def _print_summary(rows: List[Dict[str, Any]]) -> None:
             return f"{('—' if hr is None else f'{hr:.0%}')}/{('—' if rr is None else f'{rr:.0%}')}"
 
         rate = r.get("retention_rate")
+        urate = r.get("unbroken_rate")
         print(
             f"| {r['date']} | {r['sealed_open']} | {r['still_limit_up']} | "
-            f"{('—' if rate is None else f'{rate:.1%}')} | {r['top5_hit']}/{r['top5_count']} | "
+            f"{('—' if rate is None else f'{rate:.1%}')} | "
+            f"{r.get('unbroken_count')}（{('—' if urate is None else f'{urate:.1%}')}） | "
+            f"{r['top5_hit']}/{r['top5_count']} | "
             f"{cell('强')} | {cell('中')} | {cell('弱')} |"
         )
 
@@ -345,7 +374,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     path = dump(args.date, doc, out_dir)
     s = doc["sealed"]
     t = doc["top5"]
-    print(f"{doc['date']}: sealed {s['open_count']} -> still {s['still_limit_up']} ({s['retention_rate']})")
+    print(
+        f"{doc['date']}: sealed {s['open_count']} -> still {s['still_limit_up']} ({s['retention_rate']}); "
+        f"unbroken {s['unbroken_count']} ({s['unbroken_rate']})"
+    )
     print(f"top5 hit close mainline {t['hit_count']}/{t['count']} ({t['hit_rate']}); mainline={doc['close_mainline']}")
     for g, x in doc["grades"].items():
         print(f"  {g}: concepts={x['concepts']} hit={x['hit_mainline']} avg_close_pct={x['avg_close_pct']} sealed_retention={x['sealed_retention_rate']}")
