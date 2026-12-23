@@ -2085,8 +2085,8 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
             bits.append("3日 " + _yi(r.get("net_3d")))
             bits.append("5日 " + _yi(r.get("net_5d")))
             bits.append("10日 " + _yi(r.get("net_10d")))
-        if isinstance(r.get("tail_delta"), (int, float)):
-            bits.append("尾盘Δ " + _yi(r.get("tail_delta")))
+        # 2026-12-23 验收补：页面与文字版同口径，尾盘Δ 缺值显式标「—」，不整项省略。
+        bits.append("尾盘Δ " + _yi(r.get("tail_delta")))
         if r.get("limit_up") is not None:
             bits.append(f"涨停 {_esc(r['limit_up'])}")
         return (

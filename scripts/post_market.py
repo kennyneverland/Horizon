@@ -1126,8 +1126,10 @@ def _check_turnover_wording(payload: Dict[str, Any], read: Any) -> None:
                 walk(v)
 
     walk(read)
+    # 2026-12-23 验收：条件句里的「若放量站上…」是个股触发条件，不是大盘量能方向词，先剔再查。
+    cond = re.compile(r"(?:若|如果|如|一旦|倘若)[^，。；！？\n]{0,16}?(?:放量|缩量)")
     for text in texts:
-        if wrong in text:
+        if wrong in cond.sub("", text):
             print(
                 f"turnover: 成交额较前日 {change:+.0f}亿，正文却写「{wrong}」：{text[:80]}",
                 file=sys.stderr,
