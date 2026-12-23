@@ -578,9 +578,10 @@ def _render_theme_annotation(
                 parts.append("、".join(labels))
             lines.append("- " + " · ".join(parts))
             _remember_theme(theme, seen, index, section)
-            board_line = _board_line(theme, item)
-            if board_line:
-                lines.append(board_line)
+            # 2026-12-23 用户方案：删「盘面回执」，改为题材行下的板块数据行。
+            sector_line = _sector_line(theme, item)
+            if sector_line:
+                lines.append(sector_line)
             if board.get("lead_missing"):
                 reason = str(board.get("lead_reason") or "不在本组")
                 lines.append(
@@ -592,9 +593,6 @@ def _render_theme_annotation(
             carrier_line = _carrier_line(theme, members, brief_doc)
             if carrier_line:
                 lines.append(carrier_line)
-            focus_line = _focus_line(theme)
-            if focus_line:
-                lines.append(focus_line)
         blocks.append("\n".join(lines))
     pending = [
         theme
@@ -615,9 +613,6 @@ def _render_theme_annotation(
                 row += " · " + "、".join(_member_label(m) for m in members)
             lines.append(row)
             _remember_theme(theme, seen, index, section)
-            focus_line = _focus_line(theme)
-            if focus_line:
-                lines.append(focus_line)
         blocks.append("\n".join(lines))
     if not blocks:
         return ""
@@ -2252,3 +2247,82 @@ def _cache_news_titles(view: DailySummaryView, date: str) -> None:
             return
     except Exception:  # noqa: BLE001 - 卡片摘要不能拖停早报
         pass
+
+
+def _fold_concept(name: object) -> str:
+    x = str(name or "").strip().lower()
+    for suf in ("概念", "板块", "指数"):
+        if x.endswith(suf) and len(x) > len(suf):
+            x = x[: -len(suf)]
+    return x
+
+
+def _sector_line(theme: dict, item: object = None, root: str = "data", today: str = "") -> str:
+    """题材行下的板块数据行（2026-12-23 用户方案第 2 条，全部同花顺口径）：
+
+    昨日涨跌幅、昨日主力净额取 market_history.strength_all（同花顺概念收盘）；
+    今日 09:45 涨跌幅取 opening/<今日>.json 的 concepts.all（同花顺概念资金流）；
+    昨日是否进主线及连续几日取 market_history.lines（连板网主线矩阵）；
+    过去 5 日主力净额同花顺未落盘，标「—」。
+    取不到标「—」，不补 0。
+    """
+    import json as _json
+    import os as _os
+    from datetime import datetime as _dt
+
+    name = str(theme.get("name") or "")
+    if not name:
+        return ""
+    key = _fold_concept(name)
+    board = theme.get("board") or {}
+    yday = str(board.get("date") or "").replace("-", "")
+    if not today:
+        today = _dt.now(_CN_TZ).strftime("%Y%m%d")
+
+    def _load(path: str):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                return _json.load(fh)
+        except Exception:  # noqa: BLE001
+            return None
+
+    y_pct = y_net = None
+    main_txt = "未进主线"
+    s945 = None
+    if len(yday) == 8:
+        mh = _load(_os.path.join(root, "market_history", f"{yday[:4]}-{yday[4:6]}-{yday[6:]}.json")) or {}
+        for it in mh.get("strength_all") or []:
+            if _fold_concept(it.get("name")) == key:
+                if isinstance(it.get("pct"), (int, float)):
+                    y_pct = float(it["pct"])
+                if isinstance(it.get("net"), (int, float)):
+                    y_net = float(it["net"])
+                break
+        for ln in mh.get("lines") or []:
+            fl = _fold_concept(ln.get("line"))
+            if fl and key and (fl == key or fl in key or key in fl):
+                try:
+                    streak = int(ln.get("streak") or 0)
+                    today_n = int(ln.get("today") or 0)
+                except (TypeError, ValueError):
+                    streak, today_n = 0, 0
+                if today_n > 0 or streak > 0:
+                    main_txt = "主线" + (f"（连续 {streak} 天）" if streak >= 2 else "")
+                break
+    op = _load(_os.path.join(root, "opening", f"{today}.json")) or {}
+    for it in ((op.get("concepts") or {}).get("all") or []):
+        if _fold_concept(it.get("n")) == key:
+            if isinstance(it.get("p"), (int, float)):
+                s945 = float(it["p"])
+            break
+
+    def _p(v):
+        return "—" if v is None else f"{v:+.2f}%"
+
+    def _n(v):
+        return "—" if v is None else f"{v:+.2f} 亿"
+
+    return (
+        f"  - 板块：昨日 {_p(y_pct)} · 今日 09:45 {_p(s945)} · 昨日{main_txt}"
+        f" · 昨日主力净额 {_n(y_net)} · 5 日主力净额 —"
+    )

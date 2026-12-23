@@ -1,0 +1,38 @@
+# -*- coding: utf-8 -*-
+"""2026-12-23 早报题材行下的板块数据行（删盘面回执/盘面晚报关注后）。"""
+import json
+
+from src.ai import summarizer
+
+
+def _seed(tmp_path):
+    d = tmp_path / "market_history"
+    d.mkdir(parents=True)
+    (d / "2026-12-22.json").write_text(json.dumps({
+        "strength_all": [{"name": "机器人概念", "pct": -1.49, "net": -258.16}],
+        "lines": [{"line": "机器人", "today": 8, "streak": 10}],
+    }, ensure_ascii=False), encoding="utf-8")
+    o = tmp_path / "opening"
+    o.mkdir()
+    (o / "20261223.json").write_text(json.dumps({
+        "concepts": {"all": [{"n": "机器人概念", "p": -0.40}]},
+    }, ensure_ascii=False), encoding="utf-8")
+
+
+def test_sector_line_full(tmp_path):
+    _seed(tmp_path)
+    line = summarizer._sector_line(
+        {"name": "机器人概念", "board": {"date": "20261222"}}, root=str(tmp_path), today="20261223"
+    )
+    assert "昨日 -1.49%" in line and "今日 09:45 -0.40%" in line
+    assert "昨日主线（连续 10 天）" in line
+    assert "昨日主力净额 -258.16 亿" in line and "5 日主力净额 —" in line
+
+
+def test_sector_line_missing_is_dash(tmp_path):
+    line = summarizer._sector_line(
+        {"name": "算力租赁", "board": {"date": "20261222"}}, root=str(tmp_path), today="20261223"
+    )
+    assert "昨日 —" in line and "今日 09:45 —" in line
+    assert "昨日未进主线" in line
+    assert "昨日主力净额 —" in line and "5 日主力净额 —" in line
