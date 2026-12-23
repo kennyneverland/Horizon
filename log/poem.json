@@ -660,5 +660,80 @@
     "poem_by": "柳宗元（唐）"
    }
   ]
+ },
+ {
+  "date": "2026-12-23",
+  "at": "2026-12-23 18:35:08",
+  "banned": [
+   "《春日》",
+   "《次北固山下》",
+   "《江雪》",
+   "《游山西村》",
+   "《滁州西涧》",
+   "《登高》",
+   "《白雪歌送武判官归京》",
+   "《行路难》",
+   "《过零丁洋》",
+   "《酬乐天扬州初逢席上见赠》",
+   "《雁门太守行》"
+  ],
+  "trace": [
+   {
+    "attempt": "first",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪",
+    "poem_from": "《江雪》",
+    "poem_by": "柳宗元（唐）"
+   },
+   {
+    "attempt": "banned-retry",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "千山鸟飞绝，万径人踪灭",
+    "poem_from": "《江雪》",
+    "poem_by": "柳宗元（唐）"
+   },
+   {
+    "attempt": "swap-retry-1",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。",
+    "poem_from": "《江雪》",
+    "poem_by": "柳宗元（唐）"
+   },
+   {
+    "attempt": "swap-retry-2",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "黑云压城城欲摧，甲光向日金鳞开。",
+    "poem_from": "《雁门太守行》",
+    "poem_by": "李贺（唐）"
+   },
+   {
+    "attempt": "swap-retry-3",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "黑云压城城欲摧，甲光向日金鳞开。",
+    "poem_from": "《雁门太守行》",
+    "poem_by": "李贺（唐）"
+   },
+   {
+    "attempt": "fallback",
+    "verdict": "used",
+    "source": "fallback",
+    "poem": "抽刀断水水更流，举杯消愁愁更愁。",
+    "poem_from": "《宣州谢朓楼饯别校书叔云》",
+    "poem_by": "李白（唐）"
+   },
+   {
+    "attempt": "final",
+    "verdict": "printed",
+    "source": "fallback",
+    "poem": "抽刀断水水更流，举杯消愁愁更愁。",
+    "poem_from": "《宣州谢朓楼饯别校书叔云》",
+    "poem_by": "李白（唐）"
+   }
+  ]
  }
 ]
