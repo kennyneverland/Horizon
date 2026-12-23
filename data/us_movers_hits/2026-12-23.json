@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-23",
+  "window_hours": 24,
+  "max_per_query": 2,
+  "queries": {
+    "Cadence Design Systems": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "COHR": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Synopsys": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Cerebras Systems": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "SMR": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Tower": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "TER": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Lumentum": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    }
+  },
+  "totals": {
+    "recalled": 40,
+    "in_window": 40,
+    "kept": 16
+  }
+}

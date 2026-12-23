@@ -1,0 +1,611 @@
+{
+  "date": "2026-12-23",
+  "generated_at": "2026-12-23T01:56:57+00:00",
+  "source": "next_day.watch_strength_detail",
+  "limit": 5,
+  "candidate_count": 21,
+  "selected_count": 5,
+  "candidates": [
+    {
+      "rank": 1,
+      "selected": true,
+      "theme": "区块链",
+      "board": "区块链",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 5,
+      "lb": 2,
+      "pct": -0.6308,
+      "net": 0.19,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": 1
+      },
+      "score": 4,
+      "grade": "中",
+      "reasons": [
+        "涨停 5 家",
+        "连板 2 家",
+        "涨幅 -0.63%",
+        "净流入 +0.19 亿"
+      ]
+    },
+    {
+      "rank": 2,
+      "selected": true,
+      "theme": "一带一路",
+      "board": "一带一路",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 4,
+      "lb": 2,
+      "pct": -0.2137,
+      "net": 5.6,
+      "factors": {
+        "limit_up": 2,
+        "lb": 1,
+        "pct": -1,
+        "net": 1
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 4 家",
+        "连板 2 家",
+        "涨幅 -0.21%",
+        "净流入 +5.60 亿"
+      ]
+    },
+    {
+      "rank": 3,
+      "selected": true,
+      "theme": "粤港澳大湾区",
+      "board": "粤港澳大湾区",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 5,
+      "lb": 3,
+      "pct": -0.4622,
+      "net": -9.48,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 2,
+      "grade": "弱",
+      "reasons": [
+        "涨停 5 家",
+        "连板 3 家",
+        "涨幅 -0.46%",
+        "净流出 -9.48 亿"
+      ]
+    },
+    {
+      "rank": 4,
+      "selected": true,
+      "theme": "芯片概念",
+      "board": "芯片概念",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 5,
+      "lb": 1,
+      "pct": -0.7307,
+      "net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 0,
+        "pct": -1,
+        "net": null
+      },
+      "score": 2,
+      "grade": "弱",
+      "reasons": [
+        "涨停 5 家",
+        "涨幅 -0.73%"
+      ]
+    },
+    {
+      "rank": 5,
+      "selected": true,
+      "theme": "华为概念",
+      "board": "华为概念",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 5,
+      "lb": 3,
+      "pct": -0.7597,
+      "net": -29.73,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 2,
+      "grade": "弱",
+      "reasons": [
+        "涨停 5 家",
+        "连板 3 家",
+        "涨幅 -0.76%",
+        "净流出 -29.73 亿"
+      ]
+    },
+    {
+      "rank": 6,
+      "selected": false,
+      "theme": "低空经济",
+      "board": "低空经济",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 4,
+      "lb": 2,
+      "pct": -0.7181,
+      "net": null,
+      "factors": {
+        "limit_up": 2,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 2,
+      "grade": "弱",
+      "reasons": [
+        "涨停 4 家",
+        "连板 2 家",
+        "涨幅 -0.72%"
+      ]
+    },
+    {
+      "rank": 7,
+      "selected": false,
+      "theme": "锂电池概念",
+      "board": "锂电池概念",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 3,
+      "lb": 1,
+      "pct": -0.2302,
+      "net": 0.65,
+      "factors": {
+        "limit_up": 2,
+        "lb": 0,
+        "pct": -1,
+        "net": 1
+      },
+      "score": 2,
+      "grade": "弱",
+      "reasons": [
+        "涨停 3 家",
+        "涨幅 -0.23%",
+        "净流入 +0.65 亿"
+      ]
+    },
+    {
+      "rank": 8,
+      "selected": false,
+      "theme": "机器人概念",
+      "board": "机器人概念",
+      "tag": "承接",
+      "bucket": "主线",
+      "limit_up": 6,
+      "lb": 1,
+      "pct": -0.4,
+      "net": -28.71,
+      "factors": {
+        "limit_up": 3,
+        "lb": 0,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 1,
+      "grade": "弱",
+      "reasons": [
+        "涨停 6 家",
+        "涨幅 -0.40%",
+        "净流出 -28.71 亿"
+      ]
+    },
+    {
+      "rank": 9,
+      "selected": false,
+      "theme": "新能源汽车",
+      "board": "新能源汽车",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 4,
+      "lb": 2,
+      "pct": -0.3395,
+      "net": -17.25,
+      "factors": {
+        "limit_up": 2,
+        "lb": 1,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 1,
+      "grade": "弱",
+      "reasons": [
+        "涨停 4 家",
+        "连板 2 家",
+        "涨幅 -0.34%",
+        "净流出 -17.25 亿"
+      ]
+    },
+    {
+      "rank": 10,
+      "selected": false,
+      "theme": "创投",
+      "board": "创投",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 4,
+      "lb": 3,
+      "pct": -0.4288,
+      "net": -10.06,
+      "factors": {
+        "limit_up": 2,
+        "lb": 1,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 1,
+      "grade": "弱",
+      "reasons": [
+        "涨停 4 家",
+        "连板 3 家",
+        "涨幅 -0.43%",
+        "净流出 -10.06 亿"
+      ]
+    },
+    {
+      "rank": 11,
+      "selected": false,
+      "theme": "无人机",
+      "board": "无人机",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 4,
+      "lb": 2,
+      "pct": -0.5728,
+      "net": -8.38,
+      "factors": {
+        "limit_up": 2,
+        "lb": 1,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 1,
+      "grade": "弱",
+      "reasons": [
+        "涨停 4 家",
+        "连板 2 家",
+        "涨幅 -0.57%",
+        "净流出 -8.38 亿"
+      ]
+    },
+    {
+      "rank": 12,
+      "selected": false,
+      "theme": "数字经济",
+      "board": "数字经济",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 4,
+      "lb": 1,
+      "pct": -0.5908,
+      "net": null,
+      "factors": {
+        "limit_up": 2,
+        "lb": 0,
+        "pct": -1,
+        "net": null
+      },
+      "score": 1,
+      "grade": "弱",
+      "reasons": [
+        "涨停 4 家",
+        "涨幅 -0.59%"
+      ]
+    },
+    {
+      "rank": 13,
+      "selected": false,
+      "theme": "数据安全",
+      "board": "数据安全",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 4,
+      "lb": 2,
+      "pct": -1.18,
+      "net": -9.14,
+      "factors": {
+        "limit_up": 2,
+        "lb": 1,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 1,
+      "grade": "弱",
+      "reasons": [
+        "涨停 4 家",
+        "连板 2 家",
+        "涨幅 -1.18%",
+        "净流出 -9.14 亿"
+      ]
+    },
+    {
+      "rank": 14,
+      "selected": false,
+      "theme": "IP经济(谷子经济)",
+      "board": "IP经济(谷子经济)",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 3,
+      "lb": 1,
+      "pct": 0.0592,
+      "net": -0.09,
+      "factors": {
+        "limit_up": 2,
+        "lb": 0,
+        "pct": 0,
+        "net": -1
+      },
+      "score": 1,
+      "grade": "弱",
+      "reasons": [
+        "涨停 3 家",
+        "净流出 -0.09 亿"
+      ]
+    },
+    {
+      "rank": 15,
+      "selected": false,
+      "theme": "华为汽车",
+      "board": "华为汽车",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 3,
+      "lb": 2,
+      "pct": -0.2559,
+      "net": -1.66,
+      "factors": {
+        "limit_up": 2,
+        "lb": 1,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 1,
+      "grade": "弱",
+      "reasons": [
+        "涨停 3 家",
+        "连板 2 家",
+        "涨幅 -0.26%",
+        "净流出 -1.66 亿"
+      ]
+    },
+    {
+      "rank": 16,
+      "selected": false,
+      "theme": "专精特新",
+      "board": "专精特新",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 4,
+      "lb": 0,
+      "pct": -0.4016,
+      "net": -16.91,
+      "factors": {
+        "limit_up": 2,
+        "lb": 0,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 0,
+      "grade": "弱",
+      "reasons": [
+        "涨停 4 家",
+        "涨幅 -0.40%",
+        "净流出 -16.91 亿"
+      ]
+    },
+    {
+      "rank": 17,
+      "selected": false,
+      "theme": "军工",
+      "board": "军工",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 4,
+      "lb": 0,
+      "pct": -0.4665,
+      "net": -12.58,
+      "factors": {
+        "limit_up": 2,
+        "lb": 0,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 0,
+      "grade": "弱",
+      "reasons": [
+        "涨停 4 家",
+        "涨幅 -0.47%",
+        "净流出 -12.58 亿"
+      ]
+    },
+    {
+      "rank": 18,
+      "selected": false,
+      "theme": "人工智能",
+      "board": "人工智能",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 4,
+      "lb": 1,
+      "pct": -0.6492,
+      "net": -9.85,
+      "factors": {
+        "limit_up": 2,
+        "lb": 0,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 0,
+      "grade": "弱",
+      "reasons": [
+        "涨停 4 家",
+        "涨幅 -0.65%",
+        "净流出 -9.85 亿"
+      ]
+    },
+    {
+      "rank": 19,
+      "selected": false,
+      "theme": "2026中报预增",
+      "board": "2026中报预增",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 3,
+      "lb": 0,
+      "pct": -0.3382,
+      "net": -15.92,
+      "factors": {
+        "limit_up": 2,
+        "lb": 0,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 0,
+      "grade": "弱",
+      "reasons": [
+        "涨停 3 家",
+        "涨幅 -0.34%",
+        "净流出 -15.92 亿"
+      ]
+    },
+    {
+      "rank": 20,
+      "selected": false,
+      "theme": "储能",
+      "board": "储能",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 3,
+      "lb": 0,
+      "pct": -0.3535,
+      "net": -0.24,
+      "factors": {
+        "limit_up": 2,
+        "lb": 0,
+        "pct": -1,
+        "net": -1
+      },
+      "score": 0,
+      "grade": "弱",
+      "reasons": [
+        "涨停 3 家",
+        "涨幅 -0.35%",
+        "净流出 -0.24 亿"
+      ]
+    },
+    {
+      "rank": 21,
+      "selected": false,
+      "theme": "消费电子",
+      "board": "消费电子概念",
+      "tag": "承接",
+      "bucket": "蓄势",
+      "limit_up": 2,
+      "lb": 0,
+      "pct": -0.77,
+      "net": -21.69,
+      "factors": {
+        "limit_up": 1,
+        "lb": 0,
+        "pct": -1,
+        "net": -1
+      },
+      "score": -1,
+      "grade": "弱",
+      "reasons": [
+        "涨停 2 家",
+        "涨幅 -0.77%",
+        "净流出 -21.69 亿"
+      ]
+    }
+  ],
+  "homogeneity": {
+    "method": "成员重叠率 = 交集成员数 / 较小概念成员数；≥0.5 计高重叠对",
+    "members_source": "data/ths_concept_members.json",
+    "members_available": true,
+    "pairs": [
+      {
+        "a": "区块链",
+        "b": "一带一路",
+        "shared": 33,
+        "overlap": 0.129
+      },
+      {
+        "a": "区块链",
+        "b": "粤港澳大湾区",
+        "shared": 40,
+        "overlap": 0.156
+      },
+      {
+        "a": "区块链",
+        "b": "芯片概念",
+        "shared": 57,
+        "overlap": 0.223
+      },
+      {
+        "a": "区块链",
+        "b": "华为概念",
+        "shared": 161,
+        "overlap": 0.629
+      },
+      {
+        "a": "一带一路",
+        "b": "粤港澳大湾区",
+        "shared": 96,
+        "overlap": 0.194
+      },
+      {
+        "a": "一带一路",
+        "b": "芯片概念",
+        "shared": 100,
+        "overlap": 0.128
+      },
+      {
+        "a": "一带一路",
+        "b": "华为概念",
+        "shared": 147,
+        "overlap": 0.188
+      },
+      {
+        "a": "粤港澳大湾区",
+        "b": "芯片概念",
+        "shared": 136,
+        "overlap": 0.274
+      },
+      {
+        "a": "粤港澳大湾区",
+        "b": "华为概念",
+        "shared": 162,
+        "overlap": 0.327
+      },
+      {
+        "a": "芯片概念",
+        "b": "华为概念",
+        "shared": 294,
+        "overlap": 0.312
+      }
+    ],
+    "max_overlap": 0.629,
+    "high_overlap_pairs": 1,
+    "missing": []
+  }
+}

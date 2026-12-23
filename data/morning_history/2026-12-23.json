@@ -1,0 +1,604 @@
+{
+ "date": "2026-12-23",
+ "counts": {
+  "fetched": 595,
+  "merged": 578,
+  "analyzed": 578,
+  "reported": 26,
+  "themed": 18,
+  "stocks": 124
+ },
+ "items": [
+  {
+   "id": "rss:www.semiconductor-digest.com_feed_:f4faeba74b62c792",
+   "title": "SIA Releases Statement on Congressional Passage of Semiconductor Export Control Legislation",
+   "url": "https://www.semiconductor-digest.com/sia-releases-statement-on-congressional-passage-of-semiconductor-export-control-legislation/?utm_source=rss&utm_medium=rss&utm_campaign=sia-releases-statement-on-congressional-passage-of-semiconductor-export-control-legislation",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "半导体设备",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "联动科技(301369)（近 10 日走弱）",
+      "盛美上海(688082)（近 10 日走弱）",
+      "金海通(603061)（近 10 日走弱）",
+      "强一股份(688809)（近 10 日走弱）",
+      "拓荆科技(688072)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "AI芯片",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "晶晨股份(688099)（近 10 日走弱）",
+      "思特威(688213)（近 10 日走弱）",
+      "寒武纪(688256)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "算力概念",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "全志科技(300458)",
+      "厦门信达(000701)（近 10 日走弱）",
+      "浪潮信息(000977)（近 10 日走弱）",
+      "怡 亚 通(002183)（近 10 日走弱）",
+      "农尚环境(300536)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:383e3f17c1c53a1b",
+   "title": "China Mobile places $3.9 billion order for 52,000 AI chips, all from Huawei’s Ascend ecosystem",
+   "url": "https://technode.com/2026/12/22/china-mobile-places-3-9-billion-order-for-52000-ai-chips-all-from-huaweis-ascend-ecosystem/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "AI芯片",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "禾盛新材(002290)（近 10 日走弱）",
+      "恒烁股份(688416)（近 10 日走弱）",
+      "海光信息(688041)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "华为海思",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "泰晶科技(603738)（近 10 日走弱）",
+      "好上好(001298)（近 10 日走弱）",
+      "通富微电(002156)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "数据中心",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "长荣股份(300195)",
+      "众业达(002441)",
+      "恒铭达(002947)（近 10 日走弱）",
+      "朗科科技(300042)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telegram:zaihuapd:45944",
+   "title": "SpaceX 星舰第 16 次试飞回收整箭，轨道发射系统首次全回收",
+   "url": "https://www.spacex.com/launches/starship-flight-16",
+   "source": "telegram",
+   "profile": "tech-news",
+   "score": 8.0,
+   "themes": []
+  },
+  {
+   "id": "rss:newsletter.semianalysis.com_feed:698a2d06035ca79f",
+   "title": "China’s West Texas: Inside Inner Mongolia’s 34GW Datacenter Market",
+   "url": "https://newsletter.semianalysis.com/p/chinas-west-texas-inside-inner-mongolias",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "内蒙古",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "天和磁材(603072)",
+      "欧晶科技(001269)",
+      "山金国际(000975)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.digitimes.com_rss_daily.xml:565189847b19bd4b",
+   "title": "Intel'd Lip-Bu Tan reveals US$2.2B AI GPU commitment",
+   "url": "https://www.digitimes.com/news/a20261222PD227/intel-ceo-market-production-nvidia.html",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "AI芯片",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "禾盛新材(002290)（近 10 日走弱）",
+      "利尔达(920249)（近 10 日走弱）",
+      "恒烁股份(688416)（近 10 日走弱）",
+      "海光信息(688041)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "算力概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "长信科技(300088)（近 10 日走弱）",
+      "厦门信达(000701)（近 10 日走弱）",
+      "浪潮信息(000977)（近 10 日走弱）",
+      "怡 亚 通(002183)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "数据中心",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "长荣股份(300195)",
+      "众业达(002441)",
+      "日海智能(002313)",
+      "恒铭达(002947)（近 10 日走弱）",
+      "朗科科技(300042)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.semiconductor-digest.com_feed_:2357c817f8af15ec",
+   "title": "Amkor Opens Advanced Semiconductor Test Facility in South Korea",
+   "url": "https://www.semiconductor-digest.com/amkor-opens-advanced-semiconductor-test-facility-in-south-korea/?utm_source=rss&utm_medium=rss&utm_campaign=amkor-opens-advanced-semiconductor-test-facility-in-south-korea",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "集成电路封测",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    },
+    {
+     "name": "先进封装",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "长信科技(300088)（近 10 日走弱）",
+      "中微公司(688012)（近 10 日走弱）",
+      "通富微电(002156)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:feeds.bloomberg.com_technology_news.rss:2437e52ea04c0791",
+   "title": "Biggest US Grid PJM’s Power Auction Falls Short of Target",
+   "url": "https://www.bloomberg.com/news/articles/2026-12-22/biggest-us-grid-pjm-s-power-auction-falls-short-of-target",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "电力设备",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "滨海能源(000695)",
+      "德方纳米(300769)",
+      "湖南裕能(301358)",
+      "天能重工(300569)",
+      "上能电气(300827)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "电网设备",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "万控智造(603070)",
+      "富邦新材(600768)",
+      "聚星科技(920111)（近 10 日走弱）",
+      "智洋创新(688191)（近 10 日走弱）",
+      "广信科技(920037)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_caixin_latest:a4a0121ae842e2e8",
+   "title": "财经早知道｜国家发改委：鼓励民营企业参与国家重大项目建设",
+   "url": "https://finance.caixin.com/2026-12-23/102517971.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "机器人",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "申昊科技(300853)",
+      "景业智能(688290)",
+      "江苏北人(688218)",
+      "信捷电气(603416)",
+      "博实股份(002698)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:31d4f1462fdb2d26",
+   "title": "Xpeng opens L4 robotaxi service to the public in Guangzhou",
+   "url": "https://technode.com/2026/12/22/xpeng-opens-l4-robotaxi-service-to-the-public-in-guangzhou/",
+   "source": "rss",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "rss:technode.com_feed_:2bdd7267b3a47910",
+   "title": "Moonshot AI launches Kimi K3.2 Flash with support for Huawei and Alibaba chips",
+   "url": "https://technode.com/2026/12/22/moonshot-ai-launches-kimi-k3-2-flash-with-support-for-huawei-and-alibaba-chips/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "多模态AI",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "声迅股份(003004)",
+      "云从科技(688327)（近 10 日走弱）",
+      "君逸数码(301172)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "Kimi概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "米奥会展(300795)（近 10 日走弱）",
+      "博瑞传播(600880)（近 10 日走弱）",
+      "值得买(300785)（近 10 日走弱）",
+      "金山办公(688111)（近 10 日走弱）",
+      "易点天下(301171)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telegram:zaihuapd:45938",
+   "title": "美国国会通过《死亡押注法案》法案，禁止预测市场押注死亡和战争行动",
+   "url": "https://www.bbc.co.uk/news/articles/c6y88941pj2vo",
+   "source": "telegram",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "google_news:article:ad528339a9ca715a",
+   "title": "瞄准智能驾驶测试新需求，中国汽研斥资17.08亿元扩建试验场 - 搜狐网",
+   "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPZEx6dFlVWVUtX2JxejlnR2R2REV3cWExRGFaeDcxV0loWHVjNi05d2xLYXdXYkhIOWRuc0RlWmhIQ1BkRDBQRjg0RmltMkVpNklyM1AwSU85UFBFelo2a0lCYV9fWEcwSzZURjBfMUs1OUhFZld0ZUhqNlA4YnEwT1B4UTM5ZFhq?oc=5",
+   "source": "google_news/搜狐网",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "汽车",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "模塑科技(000700)",
+      "金固股份(002488)",
+      "海安集团(001233)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "insightintochina:touyan_51297:ff12479dd4b3dfc7",
+   "title": "Broker Highlights Ascend Ecosystem Progress; Flags Supply Chain Beneficiaries",
+   "url": "https://www.insightintochina.com/publish/touyan_51297",
+   "source": "insightintochina/InsightIntoChina",
+   "profile": "china-market",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "DeepSeek概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "深桑达Ａ(000032)",
+      "星源材质(300568)（近 10 日走弱）",
+      "紫光股份(000938)（近 10 日走弱）",
+      "梦网科技(002123)（近 10 日走弱）",
+      "拓维信息(002261)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "insightintochina:touyan_51293:7ea2addc0f28c50f",
+   "title": "Huatai: MiniMax Signs Four Domestic EDA Leaders, Extending AI from Software to Chip Design",
+   "url": "https://www.insightintochina.com/publish/touyan_51293",
+   "source": "insightintochina/InsightIntoChina",
+   "profile": "china-market",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "EDA概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "概伦电子(688206)",
+      "华大九天(301269)（近 10 日走弱）",
+      "广立微(301095)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.scmp.com_rss_92_feed:61bf4ad70bdb74e8",
+   "title": "New World’s HK$24.9 billion debt rescue wins key backing – but shareholders face a dilemma",
+   "url": "https://www.scmp.com/business/companies/article/3378963/new-worlds-hk249-billion-debt-rescue-wins-key-backing-shareholders-face-dilemma",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 6.7,
+   "themes": []
+  },
+  {
+   "id": "rss:www.scmp.com_rss_92_feed:0323ff5d137c59f7",
+   "title": "China to allow drug companies to set own launch prices for novel therapies",
+   "url": "https://www.scmp.com/business/china-business/article/3378955/china-allow-drug-companies-set-own-launch-prices-novel-therapies",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 6.7,
+   "themes": [
+    {
+     "name": "创新药",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "华邦健康(002004)",
+      "三维天地(301159)",
+      "开能健康(300272)（近 10 日走弱）",
+      "凯莱英(002821)（近 10 日走弱）",
+      "智飞生物(300122)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_caixin_latest:700464b9081347ba",
+   "title": "《电力法》30年来首次大修 推动建设新型电力系统",
+   "url": "https://www.caixin.com/2026-12-22/102517956.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 6.3,
+   "themes": [
+    {
+     "name": "虚拟电厂",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "泽宇智能(301179)",
+      "金冠股份(300510)",
+      "淮河能源(600575)",
+      "韶能股份(000601)（近 10 日走弱）",
+      "恒华科技(300365)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "电网概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "中恒电气(002364)",
+      "顺钠股份(000533)",
+      "恒华科技(300365)（近 10 日走弱）",
+      "摩登大道(002656)（近 10 日走弱）",
+      "东土科技(300353)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "电力",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "芯能科技(603105)",
+      "梅雁吉祥(600868)",
+      "嘉泽新能(601619)（近 10 日走弱）",
+      "绿发电力(000537)（近 10 日走弱）",
+      "京能电力(600578)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:feeds.bloomberg.com_markets_news.rss:5f7b4cad8a07f8a8",
+   "title": "Woodside Ships First LNG From $12.5 Billion Scarborough Project",
+   "url": "https://www.bloomberg.com/news/articles/2026-12-22/woodside-ships-first-lng-from-12-5-billion-scarborough-project",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "rss:techcrunch.com_category_artificial-intelligence_feed_:ca32373da7229da2",
+   "title": "Friend’s AI pendant now does errands — for a whopping $999 a month",
+   "url": "https://techcrunch.com/2026/12/22/friends-ai-pendant-now-does-errands-for-a-whopping-999-a-month/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "rss:techcrunch.com_category_artificial-intelligence_feed_:be0c1689826e1e29",
+   "title": "Indian nonprofit asks competition regulator to block Muse on WhatsApp unless rival AI assistants are allowed",
+   "url": "https://techcrunch.com/2026/12/22/indian-nonprofit-asks-competition-regulator-to-block-muse-on-whatsapp-unless-rival-ai-assistants-are-allowed/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:c91e0e81c1fb6613",
+   "title": "Google admits AI search is making ‘far fewer people’ visit websites",
+   "url": "https://www.theverge.com/tech/1060907/google-admits-ai-reducing-search-traffic-websites",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:13fb734f8ab4c29d",
+   "title": "This Nvidia ETF is up about 40% in the quarter. Think twice before you hop in",
+   "url": "https://www.cnbc.com/2026/12/22/nvidia-inverse-etf-performance-and-risks.html",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "英伟达概念",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_caixin_latest:995cce3bd2c34aa2",
+   "title": "中国电信AI大模型公司完成第二轮增资引入能源、船舶等产业资本",
+   "url": "https://www.caixin.com/2026-12-22/102517951.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "算力租赁",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "海南华铁(603300)",
+      "奥飞数据(300738)（近 10 日走弱）",
+      "中科曙光(603019)（近 10 日走弱）",
+      "共达电声(002655)（近 10 日走弱）",
+      "大位科技(600589)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "智算中心（AIDC）",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "顺络电子(002138)（近 10 日走弱）",
+      "中电鑫龙(002298)（近 10 日走弱）",
+      "广合科技(001389)（近 10 日走弱）",
+      "信维通信(300136)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "AIGC概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "焦点科技(002315)",
+      "垒知集团(002398)（近 10 日走弱）",
+      "三人行(605168)（近 10 日走弱）",
+      "利欧股份(002131)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_cls_telegraph:d164331a1e9c612d",
+   "title": "两部门：有序扩大服务业数字领域开放",
+   "url": "https://www.cls.cn/detail/2569670",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "数字经济",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "海能达(002583)",
+      "吉大正元(003029)",
+      "数字认证(300579)",
+      "四方精创(300468)（近 10 日走弱）",
+      "国脉科技(002093)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_cls_telegraph:343f8891fbe20d93",
+   "title": "两部门：推进医疗健康数智化建设 发展智能疏导、虚拟陪伴等心理健康服务",
+   "url": "https://www.cls.cn/detail/2569669",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "数据安全",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "吉大正元(003029)",
+      "数字认证(300579)",
+      "普元信息(688118)（近 10 日走弱）",
+      "星环科技(688031)（近 10 日走弱）",
+      "垒知集团(002398)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_caixin_latest:866c362ff3bfff7c",
+   "title": "CAR-T疗法迎医保支付和价格立项新规 有何影响？",
+   "url": "https://www.caixin.com/2026-12-23/102517987.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "医疗服务",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "兰卫医学(301060)",
+      "和元生物(688238)",
+      "华康洁净(301235)（近 10 日走弱）"
+     ]
+    }
+   ]
+  }
+ ]
+}
