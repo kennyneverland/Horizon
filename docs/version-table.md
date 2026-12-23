@@ -2,7 +2,7 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 484,306 | `b47d218a` |
+| `scripts/post_market.py` | 491,806 | `630b6433` |
 | `scripts/post_market_page.py` | 112,701 | `524ffdcf` |
 | `scripts/lianban_extra.py` | 104,157 | `f2a61ff9` |
 | `scripts/renqi.py` | 15,760 | `e923fd14` |
@@ -11,7 +11,7 @@
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
-| `src/ai/summarizer.py` | 112,352 | `77f014c3` |
+| `src/ai/summarizer.py` | 112,379 | `2a476e91` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 71,725 | `2685184a` |
 | `src/processing/asia_open.py` | 20,795 | `03b600d2` |

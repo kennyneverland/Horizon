@@ -12,9 +12,11 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
@@ -26,7 +28,10 @@ HEADERS = {
     "Referer": "https://stockpage.10jqka.com.cn/",
 }
 KLINE_URL = "https://d.10jqka.com.cn/v6/line/hs_{code}/01/last.js"
+QUOTE_URL = "https://d.10jqka.com.cn/v6/realhead/hs_{code}/last.js"
 TIMEOUT = 8.0
+CST = timezone(timedelta(hours=8))
+logger = logging.getLogger(__name__)
 MAX_WORKERS = 8
 MAX_STOCKS = 200
 
@@ -60,6 +65,15 @@ def _fetch_text(url: str) -> Optional[str]:
         req = urllib.request.Request(url, headers=HEADERS)
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
             return resp.read().decode("gbk", "replace")
+    except Exception:  # noqa: BLE001 - 取不到标「—」
+        return None
+
+
+def _fetch_text_utf8(url: str) -> Optional[str]:
+    try:
+        req = urllib.request.Request(url, headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+            return resp.read().decode("utf-8", "replace")
     except Exception:  # noqa: BLE001 - 取不到标「—」
         return None
 
@@ -126,6 +140,84 @@ def fetch_many(codes: Iterable[str], today: str = "") -> Dict[str, Dict[str, Any
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
         results = list(pool.map(lambda c: (c, fetch_kline_metrics(c, today)), uniq))
     return {c: r for c, r in results if r}
+
+
+def _parse_quote_pct(text: Optional[str]) -> Optional[float]:
+    """同花顺 realhead：字段 199112 为当日涨跌幅（%）。"""
+    if not text:
+        return None
+    m = re.search(r'"199112"\s*:\s*"([^"]*)"', text)
+    if not m:
+        return None
+    try:
+        return round(float(m.group(1)), 2)
+    except (TypeError, ValueError):
+        return None
+
+
+def fetch_quote_pct(code: str) -> Optional[float]:
+    if not code:
+        return None
+    key = f"quote:{code}"
+    if key in _CACHE:
+        return _CACHE[key]
+    text = _fetch_text_utf8(QUOTE_URL.format(code=code))
+    out = _parse_quote_pct(text)
+    _CACHE[key] = out
+    return out
+
+
+def fetch_quote_many(codes: Iterable[str], today: str = "") -> Dict[str, Dict[str, Any]]:
+    """按代码取同花顺实时涨跌幅，只给早报关联个股用（每只一次 GET）。
+
+    09:50 开盘窗口读取，口径同开盘块 09:45 快照；单测环境不发外网请求。
+    """
+    import os
+    if os.environ.get("PYTEST_CURRENT_TEST") and not os.environ.get("HORIZON_STOCK_METRICS_FORCE"):
+        return {}
+    uniq = [c for c in dict.fromkeys(c for c in codes if c)][:MAX_STOCKS]
+    if not uniq:
+        return {}
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        results = list(pool.map(lambda c: (c, fetch_quote_pct(c)), uniq))
+    return {c: {"pct": pct} for c, pct in results if pct is not None}
+
+
+def save_opening_quotes(root: str, today: str, fetched: Dict[str, Dict[str, Any]]) -> None:
+    """把新取的个股涨跌幅合并进 opening/<today>.json 的 stock_quotes。
+
+    只补不覆盖已有值；失败只留 WARNING，不影响出报。
+    """
+    if not fetched:
+        return
+    path = Path(root) / "opening" / f"{today}.json"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(doc, dict):
+            return
+        quotes = doc.get("stock_quotes") if isinstance(doc.get("stock_quotes"), dict) else {}
+        quotes.update(fetched)
+        doc["stock_quotes"] = quotes
+        doc["stock_quotes_at"] = datetime.now(CST).isoformat(timespec="seconds")
+        doc["stock_quotes_source"] = "同花顺 realhead 实时快照（09:50 读取，口径同 09:45）"
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        logger.warning("Opening stock_quotes write failed: %s", exc)
+
+
+def ensure_opening_quotes(root: str, today: str, codes: Iterable[str]) -> Dict[str, Any]:
+    """先读 opening 快照；缺的代码补抓同花顺实时涨跌幅并写回。"""
+    quotes = load_opening_quotes(root, today)
+    missing = [c for c in dict.fromkeys(codes) if c and c not in quotes]
+    if not missing:
+        return quotes
+    fetched = fetch_quote_many(missing, today)
+    if len(fetched) < len(missing):
+        logger.warning("Opening stock_quotes partial: %s/%s", len(fetched), len(missing))
+    if fetched:
+        quotes = {**quotes, **fetched}
+        save_opening_quotes(root, today, fetched)
+    return quotes
 
 
 def _load_json(path: Path) -> Dict[str, Any]:

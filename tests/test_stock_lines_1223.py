@@ -49,3 +49,35 @@ def test_stock_lines_new_high(tmp_path, monkeypatch):
     theme = {"name": "测试", "members": ["寒武纪（688256）"], "board": {"date": "20261223"}}
     lines = summarizer._stock_lines(theme, theme["members"], theme["board"], root=str(tmp_path), today="20261224")
     assert "创 60 日新高" in lines[1]
+
+
+def test_parse_quote_pct():
+    text = 'quotebridge_v6_realhead_hs_300324_last({"items":{"199112":"-1.51","name":"旋极信息"}})'
+    assert sm._parse_quote_pct(text) == -1.51
+    assert sm._parse_quote_pct('{"items":{"199112":""}}') is None
+    assert sm._parse_quote_pct(None) is None
+
+
+def test_ensure_opening_quotes_fetches_and_writes(tmp_path, monkeypatch):
+    o = tmp_path / "opening"
+    o.mkdir()
+    (o / "20261224.json").write_text(json.dumps({"date": "20261224", "stock_quotes": {"300324": {"pct": 1.23}}}), encoding="utf-8")
+    monkeypatch.setattr(sm, "fetch_quote_many", lambda codes, today="": {"688256": {"pct": 2.5}})
+    quotes = sm.ensure_opening_quotes(str(tmp_path), "20261224", ["300324", "688256"])
+    assert quotes["300324"]["pct"] == 1.23 and quotes["688256"]["pct"] == 2.5
+    doc = json.loads((o / "20261224.json").read_text(encoding="utf-8"))
+    assert doc["stock_quotes"]["688256"]["pct"] == 2.5
+    assert doc["stock_quotes_at"]
+
+
+def test_stock_lines_fetches_missing_quote(tmp_path, monkeypatch):
+    monkeypatch.setattr(sm, "fetch_many", lambda codes, today="": {
+        "688256": {"y_pct": 2.0, "gain60": 88.0, "new_high60": True, "high60_dist": 0.0}
+    })
+    monkeypatch.setattr(sm, "fetch_quote_many", lambda codes, today="": {"688256": {"pct": 2.5}})
+    o = tmp_path / "opening"
+    o.mkdir()
+    (o / "20261224.json").write_text(json.dumps({"date": "20261224"}), encoding="utf-8")
+    theme = {"name": "测试", "members": ["寒武纪（688256）"], "board": {"date": "20261223"}}
+    lines = summarizer._stock_lines(theme, theme["members"], theme["board"], root=str(tmp_path), today="20261224")
+    assert "今日 09:45 +2.50%" in lines[1]

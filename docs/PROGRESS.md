@@ -7184,3 +7184,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - 用户拍板：蓄势 10 日涨幅代码层补数暂不动；要求把几个板块的判定口径记入文档。
 - `docs/DECISION_2026-12-23_focus_active.md` 新增第八节「现行判定口径总表（2026-12-24 定稿）」，含主线／活跃／蓄势／外溢的来源、硬性条件、数量结构、共用规则与暂缓事项。
+
+## 2026-12-24 凌晨：早报关联个股 09:45 涨跌幅接入
+
+- `ths_stock_metrics.py` 新增同花顺 realhead 实时涨跌幅（字段 199112），按关联个股代码取数并合并写入 `data/opening/<今日>.json` 的 `stock_quotes`（记 `stock_quotes_at` / `stock_quotes_source`）；`summarizer._stock_metric_rows()` 改用 `ensure_opening_quotes()`。
+- 只对实际展示的关联个股取数，不抓全市场；缺失/失败标「—」并打 `Opening stock_quotes partial` WARNING，不挡出报；单测环境不发外网请求。
+- 测试：`tests/test_stock_lines_1223.py` 7 项通过；自 12-24 早报起生效，12-23 已发页面不回改。

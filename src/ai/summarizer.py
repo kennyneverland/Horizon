@@ -2337,8 +2337,9 @@ def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "dat
         today = _dt.now(_CN_TZ).strftime("%Y%m%d")
     yday = str(board.get("date") or "").replace("-", "")
     parsed = [_sm.parse_member(m) for m in members]
-    kline = _sm.fetch_many([c for _, c, _ in parsed], today)
-    quotes = _sm.load_opening_quotes(root, today)
+    codes = [c for _, c, _ in parsed]
+    kline = _sm.fetch_many(codes, today)
+    quotes = _sm.ensure_opening_quotes(root, today, codes)
     flows = _sm.load_stock_flow(root, yday)
 
     def _p(v):
