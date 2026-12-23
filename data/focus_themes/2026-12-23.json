@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "date": "2026-12-23",
+  "buckets": {
+    "主线": [
+      {
+        "theme": "芯片",
+        "role": "",
+        "stocks": [
+          "山石网科"
+        ]
+      },
+      {
+        "theme": "海峡两岸",
+        "role": "",
+        "stocks": [
+          "安记食品",
+          "合富中国"
+        ]
+      },
+      {
+        "theme": "农业(水产品)",
+        "role": "",
+        "stocks": [
+          "福达股份"
+        ]
+      }
+    ],
+    "潜伏": [
+      {
+        "theme": "调味品概念",
+        "role": "",
+        "stocks": [
+          "天味食品"
+        ]
+      }
+    ]
+  },
+  "cited_news": [],
+  "counts": {
+    "themes": 4,
+    "stocks": 5,
+    "cited_news": 0
+  }
+}
