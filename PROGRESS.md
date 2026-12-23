@@ -7147,3 +7147,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - `_sector_line` 改为从 `market_history/<昨日>.json` 的 `board_flow`（concept 优先、industry 其次）按题材名匹配，命中时昨日与 5 日主力净额同取该表 net / net_5d（直接取用不相加）；未命中时昨日回退 strength_all.net，5 日标「—」。
 - 已知边界：12-23 落盘 board_flow 为 lianban 源、概念 120 条（非全量），未命中的题材 5 日仍显示「—」。
 - 测试：`tests/test_sector_line_1223.py` 2 项通过（命中取 board_flow、缺失标「—」）；连同 `test_stock_summary_prompt_1223`、`test_stock_lines_1223` 共 9 项通过。
+
+### 2026-12-23 夜（再补）：一句话总结的题材盘面提示词补上过去 5 日主力净额
+
+- `stock_summary.py` 题材盘面指标清单补上「过去 5 日主力净额」，与 `_sector_line` 新接的 board_flow net_5d 对齐；输入给模型的题材盘面文本已含该项（缺则仍不传）。
+- 测试：`test_stock_summary_prompt_1223.py`、`test_sector_line_1223.py` 共 5 项通过。
