@@ -7113,3 +7113,4 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 2026-12-23：动手前必读清单扩为 9 份（加 OPEN_ITEMS、PROGRESS、LESSONS、NEWS_FILTER_MODEL、PRIOR_REVIEW_MODEL、RESONANCE_MODEL），MUST_READ_BEFORE_WORK.md 与 HANDOFF_2026-12-23.md 同步。
 - 2026-12-23：按用户要求把前任交接的长期记忆全文（产品口径、选股规则、抓取约束、沟通方式、Team Operating Doctrine）补充入 docs/LONG_TERM_MEMORY.md，冲突处以更晚已拍板口径为准。
 - 2026-12-23：交接文案补充「四层完整交接文档清单」与「任务要求」（更新至 12-23 状态与 12-24/12-25 时点）。
+- 2026-12-23：交接文案明确四层完整文档清单仅供需要时参考、不是必读；任务要求第1条改为先完整通读「动手前必读 9 项文档」，剩余文档酌情参考。
