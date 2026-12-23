@@ -567,21 +567,14 @@ def _render_theme_annotation(
                 parts.append(reason)
             members = theme.get("members") or []
             board = theme.get("board") or {}
-            lead = str(board.get("lead") or "")
-            if members:
-                labels = []
-                for member in members:
-                    label = _member_label(member)
-                    if lead and _plain_member(member) == lead:
-                        label += "（正主）"
-                    labels.append(label)
-                parts.append("、".join(labels))
             lines.append("- " + " · ".join(parts))
             _remember_theme(theme, seen, index, section)
             # 2026-12-23 用户方案：删「盘面回执」，改为题材行下的板块数据行。
             sector_line = _sector_line(theme, item)
             if sector_line:
                 lines.append(sector_line)
+            # 2026-12-23 用户方案第 3 条：关联个股每行一只 + 指标行。
+            lines.extend(_stock_lines(theme, members, board, item))
             if board.get("lead_missing"):
                 reason = str(board.get("lead_reason") or "不在本组")
                 lines.append(
@@ -609,10 +602,9 @@ def _render_theme_annotation(
                 continue
             row = f"- **{_escape_markdown(theme.get('name') or '')}**"
             members = theme.get("members") or []
-            if members:
-                row += " · " + "、".join(_member_label(m) for m in members)
             lines.append(row)
             _remember_theme(theme, seen, index, section)
+            lines.extend(_stock_lines(theme, members, theme.get("board") or {}, item))
         blocks.append("\n".join(lines))
     if not blocks:
         return ""
@@ -2255,6 +2247,70 @@ def _fold_concept(name: object) -> str:
         if x.endswith(suf) and len(x) > len(suf):
             x = x[: -len(suf)]
     return x
+
+
+def _stock_lines(theme: dict, members: list, board: dict, item: object = None, root: str = "data", today: str = "") -> list:
+    """关联个股：每行一只（名称+代码），下一行指标（全部同花顺口径，取不到标「—」）。"""
+    from datetime import datetime as _dt
+    from ..processing import ths_stock_metrics as _sm
+
+    if not members:
+        return []
+    if not today:
+        today = _dt.now(_CN_TZ).strftime("%Y%m%d")
+    yday = str(board.get("date") or "").replace("-", "")
+    lead = str(board.get("lead") or "")
+    summaries = theme.get("stock_summaries") if isinstance(theme.get("stock_summaries"), dict) else {}
+    parsed = [_sm.parse_member(m) for m in members]
+    kline = _sm.fetch_many([c for _, c, _ in parsed], today)
+    quotes = _sm.load_opening_quotes(root, today)
+    flows = _sm.load_stock_flow(root, yday)
+
+    def _p(v):
+        return "—" if v is None else f"{v:+.2f}%"
+
+    def _n(v):
+        return "—" if v is None else f"{v:+.2f} 亿"
+
+    out = []
+    for name, code, note in parsed:
+        label = f"{_escape_markdown(name)} {code}".strip()
+        if lead and name == lead:
+            label += "（正主）"
+        if note:
+            label += f"（{_escape_markdown(note)}）"
+        out.append(f"  - {label}")
+        km = kline.get(code) or {}
+        q = quotes.get(code) if isinstance(quotes, dict) else None
+        if isinstance(q, dict):
+            q = q.get("pct")
+        q_pct = float(q) if isinstance(q, (int, float)) else None
+        fl = flows.get(code) if isinstance(flows, dict) else None
+        fl = fl if isinstance(fl, dict) else {}
+        y_net = fl.get("y_net") if isinstance(fl.get("y_net"), (int, float)) else None
+        d5_net = fl.get("d5_net") if isinstance(fl.get("d5_net"), (int, float)) else None
+        bits = [
+            f"昨日 {_p(km.get('y_pct'))}",
+            f"今日 09:45 {_p(q_pct)}",
+            f"昨日主力净额 {_n(y_net)}",
+            f"5 日主力净额 {_n(d5_net)}",
+        ]
+        if km.get("gain60") is not None:
+            sixty = f"60 日 {km['gain60']:+.2f}%"
+        else:
+            sixty = "60 日 —"
+        if km.get("new_high60"):
+            sixty += " · 创 60 日新高"
+        elif km.get("high60_dist") is not None:
+            sixty += f" · 距 60 日高点 {km['high60_dist']:+.2f}%"
+        else:
+            sixty += " · 距 60 日高点 —"
+        bits.append(sixty)
+        summary = str(summaries.get(code) or "").strip()
+        if summary:
+            bits.append(_escape_markdown(summary))
+        out.append("    - " + " · ".join(bits))
+    return out
 
 
 def _sector_line(theme: dict, item: object = None, root: str = "data", today: str = "") -> str:
