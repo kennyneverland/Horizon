@@ -904,6 +904,8 @@ class DailySummarizer:
         # 只会多撞一次 429。要闻要落进中国股市板块，所以取数得排在正文之前。
         # 09:02 起跑，早盘页 09:25 才定稿：等到定稿再读，别拿半份快照。
         brief = await fetch_premarket(at=PREMARKET_READY) if language == "zh" else None
+        if language == "zh":
+            await self._attach_stock_summaries(items, date)
         morning_placed = False
         for group in view.groups:
             profile_name = _escape_markdown(group.name)
@@ -1037,6 +1039,87 @@ class DailySummarizer:
         # 于是同一层目录里出现了两种颜色和字号（二级蓝、三级绿）；现在都走
         # 二级标题，板块名一致放大，板块之间靠样式拉开间距。
         return text
+
+    async def _attach_stock_summaries(self, items: List[ContentItem], date: str) -> None:
+        """2026-12-23：为题材关联个股挂一句话总结（贴合该新闻的推荐理由）。
+
+        无 ai_client / 模型失败 / 校验不过 → 不挂，页面留空，不挡出报。
+        """
+        client = getattr(self, "ai_client", None)
+        if client is None:
+            return
+        from .prompting.stock_summary import STOCK_SUMMARY_SYSTEM, STOCK_SUMMARY_USER, build_blocks
+        from .utils import parse_json_response
+
+        entries = []
+        for item in items:
+            themes = (item.metadata or {}).get("ashare_themes") or []
+            if not themes:
+                continue
+            rows = []
+            for t in themes:
+                if not isinstance(t, dict) or not (t.get("members") or []):
+                    continue
+                mem = []
+                for m in t.get("members") or []:
+                    if isinstance(m, dict):
+                        mem.append((str(m.get("name") or ""), str(m.get("code") or "")))
+                    else:
+                        raw = str(m or "")
+                        hit = re.match(r"^(.*?)[（(](\d{6})[)）]", raw)
+                        if hit:
+                            mem.append((hit.group(1).strip(), hit.group(2)))
+                if mem:
+                    rows.append({"name": t.get("name"), "direction": t.get("direction"),
+                                 "reason": t.get("reason"), "members": mem, "_orig": t})
+            if rows:
+                analysis = getattr(getattr(item, "processing", None), "analysis", None)
+                entries.append({"title": getattr(item, "title", ""),
+                                "summary": getattr(analysis, "summary", "") if analysis else "",
+                                "themes": rows, "_themes": themes})
+        if not entries:
+            return
+        try:
+            response = await client.complete(
+                system=STOCK_SUMMARY_SYSTEM,
+                user=STOCK_SUMMARY_USER.format(date=date, blocks=build_blocks(entries)),
+            )
+        except Exception as exc:  # noqa: BLE001 - 可选节，失败留空
+            logger.warning("Stock summaries model failed: %s", exc)
+            return
+        parsed = parse_json_response(response)
+        if not isinstance(parsed, dict):
+            return
+        allowed = set()
+        for e in entries:
+            for t in e["themes"]:
+                for n, c in t.get("members") or []:
+                    pass
+        by_theme = {}
+        for e in entries:
+            for t in e["themes"]:
+                if not isinstance(t, dict):
+                    continue
+                codes = set()
+                for m in t.get("members") or []:
+                    raw = str(m.get("code") if isinstance(m, dict) else m)
+                    hit = re.search(r"(\d{6})", raw)
+                    if hit:
+                        codes.add(hit.group(1))
+                by_theme.setdefault(str(t.get("name") or ""), (t, codes))
+        for row in parsed.get("summaries") or []:
+            if not isinstance(row, dict):
+                continue
+            theme = str(row.get("theme") or "").strip()
+            code = str(row.get("code") or "").strip()
+            text = str(row.get("summary") or "").strip()
+            if not theme or not code or not text or len(text) > 60:
+                continue
+            hit = by_theme.get(theme)
+            if not hit or code not in hit[1]:
+                continue
+            t = hit[0].get("_orig") or hit[0]
+            t.setdefault("stock_summaries", {})[code] = text
 
     async def _next_day_block(self, items: List[ContentItem], date: str) -> str:
         """昨晚晚报的三类判断，与今早的新闻覆盖交叉成一张坐标。
