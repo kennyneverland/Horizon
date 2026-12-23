@@ -77,3 +77,10 @@ def test_save_empty_returns_zero_and_writes_nothing(tmp_path):
 
 def test_save_drops_row_without_name(tmp_path):
     assert zt_pool.save([{"c": "300123"}], "2026-12-11", tmp_path) == 0
+
+
+def test_industry_fallback_reads_landed_ths_members():
+    from src.processing import ths_finance
+
+    hit = ths_finance.lookup_industries_from_members(["000010", "002501", "603196", "999999"])
+    assert hit == {"000010": "建筑装饰", "002501": "工业金属", "603196": "服装家纺"}

@@ -220,6 +220,44 @@ def fetch_industries(codes: List[str]) -> Dict[str, str]:
     return out
 
 
+def lookup_industries_from_members(
+    codes: List[str],
+    members_path: str = "data/ths_concept_members.json",
+    catalog_path: str = "data/ths_block_catalog.json",
+) -> Dict[str, str]:
+    """从已落盘的同花顺行业板块成员反查 90 类行业；只返回命中，不猜。"""
+    want = set(c for c in (str(x or "").strip() for x in codes) if c)
+    if not want:
+        return {}
+    with open(catalog_path, encoding="utf-8") as f:
+        catalog = json.load(f)
+    names = []
+    for item in catalog.get("industry") or []:
+        name = item.get("name") if isinstance(item, dict) else item
+        if name:
+            names.append(str(name))
+    with open(members_path, encoding="utf-8") as f:
+        doc = json.load(f)
+    blocks = doc.get("concepts") or {}
+    seen: Dict[str, str] = {}
+    ambiguous = set()
+    for name in names:
+        block = blocks.get(name)
+        if not isinstance(block, dict):
+            continue
+        for member in block.get("members") or []:
+            if not isinstance(member, dict):
+                continue
+            code = str(member.get("code") or "").split(".", 1)[0]
+            if code not in want:
+                continue
+            if code in seen and seen[code] != name:
+                ambiguous.add(code)
+            else:
+                seen[code] = name
+    return {code: name for code, name in seen.items() if code not in ambiguous}
+
+
 def kpi_from_pools(zt_rows: List[Dict[str, Any]], break_rows: List[Dict[str, Any]], down_rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     boards = [int(r.get("lbc") or 0) for r in zt_rows if isinstance(r, dict)]
     limit_up = len(zt_rows)

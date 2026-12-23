@@ -101,6 +101,8 @@
 - 2026-12-22 抽查：`data/zt_pool/2026-12-22.json` 36 行，旧文件 sector 31 行有值、5 行空；已有值为东财截断名（如「房地产开」「旅游及景」），与审计「0/36」不符。该历史文件不回改；12-23 起由 fuyao 反查输出全名。
 - 12-22 同花顺 36 只实测：fuyao 行业反查 36/36 有值，名称与 `data/ths_block_catalog.json` 的 90 类行业一致。
 - 切换日验收：报「行业分类题材命中 90 类行业指数的条数 ÷ 行业分类题材总数」，漏配补 `_STRENGTH_ALIASES_HY`；页面注明行业名自 12-23 起变细，与历史 31 类不可直接跨日比。
+- 2026-12-23 追加兜底：fuyao 行业反查取不到时，用已落盘的 `data/ths_concept_members.json` 同花顺行业板块成员反查，只认 `data/ths_block_catalog.json` 的 90 类行业名，取不到仍留空、不猜。该文件现有 73 个行业块、覆盖 4846 只；12-22 的 36 只样本可补 28 只（fuyao 正常时不用它）。注意：`data/stock_concepts` 是同花顺 F10 概念全量索引，只有概念、没有行业字段，不能直接当 `sector` 兜底。
+- 兜底观测字段：`payload.ths_industry_fallback = {requested, filled, still_missing}`；只要 fuyao 有缺就会落这个字段，便于切换日核对补了多少、还剩多少。
 
 ## 十、涨停池 turnover / float_mv 补全（2026-12-23 追加）
 

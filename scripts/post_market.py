@@ -9413,6 +9413,24 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Exception as exc:  # noqa: BLE001
             industries = {}
             payload["errors"].append(f"ths industries: {exc}")
+        missing_sector = [
+            str(r.get("c") or "")
+            for r in zt_ths_rows
+            if str(r.get("c") or "") and not industries.get(str(r.get("c") or ""))
+        ]
+        if missing_sector:
+            try:
+                fb = ths_finance.lookup_industries_from_members(missing_sector)
+            except Exception as exc:  # noqa: BLE001
+                fb = {}
+                payload["errors"].append(f"ths industries fallback: {exc}")
+            for code, name in fb.items():
+                industries.setdefault(code, name)
+            payload["ths_industry_fallback"] = {
+                "requested": len(missing_sector),
+                "filled": len(fb),
+                "still_missing": len([c for c in missing_sector if not industries.get(c)]),
+            }
         try:
             float_mvs = ths_finance.fetch_float_market_cap([r.get("c") for r in zt_ths_rows])
         except Exception as exc:  # noqa: BLE001
