@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""2026-12-23 活跃档「刚动」：ST／追高／高位硬闸门与 full_members 成员校验。"""
+"""2026-12-23 活跃档「刚动」；12-24 位置两条（60 日涨幅、距 60 日高点）移入蓄势。"""
 import importlib.util
 from pathlib import Path
 
@@ -20,14 +20,28 @@ def test_drop_st_and_chasing_active():
         {"name": "*ST测试", "role": ""},
         {"name": "二连板", "board": "2连板", "tag": "2连板"},
         {"name": "十日过热", "gain10": "+20.0%", "gain60": "+10.0%", "from_high": "-20.0%"},
-        {"name": "六十日过热", "gain10": "+5.0%", "gain60": "+40.0%", "from_high": "-20.0%"},
-        {"name": "贴近高点", "gain10": "+5.0%", "gain60": "+10.0%", "from_high": "-2.0%"},
+        {"name": "六十日高但有首板", "board": "首板", "gain60": "+40.0%", "from_high": "-2.0%"},
         {"name": "首板合格", "board": "首板", "tag": "首板"},
-        {"name": "非涨停合格", "today": "+5.2%", "gain10": "+8.0%", "gain60": "+12.0%", "from_high": "-20.0%"},
+        {"name": "非涨停合格", "today": "+5.2%", "gain10": "+8.0%"},
     ])
     pm._drop_st_and_chasing_focus({}, read)
     names = [s["name"] for s in read["focus"]["活跃"][0]["stocks"]]
-    assert names == ["首板合格", "非涨停合格"]
+    assert names == ["六十日高但有首板", "首板合格", "非涨停合格"]
+
+
+def test_xushi_position_conditions_drop():
+    payload = {"filter": {"优选蓄势": {"rows": [
+        {"name": "六十日过热", "gain60": "+40.0%", "from_high60": "-20.0%"},
+        {"name": "贴近高点", "gain60": "+10.0%", "from_high60": "-2.0%"},
+        {"name": "位置合格", "gain60": "+10.0%", "from_high60": "-12.0%"},
+        {"name": "无位置数据", "gain60": "—", "from_high60": "—"},
+    ]}}}
+    read = {"focus": {"潜伏": [{"theme": "减速器", "stocks": [
+        {"name": "六十日过热"}, {"name": "贴近高点"}, {"name": "位置合格"}, {"name": "无位置数据"},
+    ]}]}}
+    pm._drop_st_and_chasing_focus(payload, read)
+    names = [s["name"] for s in read["focus"]["潜伏"][0]["stocks"]]
+    assert names == ["位置合格", "无位置数据"]
 
 
 def test_st_dropped_in_other_buckets():
