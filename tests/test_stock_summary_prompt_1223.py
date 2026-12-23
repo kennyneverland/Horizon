@@ -14,13 +14,15 @@ def test_prompt_binds_reason_and_metrics():
     assert "不写买卖建议" in STOCK_SUMMARY_SYSTEM
     assert "机会" in STOCK_SUMMARY_SYSTEM and "风险" in STOCK_SUMMARY_SYSTEM
     assert "近 10 日走弱" in STOCK_SUMMARY_SYSTEM
+    assert "5 日主力净额" in STOCK_SUMMARY_SYSTEM
     blocks = build_blocks([{"title": "某新闻", "summary": "摘要", "themes": [
         {"name": "机器人", "direction": "positive", "reason": "订单落地",
-         "board": "昨日 +1.20% · 昨日主线（连续 2 天）",
+         "board": "昨日 +1.20% · 昨日主线（连续 2 天） · 昨日主力净额 +3.40 亿 · 5 日主力净额 -6.10 亿",
          "members": [{"name": "旋极信息", "code": "300324", "note": "近 10 日走弱",
                       "metrics": "昨日 -1.51% · 60 日 +10.63%"}]}]}])
     assert "理由：订单落地" in blocks
     assert "题材盘面：昨日 +1.20%" in blocks
+    assert "5 日主力净额 -6.10 亿" in blocks
     assert "旋极信息(300324)｜备注：近 10 日走弱｜盘面：昨日 -1.51%" in blocks
 
 
