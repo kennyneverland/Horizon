@@ -101,3 +101,11 @@
 - 2026-12-22 抽查：`data/zt_pool/2026-12-22.json` 36 行，旧文件 sector 31 行有值、5 行空；已有值为东财截断名（如「房地产开」「旅游及景」），与审计「0/36」不符。该历史文件不回改；12-23 起由 fuyao 反查输出全名。
 - 12-22 同花顺 36 只实测：fuyao 行业反查 36/36 有值，名称与 `data/ths_block_catalog.json` 的 90 类行业一致。
 - 切换日验收：报「行业分类题材命中 90 类行业指数的条数 ÷ 行业分类题材总数」，漏配补 `_STRENGTH_ALIASES_HY`；页面注明行业名自 12-23 起变细，与历史 31 类不可直接跨日比。
+
+## 十、涨停池 turnover / float_mv 补全（2026-12-23 追加）
+
+- 口径：`amount` 取 fuyao `GET /api/a-share/prices/snapshot` 的 `turnover`（元）；`float_mv` 取 fuyao `GET /api/a-share/auction/snapshot?stage=final` 的 `float_market_cap`（元）；`turnover` 按「成交额 ÷ 流通市值 × 100」计算并保留两位小数。取不到留空，不补 0。
+- 主备：同花顺能取到的字段优先；同花顺缺失时才用同日东财同代码行的 `hs` / `ltsz` 兜底。东财仅作兜底，不再作为换手率、流通市值的主源。
+- 12-22 样本实测（用 12-23 实时快照回放，仅验证取数覆盖，不代表 12-22 历史值）：36/36 均能取到 `amount` 与 `float_mv`，5 只无东财行的 ST（000010、002501、002547、300068、600530）均可补出换手率。
+- 切换日验收：看当日 20:00 晚报运行日志与 `data/zt_pool/<date>.json`，四个字段（`sector`、`amount`、`turnover`、`float_mv`）覆盖率分母=当日涨停池只数；任一接口失败看 `payload.errors` 的 `ths snapshot` / `ths float_mv` / `ths industries`，不允许静默留空。
+- 生效时点：2026-12-23 晚报起；历史文件不回改。

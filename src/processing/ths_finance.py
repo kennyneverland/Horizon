@@ -23,6 +23,7 @@ API_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-up-pool"
 BREAK_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-break-pool"
 DOWN_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-down-pool"
 SNAPSHOT_URL = "https://fuyao.aicubes.cn/api/a-share/prices/snapshot"
+AUCTION_URL = "https://fuyao.aicubes.cn/api/a-share/auction/snapshot"
 INDUSTRY_URL = "https://fuyao.aicubes.cn/api/a-share-index/constituents/ths-index-list-by-stock"
 KEY_ENV = "HITHINK_FINANCE_API_KEY"
 TIMEOUT = 20.0
@@ -166,6 +167,34 @@ def fetch_snapshot(codes: List[str]) -> Dict[str, Dict[str, Any]]:
         for item in data.get("item") or []:
             if isinstance(item, dict) and item.get("ticker"):
                 out[str(item["ticker"])] = item
+    return out
+
+
+def fetch_float_market_cap(codes: List[str]) -> Dict[str, float]:
+    """按代码取同花顺最新流通市值（元），返回 {6位代码: 流通市值}；缺失不补 0。"""
+    uniq = [c for c in dict.fromkeys(str(x or "").strip() for x in codes) if c]
+    if not uniq:
+        return {}
+    key = _api_key()
+    out: Dict[str, float] = {}
+    for i in range(0, len(uniq), 100):
+        chunk = uniq[i:i + 100]
+        query = urllib.parse.urlencode(
+            {"thscodes": ",".join(_thscode(c) for c in chunk), "stage": "final"}
+        )
+        data = _get_json(f"{AUCTION_URL}?{query}", key)
+        for item in data.get("item") or []:
+            if not isinstance(item, dict):
+                continue
+            code = str(item.get("ticker") or "").strip()
+            if not code:
+                code = str(item.get("thscode") or "").split(".", 1)[0]
+            try:
+                cap = float(item.get("float_market_cap"))
+            except (TypeError, ValueError):
+                continue
+            if code and cap > 0:
+                out[code] = cap
     return out
 
 

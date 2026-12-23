@@ -9398,8 +9398,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         zt_ths_error = str(exc)
         payload["errors"].append(f"ths finance pool: {exc}")
     if zt_ths_rows:
-        # 同花顺涨停池不带行业/换手/流通市值：用同花顺行情快照补成交额，
-        # 再用同日东财同代码行补行业、换手、流通市值（仅补字段，不改名单口径）。
+        # 同花顺涨停池不带行业/成交额/换手/流通市值：
+        # 行业用同花顺 90 类反查，成交额用行情快照，流通市值用竞价快照，
+        # 换手率 = 成交额 ÷ 流通市值 × 100；同花顺取不到的再用东财同代码行兜底。
+        # 只补字段，不改名单口径；取不到留空，不补 0。
         em_by_code = {str(r.get("c") or r.get("code") or ""): r for r in zt_em_rows}
         try:
             snaps = ths_finance.fetch_snapshot([r.get("c") for r in zt_ths_rows])
@@ -9411,16 +9413,34 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Exception as exc:  # noqa: BLE001
             industries = {}
             payload["errors"].append(f"ths industries: {exc}")
+        try:
+            float_mvs = ths_finance.fetch_float_market_cap([r.get("c") for r in zt_ths_rows])
+        except Exception as exc:  # noqa: BLE001
+            float_mvs = {}
+            payload["errors"].append(f"ths float_mv: {exc}")
         for r in zt_ths_rows:
             code = str(r.get("c") or "")
             snap = snaps.get(code) or {}
             em = em_by_code.get(code) or {}
-            if snap.get("turnover") not in (None, ""):
-                r["amount"] = snap.get("turnover")
+            amount = snap.get("turnover")
+            if amount not in (None, ""):
+                r["amount"] = amount
             sector = industries.get(code)
             if sector:
                 r["sector"] = sector
-            if r.get("turnover") in (None, "") and em.get("hs") not in (None, ""):
+            try:
+                cap = float(float_mvs.get(code) or 0)
+            except (TypeError, ValueError):
+                cap = 0.0
+            if cap > 0:
+                r["float_mv"] = cap
+            try:
+                amount_num = float(amount) if amount not in (None, "") else 0.0
+            except (TypeError, ValueError):
+                amount_num = 0.0
+            if cap > 0 and amount_num > 0:
+                r["turnover"] = round(amount_num / cap * 100, 2)
+            elif r.get("turnover") in (None, "") and em.get("hs") not in (None, ""):
                 r["turnover"] = em.get("hs")
             if r.get("float_mv") in (None, "") and em.get("ltsz") not in (None, ""):
                 r["float_mv"] = em.get("ltsz")
