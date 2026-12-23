@@ -1,10 +1,16 @@
 # 动手前必读（最小必读清单，读完这三份即可开工）
 
-新会话不需要通读所有 docs；动手前只读：
+动手前必读以下 9 份（不用读全部 docs）：
 1. 本文件（信源接口与调用教训）
 2. `docs/LONG_TERM_MEMORY.md`（用户原则与已拍板口径）
 3. `docs/TODO_2026-12-23.md`（今日已完成/未完成/待验收/待办）
-遇到排期冲突再看 `docs/OPEN_ITEMS.md`；遇到旧口径争议再看 `docs/PROGRESS.md` 末尾。
+4. `docs/OPEN_ITEMS.md`（排期与待拍板项）
+5. `docs/PROGRESS.md`（至少读末尾今日与近期条目）
+6. `docs/LESSONS.md`（历史教训）
+7. `docs/NEWS_FILTER_MODEL.md`（新闻筛选优化专项）
+8. `docs/PRIOR_REVIEW_MODEL.md`（回验模型专项）
+9. `docs/RESONANCE_MODEL.md`（共振捕捉判断模块专项）
+其他文档只在遇到具体争议时再查。
 
 ## 核心信源接口
 

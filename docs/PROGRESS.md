@@ -7110,3 +7110,4 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 早报关联个股区改造第 1、2 条（299165c4）：删「盘面回执」「盘面（晚报关注）」；题材行下加板块数据行（同花顺口径）；第 3 条（个股指标行）未完成，记入 `docs/TODO_2026-12-23.md`。
 - 长期记忆与交接：新增 `docs/LONG_TERM_MEMORY.md`、`docs/HANDOFF_2026-12-23.md`。
 - 2026-12-23：新增 `docs/MUST_READ_BEFORE_WORK.md`（动手前必读：信源接口与调用教训）；`docs/HANDOFF_2026-12-23.md` 改为只列三份必读文档并标明本地仓库位置。
+- 2026-12-23：动手前必读清单扩为 9 份（加 OPEN_ITEMS、PROGRESS、LESSONS、NEWS_FILTER_MODEL、PRIOR_REVIEW_MODEL、RESONANCE_MODEL），MUST_READ_BEFORE_WORK.md 与 HANDOFF_2026-12-23.md 同步。
