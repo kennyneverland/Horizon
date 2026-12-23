@@ -7152,3 +7152,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - `stock_summary.py` 题材盘面指标清单补上「过去 5 日主力净额」，与 `_sector_line` 新接的 board_flow net_5d 对齐；输入给模型的题材盘面文本已含该项（缺则仍不传）。
 - 测试：`test_stock_summary_prompt_1223.py`、`test_sector_line_1223.py` 共 5 项通过。
+
+### 2026-12-23 晚报验收与修复
+
+- 验收：P1-6/P1-7/P1-1/P1-2/P1-3/P1-5/P2-3、外溢票归属均通过；P2-2 页面漏显「尾盘Δ —」（lianban_extra.py）已修。
+- 额外修：兑现区文案含「另有」且致 test_prior_result_summary_counts_add_up 失败，已改写；成交额方向词哨兵对条件句误报，已改为先剔条件句再查，并补测试。
+- 观察项：活跃档为空；「海峡两岸」无补涨池；换诗回退本地备选库。
