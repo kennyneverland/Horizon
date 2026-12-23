@@ -255,3 +255,11 @@
 - 数据核对：12-22 `data/zt_pool` 36 行，旧文件 31 行有值/5 行空（非 0/36）；31 个旧值为东财截断名（如 房地产开、旅游及景）；历史文件不回改，12-23 起输出全名。
 - 验收：切换日行业分类题材命中 90 类行业指数条数 ÷ 行业分类题材总数；漏配补 `_STRENGTH_ALIASES_HY`；页面注明 12-23 起行业名变细，与历史 31 类不可直接跨日比。
 - 已阅主团队 theme-pool 修复（提交 8735c833/6bb15fd4）：请求预算计数器改为按文件路径加载，避免 pydantic 依赖；口径为“一趟抓取（单进程/单 IP）最多 40 次 lianban 请求”，超限正常收工，`data/request_budget.json` 随 workflow 提交。协同侧按此口径执行。
+
+## 2026-12-23 补记：涨停池四字段补齐与行业成员兜底（sector / amount / turnover / float_mv）
+
+- 口径（12-23 定稿）：涨停池 `sector`、`amount`、`turnover`、`float_mv` 四字段全部自动补齐。`sector` 先走 fuyao 90 类行业反查；取不到时用已落盘 `data/ths_concept_members.json` 的 90 类行业成员反查；仍取不到留空，不猜、不补 0。`amount` 取 fuyao 行情快照 `turnover`（元）；`float_mv` 取 fuyao 竞价快照 `float_market_cap`（元）；`turnover` 按「成交额 ÷ 流通市值 × 100」保留两位。东财仅在以上同花顺字段缺失时兜底。
+- 行业成员数据：`data/ths_concept_members.json` 共 488 块，其中 90 个行业块已全部于 2026-12-23 重抓（88 个 fuyao `ths-stock-list`，2 个汽车服务及其他、中药用同花顺 iFinD 选股兜底）；90 块无重复个股；按 `data/stock_concepts` 的 5382 只口径覆盖 5382/5382；12-22 涨停样本 36/36。
+- 代码落点：`dffb195b` sector 改 fuyao 反查；`180da989` 补 turnover/float_mv；`0f7fe579` 加行业成员兜底与 `payload.ths_industry_fallback`；`2cb3a4a8` 补缺；`730359d9` 重抓 90 个行业块。
+- 观测：行业兜底落 `payload.ths_industry_fallback={requested, filled, still_missing}`；接口失败看 `payload.errors` 的 `ths snapshot` / `ths float_mv` / `ths industries` / `ths industries fallback`，不允许静默留空。
+- 验收状态：代码与落盘数据已闭环；截至 12-23 11:17 晚报尚未运行，最终实跑验收待 12-23 20:00 晚报，检查 `data/zt_pool/2026-12-23.json` 四字段覆盖率（分母=当日涨停池只数）与上述错误字段。实跑通过前不写“彻底没问题”。
