@@ -7101,3 +7101,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 修复：删除 `_title_with_original` 及两处调用（目录与正文），`_attach_company_name` 保留；用例改为断言该函数不存在。自 12-23 早报起生效，已发 12-22 页面不回改。
 
 - 2026-12-22：#17 第一层提前落地。涨停池主源由东财切到同花顺 Financial-API（东财兜底），新增 `src/processing/ths_finance.py`、`zt_pool.compare_rows` 与 `data/zt_pool_compare/` 日对照日志；当日 `data/zt_pool/2026-12-22.json` 已重写为同花顺 36 只（东财 32、交集 31）。12-23 起生效，已发页面不回改。
+
+## 2026-12-23：早盘强度审计 P0-3/P2 落盘、P1 收盘对照、P0-1 补行、早报删两行加板块行
+
+- P0-3/P2（e4ce409e）：早报写 `data/opening/YYYYMMDD_strength.json`（全部候选因子分/总分/档位/排名/tag + 同质度）；12-23 首验通过（候选 21、入选 5，前 5 与页面一致；同质度 1 对 ≥0.5）。
+- P1 收盘对照（a3c65e95）：`scripts/verify_opening_close.py` 读 opening/zt_pool/focus_themes/market_history 输出 `data/verify/opening/<YYYYMMDD>.json`；12-22 回放主线命中 1/5。封板留存口径拍板（4516eba7）：主口径同花顺可复算 14/21（66.7%），子口径未开板 3/21（14.3%）。
+- P0-1 补行（336d7717）：`_full_concepts` 补 top 独有概念，12-23 回放 361→364 行，自 12-24 早报生效。
+- 早报关联个股区改造第 1、2 条（299165c4）：删「盘面回执」「盘面（晚报关注）」；题材行下加板块数据行（同花顺口径）；第 3 条（个股指标行）未完成，记入 `docs/TODO_2026-12-23.md`。
+- 长期记忆与交接：新增 `docs/LONG_TERM_MEMORY.md`、`docs/HANDOFF_2026-12-23.md`。
