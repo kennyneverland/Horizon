@@ -103,6 +103,8 @@
 - 切换日验收：报「行业分类题材命中 90 类行业指数的条数 ÷ 行业分类题材总数」，漏配补 `_STRENGTH_ALIASES_HY`；页面注明行业名自 12-23 起变细，与历史 31 类不可直接跨日比。
 - 2026-12-23 追加兜底：fuyao 行业反查取不到时，用已落盘的 `data/ths_concept_members.json` 同花顺行业板块成员反查，只认 `data/ths_block_catalog.json` 的 90 类行业名，取不到仍留空、不猜。该文件现有 73 个行业块、覆盖 4846 只；12-22 的 36 只样本可补 28 只（fuyao 正常时不用它）。注意：`data/stock_concepts` 是同花顺 F10 概念全量索引，只有概念、没有行业字段，不能直接当 `sector` 兜底。
 - 兜底观测字段：`payload.ths_industry_fallback = {requested, filled, still_missing}`；只要 fuyao 有缺就会落这个字段，便于切换日核对补了多少、还剩多少。
+- 2026-12-23 补全：按 fuyao `GET /api/a-share-index/constituents/ths-stock-list` 补 15 个缺失行业块，另 2 个（汽车服务及其他、黑色家电）上游接口报错，改用同花顺 iFinD 选股补入。补后 `ths_concept_members.json` 共 488 块，其中行业块 90/90；按 `data/stock_concepts` 的 5382 只股票口径，行业覆盖 5381/5382（99.98%），仅 603778 ST国晟 未落入任一 90 类行业块（iFinD 显示一级行业为「电力设备」，90 类目录无此名，未猜、留空）。上条 73 个行业块/4846 只/12-22 样本 28 只为补前状态，保留作对照。
+- 2026-12-23 补后验收：12-22 的 36 只涨停样本行业覆盖 36/36；90 个行业块之间无重复个股；后续 `sector` 兜底可直接用这份 90/90 行业成员表。
 
 ## 十、涨停池 turnover / float_mv 补全（2026-12-23 追加）
 
