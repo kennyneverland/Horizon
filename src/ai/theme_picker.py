@@ -62,6 +62,9 @@ INDEX_PATH = Path("data/theme_index.json.gz.b64")
 # phrased as 实体清单 or 铜连接 recalled nothing while the heat-list pass
 # matched fine.
 ALIAS_PATH = Path("data/theme_aliases.json")
+THS_CATALOG_PATH = Path("data/ths_block_catalog.json")
+THS_MEMBERS_PATH = Path("data/ths_concept_members.json")
+THS_MAP_PATH = Path("data/ths_theme_map.json")
 
 SYSTEM_PROMPT = """你是 A 股题材匹配助手。给定一条新闻和一份候选题材（每个题材带成分股数量、主线状态和关键词），请选出这条新闻最相关的题材并给出相关度评分。
 
@@ -165,6 +168,8 @@ class ThemePicker:
         self.mainline = mainline
         self._rows: Optional[List[dict]] = None
         self._known: dict[str, str] = {}
+        self._ths_candidates: Optional[List[dict]] = None
+        self._ths_targets: dict[str, str] = {}
 
     def _load_rows(self) -> List[dict]:
         """Read the index once for name, member count and keyword layers.
@@ -239,6 +244,45 @@ class ThemePicker:
         if added:
             logger.info("Theme picker alias recall: %d extra terms", added)
 
+    def _load_ths_candidates(self) -> List[dict]:
+        """同花顺概念作为第二套候选；只收能映射回 lianban 题材的概念。"""
+        if self._ths_candidates is not None:
+            return self._ths_candidates
+        rows: List[dict] = []
+        try:
+            catalog = json.loads(THS_CATALOG_PATH.read_text(encoding="utf-8"))
+            names = [
+                str(item.get("name") if isinstance(item, dict) else item).strip()
+                for item in (catalog.get("concept") or [])
+            ]
+            members = json.loads(THS_MEMBERS_PATH.read_text(encoding="utf-8")).get("concepts") or {}
+            mapping = json.loads(THS_MAP_PATH.read_text(encoding="utf-8")).get("map") or {}
+            targets: dict[str, str] = {}
+            for theme, ths in mapping.items():
+                ths = str(ths or "").strip()
+                if ths and ths not in targets:
+                    targets[ths] = str(theme).strip()
+            for name in names:
+                target = targets.get(name)
+                if not name or not target:
+                    continue
+                block = members.get(name) or {}
+                count = int(block.get("member_count") or len(block.get("members") or []))
+                rows.append(
+                    {
+                        "name": name,
+                        "count": count,
+                        "terms": [(name, 1.0)],
+                        "ths": True,
+                        "target": target,
+                    }
+                )
+        except (OSError, ValueError, TypeError) as exc:
+            logger.warning("THS concept candidates unavailable: %s", exc)
+        self._ths_candidates = rows
+        self._ths_targets = {row["name"]: row["target"] for row in rows}
+        return rows
+
     def recall(
         self, text: str, names: Sequence[str], terms: Sequence[str] = ()
     ) -> List[dict]:
@@ -285,6 +329,15 @@ class ThemePicker:
                 if row["name"] in allowed and row["name"] not in have:
                     picked.append({**row, "big": True})
                     have.add(row["name"])
+        # 同花顺概念第二套候选：只在新闻原文出现该概念名时加入，
+        # 不改字面匹配层，也不把同花顺概念写进 theme_pool / theme_index。
+        for row in self._load_ths_candidates():
+            name = row["name"]
+            if name in have:
+                continue
+            if _fold(name) in hay:
+                picked.append(row)
+                have.add(name)
         return picked
 
     def _catalogue(self, candidates: Sequence[dict]) -> str:
@@ -304,6 +357,8 @@ class ThemePicker:
                 lines.append(f"今日情绪：{market}")
         for row in candidates:
             parts = [row["name"], f"成员{row['count']}"]
+            if row.get("target"):
+                parts.append(f"同花顺概念→{row['target']}")
             if self.mainline is not None:
                 tag = self.mainline.label(row["name"])
                 if tag:
@@ -406,6 +461,7 @@ class ThemePicker:
             if original is None:
                 foreign.append(pick.name)
                 original = str(pick.name).strip()
+            original = self._ths_targets.get(original, original)
             if original in kept:
                 continue
             kept.append(original)
