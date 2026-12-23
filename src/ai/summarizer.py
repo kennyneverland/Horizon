@@ -1041,7 +1041,7 @@ class DailySummarizer:
         return text
 
     async def _attach_stock_summaries(self, items: List[ContentItem], date: str) -> None:
-        """2026-12-23：为题材关联个股挂一句话总结（贴合该新闻的推荐理由）。
+        """2026-12-23：为题材关联个股挂一句话总结（贴合该新闻的推荐理由 + 盘面指标提示机会/风险）。
 
         无 ai_client / 模型失败 / 校验不过 → 不挂，页面留空，不挡出报。
         """
@@ -1051,6 +1051,8 @@ class DailySummarizer:
         from .prompting.stock_summary import STOCK_SUMMARY_SYSTEM, STOCK_SUMMARY_USER, build_blocks
         from .utils import parse_json_response
 
+        today = str(date or "").replace("-", "")
+        root = "data"
         entries = []
         for item in items:
             themes = (item.metadata or {}).get("ashare_themes") or []
@@ -1060,23 +1062,28 @@ class DailySummarizer:
             for t in themes:
                 if not isinstance(t, dict) or not (t.get("members") or []):
                     continue
-                mem = []
-                for m in t.get("members") or []:
-                    if isinstance(m, dict):
-                        mem.append((str(m.get("name") or ""), str(m.get("code") or "")))
-                    else:
-                        raw = str(m or "")
-                        hit = re.match(r"^(.*?)[（(](\d{6})[)）]", raw)
-                        if hit:
-                            mem.append((hit.group(1).strip(), hit.group(2)))
-                if mem:
-                    rows.append({"name": t.get("name"), "direction": t.get("direction"),
-                                 "reason": t.get("reason"), "members": mem, "_orig": t})
+                board = t.get("board") or {}
+                metric_rows = _stock_metric_rows(t, t.get("members") or [], board, root=root, today=today)
+                if not metric_rows:
+                    continue
+                board_text = _sector_line(t, item, root=root, today=today).replace("  - 板块：", "").strip()
+                members = []
+                for r in metric_rows:
+                    avail = [b for b in r["bits"] if "—" not in b]
+                    members.append({
+                        "name": r["name"], "code": r["code"], "note": r["note"],
+                        "metrics": " · ".join(avail),
+                    })
+                rows.append({
+                    "name": t.get("name"), "direction": t.get("direction"),
+                    "reason": direction_note(t), "board": board_text, "members": members,
+                    "_orig": t, "_codes": {r["code"] for r in metric_rows if r["code"]},
+                })
             if rows:
                 analysis = getattr(getattr(item, "processing", None), "analysis", None)
                 entries.append({"title": getattr(item, "title", ""),
                                 "summary": getattr(analysis, "summary", "") if analysis else "",
-                                "themes": rows, "_themes": themes})
+                                "themes": rows})
         if not entries:
             return
         try:
@@ -1090,30 +1097,17 @@ class DailySummarizer:
         parsed = parse_json_response(response)
         if not isinstance(parsed, dict):
             return
-        allowed = set()
-        for e in entries:
-            for t in e["themes"]:
-                for n, c in t.get("members") or []:
-                    pass
         by_theme = {}
         for e in entries:
             for t in e["themes"]:
-                if not isinstance(t, dict):
-                    continue
-                codes = set()
-                for m in t.get("members") or []:
-                    raw = str(m.get("code") if isinstance(m, dict) else m)
-                    hit = re.search(r"(\d{6})", raw)
-                    if hit:
-                        codes.add(hit.group(1))
-                by_theme.setdefault(str(t.get("name") or ""), (t, codes))
+                by_theme.setdefault(str(t.get("name") or ""), (t, t.get("_codes") or set()))
         for row in parsed.get("summaries") or []:
             if not isinstance(row, dict):
                 continue
             theme = str(row.get("theme") or "").strip()
             code = str(row.get("code") or "").strip()
             text = str(row.get("summary") or "").strip()
-            if not theme or not code or not text or len(text) > 60:
+            if not theme or not code or not text or len(text) > 80:
                 continue
             hit = by_theme.get(theme)
             if not hit or code not in hit[1]:
@@ -2332,8 +2326,8 @@ def _fold_concept(name: object) -> str:
     return x
 
 
-def _stock_lines(theme: dict, members: list, board: dict, item: object = None, root: str = "data", today: str = "") -> list:
-    """关联个股：每行一只（名称+代码），下一行指标（全部同花顺口径，取不到标「—」）。"""
+def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "data", today: str = "") -> list:
+    """关联个股盘面指标（全部同花顺口径，取不到标「—」）。返回 [{name, code, note, bits}]。"""
     from datetime import datetime as _dt
     from ..processing import ths_stock_metrics as _sm
 
@@ -2342,8 +2336,6 @@ def _stock_lines(theme: dict, members: list, board: dict, item: object = None, r
     if not today:
         today = _dt.now(_CN_TZ).strftime("%Y%m%d")
     yday = str(board.get("date") or "").replace("-", "")
-    lead = str(board.get("lead") or "")
-    summaries = theme.get("stock_summaries") if isinstance(theme.get("stock_summaries"), dict) else {}
     parsed = [_sm.parse_member(m) for m in members]
     kline = _sm.fetch_many([c for _, c, _ in parsed], today)
     quotes = _sm.load_opening_quotes(root, today)
@@ -2355,14 +2347,8 @@ def _stock_lines(theme: dict, members: list, board: dict, item: object = None, r
     def _n(v):
         return "—" if v is None else f"{v:+.2f} 亿"
 
-    out = []
+    rows = []
     for name, code, note in parsed:
-        label = f"{_escape_markdown(name)} {code}".strip()
-        if lead and name == lead:
-            label += "（正主）"
-        if note:
-            label += f"（{_escape_markdown(note)}）"
-        out.append(f"  - {label}")
         km = kline.get(code) or {}
         q = quotes.get(code) if isinstance(quotes, dict) else None
         if isinstance(q, dict):
@@ -2389,6 +2375,27 @@ def _stock_lines(theme: dict, members: list, board: dict, item: object = None, r
         else:
             sixty += " · 距 60 日高点 —"
         bits.append(sixty)
+        rows.append({"name": name, "code": code, "note": note, "bits": bits})
+    return rows
+
+
+def _stock_lines(theme: dict, members: list, board: dict, item: object = None, root: str = "data", today: str = "") -> list:
+    """关联个股：每行一只（名称+代码），下一行指标+一句话总结（全部同花顺口径，取不到标「—」）。"""
+    rows = _stock_metric_rows(theme, members, board, root=root, today=today)
+    if not rows:
+        return []
+    lead = str(board.get("lead") or "")
+    summaries = theme.get("stock_summaries") if isinstance(theme.get("stock_summaries"), dict) else {}
+    out = []
+    for r in rows:
+        name, code = r["name"], r["code"]
+        label = f"{_escape_markdown(name)} {code}".strip()
+        if lead and name == lead:
+            label += "（正主）"
+        if r["note"]:
+            label += f"（{_escape_markdown(r['note'])}）"
+        out.append(f"  - {label}")
+        bits = list(r["bits"])
         summary = str(summaries.get(code) or "").strip()
         if summary:
             bits.append(_escape_markdown(summary))
