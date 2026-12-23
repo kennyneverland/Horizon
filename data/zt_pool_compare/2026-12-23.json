@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-23",
+ "primary_count": 35,
+ "fallback_count": 32,
+ "intersection_count": 32,
+ "only_primary": [
+  {
+   "code": "002547",
+   "name": "*ST春兴"
+  },
+  {
+   "code": "002856",
+   "name": "*ST美芝"
+  },
+  {
+   "code": "600363",
+   "name": "ST联光"
+  }
+ ],
+ "only_fallback": [],
+ "primary_source": "ths_finance",
+ "fallback_source": "eastmoney",
+ "fallback_used": false
+}

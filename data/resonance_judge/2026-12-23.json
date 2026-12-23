@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-23",
+  "generated_at": "2026-12-23T10:33:37",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "横琴新区",
+      "小家电",
+      "广东自贸区",
+      "中韩自贸区",
+      "PVDF概念",
+      "非金属材料",
+      "电子身份证",
+      "垃圾分类"
+    ],
+    "news_counts": {
+      "横琴新区": 0,
+      "小家电": 5,
+      "广东自贸区": 0,
+      "中韩自贸区": 2,
+      "PVDF概念": 2,
+      "非金属材料": 1,
+      "电子身份证": 6,
+      "垃圾分类": 0
+    },
+    "search_counts": {
+      "横琴新区": 0,
+      "小家电": 5,
+      "广东自贸区": 0,
+      "中韩自贸区": 2,
+      "PVDF概念": 0,
+      "非金属材料": 1,
+      "电子身份证": 6,
+      "垃圾分类": 0
+    }
+  },
+  "themes": [
+    {
+      "name": "横琴新区",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "小家电",
+      "resonance": false,
+      "direction": "down",
+      "evidence": [
+        {
+          "idx": 0,
+          "why": "新闻称内销需求偏弱",
+          "title": "小家电概念盘中走弱，2026年小家电内销整体需求偏弱|异动情报",
+          "date": "2026-12-23",
+          "source": "东财搜索/21世纪经济报道",
+          "url": "https://finance.eastmoney.com/a/202612233962176489.html"
+        }
+      ],
+      "reason": "盘面涨但新闻指向需求走弱，方向背离"
+    },
+    {
+      "name": "广东自贸区",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "中韩自贸区",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有资金流向播报，无实质事件"
+    },
+    {
+      "name": "PVDF概念",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 8,
+          "why": "海外巨头扩产印证行业景气",
+          "title": "Arkema Expands PVDF Capacity in China by 35% - European Coatings",
+          "date": "2026-12-17",
+          "source": "google_news/European Coatings",
+          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNREhYM2RuWEphOGItWjdXUVRJeTlxWHAzNmk5TTdvdW9CcWg4LUJXVVQ3ckhNYV9ETjdMNVVCaWxBNDdibUpzQi03VHZNck52WU5Scm9xQmtMVk5LWm1zdXBRX2FwLVFYZUdaOFJqUEhNR3l4b25FS0F1akh5WUtIejhCSHY2QUNhZkdaN1VfZkk0d21BeDNQYlJDa1lVelJJVVl3?oc=5"
+        }
+      ],
+      "reason": "海外同业扩产动作支撑题材逻辑"
+    },
+    {
+      "name": "非金属材料",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [
+        {
+          "idx": 9,
+          "why": "政策倡导属中性事实",
+          "title": "业界：推动无机非金属材料产业链赋能现代产业体系",
+          "date": "2026-12-21",
+          "source": "东财搜索/人民网",
+          "url": "https://finance.eastmoney.com/a/202612213960422165.html"
+        }
+      ],
+      "reason": "仅宏观倡议，缺乏具体催化事件"
+    },
+    {
+      "name": "电子身份证",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "全为涨跌复盘，无实质利好"
+    },
+    {
+      "name": "垃圾分类",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    }
+  ],
+  "rejected": []
+}
