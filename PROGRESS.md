@@ -7167,3 +7167,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 新增 `_drop_st_and_chasing_focus`：ST／退市风险股全档剔除；活跃档连板 ≥2 与追高（10 日 >15%、60 日 >30%、距 60 日高点 >-5%）直接移出；`_theme_member_map` 同步纳入 `full_members`，保证成员校验不误剔。
 - 文档：`docs/DECISION_2026-12-23_focus_active.md` 记三档现行口径与优化方向。
 - 测试：`tests/test_active_jidong_1223.py` 9 项、`test_double_run_1215.py`、`test_regulatory_block.py` 共 23 项通过。自下一期晚报生效。
+
+### 2026-12-24 凌晨：位置两条从活跃移到蓄势
+
+- 活跃「刚动」保留两条：首板或今日涨幅 ≥+3%、10 日涨幅 ≤+15%；代码硬闸门不再按 60 日涨幅／距 60 日高点剔活跃票。
+- 蓄势新增位置两道：60 日涨幅 ≤+30%、距 60 日高点 ≤-5%，按「优选蓄势」面板行数值在 `_drop_st_and_chasing_focus` 中剔除越线票；3028 行旧表述同步改写。
+- 测试：`tests/test_active_jidong_1223.py` 更新并新增蓄势位置用例，连同 `test_double_run_1215`、`test_regulatory_block` 共 24 项通过。自下一期晚报生效。
