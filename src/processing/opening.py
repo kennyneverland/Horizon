@@ -821,6 +821,23 @@ def _full_concepts(
             item["lb"] = None
             item["lu_source"] = "missing"
         out.append(item)
+    # 2026-12-23：block_top 前 20 里有概念不在 gnzjl 概念表（12-23 低空经济、数字经济、
+    # 芯片概念 3/20），原来会漏出 all。这里补行：涨幅取 top，净额无值记 None，
+    # 涨停/连板取 top（source=block_top），不补 0。
+    seen = {x["n"] for x in out}
+    for name, t in top.items():
+        if name in seen:
+            continue
+        out.append({
+            "n": name,
+            "p": t.get("p"),
+            "f": None,
+            "l": "",
+            "lc": "",
+            "lu": int(t.get("lu") or 0),
+            "lb": int(t.get("lb") or 0),
+            "lu_source": "block_top",
+        })
     return out
 
 
