@@ -535,8 +535,12 @@ def _stage_from_closes(
             file=sys.stderr,
         )
         return None, "bad_code"
+    gain10 = None
+    if len(closes) >= 11 and closes[-11] > 0:
+        gain10 = f"{(last / closes[-11] - 1) * 100:+.1f}%"
     return {
         "today": f"{(last / prev - 1) * 100:+.1f}%",
+        "gain10": gain10,
         "gain60": f"{(last / base - 1) * 100:+.1f}%",
         "from_high": f"{(last / high - 1) * 100:+.1f}%",
     }, "ok"
@@ -589,6 +593,7 @@ def _kline_60(code: str) -> Tuple[Optional[Dict[str, str]], str]:
         # 晚报这一块只用这三项。
         return {
             "today": hit["today"],
+            "gain10": hit.get("gain10"),
             "gain60": hit["gain60"],
             "from_high": hit["from_high"],
         }, "ok"
@@ -651,6 +656,60 @@ def _drop_regulatory_focus(payload: Dict[str, Any], read: Dict[str, Any]) -> Non
             f"focus: 监管异动名单剔票 {len(dropped)} 只 " + "、".join(dropped),
             file=sys.stderr,
         )
+
+
+def _drop_st_and_chasing_focus(payload: Dict[str, Any], read: Any) -> None:
+    """明日关注的身份硬伤与追高剔除（2026-12-23）。
+
+    ST／退市风险股一律不进出「明日关注」；活跃档另按「刚动」口径剔追高：
+    连板 ≥2、10 日涨幅 > +15%、60 日涨幅 > +30%、距 60 日高点 > -5%
+    （即已在 60 日高点 5% 以内）。指标缺失的票不在这里拦，由提示词要求
+    模型不得选择无法核对的票。
+    """
+    if not isinstance(read, dict):
+        return
+    focus = read.get("focus") or {}
+    dropped: List[str] = []
+    for bucket in ("主线", "活跃", "潜伏", "外溢"):
+        rows = focus.get(bucket)
+        if not rows:
+            continue
+        kept_rows = []
+        for item in rows:
+            if not isinstance(item, dict):
+                continue
+            kept = []
+            for st in item.get("stocks") or []:
+                if not isinstance(st, dict):
+                    continue
+                name = str(st.get("name") or "").replace(" ", "").strip()
+                bad = ""
+                if _is_st_name(name):
+                    bad = "ST"
+                elif bucket == "活跃":
+                    if _boards_at_least_two(st.get("board")) or _boards_at_least_two(st.get("tag")):
+                        bad = "连板≥2"
+                    else:
+                        g10 = _pct_num_or_none(st.get("gain10"))
+                        g60 = _pct_num_or_none(st.get("gain60"))
+                        fh = _pct_num_or_none(st.get("from_high"))
+                        if g10 is not None and g10 > ACTIVE_GAIN10_MAX:
+                            bad = f"10日涨幅 {g10:+.1f}%"
+                        elif g60 is not None and g60 > ACTIVE_GAIN60_MAX:
+                            bad = f"60日涨幅 {g60:+.1f}%"
+                        elif fh is not None and fh > ACTIVE_FROM_HIGH_MAX:
+                            bad = f"距60日高点 {fh:+.1f}%"
+                if bad:
+                    dropped.append(f"{bucket}/{name}({bad})")
+                    continue
+                kept.append(st)
+            if not kept:
+                continue
+            item["stocks"] = kept
+            kept_rows.append(item)
+        focus[bucket] = kept_rows
+    if dropped:
+        print("focus: ST／追高／高位已移出 " + " · ".join(dropped), file=sys.stderr)
 
 
 def _known_stock_names(payload: Dict[str, Any], read: Any) -> List[str]:
@@ -746,7 +805,7 @@ def _theme_member_map(payload: Dict[str, Any]) -> Dict[str, Dict[str, Dict[str, 
         if not key:
             continue
         bucket: Dict[str, Dict[str, Any]] = {}
-        for m in card.get("members") or []:
+        for m in list(card.get("members") or []) + list(card.get("full_members") or []):
             if not isinstance(m, dict):
                 continue
             name = str(m.get("name") or "").replace(" ", "").strip()
@@ -3019,7 +3078,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 跌停家数与昨日的变化必须在盘面总结里单独交代一句：跌停从 0 增到 15 只这类跃升不能只写「抛压极轻」，要说清增量来自哪类票（高位股、ST 还是个别板块），并据此调整语气。
 - 引用板块涨幅只能用 industry_lines 或主线强度表里的数字，不许自己另取一个近似值：2026-12-03 盘面变动归因写「数字经济涨 1.2%」，同一页强度表是 +1.3%。
 - 涨停家数只说明资金今天在买什么，不能证明某条新闻驱动了它。
-- theme_watch 是「每条当日题材 + 它的个股池」。detail_available=true 表示 members 就是第三方信源的逐只涨停明细（题材与个股同源）；false 表示该题材没有逐只明细，members 是按子题材标签关联来的候选，要按 sub 与题材的关系挑，不要全用。members 只服务活跃档，不要拿它挑主线补涨。
+- theme_watch 是「每条当日题材 + 它的个股池」。detail_available=true 表示 members 就是第三方信源的逐只涨停明细（题材与个股同源）；false 表示该题材没有逐只明细，members 是按子题材标签关联来的候选，要按 sub 与题材的关系挑，不要全用。members 只服务活跃档，不要拿它挑主线补涨。full_members 是同花顺概念完整成员里补进来的候选（source=ths_full，已排除 ST，附 today／gain10／gain60／from_high），只作活跃档的补充来源；members 里已有的票仍优先。
 - mainline_pullback 是主线补涨的专用候选表：键是当日题材名，值是该题材完整成员里已经过筛的票——当日不在涨停池、60 日涨幅不超过 30%。它来自每周更新的题材成员池，不是当日 members。补涨只能从这张表取；表里没有的题材，补涨档留空。表内顺序就是题材池顺序：前 12 只是该题材近 3 个月相对强度 top12（按强度降序），第 13 只起是代码序，没有强弱含义，不要当成从强到弱。
 - members[].board 是连板高度（3连板／3天2板／首板），sub 是第三方信源的子题材标签，source 标明来源：limit_up 当日涨停股、panel 三张免费候选表里归位到该题材的票（未必涨停，是「主线里结构就绪、还没走」的那类）、eastmoney 当日涨停股（第三方信源题材明细改版后不再提供逐只名单，这一路来自东财涨停池，按同花顺概念／行业板块归位）、related 其他题材里子题材相关的涨停股、candidate 三张模板里的非涨停股、leader 题材龙头。eastmoney 这一路的 sub 是它的概念或行业标签，不是第三方信源的子题材，亲疏自己判断。members 的排列顺序就是取用优先级：panel（候选表里归位到该题材、通常还没涨停）→ eastmoney（当日涨停池）→ related → candidate → leader。明日关注优先用排在前面的：要的是「结构就绪、还没走」，不是已经封板的结果。board 有值说明它今天已经涨停，3 连板及以上必须在 signal 或 tag 里写明位置偏高，不许当成低位机会；board 为空只能说「未在涨停池」，不许写「未涨停」——数据源只收录部分标的，board 为空不代表收盘没封板：2026-11-30 九阳股份、盛合晶微 board 为空，收盘分别 +10.01%、+20.00% 封板，写成「未涨停」等于告诉读者还有空间。
 - gain60 与 from_high 只有出现在三张模板前 5 的个股才有；为 null 表示没有这个数，不是 0，也不要替它估。
@@ -3046,7 +3105,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   · role=主攻：优先从「主线强攻」候选表的前 5 只里取——那 5 只是主线资金聚集处的最强个体，用它们的 sector／themes 对上题材，对上就放进来。
   · role=补涨：这条线里还没走的那一档。只能从 mainline_pullback[该题材] 里取——那张表已经是筛过的结果：该题材完整成员里，当日不在涨停池、60 日涨幅不超过 30% 的票，按题材池的强度顺序排好。不要用 members 挑补涨：members 是当日涨停拼出来的，只有今天动过的票，不是这条线的完整成员。mainline_pullback 里没有该题材、或该题材为空，就不列补涨档，不要从 members 或「主线强攻」里凑。若本期该题材有补涨票（role=补涨）且题材名在 prior_focus.mainline_pullback_themes 中（连续入选主线低位补涨），该题材的 reason 必填，用一句可核对事实说明与上一期相比的变化（如补涨票位置、题材强度、涨停家数变化，引用 from_high、gain60 或涨停家数等输入数字），不超过 40 字；非连续入选的题材 reason 留空字符串。
   每条题材 3 只：主攻 2 只 + 补涨 1 只；「主线强攻」不足 2 只时补涨可到 2 只，单条上限 4 只。仍不够就少写，stocks 可以是 0 到 4 只，不许从「优选蓄势」「放量上攻」或龙虎榜凑一只填进去。给 3 条题材。
-- 活跃：题材也从 theme_watch 取，但取的是今天刚动、持续性还没验证的线——新上榜、首板集中、streak 只有 1、或板块在跌而个股突围。个股有三个来源：该题材的 members；「放量上攻」里 sector 对得上的票；以及龙虎榜 lhb 里的个股。「主线强攻」那 5 只归主线类，不要拿到活跃里来。lhb 这一路要挑净额为正、且上榜原因指向涨幅偏离／换手／振幅的——那是「今天刚动」最直接的证据；净额为负的是资金在出，只能当风险提示，不要当候选。龙虎榜的票，只要 theme、themes 或 sector 能对上某条活跃题材就放进去，tag 里标明「龙虎榜」。三者都空、对不上任何题材的，最多允许另起一条题材名为「龙虎榜净买入」——只收净额为正、涨跌幅为正的票，2 只以内，signal 里必须写明这几只没有题材归属、只是资金面信号；这条题材可以没有，但一旦有，就不许往里塞有归属的票。除此之外不许为个股单独造题材。给 3 条题材，每条 3 只。监管异动（异常波动公告提醒）不在活跃候选之内：那份名单只说明交易所已经盯上它，不是「今天刚动」的证据，不要拿它补票，也不要在正文里把这些票写成活跃或明日方向。
+- 活跃：题材也从 theme_watch 取，但取的是今天刚动、持续性还没验证的线——新上榜、首板集中、streak 只有 1、或板块在跌而个股突围。个股有四个来源，前三个优先：该题材的 members；「放量上攻」里 sector 对得上的票；龙虎榜 lhb 里的个股；以上都没有合适票时，用该题材的 full_members（同花顺概念完整成员补充候选）。「主线强攻」那 5 只归主线类，不要拿到活跃里来。lhb 这一路要挑净额为正、且上榜原因指向涨幅偏离／换手／振幅的——那是「今天刚动」最直接的证据；净额为负的是资金在出，只能当风险提示，不要当候选。龙虎榜的票，只要 theme、themes 或 sector 能对上某条活跃题材就放进去，tag 里标明「龙虎榜」。前三个来源都空、对不上任何题材的，最多允许另起一条题材名为「龙虎榜净买入」——只收净额为正、涨跌幅为正的票，2 只以内，signal 里必须写明这几只没有题材归属、只是资金面信号；这条题材可以没有，但一旦有，就不许往里塞有归属的票。除此之外不许为个股单独造题材。给 3 条题材，每条 3 只。活跃档的「刚动」必须同时满足四条可核对条件：① 今日涨停且为首板，或今日涨幅 ≥ +3%（today 有值才可核对）；② 10 日涨幅（gain10）≤ +15%；③ 60 日涨幅（gain60）≤ +30%；④ 距 60 日高点（from_high）≤ -5%。任一项缺失就无法核对，不得选入；连板 ≥2、ST／退市风险股、监管异动（异常波动公告提醒）都不在活跃候选之内，不要拿它们补票，也不要在正文里把这些票写成活跃或明日方向。
 
 三条纪律：
 1. 三类不重复。蓄势与另两类的边界是「在不在当日主线上」：蓄势可以完全不在任何当日主线上（全市场收敛股），主线的补涨必须在当日主线上但还没涨停。主线与活跃的边界是"有连续性 vs 只有一天"。同一只票出现在两类里，等于这一块没做；主线里的补涨票不许再出现在活跃里。
@@ -3059,7 +3118,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - 业绩只作风险提示：理由末尾可以加一句「近一期净利同比 −X%」，但经营指标不许作为不推荐的理由。A 股炒的是预期和题材，业绩差常常正是弹性的来源。
 
 数字由页面回填。note 里不要复述 gain60、from_high、above_ma20、vol_ud，也不要写涨停家数或龙虎榜净额——组头和标签会显示。from_high 换任何说法都不行，「距60日高仅X%」「近三月涨X%」这种也是复述。2026-12-09 仍有 7 条这么写（如「距60日高-11.3%，近三月跌3.9%」），其中 6 只页面本来就有位置——不是缺数据，是没照做。补涨票的位置页面从 12-09 起也回填了，不存在「页面没有所以我补」的例外。note 只写它在题材里的角色和明天为什么值得看，不超过 36 字。
-3. 名字不许造。蓄势只能来自优选蓄势前 5；主线主攻来自「主线强攻」前 5，主线补涨只能来自 mainline_pullback[该题材]；活跃只能来自对应题材的 members、「放量上攻」的 rows，或 lhb 里 theme／themes／sector 对得上的票；监管异动名单不在此列。
+3. 名字不许造。蓄势只能来自优选蓄势前 5；主线主攻来自「主线强攻」前 5，主线补涨只能来自 mainline_pullback[该题材]；活跃只能来自对应题材的 members／full_members、「放量上攻」的 rows，或 lhb 里 theme／themes／sector 对得上的票；监管异动名单、ST、连板 ≥2 与追高票（10 日涨幅 >15%、60 日涨幅 >30%、距 60 日高点 >-5%）不在此列。
 4. 定性不许换行业。个股的行业／题材只能写输入里出现过的词：sector 写的是「智能家居」就写智能家居，themes 里没有「面板」就不许写成面板龙头。三张候选表在输入里叫 candidates，正文里不要出现「面板」二字，也不要把它当成某个行业。
 
 【硬性禁止】
@@ -3395,6 +3454,92 @@ def _day_lines(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
     ]
 
 
+# ── 活跃档「刚动」口径（2026-12-23） ─────────────────────────────────────
+# 来源仍是原来的 members / 放量上攻 / 龙虎榜优先；三者都没有时，从同花顺
+# 概念完整成员里补候选（full_members），并按下面的可核对条件先筛一遍：
+#   ① 今日涨停且为首板，或今日涨幅 ≥ +3%；② 10 日涨幅 ≤ +15%；
+#   ③ 60 日涨幅 ≤ +30%；④ 距 60 日高点 ≤ -5%。
+# 身份类硬伤（ST、监管异动、连板 ≥2）与追高（②③④ 任一越线）一律剔除。
+ACTIVE_FULL_MEMBER_LIMIT = 12
+ACTIVE_TODAY_MIN = 3.0
+ACTIVE_GAIN10_MAX = 15.0
+ACTIVE_GAIN60_MAX = 30.0
+ACTIVE_FROM_HIGH_MAX = -5.0
+_ST_NAME_RE = re.compile(r"ST|退", re.I)
+_ACTIVE_FULL_CACHE: Dict[str, List[Dict[str, Any]]] = {}
+
+
+def _is_st_name(name: Any) -> bool:
+    return bool(_ST_NAME_RE.search(str(name or "").replace(" ", "")))
+
+
+def _boards_at_least_two(board: Any) -> bool:
+    text = str(board or "")
+    if "首板" in text:
+        return False
+    m = re.search(r"(\d+)\s*连板", text)
+    if m and int(m.group(1)) >= 2:
+        return True
+    m = re.search(r"\d+\s*天\s*(\d+)\s*板", text)
+    return bool(m and int(m.group(1)) >= 2)
+
+
+def _pct_num_or_none(v: Any) -> Optional[float]:
+    m = re.search(r"-?\d+(?:\.\d+)?", str(v or ""))
+    return float(m.group(0)) if m else None
+
+
+def _ths_full_members_for(theme: str, existing: set, day: str) -> List[Dict[str, Any]]:
+    key = f"{day}|{theme}"
+    if key in _ACTIVE_FULL_CACHE:
+        return _ACTIVE_FULL_CACHE[key]
+    doc = ths_members.load_members() or {}
+    concepts = doc.get("concepts") or {}
+    theme_map = ths_members.load_theme_map() or {}
+    cname = theme_map.get(theme) or theme
+    block = concepts.get(cname)
+    if not block:
+        norm = normalize_theme_name(theme)
+        for k in concepts:
+            if normalize_theme_name(k) == norm:
+                cname, block = k, concepts[k]
+                break
+    if not block:
+        _ACTIVE_FULL_CACHE[key] = []
+        return []
+    pairs: List[Tuple[str, str]] = []
+    seen = set(existing)
+    for m in block.get("members") or []:
+        name = str(m.get("name") or "").replace(" ", "").strip()
+        code = str(m.get("code") or "").strip()[:6]
+        if not name or len(code) != 6 or name in seen or _is_st_name(name):
+            continue
+        seen.add(name)
+        pairs.append((name, code))
+        if len(pairs) >= ACTIVE_FULL_MEMBER_LIMIT:
+            break
+    rows: List[Dict[str, Any]] = []
+    if pairs:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            results = list(ex.map(lambda pr: (_kline_60_with_retry(pr[1]), pr), pairs))
+        for (hit, reason), (name, code) in results:
+            if not hit:
+                continue
+            rows.append({
+                "name": name,
+                "code": code,
+                "board": "",
+                "sub": cname,
+                "source": "ths_full",
+                "today": hit.get("today"),
+                "gain10": hit.get("gain10"),
+                "gain60": hit.get("gain60"),
+                "from_high": hit.get("from_high"),
+            })
+    _ACTIVE_FULL_CACHE[key] = rows
+    return rows
+
+
 def _theme_watch(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
     """每条当日题材配一份可点名的个股池。
 
@@ -3544,6 +3689,8 @@ def _theme_watch(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
                 leader["name"].replace(" ", ""),
             )
 
+        existing_names = {(m.get("name") or "").replace(" ", "") for m in members}
+        full_members = _ths_full_members_for(name, existing_names, str((payload.get("matrix") or {}).get("day") or ""))
         out.append(
             {
                 "theme": name,
@@ -3558,6 +3705,7 @@ def _theme_watch(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
                 # 尾部涨停股挡在模型视野外，活跃档就挑不到线内其他票。只放宽
                 # 候选宽度，输出仍受「每条题材 1–3 只、全篇 ≤22 只」约束。
                 "members": members[:20],
+                "full_members": full_members,
             }
         )
     return out
@@ -9709,6 +9857,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         payload["theme_watch"] = _theme_watch(payload)
     _fix_base_rate_stance(payload, summary)
     _drop_regulatory_focus(payload, summary)
+    _drop_st_and_chasing_focus(payload, summary)
     _fill_focus_position(payload, summary)
     _unify_from_high(payload)
     _mark_theme_overflow(payload, summary)
