@@ -2409,7 +2409,9 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
     昨日涨跌幅、昨日主力净额取 market_history.strength_all（同花顺概念收盘）；
     今日 09:45 涨跌幅取 opening/<今日>.json 的 concepts.all（同花顺概念资金流）；
     昨日是否进主线及连续几日取 market_history.lines（连板网主线矩阵）；
-    过去 5 日主力净额同花顺未落盘，标「—」。
+    昨日与过去 5 日主力净额取 market_history.board_flow 的 net / net_5d
+    （晚报落盘全量表，行业+概念；命中则两者同源，不用 strength_all 净额凑）；
+    未命中时昨日主力净额回退 strength_all.net，5 日标「—」。
     取不到标「—」，不补 0。
     """
     import json as _json
@@ -2432,7 +2434,7 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
         except Exception:  # noqa: BLE001
             return None
 
-    y_pct = y_net = None
+    y_pct = y_net = d5_net = None
     main_txt = "未进主线"
     s945 = None
     if len(yday) == 8:
@@ -2443,6 +2445,22 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
                     y_pct = float(it["pct"])
                 if isinstance(it.get("net"), (int, float)):
                     y_net = float(it["net"])
+                break
+        # 昨日与过去 5 日主力净额：晚报落盘的 board_flow 全量表（net / net_5d 直接取用，
+        # 不相加）；命中时昨日也取该表 net，保证两组同口径。
+        bf = mh.get("board_flow") or {}
+        for bucket in ("concept", "industry"):
+            for row in bf.get(bucket) or []:
+                rn = _fold_concept(row.get("name"))
+                if not rn or not key:
+                    continue
+                if rn == key or rn in key or key in rn:
+                    if isinstance(row.get("net"), (int, float)):
+                        y_net = float(row["net"])
+                    if isinstance(row.get("net_5d"), (int, float)):
+                        d5_net = float(row["net_5d"])
+                    break
+            if d5_net is not None:
                 break
         for ln in mh.get("lines") or []:
             fl = _fold_concept(ln.get("line"))
@@ -2470,5 +2488,5 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
 
     return (
         f"  - 板块：昨日 {_p(y_pct)} · 今日 09:45 {_p(s945)} · 昨日{main_txt}"
-        f" · 昨日主力净额 {_n(y_net)} · 5 日主力净额 —"
+        f" · 昨日主力净额 {_n(y_net)} · 5 日主力净额 {_n(d5_net)}"
     )
