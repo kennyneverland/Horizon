@@ -2,16 +2,16 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 484,054 | `17de0ec1` |
-| `scripts/post_market_page.py` | 112,602 | `b8bcf713` |
-| `scripts/lianban_extra.py` | 104,101 | `e74d489e` |
+| `scripts/post_market.py` | 484,306 | `b47d218a` |
+| `scripts/post_market_page.py` | 112,701 | `524ffdcf` |
+| `scripts/lianban_extra.py` | 104,157 | `f2a61ff9` |
 | `scripts/renqi.py` | 15,760 | `e923fd14` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
 | `scripts/long_image.py` | 34,354 | `209779c0` |
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
-| `src/ai/summarizer.py` | 101,736 | `4ecf7afd` |
+| `src/ai/summarizer.py` | 112,352 | `77f014c3` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
 | `src/processing/next_day.py` | 71,725 | `2685184a` |
 | `src/processing/asia_open.py` | 20,795 | `03b600d2` |

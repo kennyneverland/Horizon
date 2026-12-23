@@ -263,3 +263,5 @@
 - 代码落点：`dffb195b` sector 改 fuyao 反查；`180da989` 补 turnover/float_mv；`0f7fe579` 加行业成员兜底与 `payload.ths_industry_fallback`；`2cb3a4a8` 补缺；`730359d9` 重抓 90 个行业块。
 - 观测：行业兜底落 `payload.ths_industry_fallback={requested, filled, still_missing}`；接口失败看 `payload.errors` 的 `ths snapshot` / `ths float_mv` / `ths industries` / `ths industries fallback`，不允许静默留空。
 - 验收状态：代码与落盘数据已闭环；截至 12-23 11:17 晚报尚未运行，最终实跑验收待 12-23 20:00 晚报，检查 `data/zt_pool/2026-12-23.json` 四字段覆盖率（分母=当日涨停池只数）与上述错误字段。实跑通过前不写“彻底没问题”。
+
+- 2026-12-23 第 13 项已落地：`src/ai/theme_picker.py` 加入同花顺概念第二套候选；仅当新闻原文出现同花顺概念名且能映射回 lianban 题材时加入，字面匹配层未动；`tests/test_theme_picker_ths.py` 2 项通过；自下一期早报生效，观察一周。
