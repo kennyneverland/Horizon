@@ -11,6 +11,11 @@ def _seed(tmp_path):
     (d / "2026-12-22.json").write_text(json.dumps({
         "strength_all": [{"name": "机器人概念", "pct": -1.49, "net": -258.16}],
         "lines": [{"line": "机器人", "today": 8, "streak": 10}],
+        "board_flow": {
+            "source": "lianban",
+            "concept": [{"name": "机器人概念", "net": -231.11, "net_5d": -609.78}],
+            "industry": [],
+        },
     }, ensure_ascii=False), encoding="utf-8")
     o = tmp_path / "opening"
     o.mkdir()
@@ -26,7 +31,7 @@ def test_sector_line_full(tmp_path):
     )
     assert "昨日 -1.49%" in line and "今日 09:45 -0.40%" in line
     assert "昨日主线（连续 10 天）" in line
-    assert "昨日主力净额 -258.16 亿" in line and "5 日主力净额 —" in line
+    assert "昨日主力净额 -231.11 亿" in line and "5 日主力净额 -609.78 亿" in line
 
 
 def test_sector_line_missing_is_dash(tmp_path):
