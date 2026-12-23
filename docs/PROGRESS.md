@@ -7140,3 +7140,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - `stock_summary.py` 提示词升级：一句话（16～40 字）= 关联理由 + 机会/风险；明确指标用法（题材：板块昨日涨跌、今日 09:45、昨日是否主线及连续天数、昨日主力净额；个股：昨日/今日 09:45 涨跌、昨日与 5 日主力净额、60 日涨幅、创 60 日新高或距 60 日高点、成员备注），备注有「近 10 日走弱」必须体现风险；不得编造数字、标「—」的指标不得提及、仍不写买卖建议。
 - `summarizer.py` 抽出 `_stock_metric_rows`，`_stock_lines` 与 `_attach_stock_summaries` 共用同一份指标；请求模型时附题材盘面文本、每只成员备注与可用盘面指标（去掉标「—」项）。总结长度上限放宽至 80 字。
 - 测试：`tests/test_stock_summary_prompt_1223.py` 3 项通过；`test_stock_lines_1223`、`test_sector_line_1223`、`test_summarizer`、`test_render_snapshots` 共 48 项通过。自 12-24 早报生效。
+
+### 2026-12-23 夜（再补）：题材 5 日主力净额改读晚报落盘 board_flow
+
+- 更正：前团队已在 `eastmoney.board_flow()` 与晚报 `market_history.board_flow` 中落盘概念/行业的 net（当日主力净额）与 net_5d（近5日主力净额）；先前 `_sector_line` 只读 strength_all.net 并把 5 日写死「—」，是漏读，不是无信源。
+- `_sector_line` 改为从 `market_history/<昨日>.json` 的 `board_flow`（concept 优先、industry 其次）按题材名匹配，命中时昨日与 5 日主力净额同取该表 net / net_5d（直接取用不相加）；未命中时昨日回退 strength_all.net，5 日标「—」。
+- 已知边界：12-23 落盘 board_flow 为 lianban 源、概念 120 条（非全量），未命中的题材 5 日仍显示「—」。
+- 测试：`tests/test_sector_line_1223.py` 2 项通过（命中取 board_flow、缺失标「—」）；连同 `test_stock_summary_prompt_1223`、`test_stock_lines_1223` 共 9 项通过。
