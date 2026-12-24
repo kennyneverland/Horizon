@@ -7190,3 +7190,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - `ths_stock_metrics.py` 新增同花顺 realhead 实时涨跌幅（字段 199112），按关联个股代码取数并合并写入 `data/opening/<今日>.json` 的 `stock_quotes`（记 `stock_quotes_at` / `stock_quotes_source`）；`summarizer._stock_metric_rows()` 改用 `ensure_opening_quotes()`。
 - 只对实际展示的关联个股取数，不抓全市场；缺失/失败标「—」并打 `Opening stock_quotes partial` WARNING，不挡出报；单测环境不发外网请求。
 - 测试：`tests/test_stock_lines_1223.py` 7 项通过；自 12-24 早报起生效，12-23 已发页面不回改。
+
+## 2026-12-24：theme-pool 请求预算按「趟」计 + 列表页撞预算按正常收工
+
+- 事实：第 67 号（12-24 03:51 起）成功，抓 32 个题材，预算 40/40（列表页 1 + 题材页 32 + 429 重试 7），03:57 提交 `a9dfac1` 记满 12-24 预算；第 68 号（04:15）、第 69 号（04:54）开局读同一自然日 40/40，在列表页被拦、exit 1，池子保持 759 个题材不变。三趟集中在凌晨 03:51–04:55，对应 12-23 晚 22:00 / 22:55 / 23:50 三个定时趟被延迟后跨零点排队（据时间推断，Actions 运行记录未直接核实）。
+- 改动：`src/processing/request_budget.py` 计数按趟区分（Actions 用 `GITHUB_RUN_ID`，本地用进程号），换趟从 0 起，自然日变化同样清零，文件记 `date` / `run_id`、只反映最近一趟；`scripts/build_theme_pool.py` 列表页遇 `BudgetExceeded` 打 WARNING、保留旧池、退出码 0（其他异常仍 exit 1）。
+- 测试：新增 `tests/test_request_budget_run.py` 4 项；连同 `test_request_budget.py`、`test_theme_pool_names.py`、`test_stock_lines_1223.py`、`test_theme_picker_ths.py`、`test_zt_pool.py`、`test_post_market.py`、`test_workflow_contract.py` 共 55 项通过；`version_table --write/--check` 一致。
+- 生效：自下一次 theme-pool 定时趟起；验收看下一趟日志预算从 1/40 起算、同日再跑一趟不再读到上一趟计数。

@@ -809,6 +809,14 @@ def main() -> int:
     try:
         rows = parse_listing(fetch(LISTING))
     except Exception as exc:  # noqa: BLE001 - 列表页拿不到就不该覆盖旧池子
+        # 2026-12-24（第 68/69 号）：列表页就撞上预算用尽，与 crawl() 一致按「正常收工」处理，
+        # 保留旧池、退出码 0，不再标红成失败。
+        if type(exc).__name__ == "BudgetExceeded":
+            print(
+                f"::warning::pool: {exc}；列表页未取，保留现有 {len(themes)} 个题材，本轮收工",
+                file=sys.stderr,
+            )
+            return 0
         print(f"pool: listing unavailable ({exc}); keeping {len(themes)} themes", file=sys.stderr)
         return 1
     # 新题材与下架题材都在过滤前算，--only 不会误判。
