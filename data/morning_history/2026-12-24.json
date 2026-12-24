@@ -1,0 +1,518 @@
+{
+ "date": "2026-12-24",
+ "counts": {
+  "fetched": 596,
+  "merged": 576,
+  "analyzed": 576,
+  "reported": 20,
+  "themed": 14,
+  "stocks": 111
+ },
+ "items": [
+  {
+   "id": "rss:newsletter.semianalysis.com_feed:ff2b33b4c3239e4b",
+   "title": "Congress Is Sleepwalking Into War With China",
+   "url": "https://newsletter.semianalysis.com/p/congress-is-sleepwalking-into-war",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "算力租赁",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "海南华铁(603300)（近 10 日走弱）",
+      "奥飞数据(300738)（近 10 日走弱）",
+      "中科曙光(603019)（近 10 日走弱）",
+      "共达电声(002655)（近 10 日走弱）",
+      "朗科科技(300042)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "AI芯片",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "晶晨股份(688099)（近 10 日走弱）",
+      "利尔达(920249)（近 10 日走弱）",
+      "思特威(688213)（近 10 日走弱）",
+      "寒武纪(688256)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:feeds.bloomberg.com_markets_news.rss:39dd10b96881a825",
+   "title": "US and China Agree to Extend Trade Truce",
+   "url": "https://www.bloomberg.com/news/videos/2026-12-24/us-and-china-agree-to-extend-trade-truce-video",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "稀土永磁",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "正海磁材(300224)",
+      "金力永磁(300748)",
+      "中科三环(000970)",
+      "北方稀土(600111)",
+      "中国稀土(000831)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "AI芯片",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "摩尔线程(688795)",
+      "瑞芯微(603893)",
+      "安路科技(688107)（近 10 日走弱）",
+      "铂科新材(300811)（近 10 日走弱）",
+      "TCL科技(000100)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.scmp.com_rss_92_feed:1ed0a1300983f925",
+   "title": "Beijing encourages private firms to spearhead major tech breakthrough projects",
+   "url": "https://www.scmp.com/economy/china-economy/article/3379088/beijing-encourages-private-firms-spearhead-major-tech-breakthrough-projects",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "半导体",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "中微公司(688012)（近 10 日走弱）",
+      "拓荆科技(688072)（近 10 日走弱）",
+      "华海诚科(688535)（近 10 日走弱）",
+      "创达新材(920012)（10 日数据不足）",
+      "华岭股份(920139)（10 日数据不足）"
+     ]
+    },
+    {
+     "name": "可控核聚变",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "瑞奇智造(920781)",
+      "楚江新材(002171)（近 10 日走弱）",
+      "宏微科技(688711)（近 10 日走弱）",
+      "洁美科技(002859)（近 10 日走弱）",
+      "远 望 谷(002161)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:51bf0829fde93a54",
+   "title": "DJI captures 73% of global handheld smart camera market, IDC says",
+   "url": "https://technode.com/2026/12/23/dji-captures-73-of-global-handheld-smart-camera-market-idc-says/",
+   "source": "rss",
+   "profile": "tech-news",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "传感器",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "久之洋(300516)（近 10 日走弱）",
+      "晶方科技(603005)（近 10 日走弱）",
+      "共达电声(002655)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "电机",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "华阳智能(301502)",
+      "三协电机(920100)",
+      "科力尔(002892)",
+      "晨光电机(920011)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telegram:zaihuapd:45958",
+   "title": "汽车强制性国标要求转向灯、挡位等关键功能保留实体操纵件，2027 年 7 月 1 日起实施",
+   "url": "https://mp.weixin.qq.com/s/cPX_HswsICoI9qaVDc4TRQ",
+   "source": "telegram",
+   "profile": "tech-news",
+   "score": 8.0,
+   "themes": []
+  },
+  {
+   "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:0956f498d8296fee",
+   "title": "Trump leaves open whether he’ll sign AI chip export control bill",
+   "url": "https://www.cnbc.com/2026/12/22/trump-ai-chip-export-controls-bill-china-nvidia.html",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "AI芯片",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "利尔达(920249)（近 10 日走弱）",
+      "恒烁股份(688416)（近 10 日走弱）",
+      "禾盛新材(002290)（近 10 日走弱）",
+      "海光信息(688041)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "半导体设备",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "屹唐股份(688729)（近 10 日走弱）",
+      "联动科技(301369)（近 10 日走弱）",
+      "拓荆科技(688072)（近 10 日走弱）",
+      "盛美上海(688082)（近 10 日走弱）",
+      "金海通(603061)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "数据中心",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "长荣股份(300195)",
+      "众业达(002441)",
+      "日海智能(002313)（近 10 日走弱）",
+      "朗科科技(300042)（近 10 日走弱）",
+      "恒铭达(002947)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:asia.nikkei.com_rss_feed_nar:d317244adf9e3f68",
+   "title": "Japan Tobacco, Altria sweeten Imperial bid to $38bn in final offer",
+   "url": "https://asia.nikkei.com/business/business-deals/japan-tobacco-altria-sweeten-imperial-bid-to-38bn-in-final-offer",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "telegram:zaihuapd:45961",
+   "title": "CNNIC 报告显示我国生成式 AI 用户达 7.11 亿人，普及率 50.6%",
+   "url": "https://mp.weixin.qq.com/s/FmmYfuN9CcQZwCWQBE39Gg",
+   "source": "telegram",
+   "profile": "ai-app",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "AIGC概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "焦点科技(002315)",
+      "垒知集团(002398)（近 10 日走弱）",
+      "利欧股份(002131)（近 10 日走弱）",
+      "三人行(605168)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:2baf2f3ccceddf1d",
+   "title": "2027 AI Server Shipment Growth Forecast Cut to 28-29% Amid Tighter U.S. Export Controls and Component Supply Imbalances - TechPowerUp",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE41cUt2eTNDWVFYOUdScFJsc2d5NzJqYWFyV2lYcnE3OVBRYURmV0ZVQWlyTU16R2Jvd0YxSElHLUhMWUcyUnBUSlJJcV9HMWt3cm5wblNHR3c5QnNx?oc=5",
+   "source": "google_news/TechPowerUp",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "高带宽内存",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "北方华创(002371)（近 10 日走弱）",
+      "香农芯创(300475)（近 10 日走弱）",
+      "兴森科技(002436)（近 10 日走弱）",
+      "华海诚科(688535)（近 10 日走弱）",
+      "精智达(688627)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "MLCC",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "裕兴股份(300305)（近 10 日走弱）",
+      "洁美科技(002859)（近 10 日走弱）",
+      "风华高科(000636)（近 10 日走弱）",
+      "三环集团(300408)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "印制电路板",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "依顿电子(603328)（近 10 日走弱）",
+      "方正科技(600601)（近 10 日走弱）",
+      "中英科技(300936)（近 10 日走弱）",
+      "生益电子(688183)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:06bace1b4470fa4b",
+   "title": "Kinsus adds NT$14.65 billion in capex, targets 25% ABF substrate capacity expansion in 2027 - digitimes",
+   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPTEJQMDRXa0RwUXlvVDhldU16TUhNYXJZSGFCaURxNW1NRFprMWRmZXhEZ1BXWGc2UVg3N3BKWThubWxKT01aUzBXempXYUF4c2ZuTDVwR2dZelBKMXNxM2MzaS0ycmE1MFcxdTBPSVVxQ0xCa3JPdF9sYmsxSVoyb1FYcXZaaldYRWZiem9rOXR1bk1DU3c?oc=5",
+   "source": "google_news/digitimes",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "先进封装",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "长信科技(300088)",
+      "中微公司(688012)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）",
+      "通富微电(002156)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "AI芯片",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "恒烁股份(688416)（近 10 日走弱）",
+      "禾盛新材(002290)（近 10 日走弱）",
+      "海光信息(688041)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "印制电路板",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "依顿电子(603328)（近 10 日走弱）",
+      "澳弘电子(605058)（近 10 日走弱）",
+      "中英科技(300936)（近 10 日走弱）",
+      "生益电子(688183)（近 10 日走弱）",
+      "逸豪新材(301176)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:66f2ebb7565efbe0",
+   "title": "US economy grows 4.3% in Q3 2026, fastest pace in two years as consumer spending, investment pick up - The Economic Times",
+   "url": "https://news.google.com/rss/articles/CBMijgJBVV95cUxQM05pU1lFRDNOM050RnFfR0NJYlBHTVZqbUQzamtndGNla2I1T3g3MzEwZWptRExpb29WbHFCTGJjdVk3QVFCNmNuZTJVSEhRLU9KT0dPWTBnQnMzUlhteXAybU04VHpqbXo0eHhOSUhMelRfc2NEdTdUMmhpNVc2WUlZOFJ2T0N3bnl4Z1hFUGlxN0dfZ25nbWVQb3pyZ1hKT04yaEdXMEhzSkpydjFkdHhjNHl2a1lSTlQySGZjUXNCRS0yYzhqU0JtV3ZhTEl4U2NIVGZaX0RGclVjSEZFbkEyVXFaOHoxNVRYclpkR3JoODBtT3BpcmZ2R1FUZTJYRjhud3VtWG1jblVlOXfSAZMCQVVfeXFMTVRXVWdkLU1LTTV5alp2SlJSVTdyVUtsWUFQUEJXN1RZYVhScWRVSkg4QzN4cnBIYWxhNXUxaTNub0hyNURnRC0tZndXNE5ZcFptVVlGdDA5NXpVcEVDYnJjZzB4TGtnaVM0aXJQUVhrQlBaQWhLdGlKWTQzWV9SQWdwUVNQMjJiZE5TYWFhOC1xd1NGcVdaQ09YOGd3UXl2UnBjemw1RE9LNDNhdlFCaFAwOXVyblVZZEoxUGdvbVZhdlpkWF9RelBVTzVQV09lSWlUMEYtdWVkYkJLREhPLUszcmhTMXJLeDFVZ1ZGcko5b040TlAxUkk5d1BsbnBjbFQyYVJYVWZxb0pTTENMbnphOGM?oc=5",
+   "source": "google_news/The Economic Times",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "黄金",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:6ff3ec54f9e0317b",
+   "title": "Audi Obtains Permission to Test Level 4 Autonomous Driving at Autobahn Speeds - Yahoo Autos",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPZmNNdXpWeEV2UXlkQ2hTQWRndzlnR2ExX1RvRmU0a3N4Y1hsWUtyRVRVemJQNEVMM2ZVMU0wRkE2VFFmS3lwUlVqM0tYZ2t2Rm9ScVVuSHA3TlZiYkZPSExvV3JVODFqOU5NRzdZRkVxY3VjNnNGZ1NLSjE0T25YWTd6NjhBZndZWVFVWURzUi1kNF9XYUJvUEFFbHE4eHJZR0sw?oc=5",
+   "source": "google_news/Yahoo Autos",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "google_news:article:981352ab97c3b791",
+   "title": "MGS plans $150M-plus Irish expansion focused on drug delivery devices - Plastics News",
+   "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNOS1scEZMUXdxeHk3UDhsd3hRaHZBaHlZUG9veWJ5dDQ1MHl6TEhDcVpNdnhhS3lWSEJRd0Y3SjkzRGxwMktxRkRBRXZPZ1VDdWhZSFVxeDhpMWdQdEdKbWNUenplRExfYXV4VmVaSHVmNGRuNWVmNWVqVmhjTnVxMGhOWEJLcVQ4bl9CQTNNdzZGYXhHdXJhdlFCSElBdw?oc=5",
+   "source": "google_news/Plastics News",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "insightintochina:touyan_51417:4540efc191a93b8f",
+   "title": "Guotai Haitong: Zhiwei Intelligent's RMB 2.87B Private Placement Approved by SZSE, Accelerating Computing Power Leasing Business",
+   "url": "https://www.insightintochina.com/publish/touyan_51417",
+   "source": "insightintochina/InsightIntoChina",
+   "profile": "china-market",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "算力租赁",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "海南华铁(603300)（近 10 日走弱）",
+      "奥飞数据(300738)（近 10 日走弱）",
+      "中科曙光(603019)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "数据中心",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "长荣股份(300195)",
+      "众业达(002441)",
+      "日海智能(002313)（近 10 日走弱）",
+      "梦网科技(002123)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:0baf66f1247fb082",
+   "title": "ByteDance’s Doubao takes control of in-car features in AIVA’s $36,000 electric SUV",
+   "url": "https://technode.com/2026/12/23/bytedances-doubao-takes-control-of-in-car-features-in-aivas-36000-electric-suv/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "AI智能体",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "广和通(300638)",
+      "天佑德酒(002646)（近 10 日走弱）",
+      "锐明技术(002970)（近 10 日走弱）",
+      "超图软件(300036)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "抖音概念(字节概念)",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "广博股份(002103)（近 10 日走弱）",
+      "依米康(300249)（近 10 日走弱）",
+      "富森美(002818)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telegram:zaihuapd:45950",
+   "title": "OpenAI 筹备 ChatGPT Business 数据共享计划，用数据换积分，内容授权永久有效",
+   "url": "https://www.testingcatalog.com/openai-prepares-chatgpt-business-credits-for-data-sharing/",
+   "source": "telegram",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "telegram:zaihuapd:45953",
+   "title": "Anthropic 不再保证 Claude 5.6 的 按指定模式输出 JSON，失败响应仍照样计费",
+   "url": "https://www.notebookcheck.net/Anthropic-announced-Claude-5-6-kills-guaranteed-JSON-outputs-and-bills-you-when-it-fails.1485918.0.html",
+   "source": "telegram",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "telegram:zaihuapd:45957",
+   "title": "北京互联网法院法官称 AI 带货标注“AI 生成”不能免责",
+   "url": "https://finance.sina.com.cn/china/2026-12-23/doc-inkfcifa7694218.shtml",
+   "source": "telegram",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "AIGC概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "焦点科技(002315)",
+      "汉仪股份(301270)（近 10 日走弱）",
+      "垒知集团(002398)（近 10 日走弱）",
+      "利欧股份(002131)（近 10 日走弱）",
+      "三人行(605168)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "电商概念",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    },
+    {
+     "name": "网红经济",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:58b49a2f9c59422a",
+   "title": "China Proposes New Export Controls on AI, Biomedicine and Photovoltaic Technologies - JD Supra",
+   "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPUjg0UzZFOEdLY0ZWOWd2bnF3akxROENNcnB6c0xqd3l0Y1hMQURHY1pSbG9QUUtHc3dkdTJQWHFUUmhYTGZVbkdkZ3ZHUUd0b2ZZSUc2LV9aSzZ0Z2RuN1poWE4tT2hQMWdMWTF2aWFxaDBac2lvem5QODRnZ0hNeDA4dVZHTlk?oc=5",
+   "source": "google_news/JD Supra",
+   "profile": "china-market",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "光伏设备",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "高测股份(688556)",
+      "明冠新材(688560)",
+      "琏升科技(300051)",
+      "上能电气(300827)（近 10 日走弱）",
+      "中来股份(300393)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "AIGC概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "思美传媒(002712)",
+      "引力传媒(603598)",
+      "华图科技(300492)（近 10 日走弱）",
+      "会畅科技(300578)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.scmp.com_rss_92_feed:76c5f86e122f7845",
+   "title": "Hong Kong, Macau link cross-border data platforms to boost Greater Bay Area lending",
+   "url": "https://www.scmp.com/business/banking-finance/article/3379141/hong-kong-macau-link-cross-border-data-platforms-boost-greater-bay-area-lending",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "银行",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "交通银行(601328)",
+      "建设银行(601939)",
+      "工商银行(601398)（近 10 日走弱）",
+      "中国银行(601988)（近 10 日走弱）"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-24",
+  "window_hours": 24,
+  "max_per_query": 2,
+  "queries": {
+    "Anthropic, PBC": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "TIGR": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "CoreWeave": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Super Micro": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "COHR": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "SMR": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Revolution Medicines": {
+      "recalled": 5,
+      "in_window": 4,
+      "kept": 2
+    },
+    "Nvidia": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    }
+  },
+  "totals": {
+    "recalled": 40,
+    "in_window": 39,
+    "kept": 16
+  }
+}
