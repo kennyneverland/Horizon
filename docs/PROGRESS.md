@@ -7197,3 +7197,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 改动：`src/processing/request_budget.py` 计数按趟区分（Actions 用 `GITHUB_RUN_ID`，本地用进程号），换趟从 0 起，自然日变化同样清零，文件记 `date` / `run_id`、只反映最近一趟；`scripts/build_theme_pool.py` 列表页遇 `BudgetExceeded` 打 WARNING、保留旧池、退出码 0（其他异常仍 exit 1）。
 - 测试：新增 `tests/test_request_budget_run.py` 4 项；连同 `test_request_budget.py`、`test_theme_pool_names.py`、`test_stock_lines_1223.py`、`test_theme_picker_ths.py`、`test_zt_pool.py`、`test_post_market.py`、`test_workflow_contract.py` 共 55 项通过；`version_table --write/--check` 一致。
 - 生效：自下一次 theme-pool 定时趟起；验收看下一趟日志预算从 1/40 起算、同日再跑一趟不再读到上一趟计数。
+
+## 2026-12-24：早晚报验收与关联个股取数修复
+
+- 验收：早报关联个股 70 行中 57 行四项行情全缺，主力净额 70/70 全缺；晚报活跃档 3 题材 5 股不再为空，尾盘Δ 缺值行显示「尾盘Δ —」，蓄势过滤后为空，主线机器人 signal 缺主语。收盘对照 `verify_opening_close.py 2026-12-24` 通过（sealed 25→23、unbroken 4、top5 hit 1/5、missing=[]）。
+- 修复：`ths_stock_metrics` 日线回退腾讯前复权（复用 `price_stage.stage_as_of`），09:45 涨跌幅回退东财→腾讯；`post_market` 盘后落 `data/stock_flow/<日期>.json`（东财 f62/f164）；`post_market` 增加 signal 缺主语兜底。
+- 测试：`test_stock_lines_1223.py`、`test_active_jidong_1223.py`、`test_double_run_1215.py` 共 25 项通过。
+- 生效：自下一期早晚报起；12-24 已发页面不回改。未完成：Q3/Q4 口径统一、新闻筛选复盘数据导出，详见 `docs/TODO_2026-12-24.md`。
