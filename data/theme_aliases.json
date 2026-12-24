@@ -1,135 +1,1998 @@
 {
-  "version": 1,
-  "note": "Hand-maintained English alias overlay, merged on top of data/theme_index.json.gz.b64 at load time. Theme names must match the index exactly. w is the term weight: 1.0 strong, 0.85-0.9 medium.",
-  "groups": [
-    {"w": 1.0, "themes": ["算力概念"], "terms": ["ai compute", "ai factories", "ai factory", "compute capacity", "compute cluster", "compute clusters", "computing power", "exaflops", "flops", "gpu cluster", "inference cluster", "petaflops", "training cluster"]},
-    {"w": 1.0, "themes": ["AI芯片"], "terms": ["ai accelerator", "ai accelerators", "ai asic", "ai chip", "ai chips", "ai silicon", "npu", "tpu"]},
-    {"w": 0.9, "themes": ["算力概念", "AI芯片"], "terms": ["gpu", "gpus"]},
-    {"w": 1.0, "themes": ["英伟达概念"], "terms": ["blackwell", "cuda", "dgx", "gb200", "gb300", "grace hopper", "hgx", "jensen huang", "nvidia", "nvlink", "rubin"]},
-    {"w": 1.0, "themes": ["半导体", "芯片概念"], "terms": ["chip export", "chip exports", "chipmaker", "chipmakers", "fab", "fabs", "foundry", "semiconductor", "semiconductors", "tsmc", "wafer", "wafers"]},
-    {"w": 1.0, "themes": ["半导体设备"], "terms": ["applied materials", "asml", "deposition tool", "duv", "etch tool", "euv", "kla", "lam research", "lithography"]},
-    {"w": 0.9, "themes": ["光刻机"], "terms": ["euv machine", "euv tool", "lithography machine"]},
-    {"w": 1.0, "themes": ["半导体材料"], "terms": ["electronic grade chemical", "photoresist", "silicon wafer"]},
-    {"w": 1.0, "themes": ["先进封装"], "terms": ["advanced packaging", "chiplet", "chiplets", "cowos", "hybrid bonding", "panel-level packaging", "tsv"]},
-    {"w": 1.0, "themes": ["集成电路封测"], "terms": ["osat", "packaging and testing"]},
-    {"w": 1.0, "themes": ["存储芯片"], "terms": ["dram", "memory chip", "memory chips", "memory prices", "micron", "nand", "sk hynix"]},
-    {"w": 1.0, "themes": ["高带宽内存"], "terms": ["hbm", "hbm3", "hbm3e", "hbm4", "high bandwidth memory"]},
-    {"w": 1.0, "themes": ["集成电路制造"], "terms": ["tape-out", "wafer fabrication"]},
-    {"w": 1.0, "themes": ["数据中心"], "terms": ["colocation", "data center", "data centers", "data centre", "data centres", "datacenter", "datacenters", "gigawatt data", "hyperscale", "hyperscaler", "hyperscalers"]},
-    {"w": 1.0, "themes": ["液冷服务器"], "terms": ["cdu", "cold plate", "coolant distribution unit", "direct-to-chip cooling", "immersion cooling", "liquid cooling"]},
-    {"w": 0.85, "themes": ["制冷空调设备"], "terms": ["chiller", "chillers", "hvac"]},
-    {"w": 1.0, "themes": ["电力设备", "电网设备"], "terms": ["grid equipment", "power equipment", "power grid", "power supplies", "power supply", "substation", "switchgear", "transformer", "transformers", "ups system"]},
-    {"w": 1.0, "themes": ["发电机概念"], "terms": ["gas turbine", "gas turbines", "generator set", "generator sets", "reciprocating engine", "turbine generator"]},
-    {"w": 1.0, "themes": ["特高压"], "terms": ["uhv", "ultra-high voltage"]},
-    {"w": 1.0, "themes": ["核能核电"], "terms": ["nuclear fuel", "nuclear power", "nuclear reactor", "nuclear reactors", "small modular reactor", "smr", "smrs", "uranium"]},
-    {"w": 1.0, "themes": ["电池"], "terms": ["battery cell", "battery cells", "battery storage", "energy storage", "grid storage"]},
-    {"w": 1.0, "themes": ["固态电池"], "terms": ["solid state battery", "solid-state battery", "sulfide electrolyte"]},
-    {"w": 1.0, "themes": ["CPO概念", "光通信模块"], "terms": ["co-packaged optics", "cpo", "optical module", "optical modules", "optical transceiver", "silicon photonics", "transceiver", "transceivers"]},
-    {"w": 0.9, "themes": ["光通信模块"], "terms": ["1.6t", "400g", "800g"]},
-    {"w": 1.0, "themes": ["光纤概念"], "terms": ["fiber optic", "fiber-optic", "optical fiber"]},
-    {"w": 1.0, "themes": ["铜缆高速连接"], "terms": ["active electrical cable", "aec", "copper cable", "copper interconnect", "dac cable"]},
-    {"w": 1.0, "themes": ["印制电路板", "PCB"], "terms": ["ccl", "copper clad laminate", "hdi board", "pcb", "pcbs", "printed circuit board"]},
-    {"w": 1.0, "themes": ["机器人"], "terms": ["boston dynamics", "figure ai", "humanoid", "humanoid robot", "humanoid robots", "robotics", "unitree"]},
-    {"w": 1.0, "themes": ["机器人执行器"], "terms": ["actuator", "actuators", "dexterous hand", "harmonic reducer", "planetary roller screw"]},
-    {"w": 0.9, "themes": ["减速器"], "terms": ["cycloidal reducer", "rv reducer", "speed reducer"]},
-    {"w": 1.0, "themes": ["机器视觉"], "terms": ["machine vision", "vision system", "vision systems"]},
-    {"w": 1.0, "themes": ["智能驾驶"], "terms": ["adas", "autonomous driving", "driverless", "fsd", "robotaxi", "robotaxis", "self-driving", "waymo"]},
-    {"w": 1.0, "themes": ["激光雷达"], "terms": ["lidar", "lidars", "solid-state lidar"]},
-    {"w": 1.0, "themes": ["特斯拉概念"], "terms": ["cybertruck", "elon musk", "gigafactory", "megapack", "model 3", "model y", "musk", "optimus", "tesla"]},
-    {"w": 1.0, "themes": ["汽车芯片"], "terms": ["automotive chip", "automotive chips", "automotive semiconductor"]},
-    {"w": 1.0, "themes": ["车联网(车路云)"], "terms": ["connected vehicle", "software-defined vehicle", "v2x"]},
-    {"w": 1.0, "themes": ["苹果概念"], "terms": ["airpods", "apple inc", "apple intelligence", "ipad", "iphone", "macbook", "vision pro"]},
-    {"w": 1.0, "themes": ["小米概念"], "terms": ["redmi", "xiaomi"]},
-    {"w": 1.0, "themes": ["AI手机"], "terms": ["ai phone", "ai phones", "ai smartphone"]},
-    {"w": 1.0, "themes": ["AIPC"], "terms": ["ai pc", "ai pcs"]},
-    {"w": 1.0, "themes": ["AI眼镜"], "terms": ["ai glasses", "ar glasses", "ray-ban meta", "smart glasses"]},
-    {"w": 0.9, "themes": ["智能穿戴"], "terms": ["smartwatch", "wearable", "wearables"]},
-    {"w": 0.85, "themes": ["消费电子"], "terms": ["consumer electronics"]},
-    {"w": 1.0, "themes": ["智能家居"], "terms": ["smart home"]},
-    {"w": 1.0, "themes": ["ChatGPT概念"], "terms": ["chatgpt", "gpt-4", "gpt-5", "gpt4", "openai", "sam altman"]},
-    {"w": 1.0, "themes": ["DeepSeek概念"], "terms": ["deepseek"]},
-    {"w": 1.0, "themes": ["阿里概念"], "terms": ["alibaba", "aliyun", "qwen", "tongyi qianwen"]},
-    {"w": 1.0, "themes": ["腾讯概念"], "terms": ["hunyuan", "tencent", "wechat"]},
-    {"w": 1.0, "themes": ["百度概念"], "terms": ["baidu", "ernie", "wenxin"]},
-    {"w": 1.0, "themes": ["抖音概念(字节概念)"], "terms": ["bytedance", "doubao", "jimeng", "seedance", "tiktok", "volcano engine"]},
-    {"w": 1.0, "themes": ["Kimi概念"], "terms": ["kimi", "moonshot ai"]},
-    {"w": 1.0, "themes": ["智谱AI概念"], "terms": ["chatglm", "glm-4", "zhipu"]},
-    {"w": 1.0, "themes": ["华为海思"], "terms": ["hisilicon"]},
-    {"w": 1.0, "themes": ["鸿蒙概念"], "terms": ["harmony os", "harmonyos", "openharmony"]},
-    {"w": 1.0, "themes": ["多模态AI"], "terms": ["multimodal model", "multimodal models", "omni model", "vision-language model", "vlm"]},
-    {"w": 1.0, "themes": ["AI语料"], "terms": ["data labeling", "pretraining corpus", "training data"]},
-    {"w": 1.0, "themes": ["AI智能体"], "terms": ["agentic", "agentic ai", "ai agent", "ai agents", "ai copilot", "multi-agent"]},
-    {"w": 1.0, "themes": ["AIGC概念"], "terms": ["ai-generated", "aigc", "genai", "generative ai", "text-to-image", "text-to-video"]},
-    {"w": 1.0, "themes": ["AI视频"], "terms": ["ai video generation", "kling", "runway", "sora", "veo 3"]},
-    {"w": 1.0, "themes": ["AI制药（医疗）"], "terms": ["ai drug discovery", "ai-designed drug", "insilico medicine"]},
-    {"w": 0.9, "themes": ["垂直应用软件"], "terms": ["industry software", "saas", "vertical software"]},
-    {"w": 0.9, "themes": ["横向通用软件"], "terms": ["crm software", "enterprise software", "erp software"]},
-    {"w": 0.85, "themes": ["软件开发"], "terms": ["software development", "software vendor"]},
-    {"w": 1.0, "themes": ["云计算"], "terms": ["amazon web services", "aws", "azure", "cloud computing", "cloud revenue", "google cloud"]},
-    {"w": 1.0, "themes": ["腾讯云"], "terms": ["tencent cloud"]},
-    {"w": 1.0, "themes": ["边缘计算"], "terms": ["edge ai", "edge computing"]},
-    {"w": 1.0, "themes": ["网络安全"], "terms": ["cyberattack", "cybersecurity", "ransomware"]},
-    {"w": 1.0, "themes": ["数据安全"], "terms": ["data breach", "data security"]},
-    {"w": 0.85, "themes": ["游戏"], "terms": ["console game", "gaming", "video game"]},
-    {"w": 0.8, "themes": ["传媒"], "terms": ["streaming platform", "streaming service"]},
-    {"w": 1.0, "themes": ["在线教育"], "terms": ["ai tutor", "edtech", "online education"]},
-    {"w": 1.0, "themes": ["互联网医疗"], "terms": ["ai diagnosis", "digital health", "telemedicine"]},
-    {"w": 1.0, "themes": ["虚拟数字人"], "terms": ["digital avatar", "digital human", "virtual human"]},
-    {"w": 1.0, "themes": ["元宇宙概念"], "terms": ["metaverse"]},
-    {"w": 1.0, "themes": ["空间计算"], "terms": ["spatial computing", "visionos"]},
-    {"w": 1.0, "themes": ["虚拟现实"], "terms": ["meta quest", "virtual reality", "vr headset"]},
-    {"w": 1.0, "themes": ["增强现实"], "terms": ["ar headset", "augmented reality"]},
-    {"w": 1.0, "themes": ["混合现实"], "terms": ["mixed reality", "mr headset"]},
-    {"w": 1.0, "themes": ["脑机接口"], "terms": ["bci", "brain computer interface", "brain-computer interface", "neuralink"]},
-    {"w": 1.0, "themes": ["量子科技"], "terms": ["quantum computer", "quantum computing", "quantum processor", "qubit", "qubits"]},
-    {"w": 1.0, "themes": ["卫星互联网"], "terms": ["leo constellation", "satellite internet", "starlink"]},
-    {"w": 1.0, "themes": ["无人机"], "terms": ["drone", "drones", "uav", "uavs"]},
-    {"w": 1.0, "themes": ["飞行汽车(eVTOL)"], "terms": ["electric vertical takeoff", "evtol", "flying car"]},
-    {"w": 0.85, "themes": ["5G概念"], "terms": ["5g", "5g network"]},
-    {"w": 0.85, "themes": ["6G概念"], "terms": ["6g"]},
-    {"w": 0.85, "themes": ["物联网"], "terms": ["internet of things", "iot devices"]},
-    {"w": 1.0, "themes": ["数字货币"], "terms": ["cbdc", "digital yuan", "stablecoin", "stablecoins"]},
-    {"w": 1.0, "themes": ["区块链"], "terms": ["blockchain"]},
-    {"w": 1.0, "themes": ["Web3.0"], "terms": ["web3"]},
-    {"w": 1.0, "themes": ["跨境电商"], "terms": ["cross-border e-commerce", "shein", "temu"]},
-    {"w": 0.85, "themes": ["电商概念"], "terms": ["e-commerce", "ecommerce"]},
-    {"w": 0.9, "themes": ["移动支付"], "terms": ["mobile payment"]},
-    {"w": 0.9, "themes": ["跨境支付"], "terms": ["cross-border payment"]},
-    {"w": 1.0, "themes": ["AI智能体"], "terms": ["autonomous agent", "agent platform", "ai assistant", "copilot", "智能体", "智能代理", "ai 代理", "智能助手"]},
-    {"w": 0.85, "themes": ["AI智能体"], "terms": ["agent", "agents"]},
-    {"w": 0.9, "themes": ["垂直应用软件"], "terms": ["ai application", "ai applications", "ai app", "ai apps", "ai software", "enterprise ai", "ai adoption", "ai deployment", "ai 应用", "ai应用", "ai 落地", "行业大模型"]},
-    {"w": 0.9, "themes": ["云计算"], "terms": ["iaas", "paas", "公有云", "私有云", "云服务"]},
-    {"w": 1.0, "themes": ["数据中心"], "terms": ["ai data center"]},
-    {"w": 0.85, "themes": ["数据中心"], "terms": ["idc"]},
-    {"w": 1.0, "themes": ["AI制药（医疗）"], "terms": ["ai 制药", "ai 医疗", "ai healthcare", "clinical ai", "ai diagnostics", "医疗 ai"]},
-    {"w": 0.85, "themes": ["在线教育"], "terms": ["ai education", "ai tutoring", "ai 教育", "教育 ai"]},
-    {"w": 0.85, "themes": ["机器人"], "terms": ["embodied ai", "具身智能", "人形机器人"]},
-    {"w": 1.0, "themes": ["AI语料"], "terms": ["ai 语料", "语料", "语料库", "training corpus"]},
-    {"w": 1.0, "themes": ["AI眼镜"], "terms": ["ai 眼镜"]},
-    {"w": 0.8, "themes": ["游戏概念"], "terms": ["ai game", "ai games", "ai 游戏", "生成式游戏"]},
-    {"w": 0.8, "themes": ["互联网电商"], "terms": ["ai shopping", "ai commerce", "agentic commerce"]},
-    {"w": 1.0, "themes": ["智算中心（AIDC）"], "terms": ["智算", "ai datacenter"]},
-    {"w": 0.9, "themes": ["算力概念"], "terms": ["算力链", "算力需求", "算力缺口", "算力基建", "算力网络", "算力集群"]},
-    {"w": 0.9, "themes": ["国产芯片", "半导体设备", "半导体材料"], "terms": ["出口管制", "实体清单", "技术封锁", "禁运", "断供", "export control", "export controls", "entity list"]},
-    {"w": 0.9, "themes": ["国产芯片"], "terms": ["国产替代", "国产化", "自主可控", "国产算力", "domestic substitution"]},
-    {"w": 0.85, "themes": ["液冷服务器", "数据中心"], "terms": ["服务器整机", "机柜", "机架"]},
-    {"w": 1.0, "themes": ["铜缆高速连接"], "terms": ["铜互连"]},
-    {"w": 0.9, "themes": ["存储芯片"], "terms": ["存储颗粒", "内存颗粒", "颗粒价格", "存储涨价", "memory pricing"]},
-    {"w": 1.0, "themes": ["半导体材料"], "terms": ["光刻胶", "硅片", "靶材"]},
-    {"w": 0.9, "themes": ["集成电路制造"], "terms": ["晶圆厂", "wafer fab"]},
-    {"w": 1.0, "themes": ["先进封装"], "terms": ["混合键合"]},
-    {"w": 0.9, "themes": ["国产软件"], "terms": ["基础软件"]},
-    {"w": 0.85, "themes": ["光通信模块", "CPO概念"], "terms": ["光模块", "硅光"]},
-    {"w": 0.9, "themes": ["PCB", "印制电路板"], "terms": ["高多层板"]},
-    {"w": 1.0, "themes": ["证券", "券商概念"], "terms": ["融资保证金", "两融", "融资融券", "融资余额", "两融余额", "做市商", "证券经纪", "投行业务", "承销保荐", "转融通", "融资买入额"]},
-    {"w": 1.0, "themes": ["银行"], "terms": ["净息差", "息差", "存款利率", "不良贷款率", "信贷投放", "拨备覆盖率"]},
-    {"w": 1.0, "themes": ["英伟达概念"], "terms": ["nvidia corp", "nvidia geforce", "nvidia rtx"]},
-    {"w": 0.9, "themes": ["半导体", "芯片概念"], "terms": ["semiconductor industry", "semiconductor market"]},
-    {"w": 0.9, "themes": ["集成电路制造"], "terms": ["foundries", "semiconductor foundry"]},
-    {"w": 0.85, "themes": ["半导体", "芯片概念"], "terms": ["chip", "chips"]},
-    {"w": 0.85, "themes": ["AI智能体"], "terms": ["anthropic", "claude", "claude code", "anthropic api"]},
-    {"w": 0.85, "themes": ["创新药"], "terms": ["fda", "fda approval", "fda clears", "fda clearance", "phase 3 trial", "phase iii trial"]},
-    {"w": 0.85, "themes": ["消费电子"], "terms": ["smartphone", "smartphones", "samsung", "galaxy s"]},
-    {"w": 0.8, "themes": ["液冷服务器"], "terms": ["server", "servers", "server rack", "server racks"]}
-  ]
+ "version": 1,
+ "note": "Hand-maintained English alias overlay, merged on top of data/theme_index.json.gz.b64 at load time. Theme names must match the index exactly. w is the term weight: 1.0 strong, 0.85-0.9 medium.",
+ "groups": [
+  {
+   "w": 1.0,
+   "themes": [
+    "算力概念"
+   ],
+   "terms": [
+    "ai compute",
+    "ai factories",
+    "ai factory",
+    "compute capacity",
+    "compute cluster",
+    "compute clusters",
+    "computing power",
+    "exaflops",
+    "flops",
+    "gpu cluster",
+    "inference cluster",
+    "petaflops",
+    "training cluster"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI芯片"
+   ],
+   "terms": [
+    "ai accelerator",
+    "ai accelerators",
+    "ai asic",
+    "ai chip",
+    "ai chips",
+    "ai silicon",
+    "npu",
+    "tpu"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "算力概念",
+    "AI芯片"
+   ],
+   "terms": [
+    "gpu",
+    "gpus"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "英伟达概念"
+   ],
+   "terms": [
+    "blackwell",
+    "cuda",
+    "dgx",
+    "gb200",
+    "gb300",
+    "grace hopper",
+    "hgx",
+    "jensen huang",
+    "nvidia",
+    "nvlink",
+    "rubin"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "半导体",
+    "芯片概念"
+   ],
+   "terms": [
+    "chip export",
+    "chip exports",
+    "chipmaker",
+    "chipmakers",
+    "fab",
+    "fabs",
+    "foundry",
+    "semiconductor",
+    "semiconductors",
+    "tsmc",
+    "wafer",
+    "wafers"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "半导体设备"
+   ],
+   "terms": [
+    "applied materials",
+    "asml",
+    "deposition tool",
+    "duv",
+    "etch tool",
+    "euv",
+    "kla",
+    "lam research",
+    "lithography"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "光刻机"
+   ],
+   "terms": [
+    "euv machine",
+    "euv tool",
+    "lithography machine"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "半导体材料"
+   ],
+   "terms": [
+    "electronic grade chemical",
+    "photoresist",
+    "silicon wafer"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "先进封装"
+   ],
+   "terms": [
+    "advanced packaging",
+    "chiplet",
+    "chiplets",
+    "cowos",
+    "hybrid bonding",
+    "panel-level packaging",
+    "tsv"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "集成电路封测"
+   ],
+   "terms": [
+    "osat",
+    "packaging and testing"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "存储芯片"
+   ],
+   "terms": [
+    "dram",
+    "memory chip",
+    "memory chips",
+    "memory prices",
+    "micron",
+    "nand",
+    "sk hynix"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "高带宽内存"
+   ],
+   "terms": [
+    "hbm",
+    "hbm3",
+    "hbm3e",
+    "hbm4",
+    "high bandwidth memory"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "集成电路制造"
+   ],
+   "terms": [
+    "tape-out",
+    "wafer fabrication"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "数据中心"
+   ],
+   "terms": [
+    "colocation",
+    "data center",
+    "data centers",
+    "data centre",
+    "data centres",
+    "datacenter",
+    "datacenters",
+    "gigawatt data",
+    "hyperscale",
+    "hyperscaler",
+    "hyperscalers"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "液冷服务器"
+   ],
+   "terms": [
+    "cdu",
+    "cold plate",
+    "coolant distribution unit",
+    "direct-to-chip cooling",
+    "immersion cooling",
+    "liquid cooling"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "制冷空调设备"
+   ],
+   "terms": [
+    "chiller",
+    "chillers",
+    "hvac"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "电力设备",
+    "电网设备"
+   ],
+   "terms": [
+    "grid equipment",
+    "power equipment",
+    "power grid",
+    "power supplies",
+    "power supply",
+    "substation",
+    "switchgear",
+    "transformer",
+    "transformers",
+    "ups system"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "发电机概念"
+   ],
+   "terms": [
+    "gas turbine",
+    "gas turbines",
+    "generator set",
+    "generator sets",
+    "reciprocating engine",
+    "turbine generator"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "特高压"
+   ],
+   "terms": [
+    "uhv",
+    "ultra-high voltage"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "核能核电"
+   ],
+   "terms": [
+    "nuclear fuel",
+    "nuclear power",
+    "nuclear reactor",
+    "nuclear reactors",
+    "small modular reactor",
+    "smr",
+    "smrs",
+    "uranium"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "电池"
+   ],
+   "terms": [
+    "battery cell",
+    "battery cells",
+    "battery storage",
+    "energy storage",
+    "grid storage"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "固态电池"
+   ],
+   "terms": [
+    "solid state battery",
+    "solid-state battery",
+    "sulfide electrolyte"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "CPO概念",
+    "光通信模块"
+   ],
+   "terms": [
+    "co-packaged optics",
+    "cpo",
+    "optical module",
+    "optical modules",
+    "optical transceiver",
+    "silicon photonics",
+    "transceiver",
+    "transceivers"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "光通信模块"
+   ],
+   "terms": [
+    "1.6t",
+    "400g",
+    "800g"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "光纤概念"
+   ],
+   "terms": [
+    "fiber optic",
+    "fiber-optic",
+    "optical fiber"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "铜缆高速连接"
+   ],
+   "terms": [
+    "active electrical cable",
+    "aec",
+    "copper cable",
+    "copper interconnect",
+    "dac cable"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "印制电路板",
+    "PCB"
+   ],
+   "terms": [
+    "ccl",
+    "copper clad laminate",
+    "hdi board",
+    "pcb",
+    "pcbs",
+    "printed circuit board"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "机器人"
+   ],
+   "terms": [
+    "boston dynamics",
+    "figure ai",
+    "humanoid",
+    "humanoid robot",
+    "humanoid robots",
+    "robotics",
+    "unitree"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "机器人执行器"
+   ],
+   "terms": [
+    "actuator",
+    "actuators",
+    "dexterous hand",
+    "harmonic reducer",
+    "planetary roller screw"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "减速器"
+   ],
+   "terms": [
+    "cycloidal reducer",
+    "rv reducer",
+    "speed reducer"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "机器视觉"
+   ],
+   "terms": [
+    "machine vision",
+    "vision system",
+    "vision systems"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "智能驾驶"
+   ],
+   "terms": [
+    "adas",
+    "autonomous driving",
+    "driverless",
+    "fsd",
+    "robotaxi",
+    "robotaxis",
+    "self-driving",
+    "waymo"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "激光雷达"
+   ],
+   "terms": [
+    "lidar",
+    "lidars",
+    "solid-state lidar"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "特斯拉概念"
+   ],
+   "terms": [
+    "cybertruck",
+    "elon musk",
+    "gigafactory",
+    "megapack",
+    "model 3",
+    "model y",
+    "musk",
+    "optimus",
+    "tesla"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "汽车芯片"
+   ],
+   "terms": [
+    "automotive chip",
+    "automotive chips",
+    "automotive semiconductor"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "车联网(车路云)"
+   ],
+   "terms": [
+    "connected vehicle",
+    "software-defined vehicle",
+    "v2x"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "苹果概念"
+   ],
+   "terms": [
+    "airpods",
+    "apple inc",
+    "apple intelligence",
+    "ipad",
+    "iphone",
+    "macbook",
+    "vision pro"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "小米概念"
+   ],
+   "terms": [
+    "redmi",
+    "xiaomi"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI手机"
+   ],
+   "terms": [
+    "ai phone",
+    "ai phones",
+    "ai smartphone"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AIPC"
+   ],
+   "terms": [
+    "ai pc",
+    "ai pcs"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI眼镜"
+   ],
+   "terms": [
+    "ai glasses",
+    "ar glasses",
+    "ray-ban meta",
+    "smart glasses"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "智能穿戴"
+   ],
+   "terms": [
+    "smartwatch",
+    "wearable",
+    "wearables"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "消费电子"
+   ],
+   "terms": [
+    "consumer electronics"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "智能家居"
+   ],
+   "terms": [
+    "smart home"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "ChatGPT概念"
+   ],
+   "terms": [
+    "chatgpt",
+    "gpt-4",
+    "gpt-5",
+    "gpt4",
+    "openai",
+    "sam altman"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "DeepSeek概念"
+   ],
+   "terms": [
+    "deepseek"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "阿里概念"
+   ],
+   "terms": [
+    "alibaba",
+    "aliyun",
+    "qwen",
+    "tongyi qianwen"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "腾讯概念"
+   ],
+   "terms": [
+    "hunyuan",
+    "tencent",
+    "wechat"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "百度概念"
+   ],
+   "terms": [
+    "baidu",
+    "ernie",
+    "wenxin"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "抖音概念(字节概念)"
+   ],
+   "terms": [
+    "bytedance",
+    "doubao",
+    "jimeng",
+    "seedance",
+    "tiktok",
+    "volcano engine"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "Kimi概念"
+   ],
+   "terms": [
+    "kimi",
+    "moonshot ai"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "智谱AI概念"
+   ],
+   "terms": [
+    "chatglm",
+    "glm-4",
+    "zhipu"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "华为海思"
+   ],
+   "terms": [
+    "hisilicon"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "鸿蒙概念"
+   ],
+   "terms": [
+    "harmony os",
+    "harmonyos",
+    "openharmony"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "多模态AI"
+   ],
+   "terms": [
+    "multimodal model",
+    "multimodal models",
+    "omni model",
+    "vision-language model",
+    "vlm"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI语料"
+   ],
+   "terms": [
+    "data labeling",
+    "pretraining corpus",
+    "training data"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI智能体"
+   ],
+   "terms": [
+    "agentic",
+    "agentic ai",
+    "ai agent",
+    "ai agents",
+    "ai copilot",
+    "multi-agent"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AIGC概念"
+   ],
+   "terms": [
+    "ai-generated",
+    "aigc",
+    "genai",
+    "generative ai",
+    "text-to-image",
+    "text-to-video"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI视频"
+   ],
+   "terms": [
+    "ai video generation",
+    "kling",
+    "runway",
+    "sora",
+    "veo 3"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI制药（医疗）"
+   ],
+   "terms": [
+    "ai drug discovery",
+    "ai-designed drug",
+    "insilico medicine"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "垂直应用软件"
+   ],
+   "terms": [
+    "industry software",
+    "saas",
+    "vertical software"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "横向通用软件"
+   ],
+   "terms": [
+    "crm software",
+    "enterprise software",
+    "erp software"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "软件开发"
+   ],
+   "terms": [
+    "software development",
+    "software vendor"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "云计算"
+   ],
+   "terms": [
+    "amazon web services",
+    "aws",
+    "azure",
+    "cloud computing",
+    "cloud revenue",
+    "google cloud"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "腾讯云"
+   ],
+   "terms": [
+    "tencent cloud"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "边缘计算"
+   ],
+   "terms": [
+    "edge ai",
+    "edge computing"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "网络安全"
+   ],
+   "terms": [
+    "cyberattack",
+    "cybersecurity",
+    "ransomware"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "数据安全"
+   ],
+   "terms": [
+    "data breach",
+    "data security"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "游戏"
+   ],
+   "terms": [
+    "console game",
+    "gaming",
+    "video game"
+   ]
+  },
+  {
+   "w": 0.8,
+   "themes": [
+    "传媒"
+   ],
+   "terms": [
+    "streaming platform",
+    "streaming service"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "在线教育"
+   ],
+   "terms": [
+    "ai tutor",
+    "edtech",
+    "online education"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "互联网医疗"
+   ],
+   "terms": [
+    "ai diagnosis",
+    "digital health",
+    "telemedicine"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "虚拟数字人"
+   ],
+   "terms": [
+    "digital avatar",
+    "digital human",
+    "virtual human"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "元宇宙概念"
+   ],
+   "terms": [
+    "metaverse"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "空间计算"
+   ],
+   "terms": [
+    "spatial computing",
+    "visionos"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "虚拟现实"
+   ],
+   "terms": [
+    "meta quest",
+    "virtual reality",
+    "vr headset"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "增强现实"
+   ],
+   "terms": [
+    "ar headset",
+    "augmented reality"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "混合现实"
+   ],
+   "terms": [
+    "mixed reality",
+    "mr headset"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "脑机接口"
+   ],
+   "terms": [
+    "bci",
+    "brain computer interface",
+    "brain-computer interface",
+    "neuralink"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "量子科技"
+   ],
+   "terms": [
+    "quantum computer",
+    "quantum computing",
+    "quantum processor",
+    "qubit",
+    "qubits"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "卫星互联网"
+   ],
+   "terms": [
+    "leo constellation",
+    "satellite internet",
+    "starlink"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "无人机"
+   ],
+   "terms": [
+    "drone",
+    "drones",
+    "uav",
+    "uavs"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "飞行汽车(eVTOL)"
+   ],
+   "terms": [
+    "electric vertical takeoff",
+    "evtol",
+    "flying car"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "5G概念"
+   ],
+   "terms": [
+    "5g",
+    "5g network"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "6G概念"
+   ],
+   "terms": [
+    "6g"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "物联网"
+   ],
+   "terms": [
+    "internet of things",
+    "iot devices"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "数字货币"
+   ],
+   "terms": [
+    "cbdc",
+    "digital yuan",
+    "stablecoin",
+    "stablecoins"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "区块链"
+   ],
+   "terms": [
+    "blockchain"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "Web3.0"
+   ],
+   "terms": [
+    "web3"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "跨境电商"
+   ],
+   "terms": [
+    "cross-border e-commerce",
+    "shein",
+    "temu"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "电商概念"
+   ],
+   "terms": [
+    "e-commerce",
+    "ecommerce"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "移动支付"
+   ],
+   "terms": [
+    "mobile payment"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "跨境支付"
+   ],
+   "terms": [
+    "cross-border payment"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI智能体"
+   ],
+   "terms": [
+    "autonomous agent",
+    "agent platform",
+    "ai assistant",
+    "copilot",
+    "智能体",
+    "智能代理",
+    "ai 代理",
+    "智能助手"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "AI智能体"
+   ],
+   "terms": [
+    "agent",
+    "agents"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "垂直应用软件"
+   ],
+   "terms": [
+    "ai application",
+    "ai applications",
+    "ai app",
+    "ai apps",
+    "ai software",
+    "enterprise ai",
+    "ai adoption",
+    "ai deployment",
+    "ai 应用",
+    "ai应用",
+    "ai 落地",
+    "行业大模型"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "云计算"
+   ],
+   "terms": [
+    "iaas",
+    "paas",
+    "公有云",
+    "私有云",
+    "云服务"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "数据中心"
+   ],
+   "terms": [
+    "ai data center"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "数据中心"
+   ],
+   "terms": [
+    "idc"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI制药（医疗）"
+   ],
+   "terms": [
+    "ai 制药",
+    "ai 医疗",
+    "ai healthcare",
+    "clinical ai",
+    "ai diagnostics",
+    "医疗 ai"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "在线教育"
+   ],
+   "terms": [
+    "ai education",
+    "ai tutoring",
+    "ai 教育",
+    "教育 ai"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "机器人"
+   ],
+   "terms": [
+    "embodied ai",
+    "具身智能",
+    "人形机器人"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI语料"
+   ],
+   "terms": [
+    "ai 语料",
+    "语料",
+    "语料库",
+    "training corpus"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "AI眼镜"
+   ],
+   "terms": [
+    "ai 眼镜"
+   ]
+  },
+  {
+   "w": 0.8,
+   "themes": [
+    "游戏概念"
+   ],
+   "terms": [
+    "ai game",
+    "ai games",
+    "ai 游戏",
+    "生成式游戏"
+   ]
+  },
+  {
+   "w": 0.8,
+   "themes": [
+    "互联网电商"
+   ],
+   "terms": [
+    "ai shopping",
+    "ai commerce",
+    "agentic commerce"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "智算中心（AIDC）"
+   ],
+   "terms": [
+    "智算",
+    "ai datacenter"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "算力概念"
+   ],
+   "terms": [
+    "算力链",
+    "算力需求",
+    "算力缺口",
+    "算力基建",
+    "算力网络",
+    "算力集群"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "国产芯片",
+    "半导体设备",
+    "半导体材料"
+   ],
+   "terms": [
+    "出口管制",
+    "实体清单",
+    "技术封锁",
+    "禁运",
+    "断供",
+    "export control",
+    "export controls",
+    "entity list"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "国产芯片"
+   ],
+   "terms": [
+    "国产替代",
+    "国产化",
+    "自主可控",
+    "国产算力",
+    "domestic substitution"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "液冷服务器",
+    "数据中心"
+   ],
+   "terms": [
+    "服务器整机",
+    "机柜",
+    "机架"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "铜缆高速连接"
+   ],
+   "terms": [
+    "铜互连"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "存储芯片"
+   ],
+   "terms": [
+    "存储颗粒",
+    "内存颗粒",
+    "颗粒价格",
+    "存储涨价",
+    "memory pricing"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "半导体材料"
+   ],
+   "terms": [
+    "光刻胶",
+    "硅片",
+    "靶材"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "集成电路制造"
+   ],
+   "terms": [
+    "晶圆厂",
+    "wafer fab"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "先进封装"
+   ],
+   "terms": [
+    "混合键合"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "国产软件"
+   ],
+   "terms": [
+    "基础软件"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "光通信模块",
+    "CPO概念"
+   ],
+   "terms": [
+    "光模块",
+    "硅光"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "PCB",
+    "印制电路板"
+   ],
+   "terms": [
+    "高多层板"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "证券",
+    "券商概念"
+   ],
+   "terms": [
+    "融资保证金",
+    "两融",
+    "融资融券",
+    "融资余额",
+    "两融余额",
+    "做市商",
+    "证券经纪",
+    "投行业务",
+    "承销保荐",
+    "转融通",
+    "融资买入额"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "银行"
+   ],
+   "terms": [
+    "净息差",
+    "息差",
+    "存款利率",
+    "不良贷款率",
+    "信贷投放",
+    "拨备覆盖率"
+   ]
+  },
+  {
+   "w": 1.0,
+   "themes": [
+    "英伟达概念"
+   ],
+   "terms": [
+    "nvidia corp",
+    "nvidia geforce",
+    "nvidia rtx"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "半导体",
+    "芯片概念"
+   ],
+   "terms": [
+    "semiconductor industry",
+    "semiconductor market"
+   ]
+  },
+  {
+   "w": 0.9,
+   "themes": [
+    "集成电路制造"
+   ],
+   "terms": [
+    "foundries",
+    "semiconductor foundry"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "半导体",
+    "芯片概念"
+   ],
+   "terms": [
+    "chip",
+    "chips"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "AI智能体"
+   ],
+   "terms": [
+    "anthropic",
+    "claude",
+    "claude code",
+    "anthropic api"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "创新药"
+   ],
+   "terms": [
+    "fda",
+    "fda approval",
+    "fda clears",
+    "fda clearance",
+    "phase 3 trial",
+    "phase iii trial"
+   ]
+  },
+  {
+   "w": 0.85,
+   "themes": [
+    "消费电子"
+   ],
+   "terms": [
+    "smartphone",
+    "smartphones",
+    "samsung",
+    "galaxy s"
+   ]
+  },
+  {
+   "w": 0.8,
+   "themes": [
+    "液冷服务器"
+   ],
+   "terms": [
+    "server",
+    "servers",
+    "server rack",
+    "server racks"
+   ]
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "IT服务Ⅱ"
+   ],
+   "terms": [
+    "IT服务Ⅲ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "IT服务Ⅲ"
+   ],
+   "terms": [
+    "IT服务Ⅱ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "其他电子Ⅱ"
+   ],
+   "terms": [
+    "其他电子Ⅲ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "其他电子Ⅲ"
+   ],
+   "terms": [
+    "其他电子Ⅱ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "其他电源设备Ⅱ"
+   ],
+   "terms": [
+    "其他电源设备Ⅲ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "其他电源设备Ⅲ"
+   ],
+   "terms": [
+    "其他电源设备Ⅱ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "军工电子Ⅱ"
+   ],
+   "terms": [
+    "军工电子Ⅲ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "军工电子Ⅲ"
+   ],
+   "terms": [
+    "军工电子Ⅱ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "包装印刷"
+   ],
+   "terms": [
+    "包装材料"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "包装材料"
+   ],
+   "terms": [
+    "包装印刷"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "化学制剂"
+   ],
+   "terms": [
+    "化学制药"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "化学制药"
+   ],
+   "terms": [
+    "化学制剂"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "垂直应用软件"
+   ],
+   "terms": [
+    "软件开发"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "增发募集指数"
+   ],
+   "terms": [
+    "定增股"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "增发预案指数"
+   ],
+   "terms": [
+    "定增预案"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "定增股"
+   ],
+   "terms": [
+    "增发募集指数"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "定增预案"
+   ],
+   "terms": [
+    "增发预案指数"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "家电零部件Ⅱ"
+   ],
+   "terms": [
+    "家电零部件Ⅲ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "家电零部件Ⅲ"
+   ],
+   "terms": [
+    "家电零部件Ⅱ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "房地产"
+   ],
+   "terms": [
+    "房地产开发"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "房地产开发"
+   ],
+   "terms": [
+    "房地产"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "昨日涨停"
+   ],
+   "terms": [
+    "昨日涨停_含一字"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "昨日涨停_含一字"
+   ],
+   "terms": [
+    "昨日涨停"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "昨日炸板"
+   ],
+   "terms": [
+    "昨日触板"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "昨日触板"
+   ],
+   "terms": [
+    "昨日炸板"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "汽车"
+   ],
+   "terms": [
+    "汽车零部件"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "汽车零部件"
+   ],
+   "terms": [
+    "汽车"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "消费电子"
+   ],
+   "terms": [
+    "消费电子零部件及组装"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "消费电子零部件及组装"
+   ],
+   "terms": [
+    "消费电子"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "电子化学品Ⅱ"
+   ],
+   "terms": [
+    "电子化学品Ⅲ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "电子化学品Ⅲ"
+   ],
+   "terms": [
+    "电子化学品Ⅱ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "电机Ⅱ"
+   ],
+   "terms": [
+    "电机Ⅲ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "电机Ⅲ"
+   ],
+   "terms": [
+    "电机Ⅱ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "装修装饰Ⅱ"
+   ],
+   "terms": [
+    "装修装饰Ⅲ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "装修装饰Ⅲ"
+   ],
+   "terms": [
+    "装修装饰Ⅱ"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "auto",
+   "w": 1.0,
+   "themes": [
+    "软件开发"
+   ],
+   "terms": [
+    "垂直应用软件"
+   ],
+   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
+  },
+  {
+   "source": "manual",
+   "w": 1.0,
+   "themes": [
+    "人工智能"
+   ],
+   "terms": [
+    "AI"
+   ],
+   "basis": "AI 是人工智能的通用英文缩写，新闻里两种写法混用；但 AI 只有两个字母，命中归 loose"
+  },
+  {
+   "source": "manual",
+   "w": 1.0,
+   "themes": [
+    "半导体"
+   ],
+   "terms": [
+    "芯片"
+   ],
+   "basis": "半导体与芯片在产业链上指同一条链（设计-制造-封测），新闻两种写法指同一件事；但成员只重叠一半"
+  },
+  {
+   "source": "manual",
+   "w": 1.0,
+   "themes": [
+    "芯片"
+   ],
+   "terms": [
+    "半导体"
+   ],
+   "basis": "同上，双向"
+  }
+ ],
+ "updated": "2026-12-24T23:43:04+08:00",
+ "generated": {
+  "by": "scripts/build_theme_aliases.py",
+  "auto_groups": 36,
+  "manual_groups": 3,
+  "kept_manual_overlay_groups": 129
+ }
 }

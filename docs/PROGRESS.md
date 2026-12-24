@@ -7219,3 +7219,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - signal 缺主语兜底单测；缩量日「放量修复」自动改「缩量修复」；`_vol_ma20` 加腾讯备用入口；海外指数 5xx 重试一次；换诗兜底改为全池轮换。
 - 测试：`tests/test_focus_fixes_1224.py` 3 项 + `test_post_market.py`，共 20 项通过。
 - 生效：自下一期早晚报起；12-24 已发页面不回改。
+
+## 2026-12-24 夜：第 14 项 theme_aliases 补写方落地
+
+- 新增 `scripts/build_theme_aliases.py`（`--apply` 写回 `data/theme_aliases.json`）：成员表反推 36 组 + 显式 3 组，保留手工英文 overlay 129 组，共 168 组；读方不变。
+- `tests/test_theme_aliases_writer.py` 3 项通过；`version_table --write/--check` 一致。
