@@ -1,10 +1,11 @@
 {
- "updated": "2026-12-23T18:57:00",
- "snapshot_built": "12-22",
+ "updated": "2026-12-24T18:39:55",
+ "snapshot_built": "12-23",
  "unmapped": [
   "事件驱动",
-  "华为概念(华为昇腾)",
-  "未归类"
+  "农业(水产品)",
+  "未归类",
+  "海峡两岸"
  ],
  "rows": [
   {
@@ -15,15 +16,29 @@
    "weak": []
   },
   {
-   "line": "华为概念(华为昇腾)",
-   "hot_days": 2,
+   "line": "农业(水产品)",
+   "hot_days": 1,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": [
+    {
+     "theme": "乡村振兴",
+     "conf": 0.343,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
+  },
+  {
+   "line": "未归类",
+   "hot_days": 20,
    "fingerprint": "none",
    "strong": [],
    "weak": []
   },
   {
-   "line": "未归类",
-   "hot_days": 20,
+   "line": "海峡两岸",
+   "hot_days": 1,
    "fingerprint": "none",
    "strong": [],
    "weak": []
