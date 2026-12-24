@@ -275,3 +275,11 @@
   2. `scripts/build_theme_pool.py`：列表页遇 `BudgetExceeded` 打 WARNING「列表页未取，保留现有 N 个题材，本轮收工」，保留旧池、退出码 0；其他异常仍 exit 1。
 - 测试：新增 `tests/test_request_budget_run.py` 4 项；连同 `test_request_budget.py`、`test_theme_pool_names.py` 等共 55 项通过；版本表一致（36 行）。
 - 生效：下一次 theme-pool 定时趟起；旧日志不回改。验收：下一趟日志预算计数从 1/40 起、同一北京日第二趟同样从 1/40 起；若列表页撞预算，出现上述 WARNING 且步骤不标红、池子不变。
+
+## 2026-12-24 补记：第 14 项 theme_aliases 补写方落地（主团队，逾期自 12-24 当日晚完成）
+
+- 改动：新增 `scripts/build_theme_aliases.py`（写方）与 `tests/test_theme_aliases_writer.py`（3 项）；`--apply` 写回 `data/theme_aliases.json`。
+- 口径：只收有据可查的别名——成员表反推（`theme_alias.build_from_members`，Jaccard≥0.85、包含度≥0.95、交集≥5 只，自举 36 组）+ 人工显式条目（`theme_alias.MANUAL`，3 组，带依据）；不做额外推断；原有手工英文别名 overlay 129 组原样保留；生成组带 `source=auto/manual`，重跑先清后写保证幂等；成员表为空时不写回。
+- 读方不变：`ashare_themes._load_alias_overlay`、`theme_picker._merge_aliases` 仍只读 `groups` 的 w/themes/terms。
+- 落盘：groups 共 168 组（手工英文 overlay 129 + 自动 36 + 显式 3），成员表题材 896。
+- 验收：下次改动 `theme_aliases.json` 后重跑脚本不重复叠加；早报召回/晚报共振别名匹配用新表后观察一周。
