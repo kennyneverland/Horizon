@@ -7204,3 +7204,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 修复：`ths_stock_metrics` 日线回退腾讯前复权（复用 `price_stage.stage_as_of`），09:45 涨跌幅回退东财→腾讯；`post_market` 盘后落 `data/stock_flow/<日期>.json`（东财 f62/f164）；`post_market` 增加 signal 缺主语兜底。
 - 测试：`test_stock_lines_1223.py`、`test_active_jidong_1223.py`、`test_double_run_1215.py` 共 25 项通过。
 - 生效：自下一期早晚报起；12-24 已发页面不回改。未完成：Q3/Q4 口径统一、新闻筛选复盘数据导出，详见 `docs/TODO_2026-12-24.md`。
+
+## 2026-12-24：Q3/Q4 早盘强度口径统一 + 新闻筛选复盘数据导出
+
+- Q3：`next_day._watch_ranked` 的新晋概念改为优先取 gnzjl 的板块涨幅，与承接同一口径；仅 gnzjl 未收录时退回 block_top 涨幅。
+- Q4：早盘强度标题改为「09:50 读数（涨停按 09:45 封板截断）」，行内涨停数注「09:45 封板截断」，说明注明涨幅/净额为 09:50 读数。
+- 测试：`test_morning_watch_1221/1222`、`test_opening_full_snapshot_1222` 共 16 项通过，其中新增 Q3 用例 1 项。
+- 复盘数据：`data/review/news_review_1201_1224.json/.md`，含 24 个交易日漏斗、20 条旧规则重算不一致、89 条次日题材命中；只汇总，不改阈值。
+- 生效：Q3/Q4 自 2026-12-25 早报起。
