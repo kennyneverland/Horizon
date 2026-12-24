@@ -1287,12 +1287,19 @@ def _watch_ranked(
             if raw and isinstance(raw.get("f"), (int, float))
             else None
         )
+        # 2026-12-24 Q3：新晋与承接统一用 gnzjl 的板块涨幅（09:50 读数）；
+        # 仅 gnzjl 未收录该概念时，才退回 block_top 自带的涨幅。
+        pct = (
+            float(raw["p"])
+            if raw and isinstance(raw.get("p"), (int, float))
+            else (float(b["p"]) if isinstance(b.get("p"), (int, float)) else None)
+        )
         item = {
             "theme": name,
             "tag": "新晋",
             "bucket": "",
             "board": name,
-            "pct": float(b["p"]) if isinstance(b.get("p"), (int, float)) else None,
+            "pct": pct,
             "net": net,
             "limit_up": lu,
             "lb": int(b.get("lb") or 0) if isinstance(b.get("lb"), (int, float)) else None,
@@ -1535,17 +1542,17 @@ def render_morning_watch(
 
     # ① 早盘强度：评分排序取前 5。
     strength = watch_strength_items(result, snapshot, limit=5)
-    lines.append("**一、早盘强度（09:45 同花顺概念板块 · 前 5）**")
+    lines.append("**一、早盘强度（09:50 读数（涨停按 09:45 封板截断）· 前 5）**")
     lines.append("")
     for item in strength:
         lu = "—" if item["limit_up"] is None else f"{item['limit_up']} 家"
         tag = item["tag"] + (f"·{item['bucket']}" if item["bucket"] else "")
-        tag += f"｜来源：{src_label}" if item["tag"] == "承接" else "｜09:45"
+        tag += f"｜来源：{src_label}" if item["tag"] == "承接" else "｜09:50 读数"
         extra = ""
         if item["board"] and _fold(item["board"]) != _fold(item["theme"]):
             extra = f"（同花顺板块：{item['board']}）"
         lines.append(
-            f"- **{item['theme']}**（{tag}）：09:45 涨停 {lu} · 板块 {_fmt_pct(item['pct'])} · "
+            f"- **{item['theme']}**（{tag}）：涨停 {lu}（09:45 封板截断） · 板块 {_fmt_pct(item['pct'])} · "
             f"资金净额 {_fmt_net(item['net'])} · **强度：{item['grade']}（{item['score']} 分）**{extra}"
         )
     lines.append("")
@@ -1556,9 +1563,9 @@ def render_morning_watch(
             "+ 资金净额（流入 +1、流出 -1）；≥5 分「强」、3~4 分「中」、其余「弱」。"
             "承接题材与涨停≥2 的新晋概念（不含承接）一起按评分→涨停数→涨幅取前 5，"
             "新晋不设席位上限，同分时承接在前。"
-            "涨停数优先取同花顺概念板块涨停家数（09:45 实时快照，前 20 概念），"
+            "涨停数优先取同花顺概念板块涨停家数（09:45 封板截断，前 20 概念），"
             "其余按 09:45 涨停池与同花顺概念成员表归位计数，两源都无值才标「—」；"
-            "资金净额为同花顺概念资金流（09:45，净额=流入−流出，非大单口径）*"
+            "板块涨幅与资金净额为同花顺概念资金流 09:50 读数（净额=流入−流出，非大单口径）*"
         )
     else:
         lines.append("*09:45 同花顺概念板块快照未取到，指标标「—」；承接题材不省略*")

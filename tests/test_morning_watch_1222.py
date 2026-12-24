@@ -117,3 +117,22 @@ def test_fresh_has_no_three_seat_cap_and_tie_prefers_carry():
     }
     top1 = next_day.watch_strength_items({"rows": rows}, tie, limit=1)[0]
     assert top1["theme"] == "承接题材" and top1["tag"] == "承接"
+
+
+def test_fresh_pct_uses_gnzjl_same_as_carry():
+    """2026-12-24 Q3：新晋与承接的板块涨幅统一取 gnzjl；block_top 的 p 只在 gnzjl 未收录时兜底。"""
+    snapshot = {
+        "today": {"sealed_open_rows": []},
+        "concepts": {
+            "boards": [{"n": "新1", "p": 2.0, "f": 1.0}],
+            "top": [{"n": "新1", "p": 3.5, "lu": 3, "lb": 0}],
+        },
+    }
+    it = next_day.watch_strength_items({"rows": [_row("承接题材")]}, snapshot, limit=5)[0]
+    assert it["theme"] == "新1" and it["pct"] == 2.0
+    only_top = {
+        "today": {"sealed_open_rows": []},
+        "concepts": {"boards": [], "top": [{"n": "新2", "p": 3.5, "lu": 3, "lb": 0}]},
+    }
+    it2 = next_day.watch_strength_items({"rows": [_row("承接题材")]}, only_top, limit=5)[0]
+    assert it2["pct"] == 3.5

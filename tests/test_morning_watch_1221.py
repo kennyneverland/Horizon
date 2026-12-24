@@ -107,12 +107,12 @@ def test_render_morning_watch_sections_labels_and_skips_unevaluable():
     out = next_day.render_morning_watch(result, _snapshot(), focus=focus)
     assert "### 早盘观察（承接昨日晚报）" in out
     assert "不是早报新增推荐，推荐以晚报「明日关注」为准" in out
-    assert "**一、早盘强度（09:45 同花顺概念板块 · 前 5）**" in out
+    assert "**一、早盘强度（09:50 读数（涨停按 09:45 封板截断）· 前 5）**" in out
     assert "**二、重点注意题材（模型综合判断）**" in out
     assert "**数字经济**：09:45 涨停 5 家、板块 +3.02%（风险：炸板率抬升）" in out
     assert "**三、昨日晚报条件逐条检验（来源：2026-12-18 晚报 · 检验时点：09:45）**" in out
     assert "（承接·主线｜来源：2026-12-18 晚报）" in out
-    assert "（新晋｜09:45）" in out
+    assert "（新晋｜09:50 读数）" in out
     assert "强度：强（" in out
     assert "条件触发 → 结论「打开量化交易空间」成立（以收盘为准）" in out
     assert "条件未触发 → 结论不适用（以收盘为准）" in out

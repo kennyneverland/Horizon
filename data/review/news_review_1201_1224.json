@@ -1,0 +1,1667 @@
+{
+ "window": [
+  "2026-12-01",
+  "2026-12-24"
+ ],
+ "note": "四态漏斗取 morning_history.counts；缺当日 morning_history 时 fetched/merged/reported 为空。recompute 为 passed 与 score_gated>=threshold 不一致的条目。next_day_theme_check 为晚报题材次日是否仍进 focus_themes。",
+ "daily": [
+  {
+   "date": "2026-12-01",
+   "analyzed": 607,
+   "passed": 93,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 131,
+     "passed": 23
+    },
+    "ai-app": {
+     "analyzed": 67,
+     "passed": 28
+    },
+    "finance-news": {
+     "analyzed": 195,
+     "passed": 17
+    },
+    "ai-hardware": {
+     "analyzed": 90,
+     "passed": 11
+    },
+    "china-market": {
+     "analyzed": 124,
+     "passed": 14
+    }
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "analyzed": 591,
+   "passed": 102,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 120,
+     "passed": 20
+    },
+    "ai-app": {
+     "analyzed": 63,
+     "passed": 21
+    },
+    "finance-news": {
+     "analyzed": 198,
+     "passed": 21
+    },
+    "ai-hardware": {
+     "analyzed": 83,
+     "passed": 16
+    },
+    "china-market": {
+     "analyzed": 127,
+     "passed": 24
+    }
+   }
+  },
+  {
+   "date": "2026-12-03",
+   "analyzed": 589,
+   "passed": 89,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 122,
+     "passed": 17
+    },
+    "ai-app": {
+     "analyzed": 60,
+     "passed": 13
+    },
+    "finance-news": {
+     "analyzed": 199,
+     "passed": 22
+    },
+    "ai-hardware": {
+     "analyzed": 87,
+     "passed": 14
+    },
+    "china-market": {
+     "analyzed": 121,
+     "passed": 23
+    }
+   }
+  },
+  {
+   "date": "2026-12-04",
+   "analyzed": 578,
+   "passed": 98,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 134,
+     "passed": 26
+    },
+    "finance-news": {
+     "analyzed": 190,
+     "passed": 22
+    },
+    "ai-hardware": {
+     "analyzed": 87,
+     "passed": 12
+    },
+    "ai-app": {
+     "analyzed": 61,
+     "passed": 23
+    },
+    "china-market": {
+     "analyzed": 106,
+     "passed": 15
+    }
+   }
+  },
+  {
+   "date": "2026-12-05",
+   "analyzed": 566,
+   "passed": 59,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "ai-hardware": {
+     "analyzed": 80,
+     "passed": 7
+    },
+    "tech-news": {
+     "analyzed": 121,
+     "passed": 8
+    },
+    "ai-app": {
+     "analyzed": 66,
+     "passed": 10
+    },
+    "finance-news": {
+     "analyzed": 202,
+     "passed": 24
+    },
+    "china-market": {
+     "analyzed": 97,
+     "passed": 10
+    }
+   }
+  },
+  {
+   "date": "2026-12-06",
+   "analyzed": 0,
+   "passed": 0,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {}
+  },
+  {
+   "date": "2026-12-07",
+   "analyzed": 460,
+   "passed": 36,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 93,
+     "passed": 5
+    },
+    "finance-news": {
+     "analyzed": 171,
+     "passed": 7
+    },
+    "ai-hardware": {
+     "analyzed": 61,
+     "passed": 1
+    },
+    "ai-app": {
+     "analyzed": 43,
+     "passed": 6
+    },
+    "china-market": {
+     "analyzed": 92,
+     "passed": 17
+    }
+   }
+  },
+  {
+   "date": "2026-12-08",
+   "analyzed": 549,
+   "passed": 56,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 120,
+     "passed": 11
+    },
+    "ai-app": {
+     "analyzed": 65,
+     "passed": 8
+    },
+    "finance-news": {
+     "analyzed": 188,
+     "passed": 18
+    },
+    "ai-hardware": {
+     "analyzed": 82,
+     "passed": 4
+    },
+    "china-market": {
+     "analyzed": 94,
+     "passed": 15
+    }
+   }
+  },
+  {
+   "date": "2026-12-09",
+   "analyzed": 594,
+   "passed": 55,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "ai-hardware": {
+     "analyzed": 88,
+     "passed": 7
+    },
+    "tech-news": {
+     "analyzed": 124,
+     "passed": 9
+    },
+    "ai-app": {
+     "analyzed": 75,
+     "passed": 18
+    },
+    "finance-news": {
+     "analyzed": 199,
+     "passed": 11
+    },
+    "china-market": {
+     "analyzed": 108,
+     "passed": 10
+    }
+   }
+  },
+  {
+   "date": "2026-12-10",
+   "analyzed": 578,
+   "passed": 69,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 123,
+     "passed": 7
+    },
+    "ai-app": {
+     "analyzed": 63,
+     "passed": 11
+    },
+    "finance-news": {
+     "analyzed": 216,
+     "passed": 27
+    },
+    "ai-hardware": {
+     "analyzed": 83,
+     "passed": 10
+    },
+    "china-market": {
+     "analyzed": 93,
+     "passed": 14
+    }
+   }
+  },
+  {
+   "date": "2026-12-11",
+   "analyzed": 588,
+   "passed": 68,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 132,
+     "passed": 11
+    },
+    "ai-app": {
+     "analyzed": 64,
+     "passed": 9
+    },
+    "finance-news": {
+     "analyzed": 210,
+     "passed": 20
+    },
+    "ai-hardware": {
+     "analyzed": 82,
+     "passed": 11
+    },
+    "china-market": {
+     "analyzed": 100,
+     "passed": 17
+    }
+   }
+  },
+  {
+   "date": "2026-12-12",
+   "analyzed": 564,
+   "passed": 47,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 122,
+     "passed": 8
+    },
+    "ai-app": {
+     "analyzed": 68,
+     "passed": 14
+    },
+    "finance-news": {
+     "analyzed": 205,
+     "passed": 10
+    },
+    "ai-hardware": {
+     "analyzed": 81,
+     "passed": 3
+    },
+    "china-market": {
+     "analyzed": 88,
+     "passed": 12
+    }
+   }
+  },
+  {
+   "date": "2026-12-13",
+   "analyzed": 0,
+   "passed": 0,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {}
+  },
+  {
+   "date": "2026-12-14",
+   "analyzed": 488,
+   "passed": 31,
+   "gated": 328,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 98,
+     "passed": 5
+    },
+    "ai-app": {
+     "analyzed": 44,
+     "passed": 3
+    },
+    "ai-hardware": {
+     "analyzed": 61,
+     "passed": 5
+    },
+    "finance-news": {
+     "analyzed": 175,
+     "passed": 6
+    },
+    "china-market": {
+     "analyzed": 110,
+     "passed": 12
+    }
+   }
+  },
+  {
+   "date": "2026-12-15",
+   "analyzed": 582,
+   "passed": 52,
+   "gated": 355,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 114,
+     "passed": 4
+    },
+    "ai-app": {
+     "analyzed": 79,
+     "passed": 18
+    },
+    "finance-news": {
+     "analyzed": 199,
+     "passed": 17
+    },
+    "ai-hardware": {
+     "analyzed": 80,
+     "passed": 4
+    },
+    "china-market": {
+     "analyzed": 110,
+     "passed": 9
+    }
+   }
+  },
+  {
+   "date": "2026-12-16",
+   "analyzed": 574,
+   "passed": 6,
+   "gated": 534,
+   "fetched": null,
+   "merged": null,
+   "reported": 5,
+   "themed": 4,
+   "stocks": 23,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 123,
+     "passed": 2
+    },
+    "ai-app": {
+     "analyzed": 62,
+     "passed": 0
+    },
+    "ai-hardware": {
+     "analyzed": 73,
+     "passed": 0
+    },
+    "finance-news": {
+     "analyzed": 205,
+     "passed": 0
+    },
+    "china-market": {
+     "analyzed": 111,
+     "passed": 4
+    }
+   }
+  },
+  {
+   "date": "2026-12-17",
+   "analyzed": 579,
+   "passed": 5,
+   "gated": 546,
+   "fetched": null,
+   "merged": null,
+   "reported": 9,
+   "themed": 8,
+   "stocks": 44,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 116,
+     "passed": 0
+    },
+    "ai-app": {
+     "analyzed": 83,
+     "passed": 0
+    },
+    "finance-news": {
+     "analyzed": 204,
+     "passed": 0
+    },
+    "ai-hardware": {
+     "analyzed": 84,
+     "passed": 0
+    },
+    "china-market": {
+     "analyzed": 92,
+     "passed": 5
+    }
+   }
+  },
+  {
+   "date": "2026-12-18",
+   "analyzed": 588,
+   "passed": 75,
+   "gated": 11,
+   "fetched": null,
+   "merged": null,
+   "reported": 33,
+   "themed": 26,
+   "stocks": 159,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 122,
+     "passed": 9
+    },
+    "ai-app": {
+     "analyzed": 66,
+     "passed": 12
+    },
+    "finance-news": {
+     "analyzed": 215,
+     "passed": 31
+    },
+    "ai-hardware": {
+     "analyzed": 77,
+     "passed": 8
+    },
+    "china-market": {
+     "analyzed": 108,
+     "passed": 15
+    }
+   }
+  },
+  {
+   "date": "2026-12-19",
+   "analyzed": 0,
+   "passed": 0,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {}
+  },
+  {
+   "date": "2026-12-20",
+   "analyzed": 0,
+   "passed": 0,
+   "gated": 0,
+   "fetched": null,
+   "merged": null,
+   "reported": null,
+   "themed": null,
+   "stocks": null,
+   "profiles": {}
+  },
+  {
+   "date": "2026-12-21",
+   "analyzed": 453,
+   "passed": 23,
+   "gated": 13,
+   "fetched": null,
+   "merged": null,
+   "reported": 19,
+   "themed": 13,
+   "stocks": 92,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 85,
+     "passed": 0
+    },
+    "ai-hardware": {
+     "analyzed": 56,
+     "passed": 4
+    },
+    "finance-news": {
+     "analyzed": 167,
+     "passed": 6
+    },
+    "ai-app": {
+     "analyzed": 47,
+     "passed": 3
+    },
+    "china-market": {
+     "analyzed": 98,
+     "passed": 10
+    }
+   }
+  },
+  {
+   "date": "2026-12-22",
+   "analyzed": 595,
+   "passed": 47,
+   "gated": 12,
+   "fetched": null,
+   "merged": null,
+   "reported": 30,
+   "themed": 22,
+   "stocks": 135,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 119,
+     "passed": 7
+    },
+    "ai-app": {
+     "analyzed": 80,
+     "passed": 10
+    },
+    "finance-news": {
+     "analyzed": 193,
+     "passed": 7
+    },
+    "ai-hardware": {
+     "analyzed": 74,
+     "passed": 8
+    },
+    "china-market": {
+     "analyzed": 129,
+     "passed": 15
+    }
+   }
+  },
+  {
+   "date": "2026-12-23",
+   "analyzed": 578,
+   "passed": 42,
+   "gated": 9,
+   "fetched": 595,
+   "merged": 578,
+   "reported": 26,
+   "themed": 18,
+   "stocks": 124,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 121,
+     "passed": 6
+    },
+    "ai-app": {
+     "analyzed": 62,
+     "passed": 10
+    },
+    "finance-news": {
+     "analyzed": 198,
+     "passed": 6
+    },
+    "ai-hardware": {
+     "analyzed": 83,
+     "passed": 7
+    },
+    "china-market": {
+     "analyzed": 114,
+     "passed": 13
+    }
+   }
+  },
+  {
+   "date": "2026-12-24",
+   "analyzed": 576,
+   "passed": 46,
+   "gated": 9,
+   "fetched": 596,
+   "merged": 576,
+   "reported": 20,
+   "themed": 14,
+   "stocks": 111,
+   "profiles": {
+    "tech-news": {
+     "analyzed": 120,
+     "passed": 4
+    },
+    "ai-app": {
+     "analyzed": 58,
+     "passed": 8
+    },
+    "finance-news": {
+     "analyzed": 205,
+     "passed": 22
+    },
+    "ai-hardware": {
+     "analyzed": 75,
+     "passed": 4
+    },
+    "china-market": {
+     "analyzed": 118,
+     "passed": 8
+    }
+   }
+  }
+ ],
+ "score_recompute": [
+  {
+   "date": "2026-12-14",
+   "id": "rss:gawinresearch.com_rss_:7cab0043e8461d62",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "The inflection is in the income statement; the doubt is in the inventory statement — BYD(002594.SZ)'s RMB 832 (100mn), what does the annual report say?"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "rss:dedicated.wallstreetcn.com_rss.xml:47d5949d6341945f",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "甲骨文电话会： 提前交付OpenAI超级数据中心，预计2028财年下半年现金流转正"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "rss:www.scmp.com_rss_92_feed:534523f823c674bd",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "New World shareholders face bitter pill as vote on US$3.2b debt rescue plan nears"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "rss:hub.slarker.me_caixin_latest:138061c74a3e1e33",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "受信用风险事件影响伴随结构性变化 11月社融同比少增8915亿元"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "rss:gawinresearch.com_rss_:68efdb454a0cf557",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "Earned RMB 403 (100mn), collected just RMB 32 (100mn) in cash: the other ledger behind FII(601138.SH)'s halving"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "google_news:article:a3de3fd02bec2669",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "高盛：调整汽车相关股目标价 上调福耀玻璃(03606.HK)及敏实集团(00425.HK)评级至“买入”-证券之星 - 证券之星"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "google_news:article:2bf3228382bc5198",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "连续增持持股升至超7% 兆易创新朱一明启动10亿元增持计划|速读公告 - 财联社"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "rss:www.scmp.com_rss_92_feed:7eed2dc3ca1de7e9",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "Hong Kong pension regulator plans wide-ranging MPF fee cuts after US$13b loss"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "google_news:article:68573ffebad89c10",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "小摩：维持三花智控(02050)“增持”评级 H股目标价下调至33港元-证券之星 - 证券之星"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "google_news:article:26572fa5a82707ac",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "China's Dongshan Precision plans CNY 5.1 billion headquarters and optoelectronics cluster project; shares jump over 8% in afternoon trading, ranking third in A-share turnover - BigGo Finance"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "google_news:article:37a89e440f820632",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "Yuexiu Property Launches 12.1 Billion Yuan Corporate Bond Offering Following Official Implementation of New Real Estate Enterprise Bond Issuance Regulations - eu.36kr.com"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "google_news:article:ff31d8c31ddef0a9",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "12月以来102家上市公司获回购增持专项贷款承诺函 上限合计约131.93亿元 - 财中社"
+  },
+  {
+   "date": "2026-12-21",
+   "id": "rss:hub.slarker.me_yicai_news:36da9fb0f405270a",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "1元红线压顶、2只ST股锁定面值退市，年末保壳与撬板同步上演"
+  },
+  {
+   "date": "2026-12-21",
+   "id": "google_news:article:d4a50e3c2c6ef419",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "广田集团：股价已连续13个交易日低于1元，控股股东拟增持1.33亿元—2.66亿元公司股份 - 搜狐网"
+  },
+  {
+   "date": "2026-12-22",
+   "id": "rss:www.scmp.com_rss_92_feed:f394f384eac87f44",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "China vows all-out support for stocks amid calls to refine ‘national team’ interventions"
+  },
+  {
+   "date": "2026-12-22",
+   "id": "rss:hub.slarker.me_caixin_latest:3dad11ba5a0546a6",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "T早报｜美国众议院通过AI芯片出口管制法案；Anthropic发布两款新模型；DeepSeek拟首次向普通用户收费"
+  },
+  {
+   "date": "2026-12-23",
+   "id": "rss:hub.slarker.me_cls_telegraph:d164331a1e9c612d",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "两部门：有序扩大服务业数字领域开放"
+  },
+  {
+   "date": "2026-12-23",
+   "id": "rss:hub.slarker.me_cls_telegraph:343f8891fbe20d93",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "两部门：推进医疗健康数智化建设 发展智能疏导、虚拟陪伴等心理健康服务"
+  },
+  {
+   "date": "2026-12-23",
+   "id": "rss:hub.slarker.me_caixin_latest:866c362ff3bfff7c",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "CAR-T疗法迎医保支付和价格立项新规 有何影响？"
+  },
+  {
+   "date": "2026-12-24",
+   "id": "rss:www.scmp.com_rss_92_feed:76c5f86e122f7845",
+   "profile": "china-market",
+   "score_gated": 5.7,
+   "threshold": 6.0,
+   "passed": true,
+   "old_rule_pass": false,
+   "title": "Hong Kong, Macau link cross-border data platforms to boost Greater Bay Area lending"
+  }
+ ],
+ "next_day_theme_check": [
+  {
+   "date": "2026-12-07",
+   "next": "2026-12-08",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-07",
+   "next": "2026-12-08",
+   "bucket": "主线",
+   "theme": "数字经济(量子科技)",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-07",
+   "next": "2026-12-08",
+   "bucket": "主线",
+   "theme": "酿酒",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-07",
+   "next": "2026-12-08",
+   "bucket": "活跃",
+   "theme": "脑机接口",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-07",
+   "next": "2026-12-08",
+   "bucket": "活跃",
+   "theme": "烟草制品",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-07",
+   "next": "2026-12-08",
+   "bucket": "活跃",
+   "theme": "通信",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-07",
+   "next": "2026-12-08",
+   "bucket": "潜伏",
+   "theme": "央国企改革",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-07",
+   "next": "2026-12-08",
+   "bucket": "潜伏",
+   "theme": "电网概念",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-07",
+   "next": "2026-12-08",
+   "bucket": "潜伏",
+   "theme": "新型城镇化",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-08",
+   "next": "2026-12-09",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-08",
+   "next": "2026-12-09",
+   "bucket": "主线",
+   "theme": "华为概念",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-08",
+   "next": "2026-12-09",
+   "bucket": "主线",
+   "theme": "芯片",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-08",
+   "next": "2026-12-09",
+   "bucket": "活跃",
+   "theme": "核电",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-08",
+   "next": "2026-12-09",
+   "bucket": "活跃",
+   "theme": "龙虎榜净买入",
+   "next_buckets": [
+    "活跃"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-08",
+   "next": "2026-12-09",
+   "bucket": "活跃",
+   "theme": "零售",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-08",
+   "next": "2026-12-09",
+   "bucket": "潜伏",
+   "theme": "医药生物",
+   "next_buckets": [
+    "潜伏"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-08",
+   "next": "2026-12-09",
+   "bucket": "潜伏",
+   "theme": "休闲食品",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-08",
+   "next": "2026-12-09",
+   "bucket": "潜伏",
+   "theme": "服装家纺",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-09",
+   "next": "2026-12-10",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-09",
+   "next": "2026-12-10",
+   "bucket": "主线",
+   "theme": "数字经济",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-09",
+   "next": "2026-12-10",
+   "bucket": "主线",
+   "theme": "芯片",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-09",
+   "next": "2026-12-10",
+   "bucket": "活跃",
+   "theme": "龙虎榜净买入",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-09",
+   "next": "2026-12-10",
+   "bucket": "活跃",
+   "theme": "智能电网",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-09",
+   "next": "2026-12-10",
+   "bucket": "活跃",
+   "theme": "信创",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-09",
+   "next": "2026-12-10",
+   "bucket": "潜伏",
+   "theme": "医药生物",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-09",
+   "next": "2026-12-10",
+   "bucket": "潜伏",
+   "theme": "网红经济",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-09",
+   "next": "2026-12-10",
+   "bucket": "潜伏",
+   "theme": "通用设备",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-10",
+   "next": "2026-12-11",
+   "bucket": "主线",
+   "theme": "芯片",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-10",
+   "next": "2026-12-11",
+   "bucket": "主线",
+   "theme": "旅游",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-10",
+   "next": "2026-12-11",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-10",
+   "next": "2026-12-11",
+   "bucket": "活跃",
+   "theme": "数字经济(量子科技)",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-10",
+   "next": "2026-12-11",
+   "bucket": "活跃",
+   "theme": "酿酒",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-10",
+   "next": "2026-12-11",
+   "bucket": "活跃",
+   "theme": "虚拟人",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-10",
+   "next": "2026-12-11",
+   "bucket": "潜伏",
+   "theme": "休闲食品",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-10",
+   "next": "2026-12-11",
+   "bucket": "潜伏",
+   "theme": "氢能源",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-10",
+   "next": "2026-12-11",
+   "bucket": "潜伏",
+   "theme": "一带一路",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-11",
+   "next": "2026-12-12",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-11",
+   "next": "2026-12-12",
+   "bucket": "主线",
+   "theme": "人工智能(DeepSeek)",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-11",
+   "next": "2026-12-12",
+   "bucket": "主线",
+   "theme": "旅游",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-11",
+   "next": "2026-12-12",
+   "bucket": "活跃",
+   "theme": "农业",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-11",
+   "next": "2026-12-12",
+   "bucket": "活跃",
+   "theme": "零售",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-11",
+   "next": "2026-12-12",
+   "bucket": "活跃",
+   "theme": "电力",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-11",
+   "next": "2026-12-12",
+   "bucket": "潜伏",
+   "theme": "可控核聚变",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-11",
+   "next": "2026-12-12",
+   "bucket": "潜伏",
+   "theme": "食品饮料",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-11",
+   "next": "2026-12-12",
+   "bucket": "潜伏",
+   "theme": "医疗器械概念",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-14",
+   "next": "2026-12-15",
+   "bucket": "主线",
+   "theme": "电力",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-14",
+   "next": "2026-12-15",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-14",
+   "next": "2026-12-15",
+   "bucket": "主线",
+   "theme": "智能电网",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-14",
+   "next": "2026-12-15",
+   "bucket": "活跃",
+   "theme": "冰雪经济",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-14",
+   "next": "2026-12-15",
+   "bucket": "活跃",
+   "theme": "社区团购",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-14",
+   "next": "2026-12-15",
+   "bucket": "活跃",
+   "theme": "养殖业",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-14",
+   "next": "2026-12-15",
+   "bucket": "潜伏",
+   "theme": "可控核聚变",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-14",
+   "next": "2026-12-15",
+   "bucket": "潜伏",
+   "theme": "特高压",
+   "next_buckets": [
+    "潜伏"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-14",
+   "next": "2026-12-15",
+   "bucket": "潜伏",
+   "theme": "人工智能",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-15",
+   "next": "2026-12-16",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-15",
+   "next": "2026-12-16",
+   "bucket": "主线",
+   "theme": "芯片",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-15",
+   "next": "2026-12-16",
+   "bucket": "活跃",
+   "theme": "天然气",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-15",
+   "next": "2026-12-16",
+   "bucket": "活跃",
+   "theme": "第三代半导体",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-15",
+   "next": "2026-12-16",
+   "bucket": "潜伏",
+   "theme": "特高压",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-15",
+   "next": "2026-12-16",
+   "bucket": "潜伏",
+   "theme": "创新药",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-16",
+   "next": "2026-12-17",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-16",
+   "next": "2026-12-17",
+   "bucket": "主线",
+   "theme": "物理AI",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-16",
+   "next": "2026-12-17",
+   "bucket": "主线",
+   "theme": "锂电池",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-16",
+   "next": "2026-12-17",
+   "bucket": "活跃",
+   "theme": "Web3.0",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-16",
+   "next": "2026-12-17",
+   "bucket": "潜伏",
+   "theme": "减速器",
+   "next_buckets": [
+    "潜伏"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-17",
+   "next": "2026-12-18",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [
+    "活跃"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-17",
+   "next": "2026-12-18",
+   "bucket": "主线",
+   "theme": "数字经济",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-17",
+   "next": "2026-12-18",
+   "bucket": "活跃",
+   "theme": "算力",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-17",
+   "next": "2026-12-18",
+   "bucket": "活跃",
+   "theme": "核电",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-17",
+   "next": "2026-12-18",
+   "bucket": "活跃",
+   "theme": "AI应用",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-17",
+   "next": "2026-12-18",
+   "bucket": "潜伏",
+   "theme": "减速器",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-18",
+   "next": "2026-12-19",
+   "bucket": "主线",
+   "theme": "海南",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-18",
+   "next": "2026-12-19",
+   "bucket": "主线",
+   "theme": "芯片",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-18",
+   "next": "2026-12-19",
+   "bucket": "主线",
+   "theme": "数字经济",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-18",
+   "next": "2026-12-19",
+   "bucket": "活跃",
+   "theme": "机器人概念",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-18",
+   "next": "2026-12-19",
+   "bucket": "活跃",
+   "theme": "电力",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-18",
+   "next": "2026-12-19",
+   "bucket": "活跃",
+   "theme": "农业",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-18",
+   "next": "2026-12-19",
+   "bucket": "潜伏",
+   "theme": "幽门螺杆菌概念",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-21",
+   "next": "2026-12-22",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [
+    "主线"
+   ],
+   "hit": true
+  },
+  {
+   "date": "2026-12-21",
+   "next": "2026-12-22",
+   "bucket": "主线",
+   "theme": "数字经济",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-21",
+   "next": "2026-12-22",
+   "bucket": "潜伏",
+   "theme": "有机硅概念",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-21",
+   "next": "2026-12-22",
+   "bucket": "潜伏",
+   "theme": "幽门螺杆菌概念",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-21",
+   "next": "2026-12-22",
+   "bucket": "潜伏",
+   "theme": "机器视觉",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-22",
+   "next": "2026-12-23",
+   "bucket": "主线",
+   "theme": "机器人概念",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-22",
+   "next": "2026-12-23",
+   "bucket": "潜伏",
+   "theme": "消费电子",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-23",
+   "next": "2026-12-24",
+   "bucket": "主线",
+   "theme": "芯片",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-23",
+   "next": "2026-12-24",
+   "bucket": "主线",
+   "theme": "海峡两岸",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-23",
+   "next": "2026-12-24",
+   "bucket": "主线",
+   "theme": "农业(水产品)",
+   "next_buckets": [],
+   "hit": false
+  },
+  {
+   "date": "2026-12-23",
+   "next": "2026-12-24",
+   "bucket": "潜伏",
+   "theme": "调味品概念",
+   "next_buckets": [],
+   "hit": false
+  }
+ ]
+}
