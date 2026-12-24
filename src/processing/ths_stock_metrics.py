@@ -125,6 +125,21 @@ def fetch_kline_metrics(code: str, today: str = "") -> Optional[Dict[str, Any]]:
         return _CACHE[key]
     text = _fetch_text(KLINE_URL.format(code=code))
     out = _parse_kline(text, today)
+    if out is None and len(today) == 8 and today.isdigit():
+        # 2026-12-24：d.10jqka.com.cn 在 GitHub runner 上 57/70 只取不到日线。
+        # 回退到与晚报同一份腾讯前复权日线（price_stage），口径仍是 60 个交易日收盘。
+        try:
+            from . import price_stage as _ps
+            as_of = (datetime.strptime(today, "%Y%m%d") - timedelta(days=1)).strftime("%Y%m%d")
+            st, _reason = _ps.stage_as_of(code, as_of)
+            if st:
+                out = {"y_pct": st.get("today_num"), "gain60": st.get("gain60_num")}
+                if st.get("from_high_num") is not None:
+                    fh = float(st["from_high_num"])
+                    out["new_high60"] = fh >= 0
+                    out["high60_dist"] = 0.0 if fh >= 0 else fh
+        except Exception:  # noqa: BLE001 - 取不到仍标「—」
+            out = None
     _CACHE[key] = out
     return out
 
@@ -163,6 +178,20 @@ def fetch_quote_pct(code: str) -> Optional[float]:
         return _CACHE[key]
     text = _fetch_text_utf8(QUOTE_URL.format(code=code))
     out = _parse_quote_pct(text)
+    if out is None:
+        # 2026-12-24：09:45 同花顺 realhead 大面积失败，按东财→腾讯逐级补。
+        try:
+            from . import ths_quotes as _q
+            for _fetch in (_q.fetch_leader_pct_eastmoney, _q.fetch_leader_pct_tencent):
+                try:
+                    part = _fetch([code]) or {}
+                except Exception:  # noqa: BLE001
+                    part = {}
+                if code in part:
+                    out = round(float(part[code]), 2)
+                    break
+        except Exception:  # noqa: BLE001
+            pass
     _CACHE[key] = out
     return out
 
@@ -242,3 +271,66 @@ def load_stock_flow(root: str, yday: str) -> Dict[str, Any]:
     doc = _load_json(Path(root) / "stock_flow" / f"{yday}.json")
     rows = doc.get("stocks") if isinstance(doc.get("stocks"), dict) else {}
     return rows
+
+
+def fetch_stock_flow_eastmoney(timeout: float = 12.0) -> Dict[str, Dict[str, Any]]:
+    """东财全市场个股当日/5 日主力净额（亿元）。f62=当日，f164=5 日。"""
+    import urllib.parse
+    out: Dict[str, Dict[str, Any]] = {}
+    page = 1
+    while page <= 80:
+        q = urllib.parse.urlencode({
+            "fid": "f62", "po": 1, "pz": 100, "pn": page, "np": 1,
+            "fltt": 2, "invt": 2,
+            "fs": "m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23",
+            "fields": "f12,f62,f164",
+        })
+        req = urllib.request.Request(
+            "https://push2.eastmoney.com/api/qt/clist/get?" + q,
+            headers={"User-Agent": HEADERS["User-Agent"]},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                doc = json.loads(resp.read().decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001 - 东财对 Python TLS 指纹会断连，curl 可通
+            import subprocess
+            raw = subprocess.run(
+                ["curl", "-s", "--max-time", str(int(timeout)), "-H", "User-Agent: Mozilla/5.0", req.full_url],
+                capture_output=True, timeout=timeout + 5,
+            ).stdout
+            doc = json.loads(raw.decode("utf-8", "replace"))
+        rows = ((doc.get("data") or {}).get("diff") or [])
+        if not rows:
+            break
+        for r in rows:
+            code = str(r.get("f12") or "").strip()
+            if len(code) != 6:
+                continue
+            y = r.get("f62")
+            d5 = r.get("f164")
+            out[code] = {
+                "y_net": round(float(y) / 100000000, 2) if isinstance(y, (int, float)) else None,
+                "d5_net": round(float(d5) / 100000000, 2) if isinstance(d5, (int, float)) else None,
+            }
+        total = int((doc.get("data") or {}).get("total") or 0)
+        if page * 100 >= total:
+            break
+        page += 1
+    return out
+
+
+def save_stock_flow(root: str, date: str, rows: Dict[str, Dict[str, Any]]) -> None:
+    """盘后落盘 data/stock_flow/<YYYY-MM-DD>.json，供次日早报关联个股读。"""
+    if not rows:
+        return
+    if len(date) == 8:
+        date = f"{date[:4]}-{date[4:6]}-{date[6:]}"
+    path = Path(root) / "stock_flow" / f"{date}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    doc = {
+        "date": date,
+        "source": "eastmoney",
+        "stocks": rows,
+        "saved_at": datetime.now(CST).isoformat(timespec="seconds"),
+    }
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")

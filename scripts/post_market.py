@@ -765,6 +765,30 @@ def _known_stock_names(payload: Dict[str, Any], read: Any) -> List[str]:
     return sorted(names, key=len, reverse=True)
 
 
+def _ensure_focus_signal_subject(summary: Dict[str, Any]) -> int:
+    """兜底：signal 里一个本条票池的名字都没有时，把首只票补在句首。"""
+    fixed = 0
+    focus = summary.get("focus") if isinstance(summary, dict) else None
+    if not isinstance(focus, dict):
+        return 0
+    for bucket, rows in focus.items():
+        if bucket == "外溢":
+            continue
+        for item in rows or []:
+            if not isinstance(item, dict):
+                continue
+            sig = str(item.get("signal") or "").strip()
+            if not sig:
+                continue
+            own = [str(st.get("name") or "").strip() for st in item.get("stocks") or [] if isinstance(st, dict)]
+            own = [n for n in own if n]
+            if not own or any(n in sig for n in own):
+                continue
+            item["signal"] = _tidy_signal(own[0] + sig) or (own[0] + sig)
+            fixed += 1
+    return fixed
+
+
 def _tidy_signal(text: str) -> str:
     """剔名之后收拾句子：悬空的「等」「和」、重复与首尾的标点。"""
     out = re.sub(r"\s{2,}", " ", str(text or "")).strip()
@@ -9880,6 +9904,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 只加到该股仍所属的题材家数上。
     _mark_missing_limit_ups(payload, summary)
     _normalize_board_tags(payload, summary)
+    _sig_fixed = _ensure_focus_signal_subject(summary)
+    if _sig_fixed:
+        print(f"focus: signal 缺主语兜底补 {_sig_fixed} 处")
     # 信号点到的同题材龙头可能刚补回票池，再补一次位置；已有字段不覆盖。
     _fill_focus_position(payload, summary)
     _attach_fund_note(payload, summary)
@@ -9949,6 +9976,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     # len(html) 是字符数，不是文件大小：11-27 页面 56,421 B，日志写成 46,180 B。
     print(f"page: {day_path} ({len(html.encode('utf-8'))} B)")
+
+    # 2026-12-24：次日早报关联个股要读「昨日/5日主力净额」，此前只写了读取端，
+    # 没有任何落盘，导致 70/70 全空。盘后落一份全市场个股资金流。
+    try:
+        from processing import ths_stock_metrics as _sm
+        _rows = _sm.fetch_stock_flow_eastmoney()
+        if _rows:
+            _sm.save_stock_flow("data", date, _rows)
+            print(f"stock_flow: 落盘 {len(_rows)} 只 source=eastmoney")
+        else:
+            print("stock_flow: WARNING 东财返回空，未落盘")
+    except Exception as _exc:  # noqa: BLE001 - 不阻断出报
+        print(f"stock_flow: WARNING 落盘失败 {type(_exc).__name__}: {_exc}")
 
     if args.no_push:
         print("push skipped (--no-push)")
