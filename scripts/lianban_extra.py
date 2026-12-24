@@ -483,12 +483,18 @@ def _overseas_get(url: str, headers: Optional[Dict[str, str]] = None, timeout: f
     if httpx is not None:
         # follow_redirects：2026-12-10 push2 把亚太四个指数整体 302 到 push2delay，
         # 不跟就直接空手回来，亚太只剩台湾一格。
-        with httpx.Client(
-            timeout=timeout, headers=hdrs, follow_redirects=True
-        ) as client:
-            resp = client.get(url)
-            resp.raise_for_status()
-            return resp.text
+        last_exc = None
+        for _attempt in range(2):
+            try:
+                with httpx.Client(
+                    timeout=timeout, headers=hdrs, follow_redirects=True
+                ) as client:
+                    resp = client.get(url)
+                    resp.raise_for_status()
+                    return resp.text
+            except Exception as exc:  # noqa: BLE001 - 5xx 先重试一次再降级
+                last_exc = exc
+        raise last_exc
     request = urllib.request.Request(url, headers=hdrs)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as resp:

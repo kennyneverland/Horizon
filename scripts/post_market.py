@@ -462,13 +462,23 @@ def _vol_ma20(code: str, date: str) -> Optional[float]:
     盘后跑时它已收盘，但也不能算进 20 日均量——否则放量的票自己抬高了分母。
     """
     sym = ("sh" if code[:1] in "69" else "sz") + code
-    url = f"{_VOL_KLINE}?param={sym},day,,,30,qfq"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            doc = json.loads(resp.read().decode("utf-8", "replace"))
-    except Exception as exc:  # noqa: BLE001 - 均量取不到就不写这一列
-        print(f"vol_ma20({code}) failed: {exc}", file=sys.stderr)
+    # 2026-12-24：主域名在 GitHub runner 批量 501，按 K 线同一套备用入口重试。
+    urls = (
+        f"{_VOL_KLINE}?param={sym},day,,,30,qfq",
+        f"https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?param={sym},day,,,30,qfq",
+    )
+    doc = None
+    last_exc = None
+    for url in urls:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                doc = json.loads(resp.read().decode("utf-8", "replace"))
+            break
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+    if doc is None:
+        print(f"vol_ma20({code}) failed: {last_exc}", file=sys.stderr)
         return None
     node = (doc.get("data") or {}).get(sym) or {}
     bars = node.get("qfqday") or node.get("day") or []
@@ -716,6 +726,62 @@ def _drop_st_and_chasing_focus(payload: Dict[str, Any], read: Any) -> None:
         focus[bucket] = kept_rows
     if dropped:
         print("focus: ST／追高／高位已移出 " + " · ".join(dropped), file=sys.stderr)
+
+    # 2026-12-24：模型可能只给了 2 只，过滤后整档为空；从「优选蓄势」前 5
+    # 按同一套四条条件补位（不补 0、不编造），按 sector 合并，最多补到 5 只。
+    try:
+        xushi = focus.get("潜伏") if isinstance(focus.get("潜伏"), list) else []
+        total = sum(len(i.get("stocks") or []) for i in xushi if isinstance(i, dict))
+        if total < 5:
+            used = {str(st.get("name") or "").replace(" ", "").strip()
+                    for i in xushi for st in (i.get("stocks") or []) if isinstance(st, dict)}
+            dropped_names = {x.split("/", 1)[-1].split("(", 1)[0] for x in dropped if x.startswith("潜伏/")}
+            pool_rows = ((payload.get("filter") or {}).get("优选蓄势") or {}).get("rows") or []
+            cands = []
+            for row in pool_rows[:5]:
+                if not isinstance(row, dict):
+                    continue
+                nm = str(row.get("name") or "").replace(" ", "").strip()
+                if not nm or nm in used or nm in dropped_names or _is_st_name(nm):
+                    continue
+                g10 = _pct_num_or_none(row.get("gain10"))
+                g60 = _pct_num_or_none(row.get("gain60"))
+                fh = _pct_num_or_none(row.get("from_high60"))
+                if g10 is not None and g10 > ACTIVE_GAIN10_MAX:
+                    continue
+                if g60 is not None and g60 > XUSHI_GAIN60_MAX:
+                    continue
+                if fh is not None and fh > XUSHI_FROM_HIGH_MAX:
+                    continue
+                cands.append(row)
+            added_n = 0
+            for row in cands[: max(0, 5 - total)]:
+                nm = str(row.get("name") or "").replace(" ", "").strip()
+                sec = str(row.get("sector") or "").strip()
+                if not sec:
+                    th = row.get("themes") or []
+                    sec = str(th[0]).strip() if isinstance(th, list) and th else "其他"
+                bits = []
+                g60 = _pct_num_or_none(row.get("gain60"))
+                fh = _pct_num_or_none(row.get("from_high60"))
+                if g60 is not None:
+                    bits.append(f"60日 {g60:+.1f}%")
+                if fh is not None:
+                    bits.append(f"距高点 {fh:+.1f}%")
+                st = {"name": nm, "tag": "", "note": " · ".join(bits)}
+                hit = next((it for it in xushi if isinstance(it, dict) and str(it.get("theme") or "").strip() == sec), None)
+                if hit is not None:
+                    hit.setdefault("stocks", []).append(st)
+                else:
+                    xushi.append({"theme": sec, "signal": f"{nm}若放量启动则关注；否则放弃。", "reason": "", "stocks": [st]})
+                used.add(nm)
+                total += 1
+                added_n += 1
+            focus["潜伏"] = xushi
+            if added_n:
+                print(f"focus: 蓄势过滤后从优选蓄势补位 {added_n} 只", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001 - 补位失败不阻断出报
+        print(f"focus: 蓄势补位失败 {type(exc).__name__}: {exc}", file=sys.stderr)
 
 
 def _known_stock_names(payload: Dict[str, Any], read: Any) -> List[str]:
@@ -1223,6 +1289,20 @@ def _check_turnover_wording(payload: Dict[str, Any], read: Any) -> None:
                 f"turnover: 成交额较前日 {change:+.0f}亿，正文却写「{wrong}」：{text[:80]}",
                 file=sys.stderr,
             )
+    # 2026-12-24：缩量日写「放量修复」是最常见的错法，直接改成「缩量修复」；
+    # 只改这一个固定搭配，不动「放量上攻」等题材名与个股条件句。
+    if change < 0:
+        def _fix(node: Any) -> Any:
+            if isinstance(node, str):
+                return node.replace("放量修复", "缩量修复")
+            if isinstance(node, dict):
+                for k in list(node):
+                    node[k] = _fix(node[k])
+            elif isinstance(node, list):
+                for i in range(len(node)):
+                    node[i] = _fix(node[i])
+            return node
+        _fix(read)
 
 
 def _check_focus_contract(read: Any) -> None:
@@ -6474,7 +6554,9 @@ def _fallback_poem(
         return None
     mood = _market_mood(payload)
     matched = [x for x in usable if mood in (x.get("moods") or [])]
-    candidates = matched or usable
+    # 2026-12-24：只按心情筛会把候选压到 1 首，连续两晚都是《送友人》。
+    # 心情匹配排前面，其余仍轮换，避免同一首反复出现。
+    candidates = matched + [x for x in usable if x not in matched]
     try:
         day = datetime.strptime(str(date or "")[:10], "%Y-%m-%d").date()
         index = day.toordinal() % len(candidates)
