@@ -1,0 +1,97 @@
+{
+  "checked_on": "2026-12-24",
+  "source_date": "2026-12-23",
+  "model": "qwen3.8-flash",
+  "status": "ok",
+  "reviews": [
+    {
+      "theme": "海峡两岸",
+      "condition_status": "triggered",
+      "conclusion_status": "not_occurred",
+      "review": "安记食品未晋级3板触发风险条件，但合富中国涨停且板块主力净流入17.27亿，偏空结论未兑现",
+      "source": "model"
+    },
+    {
+      "theme": "调味品概念",
+      "condition_status": "unknown",
+      "conclusion_status": "unknown",
+      "review": "天味食品涨1.02%量比1.05，因缺乏均线密集区数据无法核对启动条件，中性预期暂无法验证",
+      "source": "model"
+    }
+  ],
+  "rejected": [],
+  "errors": [],
+  "input": {
+    "checked_on": "2026-12-24",
+    "source_date": "2026-12-23",
+    "items": [
+      {
+        "theme": "海峡两岸",
+        "bucket": "主线",
+        "signal": "安记食品（2连板）若无法晋级3板，则需警惕板块退潮风险。",
+        "stocks": [
+          "安记食品",
+          "合富中国"
+        ],
+        "stock_today": [
+          {
+            "name": "安记食品",
+            "pct": -1.85,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 80722.0,
+            "vol_ratio": 1.94
+          },
+          {
+            "name": "合富中国",
+            "pct": 10.04,
+            "limit_up": true,
+            "boards": 2,
+            "amount_wan": 36484.0,
+            "vol_ratio": 0.98
+          }
+        ],
+        "theme_today": {
+          "zt_count": 3,
+          "zt_names": [
+            "嘉美包装",
+            "合富中国",
+            "艾艾精工"
+          ],
+          "sector_pct": 0.49,
+          "net_yi": 17.27,
+          "in_mainline": false,
+          "code_why": "推荐成员涨停：合富中国；题材当日 3 家涨停（同花顺概念口径：嘉美包装、合富中国、艾艾精工）"
+        }
+      },
+      {
+        "theme": "调味品概念",
+        "bucket": "潜伏",
+        "signal": "天味食品若放量站上均线密集区，则启动；否则继续横盘。",
+        "stocks": [
+          "天味食品"
+        ],
+        "stock_today": [
+          {
+            "name": "天味食品",
+            "pct": 1.02,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 13854.0,
+            "vol_ratio": 1.05
+          }
+        ],
+        "theme_today": {
+          "zt_count": 1,
+          "zt_names": [
+            "日辰股份"
+          ],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "题材当日 1 家涨停（同花顺概念口径：日辰股份）"
+        }
+      }
+    ]
+  }
+}

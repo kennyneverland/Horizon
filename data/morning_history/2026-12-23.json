@@ -600,5 +600,1180 @@
     }
    ]
   }
- ]
+ ],
+ "eval": {
+  "as_of": "2026-12-24",
+  "themes": {
+   "total": 27,
+   "matched": 10,
+   "unmatched": 17,
+   "hits": 9,
+   "hit_rate": 0.9,
+   "rows": [
+    {
+     "name": "先进封装",
+     "direction": "positive",
+     "pct": 0.82,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "多模态AI",
+     "direction": "neutral",
+     "pct": 1.51,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "DeepSeek概念",
+     "direction": "neutral",
+     "pct": 0.84,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "创新药",
+     "direction": "positive",
+     "pct": 0.54,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "虚拟电厂",
+     "direction": "positive",
+     "pct": 0.24,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "英伟达概念",
+     "direction": "negative",
+     "pct": 1.31,
+     "items": 1,
+     "hit": false
+    },
+    {
+     "name": "算力租赁",
+     "direction": "positive",
+     "pct": 0.4,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "AIGC概念",
+     "direction": "neutral",
+     "pct": 0.81,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "数字经济",
+     "direction": "neutral",
+     "pct": 0.78,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "数据安全",
+     "direction": "neutral",
+     "pct": 2.08,
+     "items": 1,
+     "hit": true
+    },
+    {
+     "name": "AI芯片",
+     "direction": "impact",
+     "pct": null,
+     "items": 3,
+     "hit": null
+    },
+    {
+     "name": "算力概念",
+     "direction": "impact",
+     "pct": null,
+     "items": 2,
+     "hit": null
+    },
+    {
+     "name": "数据中心",
+     "direction": "positive",
+     "pct": null,
+     "items": 2,
+     "hit": null
+    },
+    {
+     "name": "半导体设备",
+     "direction": "impact",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "华为海思",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "内蒙古",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "集成电路封测",
+     "direction": "negative",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "电力设备",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "电网设备",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "机器人",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "Kimi概念",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "汽车",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "EDA概念",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "电网概念",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "电力",
+     "direction": "neutral",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "智算中心（AIDC）",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    },
+    {
+     "name": "医疗服务",
+     "direction": "positive",
+     "pct": null,
+     "items": 1,
+     "hit": null
+    }
+   ]
+  },
+  "stocks": {
+   "total": 107,
+   "matched": 38,
+   "unmatched": 69,
+   "hits": 19,
+   "hit_rate": 0.5,
+   "beat_index": 0.5,
+   "index_pct": 0.14,
+   "rows": [
+    {
+     "name": "万控智造",
+     "code": "603070",
+     "theme": "电网设备",
+     "direction": "positive",
+     "pct": 0.3,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "三维天地",
+     "code": "301159",
+     "theme": "创新药",
+     "direction": "positive",
+     "pct": 1.4,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "中恒电气",
+     "code": "002364",
+     "theme": "电网概念",
+     "direction": "positive",
+     "pct": -3.52,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "众业达",
+     "code": "002441",
+     "theme": "数据中心",
+     "direction": "positive",
+     "pct": -0.12,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "信捷电气",
+     "code": "603416",
+     "theme": "机器人",
+     "direction": "positive",
+     "pct": 5.96,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "全志科技",
+     "code": "300458",
+     "theme": "算力概念",
+     "direction": "impact",
+     "pct": 2.23,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "兰卫医学",
+     "code": "301060",
+     "theme": "医疗服务",
+     "direction": "positive",
+     "pct": 2.33,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "华邦健康",
+     "code": "002004",
+     "theme": "创新药",
+     "direction": "positive",
+     "pct": -0.72,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "博实股份",
+     "code": "002698",
+     "theme": "机器人",
+     "direction": "positive",
+     "pct": 2.26,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "吉大正元",
+     "code": "003029",
+     "theme": "数字经济",
+     "direction": "neutral",
+     "pct": 5.1,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "和元生物",
+     "code": "688238",
+     "theme": "医疗服务",
+     "direction": "positive",
+     "pct": 1.94,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "声迅股份",
+     "code": "003004",
+     "theme": "多模态AI",
+     "direction": "neutral",
+     "pct": 0.71,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "天和磁材",
+     "code": "603072",
+     "theme": "内蒙古",
+     "direction": "positive",
+     "pct": 1.64,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "天能重工",
+     "code": "300569",
+     "theme": "电力设备",
+     "direction": "positive",
+     "pct": -0.25,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "富邦新材",
+     "code": "600768",
+     "theme": "电网设备",
+     "direction": "positive",
+     "pct": -0.6,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "德方纳米",
+     "code": "300769",
+     "theme": "电力设备",
+     "direction": "positive",
+     "pct": 0.32,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "数字认证",
+     "code": "300579",
+     "theme": "数字经济",
+     "direction": "neutral",
+     "pct": 3.75,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "日海智能",
+     "code": "002313",
+     "theme": "数据中心",
+     "direction": "positive",
+     "pct": -0.4,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "景业智能",
+     "code": "688290",
+     "theme": "机器人",
+     "direction": "positive",
+     "pct": 1.01,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "梅雁吉祥",
+     "code": "600868",
+     "theme": "电力",
+     "direction": "neutral",
+     "pct": -4.78,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "概伦电子",
+     "code": "688206",
+     "theme": "EDA概念",
+     "direction": "positive",
+     "pct": -0.82,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "模塑科技",
+     "code": "000700",
+     "theme": "汽车",
+     "direction": "positive",
+     "pct": 10.0,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "欧晶科技",
+     "code": "001269",
+     "theme": "内蒙古",
+     "direction": "positive",
+     "pct": -0.79,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "江苏北人",
+     "code": "688218",
+     "theme": "机器人",
+     "direction": "positive",
+     "pct": -0.25,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "泽宇智能",
+     "code": "301179",
+     "theme": "虚拟电厂",
+     "direction": "positive",
+     "pct": 4.04,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "海南华铁",
+     "code": "603300",
+     "theme": "算力租赁",
+     "direction": "positive",
+     "pct": -1.45,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "海能达",
+     "code": "002583",
+     "theme": "数字经济",
+     "direction": "neutral",
+     "pct": -2.87,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "淮河能源",
+     "code": "600575",
+     "theme": "虚拟电厂",
+     "direction": "positive",
+     "pct": -0.67,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "深桑达Ａ",
+     "code": "000032",
+     "theme": "DeepSeek概念",
+     "direction": "neutral",
+     "pct": -0.28,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "湖南裕能",
+     "code": "301358",
+     "theme": "电力设备",
+     "direction": "positive",
+     "pct": -0.67,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "滨海能源",
+     "code": "000695",
+     "theme": "电力设备",
+     "direction": "positive",
+     "pct": -0.74,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "焦点科技",
+     "code": "002315",
+     "theme": "AIGC概念",
+     "direction": "neutral",
+     "pct": 0.29,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "申昊科技",
+     "code": "300853",
+     "theme": "机器人",
+     "direction": "positive",
+     "pct": 3.12,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "芯能科技",
+     "code": "603105",
+     "theme": "电力",
+     "direction": "neutral",
+     "pct": -1.52,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "金冠股份",
+     "code": "300510",
+     "theme": "虚拟电厂",
+     "direction": "positive",
+     "pct": -0.36,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "金固股份",
+     "code": "002488",
+     "theme": "汽车",
+     "direction": "positive",
+     "pct": 5.41,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "长荣股份",
+     "code": "300195",
+     "theme": "数据中心",
+     "direction": "positive",
+     "pct": 0.23,
+     "hit": true,
+     "beat_index": true
+    },
+    {
+     "name": "顺钠股份",
+     "code": "000533",
+     "theme": "电网概念",
+     "direction": "positive",
+     "pct": -2.46,
+     "hit": false,
+     "beat_index": false
+    },
+    {
+     "name": "三人行(605168)（近 10 日走弱）",
+     "code": "",
+     "theme": "AIGC概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "上能电气(300827)（近 10 日走弱）",
+     "code": "",
+     "theme": "电力设备",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "东土科技(300353)（近 10 日走弱）",
+     "code": "",
+     "theme": "电网概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "中微公司(688012)（近 10 日走弱）",
+     "code": "",
+     "theme": "先进封装",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "中电鑫龙(002298)（近 10 日走弱）",
+     "code": "",
+     "theme": "智算中心（AIDC）",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "中科曙光(603019)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力租赁",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "云从科技(688327)（近 10 日走弱）",
+     "code": "",
+     "theme": "多模态AI",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "京能电力(600578)（近 10 日走弱）",
+     "code": "",
+     "theme": "电力",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "信维通信(300136)（近 10 日走弱）",
+     "code": "",
+     "theme": "智算中心（AIDC）",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "值得买(300785)（近 10 日走弱）",
+     "code": "",
+     "theme": "Kimi概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "共达电声(002655)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力租赁",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "农尚环境(300536)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力概念",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "凯莱英(002821)（近 10 日走弱）",
+     "code": "",
+     "theme": "创新药",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "利尔达(920249)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI芯片",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "利欧股份(002131)（近 10 日走弱）",
+     "code": "",
+     "theme": "AIGC概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "华大九天(301269)（近 10 日走弱）",
+     "code": "",
+     "theme": "EDA概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "华康洁净(301235)（近 10 日走弱）",
+     "code": "",
+     "theme": "医疗服务",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "博瑞传播(600880)（近 10 日走弱）",
+     "code": "",
+     "theme": "Kimi概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "厦门信达(000701)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力概念",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "君逸数码(301172)（近 10 日走弱）",
+     "code": "",
+     "theme": "多模态AI",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "嘉泽新能(601619)（近 10 日走弱）",
+     "code": "",
+     "theme": "电力",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "四方精创(300468)（近 10 日走弱）",
+     "code": "",
+     "theme": "数字经济",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "国脉科技(002093)（近 10 日走弱）",
+     "code": "",
+     "theme": "数字经济",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "垒知集团(002398)（近 10 日走弱）",
+     "code": "",
+     "theme": "AIGC概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "大位科技(600589)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力租赁",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "奥飞数据(300738)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力租赁",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "好上好(001298)（近 10 日走弱）",
+     "code": "",
+     "theme": "华为海思",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "寒武纪(688256)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI芯片",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "山金国际(000975)（近 10 日走弱）",
+     "code": "",
+     "theme": "内蒙古",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "广信科技(920037)（近 10 日走弱）",
+     "code": "",
+     "theme": "电网设备",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "广合科技(001389)（近 10 日走弱）",
+     "code": "",
+     "theme": "智算中心（AIDC）",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "广立微(301095)（近 10 日走弱）",
+     "code": "",
+     "theme": "EDA概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "开能健康(300272)（近 10 日走弱）",
+     "code": "",
+     "theme": "创新药",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "强一股份(688809)（近 10 日走弱）",
+     "code": "",
+     "theme": "半导体设备",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "思特威(688213)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI芯片",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "怡 亚 通(002183)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力概念",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "恒华科技(300365)（近 10 日走弱）",
+     "code": "",
+     "theme": "虚拟电厂",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "恒烁股份(688416)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI芯片",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "恒铭达(002947)（近 10 日走弱）",
+     "code": "",
+     "theme": "数据中心",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "拓维信息(002261)（近 10 日走弱）",
+     "code": "",
+     "theme": "DeepSeek概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "拓荆科技(688072)（近 10 日走弱）",
+     "code": "",
+     "theme": "半导体设备",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "摩登大道(002656)（近 10 日走弱）",
+     "code": "",
+     "theme": "电网概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "易点天下(301171)（近 10 日走弱）",
+     "code": "",
+     "theme": "Kimi概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "星源材质(300568)（近 10 日走弱）",
+     "code": "",
+     "theme": "DeepSeek概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "星环科技(688031)（近 10 日走弱）",
+     "code": "",
+     "theme": "数据安全",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "普元信息(688118)（近 10 日走弱）",
+     "code": "",
+     "theme": "数据安全",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "晶晨股份(688099)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI芯片",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "智洋创新(688191)（近 10 日走弱）",
+     "code": "",
+     "theme": "电网设备",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "智飞生物(300122)（近 10 日走弱）",
+     "code": "",
+     "theme": "创新药",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "朗科科技(300042)（近 10 日走弱）",
+     "code": "",
+     "theme": "数据中心",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "梦网科技(002123)（近 10 日走弱）",
+     "code": "",
+     "theme": "DeepSeek概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "泰晶科技(603738)（近 10 日走弱）",
+     "code": "",
+     "theme": "华为海思",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "浪潮信息(000977)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力概念",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "海光信息(688041)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI芯片",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "海安集团(001233)（近 10 日走弱）",
+     "code": "",
+     "theme": "汽车",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "盛美上海(688082)（近 10 日走弱）",
+     "code": "",
+     "theme": "半导体设备",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "禾盛新材(002290)（近 10 日走弱）",
+     "code": "",
+     "theme": "AI芯片",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "米奥会展(300795)（近 10 日走弱）",
+     "code": "",
+     "theme": "Kimi概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "紫光股份(000938)（近 10 日走弱）",
+     "code": "",
+     "theme": "DeepSeek概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "绿发电力(000537)（近 10 日走弱）",
+     "code": "",
+     "theme": "电力",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "联动科技(301369)（近 10 日走弱）",
+     "code": "",
+     "theme": "半导体设备",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "聚星科技(920111)（近 10 日走弱）",
+     "code": "",
+     "theme": "电网设备",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "通富微电(002156)（近 10 日走弱）",
+     "code": "",
+     "theme": "华为海思",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "金山办公(688111)（近 10 日走弱）",
+     "code": "",
+     "theme": "Kimi概念",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "金海通(603061)（近 10 日走弱）",
+     "code": "",
+     "theme": "半导体设备",
+     "direction": "impact",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "长信科技(300088)（近 10 日走弱）",
+     "code": "",
+     "theme": "算力概念",
+     "direction": "neutral",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "长电科技(600584)（近 10 日走弱）",
+     "code": "",
+     "theme": "华为海思",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "韶能股份(000601)（近 10 日走弱）",
+     "code": "",
+     "theme": "虚拟电厂",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    },
+    {
+     "name": "顺络电子(002138)（近 10 日走弱）",
+     "code": "",
+     "theme": "智算中心（AIDC）",
+     "direction": "positive",
+     "pct": null,
+     "hit": null,
+     "beat_index": null
+    }
+   ]
+  }
+ }
 }

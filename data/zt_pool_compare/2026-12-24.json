@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-24",
+ "primary_count": 65,
+ "fallback_count": 62,
+ "intersection_count": 62,
+ "only_primary": [
+  {
+   "code": "000078",
+   "name": "ST海王"
+  },
+  {
+   "code": "002193",
+   "name": "ST如意"
+  },
+  {
+   "code": "002547",
+   "name": "*ST春兴"
+  }
+ ],
+ "only_fallback": [],
+ "primary_source": "ths_finance",
+ "fallback_source": "eastmoney",
+ "fallback_used": false
+}

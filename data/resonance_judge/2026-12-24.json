@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T10:35:18",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "电子身份证",
+      "EDR概念",
+      "横琴新区",
+      "减速器",
+      "青蒿素",
+      "高压氧舱",
+      "国产操作系统",
+      "ETC"
+    ],
+    "news_counts": {
+      "电子身份证": 7,
+      "EDR概念": 0,
+      "横琴新区": 0,
+      "减速器": 10,
+      "青蒿素": 1,
+      "高压氧舱": 0,
+      "国产操作系统": 0,
+      "ETC": 1
+    },
+    "search_counts": {
+      "电子身份证": 7,
+      "EDR概念": 0,
+      "横琴新区": 0,
+      "减速器": 10,
+      "青蒿素": 1,
+      "高压氧舱": 0,
+      "国产操作系统": 0,
+      "ETC": 1
+    }
+  },
+  "themes": [
+    {
+      "name": "电子身份证",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻均为盘面涨跌复述，无实质事件驱动"
+    },
+    {
+      "name": "EDR概念",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "横琴新区",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "减速器",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 16,
+          "why": "辉星动力推出第四类减速器",
+          "title": "辉星动力推出第四类减速器，机器人关节减速器赛道再添新变量",
+          "date": "2026-12-20",
+          "source": "东财搜索/蓝鲸财经",
+          "url": "https://finance.eastmoney.com/a/202612203959830058.html"
+        }
+      ],
+      "reason": "新品发布为技术进展，构成正向催化"
+    },
+    {
+      "name": "青蒿素",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有资金流向数据，无实质事件"
+    },
+    {
+      "name": "高压氧舱",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "国产操作系统",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "ETC",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻主体为嘉美包装，非ETC行业事件"
+    }
+  ],
+  "rejected": []
+}
