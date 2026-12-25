@@ -1028,7 +1028,6 @@ dependencies = [
     { name = "qrcode" },
     { name = "rich" },
     { name = "tenacity" },
-    { name = "thsdk" },
     { name = "trafilatura" },
 ]
 
@@ -1043,6 +1042,9 @@ fedwatch = [
 openbb = [
     { name = "openbb" },
     { name = "openbb-benzinga" },
+]
+ths = [
+    { name = "thsdk" },
 ]
 twitter = [
     { name = "playwright" },
@@ -1076,10 +1078,10 @@ requires-dist = [
     { name = "qrcode", specifier = ">=7.4" },
     { name = "rich", specifier = ">=13.9.0" },
     { name = "tenacity", specifier = ">=9.0.0" },
-    { name = "thsdk", specifier = "==2.0.4" },
+    { name = "thsdk", marker = "extra == 'ths'", specifier = "==2.0.4" },
     { name = "trafilatura", specifier = ">=2.1.0" },
 ]
-provides-extras = ["dev", "openbb", "twitter", "fedwatch"]
+provides-extras = ["dev", "openbb", "twitter", "fedwatch", "ths"]
 
 [[package]]
 name = "html5lib"

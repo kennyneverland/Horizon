@@ -25,7 +25,6 @@ dependencies = [
     "opencc-python-reimplemented>=0.1.7",
     "trafilatura>=2.1.0",
     "qrcode>=7.4",
-    "thsdk==2.0.4",
 ]
 
 [project.optional-dependencies]
@@ -43,6 +42,9 @@ twitter = [
 ]
 fedwatch = [
     "playwright==1.65.2",
+]
+ths = [
+    "thsdk==2.0.4",
 ]
 [project.scripts]
 horizon = "src.main:main"

@@ -109,7 +109,7 @@ jobs:
       # 10Y 与 DXY），不能让早报因为一个可选的利率路径起不来。
       - name: Install chromium for FedWatch fallback
         continue-on-error: true
-        run: uv run python -m playwright install chromium
+        run: uv run --no-sync python -m playwright install chromium
 
       # 成员主营画像抓一次就复用；runner 每次都是全新的，只有 cache 能把它带过 run。
       - name: Restore member profile cache
@@ -168,7 +168,7 @@ jobs:
         # shell: bash enables pipefail, so a failed run still fails the step
         # even though the output goes through tee.
         shell: bash
-        run: uv run horizon --hours 24 2>&1 | tee run.log
+        run: uv run --no-sync horizon --hours 24 2>&1 | tee run.log
         # The job log is only readable with admin rights on the repository, so a
       # run that dies (timeout included) leaves nothing to review afterwards.
       # The artifact keeps the same output reachable from the Actions API.
