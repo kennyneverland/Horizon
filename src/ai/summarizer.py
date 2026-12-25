@@ -2448,6 +2448,7 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
                     y_pct = float(it["pct"])
                 if isinstance(it.get("main_force_net"), (int, float)):
                     y_net = float(it["main_force_net"])
+                    y_net_src = "ths"
                 break
         # 昨日与过去 5 日主力净额：晚报落盘的 board_flow 全量表（net / net_5d 直接取用，
         # 不相加）；命中时昨日也取该表 net，保证两组同口径。
@@ -2494,7 +2495,10 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
     src_txt = ""
     if y_net is not None and y_net_src:
         src_txt = "（同花顺）" if y_net_src == "ths" else "（第三方口径）"
+    d5_txt = _n(d5_net)
+    if d5_net is not None and bf_source and bf_source != "ths":
+        d5_txt += "（第三方口径）"
     return (
         f"  - 板块：昨日 {_p(y_pct)} · 今日 09:45 {_p(s945)} · 昨日{main_txt}"
-        f" · 昨日主力净额 {_n(y_net)}{src_txt} · 5 日主力净额 {_n(d5_net)}"
+        f" · 昨日主力净额 {_n(y_net)}{src_txt} · 5 日主力净额 {d5_txt}"
     )

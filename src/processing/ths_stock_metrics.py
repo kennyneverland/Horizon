@@ -274,6 +274,7 @@ def load_stock_flow(root: str, yday: str) -> Dict[str, Any]:
     return rows
 
 
+# 已作废（2026-12-25）：东财口径不写入 stock_flow，仅保留历史实现备查
 def fetch_stock_flow_eastmoney(timeout: float = 12.0) -> Dict[str, Dict[str, Any]]:
     """东财全市场个股当日/5 日主力净额（亿元）。f62=当日，f164=5 日。"""
     import urllib.parse
@@ -320,6 +321,7 @@ def fetch_stock_flow_eastmoney(timeout: float = 12.0) -> Dict[str, Dict[str, Any
     return out
 
 
+# 已作废（2026-12-25）：东财口径不写入 stock_flow，仅保留历史实现备查
 def save_stock_flow(root: str, date: str, rows: Dict[str, Dict[str, Any]]) -> None:
     """盘后落盘 data/stock_flow/<YYYY-MM-DD>.json，供次日早报关联个股读。"""
     if not rows:
@@ -409,9 +411,12 @@ def save_stock_flow_ths(root: str, date: str, rows: Dict[str, Dict[str, Any]]) -
     hist: List[Dict[str, Any]] = []
     for p in prev:
         try:
-            hist.append(json.loads(p.read_text(encoding="utf-8")).get("stocks") or {})
+            doc = json.loads(p.read_text(encoding="utf-8"))
+            if doc.get("source") != "ths":
+                continue
+            hist.append(doc.get("stocks") or {})
         except (OSError, ValueError):
-            hist.append({})
+            continue
     for code, row in rows.items():
         vals = [row.get("y_net")]
         for h in hist:

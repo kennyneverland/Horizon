@@ -7235,3 +7235,13 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 按审计方案把早报早盘强度、晚报 strength_trend 切到 main_force_net_inflow；gnzjl 资金净额降级保留并标注，不参与评分。
 - opening 快照与 market_history.strength_all 双写 main_force_net；个股资金流落盘改取 main_force_net_inflow。
 - 工作流注入 THS_USERNAME/THS_PASSWORD 并固定 thsdk==2.0.4。
+
+
+## 12-25 深夜：第三方逐项审计的处理
+
+- 已改：早报 `_sector_line` 回退到 `strength_all.main_force_net` 时标「（同花顺）」，第三方 `board_flow.net_5d` 标「（第三方口径）」。
+- 已改：晚报 `money_flow` 提示词补充「与同花顺主力净额不是同一厂商口径，不能相加、换算或互相替代」。
+- 已改：`save_stock_flow_ths` 只累加 `source=ths` 的历史文件，混入其他来源时跳过（5 日净额按缺日留空）；东财两个旧函数标「已作废」。
+- 已改（阻断级风险）：`thsdk==2.0.4` 移入 `pyproject.toml` 主依赖并更新 `uv.lock`，`uv run` 不再把它当未声明包清掉；**未改工作流**，因为主依赖会随原有 `uv sync --extra fedwatch` 一并安装。
+- 异议：`_sector_line` 的 5 日主力净额仍只能取第三方 `board_flow.net_5d`，同花顺 `thsdk` 没有现成的 5 日板块主力净额字段，本地也无连续 5 日同花顺板块快照；按「两处各标口径」保留并明标第三方，待积累满 5 日后改由本地快照累加。
+- 测试：新增 2 个正反例（非 ths 历史不参与 5 日累加、回退值标同花顺），相关 6 个测试文件 **34 项通过**。

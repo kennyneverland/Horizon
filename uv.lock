@@ -1028,6 +1028,7 @@ dependencies = [
     { name = "qrcode" },
     { name = "rich" },
     { name = "tenacity" },
+    { name = "thsdk" },
     { name = "trafilatura" },
 ]
 
@@ -1075,6 +1076,7 @@ requires-dist = [
     { name = "qrcode", specifier = ">=7.4" },
     { name = "rich", specifier = ">=13.9.0" },
     { name = "tenacity", specifier = ">=9.0.0" },
+    { name = "thsdk", specifier = "==2.0.4" },
     { name = "trafilatura", specifier = ">=2.1.0" },
 ]
 provides-extras = ["dev", "openbb", "twitter", "fedwatch"]
@@ -3117,6 +3119,15 @@ sdist = { url = "https://files.pythonhosted.org/packages/47/c6/ee486fd809e357697
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d7/c1/eb8f9debc45d3b7918a32ab756658a0904732f75e555402972246b0b8e71/tenacity-9.1.4-py3-none-any.whl", hash = "sha256:6095a360c919085f28c6527de529e76a06ad89b23659fa881ae0649b867a9d55", size = 28926, upload-time = "2026-02-07T10:45:32.24Z" },
 ]
+
+[[package]]
+name = "thsdk"
+version = "2.0.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "tzdata" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/da/ff/a46d26c5e8cfb99f3ea31293d5cee04fb125ddcdc3e221853f3cf11b5f06/thsdk-2.0.4.tar.gz", hash = "sha256:4dc331add16377255a84c6538ad50495235bd58a1818c13415fec1a2aa0ea310", size = 24589666, upload-time = "2026-12-18T13:14:04.943Z" }
 
 [[package]]
 name = "tld"
