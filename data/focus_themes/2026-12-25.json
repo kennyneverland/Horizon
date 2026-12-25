@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "date": "2026-12-25",
+  "buckets": {
+    "主线": [
+      {
+        "theme": "数字经济",
+        "role": "",
+        "stocks": [
+          "深信服"
+        ]
+      },
+      {
+        "theme": "锂电池",
+        "role": "",
+        "stocks": [
+          "科恒股份",
+          "华宝新能",
+          "龙蟠科技"
+        ]
+      }
+    ],
+    "活跃": [
+      {
+        "theme": "稀土永磁",
+        "role": "",
+        "stocks": [
+          "盛和资源"
+        ]
+      }
+    ]
+  },
+  "cited_news": [],
+  "counts": {
+    "themes": 3,
+    "stocks": 5,
+    "cited_news": 0
+  }
+}
