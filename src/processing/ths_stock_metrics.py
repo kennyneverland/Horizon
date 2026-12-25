@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -355,20 +356,55 @@ def fetch_stock_flow_ths(root: str = "data", batch: int = 200) -> Dict[str, Dict
     if not codes:
         return {}
     thsdk.auth()
+    # 批量资金流返回的 ths_code 会重复前两个代码，且停牌股会缺行；用全市场行情快照的成交额逐行对齐。
+    quotes: Dict[str, float] = {}
+    try:
+        qrows = thsdk.all_a_share_quotes(offset=0, limit=6000, timeout=60) or []
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("stock_flow ths quotes failed: %s", exc)
+        qrows = []
+    for qr in qrows:
+        qd = qr.to_dict() if hasattr(qr, "to_dict") else (qr if isinstance(qr, dict) else {})
+        qc = str(qd.get("code") or "")[-6:]
+        qt = qd.get("turnover")
+        if len(qc) == 6 and isinstance(qt, (int, float)):
+            quotes[qc] = float(qt)
+    active = [c for c in codes if quotes.get(c, 0.0) > 0]
+    if not active:
+        logger.warning("stock_flow ths: no active codes")
+        return {}
     out: Dict[str, Dict[str, Any]] = {}
-    for i in range(0, len(codes), batch):
-        part = codes[i:i + batch]
+    for i in range(0, len(active), batch):
+        part = active[i:i + batch]
         full = [_q.ths_code(c) for c in part]
-        try:
-            data = thsdk.daily_capital_flows(full) or []
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("stock_flow ths batch failed: %s", exc)
+        data = None
+        for attempt in range(2):
+            try:
+                data = thsdk.daily_capital_flows(full) or []
+                break
+            except Exception as exc:  # noqa: BLE001
+                if attempt == 0:
+                    time.sleep(1.0)
+                    continue
+                logger.warning("stock_flow ths batch failed: %s", exc)
+        if data is None:
             continue
+        j = 0
         for r in data:
             d = r.to_dict() if hasattr(r, "to_dict") else (r if isinstance(r, dict) else {})
-            code = str(d.get("ths_code") or "")[-6:]
-            if len(code) != 6:
+            tv = d.get("turnover")
+            if not isinstance(tv, (int, float)):
                 continue
+            tv = float(tv)
+            while j < len(part):
+                qt = quotes.get(part[j], 0.0)
+                if abs(qt - tv) <= max(1.0, qt * 1e-6):
+                    break
+                j += 1
+            if j >= len(part):
+                continue
+            code = part[j]
+            j += 1
             def num(k):
                 v = d.get(k)
                 return float(v) if isinstance(v, (int, float)) else 0.0
