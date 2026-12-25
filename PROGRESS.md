@@ -7252,3 +7252,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - `_sector_line`：`board_flow` 缺少 `source` 的旧存档统一标「（第三方口径）」；5 日净额按来源细分：`eastmoney` 标「（东方财富）」，其余第三方标「（第三方口径）」；正文不出现连板网名称。
 - 新增 2 个用例（缺 source、eastmoney），相关 4 个测试文件 24 项通过。
 - 待确认：早报工作流最小改动（thsdk 放回可选 extra + 两处 `uv run --no-sync`），经用户确认后再改。
+
+
+## 12-25 深夜：早报 thsdk 安装容错（用户确认后执行）
+
+- 用户确认最小 diff：`thsdk==2.0.4` 从主依赖移回可选 extra `ths`；`daily-summary.yml` 保留 `uv pip install thsdk || warning` 单一路径，两处 `uv run` 改为 `uv run --no-sync`。
+- 效果：thsdk 下载或构建失败时早报仍继续产出，主力净额按既定逻辑降级为资金净额；`post-market.yml` 未改。
+- 验收：`uv lock --check` 通过，`uv run --no-sync` 可执行；相关 6 个测试文件 40 项通过。
+- 异议保留：5 日净额第三方来源中，东方财富可标「（东方财富）」，连板网按对外口径约束仍标「（第三方口径）」，正文不出现该信源名。
