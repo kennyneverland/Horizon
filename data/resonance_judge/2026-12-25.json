@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-25",
+  "generated_at": "2026-12-25T10:34:28",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "电子身份证",
+      "造纸",
+      "贸易",
+      "教育",
+      "云办公",
+      "EDR概念",
+      "人造肉",
+      "烟草"
+    ],
+    "news_counts": {
+      "电子身份证": 5,
+      "造纸": 9,
+      "贸易": 12,
+      "教育": 10,
+      "云办公": 0,
+      "EDR概念": 0,
+      "人造肉": 1,
+      "烟草": 10
+    },
+    "search_counts": {
+      "电子身份证": 5,
+      "造纸": 9,
+      "贸易": 10,
+      "教育": 10,
+      "云办公": 0,
+      "EDR概念": 0,
+      "人造肉": 1,
+      "烟草": 10
+    }
+  },
+  "themes": [
+    {
+      "name": "电子身份证",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻均为盘面涨跌播报，无实质事件催化"
+    },
+    {
+      "name": "造纸",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 9,
+          "why": "瓦楞原纸期货上市完善风险管理工具",
+          "title": "瓦楞原纸期货及期权上市 完善造纸行业风险管理工具",
+          "date": "2026-12-19",
+          "source": "东财搜索/证券日报",
+          "url": "https://finance.eastmoney.com/a/202612193959465848.html"
+        }
+      ],
+      "reason": "瓦楞原纸期货及期权上市利好行业风险管理"
+    },
+    {
+      "name": "贸易",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 15,
+          "why": "中美贸易休战协议延长六个月",
+          "title": "美国宣布中美贸易休战协议再延长六个月至 2027 年 7 月 10 日",
+          "date": "2026-12-25",
+          "source": "telegram",
+          "url": "https://www.zaobao.com.sg/news/world/story20261224-10199781"
+        },
+        {
+          "idx": 20,
+          "why": "外管局出台多项贸易便利化举措",
+          "title": "支持贸易创新发展 国家外汇管理局出台多项便利化举措",
+          "date": "2026-12-25",
+          "source": "东财搜索/人民网",
+          "url": "https://forex.eastmoney.com/a/202612253964241983.html"
+        }
+      ],
+      "reason": "中美贸易休战延长及外汇便利化政策利好"
+    },
+    {
+      "name": "教育",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 26,
+          "why": "广东印发规划加快教育数智化转型",
+          "title": "广东省教育发展“十五五”规划：加快教育数智化转型",
+          "date": "2026-12-25",
+          "source": "东财搜索/人民财讯",
+          "url": "https://finance.eastmoney.com/a/202612253964218856.html"
+        },
+        {
+          "idx": 32,
+          "why": "具身智能教育与产业应用达成合作",
+          "title": "智在无界与新大陆达成具身智能教育与产业应用合作",
+          "date": "2026-12-25",
+          "source": "东财搜索/北京商报",
+          "url": "https://finance.eastmoney.com/a/202612253964390077.html"
+        }
+      ],
+      "reason": "地方教育数智化规划发布及AI教育合作落地"
+    },
+    {
+      "name": "云办公",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻覆盖"
+    },
+    {
+      "name": "EDR概念",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻覆盖"
+    },
+    {
+      "name": "人造肉",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻仅为资金流向统计，无实质事件"
+    },
+    {
+      "name": "烟草",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 43,
+          "why": "帝国品牌董事会支持超300亿英镑收购",
+          "title": "帝国品牌董事会：收到奥驰亚与日本烟草超300亿英镑最终报价，有意支持收购要约",
+          "date": "2026-12-24",
+          "source": "东财搜索/界面新闻",
+          "url": "https://finance.eastmoney.com/a/202612243963328744.html"
+        },
+        {
+          "idx": 37,
+          "why": "奥驰亚与日烟提出最终收购报价",
+          "title": "奥驰亚与日本烟草据悉提出每股40英镑现金收购帝国烟草的最终报价",
+          "date": "2026-12-23",
+          "source": "东财搜索/财联社",
+          "url": "https://finance.eastmoney.com/a/202612233962556352.html"
+        }
+      ],
+      "reason": "国际烟草巨头收购案获董事会支持提振板块"
+    }
+  ],
+  "rejected": []
+}

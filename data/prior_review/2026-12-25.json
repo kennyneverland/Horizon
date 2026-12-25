@@ -1,0 +1,243 @@
+{
+  "checked_on": "2026-12-25",
+  "source_date": "2026-12-24",
+  "model": "qwen3.8-flash",
+  "status": "ok",
+  "reviews": [
+    {
+      "theme": "机器人概念",
+      "condition_status": "unknown",
+      "conclusion_status": "occurred",
+      "review": "信号缺条件；板块跌3.9%、主力净流出300.67亿，申昊科技跌7.38%，分歧风险兑现（偏空）",
+      "source": "model"
+    },
+    {
+      "theme": "数字经济",
+      "condition_status": "not_triggered",
+      "conclusion_status": "not_occurred",
+      "review": "恒宝股份仅3板未晋级4板，条件未触发；题材进主线且涨停8家，退潮风险未出现（偏空）",
+      "source": "model"
+    },
+    {
+      "theme": "新型工业化",
+      "condition_status": "triggered",
+      "conclusion_status": "occurred",
+      "review": "艾艾精工跌7.28%未晋级2板，条件触发；板块跌3.78%、主力流出76.77亿，一日游结论兑现（偏空）",
+      "source": "model"
+    },
+    {
+      "theme": "消费电子",
+      "condition_status": "unknown",
+      "conclusion_status": "occurred",
+      "review": "信号缺条件；绿的谐波跌2.61%，板块无涨幅数据，兑现风险已发生（偏空）",
+      "source": "model"
+    },
+    {
+      "theme": "华为汽车",
+      "condition_status": "triggered",
+      "conclusion_status": "occurred",
+      "review": "模塑科技涨0.51%未晋级2板，条件触发；板块跌4.12%、恒勃股份跌6.11%，退潮风险兑现（偏空）",
+      "source": "model"
+    }
+  ],
+  "rejected": [],
+  "errors": [],
+  "input": {
+    "checked_on": "2026-12-25",
+    "source_date": "2026-12-24",
+    "items": [
+      {
+        "theme": "机器人概念",
+        "bucket": "主线",
+        "signal": "则确认强度；否则警惕分歧。",
+        "stocks": [
+          "恒锋工具",
+          "维宏股份",
+          "申昊科技"
+        ],
+        "stock_today": [
+          {
+            "name": "恒锋工具",
+            "pct": 0.71,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 106380.0,
+            "vol_ratio": 1.34
+          },
+          {
+            "name": "维宏股份",
+            "pct": 0.33,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 103130.0,
+            "vol_ratio": 1.1
+          },
+          {
+            "name": "申昊科技",
+            "pct": -7.38,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 13936.0,
+            "vol_ratio": 0.69
+          }
+        ],
+        "theme_today": {
+          "zt_count": 2,
+          "zt_names": [
+            "中化装备",
+            "华宏科技"
+          ],
+          "sector_pct": -3.9,
+          "net_yi": -300.67,
+          "in_mainline": false,
+          "code_why": "题材当日 2 家涨停（同花顺概念口径：中化装备、华宏科技）"
+        }
+      },
+      {
+        "theme": "数字经济",
+        "bucket": "主线",
+        "signal": "恒宝股份（2连板）（4天3板）若明日晋级4板，则确认主线；否则警惕退潮。",
+        "stocks": [
+          "恒宝股份",
+          "深信服"
+        ],
+        "stock_today": [
+          {
+            "name": "恒宝股份",
+            "pct": 9.99,
+            "limit_up": true,
+            "boards": 3,
+            "amount_wan": 207268.0,
+            "vol_ratio": 2.41
+          },
+          {
+            "name": "深信服",
+            "pct": 4.96,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 243467.0,
+            "vol_ratio": 1.21
+          }
+        ],
+        "theme_today": {
+          "zt_count": 8,
+          "zt_names": [
+            "恒宝股份",
+            "天融信",
+            "海量数据",
+            "榕基软件",
+            "启明星辰"
+          ],
+          "sector_pct": -2.93,
+          "net_yi": -105.86,
+          "in_mainline": true,
+          "code_why": "推荐成员涨停：恒宝股份；题材当日 8 家涨停（主线追踪口径：恒宝股份、天融信、海量数据、榕基软件、启明星辰）；同花顺概念口径 6 家（仅参考）"
+        }
+      },
+      {
+        "theme": "新型工业化",
+        "bucket": "活跃",
+        "signal": "艾艾精工（首板）若明日晋级2板，则确认强度；否则一日游。",
+        "stocks": [
+          "中化装备",
+          "艾艾精工"
+        ],
+        "stock_today": [
+          {
+            "name": "中化装备",
+            "pct": 9.95,
+            "limit_up": true,
+            "boards": 2,
+            "amount_wan": 25100.0,
+            "vol_ratio": 5.41
+          },
+          {
+            "name": "艾艾精工",
+            "pct": -7.28,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 27506.0,
+            "vol_ratio": 1.32
+          }
+        ],
+        "theme_today": {
+          "zt_count": 1,
+          "zt_names": [
+            "中化装备"
+          ],
+          "sector_pct": -3.78,
+          "net_yi": -76.77,
+          "in_mainline": false,
+          "code_why": "推荐成员涨停：中化装备；题材当日 1 家涨停（同花顺概念口径：中化装备）"
+        }
+      },
+      {
+        "theme": "消费电子",
+        "bucket": "活跃",
+        "signal": "则确认强度；否则警惕兑现。",
+        "stocks": [
+          "绿的谐波"
+        ],
+        "stock_today": [
+          {
+            "name": "绿的谐波",
+            "pct": -2.61,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 343548.0,
+            "vol_ratio": 1.02
+          }
+        ],
+        "theme_today": {
+          "zt_count": 2,
+          "zt_names": [
+            "华宏科技",
+            "维科技术"
+          ],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "题材当日 2 家涨停（同花顺概念口径：华宏科技、维科技术）"
+        }
+      },
+      {
+        "theme": "华为汽车",
+        "bucket": "活跃",
+        "signal": "模塑科技（首板）若明日晋级2板，则确认强度；否则警惕退潮。",
+        "stocks": [
+          "模塑科技",
+          "恒勃股份"
+        ],
+        "stock_today": [
+          {
+            "name": "模塑科技",
+            "pct": 0.51,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 233521.0,
+            "vol_ratio": 1.19
+          },
+          {
+            "name": "恒勃股份",
+            "pct": -6.11,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 25684.0,
+            "vol_ratio": 0.9
+          }
+        ],
+        "theme_today": {
+          "zt_count": 2,
+          "zt_names": [
+            "广东鸿图",
+            "维科技术"
+          ],
+          "sector_pct": -4.12,
+          "net_yi": -49.0,
+          "in_mainline": false,
+          "code_why": "题材当日 2 家涨停（同花顺概念口径：广东鸿图、维科技术）"
+        }
+      }
+    ]
+  }
+}
