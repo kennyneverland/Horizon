@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import json
 import logging
+import queue
 import re
+import threading
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -33,6 +35,28 @@ QUOTE_URL = "https://d.10jqka.com.cn/v6/realhead/hs_{code}/last.js"
 TIMEOUT = 8.0
 CST = timezone(timedelta(hours=8))
 logger = logging.getLogger(__name__)
+_THS_BOARD_TIMEOUT = 60.0
+
+
+def _call_with_timeout(fn, timeout, *args, **kwargs):
+    """在守护线程里执行阻塞调用；超时抛 TimeoutError，不让调用方无限等待。"""
+    q: "queue.Queue" = queue.Queue(maxsize=1)
+
+    def _run():
+        try:
+            q.put((True, fn(*args, **kwargs)))
+        except BaseException as exc:  # noqa: BLE001
+            q.put((False, exc))
+
+    t = threading.Thread(target=_run, daemon=True)
+    t.start()
+    try:
+        ok, val = q.get(timeout=timeout)
+    except queue.Empty:
+        raise TimeoutError(f"超过 {timeout:g}s") from None
+    if ok:
+        return val
+    raise val
 MAX_WORKERS = 8
 MAX_STOCKS = 200
 
@@ -352,7 +376,10 @@ def fetch_board_main_force() -> Dict[str, Dict[str, Dict[str, float]]]:
         logger.warning("main_force 导入 thsdk 失败: %s", exc)
         return out
     try:
-        thsdk.auth()
+        _call_with_timeout(thsdk.auth, _THS_BOARD_TIMEOUT)
+    except TimeoutError as exc:
+        logger.warning("main_force thsdk 认证超时: %s", exc)
+        return out
     except Exception as exc:  # noqa: BLE001
         logger.warning("main_force thsdk 认证失败: %s", exc)
         return out
@@ -361,7 +388,10 @@ def fetch_board_main_force() -> Dict[str, Dict[str, Dict[str, float]]]:
         ("industry", thsdk.industry_block_quotes),
     ):
         try:
-            rows = fn(limit=500)
+            rows = _call_with_timeout(fn, _THS_BOARD_TIMEOUT, limit=500)
+        except TimeoutError as exc:
+            logger.warning("main_force %s 接口超时（%ss）: %s", kind, _THS_BOARD_TIMEOUT, exc)
+            continue
         except Exception as exc:  # noqa: BLE001
             logger.warning("main_force %s 接口失败: %s", kind, exc)
             continue

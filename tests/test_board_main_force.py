@@ -3,6 +3,7 @@
 import importlib.util
 import logging
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -109,3 +110,36 @@ def test_concept_strength_fetches_main_force_once(post_market, monkeypatch):
     extra = payload["extra"]
     assert extra["strength_all"][0]["main_force_net"] == 1.0
     assert extra["industry_all"][0]["main_force_net"] == 2.0
+
+
+class _SlowAuthThs(_FakeThs):
+    def auth(self):
+        time.sleep(0.3)
+        return True
+
+
+def test_auth_timeout_returns_empty(monkeypatch, caplog):
+    monkeypatch.setattr(sm, "_THS_BOARD_TIMEOUT", 0.05)
+    monkeypatch.setitem(sys.modules, "thsdk", _SlowAuthThs([], []))
+    with caplog.at_level(logging.WARNING):
+        out = sm.fetch_board_main_force()
+    assert out == {"concept": {}, "industry": {}}
+    assert "认证超时" in caplog.text
+
+
+class _SlowConceptThs(_FakeThs):
+    def concept_block_quotes(self, limit=500):
+        time.sleep(0.3)
+        return []
+
+
+def test_quotes_timeout_degrades_without_blocking_other_kind(monkeypatch, caplog):
+    monkeypatch.setattr(sm, "_THS_BOARD_TIMEOUT", 0.05)
+    monkeypatch.setitem(sys.modules, "thsdk", _SlowConceptThs(
+        [], [_Row({"name": "银行", "main_force_net_inflow": 50000000})]
+    ))
+    with caplog.at_level(logging.WARNING):
+        out = sm.fetch_board_main_force()
+    assert out["concept"] == {}
+    assert out["industry"]["银行"] == {"net": 0.5, "pct": None}
+    assert "concept 接口超时" in caplog.text
