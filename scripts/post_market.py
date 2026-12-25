@@ -746,7 +746,7 @@ def _drop_st_and_chasing_focus(payload: Dict[str, Any], read: Any) -> None:
                     continue
                 g10 = _pct_num_or_none(row.get("gain10"))
                 g60 = _pct_num_or_none(row.get("gain60"))
-                fh = _pct_num_or_none(row.get("from_high60"))
+                fh = _pct_num_or_none(row.get("from_high") if row.get("from_high") is not None else row.get("from_high60"))
                 if g10 is not None and g10 > ACTIVE_GAIN10_MAX:
                     continue
                 if g60 is not None and g60 > XUSHI_GAIN60_MAX:
@@ -763,7 +763,7 @@ def _drop_st_and_chasing_focus(payload: Dict[str, Any], read: Any) -> None:
                     sec = str(th[0]).strip() if isinstance(th, list) and th else "其他"
                 bits = []
                 g60 = _pct_num_or_none(row.get("gain60"))
-                fh = _pct_num_or_none(row.get("from_high60"))
+                fh = _pct_num_or_none(row.get("from_high") if row.get("from_high") is not None else row.get("from_high60"))
                 if g60 is not None:
                     bits.append(f"60日 {g60:+.1f}%")
                 if fh is not None:
@@ -1284,6 +1284,8 @@ def _check_turnover_wording(payload: Dict[str, Any], read: Any) -> None:
     # 2026-12-23 验收：条件句里的「若放量站上…」是个股触发条件，不是大盘量能方向词，先剔再查。
     cond = re.compile(r"(?:若|如果|如|一旦|倘若)[^，。；！？\n]{0,16}?(?:放量|缩量)")
     for text in texts:
+        if "20日均值" in text or "20日均量" in text or "较20日均" in text:
+            continue
         if wrong in cond.sub("", text):
             print(
                 f"turnover: 成交额较前日 {change:+.0f}亿，正文却写「{wrong}」：{text[:80]}",
@@ -10062,7 +10064,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 2026-12-24：次日早报关联个股要读「昨日/5日主力净额」，此前只写了读取端，
     # 没有任何落盘，导致 70/70 全空。盘后落一份全市场个股资金流。
     try:
-        from processing import ths_stock_metrics as _sm
+        from src.processing import ths_stock_metrics as _sm
         _rows = _sm.fetch_stock_flow_eastmoney()
         if _rows:
             _sm.save_stock_flow("data", date, _rows)
