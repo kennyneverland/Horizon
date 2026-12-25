@@ -8108,6 +8108,8 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     rows: List[Dict[str, Any]] = []
     src = ""
     pool = 0
+    # 概念全量与行业全量共用一次同花顺板块主力净额取数，避免同一轮晚报重复拉两张全量表。
+    _mf_map = None
 
     # 第一级：同花顺全量（387 个板块）。与 block_top 是同一套概念指数、涨跌幅逐条
     # 一致，覆盖全部概念，所以每次都拉，不按命中率决定要不要拉——目标是 13 条能对
@@ -8182,7 +8184,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     if missing:
         _hy = _ths_block_all("hyzjl", 3)
         if _hy:
-            _mf_hy = _ths_main_force_map()
+            _mf_hy = _mf_map if _mf_map is not None else _ths_main_force_map()
             payload.setdefault("extra", {})["industry_all"] = [
                 {
                     "name": b.get("name"), "pct": b.get("pct"), "net": b.get("net"),

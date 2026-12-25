@@ -340,21 +340,55 @@ def save_stock_flow(root: str, date: str, rows: Dict[str, Dict[str, Any]]) -> No
 
 
 def fetch_board_main_force() -> Dict[str, Dict[str, Dict[str, float]]]:
-    """同花顺板块主力净额与涨幅：概念/行业各一张 {板块名: {net, pct}}，净额单位亿元。"""
-    import thsdk
-    thsdk.auth()
+    """同花顺板块主力净额与涨幅：概念/行业各一张 {板块名: {net, pct}}，净额单位亿元。
+
+    失败、返回为空、返回结构不符都打 WARNING 并返回空表，让调用方降级时日志里能
+    看到根因，不再静默表现为「整体降级」。
+    """
     out: Dict[str, Dict[str, Dict[str, float]]] = {"concept": {}, "industry": {}}
+    try:
+        import thsdk
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("main_force 导入 thsdk 失败: %s", exc)
+        return out
+    try:
+        thsdk.auth()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("main_force thsdk 认证失败: %s", exc)
+        return out
     for kind, fn in (
         ("concept", thsdk.concept_block_quotes),
         ("industry", thsdk.industry_block_quotes),
     ):
         try:
-            rows = fn(limit=500) or []
+            rows = fn(limit=500)
         except Exception as exc:  # noqa: BLE001
-            logger.warning("main_force %s failed: %s", kind, exc)
+            logger.warning("main_force %s 接口失败: %s", kind, exc)
             continue
+        if not rows:
+            logger.warning("main_force %s 返回为空", kind)
+            continue
+        try:
+            rows = list(rows)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("main_force %s 返回结构不符（不是可迭代列表）: %s", kind, exc)
+            continue
+        n_bad = 0
         for r in rows:
-            d = r.to_dict() if hasattr(r, "to_dict") else (r if isinstance(r, dict) else {})
+            if isinstance(r, dict):
+                d = r
+            elif hasattr(r, "to_dict"):
+                try:
+                    d = r.to_dict()
+                except Exception:  # noqa: BLE001
+                    n_bad += 1
+                    continue
+            else:
+                n_bad += 1
+                continue
+            if not isinstance(d, dict):
+                n_bad += 1
+                continue
             name = str(d.get("name") or "").strip()
             v = d.get("main_force_net_inflow")
             pct = d.get("change_percent")
@@ -363,6 +397,15 @@ def fetch_board_main_force() -> Dict[str, Dict[str, Dict[str, float]]]:
                     "net": round(float(v) / 100000000, 2),
                     "pct": round(float(pct), 2) if isinstance(pct, (int, float)) else None,
                 }
+        if not out[kind]:
+            logger.warning(
+                "main_force %s 返回 %d 行但无可解析主力净额（结构不符或字段缺失，坏行 %d）",
+                kind, len(rows), n_bad,
+            )
+        elif n_bad:
+            logger.warning("main_force %s 有 %d/%d 行结构不符，已跳过", kind, n_bad, len(rows))
+    if not out["concept"] and not out["industry"]:
+        logger.warning("main_force 概念与行业均为空，将降级为资金净额")
     return out
 
 

@@ -1,0 +1,111 @@
+# -*- coding: utf-8 -*-
+"""板块主力净额：可观测性与晚报单轮只取一次。"""
+import importlib.util
+import logging
+import sys
+from pathlib import Path
+
+import pytest
+
+from src.processing import ths_stock_metrics as sm
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class _Row:
+    def __init__(self, d):
+        self._d = d
+
+    def to_dict(self):
+        return self._d
+
+
+class _FakeThs:
+    def __init__(self, concept, industry):
+        self._concept = concept
+        self._industry = industry
+
+    def auth(self):
+        return True
+
+    def concept_block_quotes(self, limit=500):
+        if isinstance(self._concept, Exception):
+            raise self._concept
+        return self._concept
+
+    def industry_block_quotes(self, limit=500):
+        if isinstance(self._industry, Exception):
+            raise self._industry
+        return self._industry
+
+
+def _install(monkeypatch, concept, industry):
+    monkeypatch.setitem(sys.modules, "thsdk", _FakeThs(concept, industry))
+
+
+def test_structure_mismatch_logs_warning(monkeypatch, caplog):
+    _install(monkeypatch, [object()], [])
+    with caplog.at_level(logging.WARNING):
+        out = sm.fetch_board_main_force()
+    assert out == {"concept": {}, "industry": {}}
+    assert "无可解析主力净额" in caplog.text
+    assert "返回为空" in caplog.text
+
+
+def test_failure_vs_empty_logged_separately(monkeypatch, caplog):
+    _install(monkeypatch, RuntimeError("boom"), [])
+    with caplog.at_level(logging.WARNING):
+        out = sm.fetch_board_main_force()
+    assert out == {"concept": {}, "industry": {}}
+    assert "接口失败" in caplog.text
+    assert "返回为空" in caplog.text
+
+
+def test_positive_rows_parsed(monkeypatch):
+    _install(
+        monkeypatch,
+        [_Row({"name": "机器人概念", "main_force_net_inflow": 123000000, "change_percent": 1.5})],
+        [_Row({"name": "银行", "main_force_net_inflow": -50000000})],
+    )
+    out = sm.fetch_board_main_force()
+    assert out["concept"]["机器人概念"] == {"net": 1.23, "pct": 1.5}
+    assert out["industry"]["银行"] == {"net": -0.5, "pct": None}
+
+
+@pytest.fixture(scope="module")
+def post_market():
+    spec = importlib.util.spec_from_file_location(
+        "_post_market_mf_cache", ROOT / "scripts" / "post_market.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_concept_strength_fetches_main_force_once(post_market, monkeypatch):
+    calls = []
+
+    def fake_block_all(kind="gnzjl", pages=9):
+        if kind == "hyzjl":
+            return [{"name": "乙行业", "pct": 0.8, "net": 2.0}]
+        return [{"name": "甲概念", "pct": 1.2, "net": 1.0}]
+
+    def fake_mf():
+        calls.append(1)
+        return {"甲概念": 1.0, "乙行业": 2.0}
+
+    monkeypatch.setattr(post_market, "_ths_block_all", fake_block_all)
+    monkeypatch.setattr(post_market, "_ths_main_force_map", fake_mf)
+    payload = {
+        "date": "2026-12-25",
+        "matrix": {"lines": [
+            {"line": "甲概念", "today": 2},
+            {"line": "乙行业", "today": 1},
+        ]},
+    }
+    rows = post_market._concept_strength(payload)
+    assert len(rows) == 2
+    assert len(calls) == 1
+    extra = payload["extra"]
+    assert extra["strength_all"][0]["main_force_net"] == 1.0
+    assert extra["industry_all"][0]["main_force_net"] == 2.0
