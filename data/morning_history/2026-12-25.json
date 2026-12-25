@@ -1,0 +1,670 @@
+{
+ "date": "2026-12-25",
+ "counts": {
+  "fetched": 528,
+  "merged": 516,
+  "analyzed": 516,
+  "reported": 27,
+  "themed": 20,
+  "stocks": 129
+ },
+ "items": [
+  {
+   "id": "google_news:article:5e84e864a89b6deb",
+   "title": "US, China agree to extend trade truce for six months despite chip tensions - Reuters",
+   "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPSU9ady1hTzdBNUE3cnp3SXNCd1JhV3BhX2g2RUg5ZG81RXZVTC13V0xTOElyMUNzcUp3bzhxUG8zYWVxX2JtUHU4UnllY3dEVXFMcHRHVEVKaGJjRTFJYlFXM0dINjVUdG0weTRPdE9ZVkp0M2VxTzBRTHBZSXlQOFFKTWJ1STBRS3FnVlpoV1ZUYVk5VXZ5WDJyZEJKZw?oc=5",
+   "source": "google_news/Reuters",
+   "profile": "china-market",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "贸易",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "远大控股(000626)",
+      "五矿发展(600058)（近 10 日走弱）",
+      "中信金属(601061)（近 10 日走弱）",
+      "东方创业(600278)（近 10 日走弱）",
+      "云维股份(600725)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "稀土永磁",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "正海磁材(300224)",
+      "银河磁体(300127)",
+      "北方稀土(600111)",
+      "中稀有色(600259)（近 10 日走弱）",
+      "中国稀土(000831)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hackernews:story:51036098",
+   "title": "Dutch court orders Meta to halt sales of smart glasses in the Netherlands",
+   "url": "https://www.reuters.com/world/dutch-court-orders-meta-halt-sales-smart-glasses-netherlands-2026-12-24/",
+   "source": "hackernews",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "rss:newsletter.semianalysis.com_feed:ff2b33b4c3239e4b",
+   "title": "Congress Is Sleepwalking Into War With China",
+   "url": "https://newsletter.semianalysis.com/p/congress-is-sleepwalking-into-war",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "国产芯片",
+     "direction": "impact",
+     "reason": "",
+     "members": []
+    },
+    {
+     "name": "AI芯片",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "禾盛新材(002290)（近 10 日走弱）",
+      "恒烁股份(688416)（近 10 日走弱）",
+      "海光信息(688041)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "云计算",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "凌志软件(688588)",
+      "齐心集团(002301)（近 10 日走弱）",
+      "青云科技(688316)（近 10 日走弱）",
+      "万通发展(600246)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:958ee307e5519fd0",
+   "title": "The night sky is not your server farm",
+   "url": "https://www.theverge.com/science/1058124/spacex-orbital-data-centers-starmind-astronomy-night-sky",
+   "source": "rss",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "卫星互联网",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "新劲刚(300629)",
+      "国博电子(688375)（近 10 日走弱）",
+      "久之洋(300516)（近 10 日走弱）",
+      "中国卫星(600118)（近 10 日走弱）",
+      "创远信科(920961)（10 日数据不足）"
+     ]
+    },
+    {
+     "name": "航天装备",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "新余国科(300722)（近 10 日走弱）",
+      "中国卫通(601698)（近 10 日走弱）",
+      "理工导航(688282)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:3ec07cea09d4e3c2",
+   "title": "Tobacco giant Imperial Brands set to leave UK stock market in £30bn takeover",
+   "url": "https://www.bbc.co.uk/news/articles/crpddvjpyx50o?at_medium=RSS&at_campaign=rss",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "rss:rsshub.ktachibana.party_yicai_news:977eb5f1e0dea7aa",
+   "title": "上交所优化REITs发行交易机制，配套推进REITs ETF、纳入沪深港通",
+   "url": "https://www.yicai.com/news/103506056.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "REITs概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "顺丰控股(002352)",
+      "九州通(600998)（近 10 日走弱）",
+      "南山控股(002314)（近 10 日走弱）",
+      "云南旅游(002059)（近 10 日走弱）",
+      "光大嘉宝(600622)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "证券",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "东方证券(600958)（近 10 日走弱）",
+      "广发证券(000776)（近 10 日走弱）",
+      "国泰海通(601211)（近 10 日走弱）",
+      "华泰证券(601688)（近 10 日走弱）",
+      "中信建投(601066)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.ft.com_chinese-economy?format=rss:6d44f3f4185bbf88",
+   "title": "Trump set to impose export controls on AI chips to China",
+   "url": "https://www.ft.com/content/a1c420b6-a0a0-48f5-8b28-5b22ade35aa2?syn-25a6b1a6=1",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "AI芯片",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "瑞芯微(603893)",
+      "TCL科技(000100)（近 10 日走弱）",
+      "禾盛新材(002290)（近 10 日走弱）",
+      "海光信息(688041)（近 10 日走弱）",
+      "利尔达(920249)（10 日数据不足）"
+     ]
+    },
+    {
+     "name": "半导体设备",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "联动科技(301369)（近 10 日走弱）",
+      "盛美上海(688082)（近 10 日走弱）",
+      "金海通(603061)（近 10 日走弱）",
+      "强一股份(688809)（近 10 日走弱）",
+      "拓荆科技(688072)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:6d5cde1227d32e00",
+   "title": "Dreame secures approval for $60 million IFC loan to expand in Southeast Asia",
+   "url": "https://technode.com/2026/12/24/dreame-secures-approval-for-60-million-ifc-loan-to-expand-in-southeast-asia/",
+   "source": "rss",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "银行",
+     "direction": "neutral",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:9c518e17d051d649",
+   "title": "More than half of China’s population now uses generative AI",
+   "url": "https://technode.com/2026/12/24/more-than-half-of-chinas-population-now-uses-generative-ai/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "AIGC概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "焦点科技(002315)",
+      "利欧股份(002131)（近 10 日走弱）",
+      "垒知集团(002398)（近 10 日走弱）",
+      "三人行(605168)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "云计算",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "凌志软件(688588)",
+      "齐心集团(002301)（近 10 日走弱）",
+      "青云科技(688316)（近 10 日走弱）",
+      "大位科技(600589)（近 10 日走弱）",
+      "万通发展(600246)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.channelnewsasia.com_api_v1_rss-outbound-feed?_format=xml:caa9222bbb4c59a2",
+   "title": "Core inflation in Japan's capital hits 1-1/2 year high, cements case for more BOJ hikes",
+   "url": "https://www.channelnewsasia.com/business/core-inflation-in-japans-capital-hits-1-12-year-high-cements-case-more-boj-hikes-6736606",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "telegram:zaihuapd:45985",
+   "title": "TrendForce 预测三星 2027 年 HBM 营收份额升至 40%，超过 SK 海力士",
+   "url": "https://longbridge.com/en/news/309658257",
+   "source": "telegram",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "高带宽内存",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "中微公司(688012)（近 10 日走弱）",
+      "中巨芯(688549)（近 10 日走弱）",
+      "兴森科技(002436)（近 10 日走弱）",
+      "华海诚科(688535)（近 10 日走弱）",
+      "精智达(688627)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "存储芯片",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "诚邦股份(603316)（近 10 日走弱）",
+      "好上好(001298)（近 10 日走弱）",
+      "中微公司(688012)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）",
+      "朗科科技(300042)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "AI芯片",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "晶晨股份(688099)",
+      "TCL科技(000100)（近 10 日走弱）",
+      "恒烁股份(688416)（近 10 日走弱）",
+      "寒武纪(688256)（近 10 日走弱）",
+      "利尔达(920249)（10 日数据不足）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:f0a48c1bb3d89c68",
+   "title": "Tower Bets $4 Billion on Silicon Photonics as AI Data Center Demand Reshapes Foundry Race - BigGo Finance",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9CbF9RZFRyUVVKd2loZ0dBYWRNaTlKUmxLZHdheXlwZ1g2YVRKenZ3LVVJR3VqUko5MjRnRWl5NXEzZEFjTm1QLTVBQmVqQkdQTVJiRU5yanVrSjRKUlZ1eTJkNHRyS3dyUDhzbVRCVkQ3MjQtQVE?oc=5",
+   "source": "google_news/BigGo Finance",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "CPO概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "泰晶科技(603738)（近 10 日走弱）",
+      "通富微电(002156)（近 10 日走弱）",
+      "中石科技(300684)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）",
+      "联特科技(301205)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "光通信模块",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "苏州天脉(301626)",
+      "泰晶科技(603738)（近 10 日走弱）",
+      "方正科技(600601)（近 10 日走弱）",
+      "联特科技(301205)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "集成电路制造",
+     "direction": "neutral",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:801070efedd405bc",
+   "title": "Trane Technologies to acquire Baltimore Aircoil for USD 6.75 billion as data centre cooling demand grows - PropNewsTime",
+   "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNNEhjQlpJdDhLdENtSWRELVEzMGZiOW9NbVp6d2JqRWxGMm5fWjlybWszenUyWXFwczYyVU9xWVBZUnFxR3RYUno5aWRleVh0VjlMQ1NXNnBsMTk0TEp3MEVMcnVPS0JWSU8zNFRfbXpTWVJFbFEyUXdFbnozSlpaU2N1dVpSNU9lU19xRzZfX0dNQkk3UEtmeWVjQWpBVUZmRjdueE9BOUtlVk1HQVc4VWZIVXcxR09Zd2IwR1E2MHIxTHdoaWstYmJRd3h2OFRMb18tZHFWRWxPS2w0THY1M243N3JUXzB6ZDJESQ?oc=5",
+   "source": "google_news/PropNewsTime",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "液冷服务器",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "利欧股份(002131)（近 10 日走弱）",
+      "浪潮信息(000977)（近 10 日走弱）",
+      "紫光股份(000938)（近 10 日走弱）",
+      "中石科技(300684)（近 10 日走弱）",
+      "中富电路(300814)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "制冷空调设备",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "英特科技(301399)",
+      "哈空调(600202)（近 10 日走弱）",
+      "同飞股份(300990)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "数据中心",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "众业达(002441)（近 10 日走弱）",
+      "长荣股份(300195)（近 10 日走弱）",
+      "朗科科技(300042)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:1ff45c9c987abea9",
+   "title": "Korea Commits 400 Billion Won to Commercialize Brain-Computer Interfaces - Seoul Economic Daily",
+   "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOblp3ejFoUlNJcHNtSk5sQ2FnckdsNHk0XzVuQ0UxOEV1U1g4REN3d3FIcVlGV2ZncVFEYjJsV2NZQ1U0UXRnWkVXOVhUbFNVWnd5Ri1KTHdVbXcxTC1EYTZnaUZHVjhFRzducFJuaW1MVUx0QUJEcjgzb1ZFSEU2NHQ3ejdERmp4a1QyZ0hfWFhPaUdlbk5vNi1rRQ?oc=5",
+   "source": "google_news/Seoul Economic Daily",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "脑机接口",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "英集芯(688209)",
+      "新华医疗(600587)",
+      "南京熊猫(600775)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "AI制药（医疗）",
+     "direction": "neutral",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:1e310f52f37f6618",
+   "title": "Insurance provider Chubb agrees to buy Panama's ASSA Seguros in $1.2bn deal - FinTech Futures",
+   "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQVEYzdlE0UUZSUTBoUzR2RnJEZ0NIUTU2VlgzblQwRjNsVlE5Z0ZKWTVmMVBsM0dMV3FDLWNhNHMtNW9VTkp4b28wUFl2WmdkdmZGb1hKc3FlaVNzTVNsb0NWUTNoNVNRLVpraUxiT2xhcG16NkRlX0tWS05pWXV2Z3N3OEFmVnJnbklvVEFMQlpOS25sMl9LazNtdF9JWXNsaHZMWWMyNlVWMDFESFE?oc=5",
+   "source": "google_news/FinTech Futures",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "rss:www.scmp.com_rss_92_feed:3df71edb43ed575f",
+   "title": "Xiaomi invests nearly US$100 million in CALB as China’s EV battery makers challenge CATL",
+   "url": "https://www.scmp.com/business/china-evs/article/3379234/xiaomi-invests-nearly-us100-million-calb-chinas-ev-battery-makers-challenge-catl",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 6.3,
+   "themes": [
+    {
+     "name": "锂电池",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "博力威(688345)",
+      "领湃科技(300530)（近 10 日走弱）",
+      "天宏锂电(920252)（10 日数据不足）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:rsshub.ktachibana.party_yicai_news:ae843b2e27a8597c",
+   "title": "深度追踪|采购加投资输血近6亿，艾布鲁精准扮演中昊芯英“关键先生”？",
+   "url": "https://www.yicai.com/news/103506051.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 6.2,
+   "themes": [
+    {
+     "name": "算力租赁",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:bfe62d516cb8b266",
+   "title": "From a KOSPI boom to K-pop AI: How the technology reshaped South Korea in 2026",
+   "url": "https://www.cnbc.com/2026/12/24/south-korea-ai-boom-2026.html",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "rss:asia.nikkei.com_rss_feed_nar:e2e0b9ca6dc92fbb",
+   "title": "Japan stock buybacks surpass dividends as Toyota leads surge",
+   "url": "https://asia.nikkei.com/business/markets/equities/japan-stock-buybacks-surpass-dividends-as-toyota-leads-surge",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "汽车",
+     "direction": "neutral",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:491f9a13b3fd9725",
+   "title": "Tencent shuts down OpenClaw-based AI agent QClaw after nine months",
+   "url": "https://technode.com/2026/12/24/tencent-shuts-down-openclaw-based-ai-agent-qclaw-after-nine-months/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "腾讯概念",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:technode.com_feed_:6516fd775ae4181f",
+   "title": "DeepSeek draws nearly 3 billion web visits as traffic surpasses its breakout peak",
+   "url": "https://technode.com/2026/12/24/deepseek-draws-nearly-3-billion-web-visits-as-traffic-surpasses-its-breakout-peak/",
+   "source": "rss",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "DeepSeek概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "众业达(002441)（近 10 日走弱）",
+      "超图软件(300036)（近 10 日走弱）",
+      "星源材质(300568)（近 10 日走弱）",
+      "拓维信息(002261)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "ChatGPT概念",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "telegram:zaihuapd:45970",
+   "title": "Fireworks AI 评测称 DeepSeek V4.1 Flash 编程得分比肩 GPT-6.3 Astra，单次成本约为其 1/44",
+   "url": "https://fireworks.ai/blog/open-models-are-rapidly-changing-the-economics-of-building-ai-agents",
+   "source": "telegram",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "telegram:zaihuapd:45978",
+   "title": "腾讯混元发布并开源 Hy4.1 flash，日常办公与电脑操作能力提升",
+   "url": "https://mp.weixin.qq.com/s?src=11&amp;timestamp=1798096080&amp;ver=7167",
+   "source": "telegram",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "多模态AI",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "云从科技(688327)（近 10 日走弱）",
+      "君逸数码(301172)（近 10 日走弱）",
+      "声迅股份(003004)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "腾讯概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "用友网络(600588)",
+      "泛微网络(603039)",
+      "浪潮信息(000977)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.scmp.com_rss_92_feed:3deda4559f1ad8c8",
+   "title": "China’s central bank, securities watchdog vow coordination to stabilise stock market",
+   "url": "https://www.scmp.com/business/banking-finance/article/3379283/chinas-central-bank-securities-watchdog-vow-coordination-stabilise-stock-market",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "银行",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "交通银行(601328)",
+      "工商银行(601398)（近 10 日走弱）",
+      "建设银行(601939)（近 10 日走弱）",
+      "中国银行(601988)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:rsshub.ktachibana.party_yicai_news:102e0f9ff8c86199",
+   "title": "2028年规上工业企业AI应用全覆盖，制造业大省转型提速",
+   "url": "https://www.yicai.com/news/103506039.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "工业互联网",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "埃斯顿(002747)",
+      "川仪股份(603100)",
+      "金现代(300830)（近 10 日走弱）",
+      "纬德信息(688171)（近 10 日走弱）",
+      "三联虹普(300384)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "算力概念",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "长信科技(300088)",
+      "厦门信达(000701)（近 10 日走弱）",
+      "怡 亚 通(002183)（近 10 日走弱）",
+      "农尚环境(300536)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "垂直应用软件",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "中望软件(688083)（近 10 日走弱）",
+      "华大九天(301269)（近 10 日走弱）",
+      "龙软科技(688078)（近 10 日走弱）",
+      "概伦电子(688206)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:e4d32c1587752469",
+   "title": "China Merchants Energy to Build Seven Newcastlemax Bulk Carriers for USD598 Million - Yicai Global",
+   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPZUlEWjRBaFVYT01JekFRS2xyRTR2VklGUTRaRWI3UmZ4bVU1WFhSNl9aQXFHVU9fODRZekpqanNJZUdWNXJSU1k4a0tTUFR4ZzFiREhONVA4Mkc1U1laT3hhZ1JrVUt3R3hFSEhpZ3FQZ05kRHNpTlkzQUJBZ2RmRmlmekdFb3pyVnRMZjNCMWp4NEY5dE1BWEFhMVJCVmhxa2F2QjhEbFJ6Y1hiY2N0WXo4V0tGd28?oc=5",
+   "source": "google_news/Yicai Global",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "电机",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "华新精科(603370)",
+      "通达动力(002576)",
+      "神力股份(603819)（近 10 日走弱）",
+      "中电电机(603988)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "航运",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "中远海发(601866)",
+      "宁波远洋(601022)（近 10 日走弱）",
+      "盛航股份(001205)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:d4e2b57b2b131cf6",
+   "title": "AT&T, Verizon, and T-Mobile US tap AST SpaceMobile as first satellite JV partner - SDxCentral",
+   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQejUwemhERDkta0NibmhQSVdvVTNUMXBnYTlYcGpUcks2SWVBNGdPWlhwU1REd3BrelB1dnB6cEFmTzZzNC1oWHhlNUxpcW1vWnpqdU5HeGVNQkdJYVdnTmdPVHRwcVJkdV9lMnlsOFJEVlJNVUFBc3Zrd200RUpaQmJVRWlxMXpTMXBzeU9HOXJRMXpINUlfT2xmR3c2YXVobXROR3pwOGRHZ3llQVhJ?oc=5",
+   "source": "google_news/SDxCentral",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  }
+ ]
+}

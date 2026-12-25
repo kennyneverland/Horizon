@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-25",
+  "window_hours": 24,
+  "max_per_query": 2,
+  "queries": {
+    "Strategy": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "SMR": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Tower": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Coinbase Global": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Tractor Supply": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "COHU": {
+      "recalled": 4,
+      "in_window": 4,
+      "kept": 2
+    },
+    "FORM": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    }
+  },
+  "totals": {
+    "recalled": 34,
+    "in_window": 34,
+    "kept": 14
+  }
+}
