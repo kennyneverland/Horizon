@@ -1,44 +1,36 @@
 {
- "updated": "2026-12-24T18:39:55",
- "snapshot_built": "12-23",
+ "updated": "2026-12-25T18:39:47",
+ "snapshot_built": "12-24",
  "unmapped": [
   "事件驱动",
-  "农业(水产品)",
-  "未归类",
-  "海峡两岸"
+  "新型工业化",
+  "未归类"
  ],
  "rows": [
   {
    "line": "事件驱动",
-   "hot_days": 10,
+   "hot_days": 11,
    "fingerprint": "none",
    "strong": [],
    "weak": []
   },
   {
-   "line": "农业(水产品)",
+   "line": "新型工业化",
    "hot_days": 1,
-   "fingerprint": "none",
-   "strong": [],
-   "weak": [
+   "fingerprint": "pool:新型工业化",
+   "strong": [
     {
-     "theme": "乡村振兴",
-     "conf": 0.343,
-     "rule": "members",
-     "tier": 0
+     "theme": "新型工业化",
+     "conf": 1.0,
+     "rule": "name",
+     "tier": 4
     }
-   ]
+   ],
+   "weak": []
   },
   {
    "line": "未归类",
    "hot_days": 20,
-   "fingerprint": "none",
-   "strong": [],
-   "weak": []
-  },
-  {
-   "line": "海峡两岸",
-   "hot_days": 1,
    "fingerprint": "none",
    "strong": [],
    "weak": []
