@@ -25,21 +25,21 @@ def _row(theme):
 
 
 def test_factors_missing_is_none_not_zero():
-    r = next_day._watch_strength({"limit_up": None, "lb": None, "pct": None, "net": None})
+    r = next_day._watch_strength({"limit_up": None, "lb": None, "pct": None, "net": None, "main_force_net": None})
     assert r["factors"] == {"limit_up": None, "lb": None, "pct": None, "net": None}
     assert r["score"] == 0 and r["grade"] == "弱"
 
-    full = next_day._watch_strength({"limit_up": 5, "lb": 2, "pct": 3.5, "net": 2.0})
+    full = next_day._watch_strength({"limit_up": 5, "lb": 2, "pct": 3.5, "net": 99.0, "main_force_net": 2.0})
     assert full["factors"] == {"limit_up": 3, "lb": 1, "pct": 2, "net": 1}
     assert full["score"] == 7 and full["grade"] == "强"
 
     # 有值但得 0 分（0 家 / 涨幅不足 / 净额 0）记 0，与缺失 None 分开
-    zero = next_day._watch_strength({"limit_up": 0, "lb": 1, "pct": 0.5, "net": 0})
+    zero = next_day._watch_strength({"limit_up": 0, "lb": 1, "pct": 0.5, "net": 99.0, "main_force_net": 0})
     assert zero["factors"] == {"limit_up": 0, "lb": 0, "pct": 0, "net": 0}
     assert zero["score"] == 0 and zero["grade"] == "弱"
 
     # 涨停缺失时最高只给「中」，因子明细仍可解释
-    no_lu = next_day._watch_strength({"limit_up": None, "lb": 0, "pct": 3.2, "net": 1.0})
+    no_lu = next_day._watch_strength({"limit_up": None, "lb": 0, "pct": 3.2, "net": 99.0, "main_force_net": 1.0})
     assert no_lu["factors"]["limit_up"] is None
     assert no_lu["score"] == 3 and no_lu["grade"] == "中"
 
@@ -51,13 +51,13 @@ def test_detail_ranks_all_candidates_and_matches_items(monkeypatch):
         "today": {"sealed_open_rows": []},
         "concepts": {
             "boards": [
-                {"n": "承接题材", "p": -1.0, "f": -2.0},
-                {"n": "新1", "p": 3.1, "f": 5.0},
-                {"n": "新2", "p": 3.1, "f": 5.0},
-                {"n": "新3", "p": 3.1, "f": 5.0},
-                {"n": "新4", "p": 3.1, "f": 5.0},
-                {"n": "新5", "p": 3.1, "f": 5.0},
-                {"n": "新6", "p": 3.1, "f": 5.0},
+                {"n": "承接题材", "p": -1.0, "f": -2.0, "main_force_net": -2.0},
+                {"n": "新1", "p": 3.1, "f": 5.0, "main_force_net": 5.0},
+                {"n": "新2", "p": 3.1, "f": 5.0, "main_force_net": 5.0},
+                {"n": "新3", "p": 3.1, "f": 5.0, "main_force_net": 5.0},
+                {"n": "新4", "p": 3.1, "f": 5.0, "main_force_net": 5.0},
+                {"n": "新5", "p": 3.1, "f": 5.0, "main_force_net": 5.0},
+                {"n": "新6", "p": 3.1, "f": 5.0, "main_force_net": 5.0},
             ],
             "top": [
                 {"n": f"新{i}", "p": 3.1, "lu": 3, "lb": 0} for i in range(1, 7)
@@ -110,7 +110,7 @@ def test_dump_writes_file(tmp_path, monkeypatch):
     rows = [_row("承接题材")]
     snapshot = {
         "today": {"sealed_open_rows": []},
-        "concepts": {"boards": [{"n": "承接题材", "p": 2.0, "f": 1.0}], "top": []},
+        "concepts": {"boards": [{"n": "承接题材", "p": 2.0, "f": 1.0, "main_force_net": 1.0}], "top": []},
     }
     detail = next_day.watch_strength_detail({"rows": rows}, snapshot, limit=5)
     path = next_day.dump_watch_strength("2026-12-23", detail, root=tmp_path)

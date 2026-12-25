@@ -3172,7 +3172,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   · phase_transition 已收成当日那一行：phase 是今日阶段（带「期」），next 是历史上同阶段次日落到六个去向各自的频率（键不带「期」）。「·」表示该去向样本不足，不是 0%；整组是频率分布，不是明日去向的预测。万一拿到的是 next_phases 加 rows 的整表，说明当日阶段与站点行名没对上，按盘面情绪阶段自己对行，不要默认取第一行。
 - third_party_review 是第三方信源自己写的复盘正文，已核对为当日定版，写的是它的判断而不是数据，通常只有两三段（情绪与资金归因、重点游资），不一定给方向结论。你的任务不是表态同意不同意，而是拿手里的数据逐条检验它：把它的主张摘出来，用 industry_lines 的 recent5／peak_10d／delta_1d／delta_3d／streak、breadth_history 的 pct_rank_60d、money_flow 的板块主力净额、relay、lhb 的净额、theme_watch 的涨停家数与连板高度去核，判「同／异／它没说」。
   判定口径：只有两边结论方向相反才记「异」；结论一致、只是依据或措辞不同就记「同」；它没表态才记「它没说」。2026-12-03 中京电子那条两边都说「不能据个股席位判断板块资金」，结论一致，当时误标成「异」。它为空表示今天没有可取的第二意见，dissent.checks 与 dissent.summary 都留空。
-- strength_trend 是概念板块连续走强／走弱，只给两端各 8 个：strengthening 是连续收正且今天高于区间均值的板块，weakening 相反；run 是连续同向天数（正为涨、负为跌），gap 是今天涨幅减区间均值，net 是今天的主力净额（亿元，流入减流出），days 是实际有落盘的天数。days 少于 3 时不要写「连续几天」，只描述今天。判板块是走强还是走弱用它，它覆盖 387 个概念板块，比 money_flow 的 5+5 全。
+- strength_trend 是概念板块连续走强／走弱，只给两端各 8 个：strengthening 是连续收正且今天高于区间均值的板块，weakening 相反；run 是连续同向天数（正为涨、负为跌），gap 是今天涨幅减区间均值，main_force_net 是今天同花顺主力净额（亿元），days 是实际有落盘的天数。days 少于 3 时不要写「连续几天」，只描述今天。判板块是走强还是走弱用它，它覆盖 387 个概念板块，比 money_flow 的 5+5 全。
 - mainline_10d 是每条产业线过去 10 个交易日的涨停家数：dates 与每条 counts 一一对应、最新在前，overheat_at 是连板网自己标的过热线（当日家数达到这个数就算过热），hot_days 是这 10 天里过热几天。给的是全量线，不只今天前八——一条线今天掉出前八，不代表它昨天没在主线上。判「主线是延续还是退潮」用它，别只看 industry_lines 那 8 条。
 - morning_today 是今日早报的落盘：overnight 是早报隔夜外围与传导，opening 是早报 09:45 开盘异动，close 是收盘对照，hits 是早报点到、今日真涨停的个股（theme 是它在今日主线/题材里的归属，sector 是涨停池板块）。盘面变动归因段里，hits 里的票要写进对应主线题材的催化，写成「早报 09:11 提到 X，今日涨停」，只作并列事实、不写成因果；隔夜外围与开盘异动的兑现由页面固定段交代，正文不要重复报开盘封板数。morning_today 为空就不提。
 - prior_watch 是前一个交易日晚报正文里写下的观察点与明日风险（watch 逐字取自上一期正文，source_date 是上一期日期），连同昨日结论 conclusions 与今天早盘与收盘的读数。回检分两件事：①昨日条件是否触发（triggered 用 触发/未触发/无法判定）；②昨日结论是否成立（conclusion_verdict 用 成立/不成立/无法判定）。条件未触发不等于结论不成立，两者分开写，不得把「条件未触发」写成「未成立」。morning 是早盘窗口（约 09:45）的封板快照，close 是收盘，必须点明早盘还是收盘。prior_watch 为空表示昨日没有可回检的条件，review 留空数组。回检成交额条件时用 close.turnover_yi 的原始值（亿元）与阈值直接比较，写成「今日两市成交 13,466 亿，低于阈值 13,500 亿（条件未触发）」这种带原始值和阈值比较的句子，watch 里若带 turnover_check 就照抄它的数字；不得用「1.35 万亿」这类约数判断触发与否，也不得写「较前一日减少47亿」这类截断值。今日成交额与变化照抄 breadth.turnover 与 breadth.turnover_change。
@@ -4263,6 +4263,22 @@ def _theme_next_day(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     return result
 
 
+def _ths_main_force_map() -> Dict[str, float]:
+    """同花顺板块主力净额（亿元）名称映射；失败返回空表，不阻断晚报。"""
+    try:
+        from src.processing import ths_stock_metrics as _sm
+        data = _sm.fetch_board_main_force()
+    except Exception as exc:  # noqa: BLE001
+        print(f"main_force: 同花顺板块主力净额取数失败: {exc}", file=sys.stderr)
+        return {}
+    out: Dict[str, float] = {}
+    for kind in ("concept", "industry"):
+        for name, hit in (data.get(kind) or {}).items():
+            if isinstance(hit, dict) and isinstance(hit.get("net"), (int, float)):
+                out[str(name)] = float(hit["net"])
+    return out
+
+
 def _strength_trend(date: str, days: int = 5) -> Dict[str, Any]:
     """概念板块连续走强／走弱：读已落盘的全量涨跌幅自己算。
 
@@ -4283,8 +4299,8 @@ def _strength_trend(date: str, days: int = 5) -> Dict[str, Any]:
         if not rows:
             continue
         if not nets:
-            # 最新一天的主力净额（亿元，流入减流出），跟涨跌幅一起给模型。
-            nets = {str(r.get("name")): r.get("net") for r in rows if r.get("name")}
+            # 最新一天的同花顺主力净额（亿元），跟涨跌幅一起给模型。
+            nets = {str(r.get("name")): r.get("main_force_net") for r in rows if r.get("name")}
         seq.append((path.stem, {str(r.get("name")): r.get("pct") for r in rows if r.get("name")}))
         if len(seq) >= days:
             break
@@ -4316,7 +4332,7 @@ def _strength_trend(date: str, days: int = 5) -> Dict[str, Any]:
                 "run": run,
                 "avg": round(avg, 2),
                 "gap": round(vals[0] - avg, 2),
-                "net": nets.get(name),
+                "main_force_net": nets.get(name),
             }
         )
     strong = sorted((x for x in scored if x["run"] >= 2), key=lambda x: (-x["run"], -x["gap"]))[:8]
@@ -8101,8 +8117,12 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     if all_boards:
         # 387 个板块的全量截面留一份：页面只用命中主线的那几行，落盘要全量，
         # 明天算「这个板块连续几天走强」才有得比。
+        _mf_map = _ths_main_force_map()
         payload.setdefault("extra", {})["strength_all"] = [
-            {"name": r.get("name"), "pct": r.get("pct"), "net": r.get("net")}
+            {
+                "name": r.get("name"), "pct": r.get("pct"), "net": r.get("net"),
+                "main_force_net": _mf_map.get(str(r.get("name") or "")),
+            }
             for r in all_boards
             if r.get("name")
         ]
@@ -8162,8 +8182,12 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     if missing:
         _hy = _ths_block_all("hyzjl", 3)
         if _hy:
+            _mf_hy = _ths_main_force_map()
             payload.setdefault("extra", {})["industry_all"] = [
-                {"name": b.get("name"), "pct": b.get("pct"), "net": b.get("net")}
+                {
+                    "name": b.get("name"), "pct": b.get("pct"), "net": b.get("net"),
+                    "main_force_net": _mf_hy.get(str(b.get("name") or "")),
+                }
                 for b in _hy
                 if b.get("name")
             ]
@@ -8442,7 +8466,7 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
     if not industry and not concept:
         return []
     source = str(bf.get("source") or "")
-    src = {"lianban": "第三方信源", "eastmoney": "东财", "ths": "同花顺"}.get(source, source or "第三方信源")
+    src = {"lianban": "第三方信源", "eastmoney": "东财", "ths": "同花顺主力净额（仅当日）"}.get(source, source or "第三方信源")
     has5 = any(isinstance(r.get("net_5d"), (int, float)) for r in industry + concept)
 
     def _num(v: Any) -> str:

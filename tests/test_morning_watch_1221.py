@@ -73,12 +73,12 @@ def test_condition_check_three_states_and_wording():
 
 
 def test_strength_score_rule_and_top5():
-    strong = next_day._watch_strength({"limit_up": 5, "lb": 2, "pct": 3.2, "net": 10.0})
+    strong = next_day._watch_strength({"limit_up": 5, "lb": 2, "pct": 3.2, "net": 99.0, "main_force_net": 10.0})
     assert strong["score"] == 7 and strong["grade"] == "强"
     # 涨停数缺失最高只给「中」
-    unknown_lu = next_day._watch_strength({"limit_up": None, "lb": None, "pct": 4.0, "net": 1.0})
+    unknown_lu = next_day._watch_strength({"limit_up": None, "lb": None, "pct": 4.0, "net": 99.0, "main_force_net": 1.0})
     assert unknown_lu["score"] == 3 and unknown_lu["grade"] == "中"
-    weak = next_day._watch_strength({"limit_up": 1, "lb": 0, "pct": -1.0, "net": -2.0})
+    weak = next_day._watch_strength({"limit_up": 1, "lb": 0, "pct": -1.0, "net": 99.0, "main_force_net": -2.0})
     assert weak["grade"] == "弱"
     rows = [
         _row(f"题材{i}", "主线", "", [f"股{i}"], [""], [0]) for i in range(4)
@@ -86,8 +86,8 @@ def test_strength_score_rule_and_top5():
     snapshot = {
         "today": {"sealed_open_rows": []},
         "concepts": {
-            "boards": [{"n": f"题材{i}", "p": 1.0, "f": 1.0} for i in range(4)]
-            + [{"n": "人工智能", "p": 3.1, "f": 10.0}],
+            "boards": [{"n": f"题材{i}", "p": 1.0, "f": 1.0, "main_force_net": 1.0} for i in range(4)]
+            + [{"n": "人工智能", "p": 3.1, "f": 10.0, "main_force_net": 10.0}],
             "top": [{"n": "人工智能", "p": 3.1, "lu": 12, "lb": 3}],
         },
     }
@@ -211,3 +211,8 @@ def test_opening_read_margin_0950_window_stays_0945():
     assert opening.READ_AT == (9, 50)
     assert opening.CUT == 94500
     assert opening.CUT_LABEL == "09:45"
+
+
+def test_net_only_does_not_score_main_force():
+    it = next_day._watch_strength({"limit_up": 5, "lb": 2, "pct": 3.2, "net": 10.0, "main_force_net": None})
+    assert it["score"] == 6 and it["factors"]["net"] is None

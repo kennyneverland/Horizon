@@ -47,7 +47,7 @@ def test_board_outside_top_gets_limit_up_from_pool(monkeypatch):
             ]
         },
         "concepts": {
-            "boards": [{"n": "榜外概念", "p": 4.0, "f": 1.0}],
+            "boards": [{"n": "榜外概念", "p": 4.0, "f": 1.0, "main_force_net": 1.0}],
             "top": [],
         },
     }
@@ -64,7 +64,7 @@ def test_top_value_wins_and_empty_pool_does_not_fill_zero(monkeypatch):
     snapshot = {
         "today": {"sealed_open_rows": [{"n": "甲", "c": "000001", "lbc": 1}]},
         "concepts": {
-            "boards": [{"n": "榜内概念", "p": 4.0, "f": 1.0}],
+            "boards": [{"n": "榜内概念", "p": 4.0, "f": 1.0, "main_force_net": 1.0}],
             "top": [{"n": "榜内概念", "p": 4.0, "lu": 4, "lb": 1}],
         },
     }
@@ -82,11 +82,11 @@ def test_fresh_has_no_three_seat_cap_and_tie_prefers_carry():
         "today": {"sealed_open_rows": []},
         "concepts": {
             "boards": [
-                {"n": "承接题材", "p": -1.0, "f": -2.0},
-                {"n": "新1", "p": 3.1, "f": 5.0},
-                {"n": "新2", "p": 3.1, "f": 5.0},
-                {"n": "新3", "p": 3.1, "f": 5.0},
-                {"n": "新4", "p": 3.1, "f": 5.0},
+                {"n": "承接题材", "p": -1.0, "f": -2.0, "main_force_net": -2.0},
+                {"n": "新1", "p": 3.1, "f": 5.0, "main_force_net": 5.0},
+                {"n": "新2", "p": 3.1, "f": 5.0, "main_force_net": 5.0},
+                {"n": "新3", "p": 3.1, "f": 5.0, "main_force_net": 5.0},
+                {"n": "新4", "p": 3.1, "f": 5.0, "main_force_net": 5.0},
             ],
             "top": [
                 {"n": "新1", "p": 3.1, "lu": 3, "lb": 0},
@@ -106,8 +106,8 @@ def test_fresh_has_no_three_seat_cap_and_tie_prefers_carry():
         "today": {"sealed_open_rows": []},
         "concepts": {
             "boards": [
-                {"n": "承接题材", "p": 3.0, "f": 1.0},
-                {"n": "新1", "p": 3.0, "f": 1.0},
+                {"n": "承接题材", "p": 3.0, "f": 1.0, "main_force_net": 1.0},
+                {"n": "新1", "p": 3.0, "f": 1.0, "main_force_net": 1.0},
             ],
             "top": [
                 {"n": "承接题材", "p": 3.0, "lu": 3, "lb": 0},
@@ -124,7 +124,7 @@ def test_fresh_pct_uses_gnzjl_same_as_carry():
     snapshot = {
         "today": {"sealed_open_rows": []},
         "concepts": {
-            "boards": [{"n": "新1", "p": 2.0, "f": 1.0}],
+            "boards": [{"n": "新1", "p": 2.0, "f": 1.0, "main_force_net": 1.0}],
             "top": [{"n": "新1", "p": 3.5, "lu": 3, "lb": 0}],
         },
     }

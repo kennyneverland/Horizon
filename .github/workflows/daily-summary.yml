@@ -92,6 +92,9 @@ jobs:
         # fedwatch 是 F5 的可选依赖：urllib 被 Akamai 挡住时用无头浏览器兜底。
         run: uv sync --extra fedwatch
 
+      - name: Install thsdk for 同花顺主力净额
+        run: uv pip install "thsdk==2.0.4" || echo "::warning::thsdk 安装失败，主力净额将降级为资金净额"
+
       # Chromium 每次 run 都要重下一遍（约 120 MB），playwright 又没锁版本，
       # 上游一升级就可能换浏览器内核。版本写死在这里，缓存 key 跟着版本走：
       # 版本不动直接命中，换版本时旧条目自然失效，不会拿到不匹配的内核。
@@ -160,6 +163,8 @@ jobs:
           HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          THS_USERNAME: ${{ secrets.THS_USERNAME }}
+          THS_PASSWORD: ${{ secrets.THS_PASSWORD }}
         # shell: bash enables pipefail, so a failed run still fails the step
         # even though the output goes through tee.
         shell: bash

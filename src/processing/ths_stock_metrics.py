@@ -337,10 +337,36 @@ def save_stock_flow(root: str, date: str, rows: Dict[str, Dict[str, Any]]) -> No
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def fetch_stock_flow_ths(root: str = "data", batch: int = 200) -> Dict[str, Dict[str, Any]]:
-    """同花顺个股当日资金流（主力=超大单+大单，主动+被动买入减卖出），单位亿元。"""
+def fetch_board_main_force() -> Dict[str, Dict[str, Dict[str, float]]]:
+    """同花顺板块主力净额与涨幅：概念/行业各一张 {板块名: {net, pct}}，净额单位亿元。"""
     import thsdk
-    from . import ths_quotes as _q
+    thsdk.auth()
+    out: Dict[str, Dict[str, Dict[str, float]]] = {"concept": {}, "industry": {}}
+    for kind, fn in (
+        ("concept", thsdk.concept_block_quotes),
+        ("industry", thsdk.industry_block_quotes),
+    ):
+        try:
+            rows = fn(limit=500) or []
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("main_force %s failed: %s", kind, exc)
+            continue
+        for r in rows:
+            d = r.to_dict() if hasattr(r, "to_dict") else (r if isinstance(r, dict) else {})
+            name = str(d.get("name") or "").strip()
+            v = d.get("main_force_net_inflow")
+            pct = d.get("change_percent")
+            if name and isinstance(v, (int, float)):
+                out[kind][name] = {
+                    "net": round(float(v) / 100000000, 2),
+                    "pct": round(float(pct), 2) if isinstance(pct, (int, float)) else None,
+                }
+    return out
+
+
+def fetch_stock_flow_ths(root: str = "data", batch: int = 200) -> Dict[str, Dict[str, Any]]:
+    """同花顺个股当日主力净额（a_share_quotes 的 main_force_net_inflow），单位亿元。"""
+    import thsdk
     try:
         doc = json.loads((Path(root) / "stock_codes.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -348,69 +374,26 @@ def fetch_stock_flow_ths(root: str = "data", batch: int = 200) -> Dict[str, Dict
     rows = doc.get("rows") if isinstance(doc, dict) else None
     if not isinstance(rows, dict):
         return {}
-    codes = []
+    codes = set()
     for v in rows.values():
         c = str((v or {}).get("code") or "").strip()
-        if len(c) == 6 and c not in codes:
-            codes.append(c)
+        if len(c) == 6:
+            codes.add(c)
     if not codes:
         return {}
     thsdk.auth()
-    # 批量资金流返回的 ths_code 会重复前两个代码，且停牌股会缺行；用全市场行情快照的成交额逐行对齐。
-    quotes: Dict[str, float] = {}
     try:
-        qrows = thsdk.all_a_share_quotes(offset=0, limit=6000, timeout=60) or []
+        data = thsdk.all_a_share_quotes(offset=0, limit=6000, timeout=60) or []
     except Exception as exc:  # noqa: BLE001
         logger.warning("stock_flow ths quotes failed: %s", exc)
-        qrows = []
-    for qr in qrows:
-        qd = qr.to_dict() if hasattr(qr, "to_dict") else (qr if isinstance(qr, dict) else {})
-        qc = str(qd.get("code") or "")[-6:]
-        qt = qd.get("turnover")
-        if len(qc) == 6 and isinstance(qt, (int, float)):
-            quotes[qc] = float(qt)
-    active = [c for c in codes if quotes.get(c, 0.0) > 0]
-    if not active:
-        logger.warning("stock_flow ths: no active codes")
         return {}
     out: Dict[str, Dict[str, Any]] = {}
-    for i in range(0, len(active), batch):
-        part = active[i:i + batch]
-        full = [_q.ths_code(c) for c in part]
-        data = None
-        for attempt in range(2):
-            try:
-                data = thsdk.daily_capital_flows(full) or []
-                break
-            except Exception as exc:  # noqa: BLE001
-                if attempt == 0:
-                    time.sleep(1.0)
-                    continue
-                logger.warning("stock_flow ths batch failed: %s", exc)
-        if data is None:
-            continue
-        j = 0
-        for r in data:
-            d = r.to_dict() if hasattr(r, "to_dict") else (r if isinstance(r, dict) else {})
-            tv = d.get("turnover")
-            if not isinstance(tv, (int, float)):
-                continue
-            tv = float(tv)
-            while j < len(part):
-                qt = quotes.get(part[j], 0.0)
-                if abs(qt - tv) <= max(1.0, qt * 1e-6):
-                    break
-                j += 1
-            if j >= len(part):
-                continue
-            code = part[j]
-            j += 1
-            def num(k):
-                v = d.get(k)
-                return float(v) if isinstance(v, (int, float)) else 0.0
-            buy = num("active_buy_x_large") + num("active_buy_large") + num("passive_buy_x_large") + num("passive_buy_large")
-            sell = num("active_sell_x_large") + num("active_sell_large") + num("passive_sell_x_large") + num("passive_sell_large")
-            out[code] = {"y_net": round((buy - sell) / 100000000, 2)}
+    for r in data:
+        d = r.to_dict() if hasattr(r, "to_dict") else (r if isinstance(r, dict) else {})
+        code = str(d.get("code") or "")[-6:]
+        v = d.get("main_force_net_inflow")
+        if len(code) == 6 and code in codes and isinstance(v, (int, float)):
+            out[code] = {"y_net": round(float(v) / 100000000, 2)}
     return out
 
 

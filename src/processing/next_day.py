@@ -1108,7 +1108,7 @@ def _watch_board_metrics(
     """09:45 概念板块指标：涨停数/连板数（block_top 前 20 优先，榜外由 09:45 涨停池补）、
     涨幅与资金净额（gnzjl）。"""
     out: Dict[str, Any] = {
-        "board": "", "pct": None, "net": None, "limit_up": None,
+        "board": "", "pct": None, "net": None, "main_force_net": None, "limit_up": None,
         "lb": None, "leader": "", "leader_change": "",
     }
     if not isinstance(concepts, dict):
@@ -1129,6 +1129,8 @@ def _watch_board_metrics(
         out["pct"] = float(hit["p"])
     if isinstance(hit.get("f"), (int, float)):
         out["net"] = float(hit["f"])
+    if isinstance(hit.get("main_force_net"), (int, float)):
+        out["main_force_net"] = float(hit["main_force_net"])
     out["leader"] = str(hit.get("l") or "")
     out["leader_change"] = str(hit.get("lc") or "")
     for t in top:
@@ -1155,13 +1157,13 @@ def _watch_strength(item: Dict[str, Any]) -> Dict[str, Any]:
     * 涨停数：≥5 得 3，3~4 得 2，1~2 得 1，缺失不得分且最高只给「中」；
     * 连板数：≥2 得 1；
     * 板块涨幅：≥3% 得 2，≥1.5% 得 1，翻绿 -1；
-    * 资金净额：净流入 +1，净流出 -1；
+    * 主力净额（同花顺 main_force_net_inflow）：净流入 +1，净流出 -1；资金净额仅作降级展示，不参与评分；
     * 总分 ≥5「强」、3~4「中」、其余「弱」。
     """
     lu = item.get("limit_up")
     lb = item.get("lb")
     pct = item.get("pct")
-    net = item.get("net")
+    net = item.get("main_force_net")
     score = 0
     reasons: List[str] = []
     # 2026-12-22 审计 P0-3：逐因子记分落盘；缺数据记 None（不是 0 分）。
@@ -1205,11 +1207,11 @@ def _watch_strength(item: Dict[str, Any]) -> Dict[str, Any]:
         if net > 0:
             factors["net"] = 1
             score += 1
-            reasons.append(f"净流入 {net:+.2f} 亿")
+            reasons.append(f"主力净流入 {net:+.2f} 亿")
         elif net < 0:
             factors["net"] = -1
             score -= 1
-            reasons.append(f"净流出 {net:+.2f} 亿")
+            reasons.append(f"主力净流出 {net:+.2f} 亿")
         else:
             factors["net"] = 0
     if not isinstance(lu, int):
@@ -1287,6 +1289,11 @@ def _watch_ranked(
             if raw and isinstance(raw.get("f"), (int, float))
             else None
         )
+        main_force_net = (
+            float(raw["main_force_net"])
+            if raw and isinstance(raw.get("main_force_net"), (int, float))
+            else None
+        )
         # 2026-12-24 Q3：新晋与承接统一用 gnzjl 的板块涨幅（09:50 读数）；
         # 仅 gnzjl 未收录该概念时，才退回 block_top 自带的涨幅。
         pct = (
@@ -1301,6 +1308,7 @@ def _watch_ranked(
             "board": name,
             "pct": pct,
             "net": net,
+            "main_force_net": main_force_net,
             "limit_up": lu,
             "lb": int(b.get("lb") or 0) if isinstance(b.get("lb"), (int, float)) else None,
             "leader": "",
@@ -1400,6 +1408,7 @@ def watch_strength_detail(
             "lb": it.get("lb"),
             "pct": it.get("pct"),
             "net": it.get("net"),
+            "main_force_net": it.get("main_force_net"),
             "factors": it.get("factors") or {},
             "score": it.get("score"),
             "grade": it.get("grade"),
@@ -1551,21 +1560,28 @@ def render_morning_watch(
         extra = ""
         if item["board"] and _fold(item["board"]) != _fold(item["theme"]):
             extra = f"（同花顺板块：{item['board']}）"
+        if item.get("main_force_net") is not None:
+            fund_txt = f"主力净额 {_fmt_net(item['main_force_net'])}"
+        elif item.get("net") is not None:
+            fund_txt = f"资金净额（含中单小单，降级） {_fmt_net(item['net'])}"
+        else:
+            fund_txt = "主力净额 —"
         lines.append(
             f"- **{item['theme']}**（{tag}）：涨停 {lu}（09:45 封板截断） · 板块 {_fmt_pct(item['pct'])} · "
-            f"资金净额 {_fmt_net(item['net'])} · **强度：{item['grade']}（{item['score']} 分）**{extra}"
+            f"{fund_txt} · **强度：{item['grade']}（{item['score']} 分）**{extra}"
         )
     lines.append("")
     if concepts:
         lines.append(
             "*强度评分：涨停数（≥5 得 3、3~4 得 2、1~2 得 1，缺失不得分且最高「中」）"
             "+ 连板数≥2 得 1 + 板块涨幅（≥3% 得 2、≥1.5% 得 1、翻绿 -1）"
-            "+ 资金净额（流入 +1、流出 -1）；≥5 分「强」、3~4 分「中」、其余「弱」。"
+            "+ 主力净额（流入 +1、流出 -1）；≥5 分「强」、3~4 分「中」、其余「弱」。"
             "承接题材与涨停≥2 的新晋概念（不含承接）一起按评分→涨停数→涨幅取前 5，"
             "新晋不设席位上限，同分时承接在前。"
             "涨停数优先取同花顺概念板块涨停家数（09:45 封板截断，前 20 概念），"
             "其余按 09:45 涨停池与同花顺概念成员表归位计数，两源都无值才标「—」；"
-            "板块涨幅与资金净额为同花顺概念资金流 09:50 读数（净额=流入−流出，非大单口径）*"
+            "板块涨幅为同花顺概念资金流 09:50 读数；主力净额为同花顺主力口径（09:45，亿元），"
+            "取不到时降级显示资金净额（含中单小单，流入−流出），不参与评分*"
         )
     else:
         lines.append("*09:45 同花顺概念板块快照未取到，指标标「—」；承接题材不省略*")

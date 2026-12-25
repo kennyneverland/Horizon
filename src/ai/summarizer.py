@@ -1241,7 +1241,9 @@ class DailySummarizer:
         strength_txt = "\n".join(
             f"- {it['theme']}（{it['tag']}{'·' + it['bucket'] if it.get('bucket') else ''}）："
             f"强度 {it['grade']}（{it['score']} 分），涨停 {it['limit_up'] if it['limit_up'] is not None else '—'} 家，"
-            f"板块 {next_day._fmt_pct(it['pct'])}，资金净额 {next_day._fmt_net(it['net'])}；依据：{'、'.join(it['reasons']) or '—'}"
+            f"板块 {next_day._fmt_pct(it['pct'])}，主力净额 {next_day._fmt_net(it.get('main_force_net'))}"
+            + (f"（资金净额降级 {next_day._fmt_net(it['net'])}）" if it.get('main_force_net') is None and it.get('net') is not None else "")
+            + f"；依据：{'、'.join(it['reasons']) or '—'}"
             for it in strength_items
         ) or "—"
 
@@ -2407,13 +2409,12 @@ def _stock_lines(theme: dict, members: list, board: dict, item: object = None, r
 def _sector_line(theme: dict, item: object = None, root: str = "data", today: str = "") -> str:
     """题材行下的板块数据行（2026-12-23 用户方案第 2 条，全部同花顺口径）：
 
-    昨日涨跌幅、昨日主力净额取 market_history.strength_all（同花顺概念收盘）；
+    昨日涨跌幅、昨日主力净额取 market_history.strength_all（同花顺收盘，main_force_net）；
     今日 09:45 涨跌幅取 opening/<今日>.json 的 concepts.all（同花顺概念资金流）；
     昨日是否进主线及连续几日取 market_history.lines（连板网主线矩阵）；
-    昨日与过去 5 日主力净额取 market_history.board_flow 的 net / net_5d
-    （晚报落盘全量表，行业+概念；命中则两者同源，不用 strength_all 净额凑）；
-    未命中时昨日主力净额回退 strength_all.net，5 日标「—」。
-    取不到标「—」，不补 0。
+    昨日与过去 5 日主力净额优先取 market_history.board_flow（source=ths 时才是同花顺主力净额）；
+    未命中时昨日主力净额回退 strength_all.main_force_net，5 日标「—」；
+    第三方 board_flow 不冒充同花顺主力净额。取不到标「—」，不补 0。
     """
     import json as _json
     import os as _os
@@ -2436,6 +2437,7 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
             return None
 
     y_pct = y_net = d5_net = None
+    y_net_src = ""
     main_txt = "未进主线"
     s945 = None
     if len(yday) == 8:
@@ -2444,12 +2446,13 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
             if _fold_concept(it.get("name")) == key:
                 if isinstance(it.get("pct"), (int, float)):
                     y_pct = float(it["pct"])
-                if isinstance(it.get("net"), (int, float)):
-                    y_net = float(it["net"])
+                if isinstance(it.get("main_force_net"), (int, float)):
+                    y_net = float(it["main_force_net"])
                 break
         # 昨日与过去 5 日主力净额：晚报落盘的 board_flow 全量表（net / net_5d 直接取用，
         # 不相加）；命中时昨日也取该表 net，保证两组同口径。
         bf = mh.get("board_flow") or {}
+        bf_source = str(bf.get("source") or "")
         for bucket in ("concept", "industry"):
             for row in bf.get(bucket) or []:
                 rn = _fold_concept(row.get("name"))
@@ -2458,6 +2461,7 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
                 if rn == key or rn in key or key in rn:
                     if isinstance(row.get("net"), (int, float)):
                         y_net = float(row["net"])
+                        y_net_src = bf_source
                     if isinstance(row.get("net_5d"), (int, float)):
                         d5_net = float(row["net_5d"])
                     break
@@ -2487,7 +2491,10 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
     def _n(v):
         return "—" if v is None else f"{v:+.2f} 亿"
 
+    src_txt = ""
+    if y_net is not None and y_net_src:
+        src_txt = "（同花顺）" if y_net_src == "ths" else "（第三方口径）"
     return (
         f"  - 板块：昨日 {_p(y_pct)} · 今日 09:45 {_p(s945)} · 昨日{main_txt}"
-        f" · 昨日主力净额 {_n(y_net)} · 5 日主力净额 {_n(d5_net)}"
+        f" · 昨日主力净额 {_n(y_net)}{src_txt} · 5 日主力净额 {_n(d5_net)}"
     )

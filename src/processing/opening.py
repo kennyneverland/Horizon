@@ -760,6 +760,17 @@ async def _ths_block_top(client: httpx.AsyncClient, date: str) -> List[Dict[str,
 
 
 
+
+
+async def _ths_board_main_force() -> Dict[str, Any]:
+    """09:45 同花顺板块主力净额（概念+行业），失败返回空表，不挡开盘块。"""
+    try:
+        from . import ths_stock_metrics as _sm
+        return await asyncio.to_thread(_sm.fetch_board_main_force)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Opening board main_force failed: %s", exc)
+        return {"concept": {}, "industry": {}}
+
 def _member_table() -> Dict[str, Any]:
     """data/ths_concept_members.json 的 concepts 段（概念→成员）。取不到返回空表。"""
     try:
@@ -798,7 +809,13 @@ def _full_concepts(
         name = str(row.get("n") or "")
         if not name:
             continue
-        item = {"n": name, "p": row.get("p"), "f": row.get("f"), "l": row.get("l"), "lc": row.get("lc")}
+        item = {
+            "n": name, "p": row.get("p"), "f": row.get("f"),
+            "main_force_net": row.get("main_force_net"),
+            "l": row.get("l"), "lc": row.get("lc"),
+        }
+        if row.get("kind"):
+            item["kind"] = row.get("kind")
         if name in top:
             item["lu"] = int(top[name].get("lu") or 0)
             item["lb"] = int(top[name].get("lb") or 0)
@@ -832,6 +849,7 @@ def _full_concepts(
             "n": name,
             "p": t.get("p"),
             "f": None,
+            "main_force_net": t.get("main_force_net"),
             "l": "",
             "lc": "",
             "lu": int(t.get("lu") or 0),
@@ -897,8 +915,9 @@ async def fetch_opening(
         # 概念板块与涨停数只在开市且有涨停池时才有意义；先并行取，后面按 today 决定用不用。
         concepts_task = _ths_concept_flow(client)
         top_task = _ths_block_top(client, date)
-        boards_resp, sealed, broken, concept_rows, top_rows = await asyncio.gather(
-            boards_task, sealed_task, broken_task, concepts_task, top_task
+        mf_task = _ths_board_main_force()
+        boards_resp, sealed, broken, concept_rows, top_rows, board_mf = await asyncio.gather(
+            boards_task, sealed_task, broken_task, concepts_task, top_task, mf_task
         )
         today = _counts(sealed or [], broken or []) if sealed else None
         # 炸板池没通时 ``_counts`` 会算出 0，再配上同比就成了「炸板 0 只，-13」
@@ -918,11 +937,30 @@ async def fetch_opening(
         logger.warning("Opening block unavailable: no pool and no boards")
         return None
 
+    mf_concept = (board_mf or {}).get("concept") or {}
+    mf_industry = (board_mf or {}).get("industry") or {}
+    for r in concept_rows or []:
+        hit = mf_concept.get(str(r.get("n") or "")) or {}
+        r["main_force_net"] = hit.get("net")
+    for r in top_rows or []:
+        hit = mf_concept.get(str(r.get("n") or "")) or {}
+        r["main_force_net"] = hit.get("net")
+    if today and mf_industry:
+        seen_boards = {str(r.get("n") or "") for r in (concept_rows or [])}
+        for name, hit in mf_industry.items():
+            if not name or name in seen_boards:
+                continue
+            concept_rows.append({
+                "n": name, "p": hit.get("pct"), "f": None, "l": "", "lc": "",
+                "main_force_net": hit.get("net"), "kind": "industry",
+            })
+            seen_boards.add(name)
     concepts_doc: Optional[Dict[str, Any]] = None
     if today and (concept_rows or top_rows):
         concepts_doc = {
             "window": CUT_LABEL,
             "source": "同花顺概念资金流 + 概念板块涨停家数",
+            "main_force_source": "同花顺主力净额（thsdk concept_block_quotes / industry_block_quotes，09:45）",
             "boards": concept_rows,
             "top": top_rows,
         }

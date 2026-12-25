@@ -146,7 +146,7 @@ jobs:
       - name: Install the browser
         run: |
           pip install --disable-pip-version-check "playwright==1.65.2" pydantic httpx
-          pip install --disable-pip-version-check thsdk || echo "::warning::thsdk 安装失败，第二层同花顺兜底将不可用"
+          pip install --disable-pip-version-check "thsdk==2.0.4" || echo "::warning::thsdk 安装失败，同花顺主力净额与第二层兜底将不可用"
           python -m playwright install --with-deps chromium
 
       # This gate asks only whether the site has a page for TARGET. It must not
@@ -219,6 +219,8 @@ jobs:
         env:
           DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
           HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
+          THS_USERNAME: ${{ secrets.THS_USERNAME }}
+          THS_PASSWORD: ${{ secrets.THS_PASSWORD }}
           HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
           # Without this, python block-buffers stdout under the runner's capture,
           # so every progress line (concepts, page, read, push) lands with one
