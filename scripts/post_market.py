@@ -10065,12 +10065,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 没有任何落盘，导致 70/70 全空。盘后落一份全市场个股资金流。
     try:
         from src.processing import ths_stock_metrics as _sm
-        _rows = _sm.fetch_stock_flow_eastmoney()
+        _rows = _sm.fetch_stock_flow_ths("data")
         if _rows:
-            _sm.save_stock_flow("data", date, _rows)
-            print(f"stock_flow: 落盘 {len(_rows)} 只 source=eastmoney")
+            _sm.save_stock_flow_ths("data", date, _rows)
+            print(f"stock_flow: 落盘 {len(_rows)} 只 source=ths")
         else:
-            print("stock_flow: WARNING 东财返回空，未落盘")
+            print("stock_flow: WARNING 同花顺返回空，未落盘")
     except Exception as _exc:  # noqa: BLE001 - 不阻断出报
         print(f"stock_flow: WARNING 落盘失败 {type(_exc).__name__}: {_exc}")
 

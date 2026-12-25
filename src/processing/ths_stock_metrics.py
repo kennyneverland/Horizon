@@ -334,3 +334,76 @@ def save_stock_flow(root: str, date: str, rows: Dict[str, Dict[str, Any]]) -> No
         "saved_at": datetime.now(CST).isoformat(timespec="seconds"),
     }
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def fetch_stock_flow_ths(root: str = "data", batch: int = 200) -> Dict[str, Dict[str, Any]]:
+    """同花顺个股当日资金流（主力=超大单+大单，主动+被动买入减卖出），单位亿元。"""
+    import thsdk
+    from . import ths_quotes as _q
+    try:
+        doc = json.loads((Path(root) / "stock_codes.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    rows = doc.get("rows") if isinstance(doc, dict) else None
+    if not isinstance(rows, dict):
+        return {}
+    codes = []
+    for v in rows.values():
+        c = str((v or {}).get("code") or "").strip()
+        if len(c) == 6 and c not in codes:
+            codes.append(c)
+    if not codes:
+        return {}
+    thsdk.auth()
+    out: Dict[str, Dict[str, Any]] = {}
+    for i in range(0, len(codes), batch):
+        part = codes[i:i + batch]
+        full = [_q.ths_code(c) for c in part]
+        try:
+            data = thsdk.daily_capital_flows(full) or []
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("stock_flow ths batch failed: %s", exc)
+            continue
+        for r in data:
+            d = r.to_dict() if hasattr(r, "to_dict") else (r if isinstance(r, dict) else {})
+            code = str(d.get("ths_code") or "")[-6:]
+            if len(code) != 6:
+                continue
+            def num(k):
+                v = d.get(k)
+                return float(v) if isinstance(v, (int, float)) else 0.0
+            buy = num("active_buy_x_large") + num("active_buy_large") + num("passive_buy_x_large") + num("passive_buy_large")
+            sell = num("active_sell_x_large") + num("active_sell_large") + num("passive_sell_x_large") + num("passive_sell_large")
+            out[code] = {"y_net": round((buy - sell) / 100000000, 2)}
+    return out
+
+
+def save_stock_flow_ths(root: str, date: str, rows: Dict[str, Dict[str, Any]]) -> None:
+    """落盘同花顺当日净额，并用最近 4 个交易日同花顺净额累加出 5 日净额。"""
+    if not rows:
+        return
+    if len(date) == 8:
+        date = f"{date[:4]}-{date[4:6]}-{date[6:]}"
+    base = Path(root) / "stock_flow"
+    base.mkdir(parents=True, exist_ok=True)
+    prev = sorted(p for p in base.glob("*.json") if p.stem < date)[-4:]
+    hist: List[Dict[str, Any]] = []
+    for p in prev:
+        try:
+            hist.append(json.loads(p.read_text(encoding="utf-8")).get("stocks") or {})
+        except (OSError, ValueError):
+            hist.append({})
+    for code, row in rows.items():
+        vals = [row.get("y_net")]
+        for h in hist:
+            v = (h.get(code) or {}).get("y_net") if isinstance(h.get(code), dict) else None
+            vals.append(v)
+        if len(vals) == 5 and all(isinstance(v, (int, float)) for v in vals):
+            row["d5_net"] = round(sum(vals), 2)
+        else:
+            row["d5_net"] = None
+    doc = {
+        "date": date, "source": "ths", "stocks": rows,
+        "saved_at": datetime.now(CST).isoformat(timespec="seconds"),
+    }
+    (base / f"{date}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")

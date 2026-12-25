@@ -7224,3 +7224,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - 新增 `scripts/build_theme_aliases.py`（`--apply` 写回 `data/theme_aliases.json`）：成员表反推 36 组 + 显式 3 组，保留手工英文 overlay 129 组，共 168 组；读方不变。
 - `tests/test_theme_aliases_writer.py` 3 项通过；`version_table --write/--check` 一致。
+
+## 2026-12-25 夜：个股资金流改回同花顺口径
+
+- 作废 `9f22be5d` 的东财资金流落盘；`post_market.py` 改调同花顺当日资金分档，`y_net` 落盘；`d5_net` 由最近 5 个交易日同花顺快照累加，缺日留空。
+- 新增 `tests/test_stock_flow_ths.py` 3 项，相关 4 个测试文件共 30 项通过。
