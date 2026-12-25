@@ -7229,3 +7229,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - 作废 `9f22be5d` 的东财资金流落盘；`post_market.py` 改调同花顺当日资金分档，`y_net` 落盘；`d5_net` 由最近 5 个交易日同花顺快照累加，缺日留空。
 - 新增 `tests/test_stock_flow_ths.py` 3 项，相关 4 个测试文件共 30 项通过。
+
+## 2026-12-25 夜：统一资金口径为同花顺主力净额
+
+- 按审计方案把早报早盘强度、晚报 strength_trend 切到 main_force_net_inflow；gnzjl 资金净额降级保留并标注，不参与评分。
+- opening 快照与 market_history.strength_all 双写 main_force_net；个股资金流落盘改取 main_force_net_inflow。
+- 工作流注入 THS_USERNAME/THS_PASSWORD 并固定 thsdk==2.0.4。
