@@ -38,7 +38,7 @@
 - `local_device_no_reply` 表示设备未回执、结果未知：先核实状态再决定是否重试；重试一次通常成功。
 
 ### 2.3 文件与校验
-- **后续改文件必须保留原行尾**，避免把 CRLF 整体换成 LF 造成整文件 diff；仓库统一 LF 与 `.gitattributes` 由主团队处理，协同方不自行批量转换。
+- **后续改文件必须保留原行尾**，避免把 CRLF 整体换成 LF 造成整文件 diff；仓库统一 LF 与 `.gitattributes`。
 - 改代码后：`scripts/version_table.py --write` 再 `--check`。
 - 常用测试：`tests\test_workflow_contract.py`、`tests\test_request_budget.py`、`tests\test_request_budget_run.py`、`tests\test_theme_picker_ths.py`、`tests\test_theme_pool_names.py`、`tests\test_theme_aliases_writer.py`。
 
@@ -104,7 +104,7 @@
 3. `theme_aliases` 读活写死 → 已补写方（`b8bbe0d9`）。
 4. workflow 提交清单漏 `data/stock_flow` → 已补（`c9186f99`）。
 5. 本机旧版 git 无 `--no-rebase` → 用 `git fetch origin && git merge origin/main`。
-6. CRLF 整体转 LF 造成整文件 diff → 改文件必须保留原行尾，统一 LF 与 `.gitattributes` 由主团队处理。
+6. CRLF 整体转 LF 造成整文件 diff → 改文件必须保留原行尾，仓库统一 LF 与 `.gitattributes`。
 7. cmd 里管道 / 括号 / 重定向 / 反引号破坏解析、`python -c` 多行失败 → 多行逻辑落 `_kuku_*.py`。
 
 ## 六、提交账（12-24 ~ 12-26）
@@ -159,3 +159,4 @@
 
 ## 九、变更记录（只追加）
 - 2026-12-26 建立本文件（题材管理优化团队长期记忆交接版）。
+- 2026-12-26 修订：删去行尾约定中的责任归属表述，避免新接手方误解无需处理。
