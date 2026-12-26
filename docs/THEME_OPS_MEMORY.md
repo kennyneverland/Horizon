@@ -137,7 +137,7 @@
 
 ### 7.2 跨日验收与待拍板
 - 12-28（周一）早报：关联个股昨日主力净额命中；12-28 晚报：蓄势补位 `from_high` 生效；12-28 晚报后核 `data/stock_flow/2026-12-28.json` 仍为 `source=ths`；12-29 早报核昨日净额命中；5 日净额约 2027-01-04 晚攒满。
-- `data/market_history/2026-12-25.json` 的 `strength_all.main_force_net` 是否回填：待用户拍板，未擅自回填。
+- `data/market_history/2026-12-25.json` 的 `strength_all.main_force_net` 是否回填：12-26 已拍板不回填，以 10.1 为准。
 - 待补项：12-21～24 早报逐条七维度内容评分；`focus_themes.reason` 逐条语义有效性抽检。
 
 ### 7.3 12-27（周日）排期
