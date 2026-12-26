@@ -48,3 +48,12 @@ def test_marks_keep_the_order_they_were_given():
         "乙（000002）": CARRY_FUNDS,
         "丙（000003）": CARRY_FUNDS,
     }
+
+
+def test_carry_suffix_is_shown_only_for_funds():
+    from src.ai.summarizer import _carry_suffix
+
+    theme = {"carry": {"甲（000001）": "主营", "乙（000002）": "资金"}}
+    assert _carry_suffix(theme, "甲") == ""
+    assert _carry_suffix(theme, "乙") == "（主营无对应，属资金承载）"
+    assert _carry_suffix(theme, "丙") == ""

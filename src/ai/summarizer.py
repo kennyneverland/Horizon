@@ -2382,6 +2382,20 @@ def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "dat
     return rows
 
 
+def _carry_suffix(theme: dict, name: str) -> str:
+    """该股在题材里靠资金承载时返回展示后缀；主营或未知返回空串。"""
+    carry = theme.get("carry") if isinstance(theme.get("carry"), dict) else {}
+    for raw, mark in carry.items():
+        if str(mark or "").strip() != "资金":
+            continue
+        key = _member_name(raw)
+        hit = _TICKER_RE.match(key)
+        pure = hit.group(1).strip() if hit else key.split("（")[0].strip()
+        if pure == name:
+            return "（主营无对应，属资金承载）"
+    return ""
+
+
 def _stock_lines(theme: dict, members: list, board: dict, item: object = None, root: str = "data", today: str = "") -> list:
     """关联个股：每行一只（名称+代码），下一行指标+一句话总结（全部同花顺口径，取不到标「—」）。"""
     rows = _stock_metric_rows(theme, members, board, root=root, today=today)
@@ -2397,6 +2411,7 @@ def _stock_lines(theme: dict, members: list, board: dict, item: object = None, r
             label += "（正主）"
         if r["note"]:
             label += f"（{_escape_markdown(r['note'])}）"
+        label += _carry_suffix(theme, name)
         out.append(f"  - {label}")
         bits = list(r["bits"])
         summary = str(summaries.get(code) or "").strip()
