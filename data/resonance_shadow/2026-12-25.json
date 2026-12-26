@@ -1,0 +1,76 @@
+{
+ "date": "2026-12-25",
+ "generated_at": "2026-12-27T00:32:27",
+ "items": [
+  {
+   "date": "2026-12-25",
+   "concept": "EDR概念",
+   "C": 0.05,
+   "m": 1,
+   "N": 20,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "模型未返回或不可用，按维持记录"
+  },
+  {
+   "date": "2026-12-25",
+   "concept": "云办公",
+   "C": 0.0652,
+   "m": 3,
+   "N": 46,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "模型未返回或不可用，按维持记录"
+  },
+  {
+   "date": "2026-12-25",
+   "concept": "人造肉",
+   "C": 0.05,
+   "m": 1,
+   "N": 20,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "模型未返回或不可用，按维持记录"
+  },
+  {
+   "date": "2026-12-25",
+   "concept": "教育",
+   "C": 0.0667,
+   "m": 1,
+   "N": 15,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "模型未返回或不可用，按维持记录"
+  },
+  {
+   "date": "2026-12-25",
+   "concept": "烟草",
+   "C": 0.05,
+   "m": 2,
+   "N": 40,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "模型未返回或不可用，按维持记录"
+  },
+  {
+   "date": "2026-12-25",
+   "concept": "贸易",
+   "C": 0.0714,
+   "m": 1,
+   "N": 14,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "模型未返回或不可用，按维持记录"
+  },
+  {
+   "date": "2026-12-25",
+   "concept": "造纸",
+   "C": 0.0833,
+   "m": 2,
+   "N": 24,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "模型未返回或不可用，按维持记录"
+  }
+ ]
+}
