@@ -87,3 +87,19 @@ jobs:
           done
           printf 'running: %s\n' "${required[*]}"
           python -m pytest "${required[@]}" -q --no-header
+
+  # 失败通知：两个检查 job 任一失败时发一条 Server酱，只通知不阻断主流程。
+  notify-failure:
+    needs: [contract, localized]
+    if: ${{ always() && (needs.contract.result == 'failure' || needs.localized.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Notify failure
+        env:
+          HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
+        run: python scripts/notify_ci_failure.py
