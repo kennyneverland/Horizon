@@ -370,6 +370,17 @@ jobs:
       # 是延续还是退潮」「资金连续几天净流出」全靠它。runner 是一次性的，不提交回
       # 仓库，昨天那份就跟着容器一起没了，所以这一步和 signals 一样必须做。
       # 不挂 deploy 条件：数据是数据，页面发布失败也不该让这一天缺档。
+      - name: Backfill and verify watchlist
+        if: steps.fresh.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 scripts/backfill.py --days 15 || echo "::warning::backfill 失败"
+          PREV=$(ls data/verify/*.json 2>/dev/null | sort | tail -2 | head -1 || true)
+          if [ -n "$PREV" ]; then
+            python3 scripts/verify_watchlist.py --eval "$PREV" || echo "::warning::verify_watchlist 失败"
+          fi
+
       - name: Record the market history
         if: steps.fresh.outputs.ok == 'true'
         continue-on-error: true
@@ -398,7 +409,7 @@ jobs:
           paths=""
           # log/poem.json 是诗句留痕：只写在 runner 上、不提交，第二天就查不到
           # 「模型是主动留空还是重试被挡掉」。它随这批一起提交。
-          for p in data/market_history data/zt_pool data/zt_pool_compare data/morning_history data/stock_codes.json data/verify data/focus_prune data/news_pool data/resonance_judge data/prior_review data/ai_trace data/theme_streak.json data/theme_next_day data/ths_hot_list log/poem.json data/stock_flow; do
+          for p in data/market_history data/zt_pool data/zt_pool_compare data/morning_history data/stock_codes.json data/verify data/focus_prune data/news_pool data/resonance_judge data/prior_review data/ai_trace data/theme_streak.json data/theme_next_day data/ths_hot_list log/poem.json data/stock_flow data/backfill; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ] || [ -z "$(git status --porcelain $paths 2>/dev/null)" ]; then
