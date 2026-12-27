@@ -44,6 +44,12 @@ jobs:
           restore-keys: |
             stock-concepts-
 
+      # 2026-12-27：restore 到一份 1000 只、0 个概念的旧缓存，直接覆盖了仓库里
+      # 5383 只的索引，build_theme_crosswalk.py 以 exit 3 失败。恢复后先与 HEAD
+      # 比对，缓存更差就退回仓库副本；缓存更好才保留。
+      - name: Validate the concept index
+        run: python scripts/validate_concept_cache.py
+
       - name: Last Sunday guard
         id: guard
         run: |

@@ -115,6 +115,11 @@ jobs:
           restore-keys: |
             stock-concepts-
 
+      # 2026-12-27：缓存可能混入旧/空的索引，恢复后先与 HEAD 比对；更差就
+      # 退回仓库副本，避免晚报的 --save-concepts 继续写坏索引。
+      - name: Validate the concept index
+        run: python scripts/validate_concept_cache.py
+
       # 晚报要判两次开市：gate 一次、post_market.py 一次。判据是「当天有没有
       # 开盘快照」，而快照由早报 09:45 写进 data/opening，随 opening-<run_id>
       # 缓存保存。这里只恢复、不保存：晚报从不写这个目录，存一份一模一样的副本
