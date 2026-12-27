@@ -289,3 +289,10 @@
 - 新增 `docs/THEME_OPS_PLAN_2026-12-26.md`：专项目标与范围、当前进度、12-26 六项开发待办（CI 失败通知、`backfill.py`+`verify_watchlist.py` 接 workflow、资金承载上版式、三态判据定线、`theme_pool` 成员 60 日线缓存、边缘带观察落盘）、跨日验收、12-27 排期与长期跟踪。
 - 三项重验结论（协同团队复验 `docs/REVIEW_2026-12-26.md`）：共振 v3 不转正（判据③ 27/468=5.8%），四项参数不改（基线 5 日延续 0/11），蓄势/主线低位补涨不调口径（样本 6/7 只，最大回撤口径缺盘中高低点）；均不切代码、不调参。
 - 新增交接文案 `docs/HANDOFF_THEME_OPS_2026-12-26.md`，供新会话接手。
+
+## 2026-12-27 补记：资金承载覆盖率自动化与 12-28 验收截止（协同团队）
+
+- 按审计建议，`scripts/compute_gate_metrics.py` 新增 `--date`，覆盖率改为统计当日早报实际渲染的题材×个股行：分母为当日 `morning_history` 的 (theme, code) 对中 `gate_shadow` 判为 carrier 的行数，分子为当日早报文本中「主营无对应，属资金承载」出现次数；`scan_files` 保留 hits=0 的文件，便于确认扫描链路读到了新文件。
+- 早报 workflow 在 `Run Horizon` 后新增固定步骤 `Compute gate metrics`，只写 `data/gate_metrics/<date>.json`，失败只告警不挡出报；`data/gate_metrics` 已加入 `Commit daily archives` 提交路径。
+- 12-27 自检 `--date 2026-12-25`：`carrier_rows_total=43`、`labeled_rows=0`、`scan_files=2`，分母可算、扫描链路通；12-25 早于版式上线，0 标注符合预期。
+- **12-28 截止**：早报渲染完成后核对 `data/gate_metrics/2026-12-28.json`，验收标准 `labeled_rows > 0` 且覆盖率按 carrier 行计算；若不到 100%，先查画像缺失（`member_profile` 读不出画像返回空串，enricher 日志「画像缺 N 只」），属数据覆盖问题，不算版式缺陷。核对后把新覆盖率回写 `docs/PROGRESS.md` §18 与本文件，即闭环。
