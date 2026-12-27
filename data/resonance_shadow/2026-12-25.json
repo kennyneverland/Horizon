@@ -1,6 +1,8 @@
 {
  "date": "2026-12-25",
- "generated_at": "2026-12-27T00:32:27",
+ "generated_at": "2026-12-27T11:45:03",
+ "model_called": true,
+ "model_error": "",
  "items": [
   {
    "date": "2026-12-25",
@@ -10,7 +12,8 @@
    "N": 20,
    "threshold_verdict": "否",
    "model_verdict": "维持",
-   "model_reason": "模型未返回或不可用，按维持记录"
+   "model_reason": "仅1家涨停，基数小且无连续效应，动能不足",
+   "model_called": true
   },
   {
    "date": "2026-12-25",
@@ -19,8 +22,9 @@
    "m": 3,
    "N": 46,
    "threshold_verdict": "否",
-   "model_verdict": "维持",
-   "model_reason": "模型未返回或不可用，按维持记录"
+   "model_verdict": "升级",
+   "model_reason": "3家涨停为最高，首板爆发力强，具备扩散潜力",
+   "model_called": true
   },
   {
    "date": "2026-12-25",
@@ -30,7 +34,8 @@
    "N": 20,
    "threshold_verdict": "否",
    "model_verdict": "维持",
-   "model_reason": "模型未返回或不可用，按维持记录"
+   "model_reason": "仅1家涨停，孤立无援，缺乏板块合力支撑",
+   "model_called": true
   },
   {
    "date": "2026-12-25",
@@ -40,7 +45,8 @@
    "N": 15,
    "threshold_verdict": "否",
    "model_verdict": "维持",
-   "model_reason": "模型未返回或不可用，按维持记录"
+   "model_reason": "单点突破，未形成梯队，明日延续性存疑",
+   "model_called": true
   },
   {
    "date": "2026-12-25",
@@ -50,7 +56,8 @@
    "N": 40,
    "threshold_verdict": "否",
    "model_verdict": "维持",
-   "model_reason": "模型未返回或不可用，按维持记录"
+   "model_reason": "2家涨停但成分股多，密度低，难成主流热点",
+   "model_called": true
   },
   {
    "date": "2026-12-25",
@@ -60,7 +67,8 @@
    "N": 14,
    "threshold_verdict": "否",
    "model_verdict": "维持",
-   "model_reason": "模型未返回或不可用，按维持记录"
+   "model_reason": "虽C值较高但绝对数量少，资金关注度有限",
+   "model_called": true
   },
   {
    "date": "2026-12-25",
@@ -70,7 +78,8 @@
    "N": 24,
    "threshold_verdict": "否",
    "model_verdict": "维持",
-   "model_reason": "模型未返回或不可用，按维持记录"
+   "model_reason": "2家涨停，强度弱于云办公，暂不具备升级条件",
+   "model_called": true
   }
  ]
 }
