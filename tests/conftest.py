@@ -18,6 +18,7 @@ _WATCHED = (
     "data/news_pool",
     "docs/_posts",
     "data/member_profiles",
+    "data/dedup_trace",
 )
 _WATCHED_FILES = (
     "data/mainline_snapshot.json",
@@ -95,3 +96,11 @@ def _fixed_weekday_clock(monkeypatch):
     monkeypatch.setattr(
         _main, "_now_cst", lambda: _dt.datetime(2026, 12, 11, 9, 30, tzinfo=cst)
     )
+
+
+@pytest.fixture(autouse=True)
+def isolate_dedup_trace(tmp_path, monkeypatch):
+    # 去重回放落盘默认写 data/dedup_trace，测试一律改到临时目录，避免污染仓库
+    from src.processing import dedup_trace
+
+    monkeypatch.setattr(dedup_trace, "TRACE_DIR", tmp_path / "dedup_trace")

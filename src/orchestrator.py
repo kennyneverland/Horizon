@@ -1131,6 +1131,8 @@ class HorizonOrchestrator:
             )
         items_text = "\n\n".join(lines)
 
+        from .processing.dedup_trace import write_dedup_trace
+
         try:
             ai_client = self.ai_client
             response = await ai_client.complete(
@@ -1139,6 +1141,14 @@ class HorizonOrchestrator:
             )
             result = parse_json_response(response)
             if result is None:
+                write_dedup_trace(
+                    "topic_dedup",
+                    items=items,
+                    kept=items,
+                    raw_response=response,
+                    note="parse_failed",
+                    cross_profile=cross_profile,
+                )
                 if log:
                     self.console.print("[yellow]  dedup: could not parse AI response, skipping[/yellow]")
                 return items
@@ -1148,11 +1158,26 @@ class HorizonOrchestrator:
         except AIProviderUnavailableError:
             raise
         except Exception as e:
+            write_dedup_trace(
+                "topic_dedup",
+                items=items,
+                kept=items,
+                note=f"ai_failed: {e}",
+                cross_profile=cross_profile,
+            )
             if log:
                 self.console.print(f"[yellow]  dedup: AI call failed ({e}), skipping[/yellow]")
             return items
 
         if not duplicate_groups:
+            write_dedup_trace(
+                "topic_dedup",
+                items=items,
+                kept=items,
+                raw_response=response,
+                parsed=result,
+                cross_profile=cross_profile,
+            )
             return items
 
         def score_of(idx: int) -> float:
@@ -1269,7 +1294,17 @@ class HorizonOrchestrator:
                     )
                 drop_indices.add(dup_idx)
 
-        return [item for i, item in enumerate(items) if i not in drop_indices]
+        kept_items = [item for i, item in enumerate(items) if i not in drop_indices]
+        write_dedup_trace(
+            "topic_dedup",
+            items=items,
+            kept=kept_items,
+            dropped=[item for i, item in enumerate(items) if i in drop_indices],
+            raw_response=response,
+            parsed=result,
+            cross_profile=cross_profile,
+        )
+        return kept_items
 
     async def filter_items(
         self,

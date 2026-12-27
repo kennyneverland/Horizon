@@ -39,6 +39,14 @@ from src.processing.digest_rules import (
     _fill_group_quotas,
 )
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _trace_tmp(tmp_path, monkeypatch):
+    from src.processing import dedup_trace as _dedup_trace
+
+    monkeypatch.setattr(_dedup_trace, "TRACE_DIR", tmp_path)
 ROOT = Path(__file__).resolve().parents[1]
 
 

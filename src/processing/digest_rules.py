@@ -153,6 +153,20 @@ def _collapse_same_event(orchestrator, items, *, log: bool = True):
             f"      event_key 折叠 {len(dropped)} 条同事件重复"
             f"（跨板块只留主稿，同板块最多 1 主 + 1 角度）\n"
         )
+    if dropped:
+        try:
+            from .dedup_trace import write_dedup_trace
+
+            write_dedup_trace(
+                "event_collapse",
+                items=list(items),
+                kept=kept,
+                dropped=dropped,
+                cross_profile=True,
+                note="event_key 折叠（跨板块留主稿，同板块最多 1 主 + 1 角度）",
+            )
+        except Exception:  # noqa: BLE001 - 落盘失败不影响筛选
+            pass
     return kept, dropped
 
 
