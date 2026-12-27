@@ -189,9 +189,9 @@
   ]
  },
  "last_5d_mean_pct": {
-  "new": 22.02,
-  "none": 62.54,
-  "adverse": 15.44
+  "new": 21.38,
+  "none": 65.76,
+  "adverse": 12.86
  },
  "enabled": false,
  "note": "已按 3–5 日均值落盘定线；消费端尚未接入，先落盘不启用。"

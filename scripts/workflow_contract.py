@@ -39,6 +39,8 @@ CONTRACTS: Dict[str, Dict] = {
                 "Commit the focus ledger",
                 "Deploy to GitHub Pages",
                 "Record the signal version",
+                "Backfill and verify watchlist",
+                "Record resonance shadow",
                 "Push long image",
                 "Check the WeChat push landed",
             ],

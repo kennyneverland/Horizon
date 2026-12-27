@@ -79,7 +79,7 @@ def main() -> int:
         for k in ("new", "none", "adverse"):
             row[f"{k}_mean_pct"] = round(sum(d[k] for d in window) / len(window), 2)
         rolling.append(row)
-    last5 = rolling[-5:]
+    last = rolling[-1] if rolling else None
     out = {
         "schema": 1,
         "source": "theme_verify" if (ROOT / "data" / "theme_verify").exists() and any((ROOT / "data" / "theme_verify").glob("*.json")) else "focus_themes+news_pool_recompute",
@@ -87,15 +87,15 @@ def main() -> int:
         "days": days,
         "rolling": rolling,
         "lines_pct": lines,
-        "last_5d_mean_pct": {k: round(sum(r[f"{k}_mean_pct"] for r in last5) / len(last5), 2) for k in ("new", "none", "adverse")} if last5 else {},
+        "last_5d_mean_pct": {k: last[f"{k}_mean_pct"] for k in ("new", "none", "adverse")} if last else {},
         "enabled": False,
         "note": "已按 3–5 日均值落盘定线；消费端尚未接入，先落盘不启用。" if days else "无可用三态样本，保留经验区间，未启用。",
     }
     out_path = ROOT / "data" / "gate_metrics" / "three_state_lines.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out_path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"three_state_lines: 样本 {len(days)} 天，写入 {out_path}")
-    if last5:
+    if last:
         print("last_5d_mean_pct", out["last_5d_mean_pct"])
     return 0
 
