@@ -417,7 +417,7 @@ def _counts(sealed: List[Dict[str, Any]], broken: List[Dict[str, Any]]) -> Dict[
 
 def _ths_fbt(row: Dict[str, Any]) -> Optional[int]:
     """同花顺的 ``first_limit_up_time`` 是秒级时间戳，换成 HHMMSS 再比。"""
-    raw = row.get("first_limit_up_time")
+    raw = row.get("first_limit_up_time") or row.get("first_seal_time") or row.get("first_limit_time")
     if not raw:
         return None
     try:
@@ -478,6 +478,88 @@ async def _ths_pool(
             break
         page += 1
     return rows
+
+
+def _norm_fbt(raw: Any) -> Optional[int]:
+    """HH:MM / HHMMSS / 秒级时间戳 → HHMMSS 整数。"""
+    if raw is None or raw == "":
+        return None
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        val = int(raw)
+        if val > 1_000_000_000:
+            try:
+                return int(datetime.fromtimestamp(val, CST).strftime("%H%M%S"))
+            except (OSError, ValueError):
+                return None
+        return val if val >= 10000 else val * 100
+    text = str(raw).strip()
+    if not text:
+        return None
+    if text.isdigit():
+        return _norm_fbt(int(text))
+    parts = text.split(":")
+    try:
+        h, m = int(parts[0]), int(parts[1])
+        sec = int(parts[2]) if len(parts) > 2 else 0
+    except (ValueError, IndexError):
+        return None
+    return h * 10000 + m * 100 + sec
+
+
+def _ths_finance_pool(kind: str, date: str) -> Optional[List[Dict[str, Any]]]:
+    """同花顺 Financial-API 池（A1 主源）→ 内部短字段行。
+
+    日期闸：只接受请求日 == 当日的调用（盘中实时池）；非当日、空集、失败均返回 None，
+    由调用方降级到同花顺公开接口，再降级东财。
+    """
+    from . import ths_finance
+
+    today = datetime.now(CST).strftime("%Y%m%d")
+    if str(date) != today:
+        logger.warning("Opening block ths_finance %s skipped (date %s != today %s)", kind, date, today)
+        return None
+    iso = f"{date[:4]}-{date[4:6]}-{date[6:]}"
+    try:
+        raw = ths_finance.fetch_limit_up_pool(iso) if kind == "zt" else ths_finance.fetch_limit_break_pool(iso)
+    except Exception as exc:  # noqa: BLE001 - 主源失败按层级降级
+        logger.warning("Opening block ths_finance %s failed: %s", kind, exc)
+        return None
+    if not raw:
+        return None
+    out: List[Dict[str, Any]] = []
+    for r in raw:
+        if not isinstance(r, dict):
+            continue
+        code = str(r.get("c") or r.get("ticker") or r.get("thscode") or "").split(".")[0].strip()
+        if not code:
+            continue
+        if kind == "zt":
+            fbt_raw = r.get("fbt")
+            lbc = r.get("lbc")
+        else:
+            fbt_raw = r.get("first_seal_time") or r.get("first_limit_time") or r.get("fbt")
+            lbc = None
+        out.append({"c": code, "n": r.get("n") or r.get("name") or "", "fbt": _norm_fbt(fbt_raw), "lbc": lbc})
+    return out or None
+
+
+def _public_rows(kind: str, rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """同花顺公开 dataapi 池（A1 第二层）→ 内部短字段行。"""
+    out: List[Dict[str, Any]] = []
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        code = str(row.get("code") or "").split(".")[0].strip()
+        if not code:
+            continue
+        out.append({
+            "c": code,
+            "n": row.get("name") or "",
+            "fbt": _ths_fbt(row),
+            "lbc": _ths_board(row) if kind == "zt" else None,
+        })
+    return out
+
 
 
 def _backfill_path(store: Optional[Path], date: str) -> Optional[Path]:
@@ -910,13 +992,33 @@ async def fetch_opening(
     started = datetime.now()
     async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS, follow_redirects=True) as client:
         boards_task = _get(client, THS_URL, {}, HEADERS)
-        sealed_task = _pool(client, EM_ZT_URL, date, retries=POOL_RETRIES)
-        broken_task = _pool(client, EM_ZB_URL, date, retries=POOL_RETRIES)
+        async def _sealed_task():
+            rows = await asyncio.to_thread(_ths_finance_pool, "zt", date)
+            if rows:
+                return rows, "ths_finance"
+            pub = await _ths_pool(client, THS_ZT_URL, date)
+            if pub:
+                return _public_rows("zt", pub), "ths_public"
+            rows = await _pool(client, EM_ZT_URL, date, retries=POOL_RETRIES)
+            return rows, ("eastmoney" if rows is not None else "none")
+
+        async def _broken_task():
+            rows = await asyncio.to_thread(_ths_finance_pool, "zb", date)
+            if rows:
+                return rows, "ths_finance"
+            pub = await _ths_pool(client, THS_ZB_URL, date)
+            if pub:
+                return _public_rows("zb", pub), "ths_public"
+            rows = await _pool(client, EM_ZB_URL, date, retries=POOL_RETRIES)
+            return rows, ("eastmoney" if rows is not None else "none")
+
+        sealed_task = _sealed_task()
+        broken_task = _broken_task()
         # 概念板块与涨停数只在开市且有涨停池时才有意义；先并行取，后面按 today 决定用不用。
         concepts_task = _ths_concept_flow(client)
         top_task = _ths_block_top(client, date)
         mf_task = _ths_board_main_force()
-        boards_resp, sealed, broken, concept_rows, top_rows, board_mf = await asyncio.gather(
+        boards_resp, (sealed, sealed_source), (broken, broken_source), concept_rows, top_rows, board_mf = await asyncio.gather(
             boards_task, sealed_task, broken_task, concepts_task, top_task, mf_task
         )
         today = _counts(sealed or [], broken or []) if sealed else None
@@ -978,6 +1080,8 @@ async def fetch_opening(
         except Exception as exc:  # noqa: BLE001 - 留痕失败不挡早报
             logger.warning("Opening full concepts snapshot skipped: %s", exc)
 
+    if today:
+        today["sources"] = {"sealed": sealed_source, "broken": broken_source}
     if today and store:
         save_snapshot(date, today, store, concepts=concepts_doc)
 
@@ -1001,6 +1105,8 @@ async def fetch_opening(
             "boards": bool(boards),
             "pool": sealed is not None,
             "broken": broken is not None,
+            "sealed_source": sealed_source,
+            "broken_source": broken_source,
             "prev": prev is not None,
         },
     }

@@ -142,6 +142,28 @@ def _parse_kline(text: Optional[str], today: str = "") -> Optional[Dict[str, Any
     return out or None
 
 
+def fetch_kline_bars(code: str) -> List[tuple]:
+    """同花顺公开日 K（d.10jqka）→ [(yyyymmdd, 收盘)]，前复权；失败返回 []。"""
+    if not code:
+        return []
+    text = _fetch_text(KLINE_URL.format(code=code))
+    if not text:
+        return []
+    m = re.search(r'"data":"([^"]*)"', text)
+    if not m:
+        return []
+    bars: List[tuple] = []
+    for part in m.group(1).split(";"):
+        f = part.split(",")
+        if len(f) < 5 or len(f[0]) != 8 or not f[0].isdigit():
+            continue
+        try:
+            bars.append((f[0], float(f[4])))
+        except (TypeError, ValueError):
+            continue
+    return bars
+
+
 def fetch_kline_metrics(code: str, today: str = "") -> Optional[Dict[str, Any]]:
     if not code:
         return None

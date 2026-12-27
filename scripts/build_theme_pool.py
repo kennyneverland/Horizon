@@ -280,35 +280,38 @@ def _jsonld_listed(html: str) -> List[Tuple[str, str]]:
     return []
 
 
-_EM_SUGGEST = "https://searchapi.eastmoney.com/api/suggest/get"
-_A_KINDS = ("深A", "沪A", "京A", "科创板", "创业板")
-
-
 def resolve_codes(names: List[str]) -> Dict[str, Dict[str, Any]]:
-    """按名字反查代码：页面那行没有个股链接时，用东财搜索兜底。
+    """按名字反查代码：页面那行没有个股链接时，用同花顺标的检索（A6）。
 
-    只认完全同名的 A 股条目。名字相似的另一只票混进名单，比缺一只更糟，所以
-    宁可不对。单条失败只写日志，不影响建池。
+    2026-12-27 A6：东财 suggest 已移除，改走 Financial API
+    GET /api/meta/tickers/search?q=<名称>&asset_type=a-share，按名称精确匹配；
+    同名/多结果只取交易所为 SH/SZ/BJ 且名称全等的唯一一条，否则不猜（宁可不对）。
     """
     out: Dict[str, Dict[str, Any]] = {}
+    try:
+        from src.processing import ths_finance
+    except Exception as exc:  # noqa: BLE001 - 兜底失败就留空
+        print(f"resolve: import ths_finance failed: {exc}", file=sys.stderr)
+        return out
     for name in names or []:
-        q = urllib.parse.urlencode({"input": name, "type": "14", "count": "5"})
         try:
-            req = urllib.request.Request(f"{_EM_SUGGEST}?{q}", headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                doc = json.loads(resp.read().decode("utf-8", "replace"))
+            rows = ths_finance.fetch_ticker_search(name, asset_type="a-share", limit=10)
         except Exception as exc:  # noqa: BLE001 - 兜底失败就留空
             print(f"resolve({name}) failed: {exc}", file=sys.stderr)
             continue
-        rows = (doc.get("QuotationCodeTable") or {}).get("Data") or []
-        for row in rows:
-            if str(row.get("Name") or "").strip() != name:
-                continue
-            code = str(row.get("Code") or "").strip()
-            kind = str(row.get("SecurityTypeName") or "")
-            if len(code) == 6 and code.isdigit() and kind in _A_KINDS:
-                out[name] = {"name": name, "code": code}
-                break
+        cands = [
+            r for r in rows
+            if str(r.get("name") or "").strip() == name
+            and str(r.get("asset_type") or "") == "a-share"
+            and str(r.get("exchange") or "") in ("SH", "SZ", "BJ")
+            and len(str(r.get("ticker") or "")) == 6
+        ]
+        uniq = {str(r.get("ticker")): r for r in cands}
+        if len(uniq) == 1:
+            row = next(iter(uniq.values()))
+            out[name] = {"name": name, "code": str(row.get("ticker"))}
+        elif len(uniq) > 1:
+            print(f"resolve({name}) ambiguous: {sorted(uniq)}", file=sys.stderr)
         time.sleep(0.2)
     return out
 

@@ -421,6 +421,88 @@ def _seat_kind(s):
     return "游资" if s else ""
 
 
+def _fmt_net_yuan(value: Any) -> str:
+    if not isinstance(value, (int, float)):
+        return ""
+    if abs(value) >= 100000000:
+        return f"{value / 100000000:+.2f} 亿"
+    return f"{value / 10000:+.0f} 万"
+
+
+def _is_org_seat(dept: Any) -> bool:
+    if not isinstance(dept, dict):
+        return False
+    return str(dept.get("name") or "") == "机构专用" or str(dept.get("department_id") or "") == "THS59"
+
+
+def _ths_lhb(date: str, errors: Optional[List[str]] = None, limit: int = 15) -> Dict[str, Any]:
+    """2026-12-27 A4：同花顺龙虎榜（Financial API）→ 与东财 lhb 同结构的 items。
+
+    席位类型占比口径 = 机构专用席位数 ÷ 买卖席位总数（dragon-tiger-stock-institution，
+    同一股票一日榜与三日榜并存时取当日榜 range_days=1）。机构数据缺失不补 0，留空。
+    """
+    data = ths_finance.fetch_dragon_tiger(date, "all")
+    by_code: Dict[str, Dict[str, Any]] = {}
+    for row in data.get("stock_items") or []:
+        if not isinstance(row, dict):
+            continue
+        code = str(row.get("ticker") or str(row.get("thscode") or "").split(".")[0]).strip()
+        if not code:
+            continue
+        prev = by_code.get(code)
+        if prev is None or (prev.get("range_days") != 1 and row.get("range_days") == 1):
+            by_code[code] = row
+    ordered = sorted(by_code.values(), key=lambda r: -(r.get("net_value") or 0))[:limit]
+    items: List[Dict[str, Any]] = []
+    for row in ordered:
+        code = str(row.get("ticker") or str(row.get("thscode") or "").split(".")[0]).strip()
+        chg = row.get("change")
+        items.append({
+            "name": str(row.get("name") or ""),
+            "code": code,
+            "chg": f"{chg * 100:+.2f}%" if isinstance(chg, (int, float)) else "",
+            "net": _fmt_net_yuan(row.get("net_value")),
+            "reason": str(row.get("limit_reason") or "").strip(),
+            "seat": "",
+            "range_days": row.get("range_days"),
+            "org_net_value": row.get("org_net_value"),
+            "org_buy_num": row.get("org_buy_num"),
+            "org_sell_num": row.get("org_sell_num"),
+        })
+    for item in items:
+        try:
+            recs = ths_finance.fetch_lhb_institution(item["code"], date, range_days=item.get("range_days"))
+        except Exception as exc:  # noqa: BLE001 - 席位缺失不影响榜单
+            if errors is not None:
+                errors.append(f"ths lhb institution {item['code']}: {exc}")
+            continue
+        pick = None
+        for rec in recs:
+            if rec.get("range_days") == (item.get("range_days") or 1):
+                pick = rec
+                break
+        if pick is None and recs:
+            pick = recs[0]
+        if not isinstance(pick, dict):
+            continue
+        buy = [d for d in pick.get("buy_departments") or [] if isinstance(d, dict)]
+        sell = [d for d in pick.get("sell_departments") or [] if isinstance(d, dict)]
+        total = len(buy) + len(sell)
+        if total:
+            org = sum(1 for d in buy + sell if _is_org_seat(d))
+            item["seat_total"] = total
+            item["seat_org_count"] = org
+            item["seat_org_ratio"] = f"{org / total * 100:.1f}%"
+        if buy and buy[0].get("name"):
+            item["seat"] = str(buy[0].get("name") or "")
+    return {
+        "header": f"净买额前 {len(items)}",
+        "items": items,
+        "source": "ths_finance",
+        "seat_caliber": "机构专用席位数 ÷ 买卖席位总数（同花顺个股机构交易详情，当日榜优先）",
+    }
+
+
 def _quote_extras(codes):
     out = {}
     u = [c for c in dict.fromkeys(codes) if c and str(c).isdigit()]
@@ -3180,8 +3262,8 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   形态字段已算好，直接用，不要自己从 counts 重数：active_run 是今天起连续有涨停的天数，zero_run 是连续挂零的天数，absent_days 是 10 天里一共几天为 0，peak_value 与 peak_day_offset 是 10 日峰值和它出现在第几天（0 = 今天），new_entrant 是今天有涨停而昨天为 0（新进），dropped 是昨天有而今天为 0（归零），rank_today 是今天按涨停家数的排名，off_list_not_zero 表示今天还有涨停但已跌出前八。「归零」按当天 0 家涨停算，不按跌出排名算；跌出前列但未归零的线还在，只是不热，不要写成退出。一条线归零只有连续两天（zero_run ≥ 2）才能写「退出主线」；只有一天的归零写「今日零家涨停」并给出前一日的家数。
 - flow_history 是最近十个交易日的板块主力净额，新到旧，每天两组 board_in／board_out，只含板块、不含个股。缺某一天就是那天没跑到，不许补、不许当成 0。
 - flow_trend 把今日两组里的板块按日对齐成序列：count 是实际读到了几天（不到 10 天就只能写实有天数），series 是该板块新到旧的净额（null = 那天没进这两组，不是 0），in_streak 与 out_streak 是从今天往回数的连续净流入／净流出天数（遇 null 或反向即停），net_accel 是今日减昨日的净额差（正 = 流入加快或流出收窄，负 = 流出扩大或流入减弱），昨日缺失时为 null。判「连续几天净流出」「流出是不是越来越多」直接用这三个字段，不要自己从 series 重数。写连续时必须带实有天数：count 只有 3 天时，「连续三天净流出」能写，「一周持续净流出」不能写。null 不算中断也不算延续，遇到就只写能确认的那段。
-- money_flow 是资金面面板，按标签分组，每组最多 5 条。标签通常有四组「板块流入／板块流出／个股流入／个股流出」（连板网原样），东财兜底时只有两组「主力净流入（东财）／主力净流出（东财）」。每行是 name（板块或个股名）、amount（净额，单位亿、带正负号，流入为正）、pct（当日涨跌幅）。判断赛道切换只用板块的两组；个股两组是个股层面的钱，不能当板块资金证据，也不许把个股净额加总冒充板块净额。money_flow 与 strength_trend／board_flow 的同花顺主力净额不是同一厂商口径，不能相加、换算或互相替代，只能并列并各自标源。这是行业板块口径，与 industry_lines（连板网题材线）、today_themes（题材）不是同一套分类，名字常对不上（半导体对芯片），只能按名字对上才可并列，不许相加或换算。board_theme_map 把这些板块名归到连板网题材：按成员共现算出来的对照，不是字面翻译。themes[].share 是该题材成员里有多大比例同时属于这个概念，share 高才能说「这个板块的钱」与「这条题材的票」基本是同一批；how=contains 是名字包含关系猜的，share 低于 0.3 时只当线索。unmatched 是本地没有对照的板块，别硬套成某条题材，也别因为对不上就说「与题材无关」；覆盖只有已抓过的几个题材，不是全市场。
-- board_flow 是「资金流向近期趋势」的全量表，source 为 lianban/eastmoney/ths，status 为 closed/intraday。industry 与 concept 分开，各给净流入前 8 与净流出前 8，每行含 net（当日主力净额，亿）、net_3d/net_5d/net_10d（近3/5/10日主力净额，亿）、tail_delta（尾盘Δ，亿）、limit_up、leader、turnover；null 表示该源没有这个字段，不是 0。近3/5/10日直接用，不要自己相加。source=ths 时只有当日 net，不能写「连续N日」；source=eastmoney 有3/5/10日但没有 tail_delta/limit_up/turnover；status=intraday 时不能写「收盘」。board_flow 与 flow_trend 是两套口径：前者是全量行业/概念表的近3/5/10日累计，后者是 today.html 前8名单的逐日连续天数，不要混算或互相替代。两套板块分类不同，近名不等于同一板块（如 today.html 的「电子器件」≠ board_flow 的行业「电子」、「华为海思」≠「华为海思概念」、「汽车制造」≠「汽车」），不得把一套的净额或连续天数安到另一套的名字上；写 board_flow 必须带「行业/概念」与「近N日」，写 flow_trend 必须点明「今日榜单板块」。
+- money_flow 是资金面面板，按标签分组，每组最多 5 条。标签通常有四组「板块流入／板块流出／个股流入／个股流出」（连板网原样），同花顺兜底时只有两组「主力净流入（同花顺）／主力净流出（同花顺）」。每行是 name（板块或个股名）、amount（净额，单位亿、带正负号，流入为正）、pct（当日涨跌幅）。判断赛道切换只用板块的两组；个股两组是个股层面的钱，不能当板块资金证据，也不许把个股净额加总冒充板块净额。money_flow 与 strength_trend／board_flow 的同花顺主力净额不是同一厂商口径，不能相加、换算或互相替代，只能并列并各自标源。这是行业板块口径，与 industry_lines（连板网题材线）、today_themes（题材）不是同一套分类，名字常对不上（半导体对芯片），只能按名字对上才可并列，不许相加或换算。board_theme_map 把这些板块名归到连板网题材：按成员共现算出来的对照，不是字面翻译。themes[].share 是该题材成员里有多大比例同时属于这个概念，share 高才能说「这个板块的钱」与「这条题材的票」基本是同一批；how=contains 是名字包含关系猜的，share 低于 0.3 时只当线索。unmatched 是本地没有对照的板块，别硬套成某条题材，也别因为对不上就说「与题材无关」；覆盖只有已抓过的几个题材，不是全市场。
+- board_flow 是「资金流向近期趋势」的全量表，source 为 lianban/ths，status 为 closed/intraday。industry 与 concept 分开，各给净流入前 8 与净流出前 8，每行含 net（当日主力净额，亿）、net_3d/net_5d/net_10d（近3/5/10日主力净额，亿）、tail_delta（尾盘Δ，亿）、limit_up、leader、turnover；null 表示该源没有这个字段，不是 0。近3/5/10日直接用，不要自己相加。source=ths 时只有当日 net，不能写「连续N日」；source=eastmoney 有3/5/10日但没有 tail_delta/limit_up/turnover；status=intraday 时不能写「收盘」。board_flow 与 flow_trend 是两套口径：前者是全量行业/概念表的近3/5/10日累计，后者是 today.html 前8名单的逐日连续天数，不要混算或互相替代。两套板块分类不同，近名不等于同一板块（如 today.html 的「电子器件」≠ board_flow 的行业「电子」、「华为海思」≠「华为海思概念」、「汽车制造」≠「汽车」），不得把一套的净额或连续天数安到另一套的名字上；写 board_flow 必须带「行业/概念」与「近N日」，写 flow_trend 必须点明「今日榜单板块」。
 - board_theme_map 是资金面板板块与连板网题材的对照：themes 里 tier=strong 说明两边基本是同一批股票，可写「该板块资金对应此题材」；partial 只能写「部分重合（share 0.xx）」；weak 不进正文。
 
 - 题材级（today_themes）与产业线级（industry_lines）是两套口径，数量不可相加、不可互相换算。today_themes 的条目若带 fallback=industry_lines，表示页面当日题材块尚未发布，这里给的是当日产业线（与 industry_lines 是同一批数字的另一种视角），不要重复计数，也不要为它们编造驱动逻辑或龙头。
@@ -4638,7 +4720,10 @@ def _ths_board_flow() -> Dict[str, Any]:
 
 
 def _attach_board_flow(payload: Dict[str, Any], date: str) -> None:
-    """三层取行业/概念资金：连板网 → 东财 → 同花顺；任一层成功即停。"""
+    """两层取行业/概念资金：连板网 → 同花顺凭证主力净额（仅当日）；任一层成功即停。
+
+    2026-12-27 B2：东财 board_flow 不再参与（主力净额唯一兜底通道是凭证 thsdk）。
+    """
     extra = payload.setdefault("extra", {})
     errors = payload.setdefault("errors", [])
     now = datetime.now(timezone(timedelta(hours=8)))
@@ -4655,26 +4740,8 @@ def _attach_board_flow(payload: Dict[str, Any], date: str) -> None:
     except Exception as exc:  # noqa: BLE001
         errors.append(f"lianban board_flow: {exc}")
     if date != today:
-        errors.append(f"board_flow: {date} 非今日，跳过东财/同花顺实时兜底")
+        errors.append(f"board_flow: {date} 非今日，跳过同花顺实时兜底")
         return
-    try:
-        bf = eastmoney.board_flow()
-        stamp = now.strftime("%Y-%m-%d %H:%M")
-        bf.update(
-            {
-                "date": date,
-                "as_of": stamp,
-                "captured_at": stamp,
-                "status": "closed" if now.strftime("%H:%M") >= "15:00" else "intraday",
-            }
-        )
-        ths_quotes.attach_leader_pct(bf)
-        if bf.get("leader_pct_error"):
-            errors.append(f"leader_pct: {bf['leader_pct_error']}")
-        extra["board_flow"] = bf
-        return
-    except Exception as exc:  # noqa: BLE001
-        errors.append(f"eastmoney board_flow: {exc}")
     try:
         bf = _ths_board_flow()
         ths_quotes.attach_leader_pct(bf)
@@ -8120,6 +8187,10 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         # 387 个板块的全量截面留一份：页面只用命中主线的那几行，落盘要全量，
         # 明天算「这个板块连续几天走强」才有得比。
         _mf_map = _ths_main_force_map()
+        if not _mf_map:
+            payload.setdefault("errors", []).append(
+                "ths main_force_net: 同花顺凭证板块主力净额不可用，main_force_net 留空"
+            )
         payload.setdefault("extra", {})["strength_all"] = [
             {
                 "name": r.get("name"), "pct": r.get("pct"), "net": r.get("net"),
@@ -8146,35 +8217,14 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
             src = "同花顺"
             pool = len(ths_boards)
 
-    # 同花顺全量仍不到半数才整块换东财。这条门槛保留：东财与同花顺各编各的板块
-    # 指数，不能混排，只有同花顺明显覆盖不足时才值得整块换源（12-01 起 Actions
-    # 出口访问东财 push2 频繁 502，实际多半换不过去）。
-    if len(rows) * 2 < len(themes):
-        print(
-            f"strength: 命中 {len(rows)}/{len(themes)} 不足半数，降级东财",
-            file=sys.stderr,
-        )
-        try:
-            em_boards = eastmoney.concept_flow()
-        except Exception as exc:  # noqa: BLE001 - 缺一块，不是整份晚报失败
-            print(f"strength: 东财概念板块失败: {exc}", file=sys.stderr)
-            em_boards = None
-        if em_boards:
-            got_source = True
-            em_rows = _rows_for(em_boards)
-            print(
-                f"strength: 东财命中 {len(em_rows)}/{len(themes)}",
-                file=sys.stderr,
-            )
-            if len(em_rows) >= len(rows):
-                rows, src = em_rows, "东财"
-                pool = len(em_boards)
-
+    # 2026-12-27 A5：取消「不足半数整块降级东财」——东财不再作为降级层，
+    # 涨跌幅列用同花顺公开接口（gnzjl / block_top），main_force_net 只认凭证 thsdk，
+    # 缺失留空标源，不拿资金净额填充。
     if not rows:
         if got_source:
             print(f"strength: {src or '板块源'} 0 行，本块留空", file=sys.stderr)
             return []
-        print("strength: 同花顺与东财都没通，回退连板网", file=sys.stderr)
+        print("strength: 同花顺全量/block_top 都没通，回退连板网", file=sys.stderr)
         return None
 
 
@@ -8311,7 +8361,6 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
 _STRENGTH_SOURCE_NOTE = {
     "同花顺": "口径：同花顺概念板块指数，只覆盖当日涨停家数前 20 的板块；未进前 20 的主线不显示涨幅。",
     "同花顺全量": "口径：同花顺概念板块指数（全量 387 个板块），与「涨停家数前 20」是同一套指数、同一口径。",
-    "东财": "口径：东方财富概念板块指数，全市场概念板块。",
 }
 
 
@@ -9757,13 +9806,19 @@ def main(argv: Optional[List[str]] = None) -> int:
             if r.get("last_seal") in (None, "") and em.get("lbt") not in (None, ""):
                 r["last_seal"] = em.get("lbt")
         try:
-            payload["ths_kpi"] = ths_finance.kpi_from_pools(
-                zt_ths_rows,
-                ths_finance.fetch_limit_break_pool(date),
-                ths_finance.fetch_limit_down_pool(date),
-            )
+            _break_rows = ths_finance.fetch_limit_break_pool(date)
         except Exception as exc:  # noqa: BLE001
-            payload["errors"].append(f"ths kpi: {exc}")
+            _break_rows = None
+            payload["errors"].append(f"ths limit-break-pool: {exc}")
+        try:
+            _down_rows = ths_finance.fetch_limit_down_pool(date)
+        except Exception as exc:  # noqa: BLE001
+            _down_rows = None
+            payload["errors"].append(f"ths limit-down-pool: {exc}")
+        if _break_rows is not None and _down_rows is not None:
+            payload["ths_kpi"] = ths_finance.kpi_from_pools(zt_ths_rows, _break_rows, _down_rows)
+        else:
+            payload["errors"].append("ths kpi: 炸板池/跌停池缺失，六项不齐，转东财兜底")
         payload["em_zt"] = zt_ths_rows
         payload["zt_source"] = "ths_finance"
     elif zt_em_rows:
@@ -9798,40 +9853,51 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         payload["regulatory"] = {}
 
-    # 六个盘面数字是公开交易事实，不是某家站点的判断：东财与连板网在 2026-11-19
-    # 逐个相等（涨停 23、跌停 68、炸板 24、封板率 48.9%、连板 5、最高 3 板）。
-    # 东财做第一来源，连板网只补它独有的字段（情绪阶段、degree、资金面文字）。
-    try:
-        em_kpi = eastmoney.kpi(date)
-    except Exception as exc:  # noqa: BLE001 - a missing block, not a failed brief
-        payload["errors"].append(f"eastmoney kpi: {exc}")
-        em_kpi = {}
-    if em_kpi:
-        kpi_block = payload.get("kpi") or {}
-        for field in (
-            "limit_up",
-            "limit_down",
-            "zhaban",
-            "seal_rate_pct",
-            "lianban",
-            "max_board",
-        ):
-            if em_kpi.get(field) is not None:
-                kpi_block[field] = em_kpi[field]
-        kpi_block.setdefault("date", date)
-        kpi_block["_breadth_source"] = "eastmoney"
-        payload["kpi"] = kpi_block
-
-    # 2026-12-22 用户定：盘面卡六个数与涨停池同源，统一用同花顺池口径；
-    # 同花顺失败时保留上面的东财 KPI 兜底。
+    # 2026-12-27 A3：宽度六项以同花顺 Financial-API 池 + kpi_from_pools 为主源
+    # （_breadth_source=ths_finance）；limit-up-statistics 与公开 dataapi 池只做对账；
+    # 同花顺全失败时东财 kpi 才末位兜底并保留源标 eastmoney。
+    kpi_block = payload.get("kpi") or {}
     if payload.get("ths_kpi"):
-        kpi_block = payload.get("kpi") or {}
         for field, value in (payload["ths_kpi"] or {}).items():
             if value is not None:
                 kpi_block[field] = value
         kpi_block.setdefault("date", date)
         kpi_block["_breadth_source"] = "ths_finance"
         payload["kpi"] = kpi_block
+        try:
+            stats = ths_finance.fetch_limit_up_statistics(date)
+            if stats:
+                rec = ths_finance.reconcile_kpi(payload["ths_kpi"], stats)
+                payload["ths_kpi_reconcile"] = rec
+                if not rec.get("consistent"):
+                    payload["errors"].append(
+                        "ths kpi reconcile diff: " + ",".join(rec.get("diff_fields") or [])
+                    )
+        except Exception as exc:  # noqa: BLE001 - 对账失败不改主值
+            payload["errors"].append(f"ths limit-up-statistics: {exc}")
+        try:
+            pub_zt = ths_finance.fetch_public_pool("zt", date)
+            pub_zb = ths_finance.fetch_public_pool("zb", date)
+            payload["ths_kpi_public_reconcile"] = {
+                "limit_up": {"financial": payload["ths_kpi"].get("limit_up"), "public": len(pub_zt)},
+                "zhaban": {"financial": payload["ths_kpi"].get("zhaban"), "public": len(pub_zb)},
+                "source": "ths public dataapi",
+            }
+        except Exception as exc:  # noqa: BLE001
+            payload["errors"].append(f"ths public pool reconcile: {exc}")
+    else:
+        try:
+            em_kpi = eastmoney.kpi(date)
+        except Exception as exc:  # noqa: BLE001 - a missing block, not a failed brief
+            payload["errors"].append(f"eastmoney kpi: {exc}")
+            em_kpi = {}
+        if em_kpi:
+            for field in ("limit_up", "limit_down", "zhaban", "seal_rate_pct", "lianban", "max_board"):
+                if em_kpi.get(field) is not None:
+                    kpi_block[field] = em_kpi[field]
+            kpi_block.setdefault("date", date)
+            kpi_block["_breadth_source"] = "eastmoney"
+            payload["kpi"] = kpi_block
 
     # 「较昨日」那一行原来是源站卡片原文，六个数字换成东财之后它就与今日值对不上：
     # 11-27 印连板 24，同一行写「+15（昨 14）」，14+15=29。这里按东财把上一交易日
@@ -9846,19 +9912,33 @@ def main(argv: Optional[List[str]] = None) -> int:
         payload["errors"].append(f"eastmoney kpi(prev): {exc}")
         payload["breadth_prev"] = {}
 
-    # 龙虎榜同理：东财两个报表给名称、涨跌幅、净额、上榜原因与买一席位，与连板网
-    # 引的是同一批交易所披露。取不到就留着连板网那份，不因为换源把这块弄没。
+    # 2026-12-27 A4：龙虎榜同花顺 Financial-API 为主源（dragon-tiger-list +
+    # dragon-tiger-stock-institution），东财 lhb 仅在同花顺不足 10 只时末位兜底。
+    lhb_changed = False
+    ths_lhb: Dict[str, Any] = {}
     try:
-        em_lhb = eastmoney.lhb(date)
+        ths_lhb = _ths_lhb(date, payload.get("errors"))
     except Exception as exc:  # noqa: BLE001
-        payload["errors"].append(f"eastmoney lhb: {exc}")
-        em_lhb = {}
-    # 龙虎榜是收盘后陆续披露的，盘中跑到这里可能只有几只；不足 10 只就认为还没出全，
-    # 留着连板网那份完整的，不拿半张榜顶掉它。
-    if len(em_lhb.get("items") or []) >= 10:
+        payload["errors"].append(f"ths lhb: {exc}")
+    if len(ths_lhb.get("items") or []) >= 10:
         payload["lhb_site"] = payload.get("lhb") or {}
-        payload["lhb"] = em_lhb
-        # 换过来的票未必在连板网那份前 15 里，题材归属得按新名单再查一遍。
+        payload["lhb"] = ths_lhb
+        payload["lhb_source"] = "ths_finance"
+        lhb_changed = True
+    else:
+        if ths_lhb:
+            payload["errors"].append(f"ths lhb: 仅 {len(ths_lhb.get('items') or [])} 只，转东财兜底")
+        try:
+            em_lhb = eastmoney.lhb(date)
+        except Exception as exc:  # noqa: BLE001
+            payload["errors"].append(f"eastmoney lhb: {exc}")
+            em_lhb = {}
+        if len(em_lhb.get("items") or []) >= 10:
+            payload["lhb_site"] = payload.get("lhb") or {}
+            payload["lhb"] = em_lhb
+            payload["lhb_source"] = "eastmoney"
+            lhb_changed = True
+    if lhb_changed:
         try:
             payload["concepts"] = attach_concepts(
                 payload,
@@ -9868,20 +9948,46 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Exception as exc:  # noqa: BLE001
             payload["errors"].append(f"concepts(lhb): {exc}")
 
-    # 资金面：连板网的 today.html 只有浏览器渲染才拿得到；缺了就用东财板块资金流补，
-    # 只补净流入/净流出两列，不碰它的主线强度评分——那是它自己的模型，换不来。
+    # 2026-12-27 C3：连板网 flows 缺失时改用同花顺凭证板块主力净额 Top5（只取当日），
+    # 不再降东财、不拿资金净额顶替；凭证失败该块不出并写 errors。
     if not ((payload.get("extra") or {}).get("flows")):
         try:
-            inflow = eastmoney.sector_flow(5, descending=True)
-            outflow = eastmoney.sector_flow(5, descending=False)
+            from src.processing import ths_stock_metrics as _tsm  # noqa: PLC0415
+            mf = _tsm.fetch_board_main_force()
+            rows_mf = [
+                (name, hit) for name, hit in (mf.get("industry") or {}).items()
+                if isinstance(hit, dict) and isinstance(hit.get("net"), (int, float))
+            ]
+            if not rows_mf:
+                rows_mf = [
+                    (name, hit) for name, hit in (mf.get("concept") or {}).items()
+                    if isinstance(hit, dict) and isinstance(hit.get("net"), (int, float))
+                ]
+            if rows_mf:
+                rows_mf.sort(key=lambda x: x[1]["net"], reverse=True)
+
+                def _flow_row(name: str, hit: Dict[str, Any]) -> Dict[str, Any]:
+                    pct = hit.get("pct")
+                    return {
+                        "name": name,
+                        "amount": f"{hit['net']:+.2f} 亿",
+                        "pct": f"{pct:+.2f}%" if isinstance(pct, (int, float)) else "",
+                        "net_raw": hit["net"],
+                    }
+
+                inflow = [_flow_row(n, h) for n, h in rows_mf if h["net"] > 0][:5]
+                outflow = [_flow_row(n, h) for n, h in reversed(rows_mf) if h["net"] < 0][:5]
+                if inflow or outflow:
+                    extra = payload.setdefault("extra", {})
+                    extra["flows"] = {
+                        "主力净流入（同花顺）": inflow,
+                        "主力净流出（同花顺）": outflow,
+                    }
+                    extra["flows_source"] = "ths"
+            else:
+                payload["errors"].append("ths flow: 同花顺凭证板块主力净额不可用，资金面块不出")
         except Exception as exc:  # noqa: BLE001
-            payload["errors"].append(f"eastmoney flow: {exc}")
-            inflow, outflow = [], []
-        if inflow:
-            payload.setdefault("extra", {})["flows"] = {
-                "主力净流入（东财）": inflow,
-                "主力净流出（东财）": outflow,
-            }
+            payload["errors"].append(f"ths flow: {exc}")
 
     _attach_board_flow(payload, date)
 

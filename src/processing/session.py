@@ -50,51 +50,31 @@ def _snapshot(day: str, store: Path) -> bool:
         return False
 
 
-def _asked(day: str, timeout: float) -> Optional[str]:
-    """问一次东财：池子答的是哪一天。``None`` 表示没问出结果。"""
-    params = urllib.parse.urlencode(
-        {
-            "ut": EM_UT,
-            "dpt": "wz.ztzt",
-            "Pageindex": "0",
-            "pagesize": "1",
-            "sort": "fbt:asc",
-            "date": _compact(day),
-        }
-    )
-    request = urllib.request.Request(
-        f"{POOL_URL}?{params}", headers=EM_HEADERS
-    )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        raw = response.read()
-        if response.headers.get("Content-Encoding") == "gzip":
-            import gzip
+def _calendar_probe(day: str, timeout: float) -> Optional[bool]:
+    """问同花顺交易日历：那天开不开市。``None`` 表示没问出结果。"""
+    from . import ths_finance
 
-            raw = gzip.decompress(raw)
-    data = json.loads(raw.decode("utf-8", "replace")).get("data") or {}
-    if not isinstance(data, dict):
-        return None
-    return str(data.get("qdate") or "").strip() or None
+    return ths_finance.is_trading_day(day, timeout=timeout)
 
 
 def opened(day: str, store: Optional[Path] = None, timeout: float = 8.0) -> Optional[bool]:
     """那天开市了吗。True 开市 / False 休市 / None 判不出来。
 
-    ``None`` 只在两种情况下出现：快照缺席且东财没答上来（网络、限流、改版）。
-    调用方按「判不出来」处理，不要把它当成休市——那是两件事。
+    2026-12-27 A2：改用同花顺交易日历（Financial API，失败读本地交易日缓存），
+    不再读东财涨停池报价日期；东财不参与交易日判断。
     """
     if not _compact(day):
         return None
     if _snapshot(day, store or DEFAULT_STORE):
         return True
     try:
-        answered = _asked(day, timeout)
+        answered = _calendar_probe(day, timeout)
     except Exception as exc:  # noqa: BLE001 - 问不到就不下结论
-        logger.info("session probe %s failed (%s)", day, exc)
+        logger.info("session calendar probe %s failed (%s)", day, exc)
         return None
-    if not answered:
+    if answered is None:
         return None
-    if answered == _compact(day):
+    if answered:
         return True
-    logger.info("session probe %s: pool answered %s", day, answered)
+    logger.info("session calendar probe %s: not a trading day", day)
     return False

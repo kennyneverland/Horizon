@@ -221,6 +221,9 @@ def _fetch_closes(code: str) -> Tuple[list, str]:
     closes, reason = _fetch_closes_tencent(code)
     if closes:
         return closes, "ok"
+    ths, _ths_reason = _fetch_closes_ths(code)
+    if ths:
+        return ths, "ok"
     em, em_reason = _fetch_closes_em(code)
     if em:
         logger.warning("kline(%s) fell back to EM (hfq), not qfq", code)
@@ -317,6 +320,12 @@ def _fetch_bars(code: str) -> Tuple[list, list, str]:
     dates, closes, reason = _bars_tencent(code)
     if closes:
         return dates, closes, "ok"
+    # 2026-12-27 C1：腾讯之后、东财之前插入同花顺前复权三层
+    # （Financial API → 公开 d.10jqka → 凭证 thsdk）。
+    for _fn in (_bars_ths_finance, _bars_ths_public, _bars_ths_sdk):
+        dates, closes, _r = _fn(code)
+        if closes:
+            return dates, closes, "ok"
     dates, closes, em_reason = _bars_em(code)
     if closes:
         return dates, closes, "ok"
@@ -417,3 +426,85 @@ def stage_with_retry(code: str) -> Tuple[Optional[Dict[str, Any]], str]:
         time.sleep(delay)
         hit, reason = stage(code)
     return hit, reason
+
+
+# ===== 2026-12-27 C1：同花顺前复权日线三层（Financial API → 公开 d.10jqka → 凭证 thsdk） =====
+
+def _ms_day(ms: Any) -> str:
+    try:
+        from datetime import datetime, timedelta, timezone
+        return datetime.fromtimestamp(int(ms) / 1000, timezone(timedelta(hours=8))).strftime("%Y%m%d")
+    except (TypeError, ValueError, OSError):
+        return ""
+
+
+def _bars_ths_finance(code: str) -> Tuple[list, list, str]:
+    """同花顺 Financial-API 前复权日线（C1 第二层）。"""
+    try:
+        from . import ths_finance
+        items = ths_finance.fetch_historical_forward(code, days=260)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("kline(%s) ths_finance failed: %s", code, exc)
+        return [], [], "net_error"
+    pairs = []
+    for it in items:
+        try:
+            c = float(it.get("close_price"))
+        except (TypeError, ValueError):
+            continue
+        d = _ms_day(it.get("date_ms"))
+        if d and c > 0:
+            pairs.append((d, c))
+    pairs.sort()
+    pairs = pairs[-FETCH_BARS:]
+    if not pairs:
+        return [], [], "bad_code"
+    return [d for d, _ in pairs], [c for _, c in pairs], "ok"
+
+
+def _bars_ths_public(code: str) -> Tuple[list, list, str]:
+    """同花顺公开 d.10jqka 前复权日线（C1 第三层）。"""
+    try:
+        from . import ths_stock_metrics as sm
+        pairs = sm.fetch_kline_bars(code)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("kline(%s) ths public failed: %s", code, exc)
+        return [], [], "net_error"
+    if not pairs:
+        return [], [], "bad_code"
+    pairs = pairs[-FETCH_BARS:]
+    return [d for d, _ in pairs], [c for _, c in pairs], "ok"
+
+
+def _bars_ths_sdk(code: str) -> Tuple[list, list, str]:
+    """同花顺凭证 thsdk 前复权日线（C1 第四层）。"""
+    try:
+        import thsdk  # noqa: PLC0415
+        from . import ths_finance
+        rows = thsdk.klines(ths_finance._thscode(code), count=FETCH_BARS, adjust="forward", interval="day")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("kline(%s) thsdk failed: %s", code, exc)
+        return [], [], "net_error"
+    pairs = []
+    for row in rows or []:
+        try:
+            d = row.to_dict() if hasattr(row, "to_dict") else (row if isinstance(row, dict) else {})
+            day = _date_key(d.get("time"))
+            c = float(d.get("close"))
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if len(day) == 8 and c > 0:
+            pairs.append((day, c))
+    pairs.sort()
+    pairs = pairs[-FETCH_BARS:]
+    if not pairs:
+        return [], [], "bad_code"
+    return [d for d, _ in pairs], [c for _, c in pairs], "ok"
+
+
+def _fetch_closes_ths(code: str) -> Tuple[list, str]:
+    for fn in (_bars_ths_finance, _bars_ths_public, _bars_ths_sdk):
+        _dates, closes, _reason = fn(code)
+        if closes:
+            return closes, "ok"
+    return [], "net_error"

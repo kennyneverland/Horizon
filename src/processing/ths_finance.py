@@ -13,10 +13,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
-from datetime import datetime
-from typing import Any, Dict, List
+from datetime import datetime, timedelta
+from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
 API_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-up-pool"
@@ -106,12 +107,12 @@ def fetch_limit_up_pool(date: str) -> List[Dict[str, Any]]:
     return rows
 
 
-def _get_json(url: str, key: str) -> Dict[str, Any]:
+def _get_json(url: str, key: str, timeout: float = TIMEOUT) -> Dict[str, Any]:
     request = urllib.request.Request(
         url,
         headers={"X-api-key": key, "Accept": "application/json", "User-Agent": "Horizon/1.0"},
     )
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         doc = json.loads(response.read().decode("utf-8"))
     if doc.get("code") != 0:
         raise ValueError(f"{url.split('/')[-1].split('?')[0]} code={doc.get('code')} message={doc.get('message')}")
@@ -271,3 +272,241 @@ def kpi_from_pools(zt_rows: List[Dict[str, Any]], break_rows: List[Dict[str, Any
         "lianban": sum(1 for n in boards if n >= 2),
         "max_board": max(boards) if boards else 0,
     }
+
+
+# ===== 2026-12-27 同花顺优先整改 P0：交易日历 / 龙虎榜 / 统计对账 / 标的检索 / 前复权K线 =====
+
+CALENDAR_URL = "https://fuyao.aicubes.cn/api/a-share/calendar/trading-days"
+TICKER_SEARCH_URL = "https://fuyao.aicubes.cn/api/meta/tickers/search"
+DRAGON_TIGER_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/dragon-tiger-list"
+LHB_INSTITUTION_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/dragon-tiger-stock-institution"
+LIMIT_STATS_URL = "https://fuyao.aicubes.cn/api/a-share/special-data/limit-up-statistics"
+HISTORICAL_URL = "https://fuyao.aicubes.cn/api/a-share/prices/historical"
+TRADING_DAYS_CACHE = "data/ths_trading_days.json"
+PUBLIC_POOL_URLS = {
+    "zt": "https://data.10jqka.com.cn/dataapi/limit_up/limit_up_pool",
+    "zb": "https://data.10jqka.com.cn/dataapi/limit_up/open_limit_pool",
+}
+PUBLIC_POOL_FIELDS = (
+    "199112,10,9001,330323,330324,330325,9002,330329,"
+    "133971,133970,1968584,3475914,9003,9004"
+)
+
+
+def _compact(day: str) -> str:
+    return str(day or "").replace("-", "").strip()
+
+
+def _iso(day: str) -> str:
+    d = _compact(day)
+    return f"{d[:4]}-{d[4:6]}-{d[6:]}" if len(d) == 8 else str(day or "")
+
+
+def trading_days(start_date: str, end_date: str, timeout: float = TIMEOUT) -> List[str]:
+    """A 股交易日序列（yyyyMMdd 字符串列表）。"""
+    key = _api_key()
+    query = urllib.parse.urlencode({"start_date": _compact(start_date), "end_date": _compact(end_date)})
+    data = _get_json(f"{CALENDAR_URL}?{query}", key, timeout=timeout)
+    return [str(x.get("date")) for x in data.get("item") or [] if isinstance(x, dict) and x.get("date")]
+
+
+def _load_trading_cache(path: str) -> Dict[str, Any]:
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        return doc if isinstance(doc, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_trading_cache(path: str, days: List[str]) -> None:
+    if not path or not days:
+        return
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        merged = set(str(x) for x in _load_trading_cache(path).get("days") or []) | set(days)
+        doc = {
+            "updated": datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds"),
+            "days": sorted(merged),
+        }
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False)
+    except OSError:
+        pass
+
+
+def is_trading_day(day: str, timeout: float = TIMEOUT, cache_path: str = TRADING_DAYS_CACHE) -> Optional[bool]:
+    """同花顺交易日历判断；接口失败读本地缓存，缓存不覆盖该日返回 None（不猜）。"""
+    target = _compact(day)
+    if len(target) != 8 or not target.isdigit():
+        return None
+    try:
+        anchor = datetime.strptime(target, "%Y%m%d")
+    except ValueError:
+        return None
+    start = (anchor - timedelta(days=20)).strftime("%Y%m%d")
+    try:
+        days = trading_days(start, target, timeout=timeout)
+    except Exception:
+        cache = _load_trading_cache(cache_path)
+        known = set(str(x) for x in cache.get("days") or [])
+        if not known:
+            return None
+        lo, hi = min(known), max(known)
+        if target < lo or target > hi:
+            return None
+        return target in known
+    _save_trading_cache(cache_path, days)
+    return target in set(days)
+
+
+def fetch_limit_up_statistics(date: str, timeout: float = TIMEOUT) -> Dict[str, Any]:
+    """涨停强度与晋级统计（用于 kpi_from_pools 对账，不改主值）。"""
+    key = _api_key()
+    query = urllib.parse.urlencode({"date": _iso(date)})
+    return _get_json(f"{LIMIT_STATS_URL}?{query}", key, timeout=timeout)
+
+
+def reconcile_kpi(kpi: Dict[str, Any], stats: Dict[str, Any]) -> Dict[str, Any]:
+    """kpi_from_pools 与 limit-up-statistics 逐项对账；差异逐项列出。"""
+    out: Dict[str, Any] = {}
+    diffs: List[str] = []
+
+    def cmp(name: str, a: Any, b: Any) -> None:
+        out[name] = {"kpi": a, "statistics": b, "equal": (a == b) if (a is not None and b is not None) else None}
+        if a is not None and b is not None and a != b:
+            diffs.append(name)
+
+    cmp("limit_up", kpi.get("limit_up"), stats.get("limit_up_stock_count"))
+    cmp("zhaban", kpi.get("zhaban"), stats.get("open_stock_count"))
+    seal = stats.get("seal_rate")
+    seal_pct = round(float(seal) * 100, 1) if isinstance(seal, (int, float)) else None
+    cmp("seal_rate_pct", kpi.get("seal_rate_pct"), seal_pct)
+    exact = stats.get("exact_boards") or []
+    lianban = (
+        sum(int(x.get("stock_count") or 0) for x in exact if isinstance(x, dict) and int(x.get("board_num") or 0) >= 2)
+        if exact else None
+    )
+    max_board = max((int(x.get("board_num") or 0) for x in exact if isinstance(x, dict)), default=None) if exact else None
+    cmp("lianban", kpi.get("lianban"), lianban)
+    cmp("max_board", kpi.get("max_board"), max_board)
+    out["diff_fields"] = diffs
+    out["consistent"] = not diffs
+    out["source"] = "ths limit-up-statistics"
+    return out
+
+
+def fetch_ticker_search(query: str, asset_type: str = "a-share", limit: int = 10, timeout: float = TIMEOUT) -> List[Dict[str, Any]]:
+    key = _api_key()
+    params = {"q": query, "limit": str(limit)}
+    if asset_type:
+        params["asset_type"] = asset_type
+    data = _get_json(f"{TICKER_SEARCH_URL}?{urllib.parse.urlencode(params)}", key, timeout=timeout)
+    return [x for x in data.get("item") or [] if isinstance(x, dict)]
+
+
+def fetch_dragon_tiger(date: str, board_type: str = "all", timeout: float = TIMEOUT) -> Dict[str, Any]:
+    key = _api_key()
+    query = urllib.parse.urlencode({"board_type": board_type, "date": _iso(date)})
+    return _get_json(f"{DRAGON_TIGER_URL}?{query}", key, timeout=timeout)
+
+
+def fetch_lhb_institution(code: str, date: str, range_days: Optional[int] = None, timeout: float = TIMEOUT) -> List[Dict[str, Any]]:
+    key = _api_key()
+    params = {"thscode": _thscode(code), "date": _iso(date)}
+    if range_days in (1, 3):
+        params["range_days"] = str(range_days)
+    data = _get_json(f"{LHB_INSTITUTION_URL}?{urllib.parse.urlencode(params)}", key, timeout=timeout)
+    return [x for x in data.get("item") or [] if isinstance(x, dict)]
+
+
+def fetch_historical_forward(code: str, days: int = 260, timeout: float = TIMEOUT) -> List[Dict[str, Any]]:
+    """单只日线前复权（毫秒 start/end），按日期升序。"""
+    key = _api_key()
+    now_ms = int(datetime.now(ZoneInfo("Asia/Shanghai")).timestamp() * 1000)
+    start = now_ms - int(days) * 86400 * 1000
+    query = urllib.parse.urlencode({
+        "thscode": _thscode(code), "interval": "1d", "start": start, "end": now_ms, "adjust": "forward",
+    })
+    data = _get_json(f"{HISTORICAL_URL}?{query}", key, timeout=timeout)
+    items = [x for x in data.get("item") or [] if isinstance(x, dict)]
+    items.sort(key=lambda x: int(x.get("date_ms") or 0))
+    return items
+
+
+def _norm_fbt(raw: Any) -> Optional[int]:
+    """HH:MM / HHMMSS / 秒级或毫秒级时间戳 → HHMMSS 整数。"""
+    if raw is None or raw == "":
+        return None
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        val = int(raw)
+        if val > 10_000_000_000:
+            val //= 1000
+        if val > 1_000_000_000:
+            try:
+                return int(datetime.fromtimestamp(val, ZoneInfo("Asia/Shanghai")).strftime("%H%M%S"))
+            except (OSError, ValueError):
+                return None
+        return val if val >= 10000 else val * 100
+    s = str(raw).strip()
+    if not s:
+        return None
+    if s.isdigit():
+        return _norm_fbt(int(s))
+    parts = s.split(":")
+    try:
+        h, m = int(parts[0]), int(parts[1])
+        sec = int(parts[2]) if len(parts) > 2 else 0
+    except (ValueError, IndexError):
+        return None
+    return h * 10000 + m * 100 + sec
+
+
+def _public_board(row: Dict[str, Any]) -> Optional[int]:
+    text = str(row.get("high_days") or row.get("continue_day_text") or "")
+    if "首板" in text:
+        return 1
+    m = re.search(r"(\d+)板", text)
+    if m:
+        return int(m.group(1))
+    cnt = row.get("continue_day_cnt")
+    return int(cnt) if isinstance(cnt, int) else None
+
+
+def fetch_public_pool(kind: str, date: str, timeout: float = TIMEOUT) -> List[Dict[str, Any]]:
+    """同花顺公开 dataapi 涨停/炸板池（免凭证），返回短字段行 c/n/fbt/lbc。"""
+    url = PUBLIC_POOL_URLS[kind]
+    rows: List[Dict[str, Any]] = []
+    page = 1
+    while page <= MAX_PAGES:
+        query = urllib.parse.urlencode({
+            "page": page, "limit": PAGE_SIZE, "field": PUBLIC_POOL_FIELDS,
+            "filter": "HS,GEM2STAR", "order_field": "330324", "order_type": "0", "date": _compact(date),
+        })
+        req = urllib.request.Request(
+            f"{url}?{query}",
+            headers={"User-Agent": "Mozilla/5.0 (compatible; Horizon/1.0)", "Referer": "https://data.10jqka.com.cn/"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            doc = json.loads(resp.read().decode("utf-8", "replace"))
+        if doc.get("status_code") != 0:
+            raise ValueError(f"{kind} pool status_code={doc.get('status_code')}")
+        data = doc.get("data") or {}
+        info = data.get("info") or []
+        total = int((data.get("page") or {}).get("total") or 0)
+        rows.extend(x for x in info if isinstance(x, dict))
+        if not info or len(rows) >= total:
+            break
+        page += 1
+    out: List[Dict[str, Any]] = []
+    for r in rows:
+        code = str(r.get("code") or "").split(".")[0].strip()
+        if not code:
+            continue
+        out.append({
+            "c": code,
+            "n": str(r.get("name") or "").strip(),
+            "fbt": _norm_fbt(r.get("first_limit_up_time") or r.get("first_seal_time") or r.get("first_limit_time")),
+            "lbc": _public_board(r) if kind == "zt" else None,
+        })
+    return out

@@ -39,7 +39,6 @@ THS_URL = (
     "?stock_type=a&type=day&list_type=normal"
 )
 EM_URL = "https://emappdata.eastmoney.com/stockrank/getAllCurrentList"
-EM_QUOTE_URL = "https://push2.eastmoney.com/api/qt/ulist.np/get"
 
 # 连板网每源取前 50，这里跟着它，否则「上榜」的含义会和它不一样。
 PER_SOURCE = 50
@@ -136,20 +135,46 @@ def fetch_em() -> Dict[str, Dict[str, Any]]:
 
 
 def em_quotes(em: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-    """补东财榜里那些不在同花顺榜上的票：名称与当日涨跌幅。"""
+    """补东财榜里那些不在同花顺榜上的票：名称与当日涨跌幅。
+
+    2026-12-27 B3：不再调用东财 ulist。涨跌幅走同花顺 Financial API 快照
+    （prices/snapshot），失败退同花顺公开接口 realhead（fetch_quote_pct）；
+    快照不带中文名，名称用同花顺标的检索（meta/tickers/search）按代码精确匹配。
+    """
     codes = [c for c in em if em[c]["rank"] <= PER_SOURCE]
     if not codes:
         return {}
-    secids = ",".join(
-        ("0." if em[c]["market"] == "SZ" else "1.") + c for c in codes
-    )
-    raw = _get(f"{EM_QUOTE_URL}?secids={secids}&fields=f12,f14,f3&fltt=2")
-    doc = json.loads(raw.decode("utf-8", "replace"))
     out: Dict[str, Dict[str, Any]] = {}
-    for row in ((doc.get("data") or {}).get("diff") or []):
-        code = str(row.get("f12") or "")
-        if code:
-            out[code] = {"name": str(row.get("f14") or ""), "pct": _pct(row.get("f3"))}
+    try:
+        from src.processing import ths_finance as _tf
+    except Exception:  # noqa: BLE001
+        _tf = None
+    snaps: Dict[str, Dict[str, Any]] = {}
+    if _tf is not None:
+        try:
+            snaps = _tf.fetch_snapshot(codes) or {}
+        except Exception:  # noqa: BLE001 - 快照失败退公开接口
+            snaps = {}
+    for code in codes:
+        item = snaps.get(code) or {}
+        name = str(item.get("name") or "").strip()
+        pct = _pct(item.get("price_change_ratio_pct"))
+        if not pct:
+            try:
+                from src.processing import ths_stock_metrics as _sm
+                pct = _pct(_sm.fetch_quote_pct(code))
+            except Exception:  # noqa: BLE001
+                pass
+        if not name and _tf is not None:
+            try:
+                for hit in _tf.fetch_ticker_search(code, limit=5):
+                    if str(hit.get("ticker") or "") == code:
+                        name = str(hit.get("name") or "").strip()
+                        break
+            except Exception:  # noqa: BLE001
+                pass
+        if name or pct:
+            out[code] = {"name": name, "pct": pct}
     return out
 
 
@@ -296,7 +321,7 @@ def collect(day: str = "", path: Path = HISTORY_PATH, top: int = TOP_N,
         try:
             quotes = em_quotes(em)
         except Exception as exc:  # noqa: BLE001 - 名称取不到就用代码顶上
-            errors.append(f"eastmoney quotes: {type(exc).__name__}: {exc}")
+            errors.append(f"quotes: {type(exc).__name__}: {exc}")
 
     rows = merge(ths, em, quotes)[:top]
     history = [r for r in load_history(path) if str(r.get("date")) != day]

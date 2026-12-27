@@ -150,23 +150,25 @@ def test_board_flow_model_and_lines(monkeypatch):
     assert "  板块当日净额：+5.00亿" in lines
 
 
-def test_attach_board_flow_falls_back_to_eastmoney(monkeypatch):
+def test_attach_board_flow_falls_back_to_ths_not_eastmoney(monkeypatch):
+    # 2026-12-27 B2：东财 board_flow 已移除，连板网失败后直接走同花顺凭证主力净额。
     today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
     monkeypatch.setattr(pm, "fetch_board_flow", lambda: (_ for _ in ()).throw(RuntimeError("lianban down")))
+    monkeypatch.setattr(pm.eastmoney, "board_flow", lambda: (_ for _ in ()).throw(AssertionError("不该调东财")))
     monkeypatch.setattr(
-        pm.eastmoney,
-        "board_flow",
+        pm,
+        "_ths_board_flow",
         lambda: {
-            "source": "eastmoney",
-            "fallback_level": 1,
-            "industry": [{"name": "电子", "net": 1.0, "net_5d": 2.0}],
+            "source": "ths",
+            "status": "closed",
+            "industry": [{"name": "电子", "net": 1.0, "net_5d": None}],
             "concept": [],
-            "missing_fields": ["tail_delta", "limit_up", "turnover"],
+            "missing_fields": ["net_3d", "net_5d", "net_10d"],
         },
     )
     payload = {"extra": {}, "errors": []}
     pm._attach_board_flow(payload, today)
-    assert payload["extra"]["board_flow"]["source"] == "eastmoney"
+    assert payload["extra"]["board_flow"]["source"] == "ths"
     assert payload["extra"]["board_flow"]["status"] in {"closed", "intraday"}
     assert any("lianban board_flow" in x for x in payload["errors"])
 

@@ -31,19 +31,19 @@ def test_snapshot_hit_is_open_and_never_probes(tmp_path, monkeypatch):
         calls.append(day)
         raise AssertionError("snapshot hit must not reach the pool endpoint")
 
-    monkeypatch.setattr(session, "_asked", probe)
+    monkeypatch.setattr(session, "_calendar_probe", probe)
     assert session.opened("2026-11-28", store=tmp_path) is True
     assert calls == []
 
 
-def test_pool_answering_the_same_day_is_open(tmp_path, monkeypatch):
-    monkeypatch.setattr(session, "_asked", lambda day, timeout: "20261128")
+def test_calendar_answering_open_is_true(tmp_path, monkeypatch):
+    monkeypatch.setattr(session, "_calendar_probe", lambda day, timeout: True)
     assert session.opened("2026-11-28", store=tmp_path) is True
 
 
-def test_pool_answering_an_earlier_day_is_closed(tmp_path, monkeypatch):
+def test_calendar_answering_closed_is_false(tmp_path, monkeypatch):
     """涨停池回最近交易日 = 那天没开市，这是工作日休市唯一能认出来的路。"""
-    monkeypatch.setattr(session, "_asked", lambda day, timeout: "20261127")
+    monkeypatch.setattr(session, "_calendar_probe", lambda day, timeout: False)
     assert session.opened("2026-11-28", store=tmp_path) is False
 
 
@@ -53,12 +53,12 @@ def test_probe_failure_is_unknown_not_closed(tmp_path, monkeypatch):
     def boom(day, timeout):
         raise RuntimeError("429 too many requests")
 
-    monkeypatch.setattr(session, "_asked", boom)
+    monkeypatch.setattr(session, "_calendar_probe", boom)
     assert session.opened("2026-11-28", store=tmp_path) is None
 
 
 def test_empty_qdate_is_unknown(tmp_path, monkeypatch):
-    monkeypatch.setattr(session, "_asked", lambda day, timeout: None)
+    monkeypatch.setattr(session, "_calendar_probe", lambda day, timeout: None)
     assert session.opened("2026-11-28", store=tmp_path) is None
 
 
@@ -66,7 +66,7 @@ def test_blank_day_is_unknown_without_a_request(tmp_path, monkeypatch):
     def probe(day, timeout):  # pragma: no cover
         raise AssertionError("a blank date must not trigger a request")
 
-    monkeypatch.setattr(session, "_asked", probe)
+    monkeypatch.setattr(session, "_calendar_probe", probe)
     assert session.opened("  ", store=tmp_path) is None
 
 
