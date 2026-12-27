@@ -237,3 +237,20 @@
 - **2026-12-27 19:30 工作流微调**：按提醒把 `--budget` 默认 900→660 秒，低于 job 15 分钟超时；`theme-pool-60d.yml` 改为每趟结束先提交已落盘部分，并保留 `if: always()` 的最终提交步骤，避免后续趟被超时杀掉时丢进度。今日缓存中 1039 只仍为旧腾讯来源（`stale`，占 19.3%），口径已抽样一致；下个交易日核查这 1039 只是否换回同花顺，若仍为腾讯来源再查跳过逻辑与刷新日期。
 - **2026-12-27 19:45 边缘带模型判定审计整改**：按审计把 `resonance_shadow.py` 从 `Record the market history` 拆成独立 step `Record resonance shadow`，只在该 step 注入 `DASHSCOPE_API_KEY`；脚本落盘新增 `model_called`/`model_error`（逐条也记 `model_called`），缺 Key 打印 WARNING，不再把假维持混入样本。CI 用 `--date 2026-12-25` 重跑成功：`model_called=true`，7 条均由模型返回，云办公判「升级」，其余 6 条「维持」；12-25 覆盖提交 `eee52e5d`，可作为 10 日观察首日。
 - **2026-12-27 资金承载覆盖率自动化与 12-28 截止**：`compute_gate_metrics.py` 支持 `--date`，覆盖率按当日早报实际渲染的题材×个股 carrier 行计算（分母 = 当日 morning_history 对中 gate_shadow 判 carrier 的行；分子 = 当日早报文本标注出现次数）；`scan_files` 含 hits=0 文件。早报 workflow 在 `Run Horizon` 后固定跑 `Compute gate metrics`，只写 `data/gate_metrics/<date>.json`，失败只告警不挡出报，`data/gate_metrics` 纳入 archives 提交。12-27 自检 `--date 2026-12-25`：`carrier_rows_total=43`、`labeled_rows=0`、`scan_files=2`，链路通。**12-28 早报后验收**：`labeled_rows > 0`，覆盖率按 carrier 行；不到 100% 先查画像缺失（enricher「画像缺 N 只」），属数据覆盖问题不算版式缺陷；核对后回写 PROGRESS §18 与专项文档。
+
+## 十四、12-27 复核：12-26 六项完成情况、遗留与 12-28 待验收
+
+| # | 事项 | 状态 | 证据（提交/落盘） | 待验收 / 缺口 |
+|---|---|---|---|---|
+| 1 | CI 失败通知 | 已完成 | `8c4fbd42`；`scripts/notify_ci_failure.py`；`ci.yml` 增加 `notify-failure` job，任一检查 job 失败时推送 Server酱、不阻断主流程 | 未有真实失败触发的通知到达记录；无独立 pytest；workflow 契约未覆盖 notify job |
+| 2 | `backfill.py` + `verify_watchlist.py` 接 workflow | 已完成接入 | `bbc82e1f`；`post-market.yml` 增加 `Backfill and verify watchlist` 步骤；`data/backfill/2026-12-24.json` 首份 742 行/106 只，D+1 有值 143/742 | 步骤 12-27 才合入，首个自动运行日为 12-28 晚报；需核 `data/backfill/2026-12-28.json` 入库与 `verify_watchlist` 输出；无独立 pytest |
+| 3 | 「资金承载」标注上版式 + 覆盖率 | 版式已完成；覆盖率待 12-28 | `93e2913a`（`summarizer._stock_lines` 加「（主营无对应，属资金承载）」，只展示不改排序）；`5d065469` 覆盖率按日自动计算；12-25 自检 `carrier_rows_total=43`、`labeled_rows=0`、`scan_files=2` | 12-28 早报后核 `data/gate_metrics/2026-12-28.json`：`labeled_rows > 0`、按 carrier 行计算；不到 100% 先查画像缺失（enricher「画像缺 N 只」）；核对后回写 `PROGRESS §18` 与专项文档。旧 `0/2801` 保留为全池历史基线 |
+| 4 | 三态判据定线 | 已完成定线，未启用 | `8f29b89a`；`data/gate_metrics/three_state_lines.json`；12 个交易日样本，`last_5d_mean_pct` new 22.02%、none 62.54%、adverse 15.44%，`enabled=false` | `data/theme_verify` 当前 0 份；12-28 早报首份入库，12-28～01-04 攒 5 日，01-05 复核，01-13 目标启用；**口径疑点**：`rolling[-1]` 为 21.38/65.76/12.86，`last_5d_mean_pct` 是最后 5 个滚动窗口均值再平均，两者不一致，建议 01-05 前确认口径（均落在区间内） |
+| 5 | `theme_pool` 成员 60 日线缓存 | 已全量覆盖；1039 只旧来源待换 | `1beff59d`、`1bba8b44`、`2c14ae3e`、`e674d423`、`d69fc236`、`37711919`；`covered=5388/5388`、`missing=0`、`short=20`、`ths_financial=4349`、`tencent_qfq=1039`、`429=0`；002689 补抓后 `stock_concepts=5383`、`pair_count=19,166` | 12-28 盘后核 `tencent_qfq` 1039→0；`is_laggard_broken` 仍未开工；20 只 short 不参与；5 只无概念标签（002936/300984/301088/605166/688129）保留在池与缓存、不参与依赖概念标签的统计 |
+| 6 | 共振边缘带观察落盘 | 已真实运行；10 日观察第 1 日 | `61c7ceba`、审计整改 `cf38edba`、12-25 重跑 `eee52e5d`；`data/resonance_shadow/2026-12-25.json` `model_called=true`，7 条，云办公「升级」、其余 6 条「维持」；独立 step 注入 `DASHSCOPE_API_KEY` | 12-28 晚报首个自动运行日，核 `model_called=true` 与逐日落盘；攒满 10 个交易日再定是否转拦截，当前不转 |
+| 7 | `tradability` 12-24 补记 | 已完成 | `10be0bb6`；`docs/AUDIT_2026-12-26_news_content_1221_1224.md`、`PROGRESS` 7312：12-21～24 中国股市 459 条缺 88 条=19.2%，6 条入报仍缺失 | 未收敛，继续观察；不用 `tradability_strict` 替代 |
+| 8 | 三项复验 | 已完成 | `docs/REVIEW_2026-12-26.md`：v3 不转正（27/468=5.8%）、四项参数不改（5 日延续 0/11）、蓄势/补涨不调选择逻辑；`focus_themes` 落盘 schema 只有 `{theme, role, stocks}`，无 `reason` 字段，主团队「有 reason 字段」表述与仓库事实不符 | 文档旧表述以本次更正为准；不切代码、不调参 |
+
+**遗留风险/待补**：① `notify_ci_failure.py`、`backfill.py`、`verify_watchlist.py`、`three_state_lines.py` 暂无独立 pytest；② workflow 契约目前只锁 `Compute gate metrics`，未锁 `Backfill and verify watchlist`、`Record resonance shadow` 两步；③ `is_laggard_broken` 仍未开工；④ `data/resonance_shadow` 仅 12-25 一份，仍需后续 9 个交易日样本。
+
+**12-28 待验收/待办汇总**：早报核 `data/theme_verify/2026-12-28.json` 入库、资金承载覆盖率并回写、新闻筛选优化 1+2 首验、关联个股主力净额命中；晚报核 `Backfill and verify watchlist` 首次自动产出与提交、`Record resonance shadow` 自动运行 `model_called=true`、`data/stock_flow/2026-12-28.json` 仍为 `source=ths`、蓄势补位 `from_high`；盘后核 60 日线缓存 1039 只旧腾讯来源是否换回同花顺。
