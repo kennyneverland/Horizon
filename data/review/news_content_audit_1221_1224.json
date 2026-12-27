@@ -1,0 +1,2319 @@
+{
+  "window": [
+    "2026-12-21",
+    "2026-12-24"
+  ],
+  "total": 95,
+  "items": [
+    {
+      "date": "2026-12-21",
+      "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:049adfcc6de8102e",
+      "profile": "ai-hardware",
+      "score": 8.0,
+      "title": "Senate approves AI chip export control bills amid Nvidia scandal, sends to House",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "赛微微电(688325)",
+            "拓荆科技(688072)",
+            "中科蓝讯(688332)",
+            "力芯微(688601)（近 10 日走弱）",
+            "创达新材(920012)（10 日数据不足）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:newsletter.semianalysis.com_feed:698a2d06035ca79f",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "China’s West Texas: Inside Inner Mongolia’s 34GW Datacenter Market",
+      "themes": [
+        {
+          "name": "数据中心",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "众业达(002441)",
+            "长荣股份(300195)",
+            "日海智能(002313)",
+            "安诺其(300067)（近 10 日走弱）",
+            "朗科科技(300042)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "算力概念",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "美格智能(002881)",
+            "厦门信达(000701)",
+            "长信科技(300088)（近 10 日走弱）",
+            "怡 亚 通(002183)（近 10 日走弱）",
+            "农尚环境(300536)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "电力",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "芯能科技(603105)",
+            "宝新能源(000690)",
+            "淮河能源(600575)",
+            "能辉科技(301046)（近 10 日走弱）",
+            "梅雁吉祥(600868)（前一日已涨停）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:www.digitimes.com_rss_daily.xml:573ed232207a806e",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "LG Innotek commits KRW2.27 trillion to FC-BGA capacity in South Korea and Vietnam",
+      "themes": [
+        {
+          "name": "液冷服务器",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "中富电路(300814)（近 10 日走弱）",
+            "浪潮信息(000977)（近 10 日走弱）",
+            "中石科技(300684)（近 10 日走弱）",
+            "紫光股份(000938)（近 10 日走弱）",
+            "利欧股份(002131)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "半导体",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "沪硅产业(688126)",
+            "芯源微(688037)",
+            "晶合集成(688249)（近 10 日走弱）",
+            "颀中科技(688352)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:hub.slarker.me_cls_telegraph:618036a1cb6a64e3",
+      "profile": "china-market",
+      "score": 7.0,
+      "title": "烽火通信旗下长江计算中标中国移动新一代人工智能超节点设备集采项目 中标金额超31亿元",
+      "themes": [
+        {
+          "name": "通信",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "东方通信(600776)",
+            "长江通信(600345)（近 10 日走弱）",
+            "坤恒顺维(688283)（近 10 日走弱）",
+            "联特科技(301205)（近 10 日走弱）",
+            "宇顺电子(002289)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "液冷服务器",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "中富电路(300814)（近 10 日走弱）",
+            "浪潮信息(000977)（近 10 日走弱）",
+            "中石科技(300684)（近 10 日走弱）",
+            "紫光股份(000938)（近 10 日走弱）",
+            "拓维信息(002261)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:rsshub.ktachibana.party_cls_telegraph:580fdf1223e3ee88",
+      "profile": "china-market",
+      "score": 7.0,
+      "title": "人形机器人概念再度拉升 浙江荣泰、华新精科双双涨停",
+      "themes": [
+        {
+          "name": "机器人",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "景业智能(688290)",
+            "申昊科技(300853)",
+            "雷赛智能(002979)",
+            "江苏北人(688218)",
+            "博实股份(002698)"
+          ]
+        },
+        {
+          "name": "特斯拉概念",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "英力股份(300956)",
+            "翔丰华(300890)",
+            "超颖电子(603175)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:the-decoder.com_feed_:e05d9a91befa1beb",
+      "profile": "ai-app",
+      "score": 7.0,
+      "title": "Meta turns your Muse AI chats into personalized Instagram and Facebook ads",
+      "themes": [],
+      "verdict": "噪声",
+      "reason": "海外产品功能，低信息量"
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:65e4dc24e95919cb",
+      "profile": "finance-news",
+      "score": 7.0,
+      "title": "Iran-backed Houthis strike Jeddah gas company, Saudi-led coalition says",
+      "themes": [],
+      "verdict": "噪声",
+      "reason": "海外地缘事件，A股传导弱"
+    },
+    {
+      "date": "2026-12-21",
+      "id": "google_news:article:243d02c58164584a",
+      "profile": "china-market",
+      "score": 7.0,
+      "title": "China's Kaifa Technology to Spend 1.85 Billion Yuan on Advanced Packaging Expansion, Targeting 10,000 Wafers/Month for 2.5D - BigGo Finance",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "盛合晶微(688820)（近 10 日走弱）",
+            "中微公司(688012)（近 10 日走弱）",
+            "汇成股份(688403)（近 10 日走弱）",
+            "华海诚科(688535)（近 10 日走弱）",
+            "华岭股份(920139)（10 日数据不足）"
+          ]
+        }
+      ],
+      "verdict": "可留",
+      "reason": "与 ai-hardware 跨板块同题重复"
+    },
+    {
+      "date": "2026-12-21",
+      "id": "google_news:article:243d02c58164584a",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "China's Kaifa Technology to Spend 1.85 Billion Yuan on Advanced Packaging Expansion, Targeting 10,000 Wafers/Month for 2.5D - BigGo Finance",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "摩尔线程(688795)",
+            "屹唐股份(688729)",
+            "汇成股份(688403)（近 10 日走弱）",
+            "华海诚科(688535)（近 10 日走弱）",
+            "凯德石英(920179)（10 日数据不足）"
+          ]
+        }
+      ],
+      "verdict": "可留",
+      "reason": "与 ai-hardware 跨板块同题重复"
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:feeds.bloomberg.com_markets_news.rss:7e2ba07873bb2927",
+      "profile": "finance-news",
+      "score": 6.0,
+      "title": "Japan Chip-Gear Stocks Fall on Concern Over US Export Controls",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "盛合晶微(688820)（近 10 日走弱）",
+            "拓荆科技(688072)",
+            "中微公司(688012)（近 10 日走弱）",
+            "创达新材(920012)（10 日数据不足）",
+            "华岭股份(920139)（10 日数据不足）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:hub.slarker.me_cls_telegraph:8757849d68db505d",
+      "profile": "china-market",
+      "score": 6.0,
+      "title": "我国成功发射卫星互联网低轨32组卫星",
+      "themes": [
+        {
+          "name": "卫星互联网",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "铖昌科技(001270)",
+            "国博电子(688375)（近 10 日走弱）",
+            "新劲刚(300629)（近 10 日走弱）",
+            "中国卫星(600118)（近 10 日走弱）",
+            "久之洋(300516)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "商业航天",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "东华测试(300354)（近 10 日走弱）",
+            "风华高科(000636)（近 10 日走弱）",
+            "鹏鼎控股(002938)（近 10 日走弱）",
+            "光启技术(002625)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "航天装备",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "理工导航(688282)",
+            "中国卫通(601698)（近 10 日走弱）",
+            "新余国科(300722)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:the-decoder.com_feed_:3e0030c705cf23e8",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "Nervous lenders are reportedly closing the door on five-year loans for OpenAI",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:6e51137994a9a4a7",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "Anthropic to block Claude from being used to pretrain new AI models",
+      "themes": [
+        {
+          "name": "AI语料",
+          "direction": "negative",
+          "reason": "",
+          "members": []
+        },
+        {
+          "name": "算力概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "中际旭创(300308)",
+            "中天精装(002989)（近 10 日走弱）",
+            "太辰光(300570)（近 10 日走弱）",
+            "中电鑫龙(002298)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:a64bef1dd93bb2d9",
+      "profile": "finance-news",
+      "score": 6.0,
+      "title": "New Berkshire buys push its Delta stake above 10%",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:hub.slarker.me_yicai_news:9171c39fe8304cdb",
+      "profile": "china-market",
+      "score": 6.0,
+      "title": "盘前必读丨证监会召开专家企业家座谈会；韩文秀最新发声",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "neutral",
+          "reason": "",
+          "members": []
+        },
+        {
+          "name": "汽车",
+          "direction": "negative",
+          "reason": "",
+          "members": []
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "google_news:article:0a44b5d600df86d3",
+      "profile": "finance-news",
+      "score": 6.0,
+      "title": "高盛上调2027年AI项目融资预期逾八成至5450亿美元 并提示融资成本走高 - 财联社",
+      "themes": [
+        {
+          "name": "算力概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "美格智能(002881)",
+            "厦门信达(000701)",
+            "新易盛(300502)",
+            "长信科技(300088)（近 10 日走弱）",
+            "怡 亚 通(002183)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "数据中心",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "众业达(002441)",
+            "长荣股份(300195)",
+            "日海智能(002313)",
+            "安诺其(300067)（近 10 日走弱）",
+            "朗科科技(300042)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "芯片概念",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "奥普光电(002338)（近 10 日走弱）",
+            "高新发展(000628)（近 10 日走弱）",
+            "上海新阳(300236)（近 10 日走弱）",
+            "沪电股份(002463)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "google_news:article:1270dbf69ad01d87",
+      "profile": "china-market",
+      "score": 6.0,
+      "title": "今夜利好！300308，最高40亿元回购，启动！ - 东方财富",
+      "themes": [
+        {
+          "name": "光通信模块",
+          "direction": "neutral",
+          "reason": "",
+          "members": []
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-21",
+      "id": "rss:hub.slarker.me_yicai_news:36da9fb0f405270a",
+      "profile": "china-market",
+      "score": 5.7,
+      "title": "1元红线压顶、2只ST股锁定面值退市，年末保壳与撬板同步上演",
+      "themes": [],
+      "verdict": "噪声",
+      "reason": "ST/保壳类低价值"
+    },
+    {
+      "date": "2026-12-21",
+      "id": "google_news:article:d4a50e3c2c6ef419",
+      "profile": "china-market",
+      "score": 5.7,
+      "title": "广田集团：股价已连续13个交易日低于1元，控股股东拟增持1.33亿元—2.66亿元公司股份 - 搜狐网",
+      "themes": [],
+      "verdict": "噪声",
+      "reason": "1元退市风险类低价值"
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:www.digitimes.com_rss_daily.xml:32b087c4700bbe07",
+      "profile": "ai-hardware",
+      "score": 8.0,
+      "title": "US expands EDA export controls, clouding SMIC's backside power plans",
+      "themes": [
+        {
+          "name": "EDA概念",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "概伦电子(688206)",
+            "广立微(301095)（近 10 日走弱）",
+            "华大九天(301269)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "半导体设备",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "盛美上海(688082)",
+            "晶升股份(688478)",
+            "联动科技(301369)",
+            "金海通(603061)",
+            "拓荆科技(688072)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:433ffa37d0ad171c",
+      "profile": "tech-news",
+      "score": 8.0,
+      "title": "Nvidia scandal propels Congress to crack down on chip exports",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:5f5526c4538b67f9",
+      "profile": "ai-hardware",
+      "score": 8.0,
+      "title": "House passes AI export control bills, sending them to Trump amid Nvidia scandal fallout",
+      "themes": [
+        {
+          "name": "半导体设备",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "盛美上海(688082)",
+            "晶升股份(688478)",
+            "联动科技(301369)",
+            "金海通(603061)",
+            "拓荆科技(688072)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "英伟达概念",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "超图软件(300036)",
+            "胜宏科技(300476)",
+            "中电港(001287)（近 10 日走弱）",
+            "浪潮信息(000977)（近 10 日走弱）",
+            "紫光股份(000938)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "芯片概念",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "奥普光电(002338)",
+            "高新发展(000628)（近 10 日走弱）",
+            "禾盛新材(002290)",
+            "上海新阳(300236)",
+            "朗科科技(300042)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:hub.slarker.me_caixin_latest:609a23aacfc5af9d",
+      "profile": "china-market",
+      "score": 7.3,
+      "title": "信达生物为何大手笔收购浦合医药？",
+      "themes": [
+        {
+          "name": "创新药",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "三维天地(301159)",
+            "开能健康(300272)",
+            "凯莱英(002821)",
+            "华邦健康(002004)",
+            "智飞生物(300122)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:newsletter.semianalysis.com_feed:698a2d06035ca79f",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "China’s West Texas: Inside Inner Mongolia’s 34GW Datacenter Market",
+      "themes": [
+        {
+          "name": "数据中心",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "日海智能(002313)",
+            "长荣股份(300195)",
+            "众业达(002441)",
+            "朗科科技(300042)（近 10 日走弱）",
+            "安诺其(300067)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "电力设备",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "德方纳米(300769)",
+            "滨海能源(000695)",
+            "湖南裕能(301358)",
+            "天能重工(300569)",
+            "上能电气(300827)"
+          ]
+        },
+        {
+          "name": "液冷服务器",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "三联锻造(001282)",
+            "依米康(300249)",
+            "中石科技(300684)（近 10 日走弱）",
+            "中富电路(300814)（近 10 日走弱）",
+            "利欧股份(002131)（前一日已涨停）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:www.semiconductor-digest.com_feed_:7b3f088a37f4b488",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "Infineon and Resonac Expand Partnership for 200mm SiC Manufacturing",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "盛合晶微(688820)（近 10 日走弱）",
+            "赛微微电(688325)",
+            "中微公司(688012)（近 10 日走弱）",
+            "华海诚科(688535)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:feeds.bloomberg.com_technology_news.rss:eb0c568e3352c363",
+      "profile": "tech-news",
+      "score": 7.0,
+      "title": "Roblox Sued by FTC Over Claims Parents Misled About Safety",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:feeds.bloomberg.com_technology_news.rss:d77ef13907916797",
+      "profile": "tech-news",
+      "score": 7.0,
+      "title": "Sony Scuttles Takeover of Lens-Maker Tamron in Volatile Market",
+      "themes": [],
+      "verdict": "可留",
+      "reason": "海外科技并购"
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:f87097643bfea8d3",
+      "profile": "ai-app",
+      "score": 7.0,
+      "title": "Instinct is the first AI agent given access to Amazon listings",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:feeds.marketwatch.com_marketwatch_topstories_:e51c5861c036de0e",
+      "profile": "finance-news",
+      "score": 7.0,
+      "title": "Washington moves to curb foreign access to AI chips. What it means for Nvidia and the U.S.-China trade truce.",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "盛合晶微(688820)（近 10 日走弱）",
+            "创达新材(920012)",
+            "华岭股份(920139)",
+            "力芯微(688601)",
+            "中微公司(688012)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "英伟达概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "大普微(301666)",
+            "超图软件(300036)",
+            "中电港(001287)（近 10 日走弱）",
+            "浪潮信息(000977)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "AI芯片",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "瑞芯微(603893)",
+            "禾盛新材(002290)",
+            "利尔达(920249)",
+            "海光信息(688041)（近 10 日走弱）",
+            "TCL科技(000100)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:technode.com_feed_:a350df4795cd6698",
+      "profile": "tech-news",
+      "score": 7.0,
+      "title": "BYD’s Denza Z electric supercar to launch in China this month after setting Nürburgring record",
+      "themes": [
+        {
+          "name": "电机",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "方正电机(002196)",
+            "安乃达(603350)",
+            "华瑞股份(300626)"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:technode.com_feed_:1c03f915719eb1e0",
+      "profile": "ai-app",
+      "score": 7.0,
+      "title": "DeepSeek sweeps top three spots on OpenRouter as latest Flash model hits 110 trillion tokens in first week",
+      "themes": [
+        {
+          "name": "DeepSeek概念",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "众业达(002441)",
+            "星源材质(300568)",
+            "紫光股份(000938)（近 10 日走弱）",
+            "拓维信息(002261)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "google_news:article:30a01c472f36fa36",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "GlobalWafers sells out 2027 silicon wafer capacity, raises prices - Crypto Briefing",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "沪硅产业(688126)",
+            "中科蓝讯(688332)",
+            "创达新材(920012)",
+            "华虹宏力(688347)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "google_news:article:a4a6044e6ab6ddd3",
+      "profile": "china-market",
+      "score": 7.0,
+      "title": "US House votes to tighten AI chip exports to China amid Nvidia scandal - Al Jazeera",
+      "themes": [
+        {
+          "name": "半导体设备",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "屹唐股份(688729)",
+            "芯源微(688037)",
+            "华海清科(688120)（近 10 日走弱）",
+            "华峰测控(688200)（近 10 日走弱）",
+            "超纯应材(301717)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "芯片概念",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "奥普光电(002338)",
+            "高新发展(000628)（近 10 日走弱）",
+            "铖昌科技(001270)",
+            "上海新阳(300236)"
+          ]
+        },
+        {
+          "name": "AI芯片",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "瑞芯微(603893)",
+            "晶晨股份(688099)",
+            "利尔达(920249)",
+            "海光信息(688041)（近 10 日走弱）",
+            "TCL科技(000100)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "google_news:article:3dac70c273e782fc",
+      "profile": "tech-news",
+      "score": 7.0,
+      "title": "Progressive to acquire Fetch Pet Insurance for $1.2bn cash - The Fintech Times",
+      "themes": [],
+      "verdict": "噪声",
+      "reason": "海外并购，A股传导弱"
+    },
+    {
+      "date": "2026-12-22",
+      "id": "insightintochina:touyan_51207:5e6d4ee11c2c19bb",
+      "profile": "china-market",
+      "score": 7.0,
+      "title": "Dongwu Securities: Joincare Pharma Licenses RAY1225 to AbbVie for $150M Upfront",
+      "themes": [
+        {
+          "name": "减肥药",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "蓝晓科技(300487)",
+            "凯莱英(002821)",
+            "海正药业(600267)",
+            "智飞生物(300122)（近 10 日走弱）",
+            "恒瑞医药(600276)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "google_news:article:b96946f9122f486e",
+      "profile": "china-market",
+      "score": 6.7,
+      "title": "China's Hengli wins 32 Maersk ship orders worth an estimated 9 trillion won - Chosunbiz",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:rsshub.ktachibana.party_yicai_news:fe130aac911fe9f2",
+      "profile": "china-market",
+      "score": 6.5,
+      "title": "盘前必读丨美股四连阳，Anthropic入指首日重挫；佰维存储被科创50ETF华夏举牌",
+      "themes": [
+        {
+          "name": "AI智能体",
+          "direction": "negative",
+          "reason": "",
+          "members": []
+        },
+        {
+          "name": "半导体设备",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "屹唐股份(688729)",
+            "京仪装备(688652)",
+            "先锋精科(688605)",
+            "中科飞测(688361)",
+            "三佳科技(600520)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "google_news:article:c588e9428825d05d",
+      "profile": "china-market",
+      "score": 6.3,
+      "title": "China’s top legislature to review a draft AI law at its 28–31 December session - CASRAI",
+      "themes": [
+        {
+          "name": "AIGC概念",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "焦点科技(002315)",
+            "三人行(605168)",
+            "垒知集团(002398)（近 10 日走弱）",
+            "利欧股份(002131)（前一日已涨停）"
+          ]
+        },
+        {
+          "name": "云计算",
+          "direction": "neutral",
+          "reason": "",
+          "members": []
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:simonwillison.net_atom_everything_:77021dadb6f519a8",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "Quoting Artificial Analysis",
+      "themes": [
+        {
+          "name": "网络安全",
+          "direction": "neutral",
+          "reason": "",
+          "members": []
+        },
+        {
+          "name": "AI智能体",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "广和通(300638)",
+            "焦点科技(002315)",
+            "锐明技术(002970)",
+            "天佑德酒(002646)"
+          ]
+        }
+      ],
+      "verdict": "噪声",
+      "reason": "标题无主体、信息量不足"
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:c0909527a2995020",
+      "profile": "finance-news",
+      "score": 6.0,
+      "title": "Capital One to buy Cars.com for about $993 million",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:the-decoder.com_feed_:bfbdb22146bb37a9",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "Anthropic launches Claude Opus 5.6 and Sonnet 5.6 with improved computer use and spatial reasoning",
+      "themes": [
+        {
+          "name": "AI智能体",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "天娱数科(002354)",
+            "会畅科技(300578)",
+            "美年健康(002044)",
+            "岩山科技(002195)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "计算机",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "慧翰股份(301600)",
+            "凌志软件(688588)",
+            "上海钢联(300226)",
+            "联迪信息(920790)",
+            "城地香江(603887)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:the-decoder.com_feed_:3fac73291041c858",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "New York requires AI developers to disclose what data they train their models on",
+      "themes": [
+        {
+          "name": "AIGC概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "思美传媒(002712)",
+            "引力传媒(603598)",
+            "汉仪股份(301270)",
+            "三人行(605168)",
+            "垒知集团(002398)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:e8006f5ce20b1e69",
+      "profile": "finance-news",
+      "score": 6.0,
+      "title": "10-year Treasury yield retakes 5%. Here’s why it’s rising before the holidays",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "google_news:article:11915bf96ea65bec",
+      "profile": "finance-news",
+      "score": 6.0,
+      "title": "DuPont to buy Nelipak from Kohlberg for $1.63 billion - Reuters",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "neutral",
+          "reason": "",
+          "members": []
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "insightintochina:touyan_51217:7aebc13b03ec4cad",
+      "profile": "china-market",
+      "score": 6.0,
+      "title": "Broker: Foxconn Stake in IAT Auto Strengthens Robot Contract Manufacturing Thesis",
+      "themes": [
+        {
+          "name": "机器人",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "雷赛智能(002979)",
+            "申昊科技(300853)",
+            "江苏北人(688218)",
+            "信捷电气(603416)",
+            "博实股份(002698)"
+          ]
+        }
+      ],
+      "verdict": "可留",
+      "reason": "券商转述"
+    },
+    {
+      "date": "2026-12-22",
+      "id": "insightintochina:touyan_51208:ad6399c8a2a1c9a1",
+      "profile": "china-market",
+      "score": 6.0,
+      "title": "Broker: Jingce Electronic Wins RMB158M Advanced Logic Equipment Order, Sees 2027 Order Growth",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "摩尔线程(688795)",
+            "凯德石英(920179)",
+            "华岭股份(920139)",
+            "晶合集成(688249)",
+            "颀中科技(688352)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "可留",
+      "reason": "券商转述"
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:www.scmp.com_rss_92_feed:f394f384eac87f44",
+      "profile": "china-market",
+      "score": 5.7,
+      "title": "China vows all-out support for stocks amid calls to refine ‘national team’ interventions",
+      "themes": [
+        {
+          "name": "LED",
+          "direction": "neutral",
+          "reason": "",
+          "members": []
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "google_news:article:9b4761f7d91920be",
+      "profile": "tech-news",
+      "score": 7.0,
+      "title": "Volvo sells plants in Belgium and China to Geely - WardsAuto",
+      "themes": [
+        {
+          "name": "汽车",
+          "direction": "neutral",
+          "reason": "",
+          "members": []
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-22",
+      "id": "rss:www.leiphone.com_feed:ad581d4adb9b667f",
+      "profile": "tech-news",
+      "score": 6.5,
+      "title": "对话智己技术高管团：下一轮智驾竞争，为什么会落到底盘上？",
+      "themes": [
+        {
+          "name": "激光雷达",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "炬光科技(688167)",
+            "中海达(300177)",
+            "英唐智控(300131)"
+          ]
+        },
+        {
+          "name": "英伟达概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "铂科新材(300811)",
+            "豪恩汽电(301488)",
+            "景旺电子(603228)（近 10 日走弱）",
+            "诚迈科技(300598)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "华为汽车",
+          "direction": "negative",
+          "reason": "",
+          "members": []
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:www.semiconductor-digest.com_feed_:f4faeba74b62c792",
+      "profile": "ai-hardware",
+      "score": 8.0,
+      "title": "SIA Releases Statement on Congressional Passage of Semiconductor Export Control Legislation",
+      "themes": [
+        {
+          "name": "半导体设备",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "联动科技(301369)（近 10 日走弱）",
+            "盛美上海(688082)（近 10 日走弱）",
+            "金海通(603061)（近 10 日走弱）",
+            "强一股份(688809)（近 10 日走弱）",
+            "拓荆科技(688072)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "AI芯片",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "晶晨股份(688099)（近 10 日走弱）",
+            "思特威(688213)（近 10 日走弱）",
+            "寒武纪(688256)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "算力概念",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "全志科技(300458)",
+            "厦门信达(000701)（近 10 日走弱）",
+            "浪潮信息(000977)（近 10 日走弱）",
+            "怡 亚 通(002183)（近 10 日走弱）",
+            "农尚环境(300536)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:technode.com_feed_:383e3f17c1c53a1b",
+      "profile": "ai-app",
+      "score": 8.0,
+      "title": "China Mobile places $3.9 billion order for 52,000 AI chips, all from Huawei’s Ascend ecosystem",
+      "themes": [
+        {
+          "name": "AI芯片",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "禾盛新材(002290)（近 10 日走弱）",
+            "恒烁股份(688416)（近 10 日走弱）",
+            "海光信息(688041)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "华为海思",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "泰晶科技(603738)（近 10 日走弱）",
+            "好上好(001298)（近 10 日走弱）",
+            "通富微电(002156)（近 10 日走弱）",
+            "长电科技(600584)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "数据中心",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "长荣股份(300195)",
+            "众业达(002441)",
+            "恒铭达(002947)（近 10 日走弱）",
+            "朗科科技(300042)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "telegram:zaihuapd:45944",
+      "profile": "tech-news",
+      "score": 8.0,
+      "title": "SpaceX 星舰第 16 次试飞回收整箭，轨道发射系统首次全回收",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:newsletter.semianalysis.com_feed:698a2d06035ca79f",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "China’s West Texas: Inside Inner Mongolia’s 34GW Datacenter Market",
+      "themes": [
+        {
+          "name": "内蒙古",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "天和磁材(603072)",
+            "欧晶科技(001269)",
+            "山金国际(000975)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:www.digitimes.com_rss_daily.xml:565189847b19bd4b",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "Intel'd Lip-Bu Tan reveals US$2.2B AI GPU commitment",
+      "themes": [
+        {
+          "name": "AI芯片",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "禾盛新材(002290)（近 10 日走弱）",
+            "利尔达(920249)（近 10 日走弱）",
+            "恒烁股份(688416)（近 10 日走弱）",
+            "海光信息(688041)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "算力概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "长信科技(300088)（近 10 日走弱）",
+            "厦门信达(000701)（近 10 日走弱）",
+            "浪潮信息(000977)（近 10 日走弱）",
+            "怡 亚 通(002183)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "数据中心",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "长荣股份(300195)",
+            "众业达(002441)",
+            "日海智能(002313)",
+            "恒铭达(002947)（近 10 日走弱）",
+            "朗科科技(300042)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:www.semiconductor-digest.com_feed_:2357c817f8af15ec",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "Amkor Opens Advanced Semiconductor Test Facility in South Korea",
+      "themes": [
+        {
+          "name": "集成电路封测",
+          "direction": "negative",
+          "reason": "",
+          "members": []
+        },
+        {
+          "name": "先进封装",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "长信科技(300088)（近 10 日走弱）",
+            "中微公司(688012)（近 10 日走弱）",
+            "通富微电(002156)（近 10 日走弱）",
+            "长电科技(600584)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:feeds.bloomberg.com_technology_news.rss:2437e52ea04c0791",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "Biggest US Grid PJM’s Power Auction Falls Short of Target",
+      "themes": [
+        {
+          "name": "电力设备",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "滨海能源(000695)",
+            "德方纳米(300769)",
+            "湖南裕能(301358)",
+            "天能重工(300569)",
+            "上能电气(300827)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "电网设备",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "万控智造(603070)",
+            "富邦新材(600768)",
+            "聚星科技(920111)（近 10 日走弱）",
+            "智洋创新(688191)（近 10 日走弱）",
+            "广信科技(920037)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:hub.slarker.me_caixin_latest:a4a0121ae842e2e8",
+      "profile": "china-market",
+      "score": 7.0,
+      "title": "财经早知道｜国家发改委：鼓励民营企业参与国家重大项目建设",
+      "themes": [
+        {
+          "name": "机器人",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "申昊科技(300853)",
+            "景业智能(688290)",
+            "江苏北人(688218)",
+            "信捷电气(603416)",
+            "博实股份(002698)"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:technode.com_feed_:31d4f1462fdb2d26",
+      "profile": "tech-news",
+      "score": 7.0,
+      "title": "Xpeng opens L4 robotaxi service to the public in Guangzhou",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:technode.com_feed_:2bdd7267b3a47910",
+      "profile": "ai-app",
+      "score": 7.0,
+      "title": "Moonshot AI launches Kimi K3.2 Flash with support for Huawei and Alibaba chips",
+      "themes": [
+        {
+          "name": "多模态AI",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "声迅股份(003004)",
+            "云从科技(688327)（近 10 日走弱）",
+            "君逸数码(301172)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "Kimi概念",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "米奥会展(300795)（近 10 日走弱）",
+            "博瑞传播(600880)（近 10 日走弱）",
+            "值得买(300785)（近 10 日走弱）",
+            "金山办公(688111)（近 10 日走弱）",
+            "易点天下(301171)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "telegram:zaihuapd:45938",
+      "profile": "tech-news",
+      "score": 7.0,
+      "title": "美国国会通过《死亡押注法案》法案，禁止预测市场押注死亡和战争行动",
+      "themes": [],
+      "verdict": "噪声",
+      "reason": "海外非A股事件"
+    },
+    {
+      "date": "2026-12-23",
+      "id": "google_news:article:ad528339a9ca715a",
+      "profile": "tech-news",
+      "score": 7.0,
+      "title": "瞄准智能驾驶测试新需求，中国汽研斥资17.08亿元扩建试验场 - 搜狐网",
+      "themes": [
+        {
+          "name": "汽车",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "模塑科技(000700)",
+            "金固股份(002488)",
+            "海安集团(001233)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "insightintochina:touyan_51297:ff12479dd4b3dfc7",
+      "profile": "china-market",
+      "score": 7.0,
+      "title": "Broker Highlights Ascend Ecosystem Progress; Flags Supply Chain Beneficiaries",
+      "themes": [
+        {
+          "name": "DeepSeek概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "深桑达Ａ(000032)",
+            "星源材质(300568)（近 10 日走弱）",
+            "紫光股份(000938)（近 10 日走弱）",
+            "梦网科技(002123)（近 10 日走弱）",
+            "拓维信息(002261)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "insightintochina:touyan_51293:7ea2addc0f28c50f",
+      "profile": "china-market",
+      "score": 7.0,
+      "title": "Huatai: MiniMax Signs Four Domestic EDA Leaders, Extending AI from Software to Chip Design",
+      "themes": [
+        {
+          "name": "EDA概念",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "概伦电子(688206)",
+            "华大九天(301269)（近 10 日走弱）",
+            "广立微(301095)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:www.scmp.com_rss_92_feed:61bf4ad70bdb74e8",
+      "profile": "china-market",
+      "score": 6.7,
+      "title": "New World’s HK$24.9 billion debt rescue wins key backing – but shareholders face a dilemma",
+      "themes": [],
+      "verdict": "可留",
+      "reason": "港股地产，相关性有限"
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:www.scmp.com_rss_92_feed:0323ff5d137c59f7",
+      "profile": "china-market",
+      "score": 6.7,
+      "title": "China to allow drug companies to set own launch prices for novel therapies",
+      "themes": [
+        {
+          "name": "创新药",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "华邦健康(002004)",
+            "三维天地(301159)",
+            "开能健康(300272)（近 10 日走弱）",
+            "凯莱英(002821)（近 10 日走弱）",
+            "智飞生物(300122)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:hub.slarker.me_caixin_latest:700464b9081347ba",
+      "profile": "china-market",
+      "score": 6.3,
+      "title": "《电力法》30年来首次大修 推动建设新型电力系统",
+      "themes": [
+        {
+          "name": "虚拟电厂",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "泽宇智能(301179)",
+            "金冠股份(300510)",
+            "淮河能源(600575)",
+            "韶能股份(000601)（近 10 日走弱）",
+            "恒华科技(300365)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "电网概念",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "中恒电气(002364)",
+            "顺钠股份(000533)",
+            "恒华科技(300365)（近 10 日走弱）",
+            "摩登大道(002656)（近 10 日走弱）",
+            "东土科技(300353)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "电力",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "芯能科技(603105)",
+            "梅雁吉祥(600868)",
+            "嘉泽新能(601619)（近 10 日走弱）",
+            "绿发电力(000537)（近 10 日走弱）",
+            "京能电力(600578)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:feeds.bloomberg.com_markets_news.rss:5f7b4cad8a07f8a8",
+      "profile": "finance-news",
+      "score": 6.0,
+      "title": "Woodside Ships First LNG From $12.5 Billion Scarborough Project",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:techcrunch.com_category_artificial-intelligence_feed_:ca32373da7229da2",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "Friend’s AI pendant now does errands — for a whopping $999 a month",
+      "themes": [],
+      "verdict": "噪声",
+      "reason": "海外低价值产品"
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:techcrunch.com_category_artificial-intelligence_feed_:be0c1689826e1e29",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "Indian nonprofit asks competition regulator to block Muse on WhatsApp unless rival AI assistants are allowed",
+      "themes": [],
+      "verdict": "噪声",
+      "reason": "海外监管，A股传导弱"
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:c91e0e81c1fb6613",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "Google admits AI search is making ‘far fewer people’ visit websites",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:13fb734f8ab4c29d",
+      "profile": "finance-news",
+      "score": 6.0,
+      "title": "This Nvidia ETF is up about 40% in the quarter. Think twice before you hop in",
+      "themes": [
+        {
+          "name": "英伟达概念",
+          "direction": "negative",
+          "reason": "",
+          "members": []
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:hub.slarker.me_caixin_latest:995cce3bd2c34aa2",
+      "profile": "china-market",
+      "score": 6.0,
+      "title": "中国电信AI大模型公司完成第二轮增资引入能源、船舶等产业资本",
+      "themes": [
+        {
+          "name": "算力租赁",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "海南华铁(603300)",
+            "奥飞数据(300738)（近 10 日走弱）",
+            "中科曙光(603019)（近 10 日走弱）",
+            "共达电声(002655)（近 10 日走弱）",
+            "大位科技(600589)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "智算中心（AIDC）",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "顺络电子(002138)（近 10 日走弱）",
+            "中电鑫龙(002298)（近 10 日走弱）",
+            "广合科技(001389)（近 10 日走弱）",
+            "信维通信(300136)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "AIGC概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "焦点科技(002315)",
+            "垒知集团(002398)（近 10 日走弱）",
+            "三人行(605168)（近 10 日走弱）",
+            "利欧股份(002131)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:hub.slarker.me_cls_telegraph:d164331a1e9c612d",
+      "profile": "china-market",
+      "score": 5.7,
+      "title": "两部门：有序扩大服务业数字领域开放",
+      "themes": [
+        {
+          "name": "数字经济",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "海能达(002583)",
+            "吉大正元(003029)",
+            "数字认证(300579)",
+            "四方精创(300468)（近 10 日走弱）",
+            "国脉科技(002093)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:hub.slarker.me_cls_telegraph:343f8891fbe20d93",
+      "profile": "china-market",
+      "score": 5.7,
+      "title": "两部门：推进医疗健康数智化建设 发展智能疏导、虚拟陪伴等心理健康服务",
+      "themes": [
+        {
+          "name": "数据安全",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "吉大正元(003029)",
+            "数字认证(300579)",
+            "普元信息(688118)（近 10 日走弱）",
+            "星环科技(688031)（近 10 日走弱）",
+            "垒知集团(002398)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-23",
+      "id": "rss:hub.slarker.me_caixin_latest:866c362ff3bfff7c",
+      "profile": "china-market",
+      "score": 5.7,
+      "title": "CAR-T疗法迎医保支付和价格立项新规 有何影响？",
+      "themes": [
+        {
+          "name": "医疗服务",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "兰卫医学(301060)",
+            "和元生物(688238)",
+            "华康洁净(301235)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "rss:newsletter.semianalysis.com_feed:ff2b33b4c3239e4b",
+      "profile": "ai-hardware",
+      "score": 8.0,
+      "title": "Congress Is Sleepwalking Into War With China",
+      "themes": [
+        {
+          "name": "算力租赁",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "海南华铁(603300)（近 10 日走弱）",
+            "奥飞数据(300738)（近 10 日走弱）",
+            "中科曙光(603019)（近 10 日走弱）",
+            "共达电声(002655)（近 10 日走弱）",
+            "朗科科技(300042)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "AI芯片",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "晶晨股份(688099)（近 10 日走弱）",
+            "利尔达(920249)（近 10 日走弱）",
+            "思特威(688213)（近 10 日走弱）",
+            "寒武纪(688256)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "噪声",
+      "reason": "评论观点，非事实新闻"
+    },
+    {
+      "date": "2026-12-24",
+      "id": "rss:feeds.bloomberg.com_markets_news.rss:39dd10b96881a825",
+      "profile": "finance-news",
+      "score": 8.0,
+      "title": "US and China Agree to Extend Trade Truce",
+      "themes": [
+        {
+          "name": "稀土永磁",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "正海磁材(300224)",
+            "金力永磁(300748)",
+            "中科三环(000970)",
+            "北方稀土(600111)",
+            "中国稀土(000831)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "AI芯片",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "摩尔线程(688795)",
+            "瑞芯微(603893)",
+            "安路科技(688107)（近 10 日走弱）",
+            "铂科新材(300811)（近 10 日走弱）",
+            "TCL科技(000100)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "rss:www.scmp.com_rss_92_feed:1ed0a1300983f925",
+      "profile": "china-market",
+      "score": 8.0,
+      "title": "Beijing encourages private firms to spearhead major tech breakthrough projects",
+      "themes": [
+        {
+          "name": "半导体",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "中微公司(688012)（近 10 日走弱）",
+            "拓荆科技(688072)（近 10 日走弱）",
+            "华海诚科(688535)（近 10 日走弱）",
+            "创达新材(920012)（10 日数据不足）",
+            "华岭股份(920139)（10 日数据不足）"
+          ]
+        },
+        {
+          "name": "可控核聚变",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "瑞奇智造(920781)",
+            "楚江新材(002171)（近 10 日走弱）",
+            "宏微科技(688711)（近 10 日走弱）",
+            "洁美科技(002859)（近 10 日走弱）",
+            "远 望 谷(002161)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "rss:technode.com_feed_:51bf0829fde93a54",
+      "profile": "tech-news",
+      "score": 8.0,
+      "title": "DJI captures 73% of global handheld smart camera market, IDC says",
+      "themes": [
+        {
+          "name": "传感器",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "久之洋(300516)（近 10 日走弱）",
+            "晶方科技(603005)（近 10 日走弱）",
+            "共达电声(002655)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "电机",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "华阳智能(301502)",
+            "三协电机(920100)",
+            "科力尔(002892)",
+            "晨光电机(920011)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "telegram:zaihuapd:45958",
+      "profile": "tech-news",
+      "score": 8.0,
+      "title": "汽车强制性国标要求转向灯、挡位等关键功能保留实体操纵件，2027 年 7 月 1 日起实施",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:0956f498d8296fee",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "Trump leaves open whether he’ll sign AI chip export control bill",
+      "themes": [
+        {
+          "name": "AI芯片",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "利尔达(920249)（近 10 日走弱）",
+            "恒烁股份(688416)（近 10 日走弱）",
+            "禾盛新材(002290)（近 10 日走弱）",
+            "海光信息(688041)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "半导体设备",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "屹唐股份(688729)（近 10 日走弱）",
+            "联动科技(301369)（近 10 日走弱）",
+            "拓荆科技(688072)（近 10 日走弱）",
+            "盛美上海(688082)（近 10 日走弱）",
+            "金海通(603061)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "数据中心",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "长荣股份(300195)",
+            "众业达(002441)",
+            "日海智能(002313)（近 10 日走弱）",
+            "朗科科技(300042)（近 10 日走弱）",
+            "恒铭达(002947)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "rss:asia.nikkei.com_rss_feed_nar:d317244adf9e3f68",
+      "profile": "finance-news",
+      "score": 7.0,
+      "title": "Japan Tobacco, Altria sweeten Imperial bid to $38bn in final offer",
+      "themes": [],
+      "verdict": "噪声",
+      "reason": "海外并购，A股传导弱"
+    },
+    {
+      "date": "2026-12-24",
+      "id": "telegram:zaihuapd:45961",
+      "profile": "ai-app",
+      "score": 7.0,
+      "title": "CNNIC 报告显示我国生成式 AI 用户达 7.11 亿人，普及率 50.6%",
+      "themes": [
+        {
+          "name": "AIGC概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "焦点科技(002315)",
+            "垒知集团(002398)（近 10 日走弱）",
+            "利欧股份(002131)（近 10 日走弱）",
+            "三人行(605168)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "google_news:article:2baf2f3ccceddf1d",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "2027 AI Server Shipment Growth Forecast Cut to 28-29% Amid Tighter U.S. Export Controls and Component Supply Imbalances - TechPowerUp",
+      "themes": [
+        {
+          "name": "高带宽内存",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "北方华创(002371)（近 10 日走弱）",
+            "香农芯创(300475)（近 10 日走弱）",
+            "兴森科技(002436)（近 10 日走弱）",
+            "华海诚科(688535)（近 10 日走弱）",
+            "精智达(688627)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "MLCC",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "裕兴股份(300305)（近 10 日走弱）",
+            "洁美科技(002859)（近 10 日走弱）",
+            "风华高科(000636)（近 10 日走弱）",
+            "三环集团(300408)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "印制电路板",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "依顿电子(603328)（近 10 日走弱）",
+            "方正科技(600601)（近 10 日走弱）",
+            "中英科技(300936)（近 10 日走弱）",
+            "生益电子(688183)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "google_news:article:06bace1b4470fa4b",
+      "profile": "ai-hardware",
+      "score": 7.0,
+      "title": "Kinsus adds NT$14.65 billion in capex, targets 25% ABF substrate capacity expansion in 2027 - digitimes",
+      "themes": [
+        {
+          "name": "先进封装",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "长信科技(300088)",
+            "中微公司(688012)（近 10 日走弱）",
+            "长电科技(600584)（近 10 日走弱）",
+            "通富微电(002156)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "AI芯片",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "恒烁股份(688416)（近 10 日走弱）",
+            "禾盛新材(002290)（近 10 日走弱）",
+            "海光信息(688041)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "印制电路板",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "依顿电子(603328)（近 10 日走弱）",
+            "澳弘电子(605058)（近 10 日走弱）",
+            "中英科技(300936)（近 10 日走弱）",
+            "生益电子(688183)（近 10 日走弱）",
+            "逸豪新材(301176)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "google_news:article:66f2ebb7565efbe0",
+      "profile": "finance-news",
+      "score": 7.0,
+      "title": "US economy grows 4.3% in Q3 2026, fastest pace in two years as consumer spending, investment pick up - The Economic Times",
+      "themes": [
+        {
+          "name": "黄金",
+          "direction": "negative",
+          "reason": "",
+          "members": []
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "google_news:article:6ff3ec54f9e0317b",
+      "profile": "tech-news",
+      "score": 7.0,
+      "title": "Audi Obtains Permission to Test Level 4 Autonomous Driving at Autobahn Speeds - Yahoo Autos",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "google_news:article:981352ab97c3b791",
+      "profile": "tech-news",
+      "score": 7.0,
+      "title": "MGS plans $150M-plus Irish expansion focused on drug delivery devices - Plastics News",
+      "themes": [],
+      "verdict": "噪声",
+      "reason": "海外医疗制造，A股传导弱"
+    },
+    {
+      "date": "2026-12-24",
+      "id": "insightintochina:touyan_51417:4540efc191a93b8f",
+      "profile": "china-market",
+      "score": 7.0,
+      "title": "Guotai Haitong: Zhiwei Intelligent's RMB 2.87B Private Placement Approved by SZSE, Accelerating Computing Power Leasing Business",
+      "themes": [
+        {
+          "name": "算力租赁",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "海南华铁(603300)（近 10 日走弱）",
+            "奥飞数据(300738)（近 10 日走弱）",
+            "中科曙光(603019)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "数据中心",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "长荣股份(300195)",
+            "众业达(002441)",
+            "日海智能(002313)（近 10 日走弱）",
+            "梦网科技(002123)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "rss:technode.com_feed_:0baf66f1247fb082",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "ByteDance’s Doubao takes control of in-car features in AIVA’s $36,000 electric SUV",
+      "themes": [
+        {
+          "name": "AI智能体",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "广和通(300638)",
+            "天佑德酒(002646)（近 10 日走弱）",
+            "锐明技术(002970)（近 10 日走弱）",
+            "超图软件(300036)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "抖音概念(字节概念)",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "广博股份(002103)（近 10 日走弱）",
+            "依米康(300249)（近 10 日走弱）",
+            "富森美(002818)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "telegram:zaihuapd:45950",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "OpenAI 筹备 ChatGPT Business 数据共享计划，用数据换积分，内容授权永久有效",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "telegram:zaihuapd:45953",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "Anthropic 不再保证 Claude 5.6 的 按指定模式输出 JSON，失败响应仍照样计费",
+      "themes": [],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "telegram:zaihuapd:45957",
+      "profile": "ai-app",
+      "score": 6.0,
+      "title": "北京互联网法院法官称 AI 带货标注“AI 生成”不能免责",
+      "themes": [
+        {
+          "name": "AIGC概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "焦点科技(002315)",
+            "汉仪股份(301270)（近 10 日走弱）",
+            "垒知集团(002398)（近 10 日走弱）",
+            "利欧股份(002131)（近 10 日走弱）",
+            "三人行(605168)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "电商概念",
+          "direction": "negative",
+          "reason": "",
+          "members": []
+        },
+        {
+          "name": "网红经济",
+          "direction": "negative",
+          "reason": "",
+          "members": []
+        }
+      ],
+      "verdict": "可留",
+      "reason": "AI合规议题，传导一般"
+    },
+    {
+      "date": "2026-12-24",
+      "id": "google_news:article:58b49a2f9c59422a",
+      "profile": "china-market",
+      "score": 6.0,
+      "title": "China Proposes New Export Controls on AI, Biomedicine and Photovoltaic Technologies - JD Supra",
+      "themes": [
+        {
+          "name": "光伏设备",
+          "direction": "impact",
+          "reason": "",
+          "members": [
+            "高测股份(688556)",
+            "明冠新材(688560)",
+            "琏升科技(300051)",
+            "上能电气(300827)（近 10 日走弱）",
+            "中来股份(300393)（近 10 日走弱）"
+          ]
+        },
+        {
+          "name": "AIGC概念",
+          "direction": "neutral",
+          "reason": "",
+          "members": [
+            "思美传媒(002712)",
+            "引力传媒(603598)",
+            "华图科技(300492)（近 10 日走弱）",
+            "会畅科技(300578)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    },
+    {
+      "date": "2026-12-24",
+      "id": "rss:www.scmp.com_rss_92_feed:76c5f86e122f7845",
+      "profile": "china-market",
+      "score": 5.7,
+      "title": "Hong Kong, Macau link cross-border data platforms to boost Greater Bay Area lending",
+      "themes": [
+        {
+          "name": "银行",
+          "direction": "positive",
+          "reason": "",
+          "members": [
+            "交通银行(601328)",
+            "建设银行(601939)",
+            "工商银行(601398)（近 10 日走弱）",
+            "中国银行(601988)（近 10 日走弱）"
+          ]
+        }
+      ],
+      "verdict": "保留",
+      "reason": ""
+    }
+  ]
+}
