@@ -371,7 +371,12 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     skip = set()
     if same_day and not args.force:
-        skip = {c for c in target_codes if len(bars.get(c) or []) >= 60}
+        # 当日已刷新过的代码（含不足 60 根的新股）不再重复请求；
+        # 隔日 built_at 变化后全量刷新，前复权口径不会留旧值。
+        skip = {
+            c for c in target_codes
+            if len(bars.get(c) or []) >= 60 or c in refreshed_today
+        }
     pending = [c for c in target_codes if c not in skip]
     fresh = [c for c in pending if c not in attempted_today]
     retry = [c for c in pending if c in attempted_today]
