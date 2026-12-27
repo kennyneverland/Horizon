@@ -7353,3 +7353,22 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 **遗留风险/待补**：① 4 个脚本的离线 pytest 已补（`tests/test_ops_scripts_1227.py`）；② workflow 契约已补锁 `Backfill and verify watchlist`、`Record resonance shadow` 两步；③ `is_laggard_broken` 仍未开工；④ `data/resonance_shadow` 仅 12-25 一份，仍需后续 9 个交易日样本。
 
 **12-28 待验收/待办汇总**：早报核 `data/theme_verify/2026-12-28.json` 入库、资金承载覆盖率并回写、新闻筛选优化 1+2 首验、关联个股主力净额命中；晚报核 `Backfill and verify watchlist` 首次自动产出与提交、`Record resonance shadow` 自动运行 `model_called=true`、`data/stock_flow/2026-12-28.json` 仍为 `source=ths`、蓄势补位 `from_high`；盘后核 60 日线缓存 1039 只旧腾讯来源是否换回同花顺。
+
+
+## 2026-12-27 东财依赖审计 P0 十项整改（提交 `e546e28a`，自 12-28 早报/晚报起生效）
+
+- 依据：《东财依赖审计与同花顺优先整改建议_2026-12-27》v11；口径红线：`main_force_net` 只认凭证 thsdk 板块主力净额，不用公开接口 `gnzjl` 资金净额填充，不同厂商不混算，缺失留空不补 0、失败写 errors。
+- 改动（逐项）：
+  1. A1 早报 09:45 涨停/炸板池（`src/processing/opening.py`）：Financial API 池（日期闸=请求日==当日）→ 同花顺公开 dataapi 池 → 东财 push2ex；落盘 `today["sources"]`、`sealed_source`/`broken_source`。
+  2. A2 交易日判断（`src/processing/session.py`、`src/processing/ths_finance.py`）：改用 `calendar/trading-days`（近 20 天），失败读本地缓存 `data/ths_trading_days.json`（缓存不覆盖、失败返回 None），不再读东财涨停池。
+  3. A3 宽度 KPI（`scripts/post_market.py`）：`ths_kpi` 优先 → `limit-up-statistics` 对账 `ths_kpi_reconcile` → 公开池对账 `ths_kpi_public_reconcile` → 东财 kpi 仅末位兜底（`_breadth_source="eastmoney"`）；差异写 errors。
+  4. A4 龙虎榜（`scripts/post_market.py`、`src/processing/ths_finance.py`）：`dragon-tiger-list`（all，净额降序前 15）+ 逐票 `dragon-tiger-stock-institution` 得 `seat_total`/`seat_org_count`/`seat_org_ratio`（口径=机构专用席位数÷买卖席位总数），`lhb_source="ths_finance"`；不足 10 只回落东财 lhb。
+  5. A5 概念强度（`scripts/post_market.py`）：删除「命中不足半数整块降级东财」；`main_force_net` 只认凭证 thsdk，缺失留空标源并写 errors。
+  6. A6 代码搜索（`scripts/build_theme_pool.py`）：`resolve_codes` 改 `meta/tickers/search`（asset_type=a-share），名称全等+交易所∈SH/SZ/BJ+6 位代码唯一，否则不猜并记 ambiguous。
+  7. B2 board_flow（`scripts/post_market.py`）：连板网→同花顺凭证主力净额（仅当日，3/5/10 日留空），移除东财 board_flow。
+  8. B3 实时行情（`scripts/renqi.py`）：人气榜补价改 `fetch_snapshot`（price_change_ratio_pct）→ `fetch_quote_pct`，名称用 ticker 精确匹配；删除 `EM_QUOTE_URL`。
+  9. C1 K 线（`src/processing/price_stage.py`、`src/processing/ths_stock_metrics.py`）：腾讯后插入同花顺前复权三层：Financial API `prices/historical?adjust=forward` → 公开 d.10jqka K 线 → 凭证 `thsdk.klines(adjust="forward")`，再东财→新浪。
+  10. C3 money_flow（`scripts/post_market.py`）：连板网缺失时改用同花顺凭证板块主力净额 Top5（`ths_stock_metrics.fetch_board_main_force()`，行业优先、空则概念），键「主力净流入（同花顺）/主力净流出（同花顺）」，`extra["flows_source"]="ths"`，失败 errors 写 `ths flow`。
+- 测试：新增 `tests/test_ths_priority_1227.py` 13 条；同步 `tests/test_market_closed.py`（`_asked`→`_calendar_probe`）、`tests/test_board_flow_1216.py`。相关 5 个文件 44 条全过；全量另有 8 条历史遗留失败（与本轮无关，见 `docs/TODO_2026-12-29.md` 第四节）。
+- 异议/偏差：见 `docs/TODO_2026-12-29.md` 第三节（`lianban_extra._EM_ULIST` 报告称未使用但实为外盘报价在用、未删；`_breadth_source` 保留 `ths_finance`；A1 日期闸只能以请求日判定；A4 无既有「席位类型占比」字段，新增 `seat_org_ratio`）。
+- 状态：代码已提交、未线上验收（12-28 早报/晚报首验）；暂缓 B1 与 P2 五项（A7、A8 取消、B4、C2、A9）及 12-28 验收点已记 `docs/TODO_2026-12-29.md`。回看日期：12-29 盘后。
