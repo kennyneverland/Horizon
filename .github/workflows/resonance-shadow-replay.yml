@@ -1,0 +1,45 @@
+name: Resonance Shadow Replay
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "重跑日期 YYYY-MM-DD"
+        required: true
+        default: "2026-12-25"
+
+permissions:
+  contents: write
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Replay resonance shadow
+        env:
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          DATE: ${{ inputs.date }}
+        run: |
+          set -euo pipefail
+          python3 scripts/resonance_shadow.py --date "$DATE"
+      - name: Commit shadow
+        env:
+          DATE: ${{ inputs.date }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q --depth=1 origin main
+          git reset -q --mixed FETCH_HEAD
+          git add "data/resonance_shadow/${DATE}.json"
+          if git diff --cached --quiet; then
+            echo "shadow unchanged"
+            exit 0
+          fi
+          git commit -q -m "chore(resonance): 重跑 ${DATE} 边缘带模型判定"
+          git push -q origin HEAD:main
