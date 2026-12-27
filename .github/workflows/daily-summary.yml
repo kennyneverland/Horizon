@@ -169,6 +169,21 @@ jobs:
         # even though the output goes through tee.
         shell: bash
         run: uv run --no-sync horizon --hours 24 2>&1 | tee run.log
+
+      # 早报渲染完成后计算主营闸门回看指标：只写 data/gate_metrics/<date>.json，
+      # 失败只告警不挡出报；结果随 Commit daily archives 一起提交。
+      - name: Compute gate metrics
+        if: always()
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          DATE="$(TZ=Asia/Shanghai date +%F)"
+          if [ ! -f "docs/_posts/${DATE}-summary-zh.md" ]; then
+            echo "::notice::未找到 ${DATE} 的早报 summary，跳过 gate metrics"
+            exit 0
+          fi
+          python3 scripts/compute_gate_metrics.py --date "$DATE" || echo "::warning::gate_metrics 计算失败，不挡出报"
+
         # The job log is only readable with admin rights on the repository, so a
       # run that dies (timeout included) leaves nothing to review afterwards.
       # The artifact keeps the same output reachable from the Actions API.
@@ -200,7 +215,7 @@ jobs:
           # data/us_movers_hits 是美股异动的召回率账：只写在 runner 上不提交，第二天
           # 就只剩「没有这个目录」，会被误读成「当天没有异动」。2026-12-10 查过一次，
           # 317 只报价里 10 只过 3% 门槛，异动一直有，是这个列表漏了它。
-          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json log/gate_shadow.jsonl data/news_pool data/asia_closed data/us_movers_hits data/morning_history data/morning_card data/morning_overnight data/theme_verify; do
+          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json log/gate_shadow.jsonl data/news_pool data/asia_closed data/us_movers_hits data/morning_history data/morning_card data/morning_overnight data/theme_verify data/gate_metrics; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ]; then

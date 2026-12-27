@@ -49,7 +49,9 @@ CONTRACTS: Dict[str, Dict] = {
         "cron": ["20 2 * * *"],
         "jobs": ["guard", "daily-summary"],
         "gated": {"daily-summary": "guard"},
-        "steps": {},
+        "steps": {
+            "daily-summary": ["Compute gate metrics"],
+        },
     },
     ".github/workflows/mainline-matrix.yml": {
         # 19:40 兜底；主路径是 Worker 在 18:10 调 dispatch。
