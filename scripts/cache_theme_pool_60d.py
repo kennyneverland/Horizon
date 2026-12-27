@@ -15,10 +15,12 @@ import argparse
 import json
 import os
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -30,6 +32,7 @@ CACHE_PATH = ROOT / "data" / "theme_pool" / "members_60d.json"
 KEY_ENV = "HITHINK_FINANCE_API_KEY"
 API_URL = "https://fuyao.aicubes.cn/api/a-share/prices/historical-batch"
 BATCH_SIZE = 10
+MAX_WORKERS = 2
 THS_TIMEOUT = 20.0
 TENCENT_TIMEOUT = 8.0
 MAX_429_CONSECUTIVE = 3
@@ -267,6 +270,67 @@ def _build_doc(
     }
 
 
+def _is_timeout_error(message: str) -> bool:
+    low = message.lower()
+    return "timed out" in low or "timeout" in low or "ssl" in low
+
+
+def _fetch_batch_worker(
+    chunk: List[str],
+    key: str,
+    start_ms: int,
+    end_ms: int,
+    stats: Dict[str, int],
+    lock: threading.Lock,
+    state: Dict[str, Any],
+    stop_event: threading.Event,
+) -> Tuple[List[str], Dict[str, List[list]], str]:
+    """取一个批次；429 退避重试，连续 3 次全局 429 则停。"""
+    retried_timeout = False
+    while True:
+        if stop_event.is_set():
+            return chunk, {}, "stopped"
+        with lock:
+            stats["requests"] += 1
+        try:
+            result = _fetch_ths_batch(chunk, key, start_ms, end_ms)
+            with lock:
+                stats["ths_batches"] += 1
+                state["consecutive_429"] = 0
+            return chunk, result, ""
+        except ThsKeyError as exc:
+            with lock:
+                state["key_error"] = str(exc)
+                stop_event.set()
+            return chunk, {}, "key"
+        except ThsRateLimit:
+            with lock:
+                stats["rate_limited_429"] += 1
+                state["consecutive_429"] += 1
+                n = state["consecutive_429"]
+            print(
+                f"cache_theme_pool_60d: 429 退避 {n}/{MAX_429_CONSECUTIVE}",
+                file=sys.stderr,
+            )
+            if n >= MAX_429_CONSECUTIVE:
+                with lock:
+                    state["stopped_reason"] = "429"
+                stop_event.set()
+                return chunk, {}, "429"
+            time.sleep(1.5)
+            continue
+        except ThsBatchError as exc:
+            message = str(exc)
+            if _is_timeout_error(message) and not retried_timeout:
+                retried_timeout = True
+                print(
+                    f"cache_theme_pool_60d: 同花顺批次超时重试 {chunk[0]}..{chunk[-1]}: {message}",
+                    file=sys.stderr,
+                )
+                continue
+            return chunk, {}, message
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="缓存 theme_pool 成员股 60 日线")
     ap.add_argument("--limit", type=int, default=0, help="只处理前 N 只（调试）；0=全部")
@@ -329,88 +393,84 @@ def main(argv: Optional[List[str]] = None) -> int:
         "rate_limited_429": 0,
     }
     stopped_reason = ""
-    consecutive_429 = 0
     processed: set = set()
     attempted = set(attempted_today)
     refreshed = set(refreshed_today)
     since_write = 0
     denominator = _denominator(all_codes, names)
+    lock = threading.Lock()
+    state: Dict[str, Any] = {"consecutive_429": 0, "stopped_reason": "", "key_error": ""}
+    stop_event = threading.Event()
+    chunks = [order[i : i + BATCH_SIZE] for i in range(0, len(order), BATCH_SIZE)]
 
-    for i in range(0, len(order), BATCH_SIZE):
-        if args.budget and args.budget > 0 and time.monotonic() - start_monotonic > args.budget:
-            stopped_reason = "budget"
-            break
-        chunk = order[i : i + BATCH_SIZE]
-        result: Dict[str, List[list]] = {}
-        batch_error = ""
-        while True:
-            try:
-                stats["requests"] += 1
-                result = _fetch_ths_batch(chunk, key, start_ms, end_ms)
-                stats["ths_batches"] += 1
-                consecutive_429 = 0
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        for idx in range(0, len(chunks), MAX_WORKERS):
+            if args.budget and args.budget > 0 and time.monotonic() - start_monotonic > args.budget:
+                stopped_reason = "budget"
                 break
-            except ThsKeyError as exc:
+            window = chunks[idx : idx + MAX_WORKERS]
+            futures = [
+                executor.submit(
+                    _fetch_batch_worker,
+                    chunk, key, start_ms, end_ms, stats, lock, state, stop_event,
+                )
+                for chunk in window
+            ]
+            results = [future.result() for future in futures]
+            if state.get("key_error"):
                 print(
-                    f"cache_theme_pool_60d: 同花顺 Key 无效（{exc}），本趟停止且不写入缓存",
+                    f"cache_theme_pool_60d: 同花顺 Key 无效（{state['key_error']}），"
+                    "本趟停止且不写入缓存",
                     file=sys.stderr,
                 )
                 return 1
-            except ThsRateLimit:
-                stats["rate_limited_429"] += 1
-                consecutive_429 += 1
-                print(
-                    f"cache_theme_pool_60d: 429 退避 {consecutive_429}/{MAX_429_CONSECUTIVE}",
-                    file=sys.stderr,
-                )
-                if consecutive_429 >= MAX_429_CONSECUTIVE:
-                    stopped_reason = "429"
-                    batch_error = "429"
-                    break
-                time.sleep(1.5)
-                continue
-            except ThsBatchError as exc:
-                batch_error = str(exc)
-                print(
-                    f"cache_theme_pool_60d: 同花顺批次失败 {chunk[0]}..{chunk[-1]}: {exc}",
-                    file=sys.stderr,
-                )
+            if state.get("stopped_reason") == "429":
+                stopped_reason = "429"
                 break
-        if stopped_reason == "429":
-            break
+            if stop_event.is_set():
+                # 另一批触发 429 停止时，本窗口不再落新结果；已落盘的前序批次保留。
+                stopped_reason = state.get("stopped_reason") or "429"
+                break
+            for chunk, result, batch_error in results:
+                got: Dict[str, Tuple[List[list], str]] = {}
+                if not batch_error:
+                    for code in chunk:
+                        if result.get(code):
+                            got[code] = (result[code], "ths_financial")
+                missing_chunk = [c for c in chunk if c not in got]
+                if batch_error and batch_error != "stopped":
+                    print(
+                        f"cache_theme_pool_60d: 同花顺批次失败 {chunk[0]}..{chunk[-1]}: {batch_error}",
+                        file=sys.stderr,
+                    )
+                for code in missing_chunk:
+                    stats["tencent_fallback"] += 1
+                    fallback = _fetch_tencent(code)
+                    if fallback:
+                        got[code] = (fallback, "tencent_qfq")
+                        stats["tencent_ok"] += 1
+                    else:
+                        stats["fallback_failed"] += 1
+                for code in chunk:
+                    attempted.add(code)
+                    processed.add(code)
+                    if code in got:
+                        bars[code], sources[code] = got[code]
+                        refreshed.add(code)
+                since_write += len(chunk)
+                if since_write >= 200:
+                    stats["ths_ok"] = sum(
+                        1 for c in refreshed if sources.get(c) == "ths_financial"
+                    )
+                    _write_cache(
+                        _build_doc(
+                            all_codes, bars, sources, names, attempted, refreshed, today,
+                            denominator, stats, stopped_reason,
+                        )
+                    )
+                    since_write = 0
 
-        got: Dict[str, Tuple[List[list], str]] = {}
-        if not batch_error:
-            for code in chunk:
-                if result.get(code):
-                    got[code] = (result[code], "ths_financial")
-        missing_chunk = [c for c in chunk if c not in got]
-        for code in missing_chunk:
-            stats["tencent_fallback"] += 1
-            fallback = _fetch_tencent(code)
-            if fallback:
-                got[code] = (fallback, "tencent_qfq")
-                stats["tencent_ok"] += 1
-            else:
-                stats["fallback_failed"] += 1
-
-        for code in chunk:
-            attempted.add(code)
-            processed.add(code)
-            if code in got:
-                bars[code], sources[code] = got[code]
-                refreshed.add(code)
-        stats["ths_ok"] = sum(1 for c in refreshed if sources.get(c) == "ths_financial")
-        since_write += len(chunk)
-        if since_write >= 200:
-            _write_cache(
-                _build_doc(
-                    all_codes, bars, sources, names, attempted, refreshed, today,
-                    denominator, stats, stopped_reason,
-                )
-            )
-            since_write = 0
-
+    stats["ths_ok"] = sum(1 for c in refreshed if sources.get(c) == "ths_financial")
     _write_cache(
         _build_doc(
             all_codes, bars, sources, names, attempted, refreshed, today,
