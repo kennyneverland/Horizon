@@ -255,3 +255,49 @@ def test_config_adds_finance_supply_without_touching_thresholds():
     assert groups["tech-news"]["limit"] == 5
     assert groups["ai-hardware"]["limit"] == 5
     assert groups["ai-app"]["limit"] == 5
+
+
+def test_finance_news_adds_foreign_sources_and_foreign_outweighs_domestic():
+    import re
+
+    cfg = json.loads((ROOT / "data" / "config.github.json").read_text(encoding="utf-8"))
+    src = cfg["sources"]
+    cjk = re.compile(r"[\u4e00-\u9fff]")
+    rss_urls = {s.get("url") for s in src["rss"]}
+    for url in (
+        "https://www.cnbc.com/id/20910258/device/rss/rss.html",
+        "https://www.economist.com/finance-and-economics/rss.xml",
+        "https://www.ft.com/markets?format=rss",
+        "https://www.federalreserve.gov/feeds/press_all.xml",
+        "https://www.scmp.com/rss/92/feed",
+    ):
+        assert url in rss_urls
+    queries = [q.get("query", "") for q in src["google_news"]]
+    assert any("FOMC" in q for q in queries)
+    assert any("nonfarm payrolls" in q for q in queries)
+
+    def profiles_of(entry):
+        p = entry.get("profile")
+        return p if isinstance(p, list) else [p]
+
+    counts = {}
+    for entry in src["rss"]:
+        if not entry.get("enabled", True):
+            continue
+        domestic = bool(cjk.search(entry.get("name", "")))
+        for p in profiles_of(entry):
+            counts.setdefault(p, [0, 0])[0 if domestic else 1] += 1
+    for entry in src["google_news"]:
+        if not entry.get("enabled", True):
+            continue
+        domestic = (
+            entry.get("language") == "zh-CN"
+            or entry.get("country") == "CN"
+            or bool(cjk.search(entry.get("query", "")))
+        )
+        for p in profiles_of(entry):
+            counts.setdefault(p, [0, 0])[0 if domestic else 1] += 1
+    # 除中国股市外，早报各新闻板块的国外信源数都多于国内信源
+    for p in ("finance-news", "tech-news", "ai-hardware", "ai-app"):
+        domestic, foreign = counts[p]
+        assert foreign > domestic, (p, domestic, foreign)
