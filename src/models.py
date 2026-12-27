@@ -89,6 +89,10 @@ class ContentAnalysis(BaseModel):
     # 主体名：这条新闻的主角（公司/机构/政府/国家）。同主体上限 2 条靠它落地，
     # 代码只数不猜——模型给主体，闸门算条数。
     subject: Optional[str] = Field(default=None)
+    # 事件键（2026-12-27 优化 1）：主体+事件的规范化短语，如 nvidia-h200-export-rule。
+    # 用于同事件去重前置：跨板块同键只留 1 条主稿，同板块最多 1 主稿 + 1 第二角度；
+    # 空字符串或缺失表示模型无法判断单一事件，走原有 AI 语义去重兜底。
+    event_key: Optional[str] = Field(default=None)
 
 
 class ArtifactSource(BaseModel):

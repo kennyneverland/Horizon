@@ -303,6 +303,7 @@ def write_analysis_log(
                     "tradability": tradability,
                     "tradability_strict": tradability_strict,
                     "evidence": _evidence_of(item),
+                    "event_key": getattr(_analysis_of(item), "event_key", None),
                     "themes": themes,
                 },
                 ensure_ascii=False,

@@ -17,6 +17,7 @@ ever edited by hand, these functions can move into it unchanged.
 from __future__ import annotations
 
 import inspect
+import re
 
 from typing import List, Optional
 from urllib.parse import urlsplit
@@ -100,6 +101,59 @@ _OVERFLOW_CAP_OVERRIDE = {"tech-news": 8}
 #      扣 0.3 分、从 6.2 掉到 5.9 的那一批——扣分本意是排序，不该变成淘汰）。
 # 余量给 0.5：再多就等于把阈值往下调，而阈值是用户定的口径。
 SPARE_MARGIN = 0.5
+
+
+_EVENT_KEY_BAD = {"", "-", "none", "null", "unknown", "n/a", "na", "无", "未知"}
+
+
+def _event_key_of(item) -> str:
+    """分析模型给出的事件键（主体+事件），规范化后为空表示模型未给出。"""
+    analysis = item.processing.analysis if item.processing else None
+    raw = getattr(analysis, "event_key", None) if analysis else None
+    if not isinstance(raw, str):
+        return ""
+    key = re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "-", raw.strip().lower()).strip("-")
+    if key in _EVENT_KEY_BAD or len(key) < 3:
+        return ""
+    return key
+
+
+def _collapse_same_event(orchestrator, items, *, log: bool = True):
+    """同事件折叠（2026-12-27 优化 1：去重前置）。
+
+    按 event_key 在选满配额之前先折叠同事件重复：跨板块同键只留最高分主稿；
+    同板块最多留 1 主稿 + 1 条第二角度。没有 event_key 的条目原样保留，
+    交给 AI 语义去重兜底。返回 (kept, dropped)，均按分数降序。
+    """
+    if not items:
+        return list(items), []
+    ordered = sorted(items, key=_score_of, reverse=True)
+    default = getattr(getattr(orchestrator, "profiles", None), "default_profile", "auto")
+    primary: dict = {}
+    extra_used: set = set()
+    kept = []
+    dropped = []
+    for item in ordered:
+        key = _event_key_of(item)
+        if not key:
+            kept.append(item)
+            continue
+        profile_id = _profile_of(item, default)
+        if key not in primary:
+            primary[key] = profile_id
+            kept.append(item)
+            continue
+        if profile_id == primary[key] and (key, profile_id) not in extra_used:
+            extra_used.add((key, profile_id))
+            kept.append(item)
+            continue
+        dropped.append(item)
+    if dropped and log:
+        orchestrator.console.print(
+            f"      event_key 折叠 {len(dropped)} 条同事件重复"
+            f"（跨板块只留主稿，同板块最多 1 主 + 1 角度）\n"
+        )
+    return kept, dropped
 
 
 def _score_of(item) -> float:
@@ -263,6 +317,7 @@ async def filter_items_with_cross_group_dedup(
 
     removed = 0
     dropped: List = []
+    event_dropped: List = []
     if topic_dedup and deduped:
 
         def _enabled(item) -> bool:
@@ -277,18 +332,36 @@ async def filter_items_with_cross_group_dedup(
         candidates = [item for item in deduped if _enabled(item)]
         untouched = [item for item in deduped if not _enabled(item)]
         candidates.sort(key=_score_of, reverse=True)
+        # 2026-12-27 优化 1：同事件去重前置。先按模型给出的事件键折叠同事件重复，
+        # 再进 AI 去重与配额选择；跨板块同事件只留最高分主稿，同板块最多 1 主 + 1 角度。
+        pre_dedup_count = len(candidates)
+        candidates, event_dropped = _collapse_same_event(
+            orchestrator, candidates, log=log
+        )
         # 候选为空时不要发起去重：既浪费一次 AI 调用，也会让「本组全部关闭
         # 去重」这种情况看起来像真的去重过一遍。
         if candidates:
-            candidates = _trim_for_dedup(orchestrator, candidates)
-            merged = await orchestrator.merge_topic_duplicates(candidates, log=log)
-            removed = len(candidates) - len(merged)
-            # 被并走的条目留一份：它们的主题和别组重复，但属于本组，配额空着时
-            # 由 _fill_group_quotas 按分数取回。
+            trimmed = _trim_for_dedup(orchestrator, candidates)
+            merged = await orchestrator.merge_topic_duplicates(trimmed, log=log)
+            removed = pre_dedup_count - len(merged)
+            # 被 AI 去重并走的是同事件语义重复，不再回填（以前回填会把同事件又补回来）。
             kept_ids = {id(item) for item in merged}
-            dropped = [item for item in candidates if id(item) not in kept_ids]
+            dropped = [item for item in trimmed if id(item) not in kept_ids]
             dropped.sort(key=_score_of, reverse=True)
-            deduped = untouched + merged
+            # 被 trim 掉、但事件键与保留条目不同的过线条目仍留在去重后的候选池，
+            # 配额未满时按分数回填——以前它们在 trim 时就被丢掉，名额只能空着
+            # （12-24 财经 22 条过线、只入 3 条）。
+            merged_event_keys = {
+                _event_key_of(item) for item in merged if _event_key_of(item)
+            }
+            trimmed_ids = {id(item) for item in trimmed}
+            trimmed_out = [
+                item
+                for item in candidates
+                if id(item) not in trimmed_ids
+                and _event_key_of(item) not in merged_event_keys
+            ]
+            deduped = untouched + merged + trimmed_out
             deduped.sort(key=_score_of, reverse=True)
 
     if log and removed:
@@ -301,6 +374,7 @@ async def filter_items_with_cross_group_dedup(
     passed_ids = (
         {id(item) for item in deduped}
         | {id(item) for item in dropped}
+        | {id(item) for item in event_dropped}
         | url_removed_ids
     )
     below: List = []
@@ -324,8 +398,10 @@ async def filter_items_with_cross_group_dedup(
         else BalancedDigestResult(items=deduped)
     )
     if apply_balance:
+        # dropped 是同事件语义重复，不再回填；回填只从去重后的不同事件候选与
+        # below 池取，且 _fill_group_quotas 会按事件键跳过同事件条目。
         balanced = _fill_group_quotas(
-            orchestrator, balanced, deduped, dropped, below, log=log
+            orchestrator, balanced, deduped, [], below, log=log
         )
     # 事件级跨板块去重（审计 12-22 复发项）：上面那遵 AI 去重不跨板块，同一事件
     # （如一项芯片出口管制法案）会在 4 个板块各占一条。定稿前对最终选中的条目
@@ -351,6 +427,18 @@ async def filter_items_with_cross_group_dedup(
                 group_limits=balanced.group_limits,
                 duplicate_categories=balanced.duplicate_categories,
             )
+            # 2026-12-27 优化 1：跨板块去重后回填空出的名额（只补不同事件的条目；
+            # 被跨板块并走的同事件条目排除在回填池外）。以前这里直接丢、不回补。
+            if apply_balance:
+                cross_removed_ids = {id(item) for item in before_cross} - {
+                    id(item) for item in final_items
+                }
+                refill_pool = [
+                    item for item in deduped if id(item) not in cross_removed_ids
+                ]
+                balanced = _fill_group_quotas(
+                    orchestrator, balanced, refill_pool, [], below, log=log
+                )
             if log:
                 orchestrator.console.print(
                     f"{orchestrator.icons['cleanup']} Removed {cross_removed} cross-section "
@@ -437,6 +525,8 @@ def _fill_group_quotas(
     counts = dict(result.group_counts or {})
     selected = list(result.items)
     chosen = {id(item) for item in selected}
+    # 回填只补不同事件：已选条目的 event_key 集合，同键候选跳过。
+    chosen_events = {_event_key_of(item) for item in selected if _event_key_of(item)}
 
     short = []
     for group_key, limit in limits.items():
@@ -463,8 +553,13 @@ def _fill_group_quotas(
                     continue
                 if _group_key_for(orchestrator, item) != group_key:
                     continue
+                event_key = _event_key_of(item)
+                if event_key and event_key in chosen_events:
+                    continue
                 selected.append(item)
                 chosen.add(id(item))
+                if event_key:
+                    chosen_events.add(event_key)
                 counts[group_key] = counts.get(group_key, 0) + 1
                 need -= 1
         gained = counts.get(group_key, 0) - before
@@ -653,6 +748,7 @@ def apply_digest_with_rules(orchestrator, items, base_balance, *, log: bool = Tr
             return limit + max(2, limit // 2)
 
         chosen = {id(item) for item in selected}
+        chosen_events = {_event_key_of(item) for item in selected if _event_key_of(item)}
         leftovers = [item for item in items if id(item) not in chosen]
         leftovers.sort(key=_score_of, reverse=True)
 
@@ -678,6 +774,9 @@ def apply_digest_with_rules(orchestrator, items, base_balance, *, log: bool = Tr
                     break
                 if id(item) in chosen:
                     continue
+                event_key = _event_key_of(item)
+                if event_key and event_key in chosen_events:
+                    continue
                 group_key = _group_of(item)
                 limit = limits.get(group_key)
                 cap = _overflow_cap(group_key)
@@ -692,6 +791,8 @@ def apply_digest_with_rules(orchestrator, items, base_balance, *, log: bool = Tr
                         continue
                 selected.append(item)
                 chosen.add(id(item))
+                if event_key:
+                    chosen_events.add(event_key)
                 counts[group_key] = current + 1
                 added += 1
 

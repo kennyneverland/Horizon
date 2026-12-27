@@ -13,6 +13,7 @@ Rules:
 - Items from different profiles/sections are never duplicates; do not group them (a cross-section item stays in its own section)
 - UNLESS the caller asks for cross-section dedup (a second pass over the final digest): then items in different sections that report the identical event MUST be grouped, the highest-scored one is the primary, and no keep_extra applies
 - A wire story that leads with the same fact and then tacks on a second one ("bank loans for buybacks hit 600bn, and province Y issues a computing plan") is still the same event as the item on that first fact alone; group them
+- Items that carry an Event key: identical Event keys are the same event and must be grouped even when the headlines are worded differently
 - Err on the side of merging items that describe the same event when they are not clearly different angles"""
 
 CROSS_SECTION_RULE = """

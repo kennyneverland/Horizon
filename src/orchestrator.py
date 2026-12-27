@@ -1120,7 +1120,15 @@ class HorizonOrchestrator:
             analysis = item.processing.analysis if item.processing else None
             tags = ", ".join(analysis.tags) if analysis and analysis.tags else "—"
             summary = analysis.summary if analysis else "—"
-            lines.append(f"[{i}] {item.title}\n    Tags: {tags}\n    Summary: {summary}")
+            event_key = getattr(analysis, "event_key", None) if analysis else None
+            event_line = (
+                f"\n    Event: {event_key.strip()}"
+                if isinstance(event_key, str) and event_key.strip()
+                else ""
+            )
+            lines.append(
+                f"[{i}] {item.title}\n    Tags: {tags}\n    Summary: {summary}{event_line}"
+            )
         items_text = "\n\n".join(lines)
 
         try:
