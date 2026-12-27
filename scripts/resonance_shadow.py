@@ -13,7 +13,7 @@ import sys
 import urllib.request
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -27,10 +27,21 @@ concept、C（概念内涨停率）、m（涨停家数）、N（成分股数）�
 只输出 JSON：{"items":[{"concept":"...","verdict":"升级|维持","reason":"30字内"}]}"""
 
 
-def _call_model(items: List[Dict[str, Any]]) -> Dict[str, Dict[str, str]]:
+def _call_model(items: List[Dict[str, Any]]) -> Tuple[Dict[str, Dict[str, str]], Dict[str, Any]]:
+    """返回 (按概念归并的判定, 调用元信息)。
+
+    缺 Key 或调用失败时不再静默返回空字典：打印 WARNING，并由落盘记录
+    model_called=false，避免把「假维持」混进 10 日观察窗口。
+    """
     key = (os.getenv("DASHSCOPE_API_KEY") or "").strip()
-    if not key or not items:
-        return {}
+    if not key:
+        print(
+            "resonance_shadow: DASHSCOPE_API_KEY 未配置，模型未调用，按维持记录",
+            file=sys.stderr,
+        )
+        return {}, {"called": False, "error": "DASHSCOPE_API_KEY 未配置"}
+    if not items:
+        return {}, {"called": False, "error": "无边缘带条目"}
     try:
         conf = json.loads((ROOT / "data" / "config.github.json").read_text(encoding="utf-8"))
         ai = conf.get("ai") or {}
@@ -51,10 +62,10 @@ def _call_model(items: List[Dict[str, Any]]) -> Dict[str, Dict[str, str]]:
             verdict = str(it.get("verdict") or "").strip()
             if name and verdict in ("升级", "维持"):
                 out[name] = {"verdict": verdict, "reason": str(it.get("reason") or "").strip()[:80]}
-        return out
+        return out, {"called": True, "error": ""}
     except Exception as exc:  # noqa: BLE001
         print(f"resonance_shadow: 模型调用失败，按维持记录：{exc}", file=sys.stderr)
-        return {}
+        return {}, {"called": False, "error": str(exc)[:200]}
 
 
 def main() -> int:
@@ -98,20 +109,36 @@ def main() -> int:
             "market_total": int(st.get("market_total") or 0),
             "m_prev": prev_m, "m_delta": (m - prev_m) if isinstance(prev_m, int) else None,
         })
-    verdicts = _call_model(items)
+    verdicts, model_meta = _call_model(items)
     rows = []
     for it in items:
-        v = verdicts.get(it["concept"]) or {"verdict": "维持", "reason": "模型未返回或不可用，按维持记录"}
+        hit = verdicts.get(it["concept"])
+        if hit:
+            v = hit
+            row_called = True
+        else:
+            v = {"verdict": "维持", "reason": "模型未返回或不可用，按维持记录"}
+            row_called = False
         rows.append({
             "date": day, "concept": it["concept"], "C": it["C"], "m": it["m"], "N": it["N"],
             "threshold_verdict": "否", "model_verdict": v["verdict"], "model_reason": v["reason"],
+            "model_called": row_called,
         })
     out_dir = ROOT / "data" / "resonance_shadow"
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{day}.json"
-    payload = {"date": day, "generated_at": datetime.now().isoformat(timespec="seconds"), "items": rows}
+    payload = {
+        "date": day,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "model_called": bool(model_meta.get("called")),
+        "model_error": str(model_meta.get("error") or ""),
+        "items": rows,
+    }
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"resonance_shadow: {day} 边缘带 {len(rows)} 条 -> {out}")
+    print(
+        f"resonance_shadow: {day} 边缘带 {len(rows)} 条，"
+        f"模型调用={'是' if model_meta.get('called') else '否'} -> {out}"
+    )
     return 0
 
 

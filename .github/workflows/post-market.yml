@@ -381,6 +381,15 @@ jobs:
             python3 scripts/verify_watchlist.py --eval "$PREV" || echo "::warning::verify_watchlist 失败"
           fi
 
+      - name: Record resonance shadow
+        if: steps.fresh.outputs.ok == 'true'
+        continue-on-error: true
+        env:
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+        run: |
+          set -euo pipefail
+          python3 scripts/resonance_shadow.py || echo "::warning::共振边缘带观察落盘失败"
+
       - name: Record the market history
         if: steps.fresh.outputs.ok == 'true'
         continue-on-error: true
@@ -404,7 +413,6 @@ jobs:
           # 否则 us_movers.py 取热度时静默为空，页面上分不清「美股没动」还是「映射失效」。
           # 只报不改、不写任何数据文件、退出码恒 0，不影响出报，也不改变当日输出。
           python3 scripts/check_us_movers_map.py || echo "::warning::美股映射校验脚本异常"
-          python3 scripts/resonance_shadow.py || echo "::warning::共振边缘带观察落盘失败"
           # 2026-12-03：data/morning_history 当天没生成时，git add 因 pathspec 不存在
           # 整步退出 128，连 market_history 与 zt_pool 一起没提交。只暂存存在的路径。
           paths=""
