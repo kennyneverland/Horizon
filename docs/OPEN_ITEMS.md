@@ -193,3 +193,12 @@
 **遗留风险/待补**：① 4 个脚本的离线 pytest 已补（`tests/test_ops_scripts_1227.py`）；② workflow 契约已补锁 `Backfill and verify watchlist`、`Record resonance shadow` 两步；③ `is_laggard_broken` 仍未开工；④ `data/resonance_shadow` 仅 12-25 一份，仍需后续 9 个交易日样本。
 
 **12-28 待验收/待办汇总**：早报核 `data/theme_verify/2026-12-28.json` 入库、资金承载覆盖率并回写、新闻筛选优化 1+2 首验、关联个股主力净额命中；晚报核 `Backfill and verify watchlist` 首次自动产出与提交、`Record resonance shadow` 自动运行 `model_called=true`、`data/stock_flow/2026-12-28.json` 仍为 `source=ths`、蓄势补位 `from_high`；盘后核 60 日线缓存 1039 只旧腾讯来源是否换回同花顺。
+
+
+## 12-27 东财依赖审计 P0 整改完成，12-29 待办已建档
+
+| 时点 | 类型 | 事项 | 口径/验收 |
+|---|---|---|---|
+| 12-28（一）早报/晚报 | 首验 | 东财依赖审计 P0 十项（A1–A6、B2、B3、C1、C3）生效首验，提交 `e546e28a` | 逐项核 `source`/errors/对账差异；thsdk 凭证在 Actions 可达性由当日产物判定；验收清单见 `docs/TODO_2026-12-29.md` 第二节 |
+| 12-29（二） | 待办 | 本轮不做项：暂缓 B1 主营构成、P2 五项（A7、A8 取消备查、B4、C2、A9）、B2 3/5/10 日自算 | 详见 `docs/TODO_2026-12-29.md` 第一节 |
+| 12-29（二） | 复核 | 全量 pytest 8 条历史遗留失败（与本轮无关） | 见 `docs/TODO_2026-12-29.md` 第四节 |
