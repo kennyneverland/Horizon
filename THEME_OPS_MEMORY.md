@@ -255,3 +255,4 @@
 
 **12-28 待验收/待办汇总**：早报核 `data/theme_verify/2026-12-28.json` 入库、资金承载覆盖率并回写、新闻筛选优化 1+2 首验、关联个股主力净额命中；晚报核 `Backfill and verify watchlist` 首次自动产出与提交、`Record resonance shadow` 自动运行 `model_called=true`、`data/stock_flow/2026-12-28.json` 仍为 `source=ths`、蓄势补位 `from_high`；盘后核 60 日线缓存 1039 只旧腾讯来源是否换回同花顺。
 - **2026-12-27 晚即时补做**：三态 `last_5d_mean_pct` 改取 `rolling[-1]`（21.38/65.76/12.86，原 22.02/62.54/15.44 作废）；4 个脚本离线 pytest 补齐（`tests/test_ops_scripts_1227.py`）；workflow 契约补锁 `Backfill and verify watchlist`、`Record resonance shadow`；版本表同步 `digest_rules.py` 哈希。
+- **2026-12-27 夜：theme-crosswalk 自动运行失败已修**：自动任务恢复缓存时命中旧缓存 `stock-concepts-51770813666`（1000 只、0 个概念），覆盖仓库 5383 只索引，`build_theme_crosswalk.py` 以 exit 3 失败；已加 `scripts/validate_concept_cache.py`，theme-crosswalk 与 post-market 恢复缓存后先与 HEAD 比对，缓存更差退回仓库副本。离线模拟 1000 只/0 概念已回退，构建 19166 对、758 个题材；自动运行验收仍待下一次手动/月度运行确认。
