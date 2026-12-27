@@ -73,6 +73,14 @@ CONTRACTS: Dict[str, Dict] = {
             ],
         },
     },
+    ".github/workflows/theme-pool-60d.yml": {
+        "cron": ["30 7 * * 1-5", "10 8 * * 1-5"],
+        "jobs": ["pool60d"],
+        "gated": {},
+        "steps": {
+            "pool60d": ["Cache theme pool 60d lines", "Commit cache"],
+        },
+    },
 }
 
 

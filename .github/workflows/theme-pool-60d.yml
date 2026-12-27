@@ -1,0 +1,89 @@
+name: Theme Pool 60D
+
+# 每个交易日收盘后两趟：北京 15:30 / 16:10。
+# 同花顺 Financial API 批量取前复权日 K（10 只/批），腾讯前复权只在同花顺批次失败时兜底。
+# Key 只在跑脚本的那一个 step 注入，不写在 workflow/job 顶层 env。
+on:
+  schedule:
+    - cron: "30 7 * * 1-5"
+    - cron: "10 8 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "只处理前 N 只（调试，0=全部）"
+        default: "0"
+      batch:
+        description: "每趟最多处理 N 只（默认 1200）"
+        default: "1200"
+      budget:
+        description: "每趟时间预算秒（默认 900）"
+        default: "900"
+
+concurrency:
+  group: theme-pool-60d
+  cancel-in-progress: false
+
+jobs:
+  pool60d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache theme pool 60d lines
+        env:
+          HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
+          LIMIT: ${{ inputs.limit || '0' }}
+          BATCH: ${{ inputs.batch || '1200' }}
+          BUDGET: ${{ inputs.budget || '900' }}
+        run: |
+          set -euo pipefail
+          args=(--limit "$LIMIT" --batch "$BATCH" --budget "$BUDGET")
+          # 单趟 --batch 1200 只；全量 5388 只分多趟在同一 job 内续跑，
+          # 每趟到量主动落盘，下一趟从缺口继续。
+          for pass in 1 2 3 4 5 6 7 8 9 10; do
+            echo "pool60d pass ${pass}"
+            set +e
+            python scripts/cache_theme_pool_60d.py "${args[@]}"
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$rc" -ne 2 ]; then
+              echo "::error::60 日线缓存失败，退出码 ${rc}"
+              exit "$rc"
+            fi
+          done
+          echo "::error::60 日线缓存 10 趟后仍未完成"
+          exit 2
+
+      - name: Commit cache
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q --depth=1 origin main
+            git reset -q --mixed FETCH_HEAD
+            git add data/theme_pool/members_60d.json
+            if git diff --cached --quiet; then
+              echo "cache unchanged"
+              exit 0
+            fi
+            git commit -q -m "chore(theme-pool): 更新成员60日线缓存"
+            if git push -q origin HEAD:main; then
+              echo "cache: 已提交 $(git rev-parse --short HEAD)"
+              exit 0
+            fi
+            echo "cache: 第 ${attempt} 次推送被拒，重试" >&2
+            sleep 3
+          done
+          echo "::error::60 日线缓存没能提交"
+          exit 1

@@ -52,6 +52,7 @@ FILES = (
     "src/processing/price_stage.py",
     ".github/workflows/daily-summary.yml",
     ".github/workflows/post-market.yml",
+    ".github/workflows/theme-pool-60d.yml",
     ".github/workflows/mainline-matrix.yml",
     ".github/workflows/push-longimage.yml",
     ".github/workflows/deploy-docs.yml",
