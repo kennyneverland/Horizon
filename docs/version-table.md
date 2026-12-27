@@ -31,7 +31,7 @@
 | `src/processing/price_stage.py` | 17,001 | `2bb30d14` |
 | `.github/workflows/daily-summary.yml` | 20,244 | `e268e9a7` |
 | `.github/workflows/post-market.yml` | 28,586 | `16e70ea8` |
-| `.github/workflows/theme-pool-60d.yml` | 2,974 | `d6031185` |
+| `.github/workflows/theme-pool-60d.yml` | 4,027 | `a6aec0a7` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
 | `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |

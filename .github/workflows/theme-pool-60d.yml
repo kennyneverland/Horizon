@@ -16,8 +16,8 @@ on:
         description: "每趟最多处理 N 只（默认 1200）"
         default: "1200"
       budget:
-        description: "每趟时间预算秒（默认 900）"
-        default: "900"
+        description: "每趟时间预算秒（默认 660）"
+        default: "660"
 
 concurrency:
   group: theme-pool-60d
@@ -41,18 +41,45 @@ jobs:
           HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
           LIMIT: ${{ inputs.limit || '0' }}
           BATCH: ${{ inputs.batch || '1200' }}
-          BUDGET: ${{ inputs.budget || '900' }}
+          BUDGET: ${{ inputs.budget || '660' }}
         run: |
           set -euo pipefail
           args=(--limit "$LIMIT" --batch "$BATCH" --budget "$BUDGET")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          commit_cache() {
+            for attempt in 1 2 3; do
+              git fetch -q --depth=1 origin main
+              git reset -q --mixed FETCH_HEAD
+              git add data/theme_pool/members_60d.json
+              if git diff --cached --quiet; then
+                echo "cache unchanged"
+                return 0
+              fi
+              git commit -q -m "chore(theme-pool): 更新成员60日线缓存"
+              if git push -q origin HEAD:main; then
+                echo "cache: 已提交 $(git rev-parse --short HEAD)"
+                return 0
+              fi
+              echo "cache: 第 ${attempt} 次推送被拒，重试" >&2
+              sleep 3
+            done
+            echo "::error::60 日线缓存没能提交"
+            return 1
+          }
+
           # 单趟 --batch 1200 只；全量 5388 只分多趟在同一 job 内续跑，
-          # 每趟到量主动落盘，下一趟从缺口继续。
+          # 每趟结束先提交已落盘部分，避免后续趟被超时杀掉时丢进度。
           for pass in 1 2 3 4 5 6 7 8 9 10; do
             echo "pool60d pass ${pass}"
             set +e
             python scripts/cache_theme_pool_60d.py "${args[@]}"
             rc=$?
             set -e
+            if ! commit_cache; then
+              exit 1
+            fi
             if [ "$rc" -eq 0 ]; then
               exit 0
             fi
@@ -65,6 +92,7 @@ jobs:
           exit 2
 
       - name: Commit cache
+        if: always()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"

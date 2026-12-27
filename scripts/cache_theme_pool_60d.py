@@ -335,7 +335,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="缓存 theme_pool 成员股 60 日线")
     ap.add_argument("--limit", type=int, default=0, help="只处理前 N 只（调试）；0=全部")
     ap.add_argument("--batch", type=int, default=1200, help="本次最多处理 N 只；0=不限")
-    ap.add_argument("--budget", type=int, default=900, help="本次时间预算秒；0=不限")
+    ap.add_argument("--budget", type=int, default=660, help="本次时间预算秒；0=不限")
     ap.add_argument("--force", action="store_true", help="忽略当日断点，强制重抓")
     args = ap.parse_args(argv)
 
