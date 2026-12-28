@@ -202,3 +202,22 @@
 | 12-28（一）早报/晚报 | 首验 | 东财依赖审计 P0 十项（A1–A6、B2、B3、C1、C3）生效首验，提交 `313bcf88` | 逐项核 `source`/errors/对账差异；thsdk 凭证在 Actions 可达性由当日产物判定；验收清单见 `docs/TODO_2026-12-29.md` 第二节 |
 | 12-29（二） | 待办 | 本轮不做项：暂缓 B1 主营构成、P2 五项（A7、A8 取消备查、B4、C2、A9）、B2 3/5/10 日自算 | 详见 `docs/TODO_2026-12-29.md` 第一节 |
 | 12-29（二） | 复核 | 全量 pytest 8 条历史遗留失败（与本轮无关） | 见 `docs/TODO_2026-12-29.md` 第四节 |
+
+
+## 12-28 验收与结转（12-28 夜）
+
+> 本节只追加 12-28 实测与结转，不重写前文历史。早报数据截至 12-28 早报；晚报数据截至 12-28 晚报。
+
+| 事项 | 12-28 结果 | 证据 | 结转 |
+|---|---|---|---|
+| 三态 `theme_verify` 首份入库 | 通过 | `a118b7ab`；`data/theme_verify/2026-12-28.json` 3 行，new 0/none 3/adverse 0；source_date=12-25 | 12-29 第 2 日；攒满 5 份，01-05 复核，01-13 目标启用；`enabled=false` 不变 |
+| 资金承载覆盖率 | `labeled_rows>0` 通过；覆盖率 3.45%（1/29）未达 95% | CI 原始 `data/gate_metrics/2026-12-28.json`：carrier_rows_total 29、labeled_rows 1、coverage 3.45%、scan_files 4；日志 25 个题材「画像缺 0 只」，半导体设备 1/5；分母 gate_shadow carrier 与版式 carry_mark 口径不一致；`6e781fb7` 并列落盘两套口径；本地重跑曾覆盖为 0/29，已恢复 CI 值 | 12-29 裁决统一口径；统一前不改展示/排序；不把口径差异写成数据缺失 |
+| 新闻筛选优化 1+2 首验 | 通过 | 财经 7/8；22 条入报；同题去重 14、跨板块 4、URL 1；event_key 字段 539/539（471 非空）；G=14/H=0/T=0；rumor 0/40=0% | 12-28～01-02 五日观察；12-29 记第 2 日财经入报、重复、噪声、G/H/T、rumor；T=0 仅记录不判误杀 |
+| 关联个股昨日主力净额 | 通过 | 12-28 正文 38 只，昨日主力净额 38/38 有值；5 日 38/38 为「—」 | 12-29 早报继续核；5 日待 2027-01-04 晚报后 |
+| 60 日线缓存换源 | 通过（1039→3） | `data/theme_pool/members_60d.json`：covered 5388/5388、missing 0、short 18、ths_financial 5385、tencent_qfq 3（920021/920022/920026）；`cc6f4f0d`/`88e8ca12` | 剩余 3 只北交所旧源保留；`is_laggard_broken` 未开工 |
+| 晚报回填与校验 | 通过 | `data/backfill/2026-12-28.json` 12482 行/707 只；`data/verify/2026-12-28.json` 15 只（行情 15、业绩 15、龙虎榜 4）；seat_kind 4/4、seat_buy_pct 0/4 | 12-29 继续自动产出；`seat_org_ratio` 等字段自 `6e781fb7` 后写入 market_history，12-29 核 |
+| 共振边缘带观察 | 通过 | `data/resonance_shadow/2026-12-28.json` 8 条，model_called=true、model_error 空；阈值全否、模型全维持；10 日观察第 2 日 | 12-29 第 3 日；攒满 10 日再定是否转拦截 |
+| 晚报 `stock_flow` / `from_high` | 通过 | `data/stock_flow/2026-12-28.json` 5573 只 source=ths；日志 from_high 面板 15/15 本地收盘口径、其余留空 | 无 |
+| 晚报异常 | 记录并已定位 | concepts 0（dict 兼容 bug）、main_force 概念/行业 60s 超时、凭证板块主力净额不可用、KPI reconcile diff 三项、东财 push2 海外 502 | `6e781fb7` 已修 dict 兼容、thsdk 20s 超时+limit 100 重试、reconcile 落盘、LHB 席位字段、早报 HITHINK key 注入；12-29 晚报核 concepts/凭证/对账/席位；push2 不重试 |
+
+**12-29 重点核**：① `6e781fb7` 修复在 12-29 早晚报是否生效（concepts>0、main_force_net 是否恢复、KPI reconcile 明细、LHB seat_org_ratio、早报 HITHINK 注入）；② 三态第 2 日与新闻筛选优化 1+2 第 2 日；③ 资金承载口径统一裁决；④ A1 源标、A2 缓存归档、C1 古井 60 日、C3 money_flow；⑤ 60 日缓存剩余 3 只北交所旧源与 18 只 short，是否启动 `is_laggard_broken`。
