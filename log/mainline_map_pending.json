@@ -1,32 +1,46 @@
 {
- "updated": "2026-12-25T18:39:47",
- "snapshot_built": "12-24",
+ "updated": "2026-12-28T22:19:45",
+ "snapshot_built": "12-25",
  "unmapped": [
   "事件驱动",
-  "新型工业化",
-  "未归类"
+  "有色金属",
+  "未归类",
+  "稀土永磁"
  ],
  "rows": [
   {
    "line": "事件驱动",
-   "hot_days": 11,
+   "hot_days": 12,
    "fingerprint": "none",
    "strong": [],
    "weak": []
   },
   {
-   "line": "新型工业化",
+   "line": "有色金属",
    "hot_days": 1,
-   "fingerprint": "pool:新型工业化",
+   "fingerprint": "pool:有色金属",
    "strong": [
     {
-     "theme": "新型工业化",
+     "theme": "有色金属",
      "conf": 1.0,
      "rule": "name",
      "tier": 4
     }
    ],
-   "weak": []
+   "weak": [
+    {
+     "theme": "小金属概念",
+     "conf": 0.381,
+     "rule": "members",
+     "tier": 0
+    },
+    {
+     "theme": "工业金属",
+     "conf": 0.333,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
   },
   {
    "line": "未归类",
@@ -34,6 +48,33 @@
    "fingerprint": "none",
    "strong": [],
    "weak": []
+  },
+  {
+   "line": "稀土永磁",
+   "hot_days": 1,
+   "fingerprint": "pool:稀土永磁",
+   "strong": [
+    {
+     "theme": "稀土永磁",
+     "conf": 1.0,
+     "rule": "name",
+     "tier": 4
+    }
+   ],
+   "weak": [
+    {
+     "theme": "新材料",
+     "conf": 0.378,
+     "rule": "members",
+     "tier": 0
+    },
+    {
+     "theme": "小金属概念",
+     "conf": 0.351,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
   }
  ]
 }
