@@ -171,10 +171,10 @@
 
 - 行情数据采用前复权口径。
 - 同花顺优先于东财：2026-12-25 至 12-27 多次要求同花顺信源优先、无同花顺时补同花顺信源并优先；12-27 认为东财已无保留必要，倾向以同花顺主力净额作为「主力资金今日动向」「资金流向近期趋势」的取数来源；12-24 审计指出资金净额与主力净额混用，建议全部改用主力净额。
-- 涨停池：12-22 起主源由东财切到同花顺 Financial-API（fuyao.aicubes.cn，GET /api/a-share/special-data/limit-up-pool，请求头 X-api-key，Key 环境变量 HITHINK_FINANCE_API_KEY，不入库不进日志），东财留兜底，source=ths_finance，12-23 起生效；每日两源对照写 data/zt_pool_compare/<date>.json；12-22 实测同花顺 36 只 / 东财 32 只 / 交集 31 只（同花顺多 5 只 ST，东财多百傲化学 603360）；12-22 已发晚报不回改。
+- 涨停池：12-22 起主源由东财切到同花顺 Financial-API（fuyao.aicubes.cn，GET /api-a-share/special-data/limit-up-pool，请求头 X-api-key，Key 环境变量 HITHINK_FINANCE_API_KEY，不入库不进日志），东财留兜底，source=ths_finance，12-23 起生效；每日两源对照写 data/zt_pool_compare/<date>.json；12-22 实测同花顺 36 只 / 东财 32 只 / 交集 31 只（同花顺多 5 只 ST，东财多百傲化学 603360）；12-22 已发晚报不回改。
 - sector 口径：保持同花顺 90 类行业不变，不改旧 31 类；旧 31 类只作展示，若晚报「主线强度·行业指数」等处仍要 31 类，另设字段（如 sector_display）或由 90 类→31 类映射单独生成，不参与任何判定与校验；sector 由 fuyao 按股票代码反查补全，取不到留空「—」，不猜不补 0；补数须取行业全名，防截断导致与 _hy 匹配漏。验收两看：① data/zt_pool/<date>.json 的 sector 覆盖率（分母＝当日涨停池只数）；② _zt_sector_counts() 与 _hy 的匹配一致率，不拿 31 类口径反查。
 - 数据补齐：加入定时工作流，做每交易日增量，并避开其他定时任务时间。
-- theme_pool 成员 60 日线：用同花顺 Financial API 批量接口 /api/a-share/prices/historical-batch（10 只/批、adjust=forward），腾讯前复权仅作兜底；不得因本机无 Key 静默降级到腾讯。2026-12-26 列为开发项，12-27 围绕超时与覆盖不全推进排查。
+- theme_pool 成员 60 日线：用同花顺 Financial API 批量接口 /api-a-share/prices/historical-batch（10 只/批、adjust=forward），腾讯前复权仅作兜底；不得因本机无 Key 静默降级到腾讯。2026-12-26 列为开发项，12-27 围绕超时与覆盖不全推进排查。
 - Secrets 名单（只写名称，值不入库不写日志）：HITHINK_FINANCE_API_KEY（同花顺 Financial-API）、THS_USERNAME / THS_PASSWORD（thsdk）、DASHSCOPE_API_KEY、HORIZON_WEBHOOK_URL、GITHUB_TOKEN。HITHINK_FINANCE_API_KEY 已在 post-market.yml「Build the brief」一步注入；12-28 修复又给 daily-summary.yml 的 Run Horizon 一步补注入。
 - 落盘清单：data/theme_pool/pool.json（759 题材）、data/theme_keywords.json（data_as_of）、data/theme_aliases.json（scripts/build_theme_aliases.py --apply）、data/concept_cache.json、data/ths_concept_members.json（488 块含 90 行业）、data/stock_flow/<日期>.json（post-market.yml 提交清单已加）、data/request_budget.json（按 GITHUB_RUN_ID 分趟，40/趟含列表页 1 次）、data/mainline_map.json 与 mainline_alias.json。
 - 接口纪律：lianban 主源专有，不许测试性抓取；东财尽量替代；push2 不重试；失败→东财/腾讯兜底；取不到留空标「—」并报 WARNING，不补 0、不用旧缓存。
@@ -207,3 +207,12 @@
 - 与 A1/A2 的关系：A1 走 `limit-up-pool` / `limit-break-pool`（date 等于当日才调用，orchestrator 传 UTC 日期）；A2 在 12-28 未触发不是缺 key，而是开盘快照短路（`session.opened` 先看 `data/opening/<date>.json`，`summarizer` 在存在 `opening_snapshot` 时 `trading=True`）；`data/ths_trading_days.json` 不在 daily-summary.yml / post-market.yml 提交清单；A3/A4 已有数据，A5/C3 走 thsdk，不依赖这把 key。
 - 触发条件：`session.opened` 只在开盘快照缺席时（开盘任务失败或工作日休市）才调 `ths_finance.is_trading_day`；正常交易日早报/晚报均被快照短路。据此，正常交易日看不到日历调用与缓存生成属预期，A2 的实战触发场景是工作日休市（如 2027-01-01 周五元旦）。
 
+## 审计专项并入（2026-12-29 追加）
+
+> 按用户「更新审计规范再加入长期记忆文档」要求追加；只追加不改上文。审计规范全文见本地《Horizon审计评估标准_v2.7_2026-12-29.docx》（原 v2.6 保留不覆盖），仓库审计专项记录见 `docs/AUDIT_MEMORY.md`。
+
+- 规范更新（v2.6→v2.7，2026-12-29）：第三节新增 8–13 条（提交说明≠实现、失败路径合规≠成功路径、断言覆盖≠渲染覆盖、「已写入仓库」≠「已生效」、旧结论先核最新决定、时间版本以最新提交号为准）；第九节新增 18–21 条（只采用主力净额；主力净额只来凭证 thsdk；两条资金块不保留东财、连板网不动；暂缓 B1/P2 五项、不做 Actions 预检、人气榜不改、股吧已取消）；第十一节新增 12–17 条（报告旧「资金净额照出」被用户当场纠正、`_EM_ULIST`/`kpi_from_pools` 误判、A3/A1/A4/B2/C3 细节偏差、C3/A5 测试缺口与 4 项遗漏、凭证「未验证」措辞）；新增第十三节「审计专项长期记忆」10 条。
+- 口径红线（2026-12-27 起东财依赖审计与同花顺优先整改）：资金只采用主力净额（同花顺口径），主力净额只认 thsdk 凭证；两条资金块不保留东财、连板网不动；暂缓 B1/P2 五项，不做 Actions 预检，人气榜不改，股吧已取消。
+- P0 十项提交链：`313bcf88` → `795795fe` → `6e781fb7` → `23f98a43`/`a2b30a75` → `caf5c02e`。
+- 12-29 待验收 9 项见 `docs/AUDIT_ACCEPTANCE_2026-12-29.md`；未结项见 `docs/OPEN_ITEMS.md`。
+- Key 只记名称与位置、不记值：`HITHINK_FINANCE_API_KEY`（同花顺 Financial-API，本机在 Windows 用户环境变量 HKCU\Environment）、`THS_USERNAME`/`THS_PASSWORD`（thsdk）、`DASHSCOPE_API_KEY`、`HORIZON_WEBHOOK_URL`、`GITHUB_TOKEN`。
