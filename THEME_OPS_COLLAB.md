@@ -320,3 +320,9 @@
 - 三态 `data/theme_verify/2026-12-28.json` 首份入库（`a118b7ab`）：3 行，new 0 / none 3 / adverse 0；5 日观察第 1 日，`enabled=false` 不变。
 - 60 日线缓存 12-28 21:30 构建：covered 5388/5388、missing 0、short 18、`ths_financial=5385`、`tencent_qfq=3`（920021/920022/920026），较 12-27 的 1039 只旧腾讯来源降至 3 只；`cc6f4f0d`/`88e8ca12`。`is_laggard_broken` 仍未开工。
 - 资金承载覆盖率：CI 原始 1/29=3.45%，`labeled_rows>0` 通过但远未达 95%；日志 25 个题材「画像缺 0 只」，仅半导体设备 1/5 标「资金承载」。分母 gate_shadow carrier 与版式 `carry_mark`（最大具名业务占比<30%）口径不一致；`6e781fb7` 已并列落盘两套口径，统一口径列 12-29 裁决；本地重跑误覆盖的 0/29 已恢复为 CI 的 1/29。
+
+
+## 2026-12-28 资金承载覆盖率结论（追加）
+
+- `data/gate_metrics/2026-12-28.json` 重算：`carrier_rows_total=29`（gate_shadow 四档 carrier，当日早报实际渲染的 84 对 (theme,code) 中）、`labeled_rows=0`、`coverage_pct=0.0`；并列新增 `carrier_rows_label_rule=0`（按版式标注实际用的 carry_mark：画像最大具名业务占比<30%）。
+- 结论：29 行 gate_shadow carrier 的 carry_mark 全部是「主营」，不是画像缺失（enricher 日志「画像缺 0 只」），属两套口径不一致；口径统一待裁决，裁决前两套并列落盘。

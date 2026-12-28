@@ -7416,3 +7416,12 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 依据：12-28 晚报 `overseas(asia)` 的东财 push2 ulist 整批 502，逐只补取也 502；按用户决定去掉该接口。
 - 改动（`scripts/lianban_extra.py`）：实时亚太改为 台交所（台湾）→ 新浪（恒指/恒科/日经/韩国）→ 雅虎兜底；删除 `_EM_ULIST`、`_em_single_pct`、`_asia_kline_live` 及 push2 ulist 调用。历史重跑仍保留 `push2his` 日线（`_asia_on`），因为新浪/雅虎没有按日期的历史接口；`_overseas_get` 的 302 相对跳转改用 `urljoin`，不再硬编码 push2 域名。
 - 验证：`tests/test_overseas_fallback.py`、`tests/test_lianban_extra_constants.py` 共 11 条通过；新增断言实时亚太不调用东财 push2，且 `_EM_ULIST` / `_asia_kline_live` 不再存在。自下一期晚报起生效。
+
+
+### 2026-12-28 补记（修复落地、测试与 60 日线缓存）
+
+- 提交清单（main）：`6e781fb7` 六处修复（概念索引 dict 兼容、lhb 席位占比落盘、KPI 对账落盘+带数值、thsdk 板块净额 20s 超时+limit=100 重试、daily-summary 注入 HITHINK key、资金承载两套口径并列落盘）；`37ed6a9e` 60 日线缓存同日续跑改按 attempted_date/refreshed_date 判当日已跑；`5b9e50ea` 60 日线续跑回归测试 + 文档回写；`ddff9186` 5 条过期断言更新。
+- 60 日线缓存：12-28 21:28 手动 Run workflow 成功（run 4，提交 88e8ca12、cc6f4f0d）：`refreshed_date=2026-12-28`、`covered=5388`、`missing=0`、`short=18`、`ths_financial=5385`、`tencent_qfq=3`（920021/920022/920026 北交所）；当天只刷 1218 只，原因为 `same_day` 用 built_at 判导致第二趟起跳过，已修。
+- 测试：5 条历史失败均为功能有意改动后的过期断言（文案去「另有」3 条、盘面回执 12-23 已删 1 条、gain10 新增 1 条），已更新，4 个文件 37 条全过；全量 pytest 输出无 FAILED 行，但汇总行未捕获，总通过数未确认。
+- 待 12-29 实跑验收：concepts 挂载、A4 席位占比落盘、A3 对账数值与落盘、A5 板块主力净额、A1 早报开盘池走 Financial API、60 日线 `tencent_qfq→0`。
+- 口径待裁决：资金承载标注（carry_mark 主营占比<30%）与 gate_shadow carrier 两套口径是否统一、统一到哪套；裁决前两套并列落盘，不改任一方。

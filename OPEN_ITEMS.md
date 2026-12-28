@@ -221,3 +221,12 @@
 | 晚报异常 | 记录并已定位 | concepts 0（dict 兼容 bug）、main_force 概念/行业 60s 超时、凭证板块主力净额不可用、KPI reconcile diff 三项、东财 push2 海外 502 | `6e781fb7` 已修 dict 兼容、thsdk 20s 超时+limit 100 重试、reconcile 落盘、LHB 席位字段、早报 HITHINK key 注入；12-29 晚报核 concepts/凭证/对账/席位；push2 不重试 |
 
 **12-29 重点核**：① `6e781fb7` 修复在 12-29 早晚报是否生效（concepts>0、main_force_net 是否恢复、KPI reconcile 明细、LHB seat_org_ratio、早报 HITHINK 注入）；② 三态第 2 日与新闻筛选优化 1+2 第 2 日；③ 资金承载口径统一裁决；④ A1 源标、A2 缓存归档、C1 古井 60 日、C3 money_flow；⑤ 60 日缓存剩余 3 只北交所旧源与 18 只 short，是否启动 `is_laggard_broken`。
+
+
+## 2026-12-28 补记（追加）
+
+- 已修并推送：`6e781fb7`（concepts dict 兼容、lhb 席位占比落盘、KPI 对账落盘带数值、thsdk 板块净额超时重试、daily-summary 注入 HITHINK key、资金承载两套口径并列）、`37ed6a9e`（60 日线同日续跑）、`5b9e50ea`（回归测试+文档）、`ddff9186`（5 条过期断言）。
+- 待 12-29 实跑验收：concepts 挂载、席位占比、对账数值、板块主力净额、早报开盘池走 Financial API、60 日线 tencent_qfq=0。
+- 待裁决：资金承载口径统一（carry_mark vs gate_shadow carrier）。
+- 未确认：全量 pytest 总通过数（输出无 FAILED 行，汇总行未捕获）。
+- 调度：Theme Pool 60D 12-28 两次 cron 未触发（仅 12-27 手动 3 次），12-28 手动 run 4 成功；需 12-29 15:30 观察是否自动触发。
