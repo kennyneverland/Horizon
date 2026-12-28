@@ -199,3 +199,11 @@
 - 文档习惯：工作诊断、修改建议与项目进展整理成文档交团队/新会话对照执行；文档结构覆盖工作范围、成果/进展、经验教训、缺口（待验收/待办/待拍板）及下一步顺序；协同文档（THEME_OPS_COLLAB）与模型文档（THEME_OPS_MODEL）同步、分别提交。
 - 专项分工（2026-12-26 记录）：题材管理优化专项由协同团队负责，主团队只知会，跨专项改动（gate_shadow、theme_picker、候选链路、共振块、已发早晚报、工作流）先经用户确认；12-26 六项开发（CI 失败通知、backfill.py+verify_watchlist.py 接 workflow、资金承载上版式、三态判据定线、theme_pool 成员 60 日线缓存、边缘带观察落盘 data/resonance_shadow/<date>.json）由专项完成。注：12-28 主团队已直接修复 scripts/cache_theme_pool_60d.py 的 same_day 逻辑，跨专项边界以用户当轮指示为准。
 - 待审计（2026-12-28 早报时点记录，现状以 docs/OPEN_ITEMS.md 为准）：核对同花顺主力净额是否生效——早报 09:45 强度行应显示「主力净额」，Actions 日志应出现同花顺主力净额取数成功、无 thsdk 缺失或认证失败降级；若仍显示「资金净额（含中单小单，降级）」则查 Secret 注入或 thsdk 安装；关联提交 aa38b9f（主力净额改造）、cc01a6e3（thsdk 入主依赖）。
+
+## HITHINK_FINANCE_API_KEY 本机环境变量核查（2026-12-28 追加）
+
+- 更正：2026-12-28 一度称「本机没有这把 key（环境变量未定义）」，系误判——key 存在于 Windows 用户环境变量（注册表 `HKCU\Environment`），只是当前 cmd 进程未继承。本机脚本用 `winreg.QueryValueEx` 读出后注入 `os.environ` 即可实测；key 值不入库、不进日志、不回显。
+- 本机实测（2026-12-28，fuyao.aicubes.cn，请求头 X-api-key）：`calendar/trading-days` 返回 12 月 23 个交易日（含 12-28、12-29，不含 12-26 周六），与 `ths_finance.trading_days` 解析格式匹配；`limit-up-pool` 12-28 返回 53 行；`limit-break-pool` 12-28 返回 16 行。
+- 与 A1/A2 的关系：A1 走 `limit-up-pool` / `limit-break-pool`（date 等于当日才调用，orchestrator 传 UTC 日期）；A2 在 12-28 未触发不是缺 key，而是开盘快照短路（`session.opened` 先看 `data/opening/<date>.json`，`summarizer` 在存在 `opening_snapshot` 时 `trading=True`）；`data/ths_trading_days.json` 不在 daily-summary.yml / post-market.yml 提交清单；A3/A4 已有数据，A5/C3 走 thsdk，不依赖这把 key。
+- 触发条件：`session.opened` 只在开盘快照缺席时（开盘任务失败或工作日休市）才调 `ths_finance.is_trading_day`；正常交易日早报/晚报均被快照短路。据此，正常交易日看不到日历调用与缓存生成属预期，A2 的实战触发场景是工作日休市（如 2027-01-01 周五元旦）。
+
