@@ -143,3 +143,14 @@ def test_quotes_timeout_degrades_without_blocking_other_kind(monkeypatch, caplog
     assert out["concept"] == {}
     assert out["industry"]["银行"] == {"net": 0.5, "pct": None}
     assert "concept 接口超时" in caplog.text
+
+
+def test_empty_main_force_log_states_blank_not_degrade(monkeypatch, caplog):
+    """2026-12-28：main_force 为空时 main_force_net 留空标源，文案不得写「降级为资金净额」。"""
+    _install(monkeypatch, RuntimeError("boom"), [])
+    with caplog.at_level(logging.WARNING):
+        out = sm.fetch_board_main_force()
+    assert out == {"concept": {}, "industry": {}}
+    assert "main_force_net 留空标源" in caplog.text
+    assert "资金净额列照出并标口径" in caplog.text
+    assert "降级为资金净额" not in caplog.text

@@ -476,7 +476,7 @@ def fetch_board_main_force() -> Dict[str, Dict[str, Dict[str, float]]]:
         elif n_bad:
             logger.warning("main_force %s 有 %d/%d 行结构不符，已跳过", kind, n_bad, len(rows))
     if not out["concept"] and not out["industry"]:
-        logger.warning("main_force 概念与行业均为空，将降级为资金净额")
+        logger.warning("main_force 概念与行业均为空：main_force_net 留空标源，资金净额列照出并标口径")
     return out
 
 
