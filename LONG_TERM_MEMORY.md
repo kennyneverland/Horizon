@@ -195,24 +195,26 @@
 - 行尾：2026-12-20 协同方修改文件时把 CRLF 换成 LF，造成整文件级 diff 噪声（post_market.py 19092 行、PROGRESS.md 13955 行、THEME_OPS_MODEL.md 2229 行、THEME_OPS_COLLAB.md 404 行，去空白后实际改动仅约 10 行）。约定：后续改文件须保留原行尾（读时 newline='' 或按字节处理），仓库统一 LF 与 .gitattributes；文档不写责任归属表述。
 - 已踩坑并修复：预算曾按自然日累计导致同日第二趟被拦（0134c139 已修）；列表页撞预算曾 exit 1（已改正常收工）；theme_aliases 曾读活写死（b8bbe0d9 已补写方）；workflow 提交清单漏 data/stock_flow（c9186f99 已补）；git 旧版无 --no-rebase 选项。
 - 提交：已完成事项本地和远端都要提交，不要只留本地；拉代码用 git fetch origin && git merge origin/main（不 rebase）。
-- 本地环境：仓库在用户电脑本地，OneDrive 资料目录不是仓库；本机 shell 为 cmd，多行逻辑落 .py 用 .venv 运行；具体盘符路径与个人操作细节不入库。
+- 本地环境：仓库在用户电脑本地，资料目录不是仓库；本机 shell 为 cmd，多行逻辑落 .py 用虚拟环境运行；具体盘符路径与个人操作细节不入库。
 - 文档习惯：工作诊断、修改建议与项目进展整理成文档交团队/新会话对照执行；文档结构覆盖工作范围、成果/进展、经验教训、缺口（待验收/待办/待拍板）及下一步顺序；协同文档（THEME_OPS_COLLAB）与模型文档（THEME_OPS_MODEL）同步、分别提交。
 - 专项分工（2026-12-26 记录）：题材管理优化专项由协同团队负责，主团队只知会，跨专项改动（gate_shadow、theme_picker、候选链路、共振块、已发早晚报、工作流）先经用户确认；12-26 六项开发（CI 失败通知、backfill.py+verify_watchlist.py 接 workflow、资金承载上版式、三态判据定线、theme_pool 成员 60 日线缓存、边缘带观察落盘 data/resonance_shadow/<date>.json）由专项完成。注：12-28 主团队已直接修复 scripts/cache_theme_pool_60d.py 的 same_day 逻辑，跨专项边界以用户当轮指示为准。
 - 待审计（2026-12-28 早报时点记录，现状以 docs/OPEN_ITEMS.md 为准）：核对同花顺主力净额是否生效——早报 09:45 强度行应显示「主力净额」，Actions 日志应出现同花顺主力净额取数成功、无 thsdk 缺失或认证失败降级；若仍显示「资金净额（含中单小单，降级）」则查 Secret 注入或 thsdk 安装；关联提交 aa38b9f（主力净额改造）、cc01a6e3（thsdk 入主依赖）。
 
 ## HITHINK_FINANCE_API_KEY 本机环境变量核查（2026-12-28 追加）
 
-- 更正：2026-12-28 一度称「本机没有这把 key（环境变量未定义）」，系误判——key 存在于 Windows 用户环境变量（注册表 `HKCU\Environment`），只是当前 cmd 进程未继承。本机脚本用 `winreg.QueryValueEx` 读出后注入 `os.environ` 即可实测；key 值不入库、不进日志、不回显。
+- 更正：2026-12-28 一度称「本机没有这把 key（环境变量未定义）」，系误判——key 存在于 Windows 用户环境变量（存放位置不入库），只是当前 cmd 进程未继承。本机脚本从用户环境变量读出后注入 `os.environ` 即可实测；key 值不入库、不进日志、不回显。
 - 本机实测（2026-12-28，fuyao.aicubes.cn，请求头 X-api-key）：`calendar/trading-days` 返回 12 月 23 个交易日（含 12-28、12-29，不含 12-26 周六），与 `ths_finance.trading_days` 解析格式匹配；`limit-up-pool` 12-28 返回 53 行；`limit-break-pool` 12-28 返回 16 行。
 - 与 A1/A2 的关系：A1 走 `limit-up-pool` / `limit-break-pool`（date 等于当日才调用，orchestrator 传 UTC 日期）；A2 在 12-28 未触发不是缺 key，而是开盘快照短路（`session.opened` 先看 `data/opening/<date>.json`，`summarizer` 在存在 `opening_snapshot` 时 `trading=True`）；`data/ths_trading_days.json` 不在 daily-summary.yml / post-market.yml 提交清单；A3/A4 已有数据，A5/C3 走 thsdk，不依赖这把 key。
 - 触发条件：`session.opened` 只在开盘快照缺席时（开盘任务失败或工作日休市）才调 `ths_finance.is_trading_day`；正常交易日早报/晚报均被快照短路。据此，正常交易日看不到日历调用与缓存生成属预期，A2 的实战触发场景是工作日休市（如 2027-01-01 周五元旦）。
 
 ## 审计专项并入（2026-12-29 追加）
 
-> 按用户「更新审计规范再加入长期记忆文档」要求追加；只追加不改上文。审计规范全文见本地《Horizon审计评估标准_v2.7_2026-12-29.docx》（原 v2.6 保留不覆盖），仓库审计专项记录见 `docs/AUDIT_MEMORY.md`。
+> 按用户「更新审计规范再加入长期记忆文档」要求追加；只追加不改上文。审计规范全文见《Horizon审计评估标准》v2.7（2026-12-29，原 v2.6 保留不覆盖），仓库审计专项记录见 `docs/AUDIT_MEMORY.md`。
 
 - 规范更新（v2.6→v2.7，2026-12-29）：第三节新增 8–13 条（提交说明≠实现、失败路径合规≠成功路径、断言覆盖≠渲染覆盖、「已写入仓库」≠「已生效」、旧结论先核最新决定、时间版本以最新提交号为准）；第九节新增 18–21 条（只采用主力净额；主力净额只来凭证 thsdk；两条资金块不保留东财、连板网不动；暂缓 B1/P2 五项、不做 Actions 预检、人气榜不改、股吧已取消）；第十一节新增 12–17 条（报告旧「资金净额照出」被用户当场纠正、`_EM_ULIST`/`kpi_from_pools` 误判、A3/A1/A4/B2/C3 细节偏差、C3/A5 测试缺口与 4 项遗漏、凭证「未验证」措辞）；新增第十三节「审计专项长期记忆」10 条。
 - 口径红线（2026-12-27 起东财依赖审计与同花顺优先整改）：资金只采用主力净额（同花顺口径），主力净额只认 thsdk 凭证；两条资金块不保留东财、连板网不动；暂缓 B1/P2 五项，不做 Actions 预检，人气榜不改，股吧已取消。
 - P0 十项提交链：`313bcf88` → `795795fe` → `6e781fb7` → `23f98a43`/`a2b30a75` → `caf5c02e`。
 - 12-29 待验收 9 项见 `docs/AUDIT_ACCEPTANCE_2026-12-29.md`；未结项见 `docs/OPEN_ITEMS.md`。
-- Key 只记名称与位置、不记值：`HITHINK_FINANCE_API_KEY`（同花顺 Financial-API，本机在 Windows 用户环境变量 HKCU\Environment）、`THS_USERNAME`/`THS_PASSWORD`（thsdk）、`DASHSCOPE_API_KEY`、`HORIZON_WEBHOOK_URL`、`GITHUB_TOKEN`。
+- Key 只记名称、不记值与存放路径：`HITHINK_FINANCE_API_KEY`（同花顺 Financial-API）、`THS_USERNAME`/`THS_PASSWORD`（thsdk）、`DASHSCOPE_API_KEY`、`HORIZON_WEBHOOK_URL`、`GITHUB_TOKEN`；存放位置见 `docs/AUDIT_MEMORY.md` 第七节（仅写 GitHub secrets / 注入工作流名）。
+
+> 2026-12-29 隐私修订：按用户要求，本文件不写明文本机路径、注册表位置与密钥值；已删除原有位置描述。
