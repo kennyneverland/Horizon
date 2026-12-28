@@ -7409,3 +7409,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
   - 资金承载覆盖率 0/29：非画像缺失，是两套口径——版式标注用 `carry_mark`（画像最大具名业务占比 <30%），分母用 gate_shadow 四档 carrier；`compute_gate_metrics.py` 已并列落盘 `carrier_rows_label_rule` 与 `carrier_rows_total`，口径统一待裁决（12-28 重算：labeled 0/29，label-rule 口径 0 行）。
 - 60 日线缓存：12-28 两次 cron 未触发（GitHub Actions 仅 3 次 12-27 手动运行）；21:28 手动 Run workflow 成功（run 4，提交 88e8ca12、cc6f4f0d），`refreshed_date=2026-12-28`、`covered=5388`、`missing=0`、`short=18`、`ths_financial=5385`、`tencent_qfq=3`（920021/920022/920026 北交所）。当天只刷 1218 只是因 `same_day` 用 built_at 判断导致第二趟起跳过已满 60 根代码；已改按 attempted_date/refreshed_date 判当日已跑，同日多趟续跑（提交 37ed6a9e），补回归测试 1 条（tests/test_cache_theme_pool_60d.py，8 条通过）。
 - 全量 pytest（12-28）：失败项为既有历史遗留 5 条（test_audit_1215_pm 1、test_audit_1218_pm7 2、test_board_receipt 1、test_kline_categories 1），无新增失败；汇总行未取到。
+
+
+## 2026-12-28 外盘实时去掉东财 push2
+
+- 依据：12-28 晚报 `overseas(asia)` 的东财 push2 ulist 整批 502，逐只补取也 502；按用户决定去掉该接口。
+- 改动（`scripts/lianban_extra.py`）：实时亚太改为 台交所（台湾）→ 新浪（恒指/恒科/日经/韩国）→ 雅虎兜底；删除 `_EM_ULIST`、`_em_single_pct`、`_asia_kline_live` 及 push2 ulist 调用。历史重跑仍保留 `push2his` 日线（`_asia_on`），因为新浪/雅虎没有按日期的历史接口；`_overseas_get` 的 302 相对跳转改用 `urljoin`，不再硬编码 push2 域名。
+- 验证：`tests/test_overseas_fallback.py`、`tests/test_lianban_extra_constants.py` 共 11 条通过；新增断言实时亚太不调用东财 push2，且 `_EM_ULIST` / `_asia_kline_live` 不再存在。自下一期晚报起生效。
