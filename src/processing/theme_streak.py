@@ -77,7 +77,7 @@ C_MIN_LIMIT_UP = 8
 
 
 def _strength_map(doc: Dict[str, Any]) -> Tuple[Dict[str, Dict[str, Any]], Optional[float]]:
-    """板块名 -> {pct, net}，以及当日全部板块涨跌的中位数。
+    """板块名 -> {pct, net}（net 只取主力净额 main_force_net，不取资金净额），以及当日全部板块涨跌的中位数。
 
     中位数是为了把大盘 beta 剔掉：2026-12-04 全市场退潮，
     四个题材的板块涨幅全为负，用绝对值判会把它们全划成「冲突」。
@@ -90,7 +90,7 @@ def _strength_map(doc: Dict[str, Any]) -> Tuple[Dict[str, Dict[str, Any]], Optio
         name = str(row.get("name") or "").strip()
         if not name:
             continue
-        out[name] = {"pct": row.get("pct"), "net": row.get("net")}
+        out[name] = {"pct": row.get("pct"), "net": row.get("main_force_net")}
         if isinstance(row.get("pct"), (int, float)):
             pcts.append(float(row["pct"]))
     median = statistics.median(pcts) if pcts else None

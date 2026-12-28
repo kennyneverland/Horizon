@@ -152,5 +152,35 @@ def test_empty_main_force_log_states_blank_not_degrade(monkeypatch, caplog):
         out = sm.fetch_board_main_force()
     assert out == {"concept": {}, "industry": {}}
     assert "main_force_net 留空标源" in caplog.text
-    assert "资金净额列照出并标口径" in caplog.text
+    assert "页面不出资金净额列" in caplog.text
+    assert "资金净额列照出" not in caplog.text
     assert "降级为资金净额" not in caplog.text
+
+
+def test_strength_all_has_no_fund_net_and_records_error(post_market, monkeypatch):
+    """2026-12-28：只采用主力净额；main_force 为空时落盘无资金净额列并写 errors。"""
+    def fake_block_all(kind="gnzjl", pages=0):
+        if kind == "hyzjl":
+            return [{"name": "乙行业", "pct": 0.8, "net": 2.0}]
+        return [{"name": "甲概念", "pct": 1.2, "net": 1.0}]
+
+    monkeypatch.setattr(post_market, "_ths_block_all", fake_block_all)
+    monkeypatch.setattr(post_market, "_ths_main_force_map", lambda: {})
+    payload = {
+        "date": "2026-12-25",
+        "matrix": {"lines": [{"line": "甲概念", "today": 2}, {"line": "乙行业", "today": 1}]},
+    }
+    rows = post_market._concept_strength(payload)
+    assert len(rows) == 2
+    extra = payload["extra"]
+    for row in extra["strength_all"] + extra["industry_all"]:
+        assert "net" not in row
+        assert row["main_force_net"] is None
+    assert any("main_force_net 留空" in e for e in payload["errors"])
+    assert any("页面不出资金净额列" in e for e in payload["errors"])
+
+
+def test_parse_ths_block_rows_ignores_fund_net(post_market):
+    html = "<table><tr><td>1</td><td>甲概念</td><td>0</td><td>1.20%</td><td>0</td><td>0</td><td>9.99</td><td>0</td></tr></table>"
+    rows = post_market._parse_ths_block_rows(html)
+    assert rows == [{"name": "甲概念", "pct": 1.2}]

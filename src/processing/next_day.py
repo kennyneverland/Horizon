@@ -1106,9 +1106,9 @@ def _watch_board_metrics(
     pool_counts: Optional[Dict[str, Dict[str, int]]] = None,
 ) -> Dict[str, Any]:
     """09:45 概念板块指标：涨停数/连板数（block_top 前 20 优先，榜外由 09:45 涨停池补）、
-    涨幅与资金净额（gnzjl）。"""
+    涨幅（gnzjl）与主力净额（凭证 thsdk）。2026-12-28 只采用主力净额，资金净额不取。"""
     out: Dict[str, Any] = {
-        "board": "", "pct": None, "net": None, "main_force_net": None, "limit_up": None,
+        "board": "", "pct": None, "main_force_net": None, "limit_up": None,
         "lb": None, "leader": "", "leader_change": "",
     }
     if not isinstance(concepts, dict):
@@ -1127,8 +1127,6 @@ def _watch_board_metrics(
     out["board"] = name
     if isinstance(hit.get("p"), (int, float)):
         out["pct"] = float(hit["p"])
-    if isinstance(hit.get("f"), (int, float)):
-        out["net"] = float(hit["f"])
     if isinstance(hit.get("main_force_net"), (int, float)):
         out["main_force_net"] = float(hit["main_force_net"])
     out["leader"] = str(hit.get("l") or "")
@@ -1157,7 +1155,7 @@ def _watch_strength(item: Dict[str, Any]) -> Dict[str, Any]:
     * 涨停数：≥5 得 3，3~4 得 2，1~2 得 1，缺失不得分且最高只给「中」；
     * 连板数：≥2 得 1；
     * 板块涨幅：≥3% 得 2，≥1.5% 得 1，翻绿 -1；
-    * 主力净额（同花顺 main_force_net_inflow）：净流入 +1，净流出 -1；资金净额仅作降级展示，不参与评分；
+    * 主力净额（同花顺 main_force_net_inflow）：净流入 +1，净流出 -1；取不到记 None 不得分，不采用资金净额；
     * 总分 ≥5「强」、3~4「中」、其余「弱」。
     """
     lu = item.get("limit_up")
@@ -1284,11 +1282,6 @@ def _watch_ranked(
             continue
         used_boards.add(name)
         raw = by_name.get(name)
-        net = (
-            float(raw["f"])
-            if raw and isinstance(raw.get("f"), (int, float))
-            else None
-        )
         main_force_net = (
             float(raw["main_force_net"])
             if raw and isinstance(raw.get("main_force_net"), (int, float))
@@ -1307,7 +1300,6 @@ def _watch_ranked(
             "bucket": "",
             "board": name,
             "pct": pct,
-            "net": net,
             "main_force_net": main_force_net,
             "limit_up": lu,
             "lb": int(b.get("lb") or 0) if isinstance(b.get("lb"), (int, float)) else None,
@@ -1407,7 +1399,6 @@ def watch_strength_detail(
             "limit_up": it.get("limit_up"),
             "lb": it.get("lb"),
             "pct": it.get("pct"),
-            "net": it.get("net"),
             "main_force_net": it.get("main_force_net"),
             "factors": it.get("factors") or {},
             "score": it.get("score"),
@@ -1562,8 +1553,6 @@ def render_morning_watch(
             extra = f"（同花顺板块：{item['board']}）"
         if item.get("main_force_net") is not None:
             fund_txt = f"主力净额 {_fmt_net(item['main_force_net'])}"
-        elif item.get("net") is not None:
-            fund_txt = f"资金净额（含中单小单，降级） {_fmt_net(item['net'])}"
         else:
             fund_txt = "主力净额 —"
         lines.append(
@@ -1581,7 +1570,7 @@ def render_morning_watch(
             "涨停数优先取同花顺概念板块涨停家数（09:45 封板截断，前 20 概念），"
             "其余按 09:45 涨停池与同花顺概念成员表归位计数，两源都无值才标「—」；"
             "板块涨幅为同花顺概念资金流 09:50 读数；主力净额为同花顺主力口径（09:45，亿元），"
-            "取不到时降级显示资金净额（含中单小单，流入−流出），不参与评分*"
+            "取不到时留空标「—」，不采用资金净额*"
         )
     else:
         lines.append("*09:45 同花顺概念板块快照未取到，指标标「—」；承接题材不省略*")

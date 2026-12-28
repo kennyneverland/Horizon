@@ -143,10 +143,12 @@ def test_early_sealed_reads_all_sealed_rows_including_first_board():
     assert next_day._early_sealed(snapshot) == {"露笑科技": 1, "海能达": 3}
 
 
-def test_parse_gnzjl_rows_reads_name_pct_net_and_leader():
+def test_parse_gnzjl_rows_reads_name_pct_leader_without_fund_net():
+    """2026-12-28：gnzjl 只供涨跌幅与领涨股，不解析第 7 列资金净额。"""
     html = """<table><tr><td>1</td><td>MLOps概念</td><td>1020.45</td><td>7.35%</td><td>41.45</td><td>29.04</td><td>12.41</td><td>18</td><td>拓尔思</td><td>20.00%</td></tr></table>"""
     rows = opening._parse_gnzjl_rows(html)
-    assert rows == [{"n": "MLOps概念", "p": 7.35, "f": 12.41, "l": "拓尔思", "lc": "20.00%"}]
+    assert rows == [{"n": "MLOps概念", "p": 7.35, "l": "拓尔思", "lc": "20.00%"}]
+    assert "f" not in rows[0]
 
 def test_new_candidates_picked_by_score_not_raw_order():
     """2026-12-21 回验：新晋候选先评分再取前 3，不能被 block_top 原序截断。"""

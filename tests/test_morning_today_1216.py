@@ -195,7 +195,14 @@ def test_summary_prompt_mentions_morning_today(pm):
 
 def test_morning_workflow_commits_morning_history_and_overnight():
     text = (ROOT / ".github" / "workflows" / "daily-summary.yml").read_text(encoding="utf-8")
-    assert "data/morning_history data/morning_card data/morning_overnight" in text
+    # 2026-12-28：A2 把 data/ths_trading_days.json 加进同一提交清单，逐项断言。
+    for path in (
+        "data/morning_history",
+        "data/morning_card",
+        "data/morning_overnight",
+        "data/ths_trading_days.json",
+    ):
+        assert path in text
 
 
 def test_morning_member_name_strips_annotations(pm):

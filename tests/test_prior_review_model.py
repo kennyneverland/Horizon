@@ -222,7 +222,7 @@ def test_prior_result_exposes_theme_and_stock_facts(monkeypatch):
     payload = {
         "em_zt": [],
         "today_themes": [],
-        "extra": {"strength_all": [{"name": "机器人概念", "pct": 0.74, "net": -38.01}]},
+        "extra": {"strength_all": [{"name": "机器人概念", "pct": 0.74, "main_force_net": -38.01}]},
     }
     out = pm._prior_result(payload, "2026-12-17")
     v = out["items"][0]

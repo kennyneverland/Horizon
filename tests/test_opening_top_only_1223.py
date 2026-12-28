@@ -17,5 +17,5 @@ def test_top_only_concepts_are_added_to_all(monkeypatch):
     assert by["区块链"]["lu"] == 5 and by["区块链"]["lu_source"] == "block_top"
     c = by["芯片概念"]
     assert c["lu"] == 5 and c["lb"] == 1 and c["lu_source"] == "block_top"
-    assert c["p"] == -0.73 and c["f"] is None
+    assert c["p"] == -0.73 and "f" not in c
     assert by["低空经济"]["lu"] == 4 and by["低空经济"]["lu_source"] == "block_top"

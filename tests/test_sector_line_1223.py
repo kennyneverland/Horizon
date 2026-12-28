@@ -9,7 +9,7 @@ def _seed(tmp_path):
     d = tmp_path / "market_history"
     d.mkdir(parents=True)
     (d / "2026-12-22.json").write_text(json.dumps({
-        "strength_all": [{"name": "机器人概念", "pct": -1.49, "net": -258.16}],
+        "strength_all": [{"name": "机器人概念", "pct": -1.49}],
         "lines": [{"line": "机器人", "today": 8, "streak": 10}],
         "board_flow": {
             "source": "lianban",

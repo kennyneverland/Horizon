@@ -6090,7 +6090,7 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
         if sector_pct is None and st.get("pct") is not None:
             sector_pct = st.get("pct")
         v["sector_pct"] = sector_pct
-        v["theme_net"] = st.get("net")
+        v["theme_net"] = st.get("main_force_net")  # 2026-12-28 只采用主力净额
         v["in_mainline"] = bool(line_today.get(theme_key, 0) >= 2) or "进主线追踪" in str(v.get("why") or "")
         v["stock_today"] = []
         for s in v.get("stocks") or []:
@@ -6125,7 +6125,7 @@ def _prior_result(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
             "zt_count": v.get("theme_zt_count"),
             "zt_names": list(v.get("theme_zt_names") or [])[:5],
             "sector_pct": sector_pct,
-            "net_yi": st.get("net"),
+            "net_yi": st.get("main_force_net"),
             "in_mainline": v["in_mainline"],
             "code_why": str(v.get("why") or ""),
         }
@@ -8029,8 +8029,9 @@ _THS_BLOCK_ALL_PAGES = 9
 def _parse_ths_block_rows(html: str) -> List[Dict[str, Any]]:
     """从概念资金流页的表格里取「板块名 + 涨跌幅」。
 
-    页面是服务端渲染的固定表格：第 2 列板块名、第 4 列涨跌幅、第 7 列净额(亿)。不引 HTML 解析
-    依赖，正则切行就够；解析不出来的行直接跳过，不猜。
+    页面是服务端渲染的固定表格：第 2 列板块名、第 4 列涨跌幅。2026-12-28 起只采用
+    主力净额、不采用资金净额，第 7 列资金净额不解析、不落盘。不引 HTML 解析依赖，
+    正则切行就够；解析不出来的行直接跳过，不猜。
     """
     out: List[Dict[str, Any]] = []
     for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
@@ -8047,13 +8048,7 @@ def _parse_ths_block_rows(html: str) -> List[Dict[str, Any]]:
             pct = float(pct_raw.rstrip("%"))
         except ValueError:
             continue
-        net = None
-        if len(cells) > 6:
-            try:
-                net = float(cells[6].replace(",", ""))
-            except ValueError:
-                net = None
-        out.append({"name": name, "pct": pct, "net": net})
+        out.append({"name": name, "pct": pct})
     return out
 
 
@@ -8200,11 +8195,11 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
         _mf_map = _ths_main_force_map()
         if not _mf_map:
             payload.setdefault("errors", []).append(
-                "ths main_force_net: 同花顺凭证板块主力净额不可用，main_force_net 留空"
+                "ths main_force_net: 同花顺凭证板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
             )
         payload.setdefault("extra", {})["strength_all"] = [
             {
-                "name": r.get("name"), "pct": r.get("pct"), "net": r.get("net"),
+                "name": r.get("name"), "pct": r.get("pct"),
                 "main_force_net": _mf_map.get(str(r.get("name") or "")),
             }
             for r in all_boards
@@ -8248,7 +8243,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
             _mf_hy = _mf_map if _mf_map is not None else _ths_main_force_map()
             payload.setdefault("extra", {})["industry_all"] = [
                 {
-                    "name": b.get("name"), "pct": b.get("pct"), "net": b.get("net"),
+                    "name": b.get("name"), "pct": b.get("pct"),
                     "main_force_net": _mf_hy.get(str(b.get("name") or "")),
                 }
                 for b in _hy

@@ -1242,7 +1242,6 @@ class DailySummarizer:
             f"- {it['theme']}（{it['tag']}{'·' + it['bucket'] if it.get('bucket') else ''}）："
             f"强度 {it['grade']}（{it['score']} 分），涨停 {it['limit_up'] if it['limit_up'] is not None else '—'} 家，"
             f"板块 {next_day._fmt_pct(it['pct'])}，主力净额 {next_day._fmt_net(it.get('main_force_net'))}"
-            + (f"（资金净额降级 {next_day._fmt_net(it['net'])}）" if it.get('main_force_net') is None and it.get('net') is not None else "")
             + f"；依据：{'、'.join(it['reasons']) or '—'}"
             for it in strength_items
         ) or "—"

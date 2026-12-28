@@ -728,10 +728,10 @@ async def _verified_previous(
 
 
 def _parse_gnzjl_rows(html: str) -> List[Dict[str, Any]]:
-    """同花顺概念资金流页：第 2 列板块名、第 4 列涨跌幅、第 7 列净额(亿)。
+    """同花顺概念资金流页：第 2 列板块名、第 4 列涨跌幅、第 9/10 列领涨股与涨幅。
 
-    净额是「流入资金−流出资金」的概念资金净额，页面不写主力/大单口径，
-    早报按原样标为资金净额，不冒充主力净额。
+    2026-12-28 决定只采用主力净额、不用资金净额替代：gnzjl 只供涨跌幅与领涨股，
+    第 7 列资金净额（含中单小单）不解析、不落盘、不展示。
     """
     out: List[Dict[str, Any]] = []
     for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
@@ -745,14 +745,9 @@ def _parse_gnzjl_rows(html: str) -> List[Dict[str, Any]]:
             pct = float(cells[3].rstrip("%"))
         except ValueError:
             continue
-        net: Optional[float]
-        try:
-            net = float(cells[6].replace(",", ""))
-        except ValueError:
-            net = None
         leader = cells[8] if len(cells) > 8 else ""
         leader_change = cells[9] if len(cells) > 9 else ""
-        out.append({"n": cells[1], "p": pct, "f": net, "l": leader, "lc": leader_change})
+        out.append({"n": cells[1], "p": pct, "l": leader, "lc": leader_change})
     return out
 
 
@@ -853,6 +848,15 @@ async def _ths_board_main_force() -> Dict[str, Any]:
         logger.warning("Opening board main_force failed: %s", exc)
         return {"concept": {}, "industry": {}}
 
+def _main_force_errors(mf_concept: Dict[str, Any], mf_industry: Dict[str, Any]) -> List[str]:
+    """主力净额取不到时记 errors：main_force_net 留空标源，页面不出资金净额列。"""
+    if mf_concept or mf_industry:
+        return []
+    return [
+        "ths main_force_net: 同花顺凭证板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
+    ]
+
+
 def _member_table() -> Dict[str, Any]:
     """data/ths_concept_members.json 的 concepts 段（概念→成员）。取不到返回空表。"""
     try:
@@ -892,7 +896,7 @@ def _full_concepts(
         if not name:
             continue
         item = {
-            "n": name, "p": row.get("p"), "f": row.get("f"),
+            "n": name, "p": row.get("p"),
             "main_force_net": row.get("main_force_net"),
             "l": row.get("l"), "lc": row.get("lc"),
         }
@@ -921,7 +925,7 @@ def _full_concepts(
             item["lu_source"] = "missing"
         out.append(item)
     # 2026-12-23：block_top 前 20 里有概念不在 gnzjl 概念表（12-23 低空经济、数字经济、
-    # 芯片概念 3/20），原来会漏出 all。这里补行：涨幅取 top，净额无值记 None，
+    # 芯片概念 3/20），原来会漏出 all。这里补行：涨幅取 top，主力净额取 top，资金净额不采用，
     # 涨停/连板取 top（source=block_top），不补 0。
     seen = {x["n"] for x in out}
     for name, t in top.items():
@@ -930,7 +934,6 @@ def _full_concepts(
         out.append({
             "n": name,
             "p": t.get("p"),
-            "f": None,
             "main_force_net": t.get("main_force_net"),
             "l": "",
             "lc": "",
@@ -1041,6 +1044,9 @@ async def fetch_opening(
 
     mf_concept = (board_mf or {}).get("concept") or {}
     mf_industry = (board_mf or {}).get("industry") or {}
+    mf_errors = _main_force_errors(mf_concept, mf_industry)
+    if mf_errors:
+        logger.warning("Opening main_force empty: main_force_net 留空标源，页面不出资金净额列")
     for r in concept_rows or []:
         hit = mf_concept.get(str(r.get("n") or "")) or {}
         r["main_force_net"] = hit.get("net")
@@ -1053,7 +1059,7 @@ async def fetch_opening(
             if not name or name in seen_boards:
                 continue
             concept_rows.append({
-                "n": name, "p": hit.get("pct"), "f": None, "l": "", "lc": "",
+                "n": name, "p": hit.get("pct"), "l": "", "lc": "",
                 "main_force_net": hit.get("net"), "kind": "industry",
             })
             seen_boards.add(name)
@@ -1063,6 +1069,7 @@ async def fetch_opening(
             "window": CUT_LABEL,
             "source": "同花顺概念资金流 + 概念板块涨停家数",
             "main_force_source": "同花顺主力净额（thsdk concept_block_quotes / industry_block_quotes，09:45）",
+            "errors": list(mf_errors),
             "boards": concept_rows,
             "top": top_rows,
         }
@@ -1101,6 +1108,7 @@ async def fetch_opening(
         "window": CUT_LABEL,
         "late": round(late, 1),
         "elapsed": round((datetime.now() - started).total_seconds(), 2),
+        "errors": list(mf_errors),
         "sources": {
             "boards": bool(boards),
             "pool": sealed is not None,
