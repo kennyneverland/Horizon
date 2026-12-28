@@ -7433,3 +7433,7 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
   - A1（09:45 涨停/炸板池）：`opening._ths_finance_pool` 走 `limit-up-pool` / `limit-break-pool`（date==今日才调，orchestrator 传的是 UTC 日期，CST 08:00 后延迟运行会因日期闸 skip 降级）。`limit-up-pool` 同一把 key 在 post-market 自 12-22 起 CI 已验证可取（12-22 实测 36 只）；09:45 盘中实时性与 `limit-break-pool` 端点从未实测。失败/空/非当日自动降级 ths_public → 东财并标源，不挡出报；12-29 09:45 看 `today.sources` 是否 `ths_finance`。
   - A2（交易日判断）：12-28 未触发不是缺 key，而是快照短路——`session.opened` 先看 `data/opening/<date>.json` 存在即返回 True；`summarizer` 在 `opening_snapshot` 存在时 `trading=True` 不调 `_trading_day`。交易日早报 09:50 落开盘快照后不会调日历；只有无快照的日子（休市工作日早报、开盘抓取失败）才走 `calendar/trading-days`。该端点从未实测；且 `data/ths_trading_days.json` 不在 `daily-summary.yml` / `post-market.yml` 的提交清单，即使生成也不归档，12-29 验收「是否生成/更新」从仓库仍看不到（把该路径加入提交清单属 workflow 改动，待用户确认最小 diff）。
   - 其他：A3 `limit-up-statistics` 对账 12-28 已有产出（差异三项，`6e781fb7` 已落盘带数值）；A4 龙虎榜 12-28 数据已取到（缺的是落盘字段，已修）；A5（thsdk 概念/行业）、C3（ths main_force_net）不走这把 key，补 key 解决不了。
+
+- **2026-12-28 晚本机实测 HITHINK_FINANCE_API_KEY（用 Windows 用户环境变量里的 key，key 不回显）**：更正前文「本机没有这把 key」——key 存在于用户环境变量（当前 cmd 进程未继承），已实测三个端点：
+  - A2 `calendar/trading-days`（2026-12-01..2026-12-31）：返回 23 个交易日（含 20261228、20261229，不含 20261226 周六），`item[].date` 为 yyyyMMdd，与 `ths_finance.trading_days` 解析一致 → 端点可用、格式匹配、A2 数据可取。仍受两点限制：交易日早报开盘快照短路不触发日历；`data/ths_trading_days.json` 不在 workflow 提交清单。
+  - A1 `limit-up-pool`（2026-12-28）：53 行（c/n/fbt/lbc 等字段正常）；`limit-break-pool`：16 行（ticker/first_seal_time 等字段正常）→ 两端点收盘后取数可用、字段可被 `opening._ths_finance_pool` 解析。未验证：09:45 盘中实时性（本次为收盘后测全天池），仍待 12-29 09:45 看 `today.sources`。
