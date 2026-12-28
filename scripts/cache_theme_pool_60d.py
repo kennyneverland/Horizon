@@ -360,23 +360,30 @@ def main(argv: Optional[List[str]] = None) -> int:
     }
     sources: Dict[str, str] = {str(c): str(s) for c, s in old_sources.items()}
 
-    same_day = old_schema >= 2 and str(existing.get("built_at") or "")[:10] == today
+    # 2026-12-28：原先用 built_at 日期判 same_day——第一趟落盘把 built_at 写成今天后，
+    # 第二趟起 same_day 成立，已有 ≥60 根线的代码全被 skip，--batch 1200 截断后剩下的
+    # 4188 只当天不再抓（12-28 实测只刷了 1218 只，3 只北交所留在旧腾讯来源）。
+    # 改为看「今天是否已经跑过」（attempted_date / refreshed_date 为今天；旧缓存只有
+    # built_at 时仍按 built_at 兜底）：首趟全量刷新，同日后续趟只跳过今天已刷新过的，
+    # 其余继续 pending，多趟才能真正续跑完 5388 只。
+    ran_today = (
+        str(existing.get("attempted_date") or "") == today
+        or str(existing.get("refreshed_date") or "") == today
+        or (old_schema >= 2 and str(existing.get("built_at") or "")[:10] == today)
+    )
     attempted_today = set()
     refreshed_today = set()
-    if same_day and not args.force:
+    if ran_today and not args.force:
         if str(existing.get("attempted_date") or "") == today:
             attempted_today = set(existing.get("attempted") or [])
         if str(existing.get("refreshed_date") or "") == today:
             refreshed_today = set(existing.get("refreshed") or [])
 
     skip = set()
-    if same_day and not args.force:
-        # 当日已刷新过的代码（含不足 60 根的新股）不再重复请求；
-        # 隔日 built_at 变化后全量刷新，前复权口径不会留旧值。
-        skip = {
-            c for c in target_codes
-            if len(bars.get(c) or []) >= 60 or c in refreshed_today
-        }
+    if ran_today and not args.force:
+        # 当日已刷新过的代码（含不足 60 根的新股）不再重复请求；今天还没刷过的
+        # （即使昨日已有 ≥60 根线）仍留在 pending，保证同日多趟续跑。
+        skip = {c for c in target_codes if c in refreshed_today}
     pending = [c for c in target_codes if c not in skip]
     fresh = [c for c in pending if c not in attempted_today]
     retry = [c for c in pending if c in attempted_today]
