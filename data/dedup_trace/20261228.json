@@ -1,0 +1,881 @@
+{
+ "date": "20261228",
+ "passes": [
+  {
+   "stage": "topic_dedup",
+   "cross_profile": false,
+   "at": "2026-12-28T09:37:11+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "telegram:zaihuapd:46042",
+     "title": "特朗普拒绝签署芯片出口管制法案，但也不否决，法案仍将于 1 月 1 日成法",
+     "profile": "ai-hardware",
+     "score": 9.0,
+     "event_key": "trump-chip-export-bill",
+     "source": ""
+    },
+    {
+     "index": 1,
+     "id": "rss:hub.slarker.me_caixin_latest:487cc1d2938e2968",
+     "title": "财经早知道｜证监会走访多部委共商稳市，谋划增量政策",
+     "profile": "china-market",
+     "score": 8.2,
+     "event_key": "csrc-market-stabilization-policy",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 2,
+     "id": "rss:www.digitimes.com_rss_daily.xml:fdb77a9940606254",
+     "title": "Trump drops pledge to sign chip export bill but lets it become law",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "us-chip-export-bill-law",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 3,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:ebf393d629a66545",
+     "title": "SK Hynix Starts Mass Output of HBM4E Early Amid Samsung Rivalry",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 4,
+     "id": "rss:rsshub.ktachibana.party_cls_telegraph:6a248478c19970c4",
+     "title": "财联社12月28日早间新闻精选",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "",
+     "source": "财联社电报(镜像)"
+    },
+    {
+     "index": 5,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+     "title": "Trump says he will let export-control bill become law without his signature",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "trump-chip-export-control-bill",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 6,
+     "id": "rss:hub.slarker.me_yicai_news:7b4ee629160a0e88",
+     "title": "2026光伏装机降速、主产业链续亏，产能调控成2027年主线",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "miit-solar-capacity-control",
+     "source": "第一财经"
+    },
+    {
+     "index": 7,
+     "id": "google_news:article:35532afc7c419dea",
+     "title": "SK Hynix Starts Mass Production of 7th-Gen HBM4E - 조선일보",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "조선일보"
+    },
+    {
+     "index": 8,
+     "id": "rss:hub.slarker.me_caixin_latest:1aa661ad2bd6fd1b",
+     "title": "火线评论｜[回眸与展望] 能源出海抢窗口 关键矿产争上游",
+     "profile": "china-market",
+     "score": 7.6,
+     "event_key": "catl-indonesia-battery-project",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 9,
+     "id": "hackernews:story:51073598",
+     "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "nvidia-euv-capacity-share",
+     "source": ""
+    },
+    {
+     "index": 10,
+     "id": "rss:www.digitimes.com_rss_daily.xml:abe791ca9bddf734",
+     "title": "Weekly news roundup: AI demand fills Taiwan's foundries as Samsung plans 1.4nm challenge to TSMC",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "tsmc-ai-foundry-utilization",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 11,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:d3905c2b29c9eb06",
+     "title": "AI Memory Race Heats Up as SK Hynix Starts HBM4E Output Early",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-hbm4e-output",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 12,
+     "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:d1e52a9417b6085c",
+     "title": "2026年1—11月份全国规模以上工业企业利润增长14.8%",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "nbs-industrial-profits-2026",
+     "source": "国家统计局"
+    },
+    {
+     "index": 13,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:93442756f77cb893",
+     "title": "特朗普披露拒签芯片法案原因：这项法案严重损害我们与中国的关系",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "trump-refuses-chip-export-bill",
+     "source": "东方财富"
+    },
+    {
+     "index": 14,
+     "id": "telegram:zaihuapd:46031",
+     "title": "中国前 11 月工业企业利润增长 14.8%，电子设备利润翻倍",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "nbs-china-industrial-profits",
+     "source": ""
+    },
+    {
+     "index": 15,
+     "id": "google_news:article:3b9c758d8b50dbd6",
+     "title": "Samsung Electro-Mechanics to invest $600M in Busan AI server MLCC lines - MLQ.ai",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "samsung-electro-mechanics-mlcc-investment",
+     "source": "MLQ.ai"
+    },
+    {
+     "index": 16,
+     "id": "google_news:article:6fb907caaff3fe7a",
+     "title": "Trump Lets China AI Chip Restrictions Become Law Without His Signature - BusinessToday Malaysia",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "trump-china-ai-chip-law",
+     "source": "BusinessToday Malaysia"
+    },
+    {
+     "index": 17,
+     "id": "google_news:article:a30116fc2d918a36",
+     "title": "Toyota Raises 2027 Global Vehicle Production Target to 10 Million Units as Hybrid Demand Grows - NewsBreak: Local News & Alerts",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "toyota-2027-production-target",
+     "source": "NewsBreak: Local News & Alerts"
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:204fd3954e289fe8",
+     "title": "二度跌破1元！重庆钢铁退市警报再响，董事会通过10亿元回购方案 - 每日经济新闻",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "chongqing-steel-buyback-delisting",
+     "source": "每日经济新闻"
+    },
+    {
+     "index": 19,
+     "id": "rss:hub.slarker.me_caixin_latest:5f3038415f763c88",
+     "title": "特朗普改口称自己不会签署对华芯片限制法案 批该法破坏中美关系",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "trump-china-chip-export-bill",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 20,
+     "id": "rss:hub.slarker.me_yicai_news:281855f220eb30f3",
+     "title": "比亚迪开启史上最大规模OTA",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "byd-tianshen-eye-ota",
+     "source": "第一财经"
+    },
+    {
+     "index": 21,
+     "id": "rss:hub.slarker.me_yicai_news:9301669b070f2abe",
+     "title": "盘前必读丨证监会、央行等部门将谋划出台更多增量政策；西安奕材两地扩产合计耗资157亿",
+     "profile": "china-market",
+     "score": 6.5,
+     "event_key": "csrc-pbc-incremental-policy-plan",
+     "source": "第一财经"
+    },
+    {
+     "index": 22,
+     "id": "rss:asia.nikkei.com_rss_feed_nar:af78e0b66dc9e8f9",
+     "title": "China's DeepSeek, Moonshot AI adopt Huawei chips to cut Nvidia reliance",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "deepseek-moonshot-huawei-chips",
+     "source": "Nikkei Asia"
+    },
+    {
+     "index": 23,
+     "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:804ffc4a13123abb",
+     "title": "Trump says he will not sign bill that puts tight limits on AI chip exports",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-ai-chip-export-bill",
+     "source": "BBC Business"
+    },
+    {
+     "index": 24,
+     "id": "rss:www.channelnewsasia.com_api_v1_rss-outbound-feed?_format=xml:ab99c78556681915",
+     "title": "Trump says he won't sign chip export control bill, but will allow it to become law",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-chip-export-bill-law",
+     "source": "CNA Business"
+    },
+    {
+     "index": 25,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:3406b5ee3659c95b",
+     "title": "“炮轰”力度升级！特朗普：美联储是美国“最大且最危险的敌人”",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-fed-criticism",
+     "source": "东方财富"
+    },
+    {
+     "index": 26,
+     "id": "rss:www.chinanews.com.cn_rss_finance.xml:ffb37a4f84f0de3b",
+     "title": "中国日均词元调用量超1200万亿",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-daily-token-calls",
+     "source": "中新网财经"
+    },
+    {
+     "index": 27,
+     "id": "telegram:zaihuapd:46029",
+     "title": "🤖 Antigravity 开放云端部署，所有用户可直接发布应用",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "google-antigravity-cloud-deploy",
+     "source": ""
+    },
+    {
+     "index": 28,
+     "id": "google_news:article:3fe809d20757da78",
+     "title": "高盛：今年存储芯片价格涨约300%，预计2027年底电脑和手机价格仍将分别上涨10%和5% - 金股讯",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "goldman-memory-price-forecast",
+     "source": "金股讯"
+    },
+    {
+     "index": 29,
+     "id": "google_news:article:f62251105ebddf6c",
+     "title": "China threatens retaliation over US AI chip export bill - NewsNation",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-ai-chip-export-retaliation",
+     "source": "NewsNation"
+    },
+    {
+     "index": 30,
+     "id": "google_news:article:6854d3596d9d4eb2",
+     "title": "000488，近16亿元债务获无条件豁免 - 证券时报",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "000488-debt-exemption",
+     "source": "证券时报"
+    },
+    {
+     "index": 31,
+     "id": "google_news:article:d47cf236b5b247eb",
+     "title": "央行：要继续实施适度宽松的货币政策；前11月规上工业企业利润同比增长14.8%丨盘前情报-证券之星 - 证券之星",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "",
+     "source": "证券之星"
+    },
+    {
+     "index": 32,
+     "id": "google_news:article:ac4da05c9911b289",
+     "title": "前11月规上工业企业利润增长14.8%（锐财经） --经济·科技 - 人民网财经",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-industrial-profits-growth",
+     "source": "人民网财经"
+    },
+    {
+     "index": 33,
+     "id": "google_news:article:333f7f0fb24f5bde",
+     "title": "Federal Reserve raises interest rates, citing persistent inflation - Mahomet Daily",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-rate-hike",
+     "source": "Mahomet Daily"
+    },
+    {
+     "index": 34,
+     "id": "google_news:article:4cce0a3abba097bb",
+     "title": "Core PCE Inflation Rises to 3.4% in November, a Three-Year High - immigration-analytics.com",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-core-pce-inflation-november",
+     "source": "immigration-analytics.com"
+    },
+    {
+     "index": 35,
+     "id": "insightintochina:touyan_51754:d0fbcc0aba3a4fd7",
+     "title": "Broker Turns Bullish on China Lithium Battery Sector as MIIT Signals Capacity Controls",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "miit-lithium-battery-capacity-controls",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 36,
+     "id": "insightintochina:touyan_51752:59949f2972b793a4",
+     "title": "CITIC Securities: BYD to OTA Pure-Vision City Navigation to Existing Models, Largest OTA in Industry",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "byd-pure-vision-ota",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 37,
+     "id": "rss:hub.slarker.me_yicai_news:80cb4286c8230736",
+     "title": "一财社论：当务之急是畅通经营活动流动性",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "yicai-industrial-liquidity-editorial",
+     "source": "第一财经"
+    }
+   ],
+   "kept_ids": [
+    "telegram:zaihuapd:46042",
+    "rss:hub.slarker.me_caixin_latest:487cc1d2938e2968",
+    "rss:feeds.bloomberg.com_technology_news.rss:ebf393d629a66545",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+    "rss:hub.slarker.me_yicai_news:7b4ee629160a0e88",
+    "rss:hub.slarker.me_caixin_latest:1aa661ad2bd6fd1b",
+    "hackernews:story:51073598",
+    "rss:www.digitimes.com_rss_daily.xml:abe791ca9bddf734",
+    "rss:www.stats.gov.cn_sj_zxfb_rss.xml:d1e52a9417b6085c",
+    "rss:rss.eastmoney.com_rss_partener.xml:93442756f77cb893",
+    "google_news:article:3b9c758d8b50dbd6",
+    "google_news:article:a30116fc2d918a36",
+    "google_news:article:204fd3954e289fe8",
+    "rss:hub.slarker.me_yicai_news:281855f220eb30f3",
+    "rss:asia.nikkei.com_rss_feed_nar:af78e0b66dc9e8f9",
+    "rss:rss.eastmoney.com_rss_partener.xml:3406b5ee3659c95b",
+    "rss:www.chinanews.com.cn_rss_finance.xml:ffb37a4f84f0de3b",
+    "telegram:zaihuapd:46029",
+    "google_news:article:3fe809d20757da78",
+    "google_news:article:f62251105ebddf6c",
+    "google_news:article:6854d3596d9d4eb2",
+    "google_news:article:333f7f0fb24f5bde",
+    "google_news:article:4cce0a3abba097bb",
+    "insightintochina:touyan_51754:d0fbcc0aba3a4fd7",
+    "rss:hub.slarker.me_yicai_news:80cb4286c8230736"
+   ],
+   "dropped_ids": [
+    "rss:www.digitimes.com_rss_daily.xml:fdb77a9940606254",
+    "rss:rsshub.ktachibana.party_cls_telegraph:6a248478c19970c4",
+    "google_news:article:35532afc7c419dea",
+    "rss:feeds.bloomberg.com_technology_news.rss:d3905c2b29c9eb06",
+    "telegram:zaihuapd:46031",
+    "google_news:article:6fb907caaff3fe7a",
+    "rss:hub.slarker.me_caixin_latest:5f3038415f763c88",
+    "rss:hub.slarker.me_yicai_news:9301669b070f2abe",
+    "rss:feeds.bbci.co.uk_news_business_rss.xml:804ffc4a13123abb",
+    "rss:www.channelnewsasia.com_api_v1_rss-outbound-feed?_format=xml:ab99c78556681915",
+    "google_news:article:d47cf236b5b247eb",
+    "google_news:article:ac4da05c9911b289",
+    "insightintochina:touyan_51752:59949f2972b793a4"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "rss:www.digitimes.com_rss_daily.xml:fdb77a9940606254",
+     "title": "Trump drops pledge to sign chip export bill but lets it become law",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "us-chip-export-bill-law",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 1,
+     "id": "rss:rsshub.ktachibana.party_cls_telegraph:6a248478c19970c4",
+     "title": "财联社12月28日早间新闻精选",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "",
+     "source": "财联社电报(镜像)"
+    },
+    {
+     "index": 2,
+     "id": "google_news:article:35532afc7c419dea",
+     "title": "SK Hynix Starts Mass Production of 7th-Gen HBM4E - 조선일보",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "조선일보"
+    },
+    {
+     "index": 3,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:d3905c2b29c9eb06",
+     "title": "AI Memory Race Heats Up as SK Hynix Starts HBM4E Output Early",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-hbm4e-output",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 4,
+     "id": "telegram:zaihuapd:46031",
+     "title": "中国前 11 月工业企业利润增长 14.8%，电子设备利润翻倍",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "nbs-china-industrial-profits",
+     "source": ""
+    },
+    {
+     "index": 5,
+     "id": "google_news:article:6fb907caaff3fe7a",
+     "title": "Trump Lets China AI Chip Restrictions Become Law Without His Signature - BusinessToday Malaysia",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "trump-china-ai-chip-law",
+     "source": "BusinessToday Malaysia"
+    },
+    {
+     "index": 6,
+     "id": "rss:hub.slarker.me_caixin_latest:5f3038415f763c88",
+     "title": "特朗普改口称自己不会签署对华芯片限制法案 批该法破坏中美关系",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "trump-china-chip-export-bill",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 7,
+     "id": "rss:hub.slarker.me_yicai_news:9301669b070f2abe",
+     "title": "盘前必读丨证监会、央行等部门将谋划出台更多增量政策；西安奕材两地扩产合计耗资157亿",
+     "profile": "china-market",
+     "score": 6.5,
+     "event_key": "csrc-pbc-incremental-policy-plan",
+     "source": "第一财经"
+    },
+    {
+     "index": 8,
+     "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:804ffc4a13123abb",
+     "title": "Trump says he will not sign bill that puts tight limits on AI chip exports",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-ai-chip-export-bill",
+     "source": "BBC Business"
+    },
+    {
+     "index": 9,
+     "id": "rss:www.channelnewsasia.com_api_v1_rss-outbound-feed?_format=xml:ab99c78556681915",
+     "title": "Trump says he won't sign chip export control bill, but will allow it to become law",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-chip-export-bill-law",
+     "source": "CNA Business"
+    },
+    {
+     "index": 10,
+     "id": "google_news:article:d47cf236b5b247eb",
+     "title": "央行：要继续实施适度宽松的货币政策；前11月规上工业企业利润同比增长14.8%丨盘前情报-证券之星 - 证券之星",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "",
+     "source": "证券之星"
+    },
+    {
+     "index": 11,
+     "id": "google_news:article:ac4da05c9911b289",
+     "title": "前11月规上工业企业利润增长14.8%（锐财经） --经济·科技 - 人民网财经",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-industrial-profits-growth",
+     "source": "人民网财经"
+    },
+    {
+     "index": 12,
+     "id": "insightintochina:touyan_51752:59949f2972b793a4",
+     "title": "CITIC Securities: BYD to OTA Pure-Vision City Navigation to Existing Models, Largest OTA in Industry",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "byd-pure-vision-ota",
+     "source": "InsightIntoChina"
+    }
+   ],
+   "raw_response": "{\n  \"duplicates\": [\n    [0, 2, 5, 13, 16, 19, 23, 24, 29],\n    [1, 4, 21],\n    [3, 7, 11],\n    [12, 14, 31, 32, 37],\n    [20, 36]\n  ],\n  \"keep_extra\": [29, 37]\n}",
+   "parsed": {
+    "duplicates": [
+     [
+      0,
+      2,
+      5,
+      13,
+      16,
+      19,
+      23,
+      24,
+      29
+     ],
+     [
+      1,
+      4,
+      21
+     ],
+     [
+      3,
+      7,
+      11
+     ],
+     [
+      12,
+      14,
+      31,
+      32,
+      37
+     ],
+     [
+      20,
+      36
+     ]
+    ],
+    "keep_extra": [
+     29,
+     37
+    ]
+   }
+  },
+  {
+   "stage": "topic_dedup",
+   "cross_profile": true,
+   "at": "2026-12-28T09:38:24+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "telegram:zaihuapd:46042",
+     "title": "特朗普拒绝签署芯片出口管制法案，但也不否决，法案仍将于 1 月 1 日成法",
+     "profile": "ai-hardware",
+     "score": 9.0,
+     "event_key": "trump-chip-export-bill",
+     "source": ""
+    },
+    {
+     "index": 1,
+     "id": "rss:hub.slarker.me_caixin_latest:487cc1d2938e2968",
+     "title": "财经早知道｜证监会走访多部委共商稳市，谋划增量政策",
+     "profile": "china-market",
+     "score": 8.2,
+     "event_key": "csrc-market-stabilization-policy",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 2,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:ebf393d629a66545",
+     "title": "SK Hynix Starts Mass Output of HBM4E Early Amid Samsung Rivalry",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 3,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+     "title": "Trump says he will let export-control bill become law without his signature",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "trump-chip-export-control-bill",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 4,
+     "id": "rss:hub.slarker.me_yicai_news:7b4ee629160a0e88",
+     "title": "2026光伏装机降速、主产业链续亏，产能调控成2027年主线",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "miit-solar-capacity-control",
+     "source": "第一财经"
+    },
+    {
+     "index": 5,
+     "id": "rss:hub.slarker.me_caixin_latest:1aa661ad2bd6fd1b",
+     "title": "火线评论｜[回眸与展望] 能源出海抢窗口 关键矿产争上游",
+     "profile": "china-market",
+     "score": 7.6,
+     "event_key": "catl-indonesia-battery-project",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 6,
+     "id": "hackernews:story:51073598",
+     "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "nvidia-euv-capacity-share",
+     "source": ""
+    },
+    {
+     "index": 7,
+     "id": "rss:www.digitimes.com_rss_daily.xml:abe791ca9bddf734",
+     "title": "Weekly news roundup: AI demand fills Taiwan's foundries as Samsung plans 1.4nm challenge to TSMC",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "tsmc-ai-foundry-utilization",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 8,
+     "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:d1e52a9417b6085c",
+     "title": "2026年1—11月份全国规模以上工业企业利润增长14.8%",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "nbs-industrial-profits-2026",
+     "source": "国家统计局"
+    },
+    {
+     "index": 9,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:93442756f77cb893",
+     "title": "特朗普披露拒签芯片法案原因：这项法案严重损害我们与中国的关系",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "trump-refuses-chip-export-bill",
+     "source": "东方财富"
+    },
+    {
+     "index": 10,
+     "id": "google_news:article:3b9c758d8b50dbd6",
+     "title": "Samsung Electro-Mechanics to invest $600M in Busan AI server MLCC lines - MLQ.ai",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "samsung-electro-mechanics-mlcc-investment",
+     "source": "MLQ.ai"
+    },
+    {
+     "index": 11,
+     "id": "google_news:article:a30116fc2d918a36",
+     "title": "Toyota Raises 2027 Global Vehicle Production Target to 10 Million Units as Hybrid Demand Grows - NewsBreak: Local News & Alerts",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "toyota-2027-production-target",
+     "source": "NewsBreak: Local News & Alerts"
+    },
+    {
+     "index": 12,
+     "id": "google_news:article:204fd3954e289fe8",
+     "title": "二度跌破1元！重庆钢铁退市警报再响，董事会通过10亿元回购方案 - 每日经济新闻",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "chongqing-steel-buyback-delisting",
+     "source": "每日经济新闻"
+    },
+    {
+     "index": 13,
+     "id": "rss:hub.slarker.me_yicai_news:281855f220eb30f3",
+     "title": "比亚迪开启史上最大规模OTA",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "byd-tianshen-eye-ota",
+     "source": "第一财经"
+    },
+    {
+     "index": 14,
+     "id": "rss:asia.nikkei.com_rss_feed_nar:af78e0b66dc9e8f9",
+     "title": "China's DeepSeek, Moonshot AI adopt Huawei chips to cut Nvidia reliance",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "deepseek-moonshot-huawei-chips",
+     "source": "Nikkei Asia"
+    },
+    {
+     "index": 15,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:3406b5ee3659c95b",
+     "title": "“炮轰”力度升级！特朗普：美联储是美国“最大且最危险的敌人”",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-fed-criticism",
+     "source": "东方财富"
+    },
+    {
+     "index": 16,
+     "id": "rss:www.chinanews.com.cn_rss_finance.xml:ffb37a4f84f0de3b",
+     "title": "中国日均词元调用量超1200万亿",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-daily-token-calls",
+     "source": "中新网财经"
+    },
+    {
+     "index": 17,
+     "id": "telegram:zaihuapd:46029",
+     "title": "🤖 Antigravity 开放云端部署，所有用户可直接发布应用",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "google-antigravity-cloud-deploy",
+     "source": ""
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:3fe809d20757da78",
+     "title": "高盛：今年存储芯片价格涨约300%，预计2027年底电脑和手机价格仍将分别上涨10%和5% - 金股讯",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "goldman-memory-price-forecast",
+     "source": "金股讯"
+    },
+    {
+     "index": 19,
+     "id": "google_news:article:f62251105ebddf6c",
+     "title": "China threatens retaliation over US AI chip export bill - NewsNation",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-ai-chip-export-retaliation",
+     "source": "NewsNation"
+    },
+    {
+     "index": 20,
+     "id": "google_news:article:6854d3596d9d4eb2",
+     "title": "000488，近16亿元债务获无条件豁免 - 证券时报",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "000488-debt-exemption",
+     "source": "证券时报"
+    },
+    {
+     "index": 21,
+     "id": "google_news:article:333f7f0fb24f5bde",
+     "title": "Federal Reserve raises interest rates, citing persistent inflation - Mahomet Daily",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-rate-hike",
+     "source": "Mahomet Daily"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:4cce0a3abba097bb",
+     "title": "Core PCE Inflation Rises to 3.4% in November, a Three-Year High - immigration-analytics.com",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-core-pce-inflation-november",
+     "source": "immigration-analytics.com"
+    },
+    {
+     "index": 23,
+     "id": "insightintochina:touyan_51754:d0fbcc0aba3a4fd7",
+     "title": "Broker Turns Bullish on China Lithium Battery Sector as MIIT Signals Capacity Controls",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "miit-lithium-battery-capacity-controls",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 24,
+     "id": "rss:hub.slarker.me_yicai_news:80cb4286c8230736",
+     "title": "一财社论：当务之急是畅通经营活动流动性",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "yicai-industrial-liquidity-editorial",
+     "source": "第一财经"
+    },
+    {
+     "index": 25,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:faa24f0f54fd35cb",
+     "title": "A股热点前瞻丨超50家支付机构相关账户疑遭AI攻击；捷龙三号一箭12星、吉利星座一期组网收官",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "",
+     "source": "东方财富"
+    }
+   ],
+   "kept_ids": [
+    "telegram:zaihuapd:46042",
+    "rss:hub.slarker.me_caixin_latest:487cc1d2938e2968",
+    "rss:feeds.bloomberg.com_technology_news.rss:ebf393d629a66545",
+    "rss:hub.slarker.me_yicai_news:7b4ee629160a0e88",
+    "rss:hub.slarker.me_caixin_latest:1aa661ad2bd6fd1b",
+    "hackernews:story:51073598",
+    "rss:www.digitimes.com_rss_daily.xml:abe791ca9bddf734",
+    "rss:www.stats.gov.cn_sj_zxfb_rss.xml:d1e52a9417b6085c",
+    "google_news:article:3b9c758d8b50dbd6",
+    "google_news:article:a30116fc2d918a36",
+    "google_news:article:204fd3954e289fe8",
+    "rss:hub.slarker.me_yicai_news:281855f220eb30f3",
+    "rss:asia.nikkei.com_rss_feed_nar:af78e0b66dc9e8f9",
+    "rss:rss.eastmoney.com_rss_partener.xml:3406b5ee3659c95b",
+    "rss:www.chinanews.com.cn_rss_finance.xml:ffb37a4f84f0de3b",
+    "telegram:zaihuapd:46029",
+    "google_news:article:3fe809d20757da78",
+    "google_news:article:6854d3596d9d4eb2",
+    "google_news:article:333f7f0fb24f5bde",
+    "google_news:article:4cce0a3abba097bb",
+    "insightintochina:touyan_51754:d0fbcc0aba3a4fd7",
+    "rss:rss.eastmoney.com_rss_partener.xml:faa24f0f54fd35cb"
+   ],
+   "dropped_ids": [
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+    "rss:rss.eastmoney.com_rss_partener.xml:93442756f77cb893",
+    "google_news:article:f62251105ebddf6c",
+    "rss:hub.slarker.me_yicai_news:80cb4286c8230736"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+     "title": "Trump says he will let export-control bill become law without his signature",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "trump-chip-export-control-bill",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 1,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:93442756f77cb893",
+     "title": "特朗普披露拒签芯片法案原因：这项法案严重损害我们与中国的关系",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "trump-refuses-chip-export-bill",
+     "source": "东方财富"
+    },
+    {
+     "index": 2,
+     "id": "google_news:article:f62251105ebddf6c",
+     "title": "China threatens retaliation over US AI chip export bill - NewsNation",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-ai-chip-export-retaliation",
+     "source": "NewsNation"
+    },
+    {
+     "index": 3,
+     "id": "rss:hub.slarker.me_yicai_news:80cb4286c8230736",
+     "title": "一财社论：当务之急是畅通经营活动流动性",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "yicai-industrial-liquidity-editorial",
+     "source": "第一财经"
+    }
+   ],
+   "raw_response": "{\n  \"duplicates\": [\n    [0, 3, 9, 19],\n    [8, 24]\n  ],\n  \"keep_extra\": []\n}",
+   "parsed": {
+    "duplicates": [
+     [
+      0,
+      3,
+      9,
+      19
+     ],
+     [
+      8,
+      24
+     ]
+    ],
+    "keep_extra": []
+   }
+  }
+ ]
+}

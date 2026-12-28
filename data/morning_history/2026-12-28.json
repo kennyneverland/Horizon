@@ -1,0 +1,546 @@
+{
+ "date": "2026-12-28",
+ "counts": {
+  "fetched": 559,
+  "merged": 539,
+  "analyzed": 539,
+  "reported": 22,
+  "themed": 17,
+  "stocks": 103
+ },
+ "items": [
+  {
+   "id": "telegram:zaihuapd:46042",
+   "title": "特朗普拒绝签署芯片出口管制法案，但也不否决，法案仍将于 1 月 1 日成法",
+   "url": "https://apnews.com/article/trump-china-chips-nvidia-controls-c71d4ef00d5decd2a4ab04734edd265d",
+   "source": "telegram",
+   "profile": "ai-hardware",
+   "score": 9.0,
+   "themes": [
+    {
+     "name": "AI芯片",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "海光信息(688041)（近 10 日走弱）",
+      "禾盛新材(002290)（近 10 日走弱）",
+      "恒烁股份(688416)（近 10 日走弱）",
+      "利尔达(920249)（10 日数据不足）"
+     ]
+    },
+    {
+     "name": "半导体设备",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "盛美上海(688082)（近 10 日走弱）",
+      "联动科技(301369)（近 10 日走弱）",
+      "金海通(603061)（近 10 日走弱）",
+      "屹唐股份(688729)（近 10 日走弱）",
+      "强一股份(688809)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "集成电路制造",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "中芯国际(688981)（近 10 日走弱）",
+      "晶合集成(688249)（近 10 日走弱）",
+      "华虹宏力(688347)（近 10 日走弱）",
+      "粤芯半导(301660)（10 日数据不足）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_caixin_latest:487cc1d2938e2968",
+   "title": "财经早知道｜证监会走访多部委共商稳市，谋划增量政策",
+   "url": "https://finance.caixin.com/2026-12-28/102519434.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 8.2,
+   "themes": [
+    {
+     "name": "券商概念",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "金证股份(600446)",
+      "指南针(300803)（近 10 日走弱）",
+      "五矿资本(600390)（近 10 日走弱）",
+      "国网英大(600517)（近 10 日走弱）",
+      "哈投股份(600864)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:feeds.bloomberg.com_technology_news.rss:ebf393d629a66545",
+   "title": "SK Hynix Starts Mass Output of HBM4E Early Amid Samsung Rivalry",
+   "url": "https://www.bloomberg.com/news/articles/2026-12-27/sk-hynix-starts-mass-output-of-hbm4e-early-amid-samsung-rivalry",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "高带宽内存",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "晶方科技(603005)（近 10 日走弱）",
+      "中微公司(688012)（近 10 日走弱）",
+      "兴森科技(002436)（近 10 日走弱）",
+      "拓荆科技(688072)（近 10 日走弱）",
+      "华海诚科(688535)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "先进封装",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "长信科技(300088)",
+      "中微公司(688012)（近 10 日走弱）",
+      "通富微电(002156)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）",
+      "华海诚科(688535)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "AI芯片",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "TCL科技(000100)（近 10 日走弱）",
+      "海光信息(688041)（近 10 日走弱）",
+      "禾盛新材(002290)（近 10 日走弱）",
+      "恒烁股份(688416)（近 10 日走弱）",
+      "利尔达(920249)（10 日数据不足）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_yicai_news:7b4ee629160a0e88",
+   "title": "2026光伏装机降速、主产业链续亏，产能调控成2027年主线",
+   "url": "https://www.yicai.com/news/103508525.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 8.0,
+   "themes": [
+    {
+     "name": "电池",
+     "direction": "neutral",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_caixin_latest:1aa661ad2bd6fd1b",
+   "title": "火线评论｜[回眸与展望] 能源出海抢窗口 关键矿产争上游",
+   "url": "https://opinion.caixin.com/2026-12-28/102519451.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 7.6,
+   "themes": [
+    {
+     "name": "汽车",
+     "direction": "neutral",
+     "reason": "",
+     "members": []
+    },
+    {
+     "name": "电池",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "华宝新能(301327)",
+      "容百科技(688005)",
+      "振华新材(688707)",
+      "滨海能源(000695)（近 10 日走弱）",
+      "龙蟠科技(603906)（前一日已涨停）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hackernews:story:51073598",
+   "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
+   "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
+   "source": "hackernews",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "光刻机",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "珂玛科技(301611)（近 10 日走弱）",
+      "鸿利智汇(300219)（近 10 日走弱）",
+      "苏大维格(300331)（近 10 日走弱）",
+      "超纯应材(301717)（近 10 日走弱）",
+      "泰晶科技(603738)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "高带宽内存",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "北方华创(002371)（近 10 日走弱）",
+      "晶方科技(603005)（近 10 日走弱）",
+      "香农芯创(300475)（近 10 日走弱）",
+      "拓荆科技(688072)（近 10 日走弱）",
+      "精智达(688627)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "先进封装",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "振华风光(688439)（近 10 日走弱）",
+      "莱宝高科(002106)（近 10 日走弱）",
+      "联得装备(300545)（近 10 日走弱）",
+      "芯碁微装(688630)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.digitimes.com_rss_daily.xml:abe791ca9bddf734",
+   "title": "Weekly news roundup: AI demand fills Taiwan's foundries as Samsung plans 1.4nm challenge to TSMC",
+   "url": "https://www.digitimes.com/news/a20261228VL200/2026-tsmc-infrastructure-demand-2027.html",
+   "source": "rss",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "集成电路制造",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "中芯国际(688981)（近 10 日走弱）",
+      "晶合集成(688249)（近 10 日走弱）",
+      "华虹宏力(688347)（近 10 日走弱）",
+      "粤芯半导(301660)（10 日数据不足）"
+     ]
+    },
+    {
+     "name": "先进封装",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "长信科技(300088)",
+      "华天科技(002185)（近 10 日走弱）",
+      "通富微电(002156)（近 10 日走弱）",
+      "长电科技(600584)（近 10 日走弱）",
+      "寒武纪(688256)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "高带宽内存",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "圣泉集团(605589)（近 10 日走弱）",
+      "壹石通(688733)（近 10 日走弱）",
+      "兴森科技(002436)（近 10 日走弱）",
+      "香农芯创(300475)（近 10 日走弱）",
+      "精智达(688627)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:d1e52a9417b6085c",
+   "title": "2026年1—11月份全国规模以上工业企业利润增长14.8%",
+   "url": "https://www.stats.gov.cn/sj/zxfb/202612/t20261227_1966160.html",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "汽车",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:3b9c758d8b50dbd6",
+   "title": "Samsung Electro-Mechanics to invest $600M in Busan AI server MLCC lines - MLQ.ai",
+   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPRVNQemozbTB6RWpjVUV0UzI4TC0tY01EeEdOcklzWWJYeEtYcEFPVjdDNmJmVG52VlVYeUlnLUVBdk8yVEpQVFBIV2F1ZzFLYXY1NVFJcDJLbDVDc3h6NE5Tdi1PeElOOE5ETnhsLUZOLUNISVRvUnk4M0luZmpGYUZ2T0t3bFhRRUROSEV5MDhCZy1Wa3c?oc=5",
+   "source": "google_news/MLQ.ai",
+   "profile": "ai-hardware",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "汽车",
+     "direction": "neutral",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:a30116fc2d918a36",
+   "title": "Toyota Raises 2027 Global Vehicle Production Target to 10 Million Units as Hybrid Demand Grows - NewsBreak: Local News & Alerts",
+   "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxPc05SbHhoeFRDZTM1M2sxejQ4S2Y1MUVKTWdTMXJadFJhZ3Zzb3E5VTJ0Qk1aTDIxZl9ncDVuTHNRQ2ZDRVV2bzJibjFDX3U5T0w5aDhadHNkcmZ5S3N4MmFqcFdiRTh5M3JnOUFhZUQ0MVdoLUZWMDdWMUhrSXh3dnRDaHdHU2dZdlh2ZnQ2RFltWHdoT1BCNF85dXl4ODVsY1BWZ0FNd1R1aHBDVnB2UmREWjh2SWNaT0RsLS1LTTF1dzlIUHljYnQzLXhkZ1hXcEswc3NUVnI1TU5hOG52MUVnUG81RTZtMkE?oc=5",
+   "source": "google_news/NewsBreak: Local News & Alerts",
+   "profile": "tech-news",
+   "score": 7.0,
+   "themes": []
+  },
+  {
+   "id": "google_news:article:204fd3954e289fe8",
+   "title": "二度跌破1元！重庆钢铁退市警报再响，董事会通过10亿元回购方案 - 每日经济新闻",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5lX2ZQRzFHVlBmN1NuUkhXSUpOeEV1ZzVRa0dpenMzY3lUV2dkTVlnaTBKaENNcl9WWnBtaXdjTGptNkFNQzFxZVZLa2NmMG84aXRNQmlGYVZzMFp5MGV0WmNZM0FVQQ?oc=5",
+   "source": "google_news/每日经济新闻",
+   "profile": "china-market",
+   "score": 7.0,
+   "themes": [
+    {
+     "name": "钢铁",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:hub.slarker.me_yicai_news:281855f220eb30f3",
+   "title": "比亚迪开启史上最大规模OTA",
+   "url": "https://www.yicai.com/news/103508559.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 6.7,
+   "themes": [
+    {
+     "name": "智能驾驶",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "锐明技术(002970)（近 10 日走弱）",
+      "建设工业(002265)（近 10 日走弱）",
+      "久之洋(300516)（近 10 日走弱）",
+      "沪电股份(002463)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "传感器",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "久之洋(300516)（近 10 日走弱）",
+      "思特威(688213)（近 10 日走弱）",
+      "共达电声(002655)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "激光雷达",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "rss:asia.nikkei.com_rss_feed_nar:af78e0b66dc9e8f9",
+   "title": "China's DeepSeek, Moonshot AI adopt Huawei chips to cut Nvidia reliance",
+   "url": "https://asia.nikkei.com/business/technology/artificial-intelligence/china-s-deepseek-moonshot-ai-adopt-huawei-chips-to-cut-nvidia-reliance",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "Kimi概念",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "易点天下(301171)（近 10 日走弱）",
+      "润泽科技(300442)（近 10 日走弱）",
+      "米奥会展(300795)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "DeepSeek概念",
+     "direction": "impact",
+     "reason": "",
+     "members": [
+      "众业达(002441)（近 10 日走弱）",
+      "超图软件(300036)（近 10 日走弱）",
+      "紫光股份(000938)（近 10 日走弱）",
+      "星源材质(300568)（近 10 日走弱）",
+      "拓维信息(002261)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:rss.eastmoney.com_rss_partener.xml:3406b5ee3659c95b",
+   "title": "“炮轰”力度升级！特朗普：美联储是美国“最大且最危险的敌人”",
+   "url": "https://stock.eastmoney.com/news/11722,202612283965385561.html",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "rss:www.chinanews.com.cn_rss_finance.xml:ffb37a4f84f0de3b",
+   "title": "中国日均词元调用量超1200万亿",
+   "url": "https://www.chinanews.com.cn/cj/2026/12-28/10755723.shtml",
+   "source": "rss",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "算力租赁",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "中科曙光(603019)（近 10 日走弱）",
+      "奥飞数据(300738)（近 10 日走弱）",
+      "海南华铁(603300)（近 10 日走弱）",
+      "共达电声(002655)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "数据中心",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "众业达(002441)（近 10 日走弱）",
+      "长荣股份(300195)（近 10 日走弱）",
+      "日海智能(002313)（近 10 日走弱）",
+      "恒铭达(002947)（近 10 日走弱）",
+      "朗科科技(300042)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "垂直应用软件",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "中望软件(688083)（近 10 日走弱）",
+      "通达海(301378)（近 10 日走弱）",
+      "华大九天(301269)（近 10 日走弱）",
+      "概伦电子(688206)（近 10 日走弱）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telegram:zaihuapd:46029",
+   "title": "🤖 Antigravity 开放云端部署，所有用户可直接发布应用",
+   "url": "https://x.com/_mohansolo/status/2136898716070227969",
+   "source": "telegram",
+   "profile": "ai-app",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "google_news:article:3fe809d20757da78",
+   "title": "高盛：今年存储芯片价格涨约300%，预计2027年底电脑和手机价格仍将分别上涨10%和5% - 金股讯",
+   "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5sSEdaZGRYNzZNRXRwdk5EVU1VcTNMWkRKbVByem5vaGtpQnpHRXozR2h4cWlnSGpqZW5VNGVZdXl5em9DanF5clkzeE1tQQ?oc=5",
+   "source": "google_news/金股讯",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "存储芯片",
+     "direction": "neutral",
+     "reason": "",
+     "members": [
+      "诚邦股份(603316)（近 10 日走弱）",
+      "好上好(001298)（近 10 日走弱）",
+      "江波龙(301308)（近 10 日走弱）",
+      "朗科科技(300042)（近 10 日走弱）"
+     ]
+    },
+    {
+     "name": "消费电子",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:6854d3596d9d4eb2",
+   "title": "000488，近16亿元债务获无条件豁免 - 证券时报",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9hVkJjdGxDU0N5eEZCYkZLV3FGZkxHZjlJUFVXYkh5MG9GNTlsMzhubXJRcGxkVkhZMm9kb2VXQ1dxQmNWaFBVbUZrZFdqM3dpSklvVDBJMEdBOF9T?oc=5",
+   "source": "google_news/证券时报",
+   "profile": "china-market",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "证券",
+     "direction": "neutral",
+     "reason": "",
+     "members": []
+    }
+   ]
+  },
+  {
+   "id": "google_news:article:333f7f0fb24f5bde",
+   "title": "Federal Reserve raises interest rates, citing persistent inflation - Mahomet Daily",
+   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOd0xQaGtXYzhOMElNSjB5YU1kSjA4ak5hcmhhdEZuNzlqWDBmNTdtYXQ5TDZYal9WVXhBSkN4WlAtR0FvY3dFbHU4bDZma1dhZDMyWFlpQ2JMRFREQ1k2NlZTMUotZlRiMU1SWENsMFhqc1k3SE1DTFhneWp2NUJXaDR3aElxd2JJODhVNThTQnhCYmpoa1E?oc=5",
+   "source": "google_news/Mahomet Daily",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "google_news:article:4cce0a3abba097bb",
+   "title": "Core PCE Inflation Rises to 3.4% in November, a Three-Year High - immigration-analytics.com",
+   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQQXJYWU1WNEd4c29kYlFBUnRlNXFyZDhINHVoWDFvbDlUYTYwbTJpZzhsbS1ycDN4ZmVKN1RwaTlQdGpHRWRfUW5FNGl5TTRxWjJSdmU5TVdoNTBIZmFRZzh0bHpCMDdidzNSbHNQbjNmZ2JJaTFWakpSekkwcklwNFlmSHNMVjU1a0RydU50ZnhiZkJpWGI0?oc=5",
+   "source": "google_news/immigration-analytics.com",
+   "profile": "finance-news",
+   "score": 6.0,
+   "themes": []
+  },
+  {
+   "id": "insightintochina:touyan_51754:d0fbcc0aba3a4fd7",
+   "title": "Broker Turns Bullish on China Lithium Battery Sector as MIIT Signals Capacity Controls",
+   "url": "https://www.insightintochina.com/publish/touyan_51754",
+   "source": "insightintochina/InsightIntoChina",
+   "profile": "china-market",
+   "score": 6.0,
+   "themes": [
+    {
+     "name": "电池",
+     "direction": "positive",
+     "reason": "",
+     "members": [
+      "华宝新能(301327)",
+      "五矿新能(688779)",
+      "湖南裕能(301358)",
+      "滨海能源(000695)（近 10 日走弱）",
+      "龙蟠科技(603906)（前一日已涨停）"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rss:rss.eastmoney.com_rss_partener.xml:faa24f0f54fd35cb",
+   "title": "A股热点前瞻丨超50家支付机构相关账户疑遭AI攻击；捷龙三号一箭12星、吉利星座一期组网收官",
+   "url": "https://finance.eastmoney.com/news/11874,202612283965382191.html",
+   "source": "rss",
+   "profile": "china-market",
+   "score": 5.7,
+   "themes": [
+    {
+     "name": "银行",
+     "direction": "negative",
+     "reason": "",
+     "members": []
+    }
+   ]
+  }
+ ]
+}

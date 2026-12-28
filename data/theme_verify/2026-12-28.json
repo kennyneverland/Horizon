@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-28",
+  "source_date": "2026-12-25",
+  "distribution": {
+    "new": 0,
+    "none": 3,
+    "adverse": 0
+  },
+  "rows": [
+    {
+      "bucket": "主线",
+      "theme": "数字经济",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    },
+    {
+      "bucket": "主线",
+      "theme": "锂电池",
+      "matched": [
+        "电池"
+      ],
+      "state": "none",
+      "hits": [
+        "Broker Turns Bullish on China Lithium Battery Sector as MIIT Signals Capacity Controls"
+      ],
+      "reason": "今日 1 条报道均为复述或观点，无新事实"
+    },
+    {
+      "bucket": "活跃",
+      "theme": "稀土永磁",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    }
+  ]
+}
