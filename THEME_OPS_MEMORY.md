@@ -269,3 +269,8 @@
 
 - `data/gate_metrics/2026-12-28.json` 重算：`carrier_rows_total=29`（gate_shadow 四档 carrier，当日早报实际渲染的 84 对 (theme,code) 中）、`labeled_rows=0`、`coverage_pct=0.0`；并列新增 `carrier_rows_label_rule=0`（按版式标注实际用的 carry_mark：画像最大具名业务占比<30%）。
 - 结论：29 行 gate_shadow carrier 的 carry_mark 全部是「主营」，不是画像缺失（enricher 日志「画像缺 0 只」），属两套口径不一致；口径统一待裁决，裁决前两套并列落盘。
+
+## 2026-12-28 补记：资金承载标注口径统一（主团队，提交 `9bf7fba8`）
+- 口径：正文「（主营无对应，属资金承载）」只认 gate_shadow 四档 carrier（主营词不中但行业在主导集合）；`carry_mark`（画像最大具名业务占比 <30%）保留为参考字段 `theme['carry']`，不再驱动标签；覆盖率分母不变（gate_shadow carrier 行数）。
+- 实现：`gate_shadow.annotate` 在 `orchestrator._record_gate_shadow` 记档时写 `theme['carry_tier']`；`summarizer._carry_suffix` 读 carry_tier 并按六位代码匹配（带「（近 10 日走弱）」后缀也能标）。
+- 回放：12-28 早报 84 对中 carrier 29 行，103 渲染行带后缀 34 行（29 个去重 carrier 对），错标 0；12-29 早报起生效。

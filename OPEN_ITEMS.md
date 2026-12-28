@@ -230,3 +230,5 @@
 - 待裁决：资金承载口径统一（carry_mark vs gate_shadow carrier）。
 - 未确认：全量 pytest 总通过数（输出无 FAILED 行，汇总行未捕获）。
 - 调度：Theme Pool 60D 12-28 两次 cron 未触发（仅 12-27 手动 3 次），12-28 手动 run 4 成功；需 12-29 15:30 观察是否自动触发。
+
+**12-28 晚补记：资金承载口径统一已落地（提交 `9bf7fba8`）**：用户裁决采纳建议——标注口径统一到 gate_shadow 四档（carrier 档才标），分母维持现状不动，carry_mark 只保留参考字段、不再驱动标签。改动：`src/ai/gate_shadow.py`（top_of/tiers_of/annotate、record 支持 ctx）、`src/orchestrator.py`（记档时写 `theme['carry_tier']`）、`src/ai/summarizer.py`（`_carry_suffix` 读 carry_tier 并按六位代码匹配）、`scripts/compute_gate_metrics.py`（注释/note 同步）、测试 `tests/test_carry_gate_label.py` 新增与 `tests/test_member_carry.py` 更新。12-28 回放：84 对中 carrier 29 行（与分母一致），103 渲染行带后缀 34 行、错标 0。自 12-29 早报起生效，验收看 `data/gate_metrics/2026-12-29.json`：`labeled_rows > 0`、carrier 行均带后缀；若 coverage >100% 是分子（文本出现次数）与分母（去重对）口径差异，按去重对复算应为 29/29。原「待裁决：资金承载口径统一（carry_mark vs gate_shadow carrier）」销项。
