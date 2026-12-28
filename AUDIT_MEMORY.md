@@ -2,6 +2,7 @@
 
 > 维护者：库库（审计方）｜建立：2026-12-28｜性质：审计专项长期记忆，供未来交接。只追加不重写历史；旧结论作废保留原文并标日期与原因。
 > 配套文件：审计报告 `outputs/东财依赖审计与同花顺优先整改建议_2026-12-27.md`（v14）；待验收 `docs/AUDIT_ACCEPTANCE_2026-12-29.md`；仓库 `docs/PROGRESS.md`、`docs/OPEN_ITEMS.md`、`docs/TODO_2026-12-29.md`。
+> 2026-12-29 隐私修订：按用户要求删除文中明文本机路径与注册表位置，不再保留原值。
 
 ## 一、角色与边界
 
@@ -56,12 +57,12 @@
 
 ## 六、本地环境与工具（Windows）
 
-- 项目根（本轮绑定）：`D:\OneDrive\文档\KuKu\Horizon内容质量审计评估`（**不是 git 仓库**，云端 bash 不能列目录；仓库写入走 GitHub 连接器）。旧路径 `C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon` 有副本，本机访问曾报 Internal error。
+- 项目根目录在本机（OneDrive 文档目录下；明文路径不入库，已于 2026-12-29 删除；**不是 git 仓库**，云端 bash 不能列目录；仓库写入走 GitHub 连接器）。历史副本目录同样不记录。
 - 仓库：`kennyneverland/Horizon`，`main` 分支；连接器 `kuku_github`（`get_commit`/`get_file_contents`/`create_or_update_file`；`search_code` 对该私有仓库返回空或 incomplete，不要依赖）。
 - 写仓库文档：`create_or_update_file` 需当前 blob sha，且必须提交全文（无 append API）；新建文档无需 sha。
 - 审计报告：`outputs/东财依赖审计与同花顺优先整改建议_2026-12-27.md`，改后 `publish_artifact(overwrite=true)` 刷新同一路径。
 - 用户日志：zip 上传到 `uploads/`，解压后 grep；**早报 = daily-summary（约 01:0x UTC 起）**，**晚报 = brief（约 10:30 UTC 起）**；搜 `main_force_net`/`gnzjl`/`source failed`/`strength`/`board_flow`。
-- Python：用仓库 `.venv\Scripts\python.exe`（系统 `python` 指向 sandbox 无 thsdk）；`thsdk.auth()` 本地返回 True；cmd 中引号/竖线/`>`/`&`/`=`/反引号会破坏解析，复杂 Python 用 base64 单行 `python -c`。
+- Python：用仓库自带虚拟环境（本机路径不入库）；系统 `python` 指向 sandbox 无 thsdk；`thsdk.auth()` 本地返回 True；cmd 中引号/竖线/`>`/`&`/`=`/反引号会破坏解析，复杂 Python 用 base64 单行 `python -c`。
 - fuyao 文档：`web_fetch` 可访问 `fuyao.aicubes.cn`；总览 `log/_llms.txt`，各接口页 `log/_doc_*.txt`。已核实 Financial API 有 `prices/snapshot`、`prices/historical(adjust=forward)`、`historical-batch`、`calendar/trading-days`、`meta/tickers/search`、`limit-up-pool`、`limit-break-pool`、`limit-down-pool`、`limit-up-statistics`、`dragon-tiger-list`、`dragon-tiger-stock-institution`、`a-share-index/constituents/ths-index-list-by-stock`；**无板块主力净额**（`capital-flow` 仅个股、`index-capital-flow` 仅指数）、无海外指数、无主营构成。
 - thsdk 实测：`asia_pacific_index_quotes()` 返回 8 条（澳、恒生、韩国综合、日经225、日经主连、新西兰、印度 Sensex、台湾加权）；`daily_capital_flows(['URFI885663'])` 仅当日 1 条。
 
