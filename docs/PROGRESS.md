@@ -7395,3 +7395,17 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 ### 三、结论
 
 早报 9 项验收 8 项通过、1 项（资金承载覆盖率）仅过 `labeled_rows>0` 门槛并暴露 gate_shadow carrier 与 carry_mark 口径差异；晚报 5 项主验收全部通过，同花顺凭证/超时导致 `main_force_net` 与 `concepts` 降级，修复已在 `6e781fb7` 落地，需 12-29 实战复核。已发页面不回改，修复自 12-29 起生效。
+
+
+## 2026-12-28 晚报首验与修复（追加，只追加不改写）
+
+- 12-28 晚报发布正常（页面 70125 B、推送 3/3、ledger b2d0c22、signals a71153e、market history 4a61472）；早报 22 条入报。
+- 首验发现并当日修复（提交 6e781fb7）：
+  - concepts 挂载 0 条：根因是 12-20 概念索引条目改成 dict 后 `stock_concepts.lookup` 仍按 list 取 `entry[0]`，三次 attach 均 KeyError: 0；已兼容两种形态，写入统一 dict。
+  - A4：`_save_market_history` 的 lhb 行补 `code/seat_total/seat_org_count/seat_org_ratio`。
+  - A3：market_history 落盘 `ths_kpi_reconcile/ths_kpi_public_reconcile/lhb_source/zt_source`，差异报错带数值；12-28 差异三项（limit_up、seal_rate_pct、lianban）具体数值待下期日志。
+  - A5：thsdk 板块主力净额 concept/industry 均 60s 超时；给 SDK 调用加 20s 显式超时，超时用 limit=100 重试一次（不改主源、不用 gnzjl 顶替）。
+  - 早报 `daily-summary.yml` 补 `HITHINK_FINANCE_API_KEY`（A1 开盘池退公开接口、A2 日历未触发皆因此）。
+  - 资金承载覆盖率 0/29：非画像缺失，是两套口径——版式标注用 `carry_mark`（画像最大具名业务占比 <30%），分母用 gate_shadow 四档 carrier；`compute_gate_metrics.py` 已并列落盘 `carrier_rows_label_rule` 与 `carrier_rows_total`，口径统一待裁决（12-28 重算：labeled 0/29，label-rule 口径 0 行）。
+- 60 日线缓存：12-28 两次 cron 未触发（GitHub Actions 仅 3 次 12-27 手动运行）；21:28 手动 Run workflow 成功（run 4，提交 88e8ca12、cc6f4f0d），`refreshed_date=2026-12-28`、`covered=5388`、`missing=0`、`short=18`、`ths_financial=5385`、`tencent_qfq=3`（920021/920022/920026 北交所）。当天只刷 1218 只是因 `same_day` 用 built_at 判断导致第二趟起跳过已满 60 根代码；已改按 attempted_date/refreshed_date 判当日已跑，同日多趟续跑（提交 37ed6a9e），补回归测试 1 条（tests/test_cache_theme_pool_60d.py，8 条通过）。
+- 全量 pytest（12-28）：失败项为既有历史遗留 5 条（test_audit_1215_pm 1、test_audit_1218_pm7 2、test_board_receipt 1、test_kline_categories 1），无新增失败；汇总行未取到。

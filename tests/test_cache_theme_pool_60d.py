@@ -143,3 +143,39 @@ def test_invalid_key_2001_stops_without_writing(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "_fetch_ths_batch", invalid)
     assert mod.main(["--batch", "10"]) == 1
     assert not (tmp_path / "members_60d.json").exists()
+
+
+def test_same_day_resume_refreshes_codes_not_yet_refreshed_today(tmp_path, monkeypatch):
+    """2026-12-28 回归：当天首趟只刷了前 5 只（built_at 已写成今天），
+    第二趟不能因为 built_at 是今天就把昨日已有 60 根线、今天还没刷过的票跳过。"""
+    codes = [f"0000{i:02d}" for i in range(1, 13)]
+    _setup(tmp_path, monkeypatch, codes)
+    cache = tmp_path / "members_60d.json"
+    cache.write_text(
+        json.dumps(
+            {
+                "schema": 2,
+                "built_at": "2026-12-28T09:00:00+08:00",
+                "refreshed_date": "2026-12-28",
+                "attempted_date": "2026-12-28",
+                "bars": {c: _bars() for c in codes},
+                "sources": {c: "tencent_qfq" for c in codes},
+                "refreshed": codes[:5],
+                "attempted": codes[:5],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    calls = []
+
+    def fake_batch(batch, key, start, end):
+        calls.append(list(batch))
+        return {c: _bars() for c in batch}
+
+    monkeypatch.setattr(mod, "_fetch_ths_batch", fake_batch)
+    assert mod.main(["--batch", "5"]) == 2
+    assert calls == [codes[5:10]]
+    doc = json.loads(cache.read_text(encoding="utf-8"))
+    assert all(doc["sources"][c] == "ths_financial" for c in codes[5:10])
+    assert all(doc["sources"][c] == "tencent_qfq" for c in codes[10:])
