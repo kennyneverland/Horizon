@@ -238,3 +238,5 @@
 **12-28 晚本机实测 HITHINK_FINANCE_API_KEY**：用户环境变量中的 HITHINK_FINANCE_API_KEY 本机实测通过——A2 `calendar/trading-days` 返回 23 个交易日（含 12-28、12-29，不含 12-26 周六，格式匹配）；A1 `limit-up-pool` 53 行、`limit-break-pool` 16 行（字段可解析）。A2 仍因快照短路不会在交易日早报触发、缓存不在提交清单；A1 仅剩 09:45 盘中实时性待 12-29 验。
 
 **12-28 晚 A2 缓存归档落地（提交 `5380505a`）**：按用户确认，`data/ths_trading_days.json` 已加入 `.github/workflows/daily-summary.yml` 提交清单（第 219 行 for 循环）与 `.github/workflows/post-market.yml` 提交清单（第 426 行 for 循环），各加一个路径，无其他改动。A2 代码不改：正常交易日开盘快照存在即短路判开市，属设计；日历路径只在开盘快照缺席时触发（工作日休市或开盘抓取失败）。验收窗口改为 2027-01-01（周五，元旦休市）：看早报休市提示是否走日历判出、`data/ths_trading_days.json` 是否生成并随 daily-summary 归档。12-29（周二，交易日）A2 不触发属预期，不再作为 A2 验收点。
+
+**12-28 晚 main_force 空返回告警文案修正（提交 `54dfc5c9`）**：`src/processing/ths_stock_metrics.py` `fetch_board_main_force` 空返回告警原为「main_force 概念与行业均为空，将降级为资金净额」，与实际行为不符（`main_force_net` 留空、errors 记「main_force_net 留空」、资金净额列照出并标口径），且与 A5 口径「不得回退为资金净额」字面冲突，易被误读为允许降级。已改为「main_force 概念与行业均为空：main_force_net 留空标源，资金净额列照出并标口径」；`tests/test_board_main_force.py` 新增 `test_empty_main_force_log_states_blank_not_degrade`，断言新文案出现且不含「降级为资金净额」，防回归。行为不变，仅文案与断言；相关 6 个测试文件 36 条全过。
