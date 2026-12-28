@@ -19,6 +19,7 @@ from __future__ import annotations
 import collections
 import datetime
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -30,7 +31,7 @@ OUT = ROOT / "log/gate_shadow.jsonl"
 # 否则 20 天后样本混在一起，分不清哪条记录是哪套规则下的。
 RULE_VERSION = 1
 
-__all__ = ["ROOT", "OUT", "RULE_VERSION", "load", "lv", "build", "tops", "classify", "dedupe", "record", "main"]
+__all__ = ["ROOT", "OUT", "RULE_VERSION", "load", "lv", "build", "tops", "classify", "dedupe", "record", "main", "top_of", "tiers_of", "annotate"]
 
 
 def load(p):
@@ -79,6 +80,57 @@ def classify(theme, code, prof, ind, terms, top):
     if not i:
         return "unknown"
     return "carrier" if i in top else "drop"
+
+
+_MEMBER_CODE_RE = re.compile(r"[（(](\d{6})[)）]")
+
+
+def top_of(theme, pool, ind, cache=None):
+    """某题材的主导行业集合（口径同 record：题材池该题材全部成员代码）。"""
+    if cache is not None and theme in cache:
+        return cache[theme]
+    ms = [str(m.get("code")) for m in ((pool.get(theme) or {}).get("members") or [])]
+    out = tops(ms, ind)
+    if cache is not None:
+        cache[theme] = out
+    return out
+
+
+def tiers_of(theme_name, members, pool, prof, ind, terms, cache=None):
+    """按四档给一组「名称（代码）」成员判档，返回 {成员原串: tier}；取不到六位代码的不进字典。
+
+    与 record() 同一套 classify/tops 口径；只判定，不改名单、不参与排序。
+    """
+    out = {}
+    if not theme_name:
+        return out
+    top = top_of(theme_name, pool, ind, cache)
+    for member in members or []:
+        m = _MEMBER_CODE_RE.search(str(member))
+        if not m:
+            continue
+        out[str(member)] = classify(theme_name, m.group(1), prof, ind, terms, top)
+    return out
+
+
+def annotate(themes, ctx=None):
+    """给早报题材 dict 写 ``carry_tier``（成员原串 → 四档），返回写入的题材数。
+
+    2026-12-28 起正文「（主营无对应，属资金承载）」只认这里的 carrier 档；
+    ``theme["carry"]``（member_profile.carry_mark 参考字段）不再驱动标签。
+    只标注：不改 members、不改排序。
+    """
+    pool, prof, ind, terms = ctx if ctx is not None else build()
+    cache = {}
+    n = 0
+    for theme in themes or []:
+        name = str(theme.get("name") or "").strip()
+        members = theme.get("members") or []
+        theme["carry_tier"] = (
+            tiers_of(name, members, pool, prof, ind, terms, cache) if name else {}
+        )
+        n += 1
+    return n
 
 
 def dedupe(path=None):
@@ -148,17 +200,18 @@ def _seen(date):
             out.add((str(r.get("code")), str(r.get("theme"))))
     return out
 
-def record(codes, date, themes=None):
+def record(codes, date, themes=None, ctx=None):
     """记录候选票的四档判定，返回写入行数。
 
     ``codes`` 只收纯代码（``300324``），不收「旋极信息（300324）」；
-    ``themes`` 为空时按题材池反查该代码所属的全部题材。
+    ``themes`` 为空时按题材池反查该代码所属的全部题材；
+    ``ctx`` 可传已加载的 ``build()`` 结果，避免同一轮重复读盘。
     """
     # 先清掉另一个 runner 写进来的重复行，再算 seen。
     _dropped = dedupe()
     if _dropped:
         print("gate_shadow: 去重删除 %d 行" % _dropped, file=sys.stderr)
-    pool, prof, ind, terms = build()
+    pool, prof, ind, terms = ctx if ctx is not None else build()
     cmap = collections.defaultdict(list)
     for th, e in pool.items():
         for m in e.get("members") or []:

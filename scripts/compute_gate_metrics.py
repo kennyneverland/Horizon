@@ -7,12 +7,13 @@
   否则任一主题 carrier → carrier；否则 drop。另给行级（推荐票×题材对）口径作对照。
 - 涨停漏判：`data/zt_pool/<date>.json` 当日涨停/连板票中，在 `pool.json` 有题材映射的票；
   用 `src.ai.gate_shadow.classify` 按池内全部所属题材判档，票级为 drop 的计为漏判。
-- 资金承载标注（2026-12-27 修订，供 --date 日跑）：只统计 `--date` 当日早报实际渲染的
-  题材×个股行。分母 = 当日 `data/morning_history/<date>.json` 中出现的 (theme, code) 对，
-  且 `log/gate_shadow.jsonl` 当日判为 carrier 的行数；分子 = 当日 summary-zh /
-  morning_history / morning_card 文本中「主营无对应，属资金承载」出现次数。
-  画像缺失时 `member_profile.carry_mark` 返回空串，该行不会带标注，属数据覆盖问题，
-  不算版式缺陷。`scan_files` 列出实际扫描到的文件（含 hits=0），用于确认扫描链路能读到当日新文件。
+- 资金承载标注（2026-12-27 修订，供 --date 日跑；2026-12-28 起口径统一到 gate_shadow 四档）：
+  只统计 `--date` 当日早报实际渲染的题材×个股行。分母 = 当日 `data/morning_history/<date>.json`
+  中出现的 (theme, code) 对，且 `log/gate_shadow.jsonl` 当日判为 carrier 的行数；分子 = 当日
+  summary-zh / morning_history / morning_card 文本中「主营无对应，属资金承载」出现次数。
+  2026-12-28 起正文后缀只认 gate_shadow 四档 carrier（orchestrator 在记档时写
+  `theme["carry_tier"]`）；`member_profile.carry_mark` 只作参考字段、不再驱动标签。
+  `scan_files` 列出实际扫描到的文件（含 hits=0），用于确认扫描链路能读到当日新文件。
 - 输出：`data/gate_metrics/<date>.json`；不带 `--date` 时默认北京时间当天。
 """
 import argparse
@@ -191,11 +192,10 @@ def main():
     pairs = rendered_pairs(os.path.join('data', 'morning_history', date + '.json'))
     carrier_rows = sum(1 for p in pairs if tier_by_pair.get(p) == 'carrier')
     pool_carrier = sum(1 for r in target_rows if r.get('tier') == 'carrier')
-    # 2026-12-28：版式上的「（主营无对应，属资金承载）」来自 enricher 的 carry_mark
-    # （画像最大具名业务占比 < 30%），而 carrier_rows 用的是 gate_shadow 四档
-    # （主营词不中但行业在主导集合）——两套口径。12-28 实测：gate_shadow carrier 29 行
-    # 里 carry_mark 全是「主营」，所以标注 0/29。两套口径并列落盘、不混用；
-    # 统一口径属裁决项，不在脚本里擅改任一方。
+    # 2026-12-28 口径统一（用户裁决）：版式上的「（主营无对应，属资金承载）」只认
+    # gate_shadow 四档 carrier（主营词不中但行业在主导集合），由 orchestrator 记档时
+    # 写 theme["carry_tier"]；carry_mark（画像最大具名业务占比 < 30%）只作参考字段，
+    # 不再驱动标签。carrier_rows_label_rule 保留为历史对照，不参与验收。
     label_rule_rows = None
     try:
         from src.processing.member_profile import carry_mark  # noqa: PLC0415
@@ -214,7 +214,7 @@ def main():
         'coverage_label_rule_pct': (round(100.0 * label_hits / label_rule_rows, 2) if label_rule_rows else None),
         'carrier_rows_pool_total': pool_carrier,
         'rendered_pairs': len(pairs),
-        'note': 'carrier_rows_total 按 gate_shadow 四档 carrier 计；carrier_rows_label_rule 按版式标注实际用的 carry_mark（画像主营占比<30%）计；12-28 起两套并列，口径统一待裁决',
+        'note': 'carrier_rows_total 按 gate_shadow 四档 carrier 计，也是 2026-12-28 起正文后缀的唯一判据（theme["carry_tier"]==carrier）；carrier_rows_label_rule 为历史对照（carry_mark 画像主营占比<30%，仅参考字段、不再驱动标签）；12-29 起按统一口径验收',
     }
 
     def avg(key, arr):

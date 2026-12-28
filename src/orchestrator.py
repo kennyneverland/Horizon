@@ -1737,10 +1737,14 @@ class HorizonOrchestrator:
 
         名单在 ``metadata['ashare_themes'][*]['members']`` 里，形如
         「旋极信息（300324）」；``record()`` 只认纯代码，这里按括号取六位。
+        同一套四档同时写进每个题材的 ``carry_tier``（``gate_shadow.annotate``），
+        供正文资金承载后缀使用；2026-12-28 起 carry_mark 只作参考、不再驱动标签。
         """
         codes: List[str] = []
+        themes: List[dict] = []
         for item in items:
             for theme in (item.metadata or {}).get("ashare_themes") or []:
+                themes.append(theme)
                 for name in theme.get("members") or []:
                     match = re.search(r"[（(](\d{6})[）)]", str(name))
                     if match and match.group(1) not in codes:
@@ -1750,9 +1754,13 @@ class HorizonOrchestrator:
             return
         date = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
         try:
-            from .ai.gate_shadow import record
+            from .ai import gate_shadow
 
-            written = record(codes, date)
+            ctx = gate_shadow.build()
+            # 2026-12-28 起正文「（主营无对应，属资金承载）」只认 gate_shadow 四档
+            # carrier：在这里按同一套口径给每个题材写 carry_tier（只标注，不改名单）。
+            gate_shadow.annotate(themes, ctx)
+            written = gate_shadow.record(codes, date, ctx=ctx)
         except Exception as exc:  # noqa: BLE001 - 记档失败不该挡整份早报
             self.console.print(f"   [yellow]Gate shadow skipped: {exc}[/yellow]")
             return

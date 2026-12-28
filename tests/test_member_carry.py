@@ -50,10 +50,22 @@ def test_marks_keep_the_order_they_were_given():
     }
 
 
-def test_carry_suffix_is_shown_only_for_funds():
+def test_carry_suffix_is_shown_only_for_gate_carrier():
+    """2026-12-28 起后缀只认 gate_shadow 四档 carrier；carry_mark 的「资金」不再驱动标签。"""
     from src.ai.summarizer import _carry_suffix
 
-    theme = {"carry": {"甲（000001）": "主营", "乙（000002）": "资金"}}
-    assert _carry_suffix(theme, "甲") == ""
-    assert _carry_suffix(theme, "乙") == "（主营无对应，属资金承载）"
-    assert _carry_suffix(theme, "丙") == ""
+    theme = {
+        "carry": {"甲（000001）": "资金", "乙（000002）": "主营"},
+        "carry_tier": {
+            "甲（000001）": "benefit",
+            "乙（000002）": "carrier",
+            "丁(000004)（近 10 日走弱）": "carrier",
+        },
+    }
+    assert _carry_suffix(theme, "甲", "000001") == ""
+    assert _carry_suffix(theme, "乙", "000002") == "（主营无对应，属资金承载）"
+    assert _carry_suffix(theme, "丙", "000003") == ""
+    # 带「（近 10 日走弱）」后缀的成员也按六位代码匹配上
+    assert _carry_suffix(theme, "丁", "000004") == "（主营无对应，属资金承载）"
+    # 只有旧参考字段 carry、没有 carry_tier 时不再标注
+    assert _carry_suffix({"carry": {"乙（000002）": "资金"}}, "乙", "000002") == ""

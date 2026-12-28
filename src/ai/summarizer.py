@@ -2382,15 +2382,27 @@ def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "dat
     return rows
 
 
-def _carry_suffix(theme: dict, name: str) -> str:
-    """该股在题材里靠资金承载时返回展示后缀；主营或未知返回空串。"""
-    carry = theme.get("carry") if isinstance(theme.get("carry"), dict) else {}
-    for raw, mark in carry.items():
-        if str(mark or "").strip() != "资金":
+def _carry_suffix(theme: dict, name: str, code: str = "") -> str:
+    """该股在题材里被判 carrier 档时返回展示后缀；其余返回空串。
+
+    2026-12-28 起标签只认 ``theme["carry_tier"]``（gate_shadow 四档，carrier 档才标）；
+    ``theme["carry"]``（member_profile.carry_mark 参考字段）不再驱动标签。
+    """
+    tiers = theme.get("carry_tier") if isinstance(theme.get("carry_tier"), dict) else {}
+    for raw, tier in tiers.items():
+        if str(tier or "").strip() != "carrier":
             continue
         key = _member_name(raw)
         hit = _TICKER_RE.match(key)
-        pure = hit.group(1).strip() if hit else key.split("（")[0].strip()
+        member_code = hit.group(2) if hit else ""
+        if not member_code:
+            found = re.search(r"[（(](\d{6})[)）]", key)
+            member_code = found.group(1) if found else ""
+        if code and member_code:
+            if member_code == code:
+                return "（主营无对应，属资金承载）"
+            continue
+        pure = hit.group(1).strip() if hit else key.split("（")[0].split("(")[0].strip()
         if pure == name:
             return "（主营无对应，属资金承载）"
     return ""
@@ -2411,7 +2423,7 @@ def _stock_lines(theme: dict, members: list, board: dict, item: object = None, r
             label += "（正主）"
         if r["note"]:
             label += f"（{_escape_markdown(r['note'])}）"
-        label += _carry_suffix(theme, name)
+        label += _carry_suffix(theme, name, code)
         out.append(f"  - {label}")
         bits = list(r["bits"])
         summary = str(summaries.get(code) or "").strip()
