@@ -263,3 +263,9 @@
 - 三态首份 `data/theme_verify/2026-12-28.json` 入库（`a118b7ab`）：3 行，new 0 / none 3 / adverse 0；5 日观察第 1 日；`enabled=false` 不变。
 - 60 日线缓存换源：covered 5388/5388、missing 0、short 18、`ths_financial=5385`、`tencent_qfq=3`（920021/920022/920026）；旧腾讯来源 1039→3；`is_laggard_broken` 未开工。
 - 资金承载覆盖率：1/29=3.45%（CI 原始落盘），`labeled_rows>0` 过线但远未达 95%；日志「画像缺 0 只」，口径差异为 gate_shadow carrier 与 `carry_mark` 分母不同；`6e781fb7` 并列落盘两套口径，12-29 裁决；已恢复被本地重跑覆盖的 1/29。
+
+
+## 2026-12-28 资金承载覆盖率结论（追加）
+
+- `data/gate_metrics/2026-12-28.json` 重算：`carrier_rows_total=29`（gate_shadow 四档 carrier，当日早报实际渲染的 84 对 (theme,code) 中）、`labeled_rows=0`、`coverage_pct=0.0`；并列新增 `carrier_rows_label_rule=0`（按版式标注实际用的 carry_mark：画像最大具名业务占比<30%）。
+- 结论：29 行 gate_shadow carrier 的 carry_mark 全部是「主营」，不是画像缺失（enricher 日志「画像缺 0 只」），属两套口径不一致；口径统一待裁决，裁决前两套并列落盘。
