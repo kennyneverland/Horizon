@@ -93,10 +93,10 @@ def test_concept_strength_fetches_main_force_once(post_market, monkeypatch):
 
     def fake_mf():
         calls.append(1)
-        return {"甲概念": 1.0, "乙行业": 2.0}
+        return {"甲概念": 1.0}, {"乙行业": 2.0}
 
     monkeypatch.setattr(post_market, "_ths_block_all", fake_block_all)
-    monkeypatch.setattr(post_market, "_ths_main_force_map", fake_mf)
+    monkeypatch.setattr(post_market, "_ths_main_force_maps", fake_mf)
     payload = {
         "date": "2026-12-25",
         "matrix": {"lines": [
@@ -165,7 +165,7 @@ def test_strength_all_has_no_fund_net_and_records_error(post_market, monkeypatch
         return [{"name": "甲概念", "pct": 1.2, "net": 1.0}]
 
     monkeypatch.setattr(post_market, "_ths_block_all", fake_block_all)
-    monkeypatch.setattr(post_market, "_ths_main_force_map", lambda: {})
+    monkeypatch.setattr(post_market, "_ths_main_force_maps", lambda: ({}, {}))
     payload = {
         "date": "2026-12-25",
         "matrix": {"lines": [{"line": "甲概念", "today": 2}, {"line": "乙行业", "today": 1}]},
@@ -176,8 +176,29 @@ def test_strength_all_has_no_fund_net_and_records_error(post_market, monkeypatch
     for row in extra["strength_all"] + extra["industry_all"]:
         assert "net" not in row
         assert row["main_force_net"] is None
-    assert any("main_force_net 留空" in e for e in payload["errors"])
-    assert any("页面不出资金净额列" in e for e in payload["errors"])
+    assert any("概念板块" in e and "main_force_net 留空" in e for e in payload["errors"])
+    assert any("行业板块" in e and "main_force_net 留空" in e for e in payload["errors"])
+    assert all("页面不出资金净额列" in e for e in payload["errors"] if "main_force_net" in e)
+
+
+def test_concept_strength_records_errors_per_kind(post_market, monkeypatch):
+    """只有概念为空、行业有值时：概念侧记 errors，行业侧不记。"""
+    def fake_block_all(kind="gnzjl", pages=0):
+        if kind == "hyzjl":
+            return [{"name": "乙行业", "pct": 0.8}]
+        return [{"name": "甲概念", "pct": 1.2}]
+
+    monkeypatch.setattr(post_market, "_ths_block_all", fake_block_all)
+    monkeypatch.setattr(post_market, "_ths_main_force_maps", lambda: ({}, {"乙行业": 2.0}))
+    payload = {
+        "date": "2026-12-25",
+        "matrix": {"lines": [{"line": "甲概念", "today": 2}, {"line": "乙行业", "today": 1}]},
+    }
+    post_market._concept_strength(payload)
+    errs = [e for e in payload["errors"] if "main_force_net" in e]
+    assert len(errs) == 1 and "概念板块" in errs[0]
+    assert payload["extra"]["strength_all"][0]["main_force_net"] is None
+    assert payload["extra"]["industry_all"][0]["main_force_net"] == 2.0
 
 
 def test_parse_ths_block_rows_ignores_fund_net(post_market):

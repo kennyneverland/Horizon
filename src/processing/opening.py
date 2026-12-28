@@ -849,12 +849,17 @@ async def _ths_board_main_force() -> Dict[str, Any]:
         return {"concept": {}, "industry": {}}
 
 def _main_force_errors(mf_concept: Dict[str, Any], mf_industry: Dict[str, Any]) -> List[str]:
-    """主力净额取不到时记 errors：main_force_net 留空标源，页面不出资金净额列。"""
-    if mf_concept or mf_industry:
-        return []
-    return [
-        "ths main_force_net: 同花顺凭证板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
-    ]
+    """主力净额取不到时按概念/行业分别记 errors：留空标源，页面不出资金净额列。"""
+    errs: List[str] = []
+    if not mf_concept:
+        errs.append(
+            "ths main_force_net: 同花顺凭证概念板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
+        )
+    if not mf_industry:
+        errs.append(
+            "ths main_force_net: 同花顺凭证行业板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
+        )
+    return errs
 
 
 def _member_table() -> Dict[str, Any]:

@@ -4356,20 +4356,31 @@ def _theme_next_day(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     return result
 
 
-def _ths_main_force_map() -> Dict[str, float]:
-    """同花顺板块主力净额（亿元）名称映射；失败返回空表，不阻断晚报。"""
+def _ths_main_force_maps() -> Tuple[Dict[str, float], Dict[str, float]]:
+    """同花顺概念/行业板块主力净额（亿元）名称映射；失败对应侧返回空表，不阻断晚报。"""
     try:
         from src.processing import ths_stock_metrics as _sm
-        data = _sm.fetch_board_main_force()
+        data = _sm.fetch_board_main_force() or {}
     except Exception as exc:  # noqa: BLE001
         print(f"main_force: 同花顺板块主力净额取数失败: {exc}", file=sys.stderr)
-        return {}
-    out: Dict[str, float] = {}
-    for kind in ("concept", "industry"):
+        return {}, {}
+
+    def _one(kind: str) -> Dict[str, float]:
+        out: Dict[str, float] = {}
         for name, hit in (data.get(kind) or {}).items():
             if isinstance(hit, dict) and isinstance(hit.get("net"), (int, float)):
                 out[str(name)] = float(hit["net"])
-    return out
+        return out
+
+    return _one("concept"), _one("industry")
+
+
+def _ths_main_force_map() -> Dict[str, float]:
+    """同花顺板块主力净额（名称合并映射，兼容旧调用）。"""
+    concept, industry = _ths_main_force_maps()
+    merged = dict(concept)
+    merged.update(industry)
+    return merged
 
 
 def _strength_trend(date: str, days: int = 5) -> Dict[str, Any]:
@@ -8188,14 +8199,23 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     # 一致，覆盖全部概念，所以每次都拉，不按命中率决定要不要拉——目标是 13 条能对
     # 上几条就显示几条，不是「至少一半」。block_top 时代的半数门槛是为了「换源要
     # 整块换」才设的，同口径的全量不存在混排，门槛不适用。
+    _mf_concept: Optional[Dict[str, float]] = None
+    _mf_industry: Optional[Dict[str, float]] = None
+    _mf_map: Optional[Dict[str, float]] = None
     all_boards = _ths_block_all()
     if all_boards:
         # 387 个板块的全量截面留一份：页面只用命中主线的那几行，落盘要全量，
         # 明天算「这个板块连续几天走强」才有得比。
-        _mf_map = _ths_main_force_map()
-        if not _mf_map:
+        _mf_concept, _mf_industry = _ths_main_force_maps()
+        _mf_map = dict(_mf_concept)
+        _mf_map.update(_mf_industry)
+        if not _mf_concept:
             payload.setdefault("errors", []).append(
-                "ths main_force_net: 同花顺凭证板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
+                "ths main_force_net: 同花顺凭证概念板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
+            )
+        if not _mf_industry:
+            payload.setdefault("errors", []).append(
+                "ths main_force_net: 同花顺凭证行业板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
             )
         payload.setdefault("extra", {})["strength_all"] = [
             {
@@ -8240,7 +8260,7 @@ def _concept_strength(payload: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]
     if missing:
         _hy = _ths_block_all("hyzjl", 3)
         if _hy:
-            _mf_hy = _mf_map if _mf_map is not None else _ths_main_force_map()
+            _mf_hy = _mf_industry if _mf_industry is not None else _ths_main_force_maps()[1]
             payload.setdefault("extra", {})["industry_all"] = [
                 {
                     "name": b.get("name"), "pct": b.get("pct"),

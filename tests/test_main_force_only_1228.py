@@ -7,8 +7,10 @@
 import asyncio
 from types import SimpleNamespace
 
-from src.processing import next_day, opening, theme_streak
+from src.processing import next_day, opening, prior_review, theme_streak
 from src.ai.summarizer import DailySummarizer
+import scripts.post_market as pm
+from scripts.post_market_page import _prior_result_html, render_html
 
 
 def _row(theme):
@@ -78,17 +80,89 @@ def test_watch_focus_feed_has_no_fund_net_downgrade():
 
 def test_opening_main_force_errors_helper():
     errs = opening._main_force_errors({}, {})
-    assert any("main_force_net 留空" in e for e in errs)
-    assert any("页面不出资金净额列" in e for e in errs)
-    assert opening._main_force_errors({"甲": {"net": 1.0}}, {}) == []
+    assert len(errs) == 2
+    assert any("概念板块" in e and "main_force_net 留空" in e for e in errs)
+    assert any("行业板块" in e and "main_force_net 留空" in e for e in errs)
+    assert all("页面不出资金净额列" in e for e in errs)
+    only_industry = opening._main_force_errors({"甲": {"net": 1.0}}, {})
+    assert len(only_industry) == 1 and "行业板块" in only_industry[0]
+    only_concept = opening._main_force_errors({}, {"乙": {"net": 2.0}})
+    assert len(only_concept) == 1 and "概念板块" in only_concept[0]
+    assert opening._main_force_errors({"甲": {"net": 1.0}}, {"乙": {"net": 2.0}}) == []
 
 
 def test_theme_streak_ignores_fund_net():
     mp, _ = theme_streak._strength_map(
         {"strength_all": [{"name": "机器人概念", "pct": 1.2, "net": -99.0}]}
     )
-    assert mp["机器人概念"]["net"] is None
+    assert "net" not in mp["机器人概念"]
+    assert mp["机器人概念"]["main_force_net"] is None
     mp2, _ = theme_streak._strength_map(
         {"strength_all": [{"name": "机器人概念", "pct": 1.2, "main_force_net": 3.2}]}
     )
-    assert mp2["机器人概念"]["net"] == 3.2
+    assert mp2["机器人概念"]["main_force_net"] == 3.2
+
+
+def _prior_doc():
+    item = {
+        "theme": "机器人概念",
+        "bucket": "主线",
+        "status": "miss",
+        "signal": "若无法晋级3板，则需警惕板块退潮风险。",
+        "stocks": [{"name": "甲"}],
+        "stock_pct": [{"name": "甲", "pct": 1.2}],
+        "sector_pct": 0.74,
+        "theme_net": None,
+        "theme_today": {
+            "zt_count": 3, "zt_names": ["甲"], "sector_pct": 0.74,
+            "net_yi": None, "in_mainline": True, "code_why": "",
+        },
+        "ai_review": {"review": "昨日条件未触发，偏空结论今日未兑现；板块涨0.74%，主力净额 —"},
+        "signal_eval": {"checks": [], "condition_met": False},
+    }
+    return {
+        "checked_on": "2026-12-29",
+        "source_date": "2026-12-28",
+        "total": 1,
+        "hit": 0,
+        "layers": {"未兑现": 1},
+        "items": [],
+        "miss": [item],
+        "no_sample": [],
+    }
+
+
+def test_prior_review_missing_main_force_renders_dash_not_error():
+    doc = _prior_doc()
+    html = _prior_result_html({"prior_result": doc})
+    assert "主力净额 —" in html
+    assert "None" not in html
+    assert "资金净额" not in html
+    built = prior_review.build_input({}, {**doc, "items": doc["miss"]})
+    assert built["items"][0]["theme_today"]["net_yi"] is None
+    assert "主力净额 —" in prior_review.REVIEW_PROMPT
+
+
+def test_page_and_push_render_without_fund_net():
+    payload = {
+        "date": "2026-12-29",
+        "kpi": {"date": "2026-12-29"},
+        "matrix": {
+            "dates": ["2026-12-29"], "day": {},
+            "lines": [{"line": "机器人概念", "today": 3, "prev": 2, "delta1": 1,
+                       "delta3": 1, "streak": 2, "state": ""}],
+        },
+        "extra": {
+            "strength_all": [{"name": "机器人概念", "pct": 1.2, "main_force_net": None}],
+            "industry_all": [{"name": "机械设备", "pct": 0.5, "main_force_net": None}],
+            "strength_em": [{"name": "机器人概念", "pct": "+1.2%", "src": "同花顺全量"}],
+            "strength_meta": {"src": "同花顺全量", "pool": 387, "total": 1, "hit": 1},
+            "board_flow": {"source": "ths", "industry": [], "concept": []},
+        },
+        "prior_result": _prior_doc(),
+    }
+    html = render_html(payload, {}, "")
+    assert "机器人概念" in html
+    assert "资金净额" not in html
+    text = pm.data_markdown(payload, read={})
+    assert "资金净额" not in text

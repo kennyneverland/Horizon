@@ -77,7 +77,7 @@ C_MIN_LIMIT_UP = 8
 
 
 def _strength_map(doc: Dict[str, Any]) -> Tuple[Dict[str, Dict[str, Any]], Optional[float]]:
-    """板块名 -> {pct, net}（net 只取主力净额 main_force_net，不取资金净额），以及当日全部板块涨跌的中位数。
+    """板块名 -> {pct, main_force_net}（只取主力净额，不取资金净额），以及当日全部板块涨跌的中位数。
 
     中位数是为了把大盘 beta 剔掉：2026-12-04 全市场退潮，
     四个题材的板块涨幅全为负，用绝对值判会把它们全划成「冲突」。
@@ -90,7 +90,7 @@ def _strength_map(doc: Dict[str, Any]) -> Tuple[Dict[str, Dict[str, Any]], Optio
         name = str(row.get("name") or "").strip()
         if not name:
             continue
-        out[name] = {"pct": row.get("pct"), "net": row.get("main_force_net")}
+        out[name] = {"pct": row.get("pct"), "main_force_net": row.get("main_force_net")}
         if isinstance(row.get("pct"), (int, float)):
             pcts.append(float(row["pct"]))
     median = statistics.median(pcts) if pcts else None
@@ -306,7 +306,7 @@ def compute_streaks(
                     "ok": ok,
                     "board_pct": pct,
                     "board_pct_rel": rel,
-                    "net": flow.get("net"),
+                    "main_force_net": flow.get("main_force_net"),
                     # 行业口径印的是「占当日已归类涨停」。分母偏小时占比不可跨日
                     # 比较，这里按全市场涨停家数打标，线在 M_STAR_DENOM（40）。
                     "market_total": market_total,
@@ -403,7 +403,7 @@ def compute_streaks(
                         "ok": level != "none",
                         "board_pct": pct,
                         "board_pct_rel": rel,
-                        "net": flow.get("net"),
+                        "main_force_net": flow.get("main_force_net"),
                     }
                 )
             # v3 影子条目：连续在 v3 非 none 的天数。只记录，不参与排序与页面。
@@ -536,7 +536,7 @@ def compute_streaks(
                     else 0.0,
                     "latest_board_pct": latest["board_pct"],
                     "latest_board_pct_rel": latest["board_pct_rel"],
-                    "latest_net": latest["net"],
+                    "latest_main_force_net": latest["main_force_net"],
                     "peak_share_pct": max(round(x["share_pct"], 1) for x in hit),
                     "peak_in_concept_rate": max(
                         round(x["rate_pct"], 2) for x in hit
@@ -551,7 +551,7 @@ def compute_streaks(
                             "level": x["level"],
                             "board_pct": x["board_pct"],
                             "board_pct_rel": x["board_pct_rel"],
-                            "net": x["net"],
+                            "main_force_net": x["main_force_net"],
                         }
                         for x in hit
                     ],
@@ -585,7 +585,7 @@ def compute_streaks(
                     "ok": False,
                     "board_pct": None,
                     "board_pct_rel": None,
-                    "net": None,
+                    "main_force_net": None,
                     "market_total": day_market_total.get(day),
                     "classified_total": day_classified.get(day),
                     "share_comparable": (day_classified.get(day) or 0)
@@ -630,7 +630,7 @@ def compute_streaks(
                 "latest_in_concept_rate": None,
                 "latest_board_pct": latest["board_pct"],
                 "latest_board_pct_rel": latest["board_pct_rel"],
-                "latest_net": latest["net"],
+                "latest_main_force_net": latest["main_force_net"],
                 "peak_share_pct": max(round(x["share_pct"], 1) for x in hit),
                 "flow_conflict_days": conflicts,
                 "series": [
@@ -641,7 +641,7 @@ def compute_streaks(
                         "in_concept_rate": None,
                         "board_pct": x["board_pct"],
                         "board_pct_rel": x["board_pct_rel"],
-                        "net": x["net"],
+                        "main_force_net": x["main_force_net"],
                     }
                     for x in hit
                 ],

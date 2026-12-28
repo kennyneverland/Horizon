@@ -41,6 +41,7 @@ REVIEW_PROMPT = """你是 A 股晚报的「昨日观点回验」助手。你只�
 5. review 不要用「条件未成立」来指代风险条件已触发；不要写交易指令。
 6. 每条输入对应一条输出，不要漏、不要多、不要改题材名。
 7. review 必须写明昨日结论的方向词：「偏多」「偏空」或「中性」（风险提示类结论写「偏空」）。方向词与 conclusion_status 必须一致：判 occurred 就写该方向今日兑现，判 not_occurred 就写该方向今日未兑现；conclusion_status 为 unknown 时可写「中性」。不许写「不完全同意」「部分认可」这类没有方向词的结论句。
+8. theme_today.net_yi 为 null 表示当日主力净额未取到：review 提及主力净额时写「主力净额 —」，不得留空、不得编造，也不因此把整条判 unknown。
 
 只输出 JSON，不要解释、不要代码块：
 {"reviews":[{"theme":"...","condition_status":"triggered","conclusion_status":"not_occurred","review":"..."}]}"""

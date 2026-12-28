@@ -148,6 +148,10 @@ def test_invalid_key_2001_stops_without_writing(tmp_path, monkeypatch):
 def test_same_day_resume_refreshes_codes_not_yet_refreshed_today(tmp_path, monkeypatch):
     """2026-12-28 回归：当天首趟只刷了前 5 只（built_at 已写成今天），
     第二趟不能因为 built_at 是今天就把昨日已有 60 根线、今天还没刷过的票跳过。"""
+    from datetime import datetime, timedelta, timezone
+
+    # 2026-12-29：同一天续跑用例依赖「今天」，日期写死会在次日失效，改为动态取北京今天。
+    today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
     codes = [f"0000{i:02d}" for i in range(1, 13)]
     _setup(tmp_path, monkeypatch, codes)
     cache = tmp_path / "members_60d.json"
@@ -155,9 +159,9 @@ def test_same_day_resume_refreshes_codes_not_yet_refreshed_today(tmp_path, monke
         json.dumps(
             {
                 "schema": 2,
-                "built_at": "2026-12-28T09:00:00+08:00",
-                "refreshed_date": "2026-12-28",
-                "attempted_date": "2026-12-28",
+                "built_at": f"{today}T09:00:00+08:00",
+                "refreshed_date": today,
+                "attempted_date": today,
                 "bars": {c: _bars() for c in codes},
                 "sources": {c: "tencent_qfq" for c in codes},
                 "refreshed": codes[:5],

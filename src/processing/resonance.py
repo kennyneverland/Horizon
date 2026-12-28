@@ -320,7 +320,7 @@ def _build_from_rules(
             "concept_members": s.get("concept_members"),
             "latest_board_pct": s.get("latest_board_pct"),
             "latest_board_pct_rel": rel,
-            "latest_net": s.get("latest_net"),
+            "latest_main_force_net": s.get("latest_main_force_net"),
             "flow_conflict_days": s.get("flow_conflict_days") or [],
             # 过热是共振最强的形态，不是取消共振的理由。
             # 标上它，读者才知道“这条线走强但已充分交易”；不标，风险就被藏了。
@@ -456,7 +456,7 @@ def _merge_judge(
                 "concept_members",
                 "latest_board_pct",
                 "latest_board_pct_rel",
-                "latest_net",
+                "latest_main_force_net",
                 "flow_conflict_days",
                 "hot",
             )
