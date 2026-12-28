@@ -1,10 +1,10 @@
 {
  "date": "2026-12-28",
- "computed_at": "2026-12-28 10:01:58",
+ "computed_at": "2026-12-28 20:25:34",
  "rule_version": 1,
  "sample": {
   "gate_shadow_dates": 17,
-  "zt_pool_dates": 15,
+  "zt_pool_dates": 16,
   "first_date": "2026-12-07",
   "last_date": "2026-12-28",
   "coverage_date": "2026-12-28"
@@ -513,34 +513,45 @@
     "miss_rate_pct": 0.0,
     "drop_codes": [],
     "source": "ths_finance"
+   },
+   {
+    "date": "2026-12-28",
+    "zt_total": 53,
+    "zt_in_pool_mapped": 44,
+    "tier_counts_stock": {
+     "benefit": 22,
+     "carrier": 20,
+     "drop": 2
+    },
+    "drop": 2,
+    "miss_rate_pct": 4.55,
+    "drop_codes": [
+     "000890",
+     "001332"
+    ],
+    "source": "ths_finance"
    }
   ]
  },
  "fund_label_coverage": {
   "date": "2026-12-28",
   "carrier_rows_total": 29,
-  "labeled_rows": 1,
+  "labeled_rows": 0,
   "scan_files": [
    {
-    "path": "docs/_posts/2026-12-28-summary-en.md",
+    "path": "data/morning_history\\2026-12-28.json",
     "hits": 0
    },
    {
-    "path": "docs/_posts/2026-12-28-summary-zh.md",
-    "hits": 1
-   },
-   {
-    "path": "data/morning_history/2026-12-28.json",
-    "hits": 0
-   },
-   {
-    "path": "data/morning_card/2026-12-28.json",
+    "path": "data/morning_card\\2026-12-28.json",
     "hits": 0
    }
   ],
-  "coverage_pct": 3.45,
+  "coverage_pct": 0.0,
+  "carrier_rows_label_rule": 0,
+  "coverage_label_rule_pct": null,
   "carrier_rows_pool_total": 200,
   "rendered_pairs": 84,
-  "note": "按当日早报实际渲染的题材×个股 carrier 行统计；画像缺失时该行不标注，属数据覆盖问题，不算版式缺陷"
+  "note": "carrier_rows_total 按 gate_shadow 四档 carrier 计；carrier_rows_label_rule 按版式标注实际用的 carry_mark（画像主营占比<30%）计；12-28 起两套并列，口径统一待裁决"
  }
 }

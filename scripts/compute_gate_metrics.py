@@ -191,6 +191,18 @@ def main():
     pairs = rendered_pairs(os.path.join('data', 'morning_history', date + '.json'))
     carrier_rows = sum(1 for p in pairs if tier_by_pair.get(p) == 'carrier')
     pool_carrier = sum(1 for r in target_rows if r.get('tier') == 'carrier')
+    # 2026-12-28：版式上的「（主营无对应，属资金承载）」来自 enricher 的 carry_mark
+    # （画像最大具名业务占比 < 30%），而 carrier_rows 用的是 gate_shadow 四档
+    # （主营词不中但行业在主导集合）——两套口径。12-28 实测：gate_shadow carrier 29 行
+    # 里 carry_mark 全是「主营」，所以标注 0/29。两套口径并列落盘、不混用；
+    # 统一口径属裁决项，不在脚本里擅改任一方。
+    label_rule_rows = None
+    try:
+        from src.processing.member_profile import carry_mark  # noqa: PLC0415
+        audit = json.load(io.open('log/member_profiles_audit.json', encoding='utf-8'))
+        label_rule_rows = sum(1 for p in pairs if carry_mark(audit.get(p[1], '')) == '资金')
+    except Exception:
+        label_rule_rows = None
     label_hits, scan_files = scan_label_hits(date)
     coverage = {
         'date': date,
@@ -198,9 +210,11 @@ def main():
         'labeled_rows': label_hits,
         'scan_files': scan_files,
         'coverage_pct': round(100.0 * label_hits / carrier_rows, 2) if carrier_rows else None,
+        'carrier_rows_label_rule': label_rule_rows,
+        'coverage_label_rule_pct': (round(100.0 * label_hits / label_rule_rows, 2) if label_rule_rows else None),
         'carrier_rows_pool_total': pool_carrier,
         'rendered_pairs': len(pairs),
-        'note': '按当日早报实际渲染的题材×个股 carrier 行统计；画像缺失时该行不标注，属数据覆盖问题，不算版式缺陷',
+        'note': 'carrier_rows_total 按 gate_shadow 四档 carrier 计；carrier_rows_label_rule 按版式标注实际用的 carry_mark（画像主营占比<30%）计；12-28 起两套并列，口径统一待裁决',
     }
 
     def avg(key, arr):

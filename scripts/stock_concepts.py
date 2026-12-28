@@ -279,7 +279,20 @@ def lookup(
     entry = (index.get("stocks") or {}).get(code)
     if not entry:
         return {"name": name, "themes": [], "concepts": [], "source": "missing"}
-    stock_name, concepts = entry[0], entry[1] or []
+    # 2026-12-28：索引条目有两种形态——旧 [name, concepts] 与新 {name, concepts}
+    # （12-20 全量重抓改成 dict，lookup 没跟着改，12-28 晚报 attach_concepts 全抛
+    # KeyError: 0 → concepts 0 条）。两种都认，新写入统一用 dict。
+    if isinstance(entry, dict):
+        stock_name, concepts = entry.get("name") or "", entry.get("concepts") or []
+    else:
+        stock_name, concepts = entry[0], entry[1] or []
+    rows = []
+    for c in concepts:
+        if isinstance(c, dict):
+            rows.append([c.get("name") or "", c.get("leaders") or "", c.get("why") or ""])
+        elif isinstance(c, (list, tuple)) and c:
+            rows.append(list(c) + [""] * max(0, 3 - len(c)))
+    concepts = rows
     names = theme_names if theme_names is not None else []
     mapping = align([c[0] for c in concepts], names) if names else {}
     ordered = sorted(

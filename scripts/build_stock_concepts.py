@@ -80,7 +80,9 @@ def build(codes: List[str]) -> Dict[str, Any]:
     added = skipped = failed = 0
     t0 = time.time()
     for i, code in enumerate(codes, 1):
-        if code in stocks and stocks[code][1]:
+        cur = stocks.get(code)
+        has = bool(cur.get("concepts")) if isinstance(cur, dict) else bool(cur and len(cur) > 1 and cur[1])
+        if code in stocks and has:
             skipped += 1
             continue
         cached = cache.get(code)
@@ -93,7 +95,7 @@ def build(codes: List[str]) -> Dict[str, Any]:
                 continue
             cache[code] = [name, concepts]
             _save_cache(cache)
-        stocks[code] = [name, concepts]
+        stocks[code] = {"name": name, "concepts": concepts}
         added += 1
         if i % 10 == 0:
             logging.warning("progress %d/%d, added=%d", i, len(codes), added)

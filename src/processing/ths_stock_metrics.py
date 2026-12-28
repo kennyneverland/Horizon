@@ -36,6 +36,10 @@ TIMEOUT = 8.0
 CST = timezone(timedelta(hours=8))
 logger = logging.getLogger(__name__)
 _THS_BOARD_TIMEOUT = 60.0
+# 2026-12-28：12-28 晚报 concept/industry 两次都挂到 60s 外层超时。外层线程超时
+# 只是放弃等待，SDK 请求本身没有 timeout；这里给 SDK 调用加显式超时，超时后用
+# 更小的 limit 重试一次（500 条整页可能被服务端拖住）。
+_THS_BOARD_CALL_TIMEOUT = 20.0
 
 
 def _call_with_timeout(fn, timeout, *args, **kwargs):
@@ -409,13 +413,28 @@ def fetch_board_main_force() -> Dict[str, Dict[str, Dict[str, float]]]:
         ("concept", thsdk.concept_block_quotes),
         ("industry", thsdk.industry_block_quotes),
     ):
-        try:
-            rows = _call_with_timeout(fn, _THS_BOARD_TIMEOUT, limit=500)
-        except TimeoutError as exc:
-            logger.warning("main_force %s 接口超时（%ss）: %s", kind, _THS_BOARD_TIMEOUT, exc)
-            continue
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("main_force %s 接口失败: %s", kind, exc)
+        rows = None
+        for _limit in (500, 100):
+            try:
+                try:
+                    rows = _call_with_timeout(
+                        fn, _THS_BOARD_TIMEOUT, limit=_limit, timeout=_THS_BOARD_CALL_TIMEOUT
+                    )
+                except TypeError:
+                    # 老签名/测试桩不接受 timeout 关键字：退回原调用
+                    rows = _call_with_timeout(fn, _THS_BOARD_TIMEOUT, limit=_limit)
+                break
+            except TimeoutError as exc:
+                logger.warning(
+                    "main_force %s 接口超时（limit=%d, %ss）: %s",
+                    kind, _limit, _THS_BOARD_TIMEOUT, exc,
+                )
+                rows = None
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("main_force %s 接口失败（limit=%d）: %s", kind, _limit, exc)
+                rows = None
+                break
+        if rows is None:
             continue
         if not rows:
             logger.warning("main_force %s 返回为空", kind)

@@ -2994,7 +2994,7 @@ def attach_concepts(
                 continue
             name, concepts = concept_fetch(code)
             if concepts:
-                stocks[code] = [name, concepts]
+                stocks[code] = {"name": name, "concepts": concepts}
                 fetched += 1
                 hit = concept_lookup(code, "", index, names)
         if hit.get("source") != "missing":
@@ -4155,6 +4155,12 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
                     "seat": r.get("seat"),
                     "sector": r.get("sector"),
                     "theme": r.get("theme"),
+                    # 2026-12-28 A4：席位占比 12-27 已在 _ths_lhb 算好，这里没抄过来，
+                    # market_history 的 lhb 行丢了字段；一并带上代码便于回查。
+                    "code": r.get("code"),
+                    "seat_total": r.get("seat_total"),
+                    "seat_org_count": r.get("seat_org_count"),
+                    "seat_org_ratio": r.get("seat_org_ratio"),
                 }
             )
     screeners = {}
@@ -4183,6 +4189,11 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
         "totals": matrix.get("totals") or {},
         # 情绪指标与每日主线块：matrix 只有家数，没有阶段、总龙头和驱动逻辑。
         "kpi": payload.get("kpi") or {},
+        # 2026-12-28 A3：对账结果落盘（12-28 报 diff 三项，payload 未落盘无法复核）。
+        "ths_kpi_reconcile": payload.get("ths_kpi_reconcile"),
+        "ths_kpi_public_reconcile": payload.get("ths_kpi_public_reconcile"),
+        "lhb_source": payload.get("lhb_source"),
+        "zt_source": payload.get("zt_source"),
         "day": matrix.get("day") or {},
         # 龙虎榜、三张模板、监管异动：都是当日快照，不留就永远判不了「连续」。
         "lhb": lhb_rows,
@@ -9870,8 +9881,14 @@ def main(argv: Optional[List[str]] = None) -> int:
                 rec = ths_finance.reconcile_kpi(payload["ths_kpi"], stats)
                 payload["ths_kpi_reconcile"] = rec
                 if not rec.get("consistent"):
+                    detail = "; ".join(
+                        f"{f}: kpi={rec[f].get('kpi')} statistics={rec[f].get('statistics')}"
+                        for f in rec.get("diff_fields") or []
+                        if isinstance(rec.get(f), dict)
+                    )
                     payload["errors"].append(
                         "ths kpi reconcile diff: " + ",".join(rec.get("diff_fields") or [])
+                        + (f" ({detail})" if detail else "")
                     )
         except Exception as exc:  # noqa: BLE001 - 对账失败不改主值
             payload["errors"].append(f"ths limit-up-statistics: {exc}")
