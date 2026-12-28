@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-28",
+  "generated_at": "2026-12-28T10:36:16",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "造纸",
+      "数字水印",
+      "钛白粉概念",
+      "PVDF概念",
+      "非金属材料",
+      "ERP概念",
+      "EDR概念",
+      "染料"
+    ],
+    "news_counts": {
+      "造纸": 6,
+      "数字水印": 2,
+      "钛白粉概念": 0,
+      "PVDF概念": 1,
+      "非金属材料": 1,
+      "ERP概念": 2,
+      "EDR概念": 0,
+      "染料": 4
+    },
+    "search_counts": {
+      "造纸": 6,
+      "数字水印": 2,
+      "钛白粉概念": 0,
+      "PVDF概念": 1,
+      "非金属材料": 1,
+      "ERP概念": 0,
+      "EDR概念": 0,
+      "染料": 4
+    }
+  },
+  "themes": [
+    {
+      "name": "造纸",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 0,
+          "why": "获国企豁免债务，基本面重大利好",
+          "title": "获寿光国企豁免近16亿元债务，造纸龙头000488股价一字涨停",
+          "date": "2026-12-28",
+          "source": "东财搜索/时代周报",
+          "url": "https://finance.eastmoney.com/a/202612283965461455.html"
+        }
+      ],
+      "reason": "龙头公司获巨额债务豁免，直接驱动股价涨停"
+    },
+    {
+      "name": "数字水印",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有盘面涨跌描述，无具体事件催化"
+    },
+    {
+      "name": "钛白粉概念",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "PVDF概念",
+      "resonance": false,
+      "direction": "down",
+      "evidence": [
+        {
+          "idx": 8,
+          "why": "新闻显示板块下跌且资金流出",
+          "title": "PVDF概念下跌1.79%，6股主力资金净流出超千万元",
+          "date": "2026-12-24",
+          "source": "东财搜索/证券时报网",
+          "url": "https://finance.eastmoney.com/a/202612243963389677.html"
+        }
+      ],
+      "reason": "新闻指向板块走弱，与今日首板涨停方向背离"
+    },
+    {
+      "name": "非金属材料",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有宏观产业倡议，缺乏具体个股或短期催化"
+    },
+    {
+      "name": "ERP概念",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 11,
+          "why": "财政部发布会计数字化指引，利好ERP",
+          "title": "Shenwan Computer: China MOF Issues Accounting Digitalization Guidance, Accelerating AI+Tax and ERP Adoption",
+          "date": "2026-12-23",
+          "source": "insightintochina/InsightIntoChina",
+          "url": "https://www.insightintochina.com/publish/touyan_51307"
+        }
+      ],
+      "reason": "政策推动会计数字化及AI+税务应用，加速ERP渗透"
+    },
+    {
+      "name": "EDR概念",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻，无法解释上涨"
+    },
+    {
+      "name": "染料",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有盘面走强播报，无实质事件支撑"
+    }
+  ],
+  "rejected": []
+}

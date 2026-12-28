@@ -1,0 +1,67 @@
+{
+  "checked_on": "2026-12-28",
+  "source_date": "2026-12-25",
+  "model": "qwen3.8-flash",
+  "status": "ok",
+  "reviews": [
+    {
+      "theme": "锂电池",
+      "condition_status": "triggered",
+      "conclusion_status": "not_occurred",
+      "review": "龙蟠科技未晋级二板，偏空条件触发；但题材3家涨停且进主线，一日游风险结论未兑现",
+      "source": "model"
+    }
+  ],
+  "rejected": [],
+  "errors": [],
+  "input": {
+    "checked_on": "2026-12-28",
+    "source_date": "2026-12-25",
+    "items": [
+      {
+        "theme": "锂电池",
+        "bucket": "主线",
+        "signal": "龙蟠科技（首板）若明日无法晋级二板，则需警惕一日游风险；否则确立新主线。",
+        "stocks": [
+          "科恒股份",
+          "华宝新能",
+          "龙蟠科技"
+        ],
+        "stock_today": [
+          {
+            "name": "科恒股份",
+            "pct": 7.67,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 51201.0,
+            "vol_ratio": 4.93
+          },
+          {
+            "name": "华宝新能",
+            "pct": -1.58,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 4263.0,
+            "vol_ratio": 0.86
+          },
+          {
+            "name": "龙蟠科技",
+            "pct": 6.91,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 237100.0,
+            "vol_ratio": 3.69
+          }
+        ],
+        "theme_today": {
+          "zt_count": 3,
+          "zt_names": [],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": true,
+          "code_why": "进主线追踪（3 家涨停）"
+        }
+      }
+    ]
+  }
+}

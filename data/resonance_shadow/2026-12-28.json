@@ -1,0 +1,96 @@
+{
+ "date": "2026-12-28",
+ "generated_at": "2026-12-28T10:42:12",
+ "model_called": true,
+ "model_error": "",
+ "items": [
+  {
+   "date": "2026-12-28",
+   "concept": "EDR概念",
+   "C": 0.05,
+   "m": 1,
+   "N": 20,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "首板孤军，涨停率极低，缺乏板块效应支撑",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-28",
+   "concept": "ERP概念",
+   "C": 0.0571,
+   "m": 2,
+   "N": 35,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "仅2家涨停且基数大，强度不足，难成主线",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-28",
+   "concept": "PVDF概念",
+   "C": 0.0588,
+   "m": 1,
+   "N": 17,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "单点突破无梯队，C值低，持续性存疑",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-28",
+   "concept": "数字水印",
+   "C": 0.069,
+   "m": 2,
+   "N": 29,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "涨停数少且分散，未形成合力，动能弱",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-28",
+   "concept": "染料",
+   "C": 0.05,
+   "m": 2,
+   "N": 40,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "成分股多但涨停极少，资金关注度低",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-28",
+   "concept": "造纸",
+   "C": 0.0833,
+   "m": 2,
+   "N": 24,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "虽C值稍高但绝对数量少，难以带动共振",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-28",
+   "concept": "钛白粉概念",
+   "C": 0.0667,
+   "m": 1,
+   "N": 15,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "孤立涨停，无跟风盘，结构松散",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-28",
+   "concept": "非金属材料",
+   "C": 0.0588,
+   "m": 1,
+   "N": 17,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "首现涨停且仅1家，缺乏延续性基础",
+   "model_called": true
+  }
+ ]
+}

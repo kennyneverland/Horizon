@@ -854,5 +854,55 @@
     "poem_by": "周鼎（今）"
    }
   ]
+ },
+ {
+  "date": "2026-12-28",
+  "at": "2026-12-28 18:37:59",
+  "banned": [
+   "《宣州谢朓楼饯别校书叔云》",
+   "《春日》",
+   "《次北固山下》",
+   "《江雪》",
+   "《游山西村》",
+   "《滁州西涧》",
+   "《行路难》",
+   "《过零丁洋》",
+   "《送友人》",
+   "《雁门太守行》"
+  ],
+  "trace": [
+   {
+    "attempt": "first",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪",
+    "poem_from": "《江雪》",
+    "poem_by": "柳宗元（唐）"
+   },
+   {
+    "attempt": "banned-retry",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。",
+    "poem_from": "《江雪》",
+    "poem_by": "柳宗元（唐）"
+   },
+   {
+    "attempt": "swap-retry-1",
+    "verdict": "ok",
+    "source": "model",
+    "poem": "枯藤老树昏鸦，小桥流水人家，古道西风瘦马。",
+    "poem_from": "《天净沙》",
+    "poem_by": "马致远（元）"
+   },
+   {
+    "attempt": "final",
+    "verdict": "printed",
+    "source": "model",
+    "poem": "枯藤老树昏鸦，小桥流水人家，古道西风瘦马。",
+    "poem_from": "《天净沙》",
+    "poem_by": "马致远（元）"
+   }
+  ]
  }
 ]

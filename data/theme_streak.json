@@ -1,5 +1,5 @@
 {
- "date": "2026-12-25",
+ "date": "2026-12-28",
  "window": 10,
  "days_available": 10,
  "enough_history": true,
@@ -13,11 +13,6 @@
   "z_resonance": 2.0
  },
  "day_totals": [
-  {
-   "date": "2026-12-14",
-   "classified": 50,
-   "limit_up": 50
-  },
   {
    "date": "2026-12-15",
    "classified": 40,
@@ -62,102 +57,32 @@
    "date": "2026-12-25",
    "classified": 24,
    "limit_up": 29
+  },
+  {
+   "date": "2026-12-28",
+   "classified": 44,
+   "limit_up": 53
   }
  ],
  "streaks": [
   {
-   "key": "concept:电子身份证",
-   "name": "电子身份证",
-   "days": 3,
-   "caliber": "concept",
-   "level": "watch",
-   "concept": "电子身份证",
-   "concept_members": 38,
-   "latest_limit_up": 4,
-   "latest_share_pct": 13.8,
-   "latest_share_comparable": false,
-   "latest_market_total": 29,
-   "latest_classified_total": 29,
-   "latest_wide_concept": null,
-   "latest_wide_concept_members": null,
-   "latest_in_concept_rate": 10.53,
-   "m_delta": 0.0,
-   "m_vs_peak5": 1.0,
-   "head_lost": 0,
-   "head_turnover_vs_5d": null,
-   "latest_tape": {
-    "boards_max": null,
-    "boards_dist": null,
-    "head_turnover": null,
-    "tail_turnover": null,
-    "head_amount": null,
-    "open_times_mean": null,
-    "first_seal_median": null,
-    "seal_ratio_mean": null,
-    "head_amount_share": null,
-    "broken_ratio": null,
-    "tail_head_ratio": null,
-    "head_names": null
-   },
-   "latest_tape_note": "",
-   "gap_to_resonance": 0.0,
-   "latest_board_pct": -0.95,
-   "latest_board_pct_rel": 2.19,
-   "latest_net": -9.41,
-   "peak_share_pct": 13.8,
-   "peak_in_concept_rate": 10.53,
-   "flow_conflict_days": [],
-   "series": [
-    {
-     "date": "2026-12-23",
-     "limit_up": 2,
-     "share_pct": 5.7,
-     "in_concept_rate": 5.26,
-     "level": "watch",
-     "board_pct": -1.8,
-     "board_pct_rel": 0.59,
-     "net": -9.92
-    },
-    {
-     "date": "2026-12-24",
-     "limit_up": 4,
-     "share_pct": 6.2,
-     "in_concept_rate": 10.53,
-     "level": "watch",
-     "board_pct": 3.61,
-     "board_pct_rel": 3.12,
-     "net": 0.81
-    },
-    {
-     "date": "2026-12-25",
-     "limit_up": 4,
-     "share_pct": 13.8,
-     "in_concept_rate": 10.53,
-     "level": "watch",
-     "board_pct": -0.95,
-     "board_pct_rel": 2.19,
-     "net": -9.41
-    }
-   ]
-  },
-  {
    "key": "concept:造纸",
    "name": "造纸",
-   "days": 1,
+   "days": 2,
    "caliber": "concept",
    "level": "watch",
    "concept": "造纸",
    "concept_members": 24,
    "latest_limit_up": 2,
-   "latest_share_pct": 6.9,
-   "latest_share_comparable": false,
-   "latest_market_total": 29,
-   "latest_classified_total": 29,
+   "latest_share_pct": 3.8,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 53,
    "latest_wide_concept": null,
    "latest_wide_concept_members": null,
    "latest_in_concept_rate": 8.33,
-   "m_delta": null,
-   "m_vs_peak5": null,
+   "m_delta": 0.0,
+   "m_vs_peak5": 1.0,
    "head_lost": 0,
    "head_turnover_vs_5d": null,
    "latest_tape": {
@@ -192,25 +117,35 @@
      "board_pct": null,
      "board_pct_rel": null,
      "net": null
+    },
+    {
+     "date": "2026-12-28",
+     "limit_up": 2,
+     "share_pct": 3.8,
+     "in_concept_rate": 8.33,
+     "level": "watch",
+     "board_pct": null,
+     "board_pct_rel": null,
+     "net": null
     }
    ]
   },
   {
-   "key": "concept:贸易",
-   "name": "贸易",
+   "key": "concept:数字水印",
+   "name": "数字水印",
    "days": 1,
    "caliber": "concept",
    "level": "watch",
-   "concept": "贸易",
-   "concept_members": 14,
-   "latest_limit_up": 1,
-   "latest_share_pct": 3.4,
-   "latest_share_comparable": false,
-   "latest_market_total": 29,
-   "latest_classified_total": 29,
+   "concept": "数字水印",
+   "concept_members": 29,
+   "latest_limit_up": 2,
+   "latest_share_pct": 3.8,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 53,
    "latest_wide_concept": null,
    "latest_wide_concept_members": null,
-   "latest_in_concept_rate": 7.14,
+   "latest_in_concept_rate": 6.9,
    "m_delta": null,
    "m_vs_peak5": null,
    "head_lost": 0,
@@ -230,41 +165,39 @@
     "head_names": null
    },
    "latest_tape_note": "",
-   "gap_to_resonance": 2.86,
-   "latest_board_pct": -3.31,
-   "latest_board_pct_rel": -0.17,
-   "latest_net": -11.89,
-   "peak_share_pct": 3.4,
-   "peak_in_concept_rate": 7.14,
-   "flow_conflict_days": [
-    "2026-12-25"
-   ],
+   "gap_to_resonance": 3.1,
+   "latest_board_pct": 0.12,
+   "latest_board_pct_rel": 0.67,
+   "latest_net": -3.93,
+   "peak_share_pct": 3.8,
+   "peak_in_concept_rate": 6.9,
+   "flow_conflict_days": [],
    "series": [
     {
-     "date": "2026-12-25",
-     "limit_up": 1,
-     "share_pct": 3.4,
-     "in_concept_rate": 7.14,
+     "date": "2026-12-28",
+     "limit_up": 2,
+     "share_pct": 3.8,
+     "in_concept_rate": 6.9,
      "level": "watch",
-     "board_pct": -3.31,
-     "board_pct_rel": -0.17,
-     "net": -11.89
+     "board_pct": 0.12,
+     "board_pct_rel": 0.67,
+     "net": -3.93
     }
    ]
   },
   {
-   "key": "concept:教育",
-   "name": "教育",
+   "key": "concept:钛白粉概念",
+   "name": "钛白粉概念",
    "days": 1,
    "caliber": "concept",
    "level": "watch",
-   "concept": "教育",
+   "concept": "钛白粉概念",
    "concept_members": 15,
    "latest_limit_up": 1,
-   "latest_share_pct": 3.4,
-   "latest_share_comparable": false,
-   "latest_market_total": 29,
-   "latest_classified_total": 29,
+   "latest_share_pct": 1.9,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 53,
    "latest_wide_concept": null,
    "latest_wide_concept_members": null,
    "latest_in_concept_rate": 6.67,
@@ -288,41 +221,41 @@
    },
    "latest_tape_note": "",
    "gap_to_resonance": 3.33,
-   "latest_board_pct": -3.09,
-   "latest_board_pct_rel": 0.05,
-   "latest_net": -29.29,
-   "peak_share_pct": 3.4,
+   "latest_board_pct": 0.2,
+   "latest_board_pct_rel": 0.75,
+   "latest_net": -0.21,
+   "peak_share_pct": 1.9,
    "peak_in_concept_rate": 6.67,
    "flow_conflict_days": [],
    "series": [
     {
-     "date": "2026-12-25",
+     "date": "2026-12-28",
      "limit_up": 1,
-     "share_pct": 3.4,
+     "share_pct": 1.9,
      "in_concept_rate": 6.67,
      "level": "watch",
-     "board_pct": -3.09,
-     "board_pct_rel": 0.05,
-     "net": -29.29
+     "board_pct": 0.2,
+     "board_pct_rel": 0.75,
+     "net": -0.21
     }
    ]
   },
   {
-   "key": "concept:云办公",
-   "name": "云办公",
+   "key": "concept:PVDF概念",
+   "name": "PVDF概念",
    "days": 1,
    "caliber": "concept",
    "level": "watch",
-   "concept": "云办公",
-   "concept_members": 46,
-   "latest_limit_up": 3,
-   "latest_share_pct": 10.3,
-   "latest_share_comparable": false,
-   "latest_market_total": 29,
-   "latest_classified_total": 29,
+   "concept": "PVDF概念",
+   "concept_members": 17,
+   "latest_limit_up": 1,
+   "latest_share_pct": 1.9,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 53,
    "latest_wide_concept": null,
    "latest_wide_concept_members": null,
-   "latest_in_concept_rate": 6.52,
+   "latest_in_concept_rate": 5.88,
    "m_delta": null,
    "m_vs_peak5": null,
    "head_lost": 0,
@@ -342,43 +275,155 @@
     "head_names": null
    },
    "latest_tape_note": "",
-   "gap_to_resonance": 3.48,
-   "latest_board_pct": -1.95,
-   "latest_board_pct_rel": 1.19,
-   "latest_net": -2.3,
-   "peak_share_pct": 10.3,
-   "peak_in_concept_rate": 6.52,
+   "gap_to_resonance": 4.12,
+   "latest_board_pct": -0.08,
+   "latest_board_pct_rel": 0.47,
+   "latest_net": 0.77,
+   "peak_share_pct": 1.9,
+   "peak_in_concept_rate": 5.88,
    "flow_conflict_days": [],
    "series": [
     {
-     "date": "2026-12-25",
-     "limit_up": 3,
-     "share_pct": 10.3,
-     "in_concept_rate": 6.52,
+     "date": "2026-12-28",
+     "limit_up": 1,
+     "share_pct": 1.9,
+     "in_concept_rate": 5.88,
      "level": "watch",
-     "board_pct": -1.95,
-     "board_pct_rel": 1.19,
-     "net": -2.3
+     "board_pct": -0.08,
+     "board_pct_rel": 0.47,
+     "net": 0.77
+    }
+   ]
+  },
+  {
+   "key": "concept:非金属材料",
+   "name": "非金属材料",
+   "days": 1,
+   "caliber": "concept",
+   "level": "watch",
+   "concept": "非金属材料",
+   "concept_members": 17,
+   "latest_limit_up": 1,
+   "latest_share_pct": 1.9,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 53,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": 5.88,
+   "m_delta": null,
+   "m_vs_peak5": null,
+   "head_lost": 0,
+   "head_turnover_vs_5d": null,
+   "latest_tape": {
+    "boards_max": null,
+    "boards_dist": null,
+    "head_turnover": null,
+    "tail_turnover": null,
+    "head_amount": null,
+    "open_times_mean": null,
+    "first_seal_median": null,
+    "seal_ratio_mean": null,
+    "head_amount_share": null,
+    "broken_ratio": null,
+    "tail_head_ratio": null,
+    "head_names": null
+   },
+   "latest_tape_note": "",
+   "gap_to_resonance": 4.12,
+   "latest_board_pct": null,
+   "latest_board_pct_rel": null,
+   "latest_net": null,
+   "peak_share_pct": 1.9,
+   "peak_in_concept_rate": 5.88,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-28",
+     "limit_up": 1,
+     "share_pct": 1.9,
+     "in_concept_rate": 5.88,
+     "level": "watch",
+     "board_pct": null,
+     "board_pct_rel": null,
+     "net": null
+    }
+   ]
+  },
+  {
+   "key": "concept:ERP概念",
+   "name": "ERP概念",
+   "days": 1,
+   "caliber": "concept",
+   "level": "watch",
+   "concept": "ERP概念",
+   "concept_members": 35,
+   "latest_limit_up": 2,
+   "latest_share_pct": 3.8,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 53,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": 5.71,
+   "m_delta": null,
+   "m_vs_peak5": null,
+   "head_lost": 0,
+   "head_turnover_vs_5d": null,
+   "latest_tape": {
+    "boards_max": null,
+    "boards_dist": null,
+    "head_turnover": null,
+    "tail_turnover": null,
+    "head_amount": null,
+    "open_times_mean": null,
+    "first_seal_median": null,
+    "seal_ratio_mean": null,
+    "head_amount_share": null,
+    "broken_ratio": null,
+    "tail_head_ratio": null,
+    "head_names": null
+   },
+   "latest_tape_note": "",
+   "gap_to_resonance": 4.29,
+   "latest_board_pct": -0.59,
+   "latest_board_pct_rel": -0.04,
+   "latest_net": -4.95,
+   "peak_share_pct": 3.8,
+   "peak_in_concept_rate": 5.71,
+   "flow_conflict_days": [
+    "2026-12-28"
+   ],
+   "series": [
+    {
+     "date": "2026-12-28",
+     "limit_up": 2,
+     "share_pct": 3.8,
+     "in_concept_rate": 5.71,
+     "level": "watch",
+     "board_pct": -0.59,
+     "board_pct_rel": -0.04,
+     "net": -4.95
     }
    ]
   },
   {
    "key": "concept:EDR概念",
    "name": "EDR概念",
-   "days": 2,
+   "days": 3,
    "caliber": "concept",
    "level": "watch",
    "concept": "EDR概念",
    "concept_members": 20,
    "latest_limit_up": 1,
-   "latest_share_pct": 3.4,
-   "latest_share_comparable": false,
-   "latest_market_total": 29,
-   "latest_classified_total": 29,
+   "latest_share_pct": 1.9,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 53,
    "latest_wide_concept": null,
    "latest_wide_concept_members": null,
    "latest_in_concept_rate": 5.0,
-   "m_delta": -1.0,
+   "m_delta": 0.0,
    "m_vs_peak5": 0.5,
    "head_lost": 0,
    "head_turnover_vs_5d": null,
@@ -398,9 +443,9 @@
    },
    "latest_tape_note": "",
    "gap_to_resonance": 5.0,
-   "latest_board_pct": -3.21,
-   "latest_board_pct_rel": -0.07,
-   "latest_net": -4.64,
+   "latest_board_pct": 0.16,
+   "latest_board_pct_rel": 0.71,
+   "latest_net": -1.97,
    "peak_share_pct": 3.4,
    "peak_in_concept_rate": 10.0,
    "flow_conflict_days": [
@@ -426,22 +471,32 @@
      "board_pct": -3.21,
      "board_pct_rel": -0.07,
      "net": -4.64
+    },
+    {
+     "date": "2026-12-28",
+     "limit_up": 1,
+     "share_pct": 1.9,
+     "in_concept_rate": 5.0,
+     "level": "watch",
+     "board_pct": 0.16,
+     "board_pct_rel": 0.71,
+     "net": -1.97
     }
    ]
   },
   {
-   "key": "concept:人造肉",
-   "name": "人造肉",
+   "key": "concept:染料",
+   "name": "染料",
    "days": 1,
    "caliber": "concept",
    "level": "watch",
-   "concept": "人造肉",
-   "concept_members": 20,
-   "latest_limit_up": 1,
-   "latest_share_pct": 3.4,
-   "latest_share_comparable": false,
-   "latest_market_total": 29,
-   "latest_classified_total": 29,
+   "concept": "染料",
+   "concept_members": 40,
+   "latest_limit_up": 2,
+   "latest_share_pct": 3.8,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 53,
    "latest_wide_concept": null,
    "latest_wide_concept_members": null,
    "latest_in_concept_rate": 5.0,
@@ -465,101 +520,44 @@
    },
    "latest_tape_note": "",
    "gap_to_resonance": 5.0,
-   "latest_board_pct": -1.98,
-   "latest_board_pct_rel": 1.16,
-   "latest_net": -3.12,
-   "peak_share_pct": 3.4,
+   "latest_board_pct": 0.38,
+   "latest_board_pct_rel": 0.93,
+   "latest_net": 0.64,
+   "peak_share_pct": 3.8,
    "peak_in_concept_rate": 5.0,
    "flow_conflict_days": [],
    "series": [
     {
-     "date": "2026-12-25",
-     "limit_up": 1,
-     "share_pct": 3.4,
-     "in_concept_rate": 5.0,
-     "level": "watch",
-     "board_pct": -1.98,
-     "board_pct_rel": 1.16,
-     "net": -3.12
-    }
-   ]
-  },
-  {
-   "key": "concept:烟草",
-   "name": "烟草",
-   "days": 1,
-   "caliber": "concept",
-   "level": "watch",
-   "concept": "烟草",
-   "concept_members": 40,
-   "latest_limit_up": 2,
-   "latest_share_pct": 6.9,
-   "latest_share_comparable": false,
-   "latest_market_total": 29,
-   "latest_classified_total": 29,
-   "latest_wide_concept": null,
-   "latest_wide_concept_members": null,
-   "latest_in_concept_rate": 5.0,
-   "m_delta": null,
-   "m_vs_peak5": null,
-   "head_lost": 0,
-   "head_turnover_vs_5d": null,
-   "latest_tape": {
-    "boards_max": null,
-    "boards_dist": null,
-    "head_turnover": null,
-    "tail_turnover": null,
-    "head_amount": null,
-    "open_times_mean": null,
-    "first_seal_median": null,
-    "seal_ratio_mean": null,
-    "head_amount_share": null,
-    "broken_ratio": null,
-    "tail_head_ratio": null,
-    "head_names": null
-   },
-   "latest_tape_note": "",
-   "gap_to_resonance": 5.0,
-   "latest_board_pct": -3.16,
-   "latest_board_pct_rel": -0.02,
-   "latest_net": -6.83,
-   "peak_share_pct": 6.9,
-   "peak_in_concept_rate": 5.0,
-   "flow_conflict_days": [
-    "2026-12-25"
-   ],
-   "series": [
-    {
-     "date": "2026-12-25",
+     "date": "2026-12-28",
      "limit_up": 2,
-     "share_pct": 6.9,
+     "share_pct": 3.8,
      "in_concept_rate": 5.0,
      "level": "watch",
-     "board_pct": -3.16,
-     "board_pct_rel": -0.02,
-     "net": -6.83
+     "board_pct": 0.38,
+     "board_pct_rel": 0.93,
+     "net": 0.64
     }
    ]
   },
   {
    "key": "锂电池",
    "name": "锂电池",
-   "days": 1,
+   "days": 2,
    "caliber": "industry",
    "level": "watch",
    "concept": null,
    "concept_members": 0,
    "latest_limit_up": 3,
-   "latest_share_pct": 12.5,
-   "latest_share_comparable": false,
-   "latest_market_total": 29,
-   "latest_classified_total": 24,
+   "latest_share_pct": 6.8,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 44,
    "latest_wide_concept": null,
    "latest_wide_concept_members": null,
    "latest_in_concept_rate": null,
-   "latest_board_pct": -2.65,
-   "latest_board_pct_rel": 0.49,
-   "latest_net": -68.55,
+   "latest_board_pct": -0.01,
+   "latest_board_pct_rel": 0.54,
+   "latest_net": -9.96,
    "peak_share_pct": 12.5,
    "flow_conflict_days": [],
    "series": [
@@ -571,222 +569,358 @@
      "board_pct": -2.65,
      "board_pct_rel": 0.49,
      "net": -68.55
+    },
+    {
+     "date": "2026-12-28",
+     "limit_up": 3,
+     "share_pct": 6.8,
+     "in_concept_rate": null,
+     "board_pct": -0.01,
+     "board_pct_rel": 0.54,
+     "net": -9.96
+    }
+   ]
+  },
+  {
+   "key": "机器人",
+   "name": "机器人概念",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 4,
+   "latest_share_pct": 9.1,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 44,
+   "latest_wide_concept": "人形机器人",
+   "latest_wide_concept_members": 502,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": -0.82,
+   "latest_board_pct_rel": -0.27,
+   "latest_net": -43.5,
+   "peak_share_pct": 9.1,
+   "flow_conflict_days": [
+    "2026-12-28"
+   ],
+   "series": [
+    {
+     "date": "2026-12-28",
+     "limit_up": 4,
+     "share_pct": 9.1,
+     "in_concept_rate": null,
+     "board_pct": -0.82,
+     "board_pct_rel": -0.27,
+     "net": -43.5
+    }
+   ]
+  },
+  {
+   "key": "核电",
+   "name": "核电",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 5,
+   "latest_share_pct": 11.4,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 44,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": 0.41,
+   "latest_board_pct_rel": 0.96,
+   "latest_net": 15.57,
+   "peak_share_pct": 11.4,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-28",
+     "limit_up": 5,
+     "share_pct": 11.4,
+     "in_concept_rate": null,
+     "board_pct": 0.41,
+     "board_pct_rel": 0.96,
+     "net": 15.57
+    }
+   ]
+  },
+  {
+   "key": "光通信",
+   "name": "光通信",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 5,
+   "latest_share_pct": 11.4,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 44,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": null,
+   "latest_board_pct_rel": null,
+   "latest_net": null,
+   "peak_share_pct": 11.4,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-28",
+     "limit_up": 5,
+     "share_pct": 11.4,
+     "in_concept_rate": null,
+     "board_pct": null,
+     "board_pct_rel": null,
+     "net": null
+    }
+   ]
+  },
+  {
+   "key": "化工",
+   "name": "化工",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 3,
+   "latest_share_pct": 6.8,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 44,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": 0.24,
+   "latest_board_pct_rel": 0.79,
+   "latest_net": -0.22,
+   "peak_share_pct": 6.8,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-28",
+     "limit_up": 3,
+     "share_pct": 6.8,
+     "in_concept_rate": null,
+     "board_pct": 0.24,
+     "board_pct_rel": 0.79,
+     "net": -0.22
+    }
+   ]
+  },
+  {
+   "key": "PCB",
+   "name": "PCB概念",
+   "days": 1,
+   "caliber": "industry",
+   "level": "watch",
+   "concept": null,
+   "concept_members": 0,
+   "latest_limit_up": 3,
+   "latest_share_pct": 6.8,
+   "latest_share_comparable": true,
+   "latest_market_total": 53,
+   "latest_classified_total": 44,
+   "latest_wide_concept": null,
+   "latest_wide_concept_members": null,
+   "latest_in_concept_rate": null,
+   "latest_board_pct": 0.64,
+   "latest_board_pct_rel": 1.19,
+   "latest_net": 26.61,
+   "peak_share_pct": 6.8,
+   "flow_conflict_days": [],
+   "series": [
+    {
+     "date": "2026-12-28",
+     "limit_up": 3,
+     "share_pct": 6.8,
+     "in_concept_rate": null,
+     "board_pct": 0.64,
+     "board_pct_rel": 1.19,
+     "net": 26.61
     }
    ]
   }
  ],
  "shadow_v3": [
   {
-   "key": "v3:电子身份证",
-   "name": "电子身份证",
-   "concept": "电子身份证",
-   "concept_members": 38,
-   "wide": false,
-   "days_v3": 2,
-   "level_v3": "resonance",
-   "latest_m": 4,
-   "latest_enr": 19.808,
-   "latest_z": 8.5,
-   "latest_level_v2": "watch",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-24",
-     "m": 4,
-     "enr": 8.837,
-     "z": 5.32,
-     "level_v2": "watch",
-     "level_v3": "resonance"
-    },
-    {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 19.808,
-     "z": 8.5,
-     "level_v2": "watch",
-     "level_v3": "resonance"
-    }
-   ]
-  },
-  {
-   "key": "v3:云办公",
-   "name": "云办公",
-   "concept": "云办公",
-   "concept_members": 46,
+   "key": "v3:NFT概念",
+   "name": "NFT概念",
+   "concept": "NFT概念",
+   "concept_members": 68,
    "wide": false,
    "days_v3": 1,
    "level_v3": "resonance",
    "latest_m": 3,
-   "latest_enr": 12.272,
-   "latest_z": 5.61,
-   "latest_level_v2": "watch",
+   "latest_enr": 4.542,
+   "latest_z": 2.91,
+   "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
-     "date": "2026-12-25",
+     "date": "2026-12-28",
      "m": 3,
-     "enr": 12.272,
-     "z": 5.61,
-     "level_v2": "watch",
+     "enr": 4.542,
+     "z": 2.91,
+     "level_v2": "none",
      "level_v3": "resonance"
     }
    ]
   },
   {
-   "key": "v3:Web3.0",
-   "name": "Web3.0",
-   "concept": "Web3.0",
-   "concept_members": 62,
+   "key": "v3:可控核聚变",
+   "name": "可控核聚变",
+   "concept": "可控核聚变",
+   "concept_members": 115,
    "wide": false,
    "days_v3": 1,
    "level_v3": "resonance",
-   "latest_m": 3,
-   "latest_enr": 9.105,
-   "latest_z": 4.69,
+   "latest_m": 5,
+   "latest_enr": 4.477,
+   "latest_z": 3.73,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
-     "date": "2026-12-25",
-     "m": 3,
-     "enr": 9.105,
-     "z": 4.69,
+     "date": "2026-12-28",
+     "m": 5,
+     "enr": 4.477,
+     "z": 3.73,
      "level_v2": "none",
      "level_v3": "resonance"
     }
    ]
   },
   {
-   "key": "v3:稀土永磁",
-   "name": "稀土永磁",
-   "concept": "稀土永磁",
-   "concept_members": 64,
-   "wide": false,
-   "days_v3": 1,
-   "level_v3": "resonance",
-   "latest_m": 3,
-   "latest_enr": 8.821,
-   "latest_z": 4.6,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 3,
-     "enr": 8.821,
-     "z": 4.6,
-     "level_v2": "none",
-     "level_v3": "resonance"
-    }
-   ]
-  },
-  {
-   "key": "v3:数字货币",
-   "name": "数字货币",
-   "concept": "数字货币",
-   "concept_members": 89,
-   "wide": false,
-   "days_v3": 3,
-   "level_v3": "resonance",
-   "latest_m": 4,
-   "latest_enr": 8.457,
-   "latest_z": 5.18,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-23",
-     "m": 3,
-     "enr": 5.256,
-     "z": 3.25,
-     "level_v2": "none",
-     "level_v3": "resonance"
-    },
-    {
-     "date": "2026-12-24",
-     "m": 4,
-     "enr": 3.773,
-     "z": 2.9,
-     "level_v2": "none",
-     "level_v3": "resonance"
-    },
-    {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 8.457,
-     "z": 5.18,
-     "level_v2": "none",
-     "level_v3": "resonance"
-    }
-   ]
-  },
-  {
-   "key": "v3:量子科技",
-   "name": "量子科技",
-   "concept": "量子科技",
-   "concept_members": 117,
+   "key": "v3:福建自贸区",
+   "name": "福建自贸区",
+   "concept": "福建自贸区",
+   "concept_members": 126,
    "wide": false,
    "days_v3": 2,
    "level_v3": "resonance",
    "latest_m": 5,
-   "latest_enr": 8.042,
-   "latest_z": 5.63,
+   "latest_enr": 4.086,
+   "latest_z": 3.47,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
-     "date": "2026-12-24",
-     "m": 5,
-     "enr": 3.588,
-     "z": 3.11,
+     "date": "2026-12-25",
+     "m": 3,
+     "enr": 4.48,
+     "z": 2.89,
      "level_v2": "none",
      "level_v3": "resonance"
     },
     {
-     "date": "2026-12-25",
+     "date": "2026-12-28",
      "m": 5,
-     "enr": 8.042,
-     "z": 5.63,
+     "enr": 4.086,
+     "z": 3.47,
      "level_v2": "none",
      "level_v3": "resonance"
     }
    ]
   },
   {
-   "key": "v3:数据安全",
-   "name": "数据安全",
-   "concept": "数据安全",
-   "concept_members": 172,
-   "wide": true,
-   "days_v3": 3,
+   "key": "v3:摘帽",
+   "name": "摘帽",
+   "concept": "摘帽",
+   "concept_members": 86,
+   "wide": false,
+   "days_v3": 1,
    "level_v3": "resonance",
-   "latest_m": 6,
-   "latest_enr": 6.564,
-   "latest_z": 5.42,
+   "latest_m": 3,
+   "latest_enr": 3.592,
+   "latest_z": 2.4,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
-     "date": "2026-12-23",
+     "date": "2026-12-28",
      "m": 3,
-     "enr": 2.719,
-     "z": 1.84,
-     "level_v2": "none",
-     "level_v3": "watch"
-    },
-    {
-     "date": "2026-12-24",
-     "m": 8,
-     "enr": 3.905,
-     "z": 4.25,
+     "enr": 3.592,
+     "z": 2.4,
      "level_v2": "none",
      "level_v3": "resonance"
-    },
+    }
+   ]
+  },
+  {
+   "key": "v3:建筑装饰",
+   "name": "建筑装饰",
+   "concept": "建筑装饰",
+   "concept_members": 144,
+   "wide": false,
+   "days_v3": 1,
+   "level_v3": "resonance",
+   "latest_m": 5,
+   "latest_enr": 3.575,
+   "latest_z": 3.1,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
     {
-     "date": "2026-12-25",
-     "m": 6,
-     "enr": 6.564,
-     "z": 5.42,
+     "date": "2026-12-28",
+     "m": 5,
+     "enr": 3.575,
+     "z": 3.1,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:光纤概念",
+   "name": "光纤概念",
+   "concept": "光纤概念",
+   "concept_members": 116,
+   "wide": false,
+   "days_v3": 1,
+   "level_v3": "resonance",
+   "latest_m": 4,
+   "latest_enr": 3.55,
+   "latest_z": 2.75,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 4,
+     "enr": 3.55,
+     "z": 2.75,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:通信设备",
+   "name": "通信设备",
+   "concept": "通信设备",
+   "concept_members": 93,
+   "wide": false,
+   "days_v3": 1,
+   "level_v3": "resonance",
+   "latest_m": 3,
+   "latest_enr": 3.321,
+   "latest_z": 2.24,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 3.321,
+     "z": 2.24,
      "level_v2": "none",
      "level_v3": "resonance"
     }
@@ -798,11 +932,11 @@
    "concept": "网络安全",
    "concept_members": 193,
    "wide": true,
-   "days_v3": 3,
+   "days_v3": 4,
    "level_v3": "resonance",
    "latest_m": 6,
-   "latest_enr": 5.85,
-   "latest_z": 5.01,
+   "latest_enr": 3.201,
+   "latest_z": 3.08,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
@@ -829,52 +963,252 @@
      "z": 5.01,
      "level_v2": "none",
      "level_v3": "resonance"
-    }
-   ]
-  },
-  {
-   "key": "v3:软件开发",
-   "name": "软件开发",
-   "concept": "软件开发",
-   "concept_members": 139,
-   "wide": false,
-   "days_v3": 1,
-   "level_v3": "resonance",
-   "latest_m": 4,
-   "latest_enr": 5.415,
-   "latest_z": 3.85,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
+    },
     {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 5.415,
-     "z": 3.85,
+     "date": "2026-12-28",
+     "m": 6,
+     "enr": 3.201,
+     "z": 3.08,
      "level_v2": "none",
      "level_v3": "resonance"
     }
    ]
   },
   {
-   "key": "v3:华为鲲鹏",
-   "name": "华为鲲鹏",
-   "concept": "华为鲲鹏",
-   "concept_members": 177,
+   "key": "v3:无线耳机",
+   "name": "无线耳机",
+   "concept": "无线耳机",
+   "concept_members": 98,
+   "wide": false,
+   "days_v3": 1,
+   "level_v3": "resonance",
+   "latest_m": 3,
+   "latest_enr": 3.152,
+   "latest_z": 2.13,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 3.152,
+     "z": 2.13,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:航空发动机",
+   "name": "航空发动机",
+   "concept": "航空发动机",
+   "concept_members": 100,
+   "wide": false,
+   "days_v3": 1,
+   "level_v3": "resonance",
+   "latest_m": 3,
+   "latest_enr": 3.089,
+   "latest_z": 2.09,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 3.089,
+     "z": 2.09,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:独角兽概念",
+   "name": "独角兽概念",
+   "concept": "独角兽概念",
+   "concept_members": 103,
+   "wide": false,
+   "days_v3": 1,
+   "level_v3": "resonance",
+   "latest_m": 3,
+   "latest_enr": 2.999,
+   "latest_z": 2.03,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 2.999,
+     "z": 2.03,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:数据安全",
+   "name": "数据安全",
+   "concept": "数据安全",
+   "concept_members": 172,
+   "wide": true,
+   "days_v3": 4,
+   "level_v3": "resonance",
+   "latest_m": 5,
+   "latest_enr": 2.993,
+   "latest_z": 2.63,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-23",
+     "m": 3,
+     "enr": 2.719,
+     "z": 1.84,
+     "level_v2": "none",
+     "level_v3": "watch"
+    },
+    {
+     "date": "2026-12-24",
+     "m": 8,
+     "enr": 3.905,
+     "z": 4.25,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-25",
+     "m": 6,
+     "enr": 6.564,
+     "z": 5.42,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-28",
+     "m": 5,
+     "enr": 2.993,
+     "z": 2.63,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:参股银行",
+   "name": "参股银行",
+   "concept": "参股银行",
+   "concept_members": 192,
    "wide": true,
    "days_v3": 1,
    "level_v3": "resonance",
    "latest_m": 5,
-   "latest_enr": 5.316,
-   "latest_z": 4.27,
+   "latest_enr": 2.681,
+   "latest_z": 2.35,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 5,
+     "enr": 2.681,
+     "z": 2.35,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:海峡两岸",
+   "name": "海峡两岸",
+   "concept": "海峡两岸",
+   "concept_members": 315,
+   "wide": true,
+   "days_v3": 2,
+   "level_v3": "resonance",
+   "latest_m": 7,
+   "latest_enr": 2.288,
+   "latest_z": 2.33,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
      "date": "2026-12-25",
-     "m": 5,
-     "enr": 5.316,
-     "z": 4.27,
+     "m": 3,
+     "enr": 1.792,
+     "z": 1.06,
+     "level_v2": "none",
+     "level_v3": "watch"
+    },
+    {
+     "date": "2026-12-28",
+     "m": 7,
+     "enr": 2.288,
+     "z": 2.33,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:高端装备",
+   "name": "高端装备",
+   "concept": "高端装备",
+   "concept_members": 407,
+   "wide": true,
+   "days_v3": 3,
+   "level_v3": "resonance",
+   "latest_m": 9,
+   "latest_enr": 2.277,
+   "latest_z": 2.65,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-24",
+     "m": 8,
+     "enr": 1.65,
+     "z": 1.5,
+     "level_v2": "none",
+     "level_v3": "watch"
+    },
+    {
+     "date": "2026-12-25",
+     "m": 4,
+     "enr": 1.849,
+     "z": 1.3,
+     "level_v2": "none",
+     "level_v3": "watch"
+    },
+    {
+     "date": "2026-12-28",
+     "m": 9,
+     "enr": 2.277,
+     "z": 2.65,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    }
+   ]
+  },
+  {
+   "key": "v3:核电",
+   "name": "核电",
+   "concept": "核电",
+   "concept_members": 350,
+   "wide": true,
+   "days_v3": 1,
+   "level_v3": "resonance",
+   "latest_m": 7,
+   "latest_enr": 2.059,
+   "latest_z": 2.03,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 7,
+     "enr": 2.059,
+     "z": 2.03,
      "level_v2": "none",
      "level_v3": "resonance"
     }
@@ -886,11 +1220,11 @@
    "concept": "电池",
    "concept_members": 107,
    "wide": false,
-   "days_v3": 1,
-   "level_v3": "resonance",
+   "days_v3": 2,
+   "level_v3": "watch",
    "latest_m": 3,
-   "latest_enr": 5.276,
-   "latest_z": 3.26,
+   "latest_enr": 2.887,
+   "latest_z": 1.95,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
@@ -901,78 +1235,334 @@
      "z": 3.26,
      "level_v2": "none",
      "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 2.887,
+     "z": 1.95,
+     "level_v2": "none",
+     "level_v3": "watch"
     }
    ]
   },
   {
-   "key": "v3:军工信息化",
-   "name": "军工信息化",
-   "concept": "军工信息化",
-   "concept_members": 107,
+   "key": "v3:长三角一体化",
+   "name": "长三角一体化",
+   "concept": "长三角一体化",
+   "concept_members": 111,
    "wide": false,
    "days_v3": 1,
-   "level_v3": "resonance",
+   "level_v3": "watch",
    "latest_m": 3,
-   "latest_enr": 5.276,
-   "latest_z": 3.26,
+   "latest_enr": 2.783,
+   "latest_z": 1.88,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
-     "date": "2026-12-25",
+     "date": "2026-12-28",
      "m": 3,
-     "enr": 5.276,
-     "z": 3.26,
+     "enr": 2.783,
+     "z": 1.88,
      "level_v2": "none",
-     "level_v3": "resonance"
+     "level_v3": "watch"
     }
    ]
   },
   {
-   "key": "v3:钠离子电池",
-   "name": "钠离子电池",
-   "concept": "钠离子电池",
-   "concept_members": 143,
+   "key": "v3:量子科技",
+   "name": "量子科技",
+   "concept": "量子科技",
+   "concept_members": 117,
+   "wide": false,
+   "days_v3": 3,
+   "level_v3": "watch",
+   "latest_m": 3,
+   "latest_enr": 2.64,
+   "latest_z": 1.78,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-24",
+     "m": 5,
+     "enr": 3.588,
+     "z": 3.11,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-25",
+     "m": 5,
+     "enr": 8.042,
+     "z": 5.63,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 2.64,
+     "z": 1.78,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:碳交易",
+   "name": "碳交易",
+   "concept": "碳交易",
+   "concept_members": 121,
    "wide": false,
    "days_v3": 1,
-   "level_v3": "resonance",
+   "level_v3": "watch",
+   "latest_m": 3,
+   "latest_enr": 2.553,
+   "latest_z": 1.71,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 2.553,
+     "z": 1.71,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:IT服务",
+   "name": "IT服务",
+   "concept": "IT服务",
+   "concept_members": 129,
+   "wide": false,
+   "days_v3": 1,
+   "level_v3": "watch",
+   "latest_m": 3,
+   "latest_enr": 2.394,
+   "latest_z": 1.59,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 2.394,
+     "z": 1.59,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:物业管理",
+   "name": "物业管理",
+   "concept": "物业管理",
+   "concept_members": 177,
+   "wide": true,
+   "days_v3": 1,
+   "level_v3": "watch",
    "latest_m": 4,
-   "latest_enr": 5.264,
-   "latest_z": 3.78,
+   "latest_enr": 2.327,
+   "latest_z": 1.78,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 4,
+     "enr": 2.327,
+     "z": 1.78,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:苹果概念",
+   "name": "苹果概念",
+   "concept": "苹果概念",
+   "concept_members": 135,
+   "wide": false,
+   "days_v3": 1,
+   "level_v3": "watch",
+   "latest_m": 3,
+   "latest_enr": 2.288,
+   "latest_z": 1.5,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 2.288,
+     "z": 1.5,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:共同富裕示范区",
+   "name": "共同富裕示范区",
+   "concept": "共同富裕示范区",
+   "concept_members": 188,
+   "wide": true,
+   "days_v3": 2,
+   "level_v3": "watch",
+   "latest_m": 4,
+   "latest_enr": 2.191,
+   "latest_z": 1.65,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-25",
+     "m": 3,
+     "enr": 3.003,
+     "z": 2.04,
+     "level_v2": "none",
+     "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-28",
+     "m": 4,
+     "enr": 2.191,
+     "z": 1.65,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:军民融合",
+   "name": "军民融合",
+   "concept": "军民融合",
+   "concept_members": 241,
+   "wide": true,
+   "days_v3": 1,
+   "level_v3": "watch",
+   "latest_m": 5,
+   "latest_enr": 2.136,
+   "latest_z": 1.79,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 5,
+     "enr": 2.136,
+     "z": 1.79,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:雄安新区",
+   "name": "雄安新区",
+   "concept": "雄安新区",
+   "concept_members": 193,
+   "wide": true,
+   "days_v3": 1,
+   "level_v3": "watch",
+   "latest_m": 4,
+   "latest_enr": 2.134,
+   "latest_z": 1.59,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 4,
+     "enr": 2.134,
+     "z": 1.59,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:新型工业化",
+   "name": "新型工业化",
+   "concept": "新型工业化",
+   "concept_members": 291,
+   "wide": true,
+   "days_v3": 1,
+   "level_v3": "watch",
+   "latest_m": 6,
+   "latest_enr": 2.123,
+   "latest_z": 1.95,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 6,
+     "enr": 2.123,
+     "z": 1.95,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:固态电池",
+   "name": "固态电池",
+   "concept": "固态电池",
+   "concept_members": 297,
+   "wide": true,
+   "days_v3": 2,
+   "level_v3": "watch",
+   "latest_m": 6,
+   "latest_enr": 2.08,
+   "latest_z": 1.9,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
      "date": "2026-12-25",
      "m": 4,
-     "enr": 5.264,
-     "z": 3.78,
+     "enr": 2.534,
+     "z": 1.99,
      "level_v2": "none",
-     "level_v3": "resonance"
+     "level_v3": "watch"
+    },
+    {
+     "date": "2026-12-28",
+     "m": 6,
+     "enr": 2.08,
+     "z": 1.9,
+     "level_v2": "none",
+     "level_v3": "watch"
     }
    ]
   },
   {
-   "key": "v3:福建自贸区",
-   "name": "福建自贸区",
-   "concept": "福建自贸区",
-   "concept_members": 126,
-   "wide": false,
+   "key": "v3:专用设备",
+   "name": "专用设备",
+   "concept": "专用设备",
+   "concept_members": 202,
+   "wide": true,
    "days_v3": 1,
-   "level_v3": "resonance",
-   "latest_m": 3,
-   "latest_enr": 4.48,
-   "latest_z": 2.89,
+   "level_v3": "watch",
+   "latest_m": 4,
+   "latest_enr": 2.039,
+   "latest_z": 1.49,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
-     "date": "2026-12-25",
-     "m": 3,
-     "enr": 4.48,
-     "z": 2.89,
+     "date": "2026-12-28",
+     "m": 4,
+     "enr": 2.039,
+     "z": 1.49,
      "level_v2": "none",
-     "level_v3": "resonance"
+     "level_v3": "watch"
     }
    ]
   },
@@ -982,11 +1572,11 @@
    "concept": "区块链",
    "concept_members": 256,
    "wide": true,
-   "days_v3": 3,
-   "level_v3": "resonance",
-   "latest_m": 6,
-   "latest_enr": 4.41,
-   "latest_z": 4.08,
+   "days_v3": 4,
+   "level_v3": "watch",
+   "latest_m": 5,
+   "latest_enr": 2.011,
+   "latest_z": 1.64,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
@@ -1013,102 +1603,62 @@
      "z": 4.08,
      "level_v2": "none",
      "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-28",
+     "m": 5,
+     "enr": 2.011,
+     "z": 1.64,
+     "level_v2": "none",
+     "level_v3": "watch"
     }
    ]
   },
   {
-   "key": "v3:小金属概念",
-   "name": "小金属概念",
-   "concept": "小金属概念",
-   "concept_members": 171,
+   "key": "v3:新型城镇化",
+   "name": "新型城镇化",
+   "concept": "新型城镇化",
+   "concept_members": 215,
    "wide": true,
    "days_v3": 1,
-   "level_v3": "resonance",
+   "level_v3": "watch",
    "latest_m": 4,
-   "latest_enr": 4.402,
-   "latest_z": 3.3,
+   "latest_enr": 1.916,
+   "latest_z": 1.36,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
-     "date": "2026-12-25",
+     "date": "2026-12-28",
      "m": 4,
-     "enr": 4.402,
-     "z": 3.3,
+     "enr": 1.916,
+     "z": 1.36,
      "level_v2": "none",
-     "level_v3": "resonance"
+     "level_v3": "watch"
     }
    ]
   },
   {
-   "key": "v3:智慧政务",
-   "name": "智慧政务",
-   "concept": "智慧政务",
-   "concept_members": 218,
+   "key": "v3:风电",
+   "name": "风电",
+   "concept": "风电",
+   "concept_members": 439,
    "wide": true,
-   "days_v3": 2,
-   "level_v3": "resonance",
-   "latest_m": 5,
-   "latest_enr": 4.316,
-   "latest_z": 3.65,
+   "days_v3": 1,
+   "level_v3": "watch",
+   "latest_m": 8,
+   "latest_enr": 1.876,
+   "latest_z": 1.9,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
-     "date": "2026-12-24",
-     "m": 6,
-     "enr": 2.311,
-     "z": 2.17,
-     "level_v2": "none",
-     "level_v3": "resonance"
-    },
-    {
-     "date": "2026-12-25",
-     "m": 5,
-     "enr": 4.316,
-     "z": 3.65,
-     "level_v2": "none",
-     "level_v3": "resonance"
-    }
-   ]
-  },
-  {
-   "key": "v3:互联网金融",
-   "name": "互联网金融",
-   "concept": "互联网金融",
-   "concept_members": 210,
-   "wide": true,
-   "days_v3": 3,
-   "level_v3": "resonance",
-   "latest_m": 4,
-   "latest_enr": 3.584,
-   "latest_z": 2.79,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-23",
-     "m": 3,
-     "enr": 2.227,
-     "z": 1.46,
+     "date": "2026-12-28",
+     "m": 8,
+     "enr": 1.876,
+     "z": 1.9,
      "level_v2": "none",
      "level_v3": "watch"
-    },
-    {
-     "date": "2026-12-24",
-     "m": 5,
-     "enr": 1.999,
-     "z": 1.62,
-     "level_v2": "none",
-     "level_v3": "watch"
-    },
-    {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 3.584,
-     "z": 2.79,
-     "level_v2": "none",
-     "level_v3": "resonance"
     }
    ]
   },
@@ -1118,11 +1668,11 @@
    "concept": "数据要素",
    "concept_members": 396,
    "wide": true,
-   "days_v3": 1,
-   "level_v3": "resonance",
+   "days_v3": 2,
+   "level_v3": "watch",
    "latest_m": 7,
-   "latest_enr": 3.326,
-   "latest_z": 3.51,
+   "latest_enr": 1.82,
+   "latest_z": 1.68,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
@@ -1133,62 +1683,174 @@
      "z": 3.51,
      "level_v2": "none",
      "level_v3": "resonance"
+    },
+    {
+     "date": "2026-12-28",
+     "m": 7,
+     "enr": 1.82,
+     "z": 1.68,
+     "level_v2": "none",
+     "level_v3": "watch"
     }
    ]
   },
   {
-   "key": "v3:信创",
-   "name": "信创",
-   "concept": "信创",
-   "concept_members": 300,
+   "key": "v3:2026中报预增",
+   "name": "2026中报预增",
+   "concept": "2026中报预增",
+   "concept_members": 510,
    "wide": true,
-   "days_v3": 2,
-   "level_v3": "resonance",
-   "latest_m": 5,
-   "latest_enr": 3.136,
-   "latest_z": 2.78,
+   "days_v3": 1,
+   "level_v3": "watch",
+   "latest_m": 9,
+   "latest_enr": 1.817,
+   "latest_z": 1.92,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
-     "date": "2026-12-24",
-     "m": 8,
-     "enr": 2.239,
-     "z": 2.42,
+     "date": "2026-12-28",
+     "m": 9,
+     "enr": 1.817,
+     "z": 1.92,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:华为鲲鹏",
+   "name": "华为鲲鹏",
+   "concept": "华为鲲鹏",
+   "concept_members": 177,
+   "wide": true,
+   "days_v3": 2,
+   "level_v3": "watch",
+   "latest_m": 3,
+   "latest_enr": 1.745,
+   "latest_z": 1.0,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-25",
+     "m": 5,
+     "enr": 5.316,
+     "z": 4.27,
      "level_v2": "none",
      "level_v3": "resonance"
     },
     {
-     "date": "2026-12-25",
-     "m": 5,
-     "enr": 3.136,
-     "z": 2.78,
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 1.745,
+     "z": 1.0,
      "level_v2": "none",
-     "level_v3": "resonance"
+     "level_v3": "watch"
     }
    ]
   },
   {
-   "key": "v3:共同富裕示范区",
-   "name": "共同富裕示范区",
-   "concept": "共同富裕示范区",
-   "concept_members": 188,
+   "key": "v3:绿色电力",
+   "name": "绿色电力",
+   "concept": "绿色电力",
+   "concept_members": 437,
    "wide": true,
    "days_v3": 1,
-   "level_v3": "resonance",
-   "latest_m": 3,
-   "latest_enr": 3.003,
-   "latest_z": 2.04,
+   "level_v3": "watch",
+   "latest_m": 7,
+   "latest_enr": 1.649,
+   "latest_z": 1.4,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 7,
+     "enr": 1.649,
+     "z": 1.4,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:5G",
+   "name": "5G",
+   "concept": "5G",
+   "concept_members": 439,
+   "wide": true,
+   "days_v3": 2,
+   "level_v3": "watch",
+   "latest_m": 7,
+   "latest_enr": 1.642,
+   "latest_z": 1.39,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
      "date": "2026-12-25",
-     "m": 3,
-     "enr": 3.003,
-     "z": 2.04,
+     "m": 4,
+     "enr": 1.715,
+     "z": 1.14,
      "level_v2": "none",
-     "level_v3": "resonance"
+     "level_v3": "watch"
+    },
+    {
+     "date": "2026-12-28",
+     "m": 7,
+     "enr": 1.642,
+     "z": 1.39,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:PPP概念",
+   "name": "PPP概念",
+   "concept": "PPP概念",
+   "concept_members": 189,
+   "wide": true,
+   "days_v3": 1,
+   "level_v3": "watch",
+   "latest_m": 3,
+   "latest_enr": 1.634,
+   "latest_z": 0.88,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 3,
+     "enr": 1.634,
+     "z": 0.88,
+     "level_v2": "none",
+     "level_v3": "watch"
+    }
+   ]
+  },
+  {
+   "key": "v3:水利",
+   "name": "水利",
+   "concept": "水利",
+   "concept_members": 253,
+   "wide": true,
+   "days_v3": 1,
+   "level_v3": "watch",
+   "latest_m": 4,
+   "latest_enr": 1.628,
+   "latest_z": 1.01,
+   "latest_level_v2": "none",
+   "merged_into": null,
+   "series": [
+    {
+     "date": "2026-12-28",
+     "m": 4,
+     "enr": 1.628,
+     "z": 1.01,
+     "level_v2": "none",
+     "level_v3": "watch"
     }
    ]
   },
@@ -1198,11 +1860,11 @@
    "concept": "数字经济",
    "concept_members": 508,
    "wide": true,
-   "days_v3": 2,
-   "level_v3": "resonance",
+   "days_v3": 3,
+   "level_v3": "watch",
    "latest_m": 8,
-   "latest_enr": 2.963,
-   "latest_z": 3.4,
+   "latest_enr": 1.621,
+   "latest_z": 1.46,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
@@ -1221,540 +1883,36 @@
      "z": 3.4,
      "level_v2": "none",
      "level_v3": "resonance"
-    }
-   ]
-  },
-  {
-   "key": "v3:鸿蒙概念",
-   "name": "鸿蒙概念",
-   "concept": "鸿蒙概念",
-   "concept_members": 262,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "resonance",
-   "latest_m": 4,
-   "latest_enr": 2.873,
-   "latest_z": 2.27,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 2.873,
-     "z": 2.27,
-     "level_v2": "none",
-     "level_v3": "resonance"
-    }
-   ]
-  },
-  {
-   "key": "v3:无人机",
-   "name": "无人机",
-   "concept": "无人机",
-   "concept_members": 470,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "resonance",
-   "latest_m": 7,
-   "latest_enr": 2.803,
-   "latest_z": 2.99,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 7,
-     "enr": 2.803,
-     "z": 2.99,
-     "level_v2": "none",
-     "level_v3": "resonance"
-    }
-   ]
-  },
-  {
-   "key": "v3:车联网(车路协同)",
-   "name": "车联网(车路协同)",
-   "concept": "车联网(车路协同)",
-   "concept_members": 279,
-   "wide": true,
-   "days_v3": 2,
-   "level_v3": "resonance",
-   "latest_m": 4,
-   "latest_enr": 2.698,
-   "latest_z": 2.13,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-24",
-     "m": 5,
-     "enr": 1.505,
-     "z": 0.95,
-     "level_v2": "none",
-     "level_v3": "watch"
     },
     {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 2.698,
-     "z": 2.13,
-     "level_v2": "none",
-     "level_v3": "resonance"
-    }
-   ]
-  },
-  {
-   "key": "v3:股权转让(并购重组)",
-   "name": "股权转让(并购重组)",
-   "concept": "股权转让(并购重组)",
-   "concept_members": 281,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "resonance",
-   "latest_m": 4,
-   "latest_enr": 2.679,
-   "latest_z": 2.11,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 2.679,
-     "z": 2.11,
-     "level_v2": "none",
-     "level_v3": "resonance"
-    }
-   ]
-  },
-  {
-   "key": "v3:云计算",
-   "name": "云计算",
-   "concept": "云计算",
-   "concept_members": 221,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 3,
-   "latest_enr": 2.554,
-   "latest_z": 1.72,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 3,
-     "enr": 2.554,
-     "z": 1.72,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:固态电池",
-   "name": "固态电池",
-   "concept": "固态电池",
-   "concept_members": 297,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 4,
-   "latest_enr": 2.534,
-   "latest_z": 1.99,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 2.534,
-     "z": 1.99,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:宁德时代概念",
-   "name": "宁德时代概念",
-   "concept": "宁德时代概念",
-   "concept_members": 300,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 4,
-   "latest_enr": 2.509,
-   "latest_z": 1.96,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 2.509,
-     "z": 1.96,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:智慧城市",
-   "name": "智慧城市",
-   "concept": "智慧城市",
-   "concept_members": 410,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 5,
-   "latest_enr": 2.295,
-   "latest_z": 1.99,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 5,
-     "enr": 2.295,
-     "z": 1.99,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:智能电网",
-   "name": "智能电网",
-   "concept": "智能电网",
-   "concept_members": 281,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 3,
-   "latest_enr": 2.009,
-   "latest_z": 1.27,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 3,
-     "enr": 2.009,
-     "z": 1.27,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:粤港澳大湾区",
-   "name": "粤港澳大湾区",
-   "concept": "粤港澳大湾区",
-   "concept_members": 496,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 5,
-   "latest_enr": 1.897,
-   "latest_z": 1.53,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 5,
-     "enr": 1.897,
-     "z": 1.53,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:低空经济",
-   "name": "低空经济",
-   "concept": "低空经济",
-   "concept_members": 496,
-   "wide": true,
-   "days_v3": 2,
-   "level_v3": "watch",
-   "latest_m": 5,
-   "latest_enr": 1.897,
-   "latest_z": 1.53,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-24",
-     "m": 11,
-     "enr": 1.862,
-     "z": 2.21,
-     "level_v2": "none",
-     "level_v3": "watch"
-    },
-    {
-     "date": "2026-12-25",
-     "m": 5,
-     "enr": 1.897,
-     "z": 1.53,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:华为概念",
-   "name": "华为概念",
-   "concept": "华为概念",
-   "concept_members": 1000,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 10,
-   "latest_enr": 1.882,
-   "latest_z": 2.25,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 10,
-     "enr": 1.882,
-     "z": 2.25,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:高端装备",
-   "name": "高端装备",
-   "concept": "高端装备",
-   "concept_members": 407,
-   "wide": true,
-   "days_v3": 2,
-   "level_v3": "watch",
-   "latest_m": 4,
-   "latest_enr": 1.849,
-   "latest_z": 1.3,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-24",
+     "date": "2026-12-28",
      "m": 8,
-     "enr": 1.65,
-     "z": 1.5,
-     "level_v2": "none",
-     "level_v3": "watch"
-    },
-    {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 1.849,
-     "z": 1.3,
+     "enr": 1.621,
+     "z": 1.46,
      "level_v2": "none",
      "level_v3": "watch"
     }
    ]
   },
   {
-   "key": "v3:氢能源",
-   "name": "氢能源",
-   "concept": "氢能源",
-   "concept_members": 407,
+   "key": "v3:通用设备",
+   "name": "通用设备",
+   "concept": "通用设备",
+   "concept_members": 255,
    "wide": true,
    "days_v3": 1,
    "level_v3": "watch",
    "latest_m": 4,
-   "latest_enr": 1.849,
-   "latest_z": 1.3,
+   "latest_enr": 1.615,
+   "latest_z": 1.0,
    "latest_level_v2": "none",
    "merged_into": null,
    "series": [
     {
-     "date": "2026-12-25",
+     "date": "2026-12-28",
      "m": 4,
-     "enr": 1.849,
-     "z": 1.3,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:海峡两岸",
-   "name": "海峡两岸",
-   "concept": "海峡两岸",
-   "concept_members": 315,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 3,
-   "latest_enr": 1.792,
-   "latest_z": 1.06,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 3,
-     "enr": 1.792,
-     "z": 1.06,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:5G",
-   "name": "5G",
-   "concept": "5G",
-   "concept_members": 439,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 4,
-   "latest_enr": 1.715,
-   "latest_z": 1.14,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 1.715,
-     "z": 1.14,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:Kimi应用",
-   "name": "Kimi应用",
-   "concept": "Kimi应用",
-   "concept_members": 332,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 3,
-   "latest_enr": 1.7,
-   "latest_z": 0.96,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 3,
-     "enr": 1.7,
-     "z": 0.96,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:阿里巴巴概念",
-   "name": "阿里巴巴概念",
-   "concept": "阿里巴巴概念",
-   "concept_members": 345,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 3,
-   "latest_enr": 1.636,
-   "latest_z": 0.89,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 3,
-     "enr": 1.636,
-     "z": 0.89,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:物联网",
-   "name": "物联网",
-   "concept": "物联网",
-   "concept_members": 471,
-   "wide": true,
-   "days_v3": 2,
-   "level_v3": "watch",
-   "latest_m": 4,
-   "latest_enr": 1.598,
-   "latest_z": 0.99,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-24",
-     "m": 9,
-     "enr": 1.604,
-     "z": 1.51,
-     "level_v2": "none",
-     "level_v3": "watch"
-    },
-    {
-     "date": "2026-12-25",
-     "m": 4,
-     "enr": 1.598,
-     "z": 0.99,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:DeepSeek应用",
-   "name": "DeepSeek应用",
-   "concept": "DeepSeek应用",
-   "concept_members": 365,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 3,
-   "latest_enr": 1.547,
-   "latest_z": 0.79,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 3,
-     "enr": 1.547,
-     "z": 0.79,
-     "level_v2": "none",
-     "level_v3": "watch"
-    }
-   ]
-  },
-  {
-   "key": "v3:锂电池概念",
-   "name": "锂电池概念",
-   "concept": "锂电池概念",
-   "concept_members": 610,
-   "wide": true,
-   "days_v3": 1,
-   "level_v3": "watch",
-   "latest_m": 5,
-   "latest_enr": 1.542,
-   "latest_z": 1.04,
-   "latest_level_v2": "none",
-   "merged_into": null,
-   "series": [
-    {
-     "date": "2026-12-25",
-     "m": 5,
-     "enr": 1.542,
-     "z": 1.04,
+     "enr": 1.615,
+     "z": 1.0,
      "level_v2": "none",
      "level_v3": "watch"
     }

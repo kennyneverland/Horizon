@@ -1,0 +1,66 @@
+{
+ "next_date": "2026-12-28",
+ "prev_date": "2026-12-25",
+ "market_total": 53,
+ "prev_market_total": 29,
+ "themes": 2,
+ "distribution": {
+  "amplified": 1,
+  "flat": 1,
+  "absent": 0
+ },
+ "warnings": [],
+ "rows": [
+  {
+   "theme": "芯片概念",
+   "tier": "-",
+   "source": "ths",
+   "concept": "芯片概念",
+   "pool_key": "芯片概念",
+   "board_members": 942,
+   "lianban_members": 295,
+   "ratio": 3.19,
+   "next_limit_up": 5,
+   "prev_limit_up": 3,
+   "delta": 2,
+   "next_codes": [
+    "002212",
+    "002255",
+    "002579",
+    "600105",
+    "603256"
+   ],
+   "market_total": 53,
+   "in_concept_rate": 0.0053,
+   "market_share": 0.0943,
+   "verdict": "amplified",
+   "verdict_label": "次日放大",
+   "in_main_reading": true,
+   "note": "题材名即成员表概念「芯片概念」，未经过映射"
+  },
+  {
+   "theme": "半导体",
+   "tier": "-",
+   "source": "ths",
+   "concept": "半导体",
+   "pool_key": "半导体",
+   "board_members": 191,
+   "lianban_members": 90,
+   "ratio": 2.12,
+   "next_limit_up": 0,
+   "prev_limit_up": 0,
+   "delta": 0,
+   "next_codes": [],
+   "market_total": 53,
+   "in_concept_rate": 0.0,
+   "market_share": 0.0,
+   "verdict": "flat",
+   "verdict_label": "次日未放大",
+   "in_main_reading": true,
+   "note": ""
+  }
+ ],
+ "analysis_date": "2026-12-25",
+ "source_analysis": "20261225",
+ "date": "2026-12-28"
+}
