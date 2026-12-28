@@ -24,7 +24,7 @@ import time
 import urllib.request
 from datetime import date as _date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urljoin
 
 # 仓库根置顶，供 src.processing 解析（直接 `python scripts/lianban_extra.py` 时脚本目录不是仓库根）。
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -445,9 +445,8 @@ def fetch_board_flow(timeout: float = 20.0) -> Dict[str, Any]:
     }
 
 
-_EM_ULIST = "https://push2.eastmoney.com/api/qt/ulist.np/get"
 _EM_KLINE = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
-# 东财 ulist：f3 是涨跌幅×100，f12 是代码（不含市场号）
+# 历史重跑用的东财代码（实时路 2026-12-28 起不再走东财 push2 ulist）
 _EM_ASIA = (("恒指", "100.HSI"), ("恒科", "124.HSTECH"), ("日经", "100.N225"), ("韩国", "100.KS11"))
 # 重跑历史那天走 K 线，台湾也一起取；东财若没有 100.TWII 就只是少这一个指数，
 # 因为 K 线是逐个代码请求，不会连坐其他四个。
@@ -510,10 +509,7 @@ def _overseas_get(url: str, headers: Optional[Dict[str, str]] = None, timeout: f
             loc = headers_obj.get("Location") or ""
         if code not in (301, 302, 303, 307, 308) or not loc:
             raise
-        if loc.startswith("//"):
-            loc = "https:" + loc
-        elif loc.startswith("/"):
-            loc = "https://push2.eastmoney.com" + loc
+        loc = urljoin(url, loc)
         with urllib.request.urlopen(
             urllib.request.Request(loc, headers=hdrs), timeout=timeout
         ) as resp:
@@ -572,34 +568,6 @@ def _twse_asia() -> Optional[Dict[str, Any]]:
             return None
         value = (last / prev - 1) * 100
         return {"name": "台湾加权", "pct": _pct(value), "up": value >= 0}
-    return None
-
-
-def _em_single_pct(secid: str) -> Optional[float]:
-    """单只指数的涨跌幅，批量接口少回一行时的补取。
-
-    走的是同一个 ulist 端点、同一个 ``f3`` 字段，只是把 ``secids`` 收成一个——
-    不换 ``stock/get``：那条路没在跑这套脚本的机器上验证过，换接口等于再引入一个
-    未知数，而 ulist 这一路 2026-11-25 是通的（批量回了恒指、恒科、日经三行）。
-    ``f3`` 是 "-" 就认这一格没有，不拿别的字段硬凑——宁缺不错。
-    """
-    for attempt in (1, 2):
-        try:
-            raw = _overseas_get(
-                f"{_EM_ULIST}?fields=f2,f3,f12,f13,f14&secids={secid}",
-                headers={"User-Agent": UA},
-            )
-            diff = (json.loads(raw).get("data") or {}).get("diff") or []
-            if not diff:
-                return None
-            value = diff[0].get("f3")
-            if value in (None, "-", ""):
-                return None
-            return float(value) / 100
-        except Exception as exc:  # noqa: BLE001 - 少一个指数不该拖垮整块
-            print(f"overseas({secid}) failed ({attempt}/2): {exc}", file=sys.stderr)
-            if attempt == 1:
-                time.sleep(0.5)
     return None
 
 
@@ -677,22 +645,6 @@ def _sina_pct(code: str, pct_idx: int, date_idx: int) -> Optional[float]:
     if day != datetime.now().strftime("%Y-%m-%d"):
         return None
     return float(parts[pct_idx])
-
-
-def _asia_kline_live(missing: List[str]) -> List[Dict[str, Any]]:
-    """实时出报兜底 1：东财 ulist 断连时改走东财 push2his K 线（不同域名）。
-
-    只认当天日期那一根，拿不到那天的跳过。2026-12-16 push2 ulist 批量与
-    逐只补取都断连，push2his 这一路当天可取全五个市场。
-    """
-    today = datetime.now().strftime("%Y-%m-%d")
-    try:
-        rows, _ = _asia_on(today)
-    except Exception as exc:  # noqa: BLE001
-        print(f"overseas(kline fallback) failed: {exc}", file=sys.stderr)
-        return []
-    want = set(missing)
-    return [x for x in rows if x["name"] in want]
 
 
 def _asia_sina(missing: List[str]) -> List[Dict[str, Any]]:
@@ -793,14 +745,14 @@ def _asia_yahoo(missing: List[str]) -> List[Dict[str, Any]]:
 
 
 def fetch_overseas(date: str = "") -> List[Dict[str, Any]]:
-    """外盘参考：亚太走东财（台湾走台交所），前夜美股与期指走新浪 hq。
+    """外盘参考：亚太实时走台交所（台湾）+ 新浪（其余四市场）+ 雅虎兜底，前夜美股与期指走新浪 hq。
 
-    原先是解析连板网当天页面的 DOM，但连板网报价更新滞后，
-    晚报 21:40 出稿时可能还是下午的旧值；页面一改版整块还会直接丢失。东财与新浪
-    都是稳定接口，也不占连板网的浏览配额。取不到就返回空，宁缺不错。
+    2026-12-28 去掉实时路的东财 push2 ulist（当天亚太四个指数整批 502，常出问题）；
+    历史重跑仍保留 push2his 日线，因为新浪/雅虎没有按日期的历史开盘/收盘接口。
+    取不到就返回空，宁缺不错。
 
-    传了 date（重跑历史某天）就按那天的收盘取亚太——实时接口在休市日拿不到
-    数值；没传就取实时。美股与期指没有按日期的历史接口，始终是跑的时候的最新值。
+    传了 date（重跑历史某天）就按那天的收盘取亚太；没传就取实时。
+    美股与期指没有按日期的历史接口，始终是跑的时候的最新值。
     """
     groups: List[Dict[str, Any]] = []
 
@@ -848,40 +800,12 @@ def fetch_overseas(date: str = "") -> List[Dict[str, Any]]:
         return groups + _us_overseas(date)
 
     items: List[Dict[str, Any]] = []
-    by_code: Dict[str, Dict[str, Any]] = {}
-    try:
-        secids = ",".join(code for _, code in _EM_ASIA)
-        raw = _overseas_get(f"{_EM_ULIST}?fields=f2,f3,f12,f13,f14&secids={secids}")
-        diff = (json.loads(raw).get("data") or {}).get("diff") or []
-        by_code = {str(row.get("f12")): row for row in diff}
-    except Exception as exc:  # noqa: BLE001 - 整批断了就逐只补，别让亚太整块消失
-        print(f"overseas(asia) failed: {exc}", file=sys.stderr)
-    for name, code in _EM_ASIA:
-        row = by_code.get(code.split(".", 1)[1])
-        value: Optional[float] = None
-        if row and row.get("f3") not in (None, "-", ""):
-            try:
-                value = float(row["f3"]) / 100
-            except (TypeError, ValueError):
-                value = None
-        if value is None:
-            # 批量偶尔少回一行：2026-11-25 韩国 KOSPI -6.16% 就这样整格丢掉了。
-            value = _em_single_pct(code)
-        if value is None:
-            continue
-        items.append({"name": name, "pct": _pct(value), "up": value >= 0})
-    # 台湾单独取：东财这一路断了，台交所那一路照样该给出这一格。
+    # 2026-12-28 去掉东财 push2 ulist：实时亚太改为台交所（台湾）+ 新浪（恒指/恒科/日经/韩国）
+    # 主路，雅虎只补新浪缺的市场；东财 push2 的 502 不再出现在晚报日志。
     taiwan = _twse_asia()
     if taiwan:
         items.append(taiwan)
-    # 实时出报这条路上东财断连时的兜底：2026-12-16 东财批量与逐只补取都掉线，
-    # 雅虎只在重跑历史那条分支接过，实时只剩台交所的台湾一格；这里补上同一套。
     missing = [name for name, _ in _EM_ASIA if name not in {x["name"] for x in items}]
-    if missing:
-        filled = _asia_kline_live(missing)
-        items.extend(filled)
-        got = {x["name"] for x in filled}
-        missing = [n for n in missing if n not in got]
     if missing:
         filled = _asia_sina(missing)
         items.extend(filled)

@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED = [
-    "_EM_ULIST", "_EM_KLINE", "_EM_ASIA", "_EM_ASIA_HIST", "_TWSE",
+    "_EM_KLINE", "_EM_ASIA", "_EM_ASIA_HIST", "_TWSE",
     "_SINA_HQ", "_SINA_US", "_SINA_FUT", "TWSE_ATTEMPTS", "TWSE_RETRY_SECONDS",
 ]
 
@@ -39,11 +39,16 @@ def test_parse_overseas_is_gone():
     assert not hasattr(mod, "parse_overseas"), "parse_overseas 已无调用方，不该复活"
 
 
+def test_live_eastmoney_push2_is_gone():
+    mod = _load()
+    assert not hasattr(mod, "_EM_ULIST"), "实时亚太已去掉东财 push2 ulist，不该复活"
+    assert not hasattr(mod, "_asia_kline_live"), "实时亚太已去掉 push2his 兜底，不该复活"
+
+
 def test_fetch_overseas_does_not_raise_when_data_missing(monkeypatch):
     mod = _load()
     monkeypatch.setattr(mod, "_overseas_get", lambda *args, **kwargs: "")
-    # 2026-12-16 实时路新增三级兜底，这里一并置空，避免测试发真实请求
-    monkeypatch.setattr(mod, "_asia_kline_live", lambda missing: [])
+    # 2026-12-28 实时路去掉东财 push2，新浪/雅虎置空，避免测试发真实请求
     monkeypatch.setattr(mod, "_asia_sina", lambda missing: [])
     monkeypatch.setattr(mod, "_asia_yahoo", lambda missing: [])
     result = mod.fetch_overseas("")

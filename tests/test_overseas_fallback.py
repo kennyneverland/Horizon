@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""外盘参考：实时出报路上东财断连时的三级兜底（2026-12-16）。"""
+"""外盘参考：实时出报路 2026-12-28 去掉东财 push2，改新浪主路 + 雅虎兜底。"""
 
 from __future__ import annotations
 
@@ -20,17 +20,12 @@ def _load():
     return mod
 
 
-def _boom(*args, **kwargs):
-    raise OSError("Server disconnected without sending a response.")
-
-
-def test_live_kline_fallback_fills_all(monkeypatch):
+def test_live_sina_fills_all_asia(monkeypatch):
     mod = _load()
-    monkeypatch.setattr(mod, "_overseas_get", _boom)
     monkeypatch.setattr(mod, "_twse_asia", lambda: {"name": "台湾加权", "pct": "+2.12%", "up": True})
     monkeypatch.setattr(
         mod,
-        "_asia_kline_live",
+        "_asia_sina",
         lambda missing: [
             {"name": "恒指", "pct": "-0.77%", "up": False},
             {"name": "恒科", "pct": "-1.10%", "up": False},
@@ -39,13 +34,9 @@ def test_live_kline_fallback_fills_all(monkeypatch):
         ],
     )
 
-    def no_sina(missing):
-        raise AssertionError("K 线已补齐，不该再走新浪")
-
     def no_yahoo(missing):
-        raise AssertionError("K 线已补齐，不该再走雅虎")
+        raise AssertionError("新浪已补齐，不该再走雅虎")
 
-    monkeypatch.setattr(mod, "_asia_sina", no_sina)
     monkeypatch.setattr(mod, "_asia_yahoo", no_yahoo)
     monkeypatch.setattr(mod, "_us_overseas", lambda date="": [])
     group = mod.fetch_overseas("")[0]
@@ -55,9 +46,7 @@ def test_live_kline_fallback_fills_all(monkeypatch):
 
 def test_live_sina_then_yahoo_fallback(monkeypatch):
     mod = _load()
-    monkeypatch.setattr(mod, "_overseas_get", _boom)
     monkeypatch.setattr(mod, "_twse_asia", lambda: {"name": "台湾加权", "pct": "+2.12%", "up": True})
-    monkeypatch.setattr(mod, "_asia_kline_live", lambda missing: [])
     monkeypatch.setattr(
         mod,
         "_asia_sina",
@@ -83,18 +72,24 @@ def test_live_sina_then_yahoo_fallback(monkeypatch):
     assert yahoo_calls == [["日经", "韩国"]]
 
 
-def test_live_asia_no_fallback_when_eastmoney_ok(monkeypatch):
+def test_live_asia_never_calls_eastmoney_push2(monkeypatch):
     mod = _load()
-    raw = '{"data":{"diff":[{"f12":"HSI","f3":-77},{"f12":"HSTECH","f3":-110},{"f12":"N225","f3":-28},{"f12":"KS11","f3":59}]}}'
-    monkeypatch.setattr(mod, "_overseas_get", lambda *a, **k: raw)
+
+    def fail(*args, **kwargs):
+        raise AssertionError("实时亚太不该再调东财 push2")
+
+    monkeypatch.setattr(mod, "_overseas_get", fail)
     monkeypatch.setattr(mod, "_twse_asia", lambda: {"name": "台湾加权", "pct": "+2.12%", "up": True})
-
-    def fail(*args):
-        raise AssertionError("东财正常时不该走兜底")
-
-    monkeypatch.setattr(mod, "_asia_kline_live", fail)
-    monkeypatch.setattr(mod, "_asia_sina", fail)
-    monkeypatch.setattr(mod, "_asia_yahoo", fail)
+    monkeypatch.setattr(
+        mod,
+        "_asia_sina",
+        lambda missing: [
+            {"name": "恒指", "pct": "-0.77%", "up": False},
+            {"name": "恒科", "pct": "-1.10%", "up": False},
+            {"name": "日经", "pct": "-0.28%", "up": False},
+            {"name": "韩国", "pct": "+0.59%", "up": True},
+        ],
+    )
     monkeypatch.setattr(mod, "_us_overseas", lambda date="": [])
     group = mod.fetch_overseas("")[0]
     names = [x["name"] for x in group["items"]]
