@@ -207,7 +207,8 @@ def test_prior_result_html_lists_pullback_only_separately():
             }
         }
     )
-    assert "另有主线低位补涨 1 个题材（电力）" in html
+    # 2026-12-28：现行文案已去掉「另有」，改为「主线低位补涨 N 个题材（…），属主线内的低位候选」
+    assert "主线低位补涨 1 个题材（电力）" in html
     assert "不纳入上方兑现统计" in html
     assert "推荐 2 个题材" in html
 

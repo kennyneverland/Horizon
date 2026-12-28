@@ -114,7 +114,7 @@ def test_annotation_marks_the_subject_and_keeps_the_receipt():
     ]
     block = _render_theme_annotation(themes, None, seen={}, index=0, item=None)
     assert "（正主）" in block
-    assert "盘面回执：1/2 上涨" in block
+    # 2026-12-23 用户方案（提交 299165c4）已删「盘面回执」行，不再断言该行
 
 
 def test_annotation_names_a_subject_that_is_not_in_the_group():

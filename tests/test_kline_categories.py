@@ -84,7 +84,8 @@ def test_ok_returns_the_three_numbers(monkeypatch, pm, slept):
     hit, reason = pm._kline_60_with_retry("000001")
 
     assert reason == "ok"
-    assert set(hit) == {"today", "gain60", "from_high"}
+    # 2026-12-28：函数后来多返回 gain10，改为「至少包含三键」而不是精确相等
+    assert {"today", "gain60", "from_high"} <= set(hit)
 
 
 def test_short_history_is_not_retried(monkeypatch, pm, slept):

@@ -19,7 +19,8 @@ def test_pullback_merged_only_reads_cleanly():
         }
     })
     assert "另有主线低位补涨另有" not in html
-    assert "另有 3 个题材的补涨与主线重合，已并入主线、不重复计（海南、芯片、数字经济）。" in html
+    # 2026-12-28：现行文案去掉了「另有」前缀
+    assert "3 个题材的补涨与主线重合，已并入主线、不重复计（海南、芯片、数字经济）。" in html
 
 
 def test_pullback_only_and_merged_both_shown():
@@ -34,8 +35,9 @@ def test_pullback_only_and_merged_both_shown():
             "pullback_merged": ["机器人概念"],
         }
     })
-    assert "另有主线低位补涨 1 个题材（数字经济）" in html
-    assert "；另有 1 个题材的补涨与主线重合，已并入主线、不重复计（机器人概念）。" in html
+    # 2026-12-28：现行文案去掉了「另有」前缀
+    assert "主线低位补涨 1 个题材（数字经济）" in html
+    assert "；1 个题材的补涨与主线重合，已并入主线、不重复计（机器人概念）。" in html
 
 
 def test_english_only_news_falls_back_to_no_news_tag():
