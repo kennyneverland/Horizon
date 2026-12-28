@@ -7372,3 +7372,26 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 测试：新增 `tests/test_ths_priority_1227.py` 13 条；同步 `tests/test_market_closed.py`（`_asked`→`_calendar_probe`）、`tests/test_board_flow_1216.py`。相关 5 个文件 44 条全过；全量另有 8 条历史遗留失败（与本轮无关，见 `docs/TODO_2026-12-29.md` 第四节）。
 - 异议/偏差：见 `docs/TODO_2026-12-29.md` 第三节（`lianban_extra._EM_ULIST` 报告称未使用但实为外盘报价在用、未删；`_breadth_source` 保留 `ths_finance`；A1 日期闸只能以请求日判定；A4 无既有「席位类型占比」字段，新增 `seat_org_ratio`）。
 - 状态：代码已提交、未线上验收（12-28 早报/晚报首验）；暂缓 B1 与 P2 五项（A7、A8 取消、B4、C2、A9）及 12-28 验收点已记 `docs/TODO_2026-12-29.md`。回看日期：12-29 盘后。
+
+
+## 2026-12-28 早晚报验收（12-28 夜）
+
+### 一、早报验收
+
+- **三态首份入库**：`data/theme_verify/2026-12-28.json` 随 `a118b7ab` 入库；source_date=2026-12-25，3 行（数字经济、锂电池、稀土永磁）；distribution new 0 / none 3 / adverse 0。5 日观察从 12-28 起算（12-28、12-29、12-30、12-31、01-04），01-05 复核，01-13 目标启用；`enabled=false` 不变。
+- **资金承载覆盖率**：CI 原始 `data/gate_metrics/2026-12-28.json` 为 `carrier_rows_total=29`、`labeled_rows=1`、`coverage_pct=3.45%`（1/29）、`scan_files=4`（`docs/_posts/2026-12-28-summary-zh.md` hits=1）、`carrier_rows_pool_total=200`、`rendered_pairs=84`。早报日志 25 个题材均「画像缺 0 只」，仅半导体设备 1/5 只标「（主营无对应，属资金承载）」。**口径问题**：分母按 gate_shadow 四档 carrier，分子按版式 `carry_mark`（画像最大具名业务占比<30%）；两套口径不是同一集合，因此 1/29 既不是画像缺失，也不能直接当作版式漏标。`6e781fb7` 在 `compute_gate_metrics.py` 增加 `carrier_rows_label_rule` / `coverage_label_rule_pct` 并列落盘，未擅改任一方；该提交本地重跑时因仓库无 `docs/_posts` 把 12-28 文件覆盖为 0/29，本次已恢复 CI 原始值（1/29=3.45%）。口径统一列 12-29 裁决。
+- **新闻筛选优化 1+2 首验**：财经要闻入报 **7/8**（12-21～24 为 4/8、4/8、2/8、3/8）；五板块 22 条（财经 7/8、中国股市 8/10、其他科技 2/5、AI硬件 4/5、AI应用 1/5）。去重日志：URL 1 条、同题 14 条（38→26 unique）、跨板块 4 条（26→22）；最终 22 条事件无重复（21 条非空 `event_key` 唯一 + 1 条空 key）。`data/analysis/20261228.jsonl` 539 行均含 `event_key` 字段（471 行非空）。评分埋点：过线 40、落题材 109、rumor 过线 0、tradability 拦 14（原分≥8 0 条、落题材 0 条）；交叉校验 G=14、H=0、T=0（G≥3 且 T=0 触发「信号空转」两端退化提示，只记录不判误杀）；rumor 过线占比 0/40=0%<5%；`tradability` 缺失 36/539=6.7%。阈值与配额未动。
+- **关联个股主力净额**：12-28 早报正文 38 只关联个股，`昨日主力净额` 38/38 有值（无「—」）；`5 日主力净额` 38/38 为「—」（5 日样本未攒满，预计 2027-01-04 晚报后）。
+- **60 日线缓存换源**：`data/theme_pool/members_60d.json` 12-28 21:30 构建，covered 5388/5388、missing 0、short 18（原 20）、`ths_financial=5385`、`tencent_qfq=3`（920021/920022/920026 三只北交所），较 12-27 的 1039 只旧腾讯来源降至 3 只；提交 `cc6f4f0d`、`88e8ca12`。剩余 3 只北交所旧源与 18 只 short 保留；`is_laggard_broken` 仍未开工。
+
+### 二、晚报验收
+
+- **回填与校验**：`data/backfill/2026-12-28.json` 写入 2026-12-08～2026-12-28 推荐行 **12482 行 / 707 只**；`data/verify/2026-12-28.json` 15 只（行情 15、业绩 15、龙虎榜 4），龙虎榜 4 只 `net` 4/4、`seat_kind` 4/4、`seat_buy_pct` 0/4。
+- **共振边缘带**：`data/resonance_shadow/2026-12-28.json` 8 条，`model_called=true`、`model_error=""`；阈值全「否」、模型全「维持」；10 日观察第 2 日（12-25、12-28）。`data/resonance_judge/2026-12-28.json` 8 个题材，model=qwen3.8-flash，2 个 `resonance=true`（造纸、ERP概念）、6 个 false；页面摘要 `judged_by=model · 共振 0 · 观察 8 · 当日涨停 53`；英文标题译中文 1 条。
+- **资金流**：`data/stock_flow/2026-12-28.json` 5573 只，`source=ths`；`from_high` 面板 15/15 只用本地收盘口径，其余留空。
+- **晚报异常**：① `concepts: 0`、`concepts(zt): 0`、`concepts(lhb): 0`——概念索引已是 dict，`stock_concepts.lookup` 仍按 list 解包，`KeyError: 0`，`6e781fb7` 已兼容 dict/list；② `main_force concept/industry` 接口 60.0s 超时，降级为资金净额（board_flow source=lianban，concept 120、industry 31，`main_force_net` 387 行全 null）——`6e781fb7` 已加 20s 显式超时 + limit 100 重试一次；③ `ths main_force_net: 同花顺凭证板块主力净额不可用`——按纪律留空标源，不降东财，12-29 复测凭证；④ `ths kpi reconcile diff: limit_up,seal_rate_pct,lianban`——旧代码未落盘 reconcile，`6e781fb7` 已把 `ths_kpi_reconcile`/`ths_kpi_public_reconcile` 与 `lhb_source`/`zt_source` 写入 `market_history` 并在 errors 带明细；⑤ 东财 push2 海外指数 502 全部失败——已知常挂，按纪律不重试。
+- **P0 实战点**：A1 `today.sources` 为 `sealed=ths_public`、`broken=ths_public`，无 `sealed_source`/`broken_source`，未达 Financial API 主源；A2 仓库无 `data/ths_trading_days.json` 且归档路径未含该文件，无法从仓库确认；A3/A4 见上；A5/B2/C3 凭证超时降级；B3 `renqi: 10 只 · 来源 ths+em · 历史 22 天`，未见 `quotes:` 错误；C1 古井贡酒 60 日对拍在 12-28 日志与落盘中未见，结转 12-29。
+
+### 三、结论
+
+早报 9 项验收 8 项通过、1 项（资金承载覆盖率）仅过 `labeled_rows>0` 门槛并暴露 gate_shadow carrier 与 carry_mark 口径差异；晚报 5 项主验收全部通过，同花顺凭证/超时导致 `main_force_net` 与 `concepts` 降级，修复已在 `6e781fb7` 落地，需 12-29 实战复核。已发页面不回改，修复自 12-29 起生效。

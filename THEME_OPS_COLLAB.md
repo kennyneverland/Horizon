@@ -313,3 +313,10 @@
 **遗留风险/待补**：① 4 个脚本的离线 pytest 已补（`tests/test_ops_scripts_1227.py`）；② workflow 契约已补锁 `Backfill and verify watchlist`、`Record resonance shadow` 两步；③ `is_laggard_broken` 仍未开工；④ `data/resonance_shadow` 仅 12-25 一份，仍需后续 9 个交易日样本。
 
 **12-28 待验收/待办汇总**：早报核 `data/theme_verify/2026-12-28.json` 入库、资金承载覆盖率并回写、新闻筛选优化 1+2 首验、关联个股主力净额命中；晚报核 `Backfill and verify watchlist` 首次自动产出与提交、`Record resonance shadow` 自动运行 `model_called=true`、`data/stock_flow/2026-12-28.json` 仍为 `source=ths`、蓄势补位 `from_high`；盘后核 60 日线缓存 1039 只旧腾讯来源是否换回同花顺。
+
+
+## 12-28 验收补记（12-28 夜）
+
+- 三态 `data/theme_verify/2026-12-28.json` 首份入库（`a118b7ab`）：3 行，new 0 / none 3 / adverse 0；5 日观察第 1 日，`enabled=false` 不变。
+- 60 日线缓存 12-28 21:30 构建：covered 5388/5388、missing 0、short 18、`ths_financial=5385`、`tencent_qfq=3`（920021/920022/920026），较 12-27 的 1039 只旧腾讯来源降至 3 只；`cc6f4f0d`/`88e8ca12`。`is_laggard_broken` 仍未开工。
+- 资金承载覆盖率：CI 原始 1/29=3.45%，`labeled_rows>0` 通过但远未达 95%；日志 25 个题材「画像缺 0 只」，仅半导体设备 1/5 标「资金承载」。分母 gate_shadow carrier 与版式 `carry_mark`（最大具名业务占比<30%）口径不一致；`6e781fb7` 已并列落盘两套口径，统一口径列 12-29 裁决；本地重跑误覆盖的 0/29 已恢复为 CI 的 1/29。
