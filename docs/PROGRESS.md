@@ -7425,3 +7425,6 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 测试：5 条历史失败均为功能有意改动后的过期断言（文案去「另有」3 条、盘面回执 12-23 已删 1 条、gain10 新增 1 条），已更新，4 个文件 37 条全过；全量 pytest 输出无 FAILED 行，但汇总行未捕获，总通过数未确认。
 - 待 12-29 实跑验收：concepts 挂载、A4 席位占比落盘、A3 对账数值与落盘、A5 板块主力净额、A1 早报开盘池走 Financial API、60 日线 `tencent_qfq→0`。
 - 口径待裁决：资金承载标注（carry_mark 主营占比<30%）与 gate_shadow carrier 两套口径是否统一、统一到哪套；裁决前两套并列落盘，不改任一方。
+
+- **资金承载标注口径统一落地（2026-12-28 用户裁决）**：正文「（主营无对应，属资金承载）」只认 gate_shadow 四档 carrier（主营词不中但行业在主导集合）。`src/ai/gate_shadow.py` 新增 `top_of/tiers_of/annotate`（`record` 可传已加载 ctx）；`orchestrator._record_gate_shadow` 记档时给每个题材写 `theme['carry_tier']`；`summarizer._carry_suffix` 改读 `carry_tier == carrier` 并按六位代码匹配（带「（近 10 日走弱）」后缀的成员也能标上）；`member_profile.carry_mark`（画像最大具名业务占比 <30%）只作参考字段 `theme['carry']`，不再驱动标签；分母口径不变（仍为 gate_shadow carrier 行数）。离线回放 12-28 早报：84 个 (theme, code) 对中 carrier 29 行，与 `data/gate_metrics/2026-12-28.json` 分母 29 一致；103 个渲染行带后缀 34 行（对应 29 个去重 carrier 对），错标 0。`compute_gate_metrics.py` 注释与 note 同步为统一口径，`carrier_rows_label_rule` 保留为历史对照。定向测试：test_member_carry、test_carry_gate_label、test_gate_shadow_record、test_gate_metrics 共 14 条全过；test_summarizer、test_enricher、test_gate_shadow_record 共 40 条全过。提交 `9bf7fba8`；自 12-29 早报起生效，12-28 已发不回改。
+- **12-29 验收注意**：覆盖率分子按文本出现次数计、分母按去重 (theme, code) 对计（12-28 回放 34 次 / 29 对），若 `coverage_pct > 100%` 属既有分子分母口径差异，未在本次改动范围内；按去重对复算应为 29/29，分子口径是否改按去重对留待下一轮裁决。
