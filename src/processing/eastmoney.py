@@ -194,9 +194,11 @@ def kpi(date: str) -> Dict[str, Any]:
     }
 
 
-def _report(name: str, params: Dict[str, Any], timeout: float = TIMEOUT) -> List[Dict[str, Any]]:
+def _report(
+    name: str, params: Dict[str, Any], timeout: float = TIMEOUT, page: int = 1
+) -> List[Dict[str, Any]]:
     query = urllib.parse.urlencode(
-        dict(params, reportName=name, source="WEB", client="WEB", pageNumber=1)
+        dict(params, reportName=name, source="WEB", client="WEB", pageNumber=page)
     )
     doc = _get_json(f"{DATACENTER_URL}?{query}", timeout=timeout)
     result = doc.get("result") or {}
@@ -205,98 +207,163 @@ def _report(name: str, params: Dict[str, Any], timeout: float = TIMEOUT) -> List
     return result.get("data") or []
 
 
-def lhb(date: str, limit: int = 15) -> Dict[str, Any]:
-    """龙虎榜：净买额前 N，带上榜原因与买一席位名称。
+_LHB_DETAIL_REPORT = "RPT_DAILYBILLBOARD_DETAILSNEW"
+_LHB_BUY_REPORT = "RPT_BILLBOARD_DAILYDETAILSBUY"
+_LHB_SELL_REPORT = "RPT_BILLBOARD_DAILYDETAILSSELL"
+_LHB_PAGE_SIZE = 500
 
-    The detail report lists one row per stock *per reason*, so a name flagged for
-    two reasons arrives twice; dedupe by code before ranking, or the top fifteen
-    would hold fewer than fifteen names. The seat name lives in a second report,
-    fetched once for the whole day rather than once per stock.
+
+def _is_single_day_board(reason: Any) -> bool:
+    """当日榜判定：东财 EXPLANATION 里带「连续」「期间」「内」的是多日榜。
+
+    2026-12-30 口径：龙虎榜净额统一取「当日榜」。同一只票同时上当日榜与
+    3 日/10 日榜时，多日榜的净额是区间累计（12-29 天融信 002212 3 日榜
+    +3.03 亿、当日榜 +1.50 亿），混进来会让「净买额前 15」口径漂移。
     """
-    # 两个报表都只取用得上的列。``columns=ALL`` 一份 82 KB、一份 214 KB；
-    # 收窄后 12 KB 与 2 KB。境外 runner 上，省的是往返里的传输与解析时间。
-    rows = _report(
-        "RPT_DAILYBILLBOARD_DETAILSNEW",
+    text = str(reason or "")
+    if not text:
+        return False
+    return not any(k in text for k in ("连续", "期间", "内"))
+
+
+def _lhb_rows(
+    report: str, params: Dict[str, Any], timeout: float = TIMEOUT
+) -> List[Dict[str, Any]]:
+    """按页取全量：单页 500 行，最多 4 页（东财单日龙虎榜明细约 100 行）。"""
+    rows: List[Dict[str, Any]] = []
+    for page in range(1, 5):
+        chunk = _report(report, params, timeout=timeout, page=page)
+        rows.extend(chunk)
+        if len(chunk) < _LHB_PAGE_SIZE:
+            break
+    return rows
+
+
+def lhb(date: str, limit: int = 15) -> Dict[str, Any]:
+    """龙虎榜：当日榜净买额前 N，带上榜原因、买一席位、席位买入占比与机构席位占比。
+
+    2026-12-30 起东财为龙虎榜主源（同花顺 Financial API 的席位只有名称、
+    没有买入额，给不出 seat_buy_pct）。三处口径固定：
+      · 只取当日榜（``_is_single_day_board``），多日榜不参与排名；
+      · 同一只票当日多条上榜原因（如涨幅偏离 + 换手率）净额相同，按代码去重；
+      · 席位取该票当日榜（同一 TRADE_ID）的买入前五 + 卖出前五明细：
+        买一 = 买入额最大者，seat_buy_pct = 它的买入额 ÷ 当日总成交额（TOTAL_BUYRIO），
+        seat_org_ratio = 机构专用席位数 ÷ 买卖席位总数（与同花顺口径一致）。
+    """
+    rows = _lhb_rows(
+        _LHB_DETAIL_REPORT,
         {
             "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,CHANGE_RATE,"
-                       "BILLBOARD_NET_AMT,EXPLANATION",
+                       "BILLBOARD_NET_AMT,EXPLANATION,TRADE_ID",
             "filter": f"(TRADE_DATE='{date}')",
             "sortColumns": "BILLBOARD_NET_AMT",
             "sortTypes": "-1",
-            "pageSize": "60",
+            "pageSize": str(_LHB_PAGE_SIZE),
         },
     )
 
     seen = set()
     items: List[Dict[str, Any]] = []
+    trade_of: Dict[str, str] = {}
     for row in rows:
         code = str(row.get("SECURITY_CODE") or "")
         if not code or code in seen:
             continue
+        reason = str(row.get("EXPLANATION") or "").strip()
+        if not _is_single_day_board(reason):
+            continue
         seen.add(code)
         net = row.get("BILLBOARD_NET_AMT")
+        trade_of[code] = str(row.get("TRADE_ID") or "")
         items.append(
             {
                 "name": str(row.get("SECURITY_NAME_ABBR") or ""),
                 "code": code,
                 "chg": _signed(row.get("CHANGE_RATE")),
                 "net": _amount(net),
-                "reason": str(row.get("EXPLANATION") or "").strip(),
+                "reason": reason,
                 "seat": "",
             }
         )
         if len(items) >= limit:
             break
 
-    seats = _seats(date, [x["code"] for x in items])
+    seats = _seats(date, trade_of)
     for item in items:
         hit = seats.get(item["code"]) or {}
         item["seat"] = hit.get("name", "")
         item["seat_buy_pct"] = hit.get("buy_pct")
-    return {"header": f"净买额前 {len(items)}", "items": items}
+        if hit.get("total"):
+            item["seat_total"] = hit["total"]
+            item["seat_org_count"] = hit["org"]
+            item["seat_org_ratio"] = f"{hit['org'] / hit['total'] * 100:.1f}%"
+    return {
+        "header": f"净买额前 {len(items)}",
+        "items": items,
+        "source": "eastmoney",
+        "seat_caliber": "机构专用席位数 ÷ 买卖席位总数（东财买卖前五营业部明细，当日榜）；"
+                        "seat_buy_pct = 买一席位买入额 ÷ 当日总成交额",
+    }
 
 
-def _seats(date: str, codes: List[str]) -> Dict[str, Dict[str, Any]]:
-    """买一席位：只查上榜那十几只，失败就当没有席位。
+def _seats(date: str, trade_of: Dict[str, str]) -> Dict[str, Dict[str, Any]]:
+    """当日榜席位：买入前五 + 卖出前五明细；失败就当没有席位，不抛。
 
-    席位是附加信息——没有它，榜单照样能看；所以这里任何异常都不往上抛，
-    只写一行日志。先按代码过滤（2 KB），过滤语法不被接受时退回全量两列
-    （36 KB），仍不行就留空。
+    只认 ``trade_of[code]`` 那条榜单的明细行：同一只票当日多条上榜原因
+    各有一个 TRADE_ID，席位相同但行会重复；3 日/10 日榜的 TRADE_ID 不同，
+    不按它取，免得买一席位来自另一条榜。任一方向取不到就不写
+    seat_total / seat_org_ratio，不用半边数据凑分母。
     """
-    if not codes:
+    if not trade_of:
         return {}
-    quoted = ",".join(f'"{c}"' for c in codes)
-    for flt, size in (
-        (f"(TRADE_DATE='{date}')(SECURITY_CODE in ({quoted}))", "200"),
-        (f"(TRADE_DATE='{date}')", "2000"),
-    ):
-        try:
-            rows = _report(
-                "RPT_BILLBOARD_DAILYDETAILSBUY",
-                {
-                    "columns": "SECURITY_CODE,OPERATEDEPT_NAME,BUY,TOTAL_BUYRIO",
-                    "filter": flt,
-                    "pageSize": size,
-                },
-            )
-        except Exception as exc:  # noqa: BLE001 - 席位缺失不影响榜单
-            print(f"eastmoney lhb seats: {exc}", file=sys.stderr)
+    quoted = ",".join(f'"{c}"' for c in trade_of)
+    columns = "SECURITY_CODE,OPERATEDEPT_NAME,BUY,SELL,TOTAL_BUYRIO,TRADE_ID,EXPLANATION"
+    raw: Dict[str, List[Dict[str, Any]]] = {}
+    for report in (_LHB_BUY_REPORT, _LHB_SELL_REPORT):
+        rows: List[Dict[str, Any]] = []
+        for flt, size in (
+            (f"(TRADE_DATE='{date}')(SECURITY_CODE in ({quoted}))", "1000"),
+            (f"(TRADE_DATE='{date}')", "2000"),
+        ):
+            try:
+                rows = _lhb_rows(report, {"columns": columns, "filter": flt, "pageSize": size})
+            except Exception as exc:  # noqa: BLE001 - 席位缺失不影响榜单
+                print(f"eastmoney lhb seats {report}: {exc}", file=sys.stderr)
+                rows = []
+            if rows:
+                break
+        raw[report] = rows
+
+    out: Dict[str, Dict[str, Any]] = {}
+    for code, trade_id in trade_of.items():
+        picked: Dict[str, List[Dict[str, Any]]] = {}
+        for report in (_LHB_BUY_REPORT, _LHB_SELL_REPORT):
+            mine = [
+                r for r in raw.get(report) or []
+                if str(r.get("SECURITY_CODE") or "") == code
+                and _is_single_day_board(str(r.get("EXPLANATION") or ""))
+                and str(r.get("TRADE_ID") or "") == trade_id
+                and str(r.get("OPERATEDEPT_NAME") or "").strip()
+            ]
+            picked[report] = mine
+        buy = picked[_LHB_BUY_REPORT]
+        sell = picked[_LHB_SELL_REPORT]
+        if not buy and not sell:
             continue
-        out: Dict[str, Dict[str, Any]] = {}
-        # 买一席位是买入额最大的那个营业部，不是报表里先出现的那行
-        for row in sorted(rows, key=lambda r: -(r.get("BUY") or 0)):
-            code = str(row.get("SECURITY_CODE") or "")
-            name = str(row.get("OPERATEDEPT_NAME") or "").strip()
-            if not code or not name or code in out:
-                continue
-            ratio = row.get("TOTAL_BUYRIO")
-            out[code] = {
-                "name": name,
-                "buy_pct": float(ratio) if isinstance(ratio, (int, float)) else None,
-            }
-        if out:
-            return out
-    return {}
+        info: Dict[str, Any] = {"name": "", "buy_pct": None}
+        if buy:
+            top = max(buy, key=lambda r: r.get("BUY") or 0)
+            info["name"] = str(top.get("OPERATEDEPT_NAME") or "").strip()
+            ratio = top.get("TOTAL_BUYRIO")
+            info["buy_pct"] = float(ratio) if isinstance(ratio, (int, float)) else None
+        if buy and sell:
+            seats = buy + sell
+            info["total"] = len(seats)
+            info["org"] = sum(
+                1 for r in seats if str(r.get("OPERATEDEPT_NAME") or "").strip() == "机构专用"
+            )
+        out[code] = info
+    return out
 
 
 def _signed(value: Any) -> str:

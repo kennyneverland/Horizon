@@ -28,6 +28,7 @@ def test_market_history_lhb_keeps_every_field_from_ths_lhb(tmp_path, monkeypatch
         "seat_total": 4,
         "seat_org_count": 2,
         "seat_org_ratio": "50.0%",
+        "seat_buy_pct": "5.06%",
         "sector": "银行",
         "theme": "金融",
     }
@@ -39,7 +40,7 @@ def test_market_history_lhb_keeps_every_field_from_ths_lhb(tmp_path, monkeypatch
     pm._save_market_history(payload, "2026-12-28")
     rec = json.loads((tmp_path / "2026-12-28.json").read_text(encoding="utf-8"))
     row = rec["lhb"][0]
-    for key in ("seat_org_ratio", "seat_total", "seat_org_count", "code"):
+    for key in ("seat_org_ratio", "seat_total", "seat_org_count", "seat_buy_pct", "code"):
         assert row.get(key) == item[key], key
     for key in ("name", "net", "chg", "reason", "seat", "sector", "theme"):
         assert row.get(key) == item[key], key

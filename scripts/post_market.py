@@ -438,6 +438,9 @@ def _is_org_seat(dept: Any) -> bool:
 def _ths_lhb(date: str, errors: Optional[List[str]] = None, limit: int = 15) -> Dict[str, Any]:
     """2026-12-27 A4：同花顺龙虎榜（Financial API）→ 与东财 lhb 同结构的 items。
 
+    2026-12-30 起降为兜底（东财当日榜为主源）：同花顺席位只有名称、没有买入额，
+    因此走这条时 seat_buy_pct 为空，属预期。
+
     席位类型占比口径 = 机构专用席位数 ÷ 买卖席位总数（dragon-tiger-stock-institution，
     同一股票一日榜与三日榜并存时取当日榜 range_days=1）。机构数据缺失不补 0，留空。
     """
@@ -501,6 +504,36 @@ def _ths_lhb(date: str, errors: Optional[List[str]] = None, limit: int = 15) -> 
         "source": "ths_finance",
         "seat_caliber": "机构专用席位数 ÷ 买卖席位总数（同花顺个股机构交易详情，当日榜优先）",
     }
+
+
+def _resolve_lhb(
+    date: str, errors: List[str], site_lhb: Dict[str, Any]
+) -> Tuple[Dict[str, Any], str]:
+    """2026-12-30：龙虎榜东财当日榜为主源，同花顺 Financial-API 兜底，站点页最末。
+
+    东财是唯一能给「买一席位买入额 ÷ 当日总成交额」（seat_buy_pct）的源，且买卖
+    前五明细可同时复算 seat_org_ratio（口径不变：机构专用席位数 ÷ 买卖席位总数）。
+    东财或同花顺不足 10 只就不换，保留站点 lhb.html，宁缺勿错挂。
+    """
+    try:
+        em = eastmoney.lhb(date)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"eastmoney lhb: {exc}")
+        em = {}
+    if len(em.get("items") or []) >= 10:
+        return em, "eastmoney"
+    if em:
+        errors.append(f"eastmoney lhb: 仅 {len(em.get('items') or [])} 只，转同花顺兜底")
+    try:
+        ths = _ths_lhb(date, errors)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"ths lhb: {exc}")
+        ths = {}
+    if len(ths.get("items") or []) >= 10:
+        return ths, "ths_finance"
+    if ths:
+        errors.append(f"ths lhb: 仅 {len(ths.get('items') or [])} 只，保留站点龙虎榜")
+    return site_lhb, ""
 
 
 def _quote_extras(codes):
@@ -3278,7 +3311,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 - members[].board 是连板高度（3连板／3天2板／首板），sub 是第三方信源的子题材标签，source 标明来源：limit_up 当日涨停股、panel 三张免费候选表里归位到该题材的票（未必涨停，是「主线里结构就绪、还没走」的那类）、eastmoney 当日涨停股（第三方信源题材明细改版后不再提供逐只名单，这一路来自东财涨停池，按同花顺概念／行业板块归位）、related 其他题材里子题材相关的涨停股、candidate 三张模板里的非涨停股、leader 题材龙头。eastmoney 这一路的 sub 是它的概念或行业标签，不是第三方信源的子题材，亲疏自己判断。members 的排列顺序就是取用优先级：panel（候选表里归位到该题材、通常还没涨停）→ eastmoney（当日涨停池）→ related → candidate → leader。明日关注优先用排在前面的：要的是「结构就绪、还没走」，不是已经封板的结果。board 有值说明它今天已经涨停，3 连板及以上必须在 signal 或 tag 里写明位置偏高，不许当成低位机会；board 为空只能说「未在涨停池」，不许写「未涨停」——数据源只收录部分标的，board 为空不代表收盘没封板：2026-11-30 九阳股份、盛合晶微 board 为空，收盘分别 +10.01%、+20.00% 封板，写成「未涨停」等于告诉读者还有空间。
 - gain60 与 from_high 只有出现在三张模板前 5 的个股才有；为 null 表示没有这个数，不是 0，也不要替它估。
   两个数都按 60 个交易日算（基期是 60 根 K 线之前那一日收盘，约三个自然月），不是自然日。写「近三个月」时只能当作近似说法，不要把它当成精确起点；也不要自己换算成自然日窗口。
-- lhb 的样本是站点给出的龙虎榜净买额前 15 只，本地已按 net_pct_fmcap（净买/流通市值）从高到低重排——排序键是比例，不是净额，写正文时不要把它写成「净买额前 15」或「净买额排序」。比较「资金介入深浅」只能用这个比例，绝对净额只作辅助，不许拿净额大小当深浅证据；net 是买入前五合计减卖出前五合计，正=席位端净流入；上榜原因只说明它为什么被披露（涨幅／跌幅／换手／振幅偏离），不说明题材；seat 是买一席位。席位数据只反映过去一日的行为，不预示次日方向。sector 是它在三张候选表里的板块标签，theme 是它在当日题材明细里所属的题材。themes 是本地题材索引倒查出的归属——索引取自同花顺 F10 概念页，已与第三方信源题材库做归一化精确对齐，覆盖范围比候选表宽得多，归位优先用它；concepts 是同花顺原始概念名，why 是公司自己披露的业务关联原文，可以用来交代它凭什么算这个题材，但只能引用原文意思，不要替公司补话。today_themes 是把 themes 按名称归一化对回当日题材口径的结果——只做去括号同名匹配，对上的可以直接归位；对不上不代表不属于，例如「光刻胶」对不上「光刻机（胶）」但它就是那条线，这种情况你自己判断。四者都空才表示归属未知。
+- lhb 的样本是当日榜（交易所当日上榜口径；同一只票当日多条上榜原因只算一次，不含 3 日/10 日榜）的龙虎榜净买额前 15 只，本地已按 net_pct_fmcap（净买/流通市值）从高到低重排——排序键是比例，不是净额，写正文时不要把它写成「净买额前 15」或「净买额排序」。比较「资金介入深浅」只能用这个比例，绝对净额只作辅助，不许拿净额大小当深浅证据；net 是买入前五合计减卖出前五合计，正=席位端净流入；上榜原因只说明它为什么被披露（涨幅／跌幅／换手／振幅偏离），不说明题材；seat 是买一席位。席位数据只反映过去一日的行为，不预示次日方向。sector 是它在三张候选表里的板块标签，theme 是它在当日题材明细里所属的题材。themes 是本地题材索引倒查出的归属——索引取自同花顺 F10 概念页，已与第三方信源题材库做归一化精确对齐，覆盖范围比候选表宽得多，归位优先用它；concepts 是同花顺原始概念名，why 是公司自己披露的业务关联原文，可以用来交代它凭什么算这个题材，但只能引用原文意思，不要替公司补话。today_themes 是把 themes 按名称归一化对回当日题材口径的结果——只做去括号同名匹配，对上的可以直接归位；对不上不代表不属于，例如「光刻胶」对不上「光刻机（胶）」但它就是那条线，这种情况你自己判断。四者都空才表示归属未知。
 - candidates 按模板名分组：candidates[模板名] = {{why, total, rows}}。rows 是当日入选的前 5 只（name／sector／mainline／gain60／from_high／above_ma20／vol_ud／themes）。sector 是这只票的题材归属标签，直接用，不要改写成别的名字；themes 是同一套索引倒查出的题材名，sector 为空或只是一个宽泛标签（次新股、高股息、国企改革这类）时用它；mainline 为「🔥主线」表示它本身就在当日主线板块内；above_ma20 是它站上 20 日线的幅度，vol_ud 是涨跌量比。total 是这只模板当天一共选了多少只（免费只显示前 5），why 是第三方信源自己写的模板口径，照它理解，不要改写。三张模板的分工：主线强攻＝主线资金聚集处的最强个体，通常已经在涨；优选蓄势＝收敛度质量口径过滤后的蓄势股，未涨停但结构就绪，本报告称「优选潜伏」，是潜伏池、不是次日热点候选；代码已先剔除 60 日涨幅 >30%、距 60 日高点 >-5%（已在 60 日高点 5% 以内）的票，你只能从剩下的 rows 里取；放量上攻＝涨时放量、跌时缩量的吸筹形态。rows 里 from_high 是距 60 日高点的百分比：from_high 小于 10（已在 60 日高点附近）的票，signal 必须写明「位置偏高」，不许只写「趋势强劲」「资金流入明显」——2026-11-30 九阳股份 60 日位置 100%、盛合晶微 98.9%，两条都只写了看多理由。
 
 - 分位的说法要守住档位，且不得与情绪周期打架（2026-12-22 审计 P1-2）：pct_rank_60d 落在 20 到 80 之间，只报分位本身（如「涨跌比 19.7%，处近 60 日 12% 分位」），不许写「中性区间」「中性」这类定性词——它与同页情绪周期（session.phase，如「冰点期」）撞车时，读者会看到两个相反的判断；只有 ≥90 或 ≤10 才能说「极端低位」「极端高位」，且仍要报出分位；区间定性（冰点／退潮／分歧／修复／主升／高位／低位）只用 session.phase 的原词，不得对单个指标另起一套，同页只能有一套定性。2026-12-02「涨跌比 70%（80 分位）处于高位区间，但新低仅 17 只（10 分位），表明抛压极轻」一句对两个指标都下了定性，两处都越界。一句话里只许对一个指标下定性——「涨跌比 33%（40 分位）」与「新低 2551 只（93.3 分位）」必须分开写，不许合并成「均处极端区间」。
@@ -4162,6 +4195,8 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
                     "seat_total": r.get("seat_total"),
                     "seat_org_count": r.get("seat_org_count"),
                     "seat_org_ratio": r.get("seat_org_ratio"),
+                    # 2026-12-30：东财主源带来席位买入占比，一并落盘可回查。
+                    "seat_buy_pct": r.get("seat_buy_pct"),
                 }
             )
     screeners = {}
@@ -9958,32 +9993,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         payload["errors"].append(f"eastmoney kpi(prev): {exc}")
         payload["breadth_prev"] = {}
 
-    # 2026-12-27 A4：龙虎榜同花顺 Financial-API 为主源（dragon-tiger-list +
-    # dragon-tiger-stock-institution），东财 lhb 仅在同花顺不足 10 只时末位兜底。
-    lhb_changed = False
-    ths_lhb: Dict[str, Any] = {}
-    try:
-        ths_lhb = _ths_lhb(date, payload.get("errors"))
-    except Exception as exc:  # noqa: BLE001
-        payload["errors"].append(f"ths lhb: {exc}")
-    if len(ths_lhb.get("items") or []) >= 10:
-        payload["lhb_site"] = payload.get("lhb") or {}
-        payload["lhb"] = ths_lhb
-        payload["lhb_source"] = "ths_finance"
-        lhb_changed = True
-    else:
-        if ths_lhb:
-            payload["errors"].append(f"ths lhb: 仅 {len(ths_lhb.get('items') or [])} 只，转东财兜底")
-        try:
-            em_lhb = eastmoney.lhb(date)
-        except Exception as exc:  # noqa: BLE001
-            payload["errors"].append(f"eastmoney lhb: {exc}")
-            em_lhb = {}
-        if len(em_lhb.get("items") or []) >= 10:
-            payload["lhb_site"] = payload.get("lhb") or {}
-            payload["lhb"] = em_lhb
-            payload["lhb_source"] = "eastmoney"
-            lhb_changed = True
+    # 2026-12-30：龙虎榜东财当日榜为主源（有席位买入占比与买卖前五明细），
+    # 同花顺 Financial-API 不足 10 只时兜底，站点 lhb.html 最末。
+    site_lhb = payload.get("lhb") or {}
+    lhb_doc, lhb_src = _resolve_lhb(date, payload.get("errors"), site_lhb)
+    lhb_changed = bool(lhb_src)
+    if lhb_changed:
+        payload["lhb_site"] = site_lhb
+        payload["lhb"] = lhb_doc
+        payload["lhb_source"] = lhb_src
     if lhb_changed:
         try:
             payload["concepts"] = attach_concepts(
