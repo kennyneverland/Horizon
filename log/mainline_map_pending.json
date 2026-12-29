@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-28T22:19:45",
- "snapshot_built": "12-25",
+ "updated": "2026-12-29T19:52:31",
+ "snapshot_built": "12-28",
  "unmapped": [
   "事件驱动",
-  "有色金属",
   "未归类",
-  "稀土永磁"
+  "物理AI",
+  "风电"
  ],
  "rows": [
   {
@@ -16,33 +16,6 @@
    "weak": []
   },
   {
-   "line": "有色金属",
-   "hot_days": 1,
-   "fingerprint": "pool:有色金属",
-   "strong": [
-    {
-     "theme": "有色金属",
-     "conf": 1.0,
-     "rule": "name",
-     "tier": 4
-    }
-   ],
-   "weak": [
-    {
-     "theme": "小金属概念",
-     "conf": 0.381,
-     "rule": "members",
-     "tier": 0
-    },
-    {
-     "theme": "工业金属",
-     "conf": 0.333,
-     "rule": "members",
-     "tier": 0
-    }
-   ]
-  },
-  {
    "line": "未归类",
    "hot_days": 20,
    "fingerprint": "none",
@@ -50,31 +23,37 @@
    "weak": []
   },
   {
-   "line": "稀土永磁",
+   "line": "物理AI",
+   "hot_days": 2,
+   "fingerprint": "pool:物理AI",
+   "strong": [],
+   "weak": []
+  },
+  {
+   "line": "风电",
    "hot_days": 1,
-   "fingerprint": "pool:稀土永磁",
+   "fingerprint": "none",
    "strong": [
     {
-     "theme": "稀土永磁",
-     "conf": 1.0,
-     "rule": "name",
-     "tier": 4
-    }
-   ],
-   "weak": [
-    {
-     "theme": "新材料",
-     "conf": 0.378,
-     "rule": "members",
-     "tier": 0
+     "theme": "风电设备",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
     },
     {
-     "theme": "小金属概念",
-     "conf": 0.351,
+     "theme": "风电零部件",
+     "conf": 0.9,
+     "rule": "contains",
+     "tier": 2
+    },
+    {
+     "theme": "风能",
+     "conf": 0.964,
      "rule": "members",
-     "tier": 0
+     "tier": 1
     }
-   ]
+   ],
+   "weak": []
   }
  ]
 }
