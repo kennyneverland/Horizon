@@ -684,35 +684,93 @@ def fetch_stock_flow_ths(
         status.update({"batches": len(batches), "ok_batches": ok_batches, "failed": failed})
     return out
 
+def _flow_trading_window(date: str, root: str = "data") -> List[str]:
+    """严格交易日窗口：返回含当日在内最近 5 个交易日（ISO 日期，从早到晚）；取不到返回 []。
+
+    2026-12-30 用户要求：5 日净额只在「当日 + 前 4 个交易日」5 份同花顺落盘齐全时累加，
+    缺任一日留空，不再用更早的文件往前顶替。交易日取自同花顺交易日历
+    （ths_finance.trading_days）；先看本地缓存 <root>/ths_trading_days.json，缓存覆盖当日
+    且够 5 天才直接用，否则调接口；接口失败且缓存也不可用时返回 []（调用方 d5_net 全留空）。
+    """
+    from . import ths_finance as _tf
+    target = str(date or "").replace("-", "")
+    if len(target) != 8 or not target.isdigit():
+        return []
+    anchor = datetime.strptime(target, "%Y%m%d")
+    start = (anchor - timedelta(days=30)).strftime("%Y%m%d")
+    cache_path = str(Path(root) / "ths_trading_days.json")
+    cache = _tf._load_trading_cache(cache_path)
+    known = sorted({str(x).replace("-", "") for x in cache.get("days") or []})
+
+    def _pick(days: List[str]) -> List[str]:
+        norm = sorted({str(d).replace("-", "") for d in days})
+        win = [d for d in norm if start <= d <= target][-5:]
+        if len(win) != 5 or win[-1] != target:
+            return []
+        return [f"{d[:4]}-{d[4:6]}-{d[6:]}" for d in win]
+
+    if known and min(known) <= target <= max(known):
+        picked = _pick(known)
+        if picked:
+            return picked
+    try:
+        raw = _tf.trading_days(start, date)
+        days = [str(x).replace("-", "") for x in raw or []]
+        if days:
+            _tf._save_trading_cache(cache_path, days)
+            picked = _pick(days)
+            if picked:
+                return picked
+    except Exception as exc:  # noqa: BLE001 - 日历取不到不阻断落盘，5 日净额留空
+        logger.warning("stock_flow d5 window calendar failed: %s", exc)
+    if known and min(known) <= target <= max(known):
+        picked = _pick(known)
+        if picked:
+            return picked
+    logger.warning("stock_flow d5 window unavailable (date=%s): 交易日历缺失，5 日净额留空", date)
+    return []
+
+
 def save_stock_flow_ths(root: str, date: str, rows: Dict[str, Dict[str, Any]]) -> None:
-    """落盘同花顺当日净额，并用最近 4 个交易日同花顺净额累加出 5 日净额。"""
+    """落盘同花顺当日净额，并按严格交易日窗口累加 5 日净额。
+
+    2026-12-30 用户要求：窗口 = 当日 + 前 4 个交易日（同花顺交易日历），5 个交易日
+    的同花顺落盘（source=ths）齐全才累加，缺任一日（文件缺失或非 ths 口径）留空 None，
+    不再拿更早的文件往前顶替；交易日历不可用时同样留空。doc 的 d5_window 记窗口
+    （[] 表示窗口不可用）。
+    """
     if not rows:
         return
     if len(date) == 8:
         date = f"{date[:4]}-{date[4:6]}-{date[6:]}"
     base = Path(root) / "stock_flow"
     base.mkdir(parents=True, exist_ok=True)
-    prev = sorted(p for p in base.glob("*.json") if p.stem < date)[-4:]
-    hist: List[Dict[str, Any]] = []
-    for p in prev:
-        try:
-            doc = json.loads(p.read_text(encoding="utf-8"))
-            if doc.get("source") != "ths":
-                continue
+    window = _flow_trading_window(date, root)
+    hist: Optional[List[Dict[str, Any]]] = [] if window else None
+    if hist is not None:
+        for d in window[:-1]:
+            p = base / f"{d}.json"
+            try:
+                doc = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                doc = None
+            if not isinstance(doc, dict) or doc.get("source") != "ths":
+                hist = None
+                break
             hist.append(doc.get("stocks") or {})
-        except (OSError, ValueError):
-            continue
     for code, row in rows.items():
         vals = [row.get("y_net")]
-        for h in hist:
-            v = (h.get(code) or {}).get("y_net") if isinstance(h.get(code), dict) else None
-            vals.append(v)
-        if len(vals) == 5 and all(isinstance(v, (int, float)) for v in vals):
+        if hist is not None:
+            for h in hist:
+                v = (h.get(code) or {}).get("y_net") if isinstance(h.get(code), dict) else None
+                vals.append(v)
+        if hist is not None and len(vals) == 5 and all(isinstance(v, (int, float)) for v in vals):
             row["d5_net"] = round(sum(vals), 2)
         else:
             row["d5_net"] = None
     doc = {
         "date": date, "source": "ths", "stocks": rows,
+        "d5_window": window,
         "saved_at": datetime.now(CST).isoformat(timespec="seconds"),
     }
     (base / f"{date}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
