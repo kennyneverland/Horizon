@@ -206,3 +206,27 @@
 - 本机实测（2026-12-28，fuyao.aicubes.cn，请求头 X-api-key）：`calendar/trading-days` 返回 12 月 23 个交易日（含 12-28、12-29，不含 12-26 周六），与 `ths_finance.trading_days` 解析格式匹配；`limit-up-pool` 12-28 返回 53 行；`limit-break-pool` 12-28 返回 16 行。
 - 与 A1/A2 的关系：A1 走 `limit-up-pool` / `limit-break-pool`（date 等于当日才调用，orchestrator 传 UTC 日期）；A2 在 12-28 未触发不是缺 key，而是开盘快照短路（`session.opened` 先看 `data/opening/<date>.json`，`summarizer` 在存在 `opening_snapshot` 时 `trading=True`）；`data/ths_trading_days.json` 不在 daily-summary.yml / post-market.yml 提交清单；A3/A4 已有数据，A5/C3 走 thsdk，不依赖这把 key。
 - 触发条件：`session.opened` 只在开盘快照缺席时（开盘任务失败或工作日休市）才调 `ths_finance.is_trading_day`；正常交易日早报/晚报均被快照短路。据此，正常交易日看不到日历调用与缓存生成属预期，A2 的实战触发场景是工作日休市（如 2027-01-01 周五元旦）。
+
+## 隐私与脱敏红线（2026-12-29 追加，全团队适用）
+
+> 来源：2026-12-29 全仓扫描与 12 份文档脱敏（提交 `7d26e8c4`、`1a610984`、`b527fabf`）。仓库为公开仓库，下列红线对主团队、协同团队、审计团队与新会话一律适用。
+
+### 红线（提交前必须遵守）
+- 不得把真实本机绝对路径写进任何入库文件（文档、代码、配置、测试、日志、提交信息）：包括带盘符的用户目录（`X:\Users\<用户名>` 这类形态）、`OneDrive` 资料目录、`AppData` 目录、`file://` 本地地址、macOS/Linux 用户目录（`/Users/<用户名>/`、`/home/<用户名>/`）。
+- 不得出现真实用户名、机器名、产品部署位置、内部系统地址；不得写密钥值、Cookie、Token、账号密码，也不写密钥的本机存放位置（注册表路径、本地文件名等）。
+- 密钥只记「名称 + 用在哪 + 注入位置」：GitHub Secrets 与环境变量名可以写（如 `HITHINK_FINANCE_API_KEY`、`THS_USERNAME`/`THS_PASSWORD`、`DASHSCOPE_API_KEY`、`HORIZON_WEBHOOK_URL`、`GITHUB_TOKEN`），值一律不写、不进日志、不回显、不进回复；`.env.example` 只放 `sk-ant-xxx`、`ghp_xxx` 这类占位符。
+- 统一占位符写法（这些是合规的脱敏形态，不是泄露）：`<仓库根>`（注明以 `git rev-parse --show-toplevel` 为准）、`<会话目录>`、`<原 OneDrive 目录>`、`<本机绝对路径>`、`<本机 sandbox Python 环境>`。
+- 发现已入库文件带路径或密钥：单独提交 `docs(privacy): ...` 脱敏，不改其他内容；未入库文件（`.gitignore` 内，如 `data/priority_themes.json`、`log/`）不算公开泄露，但应改为仓库相对路径或只写占位说明。
+- 历史提交里仍能翻到脱敏前的旧值（无密钥）；是否重写历史并强推由用户决定，任何团队不得自行强推或改写历史。
+
+### 新手识别方式（新成员 / 新会话自查四步）
+1. 先跑检查脚本：`python scripts/check_local_paths.py --strict`，报「未发现本机绝对路径」才算过。注意脚本只查盘符/用户目录形态，且会跳过 `.gitignore` 未入库文件与 `log/`、`outputs/` 等目录，报 0 命中不等于未入库文件干净。
+2. 再按关键词搜：盘符 + `Users` 形态、`OneDrive`、`AppData`、本机工作目录特征串、具体用户名、`file://`、`/Users/`、`/home/`；密钥形态搜 `sk-`、`ghp_`、`xoxb-`、`Bearer `、`X-api-key:` 后跟长串。命中即按红线处理。
+3. 看写法分辨是否已脱敏：写成 `<仓库根>`、`<会话目录>`、`<原 OneDrive 目录>`、`<本机绝对路径>`、`<本机 sandbox Python 环境>` 的是占位符，合规；写成具体盘符加具体用户名的才是泄露。`<用户名>` 只作为占位符出现，不得替换成真实用户名。
+4. 看密钥段落：只应出现 key 名称与注入位置（如「`daily-summary.yml` 的 Run Horizon env 已注入」），出现任何形似真实值的字符串即按泄露处理并立刻告知用户。
+
+### 新成员 / 新会话阅读顺序
+1. 本文件（主团队长期记忆与口径）。
+2. `docs/HANDOFF_GATE.md`（交接必读与仓库根约定）。
+3. 专项：题材管理优化看 `docs/THEME_OPS_MEMORY.md`，审计看 `docs/AUDIT_MEMORY.md` 与 `docs/AUDIT_STANDARD_2026-12-29.md`（审计专项只记审计记忆，不写入本文件）。
+4. 当前待办以 `docs/OPEN_ITEMS.md`、`docs/TODO_2026-12-29.md` 为准。
