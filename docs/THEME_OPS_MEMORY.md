@@ -28,7 +28,7 @@
 
 ### 2.1 仓库与拉码
 - 真实 git 仓库：`<仓库根>`（Horizon 仓库本机目录，路径不入库，以 `git rev-parse --show-toplevel` 为准）（main 分支，已推送）。
-- 会话绑定的 `<会话目录>`（本机 OneDrive 资料目录，非仓库） **不是仓库**，不要在里面改代码。
+- 会话绑定的 `<会话目录>`（本机 OneDrive 资料目录）**不是仓库**，不要在里面改代码。
 - 拉码：`git fetch origin && git merge origin/main`；本机 git 旧版无 `--no-rebase` 选项，**严禁 rebase**。
 
 ### 2.2 本机执行（Windows cmd）

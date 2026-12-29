@@ -14,7 +14,7 @@
 7. **主团队文档（仅作参考，不要修改）**：`docs/OPEN_ITEMS.md`、`docs/TODO_2026-12-26.md`、`docs/PROGRESS.md`、`docs/HANDOFF_*.md` —— 记的是主团队（早报 / 晚报 / 共振 / 新闻筛选 / 回验模型）的待验收与待办，只用来了解背景与接口，**不作为本专项排工依据，不得改动**；两类文档重叠处（如跨日验收、tradability 读数）不改主团队文档，专项只在自己文档里引用或注明。
 
 ## 一、环境与操作
-- 真实 git 仓库：`<仓库根>`（Horizon 仓库本机目录，路径不入库，以 `git rev-parse --show-toplevel` 为准）（main 分支，已推送）。会话绑定的 `<会话目录>`（本机 OneDrive 资料目录，非仓库） 不是仓库。
+- 真实 git 仓库：`<仓库根>`（Horizon 仓库本机目录，路径不入库，以 `git rev-parse --show-toplevel` 为准）（main 分支，已推送）。会话绑定的 `<会话目录>`（本机 OneDrive 资料目录）不是仓库。
 - 拉代码用 `git fetch origin && git merge origin/main`（旧版 git 无 `--no-rebase`，严禁 rebase）。
 - 本地执行：`local_exec_command` 是 cmd，前缀 `cd /d <仓库> &&`；临时脚本用 `local_write_file` 写成 `_kuku_*.py`，用 `.venv\Scripts\python.exe` 跑后 `del`。cmd 里管道、括号、重定向、反引号会被拆，多行逻辑一律落成 .py 文件；中文输出用脚本或 `type`。
 - **改文件必须保留原行尾**，避免把 CRLF 整体换成 LF 造成整文件 diff；仓库统一 LF 与 `.gitattributes`。
