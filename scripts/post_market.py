@@ -4269,6 +4269,69 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
         print(f"market history: 写不进去（{exc}），今天这一天缺档", file=sys.stderr)
 
 
+def _record_stock_flow(date: str, info: Dict[str, Any]) -> None:
+    """把当日 stock_flow 落盘状态补写进 market_history/<date>.json 的 stock_flow 字段。
+
+    2026-12-29 夜：stock_flow 采集在页面渲染之后、market_history 已写之后，失败原来只有
+    一行 print，次日早报关联个股净额全空却无痕；这里补留痕，便于事后核对「未落盘/部分落盘」。
+    """
+    if not date:
+        return
+    p = HISTORY_DIR / f"{date}.json"
+    if not p.exists():
+        print(
+            f"stock_flow: market_history 无当日文件，状态未留痕（{info.get('status')}）",
+            file=sys.stderr,
+        )
+        return
+    try:
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        rec["stock_flow"] = info
+        p.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        print(f"stock_flow: 状态留痕失败 {type(exc).__name__}: {exc}", file=sys.stderr)
+
+
+def _stock_flow_post_market(date: str, payload: Dict[str, Any], root: str = "data") -> None:
+    """盘后落一份全市场个股主力净额（data/stock_flow/<date>.json），供次日早报关联个股读。
+
+    2026-12-29 夜：改两批 3000×2（实测单次 6000 约 6s，超时是瞬时抖动，不是量大）。
+    两批都成功 → 正常落盘；一批失败 → 落盘成功批并在 errors 告警（部分落盘）；
+    两批都失败 → 不落盘、写 errors 告警，并在 market_history 的 stock_flow 字段留痕。
+    """
+    from src.processing import ths_stock_metrics as _sm
+    st: Dict[str, Any] = {}
+    rows = _sm.fetch_stock_flow_ths(root, status=st)
+    failed = st.get("failed") or []
+    info: Dict[str, Any] = {
+        "batches": st.get("batches", 2),
+        "ok_batches": st.get("ok_batches", 0),
+        "failed": failed,
+        "n": len(rows or {}),
+    }
+    if rows:
+        _sm.save_stock_flow_ths(root, date, rows)
+        if failed:
+            info["status"] = "partial"
+            msg = (
+                f"stock_flow: 部分落盘 {len(rows)} 只（{info['ok_batches']}/{info['batches']} 批成功；"
+                f"失败 {'; '.join(failed)}）"
+            )
+            print(f"::warning::{msg}")
+            payload.setdefault("errors", []).append(msg)
+            print(f"source failed: {msg}", file=sys.stderr)
+        else:
+            info["status"] = "ok"
+            print(f"stock_flow: 落盘 {len(rows)} 只 source=ths")
+    else:
+        info["status"] = "missing"
+        why = "; ".join(failed) if failed else "同花顺返回空"
+        msg = f"stock_flow: 未落盘（{why}）；次日早报关联个股的昨日/5日主力净额将为空"
+        print(f"::warning::{msg}")
+        payload.setdefault("errors", []).append(msg)
+        print(f"source failed: {msg}", file=sys.stderr)
+    _record_stock_flow(date, info)
+
 ZT_DIR = Path("data/zt_pool")
 ZT_COMPARE_DIR = Path("data/zt_pool_compare")
 
@@ -10259,14 +10322,9 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # 2026-12-24：次日早报关联个股要读「昨日/5日主力净额」，此前只写了读取端，
     # 没有任何落盘，导致 70/70 全空。盘后落一份全市场个股资金流。
+    # 2026-12-29 夜：改两批 3000×2、单批独立重试，失败/部分失败写 errors 并留痕。
     try:
-        from src.processing import ths_stock_metrics as _sm
-        _rows = _sm.fetch_stock_flow_ths("data")
-        if _rows:
-            _sm.save_stock_flow_ths("data", date, _rows)
-            print(f"stock_flow: 落盘 {len(_rows)} 只 source=ths")
-        else:
-            print("stock_flow: WARNING 同花顺返回空，未落盘")
+        _stock_flow_post_market(date, payload)
     except Exception as _exc:  # noqa: BLE001 - 不阻断出报
         print(f"stock_flow: WARNING 落盘失败 {type(_exc).__name__}: {_exc}")
 

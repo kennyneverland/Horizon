@@ -200,4 +200,5 @@ def test_stock_flow_ths_retries_once(monkeypatch, tmp_path):
     monkeypatch.setattr(sm.time, "sleep", lambda s: None)
     rows = sm.fetch_stock_flow_ths(str(tmp_path))
     assert rows == {"600000": {"y_net": 2.0}}
-    assert fake.calls == 2
+    # 2026-12-29 夜改两批 3000×2：第一批首次超时、重试成功（2 次），第二批 1 次成功，共 3 次
+    assert fake.calls == 3

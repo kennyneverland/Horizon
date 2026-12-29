@@ -614,8 +614,24 @@ def fetch_board_main_force(
     return out
 
 
-def fetch_stock_flow_ths(root: str = "data", batch: int = 200) -> Dict[str, Dict[str, Any]]:
-    """同花顺个股当日主力净额（a_share_quotes 的 main_force_net_inflow），单位亿元。"""
+_STOCK_FLOW_BATCH = 3000
+_STOCK_FLOW_TIMEOUT = 60.0
+_STOCK_FLOW_RETRY_DELAY = 3.0
+
+
+def fetch_stock_flow_ths(
+    root: str = "data",
+    batch: int = 200,
+    status: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """同花顺个股当日主力净额（a_share_quotes 的 main_force_net_inflow），单位亿元。
+
+    2026-12-29 深夜实测（thsdk 全市场快照）：单次 limit=6000 三轮 6.0–6.5s 返回 5589 只，
+    覆盖 stock_codes 5583/5583；分页 offset 有效（3000+3000 合并同为 5589 只，6.3–6.6s）。
+    12-29 晚报超时属瞬时抖动，不是 6000 只一次拉过重。改两批 3000×2：单批失败只重试该批，
+    另一批仍可落盘（部分落盘，缺失个股次日标「—」不补 0）；两批都成功结果与单次 6000 一致。
+    status 传入 dict 时写入本次分批结果（batches/ok_batches/failed），供调用方留痕告警。
+    """
     import thsdk
     try:
         doc = json.loads((Path(root) / "stock_codes.json").read_text(encoding="utf-8"))
@@ -632,27 +648,41 @@ def fetch_stock_flow_ths(root: str = "data", batch: int = 200) -> Dict[str, Dict
     if not codes:
         return {}
     thsdk.auth()
-    data = None
-    for attempt in (1, 2):
-        try:
-            data = thsdk.all_a_share_quotes(offset=0, limit=6000, timeout=60) or []
-            break
-        except Exception as exc:  # noqa: BLE001
-            # 2026-12-29 晚报超时一次即整块未落盘；失败后 3s 再试一次，仍失败才留空。
-            logger.warning("stock_flow ths quotes failed (try %d): %s", attempt, exc)
-            if attempt == 1:
-                time.sleep(3.0)
-    if data is None:
-        return {}
+    batches = [(0, _STOCK_FLOW_BATCH), (_STOCK_FLOW_BATCH, _STOCK_FLOW_BATCH)]
     out: Dict[str, Dict[str, Any]] = {}
-    for r in data:
-        d = r.to_dict() if hasattr(r, "to_dict") else (r if isinstance(r, dict) else {})
-        code = str(d.get("code") or "")[-6:]
-        v = d.get("main_force_net_inflow")
-        if len(code) == 6 and code in codes and isinstance(v, (int, float)):
-            out[code] = {"y_net": round(float(v) / 100000000, 2)}
+    failed: List[str] = []
+    ok_batches = 0
+    for idx, (offset, limit) in enumerate(batches, 1):
+        data = None
+        err = ""
+        for attempt in (1, 2):
+            try:
+                data = thsdk.all_a_share_quotes(
+                    offset=offset, limit=limit, timeout=_STOCK_FLOW_TIMEOUT
+                ) or []
+                break
+            except Exception as exc:  # noqa: BLE001
+                err = f"{type(exc).__name__}: {exc}"
+                # 2026-12-29 晚报超时一次即整块未落盘；失败后 3s 再试一次，仍失败才记该批缺失。
+                logger.warning(
+                    "stock_flow ths quotes failed (batch %d try %d): %s", idx, attempt, exc
+                )
+                if attempt == 1:
+                    time.sleep(_STOCK_FLOW_RETRY_DELAY)
+        if data is None:
+            failed.append(f"batch{idx}: {err}")
+            continue
+        ok_batches += 1
+        for r in data:
+            d = r.to_dict() if hasattr(r, "to_dict") else (r if isinstance(r, dict) else {})
+            code = str(d.get("code") or "")[-6:]
+            v = d.get("main_force_net_inflow")
+            if len(code) == 6 and code in codes and isinstance(v, (int, float)):
+                out[code] = {"y_net": round(float(v) / 100000000, 2)}
+    if isinstance(status, dict):
+        status.clear()
+        status.update({"batches": len(batches), "ok_batches": ok_batches, "failed": failed})
     return out
-
 
 def save_stock_flow_ths(root: str, date: str, rows: Dict[str, Dict[str, Any]]) -> None:
     """落盘同花顺当日净额，并用最近 4 个交易日同花顺净额累加出 5 日净额。"""
