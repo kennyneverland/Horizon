@@ -2328,7 +2328,11 @@ def _fold_concept(name: object) -> str:
 
 
 def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "data", today: str = "") -> list:
-    """关联个股盘面指标（全部同花顺口径，取不到标「—」）。返回 [{name, code, note, bits}]。"""
+    """关联个股盘面指标（全部同花顺口径，取不到标「—」）。返回 [{name, code, note, bits}]。
+
+    2026-12-29 用户要求：新闻关联个股不放主力净额数值（昨日/5 日），bits 只留涨跌幅与 60 日位置；
+    个股主力净额仍由盘后 stock_flow 落盘备查，不在此展示、也不进关联个股一句话总结的模型输入。
+    """
     from datetime import datetime as _dt
     from ..processing import ths_stock_metrics as _sm
 
@@ -2336,18 +2340,13 @@ def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "dat
         return []
     if not today:
         today = _dt.now(_CN_TZ).strftime("%Y%m%d")
-    yday = str(board.get("date") or "").replace("-", "")
     parsed = [_sm.parse_member(m) for m in members]
     codes = [c for _, c, _ in parsed]
     kline = _sm.fetch_many(codes, today)
     quotes = _sm.ensure_opening_quotes(root, today, codes)
-    flows = _sm.load_stock_flow(root, yday)
 
     def _p(v):
         return "—" if v is None else f"{v:+.2f}%"
-
-    def _n(v):
-        return "—" if v is None else f"{v:+.2f} 亿"
 
     rows = []
     for name, code, note in parsed:
@@ -2356,15 +2355,9 @@ def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "dat
         if isinstance(q, dict):
             q = q.get("pct")
         q_pct = float(q) if isinstance(q, (int, float)) else None
-        fl = flows.get(code) if isinstance(flows, dict) else None
-        fl = fl if isinstance(fl, dict) else {}
-        y_net = fl.get("y_net") if isinstance(fl.get("y_net"), (int, float)) else None
-        d5_net = fl.get("d5_net") if isinstance(fl.get("d5_net"), (int, float)) else None
         bits = [
             f"昨日 {_p(km.get('y_pct'))}",
             f"今日 09:45 {_p(q_pct)}",
-            f"昨日主力净额 {_n(y_net)}",
-            f"5 日主力净额 {_n(d5_net)}",
         ]
         if km.get("gain60") is not None:
             sixty = f"60 日 {km['gain60']:+.2f}%"
@@ -2379,7 +2372,6 @@ def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "dat
         bits.append(sixty)
         rows.append({"name": name, "code": code, "note": note, "bits": bits})
     return rows
-
 
 def _carry_suffix(theme: dict, name: str, code: str = "") -> str:
     """该股在题材里被判 carrier 档时返回展示后缀；其余返回空串。

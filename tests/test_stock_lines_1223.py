@@ -27,7 +27,8 @@ def test_stock_lines_full(tmp_path, monkeypatch):
     lines = summarizer._stock_lines(theme, theme["members"], theme["board"], root=str(tmp_path), today="20261224")
     assert lines[0] == "  - 旋极信息 300324（正主）（近 10 日走弱）"
     assert "昨日 -1.51%" in lines[1] and "今日 09:45 +1.23%" in lines[1]
-    assert "昨日主力净额 +0.12 亿" in lines[1] and "5 日主力净额 -0.34 亿" in lines[1]
+    # 2026-12-29 用户要求：新闻关联个股不放主力净额数值（stock_flow 有值也不展示）
+    assert "主力净额" not in lines[1]
     assert "60 日 +10.63%" in lines[1] and "距 60 日高点 -36.30%" in lines[1]
     assert lines[1].endswith("双轮驱动")
 
@@ -38,7 +39,7 @@ def test_stock_lines_missing_is_dash(tmp_path, monkeypatch):
     lines = summarizer._stock_lines(theme, theme["members"], theme["board"], root=str(tmp_path), today="20261224")
     assert lines[0] == "  - 寒武纪 688256"
     assert "昨日 —" in lines[1] and "今日 09:45 —" in lines[1]
-    assert "昨日主力净额 —" in lines[1] and "5 日主力净额 —" in lines[1]
+    assert "主力净额" not in lines[1]
     assert "60 日 — · 距 60 日高点 —" in lines[1]
 
 
