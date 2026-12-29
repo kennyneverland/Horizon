@@ -1,0 +1,4554 @@
+{
+ "date": "2026-12-29",
+ "dates": [
+  "2026-12-29",
+  "2026-12-28",
+  "2026-12-25",
+  "2026-12-24",
+  "2026-12-23",
+  "2026-12-22",
+  "2026-12-21",
+  "2026-12-18",
+  "2026-12-17",
+  "2026-12-16"
+ ],
+ "totals": {
+  "2026-12-29": 60,
+  "2026-12-28": 44,
+  "2026-12-25": 24,
+  "2026-12-24": 62,
+  "2026-12-23": 32,
+  "2026-12-22": 31,
+  "2026-12-21": 86,
+  "2026-12-18": 50,
+  "2026-12-17": 48,
+  "2026-12-16": 32
+ },
+ "kpi": {
+  "date": "2026-12-29",
+  "limit_up": 60,
+  "limit_down": 15,
+  "lianban": 7,
+  "max_board": 4,
+  "seal_rate_pct": 80.0,
+  "zhaban": 15,
+  "adv": 3472,
+  "dec": 1954,
+  "emotion_phase": "降温期",
+  "emotion_source": "连板网自有情绪（收盘）",
+  "emotion_model": "lianban-net-count-v1",
+  "emotion_phase_status": "confirmed",
+  "_source": "连板网 https://lianban.net/days/2026-12-29.html",
+  "_license": "CC BY 4.0, 引用需署名“连板网”并附上行原文链接",
+  "_updated_at": "2026-12-29T18:30:37+08:00",
+  "_status": "收盘复盘",
+  "_themes": [
+   {
+    "name": "数字经济",
+    "limit_up": 22
+   },
+   {
+    "name": "机器人概念",
+    "limit_up": 13
+   },
+   {
+    "name": "旅游",
+    "limit_up": 3
+   },
+   {
+    "name": "核电",
+    "limit_up": 3
+   },
+   {
+    "name": "光通信",
+    "limit_up": 2
+   },
+   {
+    "name": "稀土永磁",
+    "limit_up": 2
+   },
+   {
+    "name": "芯片",
+    "limit_up": 2
+   },
+   {
+    "name": "其他",
+    "limit_up": 13
+   }
+  ],
+  "_breadth_source": "eastmoney"
+ },
+ "ths_kpi_reconcile": null,
+ "ths_kpi_public_reconcile": null,
+ "lhb_source": "ths_finance",
+ "zt_source": "eastmoney",
+ "day": {
+  "date": "2026-12-29",
+  "phase": null,
+  "degree": null,
+  "leader": "最高板",
+  "leader_badge": null,
+  "lines": [
+   {
+    "name": "数字经济",
+    "count": 22,
+    "driver": "",
+    "leader": "天融信 4连板"
+   },
+   {
+    "name": "机器人概念",
+    "count": 13,
+    "driver": "",
+    "leader": "日发精机 2连板"
+   },
+   {
+    "name": "旅游",
+    "count": 3,
+    "driver": "",
+    "leader": "西安饮食 首板"
+   },
+   {
+    "name": "核电",
+    "count": 3,
+    "driver": "",
+    "leader": "兰石重装 2连板"
+   }
+  ],
+  "stale": false
+ },
+ "lhb": [
+  {
+   "name": "中国长城",
+   "net": "+3.90 亿",
+   "chg": "+9.99%",
+   "reason": "国产CPU+飞腾参股+信息安全+太空算力",
+   "seat": "深股通专用",
+   "sector": null,
+   "theme": null,
+   "code": "000066",
+   "seat_total": 10,
+   "seat_org_count": 2,
+   "seat_org_ratio": "20.0%"
+  },
+  {
+   "name": "通鼎互联",
+   "net": "+3.49 亿",
+   "chg": "+9.99%",
+   "reason": "光纤光缆+网络安全+零碳工厂",
+   "seat": "深股通专用",
+   "sector": null,
+   "theme": null,
+   "code": "002491",
+   "seat_total": 10,
+   "seat_org_count": 4,
+   "seat_org_ratio": "40.0%"
+  },
+  {
+   "name": "秦川机床",
+   "net": "+2.16 亿",
+   "chg": "+9.99%",
+   "reason": "机器人零部件加工设备+RV减速器+机床",
+   "seat": "深股通专用",
+   "sector": null,
+   "theme": null,
+   "code": "000837",
+   "seat_total": 10,
+   "seat_org_count": 5,
+   "seat_org_ratio": "50.0%"
+  },
+  {
+   "name": "飞天诚信",
+   "net": "+1.98 亿",
+   "chg": "+14.78%",
+   "reason": "",
+   "seat": "开源证券股份有限公司西安西大街证券营业部",
+   "sector": null,
+   "theme": null,
+   "code": "300386",
+   "seat_total": 10,
+   "seat_org_count": 2,
+   "seat_org_ratio": "20.0%"
+  },
+  {
+   "name": "天融信",
+   "net": "+1.50 亿",
+   "chg": "+9.98%",
+   "reason": "后量子密码+网络安全+AI安全",
+   "seat": "深股通专用",
+   "sector": null,
+   "theme": null,
+   "code": "002212",
+   "seat_total": 10,
+   "seat_org_count": 1,
+   "seat_org_ratio": "10.0%"
+  },
+  {
+   "name": "东方海洋",
+   "net": "+1.40 亿",
+   "chg": "+6.93%",
+   "reason": "",
+   "seat": "深股通专用",
+   "sector": null,
+   "theme": null,
+   "code": "002086",
+   "seat_total": 10,
+   "seat_org_count": 2,
+   "seat_org_ratio": "20.0%"
+  },
+  {
+   "name": "日发精机",
+   "net": "+1.34 亿",
+   "chg": "+9.96%",
+   "reason": "人形机器人+工业母机+数控螺纹磨床+轴承装备",
+   "seat": "国新证券股份有限公司北京分公司",
+   "sector": null,
+   "theme": null,
+   "code": "002520",
+   "seat_total": 10,
+   "seat_org_count": 2,
+   "seat_org_ratio": "20.0%"
+  },
+  {
+   "name": "惠城环保",
+   "net": "+1.33 亿",
+   "chg": "+20.01%",
+   "reason": "废塑料化学循环+电除尘试验+股份回购",
+   "seat": "广发证券股份有限公司广州农林下路证券营业部",
+   "sector": null,
+   "theme": null,
+   "code": "300779",
+   "seat_total": 10,
+   "seat_org_count": 3,
+   "seat_org_ratio": "30.0%"
+  },
+  {
+   "name": "启明星辰",
+   "net": "+1.29 亿",
+   "chg": "+10.00%",
+   "reason": "AI安全+数据安全+中国移动协同",
+   "seat": "深股通专用",
+   "sector": null,
+   "theme": null,
+   "code": "002439",
+   "seat_total": 10,
+   "seat_org_count": 5,
+   "seat_org_ratio": "50.0%"
+  },
+  {
+   "name": "普联软件",
+   "net": "+1.08 亿",
+   "chg": "+20.00%",
+   "reason": "网络安全+控制权变更+AI应用",
+   "seat": "开源证券股份有限公司西安西大街证券营业部",
+   "sector": null,
+   "theme": null,
+   "code": "300996",
+   "seat_total": 10,
+   "seat_org_count": 4,
+   "seat_org_ratio": "40.0%"
+  },
+  {
+   "name": "兰石重装",
+   "net": "+1.03 亿",
+   "chg": "+10.03%",
+   "reason": "核氢储+压缩空气储能+机器人+甘肃国资",
+   "seat": "国泰海通证券股份有限公司上海松江区中山东路证券营业部",
+   "sector": null,
+   "theme": null,
+   "code": "603169",
+   "seat_total": 10,
+   "seat_org_count": 0,
+   "seat_org_ratio": "0.0%"
+  },
+  {
+   "name": "二六三",
+   "net": "+8771 万",
+   "chg": "-1.13%",
+   "reason": "",
+   "seat": "深股通专用",
+   "sector": null,
+   "theme": null,
+   "code": "002467",
+   "seat_total": 10,
+   "seat_org_count": 2,
+   "seat_org_ratio": "20.0%"
+  },
+  {
+   "name": "航天信息",
+   "net": "+8052 万",
+   "chg": "+10.06%",
+   "reason": "网络安全+商用密码+数字财税",
+   "seat": "",
+   "sector": null,
+   "theme": null,
+   "code": "600271",
+   "seat_total": null,
+   "seat_org_count": null,
+   "seat_org_ratio": null
+  },
+  {
+   "name": "奇安信",
+   "net": "+7528 万",
+   "chg": "+20.00%",
+   "reason": "AI安全+网络安全+AI攻击风险雷达",
+   "seat": "沪股通专用",
+   "sector": null,
+   "theme": null,
+   "code": "688561",
+   "seat_total": 10,
+   "seat_org_count": 1,
+   "seat_org_ratio": "10.0%"
+  },
+  {
+   "name": "盛邦安全",
+   "net": "+5724 万",
+   "chg": "+20.00%",
+   "reason": "抗量子密码+卫星互联网安全+AI安全网关",
+   "seat": "开源证券股份有限公司西安太华路证券营业部",
+   "sector": null,
+   "theme": null,
+   "code": "688651",
+   "seat_total": 10,
+   "seat_org_count": 1,
+   "seat_org_ratio": "10.0%"
+  }
+ ],
+ "filter": {
+  "主线强攻": [
+   {
+    "name": "奇安信",
+    "sector": "DeepSeek概念",
+    "gain60": "+26.0%",
+    "from_high": null
+   },
+   {
+    "name": "绿盟科技",
+    "sector": "AI应用",
+    "gain60": "+90.3%",
+    "from_high": null
+   },
+   {
+    "name": "精锻科技",
+    "sector": "小米汽车",
+    "gain60": "+48.4%",
+    "from_high": null
+   },
+   {
+    "name": "吉大正元",
+    "sector": "信创",
+    "gain60": "+43.6%",
+    "from_high": null
+   },
+   {
+    "name": "光洋股份",
+    "sector": "AI眼镜",
+    "gain60": "+77.5%",
+    "from_high": null
+   }
+  ],
+  "优选蓄势": [
+   {
+    "name": "福斯达",
+    "sector": "氢能源",
+    "gain60": "+31.4%",
+    "from_high": null
+   },
+   {
+    "name": "比音勒芬",
+    "sector": "网红经济",
+    "gain60": "+23.9%",
+    "from_high": null
+   },
+   {
+    "name": "百润股份",
+    "sector": "食品饮料",
+    "gain60": "+6.5%",
+    "from_high": null
+   },
+   {
+    "name": "国科天成",
+    "sector": "芯片概念",
+    "gain60": "+8.1%",
+    "from_high": null
+   },
+   {
+    "name": "小商品城",
+    "sector": "中俄贸易概念",
+    "gain60": "+19.5%",
+    "from_high": null
+   }
+  ],
+  "放量上攻": [
+   {
+    "name": "奇安信",
+    "sector": "DeepSeek概念",
+    "gain60": "+26.0%",
+    "from_high": null
+   },
+   {
+    "name": "飞天诚信",
+    "sector": "数字货币",
+    "gain60": "+46.8%",
+    "from_high": null
+   },
+   {
+    "name": "绿盟科技",
+    "sector": "AI应用",
+    "gain60": "+90.3%",
+    "from_high": null
+   },
+   {
+    "name": "精锻科技",
+    "sector": "小米汽车",
+    "gain60": "+48.4%",
+    "from_high": null
+   },
+   {
+    "name": "峨眉山Ａ",
+    "sector": "低空经济",
+    "gain60": "+130.4%",
+    "from_high": null
+   }
+  ]
+ },
+ "breadth": {
+  "window_sessions": 60,
+  "today": {
+   "up_ratio_pct": 64.0,
+   "turnover_yi": 11645.6,
+   "turnover_ma20_yi": 14587.5,
+   "turnover_vs_ma20_pct": -20.2,
+   "turnover_vs_ma20_x": 0.8,
+   "above_ma20_pct": 22.4,
+   "above_ma50_pct": 22.8,
+   "above_ma200_pct": 13.0,
+   "new_high_63": 104,
+   "new_low_63": 462,
+   "new_high_250": 31,
+   "new_low_250": 412,
+   "stage2_pct": 6.3,
+   "stage4_pct": 80.2,
+   "turnover_prev_yi": 11346.11,
+   "turnover_change_yi": 299.49,
+   "turnover_source": "ths"
+  },
+  "pct_rank_60d": {
+   "up_ratio": 71.7,
+   "turnover": 3.3,
+   "above_ma20": 45.0,
+   "new_low_63": 65.0,
+   "stage4": 91.7
+  },
+  "pct_rank_250d": {
+   "turnover": 0.8,
+   "turnover_ma20": 0.4,
+   "window": 250
+  },
+  "recent5": [
+   {
+    "date": "12-23",
+    "up_ratio_pct": 13.0,
+    "turnover_yi": 13110.17,
+    "above_ma20_pct": 36.1,
+    "new_low": 457
+   },
+   {
+    "date": "12-24",
+    "up_ratio_pct": 55.3,
+    "turnover_yi": 11982.7,
+    "above_ma20_pct": 34.8,
+    "new_low": 303
+   },
+   {
+    "date": "12-25",
+    "up_ratio_pct": 13.3,
+    "turnover_yi": 12264.97,
+    "above_ma20_pct": 22.1,
+    "new_low": 1078
+   },
+   {
+    "date": "12-28",
+    "up_ratio_pct": 37.7,
+    "turnover_yi": 11346.11,
+    "above_ma20_pct": 21.0,
+    "new_low": 800
+   },
+   {
+    "date": "12-29",
+    "up_ratio_pct": 64.0,
+    "turnover_yi": 11645.6,
+    "above_ma20_pct": 22.4,
+    "new_low": 462
+   }
+  ],
+  "themes_health": {
+   "_what": "题材级趋势底座：该题材成员中处于上升期（价格在长期均线上方且均线上行）的比例，只收成员≥8 的题材。这是趋势结构，不是涨跌幅——与「主线强度」（板块当日涨跌幅）不是同一套口径，两者不可并排排名，只能互为佐证。分类用申万三级，与本站题材索引不同源。",
+   "strong": [
+    {
+     "name": "股份制银行Ⅲ",
+     "uptrend_share": "89.0%",
+     "members": "9只"
+    },
+    {
+     "name": "银行",
+     "uptrend_share": "74.0%",
+     "members": "42只"
+    },
+    {
+     "name": "银行Ⅱ",
+     "uptrend_share": "74.0%",
+     "members": "42只"
+    },
+    {
+     "name": "城商行Ⅲ",
+     "uptrend_share": "65.0%",
+     "members": "17只"
+    },
+    {
+     "name": "教育出版",
+     "uptrend_share": "62.0%",
+     "members": "8只"
+    },
+    {
+     "name": "农商行Ⅲ",
+     "uptrend_share": "60.0%",
+     "members": "10只"
+    }
+   ],
+   "weak": [
+    {
+     "name": "有色金属",
+     "uptrend_share": "0.0%",
+     "members": "101只"
+    },
+    {
+     "name": "其他自动化设备",
+     "uptrend_share": "0.0%",
+     "members": "18只"
+    },
+    {
+     "name": "Kimi概念",
+     "uptrend_share": "0.0%",
+     "members": "16只"
+    },
+    {
+     "name": "金属新材料",
+     "uptrend_share": "0.0%",
+     "members": "23只"
+    },
+    {
+     "name": "磁性材料",
+     "uptrend_share": "0.0%",
+     "members": "10只"
+    },
+    {
+     "name": "鞋帽及其他",
+     "uptrend_share": "0.0%",
+     "members": "9只"
+    }
+   ]
+  },
+  "turnover_source": "ths",
+  "turnover_scope": "沪深两市（上证指数+深证成指，不含北交所）",
+  "turnover_date": "2026-12-29"
+ },
+ "turnover": {
+  "source": "ths",
+  "date": "2026-12-29",
+  "errors": []
+ },
+ "regulatory": [
+  {
+   "name": "ST欢瑞",
+   "code": "000892",
+   "boards": 22
+  },
+  {
+   "name": "九阳股份",
+   "code": "002242",
+   "boards": 19
+  },
+  {
+   "name": "天普股份",
+   "code": "605255",
+   "boards": 15
+  },
+  {
+   "name": "华宏科技",
+   "code": "002645",
+   "boards": 12
+  },
+  {
+   "name": "安妮股份",
+   "code": "002235",
+   "boards": 11
+  },
+  {
+   "name": "西安饮食",
+   "code": "000721",
+   "boards": 10
+  },
+  {
+   "name": "*ST利源",
+   "code": "002501",
+   "boards": 9
+  },
+  {
+   "name": "华新精科",
+   "code": "603370",
+   "boards": 9
+  },
+  {
+   "name": "梅雁吉祥",
+   "code": "600868",
+   "boards": 9
+  },
+  {
+   "name": "国光连锁",
+   "code": "605188",
+   "boards": 7
+  },
+  {
+   "name": "榕基软件",
+   "code": "002474",
+   "boards": 6
+  },
+  {
+   "name": "*ST正平",
+   "code": "603843",
+   "boards": 5
+  },
+  {
+   "name": "浙江东方",
+   "code": "600120",
+   "boards": 5
+  },
+  {
+   "name": "海汽集团",
+   "code": "603069",
+   "boards": 4
+  },
+  {
+   "name": "秦川机床",
+   "code": "000837",
+   "boards": 3
+  },
+  {
+   "name": "埃泰克",
+   "code": "603293",
+   "boards": 3
+  },
+  {
+   "name": "ST加加",
+   "code": "002650",
+   "boards": 2
+  },
+  {
+   "name": "美邦服饰",
+   "code": "002269",
+   "boards": 1
+  },
+  {
+   "name": "科恒股份",
+   "code": "300340",
+   "boards": 1
+  },
+  {
+   "name": "恒锋工具",
+   "code": "300488",
+   "boards": 1
+  },
+  {
+   "name": "ST云网",
+   "code": "002306",
+   "boards": null
+  },
+  {
+   "name": "东华能源",
+   "code": "002221",
+   "boards": null
+  }
+ ],
+ "strength_all": [
+  {
+   "name": "电子身份证",
+   "pct": 5.03,
+   "main_force_net": null
+  },
+  {
+   "name": "网络安全",
+   "pct": 4.86,
+   "main_force_net": null
+  },
+  {
+   "name": "数字水印",
+   "pct": 4.75,
+   "main_force_net": null
+  },
+  {
+   "name": "数字货币",
+   "pct": 4.46,
+   "main_force_net": null
+  },
+  {
+   "name": "华为欧拉",
+   "pct": 4.37,
+   "main_force_net": null
+  },
+  {
+   "name": "数据安全",
+   "pct": 4.32,
+   "main_force_net": null
+  },
+  {
+   "name": "财税数字化",
+   "pct": 4.17,
+   "main_force_net": null
+  },
+  {
+   "name": "国产操作系统",
+   "pct": 4.1,
+   "main_force_net": null
+  },
+  {
+   "name": "华为鲲鹏",
+   "pct": 4.01,
+   "main_force_net": null
+  },
+  {
+   "name": "信创",
+   "pct": 3.89,
+   "main_force_net": null
+  },
+  {
+   "name": "华为昇腾",
+   "pct": 3.82,
+   "main_force_net": null
+  },
+  {
+   "name": "量子科技",
+   "pct": 3.82,
+   "main_force_net": null
+  },
+  {
+   "name": "跨境支付(CIPS)",
+   "pct": 3.81,
+   "main_force_net": null
+  },
+  {
+   "name": "军工信息化",
+   "pct": 3.72,
+   "main_force_net": null
+  },
+  {
+   "name": "移动支付",
+   "pct": 3.56,
+   "main_force_net": null
+  },
+  {
+   "name": "智慧政务",
+   "pct": 3.45,
+   "main_force_net": null
+  },
+  {
+   "name": "云办公",
+   "pct": 3.32,
+   "main_force_net": null
+  },
+  {
+   "name": "华为盘古",
+   "pct": 3.31,
+   "main_force_net": null
+  },
+  {
+   "name": "MLOps概念",
+   "pct": 3.22,
+   "main_force_net": null
+  },
+  {
+   "name": "云计算",
+   "pct": 3.18,
+   "main_force_net": null
+  },
+  {
+   "name": "智谱AI",
+   "pct": 3.13,
+   "main_force_net": null
+  },
+  {
+   "name": "EDR概念",
+   "pct": 3.0,
+   "main_force_net": null
+  },
+  {
+   "name": "国资云",
+   "pct": 2.96,
+   "main_force_net": null
+  },
+  {
+   "name": "数据确权",
+   "pct": 2.95,
+   "main_force_net": null
+  },
+  {
+   "name": "F5G概念",
+   "pct": 2.87,
+   "main_force_net": null
+  },
+  {
+   "name": "互联网保险",
+   "pct": 2.86,
+   "main_force_net": null
+  },
+  {
+   "name": "人脸识别",
+   "pct": 2.79,
+   "main_force_net": null
+  },
+  {
+   "name": "DRG/DIP",
+   "pct": 2.74,
+   "main_force_net": null
+  },
+  {
+   "name": "Web3.0",
+   "pct": 2.63,
+   "main_force_net": null
+  },
+  {
+   "name": "数据要素",
+   "pct": 2.6,
+   "main_force_net": null
+  },
+  {
+   "name": "鸿蒙概念",
+   "pct": 2.6,
+   "main_force_net": null
+  },
+  {
+   "name": "区块链",
+   "pct": 2.56,
+   "main_force_net": null
+  },
+  {
+   "name": "6G概念",
+   "pct": 2.54,
+   "main_force_net": null
+  },
+  {
+   "name": "安防",
+   "pct": 2.47,
+   "main_force_net": null
+  },
+  {
+   "name": "智慧灯杆",
+   "pct": 2.46,
+   "main_force_net": null
+  },
+  {
+   "name": "空间计算",
+   "pct": 2.4,
+   "main_force_net": null
+  },
+  {
+   "name": "时空大数据",
+   "pct": 2.37,
+   "main_force_net": null
+  },
+  {
+   "name": "车联网(车路协同)",
+   "pct": 2.37,
+   "main_force_net": null
+  },
+  {
+   "name": "AI语料",
+   "pct": 2.36,
+   "main_force_net": null
+  },
+  {
+   "name": "ERP概念",
+   "pct": 2.33,
+   "main_force_net": null
+  },
+  {
+   "name": "ChatGPT概念",
+   "pct": 2.33,
+   "main_force_net": null
+  },
+  {
+   "name": "数字乡村",
+   "pct": 2.32,
+   "main_force_net": null
+  },
+  {
+   "name": "蚂蚁集团概念",
+   "pct": 2.31,
+   "main_force_net": null
+  },
+  {
+   "name": "智慧城市",
+   "pct": 2.29,
+   "main_force_net": null
+  },
+  {
+   "name": "语音技术",
+   "pct": 2.26,
+   "main_force_net": null
+  },
+  {
+   "name": "知识产权保护",
+   "pct": 2.24,
+   "main_force_net": null
+  },
+  {
+   "name": "AI智能体",
+   "pct": 2.22,
+   "main_force_net": null
+  },
+  {
+   "name": "互联网金融",
+   "pct": 2.2,
+   "main_force_net": null
+  },
+  {
+   "name": "卫星导航",
+   "pct": 2.15,
+   "main_force_net": null
+  },
+  {
+   "name": "AI应用",
+   "pct": 2.12,
+   "main_force_net": null
+  },
+  {
+   "name": "ETC",
+   "pct": 2.08,
+   "main_force_net": null
+  },
+  {
+   "name": "物联网",
+   "pct": 2.06,
+   "main_force_net": null
+  },
+  {
+   "name": "多模态AI",
+   "pct": 2.05,
+   "main_force_net": null
+  },
+  {
+   "name": "减速器",
+   "pct": 2.02,
+   "main_force_net": null
+  },
+  {
+   "name": "太赫兹",
+   "pct": 1.99,
+   "main_force_net": null
+  },
+  {
+   "name": "腾讯概念",
+   "pct": 1.99,
+   "main_force_net": null
+  },
+  {
+   "name": "数字经济",
+   "pct": 1.93,
+   "main_force_net": null
+  },
+  {
+   "name": "光纤概念",
+   "pct": 1.91,
+   "main_force_net": null
+  },
+  {
+   "name": "虚拟数字人",
+   "pct": 1.9,
+   "main_force_net": null
+  },
+  {
+   "name": "星闪概念",
+   "pct": 1.89,
+   "main_force_net": null
+  },
+  {
+   "name": "职业教育",
+   "pct": 1.88,
+   "main_force_net": null
+  },
+  {
+   "name": "AIGC概念",
+   "pct": 1.88,
+   "main_force_net": null
+  },
+  {
+   "name": "东数西算(算力)",
+   "pct": 1.86,
+   "main_force_net": null
+  },
+  {
+   "name": "MCU芯片",
+   "pct": 1.86,
+   "main_force_net": null
+  },
+  {
+   "name": "成飞概念",
+   "pct": 1.85,
+   "main_force_net": null
+  },
+  {
+   "name": "中船系",
+   "pct": 1.82,
+   "main_force_net": null
+  },
+  {
+   "name": "脑机接口",
+   "pct": 1.81,
+   "main_force_net": null
+  },
+  {
+   "name": "算力租赁",
+   "pct": 1.8,
+   "main_force_net": null
+  },
+  {
+   "name": "数字孪生",
+   "pct": 1.79,
+   "main_force_net": null
+  },
+  {
+   "name": "军民融合",
+   "pct": 1.77,
+   "main_force_net": null
+  },
+  {
+   "name": "5G",
+   "pct": 1.76,
+   "main_force_net": null
+  },
+  {
+   "name": "人工智能",
+   "pct": 1.75,
+   "main_force_net": null
+  },
+  {
+   "name": "DeepSeek概念",
+   "pct": 1.75,
+   "main_force_net": null
+  },
+  {
+   "name": "兵装重组概念",
+   "pct": 1.75,
+   "main_force_net": null
+  },
+  {
+   "name": "MR(混合现实)",
+   "pct": 1.74,
+   "main_force_net": null
+  },
+  {
+   "name": "百度概念",
+   "pct": 1.73,
+   "main_force_net": null
+  },
+  {
+   "name": "华为海思概念股",
+   "pct": 1.7,
+   "main_force_net": null
+  },
+  {
+   "name": "NFT概念",
+   "pct": 1.68,
+   "main_force_net": null
+  },
+  {
+   "name": "共封装光学(CPO)",
+   "pct": 1.67,
+   "main_force_net": null
+  },
+  {
+   "name": "智能医疗",
+   "pct": 1.66,
+   "main_force_net": null
+  },
+  {
+   "name": "阿里巴巴概念",
+   "pct": 1.63,
+   "main_force_net": null
+  },
+  {
+   "name": "机器视觉",
+   "pct": 1.61,
+   "main_force_net": null
+  },
+  {
+   "name": "工业互联网",
+   "pct": 1.61,
+   "main_force_net": null
+  },
+  {
+   "name": "商业航天",
+   "pct": 1.6,
+   "main_force_net": null
+  },
+  {
+   "name": "无人零售",
+   "pct": 1.6,
+   "main_force_net": null
+  },
+  {
+   "name": "军工",
+   "pct": 1.59,
+   "main_force_net": null
+  },
+  {
+   "name": "新型工业化",
+   "pct": 1.59,
+   "main_force_net": null
+  },
+  {
+   "name": "智能座舱",
+   "pct": 1.56,
+   "main_force_net": null
+  },
+  {
+   "name": "数据中心(AIDC)",
+   "pct": 1.56,
+   "main_force_net": null
+  },
+  {
+   "name": "在线教育",
+   "pct": 1.53,
+   "main_force_net": null
+  },
+  {
+   "name": "华为概念",
+   "pct": 1.52,
+   "main_force_net": null
+  },
+  {
+   "name": "食品安全",
+   "pct": 1.52,
+   "main_force_net": null
+  },
+  {
+   "name": "汽车芯片",
+   "pct": 1.52,
+   "main_force_net": null
+  },
+  {
+   "name": "3D打印",
+   "pct": 1.49,
+   "main_force_net": null
+  },
+  {
+   "name": "化债概念(AMC概念)",
+   "pct": 1.48,
+   "main_force_net": null
+  },
+  {
+   "name": "低空经济",
+   "pct": 1.48,
+   "main_force_net": null
+  },
+  {
+   "name": "抖音概念(字节概念)",
+   "pct": 1.48,
+   "main_force_net": null
+  },
+  {
+   "name": "电力物联网",
+   "pct": 1.46,
+   "main_force_net": null
+  },
+  {
+   "name": "英伟达概念",
+   "pct": 1.45,
+   "main_force_net": null
+  },
+  {
+   "name": "元宇宙",
+   "pct": 1.44,
+   "main_force_net": null
+  },
+  {
+   "name": "毫米波雷达",
+   "pct": 1.44,
+   "main_force_net": null
+  },
+  {
+   "name": "露营经济",
+   "pct": 1.43,
+   "main_force_net": null
+  },
+  {
+   "name": "乳业",
+   "pct": 1.42,
+   "main_force_net": null
+  },
+  {
+   "name": "家庭医生",
+   "pct": 1.41,
+   "main_force_net": null
+  },
+  {
+   "name": "农机",
+   "pct": 1.39,
+   "main_force_net": null
+  },
+  {
+   "name": "智能电网",
+   "pct": 1.38,
+   "main_force_net": null
+  },
+  {
+   "name": "小红书概念",
+   "pct": 1.38,
+   "main_force_net": null
+  },
+  {
+   "name": "工业母机",
+   "pct": 1.37,
+   "main_force_net": null
+  },
+  {
+   "name": "核污染防治",
+   "pct": 1.36,
+   "main_force_net": null
+  },
+  {
+   "name": "烟草",
+   "pct": 1.35,
+   "main_force_net": null
+  },
+  {
+   "name": "快手概念",
+   "pct": 1.34,
+   "main_force_net": null
+  },
+  {
+   "name": "无人机",
+   "pct": 1.34,
+   "main_force_net": null
+  },
+  {
+   "name": "可控核聚变",
+   "pct": 1.32,
+   "main_force_net": null
+  },
+  {
+   "name": "传感器",
+   "pct": 1.32,
+   "main_force_net": null
+  },
+  {
+   "name": "云游戏",
+   "pct": 1.3,
+   "main_force_net": null
+  },
+  {
+   "name": "无人驾驶",
+   "pct": 1.29,
+   "main_force_net": null
+  },
+  {
+   "name": "机器人概念",
+   "pct": 1.27,
+   "main_force_net": null
+  },
+  {
+   "name": "AI视频",
+   "pct": 1.25,
+   "main_force_net": null
+  },
+  {
+   "name": "人形机器人",
+   "pct": 1.25,
+   "main_force_net": null
+  },
+  {
+   "name": "长安汽车概念",
+   "pct": 1.24,
+   "main_force_net": null
+  },
+  {
+   "name": "福建自贸区",
+   "pct": 1.23,
+   "main_force_net": null
+  },
+  {
+   "name": "芯片概念",
+   "pct": 1.23,
+   "main_force_net": null
+  },
+  {
+   "name": "稀土永磁",
+   "pct": 1.22,
+   "main_force_net": null
+  },
+  {
+   "name": "短剧游戏",
+   "pct": 1.19,
+   "main_force_net": null
+  },
+  {
+   "name": "MLCC概念",
+   "pct": 1.18,
+   "main_force_net": null
+  },
+  {
+   "name": "拼多多概念",
+   "pct": 1.18,
+   "main_force_net": null
+  },
+  {
+   "name": "小米汽车",
+   "pct": 1.17,
+   "main_force_net": null
+  },
+  {
+   "name": "汽车电子",
+   "pct": 1.17,
+   "main_force_net": null
+  },
+  {
+   "name": "汽车热管理",
+   "pct": 1.17,
+   "main_force_net": null
+  },
+  {
+   "name": "华为汽车",
+   "pct": 1.16,
+   "main_force_net": null
+  },
+  {
+   "name": "PM2.5",
+   "pct": 1.16,
+   "main_force_net": null
+  },
+  {
+   "name": "专精特新",
+   "pct": 1.16,
+   "main_force_net": null
+  },
+  {
+   "name": "液冷服务器",
+   "pct": 1.16,
+   "main_force_net": null
+  },
+  {
+   "name": "电子竞技",
+   "pct": 1.16,
+   "main_force_net": null
+  },
+  {
+   "name": "摘帽",
+   "pct": 1.14,
+   "main_force_net": null
+  },
+  {
+   "name": "举牌",
+   "pct": 1.13,
+   "main_force_net": null
+  },
+  {
+   "name": "柔性屏(折叠屏)",
+   "pct": 1.13,
+   "main_force_net": null
+  },
+  {
+   "name": "无线充电",
+   "pct": 1.13,
+   "main_force_net": null
+  },
+  {
+   "name": "智能音箱",
+   "pct": 1.12,
+   "main_force_net": null
+  },
+  {
+   "name": "AI手机",
+   "pct": 1.11,
+   "main_force_net": null
+  },
+  {
+   "name": "铜缆高速连接",
+   "pct": 1.11,
+   "main_force_net": null
+  },
+  {
+   "name": "虚拟现实",
+   "pct": 1.1,
+   "main_force_net": null
+  },
+  {
+   "name": "小米概念",
+   "pct": 1.1,
+   "main_force_net": null
+  },
+  {
+   "name": "航空发动机",
+   "pct": 1.1,
+   "main_force_net": null
+  },
+  {
+   "name": "CRO概念",
+   "pct": 1.07,
+   "main_force_net": null
+  },
+  {
+   "name": "大飞机",
+   "pct": 1.07,
+   "main_force_net": null
+  },
+  {
+   "name": "富士康概念",
+   "pct": 1.07,
+   "main_force_net": null
+  },
+  {
+   "name": "高压氧舱",
+   "pct": 1.07,
+   "main_force_net": null
+  },
+  {
+   "name": "苹果概念",
+   "pct": 1.05,
+   "main_force_net": null
+  },
+  {
+   "name": "智能穿戴",
+   "pct": 1.05,
+   "main_force_net": null
+  },
+  {
+   "name": "手机游戏",
+   "pct": 1.05,
+   "main_force_net": null
+  },
+  {
+   "name": "电子纸",
+   "pct": 1.04,
+   "main_force_net": null
+  },
+  {
+   "name": "网约车",
+   "pct": 1.04,
+   "main_force_net": null
+  },
+  {
+   "name": "存储芯片",
+   "pct": 1.04,
+   "main_force_net": null
+  },
+  {
+   "name": "AI眼镜",
+   "pct": 1.03,
+   "main_force_net": null
+  },
+  {
+   "name": "京津冀一体化",
+   "pct": 1.02,
+   "main_force_net": null
+  },
+  {
+   "name": "消费电子概念",
+   "pct": 1.02,
+   "main_force_net": null
+  },
+  {
+   "name": "智能家居",
+   "pct": 1.02,
+   "main_force_net": null
+  },
+  {
+   "name": "海峡两岸",
+   "pct": 1.01,
+   "main_force_net": null
+  },
+  {
+   "name": "水利",
+   "pct": 1.01,
+   "main_force_net": null
+  },
+  {
+   "name": "高端装备",
+   "pct": 1.0,
+   "main_force_net": null
+  },
+  {
+   "name": "玻璃基板",
+   "pct": 1.0,
+   "main_force_net": null
+  },
+  {
+   "name": "养老概念",
+   "pct": 1.0,
+   "main_force_net": null
+  },
+  {
+   "name": "细胞免疫治疗",
+   "pct": 1.0,
+   "main_force_net": null
+  },
+  {
+   "name": "文化传媒概念",
+   "pct": 1.0,
+   "main_force_net": null
+  },
+  {
+   "name": "预制菜",
+   "pct": 0.98,
+   "main_force_net": null
+  },
+  {
+   "name": "独角兽概念",
+   "pct": 0.98,
+   "main_force_net": null
+  },
+  {
+   "name": "基因测序",
+   "pct": 0.97,
+   "main_force_net": null
+  },
+  {
+   "name": "特斯拉概念",
+   "pct": 0.96,
+   "main_force_net": null
+  },
+  {
+   "name": "同花顺新质50",
+   "pct": 0.96,
+   "main_force_net": null
+  },
+  {
+   "name": "共同富裕示范区",
+   "pct": 0.96,
+   "main_force_net": null
+  },
+  {
+   "name": "无线耳机",
+   "pct": 0.95,
+   "main_force_net": null
+  },
+  {
+   "name": "医疗器械概念",
+   "pct": 0.94,
+   "main_force_net": null
+  },
+  {
+   "name": "飞行汽车(eVTOL)",
+   "pct": 0.93,
+   "main_force_net": null
+  },
+  {
+   "name": "粤港澳大湾区",
+   "pct": 0.93,
+   "main_force_net": null
+  },
+  {
+   "name": "PEEK材料",
+   "pct": 0.92,
+   "main_force_net": null
+  },
+  {
+   "name": "牙科医疗",
+   "pct": 0.89,
+   "main_force_net": null
+  },
+  {
+   "name": "三胎概念",
+   "pct": 0.87,
+   "main_force_net": null
+  },
+  {
+   "name": "体育产业",
+   "pct": 0.87,
+   "main_force_net": null
+  },
+  {
+   "name": "网红经济",
+   "pct": 0.86,
+   "main_force_net": null
+  },
+  {
+   "name": "C2M概念",
+   "pct": 0.86,
+   "main_force_net": null
+  },
+  {
+   "name": "充电桩",
+   "pct": 0.86,
+   "main_force_net": null
+  },
+  {
+   "name": "空气能热泵",
+   "pct": 0.85,
+   "main_force_net": null
+  },
+  {
+   "name": "IP经济(谷子经济)",
+   "pct": 0.85,
+   "main_force_net": null
+  },
+  {
+   "name": "白酒概念",
+   "pct": 0.84,
+   "main_force_net": null
+  },
+  {
+   "name": "比亚迪概念",
+   "pct": 0.83,
+   "main_force_net": null
+  },
+  {
+   "name": "高铁",
+   "pct": 0.83,
+   "main_force_net": null
+  },
+  {
+   "name": "特高压",
+   "pct": 0.83,
+   "main_force_net": null
+  },
+  {
+   "name": "2026三季报预增",
+   "pct": 0.82,
+   "main_force_net": null
+  },
+  {
+   "name": "网络游戏",
+   "pct": 0.82,
+   "main_force_net": null
+  },
+  {
+   "name": "股权转让(并购重组)",
+   "pct": 0.8,
+   "main_force_net": null
+  },
+  {
+   "name": "先进封装",
+   "pct": 0.8,
+   "main_force_net": null
+  },
+  {
+   "name": "国家大基金持股",
+   "pct": 0.79,
+   "main_force_net": null
+  },
+  {
+   "name": "家用电器",
+   "pct": 0.79,
+   "main_force_net": null
+  },
+  {
+   "name": "PCB概念",
+   "pct": 0.79,
+   "main_force_net": null
+  },
+  {
+   "name": "华为手机",
+   "pct": 0.78,
+   "main_force_net": null
+  },
+  {
+   "name": "创投",
+   "pct": 0.77,
+   "main_force_net": null
+  },
+  {
+   "name": "MicroLED概念",
+   "pct": 0.76,
+   "main_force_net": null
+  },
+  {
+   "name": "新能源汽车",
+   "pct": 0.76,
+   "main_force_net": null
+  },
+  {
+   "name": "核电",
+   "pct": 0.76,
+   "main_force_net": null
+  },
+  {
+   "name": "啤酒概念",
+   "pct": 0.73,
+   "main_force_net": null
+  },
+  {
+   "name": "长三角一体化",
+   "pct": 0.73,
+   "main_force_net": null
+  },
+  {
+   "name": "光刻机",
+   "pct": 0.72,
+   "main_force_net": null
+  },
+  {
+   "name": "新型城镇化",
+   "pct": 0.71,
+   "main_force_net": null
+  },
+  {
+   "name": "虚拟电厂",
+   "pct": 0.71,
+   "main_force_net": null
+  },
+  {
+   "name": "MiniLED",
+   "pct": 0.71,
+   "main_force_net": null
+  },
+  {
+   "name": "中俄贸易概念",
+   "pct": 0.7,
+   "main_force_net": null
+  },
+  {
+   "name": "乡村振兴",
+   "pct": 0.69,
+   "main_force_net": null
+  },
+  {
+   "name": "房屋检测",
+   "pct": 0.69,
+   "main_force_net": null
+  },
+  {
+   "name": "深圳国企改革",
+   "pct": 0.69,
+   "main_force_net": null
+  },
+  {
+   "name": "中芯国际概念",
+   "pct": 0.69,
+   "main_force_net": null
+  },
+  {
+   "name": "新型烟草(电子烟)",
+   "pct": 0.68,
+   "main_force_net": null
+  },
+  {
+   "name": "智能物流",
+   "pct": 0.68,
+   "main_force_net": null
+  },
+  {
+   "name": "同花顺果指数",
+   "pct": 0.67,
+   "main_force_net": null
+  },
+  {
+   "name": "海工装备",
+   "pct": 0.66,
+   "main_force_net": null
+  },
+  {
+   "name": "西部大开发",
+   "pct": 0.66,
+   "main_force_net": null
+  },
+  {
+   "name": "柔性直流输电",
+   "pct": 0.65,
+   "main_force_net": null
+  },
+  {
+   "name": "换电概念",
+   "pct": 0.64,
+   "main_force_net": null
+  },
+  {
+   "name": "跨境电商",
+   "pct": 0.64,
+   "main_force_net": null
+  },
+  {
+   "name": "第三代半导体",
+   "pct": 0.63,
+   "main_force_net": null
+  },
+  {
+   "name": "雄安新区",
+   "pct": 0.62,
+   "main_force_net": null
+  },
+  {
+   "name": "碳纤维",
+   "pct": 0.62,
+   "main_force_net": null
+  },
+  {
+   "name": "幽门螺杆菌概念",
+   "pct": 0.62,
+   "main_force_net": null
+  },
+  {
+   "name": "足球概念",
+   "pct": 0.61,
+   "main_force_net": null
+  },
+  {
+   "name": "融资融券",
+   "pct": 0.61,
+   "main_force_net": null
+  },
+  {
+   "name": "冰雪产业",
+   "pct": 0.61,
+   "main_force_net": null
+  },
+  {
+   "name": "冷链物流",
+   "pct": 0.61,
+   "main_force_net": null
+  },
+  {
+   "name": "深股通",
+   "pct": 0.6,
+   "main_force_net": null
+  },
+  {
+   "name": "净水概念",
+   "pct": 0.6,
+   "main_force_net": null
+  },
+  {
+   "name": "一体化压铸",
+   "pct": 0.59,
+   "main_force_net": null
+  },
+  {
+   "name": "国产航母",
+   "pct": 0.58,
+   "main_force_net": null
+  },
+  {
+   "name": "染料",
+   "pct": 0.58,
+   "main_force_net": null
+  },
+  {
+   "name": "人民币贬值受益",
+   "pct": 0.56,
+   "main_force_net": null
+  },
+  {
+   "name": "辅助生殖",
+   "pct": 0.54,
+   "main_force_net": null
+  },
+  {
+   "name": "上海自贸区",
+   "pct": 0.54,
+   "main_force_net": null
+  },
+  {
+   "name": "地下管网",
+   "pct": 0.53,
+   "main_force_net": null
+  },
+  {
+   "name": "科创次新股",
+   "pct": 0.52,
+   "main_force_net": null
+  },
+  {
+   "name": "重组蛋白",
+   "pct": 0.51,
+   "main_force_net": null
+  },
+  {
+   "name": "宠物经济",
+   "pct": 0.51,
+   "main_force_net": null
+  },
+  {
+   "name": "2026中报预增",
+   "pct": 0.5,
+   "main_force_net": null
+  },
+  {
+   "name": "土壤修复",
+   "pct": 0.49,
+   "main_force_net": null
+  },
+  {
+   "name": "医美概念",
+   "pct": 0.49,
+   "main_force_net": null
+  },
+  {
+   "name": "减肥药",
+   "pct": 0.49,
+   "main_force_net": null
+  },
+  {
+   "name": "金属铅",
+   "pct": 0.48,
+   "main_force_net": null
+  },
+  {
+   "name": "猴痘概念",
+   "pct": 0.47,
+   "main_force_net": null
+  },
+  {
+   "name": "风电",
+   "pct": 0.45,
+   "main_force_net": null
+  },
+  {
+   "name": "光伏概念",
+   "pct": 0.45,
+   "main_force_net": null
+  },
+  {
+   "name": "装配式建筑",
+   "pct": 0.45,
+   "main_force_net": null
+  },
+  {
+   "name": "一带一路",
+   "pct": 0.44,
+   "main_force_net": null
+  },
+  {
+   "name": "阿尔茨海默概念",
+   "pct": 0.44,
+   "main_force_net": null
+  }
+ ],
+ "lines": [
+  {
+   "line": "数字经济",
+   "today": 22,
+   "prev": 5,
+   "streak": 5,
+   "state": "过热",
+   "series": {
+    "2026-12-29": 22,
+    "2026-12-28": 5,
+    "2026-12-25": 8,
+    "2026-12-24": 7,
+    "2026-12-23": 2,
+    "2026-12-22": 0,
+    "2026-12-21": 17,
+    "2026-12-18": 5,
+    "2026-12-17": 7,
+    "2026-12-16": 2
+   }
+  },
+  {
+   "line": "机器人",
+   "today": 13,
+   "prev": 4,
+   "streak": 2,
+   "state": "扩散",
+   "series": {
+    "2026-12-29": 13,
+    "2026-12-28": 4,
+    "2026-12-25": 0,
+    "2026-12-24": 34,
+    "2026-12-23": 2,
+    "2026-12-22": 8,
+    "2026-12-21": 20,
+    "2026-12-18": 3,
+    "2026-12-17": 12,
+    "2026-12-16": 9
+   }
+  },
+  {
+   "line": "旅游",
+   "today": 3,
+   "prev": 0,
+   "streak": 1,
+   "state": "新上榜",
+   "series": {
+    "2026-12-29": 3,
+    "2026-12-28": 0,
+    "2026-12-25": 0,
+    "2026-12-24": 0,
+    "2026-12-23": 0,
+    "2026-12-22": 0,
+    "2026-12-21": 2,
+    "2026-12-18": 2,
+    "2026-12-17": 0,
+    "2026-12-16": 0
+   }
+  },
+  {
+   "line": "核电",
+   "today": 3,
+   "prev": 5,
+   "streak": 2,
+   "state": "收缩",
+   "series": {
+    "2026-12-29": 3,
+    "2026-12-28": 5,
+    "2026-12-25": 0,
+    "2026-12-24": 0,
+    "2026-12-23": 0,
+    "2026-12-22": 0,
+    "2026-12-21": 0,
+    "2026-12-18": 3,
+    "2026-12-17": 3,
+    "2026-12-16": 0
+   }
+  },
+  {
+   "line": "光通信",
+   "today": 2,
+   "prev": 5,
+   "streak": 2,
+   "state": "收缩",
+   "series": {
+    "2026-12-29": 2,
+    "2026-12-28": 5,
+    "2026-12-25": 0,
+    "2026-12-24": 0,
+    "2026-12-23": 0,
+    "2026-12-22": 0,
+    "2026-12-21": 0,
+    "2026-12-18": 0,
+    "2026-12-17": 0,
+    "2026-12-16": 2
+   }
+  },
+  {
+   "line": "稀土永磁",
+   "today": 2,
+   "prev": 0,
+   "streak": 1,
+   "state": "新上榜",
+   "series": {
+    "2026-12-29": 2,
+    "2026-12-28": 0,
+    "2026-12-25": 2,
+    "2026-12-24": 0,
+    "2026-12-23": 0,
+    "2026-12-22": 0,
+    "2026-12-21": 0,
+    "2026-12-18": 0,
+    "2026-12-17": 0,
+    "2026-12-16": 0
+   }
+  },
+  {
+   "line": "芯片",
+   "today": 2,
+   "prev": 0,
+   "streak": 1,
+   "state": "新上榜",
+   "series": {
+    "2026-12-29": 2,
+    "2026-12-28": 0,
+    "2026-12-25": 0,
+    "2026-12-24": 0,
+    "2026-12-23": 7,
+    "2026-12-22": 2,
+    "2026-12-21": 3,
+    "2026-12-18": 8,
+    "2026-12-17": 2,
+    "2026-12-16": 0
+   }
+  },
+  {
+   "line": "AI应用",
+   "today": 0,
+   "prev": 0,
+   "streak": 0,
+   "state": "缺席",
+   "series": {
+    "2026-12-29": 0,
+    "2026-12-28": 0,
+    "2026-12-25": 0,
+    "2026-12-24": 0,
+    "2026-12-23": 0,
+    "2026-12-22": 0,
+    "2026-12-21": 15,
+    "2026-12-18": 0,
+    "2026-12-17": 2,
+    "2026-12-16": 0
+   }
+  },
+  {
+   "line": "医药",
+   "today": 0,
+   "prev": 0,
+   "streak": 0,
+   "state": "缺席",
+   "series": {
+    "2026-12-29": 0,
+    "2026-12-28": 0,
+    "2026-12-25": 0,
+    "2026-12-24": 3,
+    "2026-12-23": 0,
+    "2026-12-22": 0,
+    "2026-12-21": 7,
+    "2026-12-18": 0,
+    "2026-12-17": 0,
+    "2026-12-16": 0
+   }
+  },
+  {
+   "line": "地产链",
+   "today": 0,
+   "prev": 0,
+   "streak": 0,
+   "state": "缺席",
+   "series": {
+    "2026-12-29": 0,
+    "2026-12-28": 0,
+    "2026-12-25": 0,
+    "2026-12-24": 0,
+    "2026-12-23": 0,
+    "2026-12-22": 2,
+    "2026-12-21": 2,
+    "2026-12-18": 0,
+    "2026-12-17": 2,
+    "2026-12-16": 2
+   }
+  },
+  {
+   "line": "海南",
+   "today": 0,
+   "prev": 0,
+   "streak": 0,
+   "state": "缺席",
+   "series": {
+    "2026-12-29": 0,
+    "2026-12-28": 0,
+    "2026-12-25": 0,
+    "2026-12-24": 0,
+    "2026-12-23": 0,
+    "2026-12-22": 2,
+    "2026-12-21": 0,
+    "2026-12-18": 9,
+    "2026-12-17": 0,
+    "2026-12-16": 0
+   }
+  },
+  {
+   "line": "物理AI",
+   "today": 0,
+   "prev": 0,
+   "streak": 0,
+   "state": "缺席",
+   "series": {
+    "2026-12-29": 0,
+    "2026-12-28": 0,
+    "2026-12-25": 0,
+    "2026-12-24": 0,
+    "2026-12-23": 0,
+    "2026-12-22": 0,
+    "2026-12-21": 0,
+    "2026-12-18": 0,
+    "2026-12-17": 2,
+    "2026-12-16": 3
+   }
+  },
+  {
+   "line": "算力",
+   "today": 0,
+   "prev": 0,
+   "streak": 0,
+   "state": "缺席",
+   "series": {
+    "2026-12-29": 0,
+    "2026-12-28": 0,
+    "2026-12-25": 0,
+    "2026-12-24": 0,
+    "2026-12-23": 0,
+    "2026-12-22": 0,
+    "2026-12-21": 3,
+    "2026-12-18": 0,
+    "2026-12-17": 3,
+    "2026-12-16": 0
+   }
+  },
+  {
+   "line": "锂电池",
+   "today": 0,
+   "prev": 3,
+   "streak": 0,
+   "state": "缺席",
+   "series": {
+    "2026-12-29": 0,
+    "2026-12-28": 3,
+    "2026-12-25": 3,
+    "2026-12-24": 0,
+    "2026-12-23": 0,
+    "2026-12-22": 2,
+    "2026-12-21": 0,
+    "2026-12-18": 0,
+    "2026-12-17": 0,
+    "2026-12-16": 3
+   }
+  }
+ ],
+ "board_in": [
+  {
+   "name": "电子信息",
+   "amount": "+134亿"
+  },
+  {
+   "name": "国防军工",
+   "amount": "+55.72亿"
+  },
+  {
+   "name": "军民融合",
+   "amount": "+50.26亿"
+  },
+  {
+   "name": "军工航天",
+   "amount": "+49.74亿"
+  },
+  {
+   "name": "电子支付",
+   "amount": "+44.75亿"
+  },
+  {
+   "name": "机械行业",
+   "amount": "+40.06亿"
+  },
+  {
+   "name": "华为鸿蒙",
+   "amount": "+32.2亿"
+  },
+  {
+   "name": "专精特新",
+   "amount": "+31.94亿"
+  }
+ ],
+ "board_out": [
+  {
+   "name": "固态电池",
+   "amount": "-17.23亿"
+  },
+  {
+   "name": "锂电池",
+   "amount": "-16.3亿"
+  },
+  {
+   "name": "交通运输",
+   "amount": "-14.81亿"
+  },
+  {
+   "name": "风电",
+   "amount": "-10.34亿"
+  },
+  {
+   "name": "锂矿",
+   "amount": "-9.95亿"
+  },
+  {
+   "name": "化工行业",
+   "amount": "-7.51亿"
+  },
+  {
+   "name": "稀缺资源",
+   "amount": "-6.68亿"
+  },
+  {
+   "name": "电解液",
+   "amount": "-6.2亿"
+  }
+ ],
+ "board_flow": {
+  "source": "lianban",
+  "fallback_level": 0,
+  "date": "2026-12-29",
+  "as_of": "2026-12-29 15:06",
+  "captured_at": "2026-12-29 18:40",
+  "status": "closed",
+  "rngn": [
+   3,
+   5,
+   10
+  ],
+  "industry": [
+   {
+    "id": "pt01801750",
+    "name": "计算机",
+    "pct": 2.45,
+    "net": 48.57,
+    "turnover": 1421.3,
+    "leader": "云涌科技",
+    "leader_code": "sh688060",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": -0.26,
+    "net_3d": 5.52,
+    "net_5d": -26.5,
+    "net_10d": -55.2
+   },
+   {
+    "id": "pt01801210",
+    "name": "社会服务",
+    "pct": 1.35,
+    "net": 3.71,
+    "turnover": 103.1,
+    "leader": "曲江文旅",
+    "leader_code": "sh600706",
+    "leader_pct": 10.09,
+    "limit_up": null,
+    "tail_delta": 0.08,
+    "net_3d": -2.2,
+    "net_5d": -11.94,
+    "net_10d": -22.82
+   },
+   {
+    "id": "pt01801770",
+    "name": "通信",
+    "pct": 1.87,
+    "net": 49.78,
+    "turnover": 865.5,
+    "leader": "菲菱科思",
+    "leader_code": "sz301191",
+    "leader_pct": 15.86,
+    "limit_up": null,
+    "tail_delta": -2.6,
+    "net_3d": 21.42,
+    "net_5d": -66.97,
+    "net_10d": -169.24
+   },
+   {
+    "id": "pt01801120",
+    "name": "食品饮料",
+    "pct": 0.48,
+    "net": 3.1,
+    "turnover": 208.5,
+    "leader": "一鸣食品",
+    "leader_code": "sh605179",
+    "leader_pct": 10.01,
+    "limit_up": null,
+    "tail_delta": 0.93,
+    "net_3d": -2.79,
+    "net_5d": -14.38,
+    "net_10d": -45.1
+   },
+   {
+    "id": "pt01801880",
+    "name": "汽车",
+    "pct": 1.17,
+    "net": 12.27,
+    "turnover": 557.5,
+    "leader": "星源卓镁",
+    "leader_code": "sz301398",
+    "leader_pct": 12.51,
+    "limit_up": null,
+    "tail_delta": 2.03,
+    "net_3d": -31.97,
+    "net_5d": -24.03,
+    "net_10d": -40.88
+   },
+   {
+    "id": "pt01801080",
+    "name": "电子",
+    "pct": 0.92,
+    "net": 28.15,
+    "turnover": 2253.2,
+    "leader": "可川科技",
+    "leader_code": "sh603052",
+    "leader_pct": 9.99,
+    "limit_up": null,
+    "tail_delta": -0.81,
+    "net_3d": -165.01,
+    "net_5d": -302.44,
+    "net_10d": -599.33
+   },
+   {
+    "id": "pt01801780",
+    "name": "银行",
+    "pct": 0.93,
+    "net": -0.3,
+    "turnover": 355.1,
+    "leader": "渝农商行",
+    "leader_code": "sh601077",
+    "leader_pct": 2.78,
+    "limit_up": null,
+    "tail_delta": -1.08,
+    "net_3d": -12.93,
+    "net_5d": -32.88,
+    "net_10d": -50.91
+   },
+   {
+    "id": "pt01801110",
+    "name": "家用电器",
+    "pct": 0.44,
+    "net": 2.66,
+    "turnover": 207.2,
+    "leader": "彩虹集团",
+    "leader_code": "sz003023",
+    "leader_pct": 10.03,
+    "limit_up": null,
+    "tail_delta": 1.46,
+    "net_3d": -9.17,
+    "net_5d": -27.33,
+    "net_10d": -36.73
+   },
+   {
+    "id": "pt01801890",
+    "name": "机械设备",
+    "pct": 1.16,
+    "net": 15.1,
+    "turnover": 1069.0,
+    "leader": "爱司凯",
+    "leader_code": "sz300521",
+    "leader_pct": 20.02,
+    "limit_up": null,
+    "tail_delta": 6.54,
+    "net_3d": -42.33,
+    "net_5d": -49.63,
+    "net_10d": -95.2
+   },
+   {
+    "id": "pt01801150",
+    "name": "医药生物",
+    "pct": 0.25,
+    "net": -8.52,
+    "turnover": 582.7,
+    "leader": "古汉医药",
+    "leader_code": "sz000590",
+    "leader_pct": 10.04,
+    "limit_up": null,
+    "tail_delta": 0.67,
+    "net_3d": -58.37,
+    "net_5d": -64.23,
+    "net_10d": -94.73
+   },
+   {
+    "id": "pt01801740",
+    "name": "国防军工",
+    "pct": 0.88,
+    "net": 2.28,
+    "turnover": 253.9,
+    "leader": "邦彦技术",
+    "leader_code": "sh688132",
+    "leader_pct": 15.1,
+    "limit_up": null,
+    "tail_delta": -0.72,
+    "net_3d": -6.22,
+    "net_5d": -27.37,
+    "net_10d": -44.04
+   },
+   {
+    "id": "pt01801010",
+    "name": "农林牧渔",
+    "pct": 0.36,
+    "net": -0.85,
+    "turnover": 155.1,
+    "leader": "东方海洋",
+    "leader_code": "sz002086",
+    "leader_pct": 6.93,
+    "limit_up": null,
+    "tail_delta": -0.61,
+    "net_3d": -20.73,
+    "net_5d": -21.86,
+    "net_10d": -42.08
+   },
+   {
+    "id": "pt01801970",
+    "name": "环保",
+    "pct": 0.49,
+    "net": -0.95,
+    "turnover": 107.5,
+    "leader": "清研环境",
+    "leader_code": "sz301288",
+    "leader_pct": 20.02,
+    "limit_up": null,
+    "tail_delta": -0.15,
+    "net_3d": -0.48,
+    "net_5d": -3.24,
+    "net_10d": -12.75
+   },
+   {
+    "id": "pt01801130",
+    "name": "纺织服饰",
+    "pct": 0.51,
+    "net": -1.07,
+    "turnover": 74.9,
+    "leader": "欣贺股份",
+    "leader_code": "sz003016",
+    "leader_pct": 10.02,
+    "limit_up": null,
+    "tail_delta": 0.35,
+    "net_3d": -3.0,
+    "net_5d": -3.64,
+    "net_10d": -9.24
+   },
+   {
+    "id": "pt01801140",
+    "name": "轻工制造",
+    "pct": 0.26,
+    "net": -1.0,
+    "turnover": 123.5,
+    "leader": "王子新材",
+    "leader_code": "sz002735",
+    "leader_pct": 10.02,
+    "limit_up": null,
+    "tail_delta": -0.16,
+    "net_3d": -9.48,
+    "net_5d": -11.03,
+    "net_10d": -8.84
+   },
+   {
+    "id": "pt01801790",
+    "name": "非银金融",
+    "pct": 0.19,
+    "net": -5.63,
+    "turnover": 212.0,
+    "leader": "拉卡拉",
+    "leader_code": "sz300773",
+    "leader_pct": 2.44,
+    "limit_up": null,
+    "tail_delta": -0.56,
+    "net_3d": -8.99,
+    "net_5d": -25.1,
+    "net_10d": -69.16
+   },
+   {
+    "id": "pt01801760",
+    "name": "传媒",
+    "pct": 0.37,
+    "net": -3.08,
+    "turnover": 215.2,
+    "leader": "ST欢瑞",
+    "leader_code": "sz000892",
+    "leader_pct": 10.13,
+    "limit_up": null,
+    "tail_delta": -0.34,
+    "net_3d": -47.47,
+    "net_5d": -52.07,
+    "net_10d": -85.95
+   },
+   {
+    "id": "pt01801050",
+    "name": "有色金属",
+    "pct": 0.02,
+    "net": -10.82,
+    "turnover": 509.9,
+    "leader": "英洛华",
+    "leader_code": "sz000795",
+    "leader_pct": 9.97,
+    "limit_up": null,
+    "tail_delta": 1.46,
+    "net_3d": -32.76,
+    "net_5d": -55.04,
+    "net_10d": -70.59
+   },
+   {
+    "id": "pt01801030",
+    "name": "基础化工",
+    "pct": -0.14,
+    "net": -9.54,
+    "turnover": 454.5,
+    "leader": "达威股份",
+    "leader_code": "sz300535",
+    "leader_pct": 16.42,
+    "limit_up": null,
+    "tail_delta": -0.52,
+    "net_3d": -33.9,
+    "net_5d": -47.8,
+    "net_10d": -80.3
+   },
+   {
+    "id": "pt01801720",
+    "name": "建筑装饰",
+    "pct": -0.31,
+    "net": -0.19,
+    "turnover": 126.1,
+    "leader": "ST龙元",
+    "leader_code": "sh600491",
+    "leader_pct": 10.53,
+    "limit_up": null,
+    "tail_delta": -0.04,
+    "net_3d": -5.08,
+    "net_5d": -14.23,
+    "net_10d": -23.11
+   },
+   {
+    "id": "pt01801200",
+    "name": "商贸零售",
+    "pct": -0.36,
+    "net": -1.12,
+    "turnover": 88.0,
+    "leader": "国光连锁",
+    "leader_code": "sh605188",
+    "leader_pct": 9.98,
+    "limit_up": null,
+    "tail_delta": 0.12,
+    "net_3d": -8.56,
+    "net_5d": -16.5,
+    "net_10d": -27.29
+   },
+   {
+    "id": "pt01801960",
+    "name": "石油石化",
+    "pct": -0.33,
+    "net": 0.31,
+    "turnover": 75.4,
+    "leader": "统一股份",
+    "leader_code": "sh600506",
+    "leader_pct": 6.25,
+    "limit_up": null,
+    "tail_delta": 0.03,
+    "net_3d": -2.24,
+    "net_5d": -0.99,
+    "net_10d": -5.83
+   },
+   {
+    "id": "pt01801180",
+    "name": "房地产",
+    "pct": -1.02,
+    "net": -4.52,
+    "turnover": 121.0,
+    "leader": "天地源",
+    "leader_code": "sh600665",
+    "leader_pct": 9.84,
+    "limit_up": null,
+    "tail_delta": -0.52,
+    "net_3d": -16.06,
+    "net_5d": -23.95,
+    "net_10d": -30.71
+   },
+   {
+    "id": "pt01801170",
+    "name": "交通运输",
+    "pct": -0.83,
+    "net": -5.56,
+    "turnover": 189.3,
+    "leader": "凤凰航运",
+    "leader_code": "sz000520",
+    "leader_pct": 3.96,
+    "limit_up": null,
+    "tail_delta": -0.33,
+    "net_3d": -5.37,
+    "net_5d": -11.11,
+    "net_10d": -15.57
+   },
+   {
+    "id": "pt01801160",
+    "name": "公用事业",
+    "pct": -0.77,
+    "net": -8.04,
+    "turnover": 202.5,
+    "leader": "新疆火炬",
+    "leader_code": "sh603080",
+    "leader_pct": 8.28,
+    "limit_up": null,
+    "tail_delta": 0.01,
+    "net_3d": -17.2,
+    "net_5d": -37.76,
+    "net_10d": -58.17
+   },
+   {
+    "id": "pt01801230",
+    "name": "综合",
+    "pct": -0.62,
+    "net": -0.18,
+    "turnover": 12.2,
+    "leader": "群兴玩具",
+    "leader_code": "sz002575",
+    "leader_pct": 3.67,
+    "limit_up": null,
+    "tail_delta": -0.02,
+    "net_3d": -1.37,
+    "net_5d": -1.81,
+    "net_10d": -1.86
+   },
+   {
+    "id": "pt01801040",
+    "name": "钢铁",
+    "pct": -1.08,
+    "net": -1.24,
+    "turnover": 43.1,
+    "leader": "重庆钢铁",
+    "leader_code": "sh601005",
+    "leader_pct": 3.0,
+    "limit_up": null,
+    "tail_delta": -0.23,
+    "net_3d": -4.89,
+    "net_5d": -9.84,
+    "net_10d": -14.12
+   },
+   {
+    "id": "pt01801950",
+    "name": "煤炭",
+    "pct": -1.0,
+    "net": -3.86,
+    "turnover": 65.8,
+    "leader": "大有能源",
+    "leader_code": "sh600403",
+    "leader_pct": 1.05,
+    "limit_up": null,
+    "tail_delta": -0.14,
+    "net_3d": -12.0,
+    "net_5d": -24.2,
+    "net_10d": -33.11
+   },
+   {
+    "id": "pt01801710",
+    "name": "建筑材料",
+    "pct": -0.87,
+    "net": 0.43,
+    "turnover": 96.6,
+    "leader": "罗普斯金",
+    "leader_code": "sz002333",
+    "leader_pct": 3.5,
+    "limit_up": null,
+    "tail_delta": 0.02,
+    "net_3d": 1.47,
+    "net_5d": -6.42,
+    "net_10d": -21.77
+   },
+   {
+    "id": "pt01801980",
+    "name": "美容护理",
+    "pct": -1.37,
+    "net": 3.4,
+    "turnover": 28.6,
+    "leader": "青岛金王",
+    "leader_code": "sz002094",
+    "leader_pct": 1.96,
+    "limit_up": null,
+    "tail_delta": 0.26,
+    "net_3d": 7.02,
+    "net_5d": 10.17,
+    "net_10d": 18.47
+   },
+   {
+    "id": "pt01801730",
+    "name": "电力设备",
+    "pct": -1.25,
+    "net": -24.54,
+    "turnover": 833.4,
+    "leader": "ST沐邦",
+    "leader_code": "sh603398",
+    "leader_pct": 10.03,
+    "limit_up": null,
+    "tail_delta": -1.64,
+    "net_3d": -32.4,
+    "net_5d": -72.3,
+    "net_10d": -113.56
+   }
+  ],
+  "concept": [
+   {
+    "id": "pt02031283",
+    "name": "昨日涨停",
+    "pct": 3.03,
+    "net": -6.63,
+    "turnover": 409.1,
+    "leader": "*ST航图",
+    "leader_code": "sh688066",
+    "leader_pct": 19.4,
+    "limit_up": null,
+    "tail_delta": -0.72,
+    "net_3d": -13.12,
+    "net_5d": -63.26,
+    "net_10d": -150.89
+   },
+   {
+    "id": "pt02GN2170",
+    "name": "昨日首板",
+    "pct": 3.4,
+    "net": 0.24,
+    "turnover": 189.4,
+    "leader": "*ST航图",
+    "leader_code": "sh688066",
+    "leader_pct": 19.4,
+    "limit_up": null,
+    "tail_delta": -0.2,
+    "net_3d": 1.61,
+    "net_5d": -0.14,
+    "net_10d": -33.49
+   },
+   {
+    "id": "pt02031398",
+    "name": "昨日连板",
+    "pct": 1.95,
+    "net": -3.78,
+    "turnover": 97.3,
+    "leader": "天融信",
+    "leader_code": "sz002212",
+    "leader_pct": 9.98,
+    "limit_up": null,
+    "tail_delta": -0.66,
+    "net_3d": -13.65,
+    "net_5d": -26.66,
+    "net_10d": -42.98
+   },
+   {
+    "id": "pt02003710",
+    "name": "量子通信",
+    "pct": 3.88,
+    "net": 35.56,
+    "turnover": 811.4,
+    "leader": "奇安信-U",
+    "leader_code": "sh688561",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": 0.51,
+    "net_3d": null,
+    "net_5d": 57.4,
+    "net_10d": 116.16
+   },
+   {
+    "id": "pt02003655",
+    "name": "网络安全",
+    "pct": 4.82,
+    "net": 65.4,
+    "turnover": 1280.8,
+    "leader": "云涌科技",
+    "leader_code": "sh688060",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": 0.1,
+    "net_3d": null,
+    "net_5d": 75.6,
+    "net_10d": 146.31
+   },
+   {
+    "id": "pt02003696",
+    "name": "国产软件",
+    "pct": 3.45,
+    "net": 25.33,
+    "turnover": 1112.6,
+    "leader": "云涌科技",
+    "leader_code": "sh688060",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": -0.62,
+    "net_3d": null,
+    "net_5d": 39.97,
+    "net_10d": 105.37
+   },
+   {
+    "id": "pt02003579",
+    "name": "云计算",
+    "pct": 3.1,
+    "net": 30.31,
+    "turnover": 1241.0,
+    "leader": "永信至诚",
+    "leader_code": "sh688244",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": -0.64,
+    "net_3d": null,
+    "net_5d": 37.56,
+    "net_10d": 108.79
+   },
+   {
+    "id": "pt02GN2211",
+    "name": "共封装光模块(CPO）",
+    "pct": 1.71,
+    "net": 79.03,
+    "turnover": 1596.4,
+    "leader": "锐捷网络",
+    "leader_code": "sz301165",
+    "leader_pct": 12.34,
+    "limit_up": null,
+    "tail_delta": 0.17,
+    "net_3d": 85.95,
+    "net_5d": 74.0,
+    "net_10d": 210.62
+   },
+   {
+    "id": "pt02GN2458",
+    "name": "后量子密码",
+    "pct": 7.55,
+    "net": 4.96,
+    "turnover": 108.5,
+    "leader": "吉大正元",
+    "leader_code": "sz003029",
+    "leader_pct": 10.0,
+    "limit_up": null,
+    "tail_delta": -0.26,
+    "net_3d": 10.2,
+    "net_5d": 11.66,
+    "net_10d": 17.44
+   },
+   {
+    "id": "pt02003891",
+    "name": "芯片概念",
+    "pct": 1.27,
+    "net": 102.4,
+    "turnover": 3973.0,
+    "leader": "云涌科技",
+    "leader_code": "sh688060",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": -2.63,
+    "net_3d": null,
+    "net_5d": 113.44,
+    "net_10d": 212.51
+   },
+   {
+    "id": "pt02003554",
+    "name": "物联网",
+    "pct": 2.06,
+    "net": 46.83,
+    "turnover": 1795.1,
+    "leader": "云涌科技",
+    "leader_code": "sh688060",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": 1.45,
+    "net_3d": null,
+    "net_5d": 62.24,
+    "net_10d": 151.24
+   },
+   {
+    "id": "pt02GN2325",
+    "name": "电子签名",
+    "pct": 4.78,
+    "net": 4.42,
+    "turnover": 43.1,
+    "leader": "吉大正元",
+    "leader_code": "sz003029",
+    "leader_pct": 10.0,
+    "limit_up": null,
+    "tail_delta": -0.04,
+    "net_3d": 7.32,
+    "net_5d": 8.86,
+    "net_10d": 13.05
+   },
+   {
+    "id": "pt02003634",
+    "name": "大数据",
+    "pct": 2.57,
+    "net": 35.22,
+    "turnover": 1362.3,
+    "leader": "奇安信-U",
+    "leader_code": "sh688561",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": 0.12,
+    "net_3d": null,
+    "net_5d": 41.31,
+    "net_10d": 128.89
+   },
+   {
+    "id": "pt02003723",
+    "name": "高送转",
+    "pct": 1.14,
+    "net": -3.05,
+    "turnover": 467.5,
+    "leader": "迪普科技",
+    "leader_code": "sz300768",
+    "leader_pct": 7.89,
+    "limit_up": null,
+    "tail_delta": -0.32,
+    "net_3d": null,
+    "net_5d": -6.82,
+    "net_10d": 11.34
+   },
+   {
+    "id": "pt02GN2145",
+    "name": "F5G",
+    "pct": 2.83,
+    "net": 31.26,
+    "turnover": 361.3,
+    "leader": "菲菱科思",
+    "leader_code": "sz301191",
+    "leader_pct": 15.86,
+    "limit_up": null,
+    "tail_delta": -0.02,
+    "net_3d": 40.58,
+    "net_5d": 40.58,
+    "net_10d": 71.66
+   },
+   {
+    "id": "pt02003920",
+    "name": "车联网(车路协同)",
+    "pct": 2.36,
+    "net": 48.89,
+    "turnover": 1132.7,
+    "leader": "云涌科技",
+    "leader_code": "sh688060",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": 0.18,
+    "net_3d": null,
+    "net_5d": 61.48,
+    "net_10d": 130.29
+   },
+   {
+    "id": "pt02003667",
+    "name": "安防概念",
+    "pct": 2.5,
+    "net": 20.11,
+    "turnover": 537.6,
+    "leader": "菲菱科思",
+    "leader_code": "sz301191",
+    "leader_pct": 15.86,
+    "limit_up": null,
+    "tail_delta": 1.02,
+    "net_3d": null,
+    "net_5d": 20.76,
+    "net_10d": 42.23
+   },
+   {
+    "id": "pt02GN2310",
+    "name": "财税改革",
+    "pct": 5.79,
+    "net": 4.69,
+    "turnover": 205.8,
+    "leader": "普联软件",
+    "leader_code": "sz300996",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": -0.02,
+    "net_3d": 14.82,
+    "net_5d": 14.82,
+    "net_10d": 30.78
+   },
+   {
+    "id": "pt02003830",
+    "name": "区块链",
+    "pct": 2.46,
+    "net": 31.42,
+    "turnover": 1244.8,
+    "leader": "普联软件",
+    "leader_code": "sz300996",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": -0.5,
+    "net_3d": null,
+    "net_5d": 46.62,
+    "net_10d": 130.92
+   },
+   {
+    "id": "pt02003628",
+    "name": "智慧城市",
+    "pct": 2.29,
+    "net": 50.5,
+    "turnover": 1181.4,
+    "leader": "盛邦安全",
+    "leader_code": "sh688651",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": 0.63,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 123.42
+   },
+   {
+    "id": "pt02GN2335",
+    "name": "超级计算机",
+    "pct": 3.58,
+    "net": 12.9,
+    "turnover": 121.7,
+    "leader": "紫光股份",
+    "leader_code": "sz000938",
+    "leader_pct": 7.16,
+    "limit_up": null,
+    "tail_delta": 0.23,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 19.92
+   },
+   {
+    "id": "pt02003960",
+    "name": "无线充电",
+    "pct": 1.37,
+    "net": 7.18,
+    "turnover": 239.2,
+    "leader": "王子新材",
+    "leader_code": "sz002735",
+    "leader_pct": 10.02,
+    "limit_up": null,
+    "tail_delta": 1.5,
+    "net_3d": null,
+    "net_5d": 18.42,
+    "net_10d": 37.33
+   },
+   {
+    "id": "pt02003640",
+    "name": "机器人概念",
+    "pct": 1.25,
+    "net": 69.06,
+    "turnover": 3387.4,
+    "leader": "华曙高科",
+    "leader_code": "sh688433",
+    "leader_pct": 12.26,
+    "limit_up": null,
+    "tail_delta": 14.17,
+    "net_3d": null,
+    "net_5d": 136.84,
+    "net_10d": 337.47
+   },
+   {
+    "id": "pt02GN2218",
+    "name": "MLOps概念",
+    "pct": 4.82,
+    "net": 0.08,
+    "turnover": 87.7,
+    "leader": "绿盟科技",
+    "leader_code": "sz300369",
+    "leader_pct": 13.97,
+    "limit_up": null,
+    "tail_delta": 0.44,
+    "net_3d": null,
+    "net_5d": 5.84,
+    "net_10d": 16.46
+   },
+   {
+    "id": "pt02GN2221",
+    "name": "交换机",
+    "pct": 4.28,
+    "net": 29.25,
+    "turnover": 371.3,
+    "leader": "菲菱科思",
+    "leader_code": "sz301191",
+    "leader_pct": 15.86,
+    "limit_up": null,
+    "tail_delta": 0.7,
+    "net_3d": 31.33,
+    "net_5d": 31.33,
+    "net_10d": 44.23
+   },
+   {
+    "id": "pt02003714",
+    "name": "5G概念",
+    "pct": 1.78,
+    "net": 98.32,
+    "turnover": 2194.5,
+    "leader": "菲菱科思",
+    "leader_code": "sz301191",
+    "leader_pct": 15.86,
+    "limit_up": null,
+    "tail_delta": 1.18,
+    "net_3d": null,
+    "net_5d": 107.3,
+    "net_10d": 307.5
+   },
+   {
+    "id": "pt02GN2303",
+    "name": "量子计算",
+    "pct": 3.76,
+    "net": 4.2,
+    "turnover": 104.1,
+    "leader": "吉大正元",
+    "leader_code": "sz003029",
+    "leader_pct": 10.0,
+    "limit_up": null,
+    "tail_delta": -0.09,
+    "net_3d": 8.8,
+    "net_5d": 13.66,
+    "net_10d": 26.2
+   },
+   {
+    "id": "pt02003800",
+    "name": "人工智能",
+    "pct": 1.76,
+    "net": 46.75,
+    "turnover": 3002.1,
+    "leader": "永信至诚",
+    "leader_code": "sh688244",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": -0.62,
+    "net_3d": null,
+    "net_5d": 88.05,
+    "net_10d": 233.86
+   },
+   {
+    "id": "pt02003802",
+    "name": "无人驾驶",
+    "pct": 1.3,
+    "net": 28.85,
+    "turnover": 1264.7,
+    "leader": "开勒股份",
+    "leader_code": "sz301070",
+    "leader_pct": 13.35,
+    "limit_up": null,
+    "tail_delta": -0.04,
+    "net_3d": null,
+    "net_5d": 43.22,
+    "net_10d": 140.82
+   },
+   {
+    "id": "pt02003629",
+    "name": "北斗导航",
+    "pct": 2.36,
+    "net": 12.31,
+    "turnover": 228.1,
+    "leader": "*ST航图",
+    "leader_code": "sh688066",
+    "leader_pct": 19.4,
+    "limit_up": null,
+    "tail_delta": -0.08,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 42.36
+   },
+   {
+    "id": "pt02061278",
+    "name": "无人银行",
+    "pct": 4.66,
+    "net": 6.9,
+    "turnover": 53.9,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": -0.03,
+    "net_3d": null,
+    "net_5d": 14.27,
+    "net_10d": 19.88
+   },
+   {
+    "id": "pt02GN2069",
+    "name": "6G",
+    "pct": 2.43,
+    "net": 26.96,
+    "turnover": 494.9,
+    "leader": "菲菱科思",
+    "leader_code": "sz301191",
+    "leader_pct": 15.86,
+    "limit_up": null,
+    "tail_delta": 0.24,
+    "net_3d": null,
+    "net_5d": 30.89,
+    "net_10d": 54.76
+   },
+   {
+    "id": "pt02021306",
+    "name": "华为海思概念",
+    "pct": 1.72,
+    "net": 4.79,
+    "turnover": 234.2,
+    "leader": "东方中科",
+    "leader_code": "sz002819",
+    "leader_pct": 10.0,
+    "limit_up": null,
+    "tail_delta": -0.86,
+    "net_3d": null,
+    "net_5d": -1.52,
+    "net_10d": -1.66
+   },
+   {
+    "id": "pt02003637",
+    "name": "互联网金融",
+    "pct": 2.18,
+    "net": 15.65,
+    "turnover": 775.7,
+    "leader": "普联软件",
+    "leader_code": "sz300996",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": -0.34,
+    "net_3d": null,
+    "net_5d": 21.66,
+    "net_10d": 68.9
+   },
+   {
+    "id": "pt02GN2032",
+    "name": "华为昇腾",
+    "pct": 3.81,
+    "net": 9.37,
+    "turnover": 516.3,
+    "leader": "奇安信-U",
+    "leader_code": "sh688561",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": -0.37,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 39.33
+   },
+   {
+    "id": "pt02003614",
+    "name": "食品安全",
+    "pct": 1.49,
+    "net": 1.49,
+    "turnover": 129.0,
+    "leader": "航天信息",
+    "leader_code": "sh600271",
+    "leader_pct": 10.06,
+    "limit_up": null,
+    "tail_delta": 0.01,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": -1.15
+   },
+   {
+    "id": "pt02003490",
+    "name": "军工",
+    "pct": 1.6,
+    "net": 28.88,
+    "turnover": 1459.1,
+    "leader": "永信至诚",
+    "leader_code": "sh688244",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": 2.47,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 84.89
+   },
+   {
+    "id": "pt02GN2236",
+    "name": "光芯片",
+    "pct": 1.83,
+    "net": 36.84,
+    "turnover": 481.3,
+    "leader": "炬光科技",
+    "leader_code": "sh688167",
+    "leader_pct": 6.13,
+    "limit_up": null,
+    "tail_delta": -2.25,
+    "net_3d": 46.11,
+    "net_5d": 42.23,
+    "net_10d": 120.18
+   },
+   {
+    "id": "pt02GN2058",
+    "name": "电子身份证",
+    "pct": 5.02,
+    "net": 14.53,
+    "turnover": 251.7,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": -0.09,
+    "net_3d": 24.67,
+    "net_5d": 38.74,
+    "net_10d": 59.33
+   },
+   {
+    "id": "pt02101307",
+    "name": "国产操作系统",
+    "pct": 4.11,
+    "net": 39.63,
+    "turnover": 591.4,
+    "leader": "奇安信-U",
+    "leader_code": "sh688561",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": 0.07,
+    "net_3d": 33.52,
+    "net_5d": 33.52,
+    "net_10d": 72.86
+   },
+   {
+    "id": "pt02003689",
+    "name": "阿里概念",
+    "pct": 1.62,
+    "net": 25.72,
+    "turnover": 1497.4,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": -0.33,
+    "net_3d": null,
+    "net_5d": 36.83,
+    "net_10d": 101.31
+   },
+   {
+    "id": "pt02003581",
+    "name": "智能电网",
+    "pct": 1.35,
+    "net": 9.33,
+    "turnover": 633.9,
+    "leader": "云涌科技",
+    "leader_code": "sh688060",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": 1.3,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 38.08
+   },
+   {
+    "id": "pt02GN2190",
+    "name": "光通信",
+    "pct": 1.86,
+    "net": 51.01,
+    "turnover": 876.9,
+    "leader": "通鼎互联",
+    "leader_code": "sz002491",
+    "leader_pct": 9.99,
+    "limit_up": null,
+    "tail_delta": -1.24,
+    "net_3d": 81.94,
+    "net_5d": 81.94,
+    "net_10d": 176.72
+   },
+   {
+    "id": "pt02GN2054",
+    "name": "CIPS概念",
+    "pct": 2.99,
+    "net": 2.36,
+    "turnover": 405.9,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": 0.02,
+    "net_3d": null,
+    "net_5d": -6.25,
+    "net_10d": 5.28
+   },
+   {
+    "id": "pt02GN2302",
+    "name": "军工信息化",
+    "pct": 3.6,
+    "net": 28.74,
+    "turnover": 382.5,
+    "leader": "永信至诚",
+    "leader_code": "sh688244",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": 0.69,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 62.66
+   },
+   {
+    "id": "pt02003491",
+    "name": "高校",
+    "pct": 2.36,
+    "net": 11.74,
+    "turnover": 145.7,
+    "leader": "古汉医药",
+    "leader_code": "sz000590",
+    "leader_pct": 10.04,
+    "limit_up": null,
+    "tail_delta": 0.42,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": null
+   },
+   {
+    "id": "pt02GN2043",
+    "name": "信创",
+    "pct": 3.86,
+    "net": 52.71,
+    "turnover": 1501.4,
+    "leader": "云涌科技",
+    "leader_code": "sh688060",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": -1.15,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 135.37
+   },
+   {
+    "id": "pt02GN2070",
+    "name": "华为鲲鹏",
+    "pct": 4.05,
+    "net": 32.54,
+    "turnover": 925.3,
+    "leader": "永信至诚",
+    "leader_code": "sh688244",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": -0.53,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 99.34
+   },
+   {
+    "id": "pt02GN2153",
+    "name": "华为欧拉",
+    "pct": 4.37,
+    "net": 10.27,
+    "turnover": 236.2,
+    "leader": "奇安信-U",
+    "leader_code": "sh688561",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": 0.38,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 31.54
+   },
+   {
+    "id": "pt02GN2019",
+    "name": "数据安全",
+    "pct": 4.32,
+    "net": 53.03,
+    "turnover": 1195.7,
+    "leader": "永信至诚",
+    "leader_code": "sh688244",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": -0.3,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 139.5
+   },
+   {
+    "id": "pt02GN2212",
+    "name": "数字水印",
+    "pct": 4.71,
+    "net": 17.22,
+    "turnover": 222.6,
+    "leader": "绿盟科技",
+    "leader_code": "sz300369",
+    "leader_pct": 13.97,
+    "limit_up": null,
+    "tail_delta": 0.32,
+    "net_3d": 20.87,
+    "net_5d": 20.87,
+    "net_10d": 43.59
+   },
+   {
+    "id": "pt02GN2183",
+    "name": "虹膜识别",
+    "pct": 3.2,
+    "net": 3.61,
+    "turnover": 54.0,
+    "leader": "飞天诚信",
+    "leader_code": "sz300386",
+    "leader_pct": 14.78,
+    "limit_up": null,
+    "tail_delta": 0.36,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 13.22
+   },
+   {
+    "id": "pt02003644",
+    "name": "特斯拉",
+    "pct": 0.96,
+    "net": 14.63,
+    "turnover": 958.5,
+    "leader": "星源卓镁",
+    "leader_code": "sz301398",
+    "leader_pct": 12.51,
+    "limit_up": null,
+    "tail_delta": 2.06,
+    "net_3d": null,
+    "net_5d": 37.84,
+    "net_10d": 117.89
+   },
+   {
+    "id": "pt02GN2186",
+    "name": "生物识别",
+    "pct": 3.11,
+    "net": 3.98,
+    "turnover": 144.4,
+    "leader": "飞天诚信",
+    "leader_code": "sz300386",
+    "leader_pct": 14.78,
+    "limit_up": null,
+    "tail_delta": 0.0,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 3.81
+   },
+   {
+    "id": "pt02061321",
+    "name": "数字货币",
+    "pct": 3.49,
+    "net": 29.45,
+    "turnover": 773.1,
+    "leader": "永信至诚",
+    "leader_code": "sh688244",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": 0.4,
+    "net_3d": null,
+    "net_5d": 50.11,
+    "net_10d": 109.93
+   },
+   {
+    "id": "pt02280005",
+    "name": "西安自贸区",
+    "pct": 4.8,
+    "net": 3.59,
+    "turnover": 15.5,
+    "leader": "曲江文旅",
+    "leader_code": "sh600706",
+    "leader_pct": 10.09,
+    "limit_up": null,
+    "tail_delta": 0.03,
+    "net_3d": 3.64,
+    "net_5d": 3.64,
+    "net_10d": 8.04
+   },
+   {
+    "id": "pt02GN2266",
+    "name": "华为算力",
+    "pct": 3.89,
+    "net": 5.94,
+    "turnover": 547.4,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": 0.18,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 39.77
+   },
+   {
+    "id": "pt02GN2098",
+    "name": "卫星互联网",
+    "pct": 2.38,
+    "net": 11.99,
+    "turnover": 489.2,
+    "leader": "盛邦安全",
+    "leader_code": "sh688651",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": -0.57,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 47.76
+   },
+   {
+    "id": "pt02041322",
+    "name": "VPN",
+    "pct": 4.48,
+    "net": 8.8,
+    "turnover": 234.0,
+    "leader": "启明星辰",
+    "leader_code": "sz002439",
+    "leader_pct": 10.0,
+    "limit_up": null,
+    "tail_delta": 0.16,
+    "net_3d": 15.73,
+    "net_5d": 15.73,
+    "net_10d": 30.06
+   },
+   {
+    "id": "pt02003685",
+    "name": "举牌概念",
+    "pct": 1.09,
+    "net": 3.95,
+    "turnover": 137.0,
+    "leader": "彩虹集团",
+    "leader_code": "sz003023",
+    "leader_pct": 10.03,
+    "limit_up": null,
+    "tail_delta": -0.42,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 2.75
+   },
+   {
+    "id": "pt02GN2327",
+    "name": "航天系",
+    "pct": 2.57,
+    "net": 2.33,
+    "turnover": 46.4,
+    "leader": "航天信息",
+    "leader_code": "sh600271",
+    "leader_pct": 10.06,
+    "limit_up": null,
+    "tail_delta": -0.18,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 5.92
+   },
+   {
+    "id": "pt02GN2347",
+    "name": "AI编程",
+    "pct": 4.96,
+    "net": 0.39,
+    "turnover": 31.2,
+    "leader": "初灵信息",
+    "leader_code": "sz300250",
+    "leader_pct": 11.58,
+    "limit_up": null,
+    "tail_delta": -0.14,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 7.28
+   },
+   {
+    "id": "pt02GN2035",
+    "name": "智慧政务",
+    "pct": 3.45,
+    "net": 39.79,
+    "turnover": 981.4,
+    "leader": "普联软件",
+    "leader_code": "sz300996",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": -0.22,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 96.72
+   },
+   {
+    "id": "pt02003666",
+    "name": "苹果概念",
+    "pct": 0.92,
+    "net": 9.98,
+    "turnover": 679.9,
+    "leader": "英洛华",
+    "leader_code": "sz000795",
+    "leader_pct": 9.97,
+    "limit_up": null,
+    "tail_delta": 3.54,
+    "net_3d": null,
+    "net_5d": 20.51,
+    "net_10d": 111.77
+   },
+   {
+    "id": "pt02003700",
+    "name": "充电桩",
+    "pct": 0.87,
+    "net": 2.93,
+    "turnover": 752.4,
+    "leader": "云涌科技",
+    "leader_code": "sh688060",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": 1.61,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 27.3
+   },
+   {
+    "id": "pt02060015",
+    "name": "移动支付",
+    "pct": 3.21,
+    "net": 24.97,
+    "turnover": 496.2,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": -0.61,
+    "net_3d": null,
+    "net_5d": 31.33,
+    "net_10d": 36.58
+   },
+   {
+    "id": "pt02GN2082",
+    "name": "金融科技",
+    "pct": 3.3,
+    "net": 10.36,
+    "turnover": 683.9,
+    "leader": "普联软件",
+    "leader_code": "sz300996",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": -0.92,
+    "net_3d": 4.94,
+    "net_5d": 4.94,
+    "net_10d": 44.83
+   },
+   {
+    "id": "pt02GN2229",
+    "name": "掌纹识别",
+    "pct": 3.37,
+    "net": 1.17,
+    "turnover": 23.2,
+    "leader": "雄帝科技",
+    "leader_code": "sz300546",
+    "leader_pct": 7.92,
+    "limit_up": null,
+    "tail_delta": 0.06,
+    "net_3d": null,
+    "net_5d": 1.56,
+    "net_10d": 2.26
+   },
+   {
+    "id": "pt02GN2041",
+    "name": "EDR概念",
+    "pct": 2.77,
+    "net": 7.5,
+    "turnover": 187.1,
+    "leader": "天融信",
+    "leader_code": "sz002212",
+    "leader_pct": 9.98,
+    "limit_up": null,
+    "tail_delta": -0.17,
+    "net_3d": 8.33,
+    "net_5d": 16.09,
+    "net_10d": 34.09
+   },
+   {
+    "id": "pt02003598",
+    "name": "IPV6",
+    "pct": 3.93,
+    "net": 15.52,
+    "turnover": 299.1,
+    "leader": "星网锐捷",
+    "leader_code": "sz002396",
+    "leader_pct": 10.0,
+    "limit_up": null,
+    "tail_delta": -0.9,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 18.9
+   },
+   {
+    "id": "pt02003671",
+    "name": "彩票概念",
+    "pct": 1.49,
+    "net": 4.42,
+    "turnover": 58.7,
+    "leader": "证通电子",
+    "leader_code": "sz002197",
+    "leader_pct": 10.0,
+    "limit_up": null,
+    "tail_delta": -0.07,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 11.96
+   },
+   {
+    "id": "pt02003881",
+    "name": "3D玻璃",
+    "pct": 0.85,
+    "net": 4.97,
+    "turnover": 125.4,
+    "leader": "维宏股份",
+    "leader_code": "sz300508",
+    "leader_pct": 6.9,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": null,
+    "net_5d": 11.2,
+    "net_10d": 25.01
+   },
+   {
+    "id": "pt02GN2210",
+    "name": "ChatGPT",
+    "pct": 2.17,
+    "net": 4.84,
+    "turnover": 529.3,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": -0.61,
+    "net_3d": null,
+    "net_5d": 10.09,
+    "net_10d": 66.92
+   },
+   {
+    "id": "pt02003680",
+    "name": "智能家居",
+    "pct": 0.94,
+    "net": 4.27,
+    "turnover": 686.6,
+    "leader": "初灵信息",
+    "leader_code": "sz300250",
+    "leader_pct": 11.58,
+    "limit_up": null,
+    "tail_delta": 2.09,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 54.2
+   },
+   {
+    "id": "pt02GN2276",
+    "name": "微软合作伙伴",
+    "pct": 2.2,
+    "net": 0.82,
+    "turnover": 33.7,
+    "leader": "博彦科技",
+    "leader_code": "sz002649",
+    "leader_pct": 6.2,
+    "limit_up": null,
+    "tail_delta": -0.23,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 6.95
+   },
+   {
+    "id": "pt02003810",
+    "name": "工业4.0",
+    "pct": 0.8,
+    "net": -3.61,
+    "turnover": 582.2,
+    "leader": "秦川机床",
+    "leader_code": "sz000837",
+    "leader_pct": 9.99,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": null,
+    "net_5d": 21.71,
+    "net_10d": 30.61
+   },
+   {
+    "id": "pt02GN2195",
+    "name": "互联网保险",
+    "pct": 2.7,
+    "net": 0.19,
+    "turnover": 94.5,
+    "leader": "中科软",
+    "leader_code": "sh603927",
+    "leader_pct": 6.0,
+    "limit_up": null,
+    "tail_delta": 0.12,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 3.97
+   },
+   {
+    "id": "pt02GN2317",
+    "name": "中电科系",
+    "pct": 2.5,
+    "net": 0.18,
+    "turnover": 147.0,
+    "leader": "天奥电子",
+    "leader_code": "sz002935",
+    "leader_pct": 10.02,
+    "limit_up": null,
+    "tail_delta": -0.5,
+    "net_3d": null,
+    "net_5d": 1.45,
+    "net_10d": 5.5
+   },
+   {
+    "id": "pt02GN2354",
+    "name": "AI智能体",
+    "pct": 3.94,
+    "net": 2.87,
+    "turnover": 113.1,
+    "leader": "邦彦技术",
+    "leader_code": "sh688132",
+    "leader_pct": 15.1,
+    "limit_up": null,
+    "tail_delta": -0.05,
+    "net_3d": null,
+    "net_5d": 9.97,
+    "net_10d": 24.24
+   },
+   {
+    "id": "pt02020003",
+    "name": "黄酒概念",
+    "pct": 3.62,
+    "net": 0.62,
+    "turnover": 8.6,
+    "leader": "会稽山",
+    "leader_code": "sh601579",
+    "leader_pct": 10.0,
+    "limit_up": null,
+    "tail_delta": 0.08,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": null
+   },
+   {
+    "id": "pt02GN2292",
+    "name": "新质生产力",
+    "pct": 2.12,
+    "net": 1.66,
+    "turnover": 90.1,
+    "leader": "大族数控",
+    "leader_code": "sz301200",
+    "leader_pct": 7.11,
+    "limit_up": null,
+    "tail_delta": 0.56,
+    "net_3d": null,
+    "net_5d": 4.39,
+    "net_10d": 4.39
+   },
+   {
+    "id": "pt02GN2117",
+    "name": "毫米波",
+    "pct": 2.32,
+    "net": 5.12,
+    "turnover": 121.8,
+    "leader": "红相股份",
+    "leader_code": "sz300427",
+    "leader_pct": 7.6,
+    "limit_up": null,
+    "tail_delta": 0.03,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 10.06
+   },
+   {
+    "id": "pt02GN2299",
+    "name": "5.5G",
+    "pct": 1.93,
+    "net": 1.18,
+    "turnover": 68.9,
+    "leader": "震有科技",
+    "leader_code": "sh688418",
+    "leader_pct": 5.13,
+    "limit_up": null,
+    "tail_delta": 0.34,
+    "net_3d": null,
+    "net_5d": 4.22,
+    "net_10d": 13.81
+   },
+   {
+    "id": "pt02051360",
+    "name": "RCS富媒体通信",
+    "pct": 2.79,
+    "net": 1.92,
+    "turnover": 124.3,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": 0.0,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 3.41
+   },
+   {
+    "id": "pt02021291",
+    "name": "华为概念",
+    "pct": 1.52,
+    "net": 52.17,
+    "turnover": 3299.4,
+    "leader": "永信至诚",
+    "leader_code": "sh688244",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": -0.09,
+    "net_3d": null,
+    "net_5d": 66.34,
+    "net_10d": 227.3
+   },
+   {
+    "id": "pt02GN2255",
+    "name": "HEPS概念",
+    "pct": 3.0,
+    "net": -0.03,
+    "turnover": 9.8,
+    "leader": "国光电气",
+    "leader_code": "sh688776",
+    "leader_pct": 9.24,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": -0.08,
+    "net_5d": -0.08,
+    "net_10d": 1.6
+   },
+   {
+    "id": "pt02GN2033",
+    "name": "国资云概念",
+    "pct": 2.96,
+    "net": 20.68,
+    "turnover": 352.6,
+    "leader": "奇安信-U",
+    "leader_code": "sh688561",
+    "leader_pct": 20.0,
+    "limit_up": null,
+    "tail_delta": 0.33,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 16.07
+   },
+   {
+    "id": "pt02061297",
+    "name": "边缘计算",
+    "pct": 2.43,
+    "net": 10.89,
+    "turnover": 560.9,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": -0.15,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 34.19
+   },
+   {
+    "id": "pt02003619",
+    "name": "3D打印",
+    "pct": 1.51,
+    "net": 5.11,
+    "turnover": 461.9,
+    "leader": "爱司凯",
+    "leader_code": "sz300521",
+    "leader_pct": 20.02,
+    "limit_up": null,
+    "tail_delta": 1.66,
+    "net_3d": null,
+    "net_5d": 19.47,
+    "net_10d": 44.36
+   },
+   {
+    "id": "pt02101316",
+    "name": "光刻机",
+    "pct": 1.0,
+    "net": 3.15,
+    "turnover": 265.1,
+    "leader": "达威股份",
+    "leader_code": "sz300535",
+    "leader_pct": 16.42,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": null,
+    "net_5d": 7.56,
+    "net_10d": 12.88
+   },
+   {
+    "id": "pt02GN2295",
+    "name": "磁电存储(MED)",
+    "pct": 2.9,
+    "net": 0.91,
+    "turnover": 19.7,
+    "leader": "同有科技",
+    "leader_code": "sz300302",
+    "leader_pct": 8.81,
+    "limit_up": null,
+    "tail_delta": -0.02,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": null
+   },
+   {
+    "id": "pt02061271",
+    "name": "富士康概念",
+    "pct": 1.05,
+    "net": 7.71,
+    "turnover": 369.5,
+    "leader": "王子新材",
+    "leader_code": "sz002735",
+    "leader_pct": 10.02,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": null,
+    "net_5d": 19.7,
+    "net_10d": 55.85
+   },
+   {
+    "id": "pt02GN2096",
+    "name": "征信",
+    "pct": 2.72,
+    "net": 3.17,
+    "turnover": 66.6,
+    "leader": "航天信息",
+    "leader_code": "sh600271",
+    "leader_pct": 10.06,
+    "limit_up": null,
+    "tail_delta": -0.04,
+    "net_3d": null,
+    "net_5d": 9.17,
+    "net_10d": 18.52
+   },
+   {
+    "id": "pt02003900",
+    "name": "新能源车",
+    "pct": 0.76,
+    "net": 28.63,
+    "turnover": 2716.1,
+    "leader": "星源卓镁",
+    "leader_code": "sz301398",
+    "leader_pct": 12.51,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": null,
+    "net_5d": 63.26,
+    "net_10d": 164.17
+   },
+   {
+    "id": "pt02GN2300",
+    "name": "通感一体化",
+    "pct": 2.25,
+    "net": -0.09,
+    "turnover": 18.8,
+    "leader": "信科移动-U",
+    "leader_code": "sh688387",
+    "leader_pct": 3.97,
+    "limit_up": null,
+    "tail_delta": -0.03,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 0.01
+   },
+   {
+    "id": "pt02101330",
+    "name": "汽车零部件概念",
+    "pct": 1.51,
+    "net": 23.9,
+    "turnover": 722.7,
+    "leader": "星源卓镁",
+    "leader_code": "sz301398",
+    "leader_pct": 12.51,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": null,
+    "net_5d": 62.64,
+    "net_10d": 98.91
+   },
+   {
+    "id": "pt02GN2200",
+    "name": "数据要素",
+    "pct": 2.62,
+    "net": 26.62,
+    "turnover": 1164.2,
+    "leader": "永信至诚",
+    "leader_code": "sh688244",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": -0.43,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 105.58
+   },
+   {
+    "id": "pt02GN2189",
+    "name": "MCU芯片",
+    "pct": 1.87,
+    "net": 11.53,
+    "turnover": 429.9,
+    "leader": "飞天诚信",
+    "leader_code": "sz300386",
+    "leader_pct": 14.78,
+    "limit_up": null,
+    "tail_delta": 0.2,
+    "net_3d": null,
+    "net_5d": 16.92,
+    "net_10d": 20.42
+   },
+   {
+    "id": "pt02070004",
+    "name": "电子发票",
+    "pct": 2.93,
+    "net": 2.34,
+    "turnover": 54.8,
+    "leader": "航天信息",
+    "leader_code": "sh600271",
+    "leader_pct": 10.06,
+    "limit_up": null,
+    "tail_delta": -0.03,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 4.83
+   },
+   {
+    "id": "pt02GN2291",
+    "name": "SRAM(静态随机存取存储器)",
+    "pct": 2.23,
+    "net": 0.5,
+    "turnover": 20.3,
+    "leader": "奔图科技",
+    "leader_code": "sz002180",
+    "leader_pct": 5.07,
+    "limit_up": null,
+    "tail_delta": 0.09,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 1.25
+   },
+   {
+    "id": "pt02GN2123",
+    "name": "航天装备概念",
+    "pct": 1.97,
+    "net": 7.24,
+    "turnover": 243.8,
+    "leader": "*ST航图",
+    "leader_code": "sh688066",
+    "leader_pct": 19.4,
+    "limit_up": null,
+    "tail_delta": 0.32,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": null
+   },
+   {
+    "id": "pt02003580",
+    "name": "LED概念",
+    "pct": 0.98,
+    "net": 12.37,
+    "turnover": 373.1,
+    "leader": "证通电子",
+    "leader_code": "sz002197",
+    "leader_pct": 10.0,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 41.42
+   },
+   {
+    "id": "pt02GN2245",
+    "name": "锗镓概念",
+    "pct": 1.3,
+    "net": 0.13,
+    "turnover": 32.3,
+    "leader": "罗平锌电",
+    "leader_code": "sz002114",
+    "leader_pct": 3.3,
+    "limit_up": null,
+    "tail_delta": -0.04,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": null
+   },
+   {
+    "id": "pt02GN2173",
+    "name": "Web3.0",
+    "pct": 2.5,
+    "net": 2.53,
+    "turnover": 151.1,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": 0.18,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 24.59
+   },
+   {
+    "id": "pt02041272",
+    "name": "工业互联网",
+    "pct": 1.59,
+    "net": 29.92,
+    "turnover": 1575.8,
+    "leader": "云涌科技",
+    "leader_code": "sh688060",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": 1.5,
+    "net_3d": null,
+    "net_5d": 47.74,
+    "net_10d": 108.14
+   },
+   {
+    "id": "pt02060018",
+    "name": "微信小程序",
+    "pct": 3.52,
+    "net": 5.54,
+    "turnover": 50.9,
+    "leader": "初灵信息",
+    "leader_code": "sz300250",
+    "leader_pct": 11.58,
+    "limit_up": null,
+    "tail_delta": 0.11,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": null
+   },
+   {
+    "id": "pt02003704",
+    "name": "无人机",
+    "pct": 1.34,
+    "net": 20.76,
+    "turnover": 1185.1,
+    "leader": "*ST航图",
+    "leader_code": "sh688066",
+    "leader_pct": 19.4,
+    "limit_up": null,
+    "tail_delta": 3.78,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 76.49
+   },
+   {
+    "id": "pt02003641",
+    "name": "智能穿戴",
+    "pct": 1.03,
+    "net": 12.22,
+    "turnover": 925.2,
+    "leader": "天奥电子",
+    "leader_code": "sz002935",
+    "leader_pct": 10.02,
+    "limit_up": null,
+    "tail_delta": 0.4,
+    "net_3d": null,
+    "net_5d": 41.73,
+    "net_10d": 153.67
+   },
+   {
+    "id": "pt02GN2165",
+    "name": "减速器",
+    "pct": 2.0,
+    "net": 17.05,
+    "turnover": 578.6,
+    "leader": "星源卓镁",
+    "leader_code": "sz301398",
+    "leader_pct": 12.51,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": null,
+    "net_5d": 57.89,
+    "net_10d": 92.54
+   },
+   {
+    "id": "pt02GN2341",
+    "name": "智谱AI",
+    "pct": 2.87,
+    "net": 2.42,
+    "turnover": 219.8,
+    "leader": "ST科蓝",
+    "leader_code": "sz300663",
+    "leader_pct": 19.66,
+    "limit_up": null,
+    "tail_delta": 0.21,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 18.26
+   },
+   {
+    "id": "pt02GN2118",
+    "name": "太赫兹",
+    "pct": 1.89,
+    "net": 1.5,
+    "turnover": 116.7,
+    "leader": "凤凰光学",
+    "leader_code": "sh600071",
+    "leader_pct": 6.03,
+    "limit_up": null,
+    "tail_delta": 0.38,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 10.23
+   },
+   {
+    "id": "pt02100015",
+    "name": "集成电路概念",
+    "pct": 0.99,
+    "net": 21.7,
+    "turnover": 1056.9,
+    "leader": "中国长城",
+    "leader_code": "sz000066",
+    "leader_pct": 9.99,
+    "limit_up": null,
+    "tail_delta": -0.89,
+    "net_3d": null,
+    "net_5d": 25.7,
+    "net_10d": 25.7
+   },
+   {
+    "id": "pt02061035",
+    "name": "人脸识别",
+    "pct": 2.82,
+    "net": 9.95,
+    "turnover": 281.9,
+    "leader": "飞天诚信",
+    "leader_code": "sz300386",
+    "leader_pct": 14.78,
+    "limit_up": null,
+    "tail_delta": 0.54,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": null
+   },
+   {
+    "id": "pt02GN2287",
+    "name": "AIPC",
+    "pct": 1.33,
+    "net": 9.55,
+    "turnover": 366.0,
+    "leader": "中国长城",
+    "leader_code": "sz000066",
+    "leader_pct": 9.99,
+    "limit_up": null,
+    "tail_delta": -0.2,
+    "net_3d": null,
+    "net_5d": 21.55,
+    "net_10d": 60.37
+   },
+   {
+    "id": "pt02GN2184",
+    "name": "指纹识别",
+    "pct": 1.95,
+    "net": 10.29,
+    "turnover": 209.0,
+    "leader": "飞天诚信",
+    "leader_code": "sz300386",
+    "leader_pct": 14.78,
+    "limit_up": null,
+    "tail_delta": 0.74,
+    "net_3d": null,
+    "net_5d": 12.44,
+    "net_10d": 14.89
+   },
+   {
+    "id": "pt02101337",
+    "name": "远程办公",
+    "pct": 2.89,
+    "net": 7.47,
+    "turnover": 378.4,
+    "leader": "锐捷网络",
+    "leader_code": "sz301165",
+    "leader_pct": 12.34,
+    "limit_up": null,
+    "tail_delta": -0.01,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 10.35
+   },
+   {
+    "id": "pt02003578",
+    "name": "稀土永磁",
+    "pct": 1.16,
+    "net": -5.29,
+    "turnover": 277.7,
+    "leader": "惠城环保",
+    "leader_code": "sz300779",
+    "leader_pct": 20.01,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": 6.79,
+    "net_5d": 6.79,
+    "net_10d": 13.3
+   },
+   {
+    "id": "pt02101345",
+    "name": "被动元件概念",
+    "pct": 1.52,
+    "net": 3.37,
+    "turnover": 131.7,
+    "leader": "王子新材",
+    "leader_code": "sz002735",
+    "leader_pct": 10.02,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": 3.43,
+    "net_5d": 3.43,
+    "net_10d": 3.43
+   },
+   {
+    "id": "pt02GN2086",
+    "name": "仪器仪表概念",
+    "pct": 1.51,
+    "net": 1.37,
+    "turnover": 155.3,
+    "leader": "东方中科",
+    "leader_code": "sz002819",
+    "leader_pct": 10.0,
+    "limit_up": null,
+    "tail_delta": null,
+    "net_3d": null,
+    "net_5d": 9.1,
+    "net_10d": 12.27
+   },
+   {
+    "id": "pt02041343",
+    "name": "WIFI6",
+    "pct": 2.48,
+    "net": 16.43,
+    "turnover": 262.6,
+    "leader": "菲菱科思",
+    "leader_code": "sz301191",
+    "leader_pct": 15.86,
+    "limit_up": null,
+    "tail_delta": -0.02,
+    "net_3d": null,
+    "net_5d": null,
+    "net_10d": 20.0
+   }
+  ],
+  "missing_fields": [
+   "limit_up"
+  ],
+  "rng_error": "",
+  "leader_pct_source": "eastmoney",
+  "leader_pct_matched": 151,
+  "leader_pct_requested": 72,
+  "leader_pct_fallback_errors": [
+   "ths: APIError: query_failed: request could not be completed"
+  ]
+ },
+ "headline": "缩量分化下的结构性修复",
+ "lead": "今日属降温期。六大指数全线收红，但上证50与北证50涨幅微弱，呈温和普涨而非强势拉升。涨跌比64.0%，较前一日37.7%回升26.3个百分点，处近60日71.7%分位。然而成交额1.16万亿（+299亿），仅处近60日3.3%分位，量价背离显著。跌停家数从46只减至15只，抛压减轻，但上涨高度受限，最高板仅4板，资金在低位博弈而非向上突破。"
+}

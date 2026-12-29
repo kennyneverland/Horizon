@@ -1,0 +1,261 @@
+{
+ "date": "2026-12-29",
+ "generated_at": "2026-12-29T10:47:29",
+ "model_called": true,
+ "model_error": "",
+ "items": [
+  {
+   "date": "2026-12-29",
+   "concept": "EDR概念",
+   "C": 0.05,
+   "m": 1,
+   "N": 20,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "仅1家涨停，基数小且无连续性，动能不足",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "ERP概念",
+   "C": 0.0571,
+   "m": 2,
+   "N": 35,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "2家涨停占比低，缺乏板块效应支撑",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "MLOps概念",
+   "C": 0.0556,
+   "m": 1,
+   "N": 18,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "单点涨停，未形成合力，明日易回落",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "举牌",
+   "C": 0.0741,
+   "m": 2,
+   "N": 27,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "事件驱动型，2家涨停难以持续发酵",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "信创",
+   "C": 0.07,
+   "m": 21,
+   "N": 300,
+   "threshold_verdict": "否",
+   "model_verdict": "升级",
+   "model_reason": "21家涨停占市场35%，绝对龙头地位确立",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "军工信息化",
+   "C": 0.0748,
+   "m": 8,
+   "N": 107,
+   "threshold_verdict": "否",
+   "model_verdict": "升级",
+   "model_reason": "8家涨停且与信创共振，主线特征明显",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "减速器",
+   "C": 0.0567,
+   "m": 8,
+   "N": 141,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "成分股多但涨停率仅5.67%，扩散度不够",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "华为鲲鹏",
+   "C": 0.0678,
+   "m": 12,
+   "N": 177,
+   "threshold_verdict": "否",
+   "model_verdict": "升级",
+   "model_reason": "12家涨停，作为信创核心分支具备接力潜力",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "国产操作系统",
+   "C": 0.1129,
+   "m": 7,
+   "N": 62,
+   "threshold_verdict": "否",
+   "model_verdict": "升级",
+   "model_reason": "涨停率超11%为最高，强度显著优于其他",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "国资云",
+   "C": 0.06,
+   "m": 3,
+   "N": 50,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "3家涨停数量偏少，尚未形成主流共识",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "数据安全",
+   "C": 0.0756,
+   "m": 13,
+   "N": 172,
+   "threshold_verdict": "否",
+   "model_verdict": "升级",
+   "model_reason": "13家涨停，与信创/软件强关联，梯队完整",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "旅游及酒店",
+   "C": 0.0857,
+   "m": 3,
+   "N": 35,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "独立行情，3家涨停难带动大资金关注",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "智慧政务",
+   "C": 0.055,
+   "m": 12,
+   "N": 218,
+   "threshold_verdict": "否",
+   "model_verdict": "升级",
+   "model_reason": "12家涨停，属信创应用端，跟随主线走强",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "移动支付",
+   "C": 0.0649,
+   "m": 5,
+   "N": 77,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "5家涨停处于边缘，缺乏爆发力",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "网络安全",
+   "C": 0.0881,
+   "m": 17,
+   "N": 193,
+   "threshold_verdict": "否",
+   "model_verdict": "升级",
+   "model_reason": "17家涨停仅次于信创，安全底座逻辑硬",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "职业教育",
+   "C": 0.0522,
+   "m": 7,
+   "N": 134,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "7家涨停分散在134只股中，合力弱",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "计算机设备",
+   "C": 0.0602,
+   "m": 5,
+   "N": 83,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "5家涨停，硬件端表现弱于软件端",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "语音技术",
+   "C": 0.05,
+   "m": 3,
+   "N": 60,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "3家涨停，题材冷门，资金关注度低",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "财税数字化",
+   "C": 0.0909,
+   "m": 6,
+   "N": 66,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "6家涨停虽率高但绝对值不足以主导",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "贸易",
+   "C": 0.0714,
+   "m": 1,
+   "N": 14,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "仅1家涨停，完全不具备板块效应",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "跨境支付(CIPS)",
+   "C": 0.0694,
+   "m": 5,
+   "N": 72,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "5家涨停，金融属性强但联动性一般",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "软件开发",
+   "C": 0.0504,
+   "m": 7,
+   "N": 139,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "7家涨停相对于139只成分股显得稀疏",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-29",
+   "concept": "量子科技",
+   "C": 0.0855,
+   "m": 10,
+   "N": 117,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "10家涨停但多为前排个股，整体热度有限",
+   "model_called": true
+  }
+ ]
+}

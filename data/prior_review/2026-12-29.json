@@ -1,0 +1,351 @@
+{
+  "checked_on": "2026-12-29",
+  "source_date": "2026-12-28",
+  "model": "qwen3.8-flash",
+  "status": "ok",
+  "reviews": [
+    {
+      "theme": "光通信",
+      "condition_status": "triggered",
+      "conclusion_status": "not_occurred",
+      "review": "法尔胜未晋级二板触发风险条件，但通鼎互联2连板、题材2家涨停，偏空结论未兑现",
+      "source": "model"
+    },
+    {
+      "theme": "机器人概念",
+      "condition_status": "not_triggered",
+      "conclusion_status": "occurred",
+      "review": "秦川机床晋级二板，条件未触发；板块13家涨停、涨1.27%，偏多结论今日兑现",
+      "source": "model"
+    },
+    {
+      "theme": "数字经济",
+      "condition_status": "not_triggered",
+      "conclusion_status": "occurred",
+      "review": "天融信晋级4板（非5板），条件未触发；板块22家涨停、涨1.93%，偏多结论今日兑现",
+      "source": "model"
+    },
+    {
+      "theme": "核电",
+      "condition_status": "not_triggered",
+      "conclusion_status": "occurred",
+      "review": "兰石重装晋级二板，条件未触发；板块3家涨停、涨0.76%，偏多结论今日兑现",
+      "source": "model"
+    },
+    {
+      "theme": "光通信",
+      "condition_status": "triggered",
+      "conclusion_status": "not_occurred",
+      "review": "法尔胜未晋级二板触发风险条件，但通鼎互联2连板、题材2家涨停，偏空结论未兑现",
+      "source": "model"
+    },
+    {
+      "theme": "锂电池",
+      "condition_status": "not_triggered",
+      "conclusion_status": "not_occurred",
+      "review": "尚水智能缩量下跌未站上平台，条件未触发；龙蟠科技跌2.76%，偏多启动结论未兑现",
+      "source": "model"
+    },
+    {
+      "theme": "化工",
+      "condition_status": "triggered",
+      "conclusion_status": "occurred",
+      "review": "善水科技未晋级二板触发风险条件；板块仅1家涨停且无其他强势股，偏空退潮结论今日兑现",
+      "source": "model"
+    }
+  ],
+  "rejected": [],
+  "errors": [],
+  "input": {
+    "checked_on": "2026-12-29",
+    "source_date": "2026-12-28",
+    "items": [
+      {
+        "theme": "光通信",
+        "bucket": "主线",
+        "signal": "法尔胜（首板）若无法晋级二板，则需警惕板块退潮风险；否则延续强势",
+        "stocks": [
+          "法尔胜",
+          "浙江众成",
+          "通鼎互联"
+        ],
+        "stock_today": [
+          {
+            "name": "法尔胜",
+            "pct": -1.85,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 20214.0,
+            "vol_ratio": 1.25
+          },
+          {
+            "name": "浙江众成",
+            "pct": 3.24,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 43956.0,
+            "vol_ratio": 4.0
+          },
+          {
+            "name": "通鼎互联",
+            "pct": 9.99,
+            "limit_up": true,
+            "boards": 2,
+            "amount_wan": 182006.0,
+            "vol_ratio": 1.64
+          }
+        ],
+        "theme_today": {
+          "zt_count": 2,
+          "zt_names": [],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": true,
+          "code_why": "推荐成员涨停：通鼎互联；进主线追踪（2 家涨停）"
+        }
+      },
+      {
+        "theme": "机器人概念",
+        "bucket": "主线",
+        "signal": "秦川机床（首板）若无法晋级二板，则需警惕板块退潮风险；否则可看高一线",
+        "stocks": [
+          "秦川机床",
+          "恒锋工具",
+          "雷赛智能"
+        ],
+        "stock_today": [
+          {
+            "name": "秦川机床",
+            "pct": 9.99,
+            "limit_up": true,
+            "boards": 2,
+            "amount_wan": 387684.0,
+            "vol_ratio": 2.13
+          },
+          {
+            "name": "恒锋工具",
+            "pct": 2.85,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 93181.0,
+            "vol_ratio": 0.83
+          },
+          {
+            "name": "雷赛智能",
+            "pct": 2.12,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 116532.0,
+            "vol_ratio": 0.88
+          }
+        ],
+        "theme_today": {
+          "zt_count": 13,
+          "zt_names": [
+            "日发精机",
+            "秦川机床",
+            "星网宇达",
+            "光洋股份",
+            "华新精科"
+          ],
+          "sector_pct": 1.27,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "推荐成员涨停：秦川机床；题材当日 13 家涨停（主线追踪口径：日发精机、秦川机床、星网宇达、光洋股份、华新精科）；同花顺概念口径 12 家（仅参考）"
+        }
+      },
+      {
+        "theme": "数字经济",
+        "bucket": "主线",
+        "signal": "天融信（3连板）（6天4板）若无法晋级5板，则需警惕板块退潮风险；否则延续强势",
+        "stocks": [
+          "天融信",
+          "神州信息",
+          "安恒信息"
+        ],
+        "stock_today": [
+          {
+            "name": "天融信",
+            "pct": 9.98,
+            "limit_up": true,
+            "boards": 4,
+            "amount_wan": 227671.0,
+            "vol_ratio": 1.54
+          },
+          {
+            "name": "神州信息",
+            "pct": 4.24,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 320660.0,
+            "vol_ratio": 1.39
+          },
+          {
+            "name": "安恒信息",
+            "pct": 8.37,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 100838.0,
+            "vol_ratio": 1.08
+          }
+        ],
+        "theme_today": {
+          "zt_count": 22,
+          "zt_names": [],
+          "sector_pct": 1.93,
+          "net_yi": null,
+          "in_mainline": true,
+          "code_why": "推荐成员涨停：天融信；进主线追踪（22 家涨停）"
+        }
+      },
+      {
+        "theme": "核电",
+        "bucket": "主线",
+        "signal": "兰石重装（首板）若无法晋级二板，则需警惕板块退潮风险；否则延续强势",
+        "stocks": [
+          "兰石重装",
+          "华东数控"
+        ],
+        "stock_today": [
+          {
+            "name": "兰石重装",
+            "pct": 10.03,
+            "limit_up": true,
+            "boards": 2,
+            "amount_wan": 101009.0,
+            "vol_ratio": 1.55
+          },
+          {
+            "name": "华东数控",
+            "pct": 4.73,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 49332.0,
+            "vol_ratio": 0.9
+          }
+        ],
+        "theme_today": {
+          "zt_count": 3,
+          "zt_names": [],
+          "sector_pct": 0.76,
+          "net_yi": null,
+          "in_mainline": true,
+          "code_why": "推荐成员涨停：兰石重装；进主线追踪（3 家涨停）"
+        }
+      },
+      {
+        "theme": "光通信",
+        "bucket": "活跃",
+        "signal": "法尔胜（首板）若无法晋级二板，则需警惕板块退潮风险；否则延续强势",
+        "stocks": [
+          "法尔胜",
+          "通鼎互联",
+          "永鼎股份"
+        ],
+        "stock_today": [
+          {
+            "name": "法尔胜",
+            "pct": -1.85,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 20214.0,
+            "vol_ratio": 1.25
+          },
+          {
+            "name": "通鼎互联",
+            "pct": 9.99,
+            "limit_up": true,
+            "boards": 2,
+            "amount_wan": 182006.0,
+            "vol_ratio": 1.64
+          },
+          {
+            "name": "永鼎股份",
+            "pct": 0.92,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 266011.0,
+            "vol_ratio": 1.71
+          }
+        ],
+        "theme_today": {
+          "zt_count": 2,
+          "zt_names": [],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": true,
+          "code_why": "推荐成员涨停：通鼎互联；进主线追踪（2 家涨停）"
+        }
+      },
+      {
+        "theme": "锂电池",
+        "bucket": "活跃",
+        "signal": "尚水智能若放量站上前期平台，则启动；否则继续观望",
+        "stocks": [
+          "尚水智能",
+          "龙蟠科技"
+        ],
+        "stock_today": [
+          {
+            "name": "尚水智能",
+            "pct": -1.73,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 40143.0,
+            "vol_ratio": 0.85
+          },
+          {
+            "name": "龙蟠科技",
+            "pct": -2.76,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 175002.0,
+            "vol_ratio": 1.71
+          }
+        ],
+        "theme_today": {
+          "zt_count": 5,
+          "zt_names": [
+            "兰石重装",
+            "可川科技",
+            "南方精工",
+            "中国长城",
+            "国机通用"
+          ],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "题材当日 5 家涨停（同花顺概念口径：兰石重装、可川科技、南方精工、中国长城、国机通用）"
+        }
+      },
+      {
+        "theme": "化工",
+        "bucket": "活跃",
+        "signal": "善水科技（首板）若无法晋级二板，则需警惕板块退潮风险；否则延续强势",
+        "stocks": [
+          "善水科技"
+        ],
+        "stock_today": [
+          {
+            "name": "善水科技",
+            "pct": 3.42,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 91916.0,
+            "vol_ratio": 1.59
+          }
+        ],
+        "theme_today": {
+          "zt_count": 1,
+          "zt_names": [
+            "兰石重装"
+          ],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "题材当日 1 家涨停（同花顺概念口径：兰石重装）"
+        }
+      }
+    ]
+  }
+}

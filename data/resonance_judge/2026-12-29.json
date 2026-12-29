@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T10:41:06",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "数字货币",
+      "数字水印",
+      "电子身份证",
+      "国产操作系统",
+      "财税数字化",
+      "旅游及酒店",
+      "量子科技",
+      "军工信息化"
+    ],
+    "news_counts": {
+      "数字货币": 5,
+      "数字水印": 2,
+      "电子身份证": 5,
+      "国产操作系统": 2,
+      "财税数字化": 1,
+      "旅游及酒店": 8,
+      "量子科技": 14,
+      "军工信息化": 1
+    },
+    "search_counts": {
+      "数字货币": 5,
+      "数字水印": 2,
+      "电子身份证": 5,
+      "国产操作系统": 2,
+      "财税数字化": 1,
+      "旅游及酒店": 8,
+      "量子科技": 10,
+      "军工信息化": 1
+    }
+  },
+  "themes": [
+    {
+      "name": "数字货币",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻均为盘面涨跌复述，无实质事件催化"
+    },
+    {
+      "name": "数字水印",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻仅为板块领涨及资金流向播报，无具体事件"
+    },
+    {
+      "name": "电子身份证",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻全为行情描述与资金统计，缺乏驱动上涨的事件"
+    },
+    {
+      "name": "国产操作系统",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 12,
+          "why": "报道行业从破亿到破局，暗示产业进展",
+          "title": "从“破亿”到“破局”，国产操作系统向上生长",
+          "date": "2026-12-29",
+          "source": "东财搜索/财联社",
+          "url": "https://finance.eastmoney.com/a/202612293966677290.html"
+        }
+      ],
+      "reason": "媒体深度报道行业突破，构成情绪催化"
+    },
+    {
+      "name": "财税数字化",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有当日涨幅和资金流入数据，无新闻事件支撑"
+    },
+    {
+      "name": "旅游及酒店",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻多为个股涨停或板块拉升的盘面播报，无宏观利好"
+    },
+    {
+      "name": "量子科技",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 33,
+          "why": "央企量子联合体启动升级，政策/产业利好",
+          "title": "全链贯通协同！中央企业量子科技创新联合体启动升级",
+          "date": "2026-12-28",
+          "source": "东财搜索/人民邮电报",
+          "url": "https://finance.eastmoney.com/a/202612283965466636.html"
+        },
+        {
+          "idx": 28,
+          "why": "企业签订租赁协议，体现业务落地",
+          "title": "聚焦发展量子科技 国富量子与港深创科园签订租赁协议",
+          "date": "2026-12-29",
+          "source": "东财搜索/上海证券报·中国证券网",
+          "url": "https://finance.eastmoney.com/a/202612293966790718.html"
+        }
+      ],
+      "reason": "央企联合体升级及企业合作提供明确产业催化"
+    },
+    {
+      "name": "军工信息化",
+      "resonance": false,
+      "direction": "down",
+      "evidence": [
+        {
+          "idx": 37,
+          "why": "昨日板块走弱跌停，今日反弹缺新催化",
+          "title": "军工信息化板块走弱，银河电子跌停",
+          "date": "2026-12-28",
+          "source": "东财搜索/界面新闻",
+          "url": "https://finance.eastmoney.com/a/202612283965416928.html"
+        }
+      ],
+      "reason": "仅见昨日下跌新闻，今日上涨无对应正面事件解释"
+    }
+  ],
+  "rejected": []
+}
