@@ -14,6 +14,10 @@ from __future__ import annotations
 import json
 import os
 import re
+import socket
+import ssl
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
@@ -30,6 +34,30 @@ KEY_ENV = "HITHINK_FINANCE_API_KEY"
 TIMEOUT = 20.0
 PAGE_SIZE = 200
 MAX_PAGES = 20
+# 2026-12-29：12-29 晚报同花顺 Financial-API 连续 SSL 握手超时（涨停池主源、龙虎榜席位），
+# 均为瞬时网络错误；这里对瞬时错误最多重试 2 次（退避 1.5s/3s），4xx 业务错误不重试。
+RETRY_ATTEMPTS = 2
+RETRY_BACKOFF = 1.5
+
+
+def _open_json(request: urllib.request.Request, timeout: float, encoding: str = "utf-8",
+               errors: str = "strict") -> Dict[str, Any]:
+    """urlopen + JSON 解析，仅对瞬时网络错误重试；HTTP 4xx（非 429）直接抛出。"""
+    last: Optional[Exception] = None
+    for attempt in range(RETRY_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return json.loads(response.read().decode(encoding, errors))
+        except urllib.error.HTTPError as exc:
+            if exc.code < 500 and exc.code != 429:
+                raise
+            last = exc
+        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError,
+                ssl.SSLError, OSError) as exc:
+            last = exc
+        if attempt < RETRY_ATTEMPTS:
+            time.sleep(RETRY_BACKOFF * (attempt + 1))
+    raise last  # type: ignore[misc]
 
 
 def _api_key() -> str:
@@ -62,8 +90,7 @@ def _get_page(date: str, page: int, key: str) -> Dict[str, Any]:
             "User-Agent": "Horizon/1.0",
         },
     )
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-        doc = json.loads(response.read().decode("utf-8"))
+    doc = _open_json(request, TIMEOUT)
     if doc.get("code") != 0:
         raise ValueError(f"limit-up-pool code={doc.get('code')} message={doc.get('message')}")
     return doc.get("data") or {}
@@ -112,8 +139,7 @@ def _get_json(url: str, key: str, timeout: float = TIMEOUT) -> Dict[str, Any]:
         url,
         headers={"X-api-key": key, "Accept": "application/json", "User-Agent": "Horizon/1.0"},
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        doc = json.loads(response.read().decode("utf-8"))
+    doc = _open_json(request, timeout)
     if doc.get("code") != 0:
         raise ValueError(f"{url.split('/')[-1].split('?')[0]} code={doc.get('code')} message={doc.get('message')}")
     return doc.get("data") or {}
@@ -487,8 +513,7 @@ def fetch_public_pool(kind: str, date: str, timeout: float = TIMEOUT) -> List[Di
             f"{url}?{query}",
             headers={"User-Agent": "Mozilla/5.0 (compatible; Horizon/1.0)", "Referer": "https://data.10jqka.com.cn/"},
         )
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            doc = json.loads(resp.read().decode("utf-8", "replace"))
+        doc = _open_json(req, timeout, errors="replace")
         if doc.get("status_code") != 0:
             raise ValueError(f"{kind} pool status_code={doc.get('status_code')}")
         data = doc.get("data") or {}

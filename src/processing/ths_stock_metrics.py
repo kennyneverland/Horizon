@@ -35,7 +35,7 @@ QUOTE_URL = "https://d.10jqka.com.cn/v6/realhead/hs_{code}/last.js"
 TIMEOUT = 8.0
 CST = timezone(timedelta(hours=8))
 logger = logging.getLogger(__name__)
-_THS_BOARD_TIMEOUT = 60.0
+_THS_BOARD_TIMEOUT = 25.0
 # 2026-12-28：12-28 晚报 concept/industry 两次都挂到 60s 外层超时。外层线程超时
 # 只是放弃等待，SDK 请求本身没有 timeout；这里给 SDK 调用加显式超时，超时后用
 # 更小的 limit 重试一次（500 条整页可能被服务端拖住）。
@@ -425,15 +425,18 @@ def fetch_board_main_force() -> Dict[str, Dict[str, Dict[str, float]]]:
                     rows = _call_with_timeout(fn, _THS_BOARD_TIMEOUT, limit=_limit)
                 break
             except TimeoutError as exc:
+                # 2026-12-29：thsdk 不认 timeout 关键字，12-29 早晚报 4 次都挂满外层 60s。
+                # 超时说明服务端无响应，不再用 limit=100 再等一轮；非超时失败才换小 limit 重试。
                 logger.warning(
                     "main_force %s 接口超时（limit=%d, %ss）: %s",
                     kind, _limit, _THS_BOARD_TIMEOUT, exc,
                 )
                 rows = None
+                break
             except Exception as exc:  # noqa: BLE001
                 logger.warning("main_force %s 接口失败（limit=%d）: %s", kind, _limit, exc)
                 rows = None
-                break
+                continue
         if rows is None:
             continue
         if not rows:
@@ -498,10 +501,17 @@ def fetch_stock_flow_ths(root: str = "data", batch: int = 200) -> Dict[str, Dict
     if not codes:
         return {}
     thsdk.auth()
-    try:
-        data = thsdk.all_a_share_quotes(offset=0, limit=6000, timeout=60) or []
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("stock_flow ths quotes failed: %s", exc)
+    data = None
+    for attempt in (1, 2):
+        try:
+            data = thsdk.all_a_share_quotes(offset=0, limit=6000, timeout=60) or []
+            break
+        except Exception as exc:  # noqa: BLE001
+            # 2026-12-29 晚报超时一次即整块未落盘；失败后 3s 再试一次，仍失败才留空。
+            logger.warning("stock_flow ths quotes failed (try %d): %s", attempt, exc)
+            if attempt == 1:
+                time.sleep(3.0)
+    if data is None:
         return {}
     out: Dict[str, Dict[str, Any]] = {}
     for r in data:
