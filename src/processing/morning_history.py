@@ -119,3 +119,31 @@ def write_morning_history(
             f"{stocks} 个个股名 -> {path}"
         )
     return path
+
+
+def write_rendered_pairs(out_dir: Path, day: str, pairs: Iterable[Any]) -> Optional[Path]:
+    """把当日早报正文实际渲染的 (题材, 代码) 成员对补写进 morning_history 的 rendered_pairs 字段。
+
+    2026-12-29：资金承载覆盖率分母改为「实际渲染成员行」，由渲染时 `_stock_lines` 收集
+    （同题材去重不重印、neutral 方向不渲染的成员不计）；渲染发生在 write_morning_history
+    之后，只能渲染完再回写。写失败只告警，不影响出报。
+    """
+    path = Path(out_dir) / f"{day}.json"
+    try:
+        rows = []
+        for x in (pairs or []):
+            if not isinstance(x, (list, tuple)) or len(x) != 2:
+                continue
+            t, c = str(x[0] or "").strip(), str(x[1] or "").strip()
+            if t and len(c) == 6:
+                rows.append((t, c))
+        norm = sorted(set(rows))
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(doc, dict):
+            return None
+        doc["rendered_pairs"] = [[t, c] for t, c in norm]
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+        return path
+    except (OSError, ValueError) as exc:
+        logger.warning("Morning history rendered_pairs: 写不进去（%s）", exc)
+        return None

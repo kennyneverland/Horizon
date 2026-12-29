@@ -534,6 +534,7 @@ def _render_theme_annotation(
     index: int = 0,
     item: object = None,
     section: str = "",
+    rendered: list = None,
 ) -> str:
     """One heading per direction, one line per theme, one disclaimer at the end.
 
@@ -574,7 +575,7 @@ def _render_theme_annotation(
             if sector_line:
                 lines.append(sector_line)
             # 2026-12-23 用户方案第 3 条：关联个股每行一只 + 指标行。
-            lines.extend(_stock_lines(theme, members, board, item))
+            lines.extend(_stock_lines(theme, members, board, item, rendered=rendered))
             if board.get("lead_missing"):
                 reason = str(board.get("lead_reason") or "不在本组")
                 lines.append(
@@ -604,7 +605,7 @@ def _render_theme_annotation(
             members = theme.get("members") or []
             lines.append(row)
             _remember_theme(theme, seen, index, section)
-            lines.extend(_stock_lines(theme, members, theme.get("board") or {}, item))
+            lines.extend(_stock_lines(theme, members, theme.get("board") or {}, item, rendered=rendered))
         blocks.append("\n".join(lines))
     if not blocks:
         return ""
@@ -2211,6 +2212,7 @@ class DailySummarizer:
                 index=index,
                 item=item,
                 section=section,
+                rendered=self.__dict__.setdefault("_rendered_pairs", []),
             )
             if theme_block:
                 lines.extend(["", theme_block])
@@ -2399,8 +2401,12 @@ def _carry_suffix(theme: dict, name: str, code: str = "") -> str:
     return ""
 
 
-def _stock_lines(theme: dict, members: list, board: dict, item: object = None, root: str = "data", today: str = "") -> list:
-    """关联个股：每行一只（名称+代码），下一行指标+一句话总结（全部同花顺口径，取不到标「—」）。"""
+def _stock_lines(theme: dict, members: list, board: dict, item: object = None, root: str = "data", today: str = "", rendered: list = None) -> list:
+    """关联个股：每行一只（名称+代码），下一行指标+一句话总结（全部同花顺口径，取不到标「—」）。
+
+    2026-12-29：rendered 传入 list 时记录实际渲染的 [题材名, 代码]（资金承载覆盖率分母）；
+    同题材去重不重印的成员不经过这里，自然不计入。
+    """
     rows = _stock_metric_rows(theme, members, board, root=root, today=today)
     if not rows:
         return []
@@ -2416,6 +2422,8 @@ def _stock_lines(theme: dict, members: list, board: dict, item: object = None, r
             label += f"（{_escape_markdown(r['note'])}）"
         label += _carry_suffix(theme, name, code)
         out.append(f"  - {label}")
+        if rendered is not None and code:
+            rendered.append([str(theme.get("name") or "").strip(), code])
         bits = list(r["bits"])
         summary = str(summaries.get(code) or "").strip()
         if summary:

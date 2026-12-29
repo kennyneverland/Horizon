@@ -685,6 +685,20 @@ class HorizonOrchestrator:
                     event_note=event_note,
                 )
 
+                # 2026-12-29：早报正文实际渲染的成员对（资金承载覆盖率分母）补写进
+                # morning_history；渲染在 write_morning_history 之后，只能渲染完再回写。
+                if lang == "zh":
+                    try:
+                        from .processing.morning_history import write_rendered_pairs
+                        # 渲染跑过就落盘（哪怕 0 对），空列表表示当日正文没有渲染成员行，
+                        # 避免被当成历史缺字段回退到全部 (题材, 代码) 对。
+                        _rp = getattr(summarizer, "_rendered_pairs", None) or []
+                        write_rendered_pairs(
+                            self.storage.data_dir / "morning_history", today, _rp
+                        )
+                    except Exception as exc:  # noqa: BLE001
+                        self.console.print(f"[yellow]Rendered pairs skipped: {exc}[/yellow]")
+
                 # 2026-12-15：早报隔夜外围落盘，供当日晚报回看「隔夜传导兑现」。
                 # 失败不影响出报。
                 snap = getattr(summarizer, "_overnight_snapshot", None)
