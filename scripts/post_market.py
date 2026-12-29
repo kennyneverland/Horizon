@@ -8035,6 +8035,11 @@ _THS_BLOCK_ALL_URL = (
 _THS_BLOCK_ALL_REFERER = "https://data.10jqka.com.cn/funds/{kind}/"
 # 387 个板块按 50 一页是 8 页，第 9 页是空页收尾；板块数将来变多也能兜住。
 _THS_BLOCK_ALL_PAGES = 9
+# 2026-12-29：12-29 晚报 gnzjl 第 6 页、hyzjl 第 2 页 SSL 握手超时，整份只拿到
+# 前 5 页（250/387）与前 1 页（50/90）。单页失败后隔 1s 重试一次，仍失败才停，
+# 已拿到的照用；最坏多等约一次超时（20s）。
+_THS_BLOCK_ALL_TIMEOUT = 20.0
+_THS_BLOCK_ALL_RETRY_DELAY = 1.0
 
 
 def _parse_ths_block_rows(html: str) -> List[Dict[str, Any]]:
@@ -8068,7 +8073,8 @@ def _ths_block_all(kind: str = "gnzjl", pages: int = 0) -> Optional[List[Dict[st
 
     block_top 只给当日涨停家数前 20，主线里「昨天有、今天没涨停」的那几条不在
     其中；这个页面给全部概念板块，用来补齐。返回值语义与 _ths_block_top 一致：
-    ``None`` 一页都没通，``[]`` 通了但没数据；中间某页失败就停，已拿到的照用。
+    ``None`` 一页都没通，``[]`` 通了但没数据；单页失败（含 SSL 超时）重试一次，
+    仍失败就停，已拿到的照用。
     """
     boards: List[Dict[str, Any]] = []
     started = time.time()
@@ -8078,11 +8084,18 @@ def _ths_block_all(kind: str = "gnzjl", pages: int = 0) -> Optional[List[Dict[st
             _THS_BLOCK_ALL_URL.format(kind=kind, page=page),
             headers={"User-Agent": UA, "Referer": _THS_BLOCK_ALL_REFERER.format(kind=kind)},
         )
-        try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                raw = resp.read()
-        except Exception as exc:  # noqa: BLE001 - 缺一页，不是整份晚报失败
-            print(f"strength: 同花顺{kind}第 {page} 页失败: {exc}", file=sys.stderr)
+        raw: Optional[bytes] = None
+        for attempt in (1, 2):
+            try:
+                with urllib.request.urlopen(req, timeout=_THS_BLOCK_ALL_TIMEOUT) as resp:
+                    raw = resp.read()
+                break
+            except Exception as exc:  # noqa: BLE001 - 缺一页，不是整份晚报失败
+                hint = "，%.0fs 后重试一次" % _THS_BLOCK_ALL_RETRY_DELAY if attempt == 1 else "，重试仍失败"
+                print(f"strength: 同花顺{kind}第 {page} 页失败{hint}: {exc}", file=sys.stderr)
+                if attempt == 1:
+                    time.sleep(_THS_BLOCK_ALL_RETRY_DELAY)
+        if raw is None:
             break
         rows = _parse_ths_block_rows(raw.decode("gbk", "replace"))
         if not rows:
