@@ -1,0 +1,579 @@
+{
+ "date": "2026-12-29",
+ "computed_at": "2026-12-29 10:07:05",
+ "rule_version": 1,
+ "sample": {
+  "gate_shadow_dates": 18,
+  "zt_pool_dates": 16,
+  "first_date": "2026-12-07",
+  "last_date": "2026-12-29",
+  "coverage_date": "2026-12-29"
+ },
+ "carrier_ratio": {
+  "threshold_pct": ">=5 (20-day mean)",
+  "avg_stock_pct": 33.95,
+  "avg_row_pct": 34.21,
+  "avg_any_carrier_pct": 76.42,
+  "days": [
+   {
+    "date": "2026-12-07",
+    "rec_codes": 87,
+    "tier_counts_stock": {
+     "carrier": 27,
+     "benefit": 58,
+     "drop": 2
+    },
+    "carrier_stock": 27,
+    "carrier_ratio_stock_pct": 31.03,
+    "carrier_ratio_row_pct": 32.65,
+    "any_carrier_stock": 63,
+    "carrier_rows": 208
+   },
+   {
+    "date": "2026-12-08",
+    "rec_codes": 103,
+    "tier_counts_stock": {
+     "carrier": 40,
+     "drop": 5,
+     "benefit": 58
+    },
+    "carrier_stock": 40,
+    "carrier_ratio_stock_pct": 38.83,
+    "carrier_ratio_row_pct": 35.75,
+    "any_carrier_stock": 79,
+    "carrier_rows": 281
+   },
+   {
+    "date": "2026-12-09",
+    "rec_codes": 117,
+    "tier_counts_stock": {
+     "carrier": 38,
+     "benefit": 74,
+     "drop": 5
+    },
+    "carrier_stock": 38,
+    "carrier_ratio_stock_pct": 32.48,
+    "carrier_ratio_row_pct": 35.95,
+    "any_carrier_stock": 93,
+    "carrier_rows": 307
+   },
+   {
+    "date": "2026-12-10",
+    "rec_codes": 74,
+    "tier_counts_stock": {
+     "carrier": 25,
+     "benefit": 46,
+     "drop": 3
+    },
+    "carrier_stock": 25,
+    "carrier_ratio_stock_pct": 33.78,
+    "carrier_ratio_row_pct": 36.54,
+    "any_carrier_stock": 58,
+    "carrier_rows": 190
+   },
+   {
+    "date": "2026-12-11",
+    "rec_codes": 242,
+    "tier_counts_stock": {
+     "drop": 16,
+     "carrier": 81,
+     "benefit": 145
+    },
+    "carrier_stock": 81,
+    "carrier_ratio_stock_pct": 33.47,
+    "carrier_ratio_row_pct": 33.39,
+    "any_carrier_stock": 184,
+    "carrier_rows": 590
+   },
+   {
+    "date": "2026-12-12",
+    "rec_codes": 121,
+    "tier_counts_stock": {
+     "carrier": 42,
+     "benefit": 69,
+     "drop": 10
+    },
+    "carrier_stock": 42,
+    "carrier_ratio_stock_pct": 34.71,
+    "carrier_ratio_row_pct": 34.73,
+    "any_carrier_stock": 88,
+    "carrier_rows": 306
+   },
+   {
+    "date": "2026-12-14",
+    "rec_codes": 88,
+    "tier_counts_stock": {
+     "carrier": 32,
+     "benefit": 52,
+     "drop": 4
+    },
+    "carrier_stock": 32,
+    "carrier_ratio_stock_pct": 36.36,
+    "carrier_ratio_row_pct": 36.77,
+    "any_carrier_stock": 70,
+    "carrier_rows": 232
+   },
+   {
+    "date": "2026-12-15",
+    "rec_codes": 93,
+    "tier_counts_stock": {
+     "carrier": 36,
+     "benefit": 53,
+     "drop": 4
+    },
+    "carrier_stock": 36,
+    "carrier_ratio_stock_pct": 38.71,
+    "carrier_ratio_row_pct": 38.22,
+    "any_carrier_stock": 74,
+    "carrier_rows": 253
+   },
+   {
+    "date": "2026-12-16",
+    "rec_codes": 22,
+    "tier_counts_stock": {
+     "carrier": 11,
+     "benefit": 11
+    },
+    "carrier_stock": 11,
+    "carrier_ratio_stock_pct": 50.0,
+    "carrier_ratio_row_pct": 40.8,
+    "any_carrier_stock": 18,
+    "carrier_rows": 71
+   },
+   {
+    "date": "2026-12-17",
+    "rec_codes": 31,
+    "tier_counts_stock": {
+     "carrier": 7,
+     "benefit": 22,
+     "drop": 2
+    },
+    "carrier_stock": 7,
+    "carrier_ratio_stock_pct": 22.58,
+    "carrier_ratio_row_pct": 25.79,
+    "any_carrier_stock": 22,
+    "carrier_rows": 57
+   },
+   {
+    "date": "2026-12-18",
+    "rec_codes": 129,
+    "tier_counts_stock": {
+     "benefit": 75,
+     "carrier": 47,
+     "drop": 7
+    },
+    "carrier_stock": 47,
+    "carrier_ratio_stock_pct": 36.43,
+    "carrier_ratio_row_pct": 34.11,
+    "any_carrier_stock": 99,
+    "carrier_rows": 306
+   },
+   {
+    "date": "2026-12-21",
+    "rec_codes": 72,
+    "tier_counts_stock": {
+     "benefit": 48,
+     "carrier": 21,
+     "drop": 3
+    },
+    "carrier_stock": 21,
+    "carrier_ratio_stock_pct": 29.17,
+    "carrier_ratio_row_pct": 35.26,
+    "any_carrier_stock": 54,
+    "carrier_rows": 189
+   },
+   {
+    "date": "2026-12-22",
+    "rec_codes": 105,
+    "tier_counts_stock": {
+     "benefit": 64,
+     "carrier": 34,
+     "drop": 7
+    },
+    "carrier_stock": 34,
+    "carrier_ratio_stock_pct": 32.38,
+    "carrier_ratio_row_pct": 33.9,
+    "any_carrier_stock": 84,
+    "carrier_rows": 261
+   },
+   {
+    "date": "2026-12-23",
+    "rec_codes": 107,
+    "tier_counts_stock": {
+     "drop": 7,
+     "carrier": 38,
+     "benefit": 62
+    },
+    "carrier_stock": 38,
+    "carrier_ratio_stock_pct": 35.51,
+    "carrier_ratio_row_pct": 31.47,
+    "any_carrier_stock": 81,
+    "carrier_rows": 248
+   },
+   {
+    "date": "2026-12-24",
+    "rec_codes": 88,
+    "tier_counts_stock": {
+     "benefit": 58,
+     "carrier": 26,
+     "drop": 4
+    },
+    "carrier_stock": 26,
+    "carrier_ratio_stock_pct": 29.55,
+    "carrier_ratio_row_pct": 30.95,
+    "any_carrier_stock": 66,
+    "carrier_rows": 195
+   },
+   {
+    "date": "2026-12-25",
+    "rec_codes": 111,
+    "tier_counts_stock": {
+     "benefit": 77,
+     "carrier": 29,
+     "drop": 5
+    },
+    "carrier_stock": 29,
+    "carrier_ratio_stock_pct": 26.13,
+    "carrier_ratio_row_pct": 30.52,
+    "any_carrier_stock": 79,
+    "carrier_rows": 242
+   },
+   {
+    "date": "2026-12-28",
+    "rec_codes": 78,
+    "tier_counts_stock": {
+     "benefit": 50,
+     "carrier": 27,
+     "drop": 1
+    },
+    "carrier_stock": 27,
+    "carrier_ratio_stock_pct": 34.62,
+    "carrier_ratio_row_pct": 34.54,
+    "any_carrier_stock": 64,
+    "carrier_rows": 200
+   },
+   {
+    "date": "2026-12-29",
+    "rec_codes": 130,
+    "tier_counts_stock": {
+     "benefit": 78,
+     "carrier": 46,
+     "drop": 6
+    },
+    "carrier_stock": 46,
+    "carrier_ratio_stock_pct": 35.38,
+    "carrier_ratio_row_pct": 34.52,
+    "any_carrier_stock": 98,
+    "carrier_rows": 320
+   }
+  ]
+ },
+ "limit_up_miss": {
+  "threshold_pct": "<=10 (20-day mean)",
+  "avg_miss_pct": 4.55,
+  "days": [
+   {
+    "date": "2026-12-07",
+    "zt_total": 51,
+    "zt_in_pool_mapped": 51,
+    "tier_counts_stock": {
+     "carrier": 22,
+     "benefit": 27,
+     "drop": 2
+    },
+    "drop": 2,
+    "miss_rate_pct": 3.92,
+    "drop_codes": [
+     "001255",
+     "000890"
+    ],
+    "source": null
+   },
+   {
+    "date": "2026-12-08",
+    "zt_total": 108,
+    "zt_in_pool_mapped": 108,
+    "tier_counts_stock": {
+     "benefit": 67,
+     "carrier": 37,
+     "drop": 4
+    },
+    "drop": 4,
+    "miss_rate_pct": 3.7,
+    "drop_codes": [
+     "002467",
+     "002786",
+     "002819",
+     "002955"
+    ],
+    "source": null
+   },
+   {
+    "date": "2026-12-09",
+    "zt_total": 53,
+    "zt_in_pool_mapped": 53,
+    "tier_counts_stock": {
+     "benefit": 30,
+     "drop": 6,
+     "carrier": 17
+    },
+    "drop": 6,
+    "miss_rate_pct": 11.32,
+    "drop_codes": [
+     "002786",
+     "001255",
+     "603370",
+     "600114",
+     "000066",
+     "002467"
+    ],
+    "source": null
+   },
+   {
+    "date": "2026-12-10",
+    "zt_total": 59,
+    "zt_in_pool_mapped": 59,
+    "tier_counts_stock": {
+     "benefit": 39,
+     "drop": 4,
+     "carrier": 16
+    },
+    "drop": 4,
+    "miss_rate_pct": 6.78,
+    "drop_codes": [
+     "002786",
+     "603370",
+     "002467",
+     "688203"
+    ],
+    "source": null
+   },
+   {
+    "date": "2026-12-11",
+    "zt_total": 57,
+    "zt_in_pool_mapped": 57,
+    "tier_counts_stock": {
+     "benefit": 34,
+     "carrier": 19,
+     "drop": 4
+    },
+    "drop": 4,
+    "miss_rate_pct": 7.02,
+    "drop_codes": [
+     "002162",
+     "603370",
+     "603091",
+     "002599"
+    ],
+    "source": "eastmoney"
+   },
+   {
+    "date": "2026-12-14",
+    "zt_total": 50,
+    "zt_in_pool_mapped": 50,
+    "tier_counts_stock": {
+     "benefit": 34,
+     "carrier": 13,
+     "drop": 3
+    },
+    "drop": 3,
+    "miss_rate_pct": 6.0,
+    "drop_codes": [
+     "603370",
+     "002010",
+     "002467"
+    ],
+    "source": "eastmoney"
+   },
+   {
+    "date": "2026-12-15",
+    "zt_total": 40,
+    "zt_in_pool_mapped": 40,
+    "tier_counts_stock": {
+     "benefit": 26,
+     "carrier": 13,
+     "drop": 1
+    },
+    "drop": 1,
+    "miss_rate_pct": 2.5,
+    "drop_codes": [
+     "000890"
+    ],
+    "source": "eastmoney"
+   },
+   {
+    "date": "2026-12-16",
+    "zt_total": 32,
+    "zt_in_pool_mapped": 32,
+    "tier_counts_stock": {
+     "benefit": 16,
+     "carrier": 13,
+     "drop": 3
+    },
+    "drop": 3,
+    "miss_rate_pct": 9.38,
+    "drop_codes": [
+     "603728",
+     "603933",
+     "002467"
+    ],
+    "source": "eastmoney"
+   },
+   {
+    "date": "2026-12-17",
+    "zt_total": 48,
+    "zt_in_pool_mapped": 48,
+    "tier_counts_stock": {
+     "benefit": 32,
+     "carrier": 14,
+     "drop": 2
+    },
+    "drop": 2,
+    "miss_rate_pct": 4.17,
+    "drop_codes": [
+     "603728",
+     "002467"
+    ],
+    "source": "eastmoney"
+   },
+   {
+    "date": "2026-12-18",
+    "zt_total": 50,
+    "zt_in_pool_mapped": 50,
+    "tier_counts_stock": {
+     "carrier": 10,
+     "benefit": 40
+    },
+    "drop": 0,
+    "miss_rate_pct": 0.0,
+    "drop_codes": [],
+    "source": "eastmoney"
+   },
+   {
+    "date": "2026-12-21",
+    "zt_total": 86,
+    "zt_in_pool_mapped": 86,
+    "tier_counts_stock": {
+     "benefit": 52,
+     "carrier": 32,
+     "drop": 2
+    },
+    "drop": 2,
+    "miss_rate_pct": 2.33,
+    "drop_codes": [
+     "603956",
+     "000066"
+    ],
+    "source": "eastmoney"
+   },
+   {
+    "date": "2026-12-22",
+    "zt_total": 36,
+    "zt_in_pool_mapped": 31,
+    "tier_counts_stock": {
+     "benefit": 20,
+     "carrier": 9,
+     "drop": 2
+    },
+    "drop": 2,
+    "miss_rate_pct": 6.45,
+    "drop_codes": [
+     "301268",
+     "603395"
+    ],
+    "source": "ths_finance"
+   },
+   {
+    "date": "2026-12-23",
+    "zt_total": 35,
+    "zt_in_pool_mapped": 32,
+    "tier_counts_stock": {
+     "benefit": 17,
+     "carrier": 14,
+     "drop": 1
+    },
+    "drop": 1,
+    "miss_rate_pct": 3.12,
+    "drop_codes": [
+     "003043"
+    ],
+    "source": "ths_finance"
+   },
+   {
+    "date": "2026-12-24",
+    "zt_total": 65,
+    "zt_in_pool_mapped": 62,
+    "tier_counts_stock": {
+     "carrier": 26,
+     "benefit": 35,
+     "drop": 1
+    },
+    "drop": 1,
+    "miss_rate_pct": 1.61,
+    "drop_codes": [
+     "600114"
+    ],
+    "source": "ths_finance"
+   },
+   {
+    "date": "2026-12-25",
+    "zt_total": 29,
+    "zt_in_pool_mapped": 24,
+    "tier_counts_stock": {
+     "carrier": 11,
+     "benefit": 13
+    },
+    "drop": 0,
+    "miss_rate_pct": 0.0,
+    "drop_codes": [],
+    "source": "ths_finance"
+   },
+   {
+    "date": "2026-12-28",
+    "zt_total": 53,
+    "zt_in_pool_mapped": 44,
+    "tier_counts_stock": {
+     "benefit": 22,
+     "carrier": 20,
+     "drop": 2
+    },
+    "drop": 2,
+    "miss_rate_pct": 4.55,
+    "drop_codes": [
+     "000890",
+     "001332"
+    ],
+    "source": "ths_finance"
+   }
+  ]
+ },
+ "fund_label_coverage": {
+  "date": "2026-12-29",
+  "carrier_rows_total": 51,
+  "labeled_rows": 35,
+  "scan_files": [
+   {
+    "path": "docs/_posts/2026-12-29-summary-en.md",
+    "hits": 0
+   },
+   {
+    "path": "docs/_posts/2026-12-29-summary-zh.md",
+    "hits": 35
+   },
+   {
+    "path": "data/morning_history/2026-12-29.json",
+    "hits": 0
+   },
+   {
+    "path": "data/morning_card/2026-12-29.json",
+    "hits": 0
+   }
+  ],
+  "coverage_pct": 68.63,
+  "carrier_rows_label_rule": null,
+  "coverage_label_rule_pct": null,
+  "carrier_rows_pool_total": 320,
+  "rendered_pairs": 137,
+  "note": "carrier_rows_total 按 gate_shadow 四档 carrier 计，也是 2026-12-28 起正文后缀的唯一判据（theme[\"carry_tier\"]==carrier）；carrier_rows_label_rule 为历史对照（carry_mark 画像主营占比<30%，仅参考字段、不再驱动标签）；12-29 起按统一口径验收"
+ }
+}

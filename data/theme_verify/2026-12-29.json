@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-29",
+  "source_date": "2026-12-28",
+  "distribution": {
+    "new": 0,
+    "none": 7,
+    "adverse": 0
+  },
+  "rows": [
+    {
+      "bucket": "主线",
+      "theme": "光通信",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    },
+    {
+      "bucket": "主线",
+      "theme": "机器人概念",
+      "matched": [
+        "机器人",
+        "机器人执行器"
+      ],
+      "state": "none",
+      "hits": [
+        "China accounts for over 90% of global humanoid robot shipments",
+        "12月29日投资日历 | 腿式机器人出口管制生效",
+        "刚刚灵巧手再进化 赛道龙头开源新技能！(附股)"
+      ],
+      "reason": "今日 3 条报道均为复述或观点，无新事实"
+    },
+    {
+      "bucket": "主线",
+      "theme": "数字经济",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    },
+    {
+      "bucket": "主线",
+      "theme": "核电",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    },
+    {
+      "bucket": "活跃",
+      "theme": "光通信",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    },
+    {
+      "bucket": "活跃",
+      "theme": "锂电池",
+      "matched": [
+        "电池",
+        "锂电池"
+      ],
+      "state": "none",
+      "hits": [
+        "MIIT Reaffirms Lithium Battery Capacity Consolidation, Favors Leading Firms"
+      ],
+      "reason": "今日 1 条报道均为复述或观点，无新事实"
+    },
+    {
+      "bucket": "活跃",
+      "theme": "化工",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    }
+  ]
+}

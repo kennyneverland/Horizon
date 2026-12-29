@@ -1,0 +1,1631 @@
+{
+ "date": "20261229",
+ "passes": [
+  {
+   "stage": "event_collapse",
+   "cross_profile": true,
+   "at": "2026-12-29T09:36:18+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "rss:technode.com_feed_:ae31ae2285d2592f",
+     "title": "China accounts for over 90% of global humanoid robot shipments",
+     "profile": "tech-news",
+     "score": 9.0,
+     "event_key": "china-humanoid-robot-shipments",
+     "source": "TechNode"
+    },
+    {
+     "index": 1,
+     "id": "telegram:zaihuapd:46054",
+     "title": "中国首部人工智能法提请人大审议",
+     "profile": "ai-app",
+     "score": 9.0,
+     "event_key": "npc-ai-law-draft",
+     "source": ""
+    },
+    {
+     "index": 2,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:1d2e6022fe137689",
+     "title": "US Removes Chinese Memory Linchpin CXMT from Pentagon Blacklist",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "cxmt-removed-pentagon-blacklist",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 3,
+     "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:bc7593befa5993b4",
+     "title": "Trump refuses to sign tougher AI export control bill — but will let it become law",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "trump-ai-export-bill-law",
+     "source": "The Verge AI"
+    },
+    {
+     "index": 4,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+     "title": "Trump says he will let export control bill become law without his signature",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "trump-ai-export-bill",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 5,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:a74c741ba40b63a7",
+     "title": "A股热点前瞻丨人工智能法草案提请审议；美国对古巴发动精确打击",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "china-ai-law-draft-review",
+     "source": "东方财富"
+    },
+    {
+     "index": 6,
+     "id": "google_news:article:fe0406615e35bd6a",
+     "title": "China’s top legislature begins reviewing first comprehensive AI law - South China Morning Post",
+     "profile": "ai-app",
+     "score": 8.0,
+     "event_key": "china-ai-law-review",
+     "source": "South China Morning Post"
+    },
+    {
+     "index": 7,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:07a474516a5062dd",
+     "title": "单抗类生物药集采今日合肥开标：涉15个品规 近30家企业角逐超300亿元市场",
+     "profile": "china-market",
+     "score": 7.3,
+     "event_key": "mab-vbp-hefei-bidding",
+     "source": "东方财富"
+    },
+    {
+     "index": 8,
+     "id": "google_news:article:1a1e991c838c6118",
+     "title": "China's draft AI Law submitted to NPC Standing Committee for 1st reading, outlining framework for AI development, governance - Global Times",
+     "profile": "china-market",
+     "score": 7.3,
+     "event_key": "china-ai-law-first-reading",
+     "source": "Global Times"
+    },
+    {
+     "index": 9,
+     "id": "rss:hub.slarker.me_yicai_news:42301865cc62a612",
+     "title": "人工智能法草案提请审议，如何促发展、强治理",
+     "profile": "china-market",
+     "score": 7.2,
+     "event_key": "npc-ai-law-draft-review",
+     "source": "第一财经"
+    },
+    {
+     "index": 10,
+     "id": "rss:www.digitimes.com_rss_daily.xml:b46cb6a7d7739c5c",
+     "title": "AI ESS demand drives LFP opportunities for South Korean supply chain",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "posco-lfp-cathode-shipment",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 11,
+     "id": "rss:www.digitimes.com_rss_daily.xml:8570740124639767",
+     "title": "Delta Electronics Thailand wins approval for US$400 million expansion",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-thailand-expansion-approval",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 12,
+     "id": "rss:feeds.bloomberg.com_markets_news.rss:cf72685b9d9d70c3",
+     "title": "US Stocks Slip as Trump Says He Won’t Veto Curbs on Chip Exports",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-chip-export-curbs",
+     "source": "Bloomberg Markets"
+    },
+    {
+     "index": 13,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:810e8dd372168705",
+     "title": "Strategy (MSTR) Pauses BTC Buying, Repurchases $243 Million of Preferred Shares",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "strategy-mstr-btc-buying-pause",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 14,
+     "id": "rss:technode.com_feed_:99bb21c985f5ef89",
+     "title": "BYD plans to increase stake in Horizon Robotics with investment of up to $100 million",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "byd-horizon-stake-increase",
+     "source": "TechNode"
+    },
+    {
+     "index": 15,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:baaec8cdc8582d00",
+     "title": "12月29日投资日历 | 腿式机器人出口管制生效",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "china-legged-robot-export-control",
+     "source": "东方财富"
+    },
+    {
+     "index": 16,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:05d866fda4b898e1",
+     "title": "刚刚灵巧手再进化 赛道龙头开源新技能！(附股)",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "unitree-dex5s-open-source-skills",
+     "source": "东方财富"
+    },
+    {
+     "index": 17,
+     "id": "telegram:zaihuapd:46044",
+     "title": "日本放宽无驾驶座自动驾驶车标准，12 月 27 日起免装方向盘",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "japan-autonomous-vehicle-standards",
+     "source": ""
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:92c9f0dbe700bb37",
+     "title": "China curbs on machinery exports threaten India's mobile phone production - The Economic Times",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "china-machinery-export-curbs-india-mobile",
+     "source": "The Economic Times"
+    },
+    {
+     "index": 19,
+     "id": "google_news:article:35532afc7c419dea",
+     "title": "SK Hynix Begins Mass Production of 7th-Gen HBM4E - 조선일보",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "조선일보"
+    },
+    {
+     "index": 20,
+     "id": "google_news:article:d17e5cbb4f130a80",
+     "title": "Thailand's BOI Approves Delta's THB 13.6 Billion Investment to Build AI Server Power Supply Production Base, Projected Annual Exports of THB 70 Billion - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-thailand-ai-power-supply",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 21,
+     "id": "google_news:article:ed125c6ef1c06617",
+     "title": "Weekly Recap: Dell beats revenue and EPS estimates and expects memory shortage through 2027 - TradingView",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "dell-memory-shortage-outlook",
+     "source": "TradingView"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:b4a6adf5b7079119",
+     "title": "Delta Electronics to invest B13.6bn in Samut Prakan expansion - Bangkok Post",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-electronics-samut-prakan-investment",
+     "source": "Bangkok Post"
+    },
+    {
+     "index": 23,
+     "id": "google_news:article:6cf1f4cb4c8d2070",
+     "title": "Weekly Radar 016: U.S. Chip Export Control Bill Set to Become Law on Jan 1 - TrendForce",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "us-chip-export-control-law",
+     "source": "TrendForce"
+    },
+    {
+     "index": 24,
+     "id": "google_news:article:42222ba899c986e8",
+     "title": "China's Eswin Bets USD2.2 Billion on More Than Doubling Silicon Wafer Capacity as Demand Soars - Yicai Global",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "eswin-wafer-capacity-expansion",
+     "source": "Yicai Global"
+    },
+    {
+     "index": 25,
+     "id": "google_news:article:1abc16335f8f3315",
+     "title": "China's top 12-inch wafer maker plans US$2.35bn push before its core business makes money - digitimes",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "china-12-inch-wafer-capex",
+     "source": "digitimes"
+    },
+    {
+     "index": 26,
+     "id": "google_news:article:f8713c99421e8f74",
+     "title": "South Korea's Samsung Electro-Mechanics to Invest ₩800 Billion to Expand MLCC Output, Targeting AI Server and Autonomous Driving Demand - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "samsung-mlcc-capex-expansion",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 27,
+     "id": "google_news:article:741899a6286e4db6",
+     "title": "Munters wins about SEK 4.7B of data centre cooling orders from a US colocation company - Mugglehead Investment Magazine",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "munters-data-centre-cooling-orders",
+     "source": "Mugglehead Investment Magazine"
+    },
+    {
+     "index": 28,
+     "id": "google_news:article:d3b666769d840ccb",
+     "title": "Munters wins record orders for data center equipment with a total value of BSEK 4.7 - Cision News",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "munters-data-center-orders",
+     "source": "Cision News"
+    },
+    {
+     "index": 29,
+     "id": "google_news:article:7aa032f4f22a39f2",
+     "title": "China Begins Reviewing First Comprehensive AI Law as Beijing Seeks to Balance Innovation and Security - International Business Times",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "china-ai-law-review",
+     "source": "International Business Times"
+    },
+    {
+     "index": 30,
+     "id": "google_news:article:3bcd3ecf7278a1be",
+     "title": "China Submits First Comprehensive AI Law For Review - Dataconomy",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "china-ai-law-review",
+     "source": "Dataconomy"
+    },
+    {
+     "index": 31,
+     "id": "google_news:article:347d4a426cca37e2",
+     "title": "First Surgery for Neuralink Pivotal Trial for ALS Patients Performed at The Miami Project to Cure Paralysis at University of Miami Miller School of Medicine - University of Miami",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "neuralink-als-first-surgery",
+     "source": "University of Miami"
+    },
+    {
+     "index": 32,
+     "id": "google_news:article:dfdc73f1143a0fac",
+     "title": "Stock Market Update: Asian Stocks Rally as Bank of Japan Raises Rates to 1.5% - InsuranceNewsNet",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "boj-rate-hike-1-5",
+     "source": "InsuranceNewsNet"
+    },
+    {
+     "index": 33,
+     "id": "insightintochina:touyan_51903:1152b46fba91a089",
+     "title": "MIIT Reaffirms Lithium Battery Capacity Consolidation, Favors Leading Firms",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "miit-lithium-battery-capacity-regulation",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 34,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:6b5315a7aa58ecc2",
+     "title": "取代半导体成“最拥挤交易”！当美元绑定AI 这波涨势究竟能走多远？",
+     "profile": "finance-news",
+     "score": 6.5,
+     "event_key": "us-dollar-ai-crowded-trade",
+     "source": "东方财富"
+    },
+    {
+     "index": 35,
+     "id": "telegram:zaihuapd:46059",
+     "title": "工行、农行、建行计划 2027 年网络安全预算增长约 10% 至 15%",
+     "profile": "tech-news",
+     "score": 6.5,
+     "event_key": "chinese-banks-cybersecurity-budget-2027",
+     "source": ""
+    },
+    {
+     "index": 36,
+     "id": "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:1cae2af89ba19ead",
+     "title": "From AI bets to oil shocks: Turbulent 2026 in six charts",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "sp-500-2026-year-review",
+     "source": "CNBC Finance"
+    },
+    {
+     "index": 37,
+     "id": "rss:the-decoder.com_feed_:b6769745c45e7f2e",
+     "title": "Google will ban AI agents from accessing its ad manager platforms starting in January 2027",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "google-ad-manager-ai-access",
+     "source": "The Decoder"
+    },
+    {
+     "index": 38,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9f1fa96923ad8cb3",
+     "title": "Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-canada-auto-tariff-hike",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 39,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:f9f21b96e7541f6a",
+     "title": "Singapore charges former Nvidia customer Megaspeed over $162 million in alleged criminal proceeds",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "megaspeed-singapore-charges",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 40,
+     "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:804ffc4a13123abb",
+     "title": "Trump says he will not sign bill that puts tight limits on AI chip exports",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-ai-chip-export-bill",
+     "source": "BBC Business"
+    },
+    {
+     "index": 41,
+     "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:f8aa5d1f0d641855",
+     "title": "国家统计局关于2025年国内生产总值最终核实的公告",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nbs-2025-gdp-final-verification",
+     "source": "国家统计局"
+    },
+    {
+     "index": 42,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:39684b585ad89266",
+     "title": "189亿净流入股票ETF！昨日ETF资金都买了什么？",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "etf-equity-net-inflow",
+     "source": "东方财富"
+    },
+    {
+     "index": 43,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:41442539d22e1439",
+     "title": "2026题材轮动全复盘：从存储暴走到网安收官 你在哪一棒下的车？",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "a-share-theme-rotation-2026",
+     "source": "东方财富"
+    },
+    {
+     "index": 44,
+     "id": "google_news:article:1d00c8165213ce20",
+     "title": "US goods trade deficit hits a record on AI-led imports surge - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-trade-deficit-ai-imports",
+     "source": "Reuters"
+    },
+    {
+     "index": 45,
+     "id": "google_news:article:2d65696e632025e8",
+     "title": "Weekly Recap: Alphabet's Google Cloud revenue rose 103% and 2027 spending is expected to rise - TradingView",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "alphabet-google-cloud-revenue-growth",
+     "source": "TradingView"
+    },
+    {
+     "index": 46,
+     "id": "google_news:article:6685acfbc312f76b",
+     "title": "“公考第一股”拉响退市警报！中公教育实控人李永新提议回购不超4000万元，股价已连续4个跌停 - 每日经济新闻",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "zhonggong-education-delisting-buyback",
+     "source": "每日经济新闻"
+    },
+    {
+     "index": 47,
+     "id": "google_news:article:4cce0a3abba097bb",
+     "title": "Core PCE Inflation Rises to 3.4% in November, a Three-Year High - immigration-analytics.com",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-core-pce-november-inflation",
+     "source": "immigration-analytics.com"
+    },
+    {
+     "index": 48,
+     "id": "insightintochina:touyan_51924:09fbf863f522cde3",
+     "title": "Broker Highlights China Bank Security Budget Growth, AI and Post-Quantum IT Spending",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "icbc-abc-ccb-cybersecurity-budget",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 49,
+     "id": "insightintochina:touyan_51932:58e8e2eff6194fa3",
+     "title": "Broker Positive on Flat Glass Oman Expansion, Cites Cost and Trade Advantages",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "flat-glass-oman-pv-expansion",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 50,
+     "id": "insightintochina:touyan_51921:30ef8961e6c3ae9c",
+     "title": "Dongwu Securities Bullish on Zhongsheng Pharma as ZSP1601 MASH Phase III Starts",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "zhongsheng-zsp1601-phase-iii-start",
+     "source": "InsightIntoChina"
+    }
+   ],
+   "kept_ids": [
+    "rss:technode.com_feed_:ae31ae2285d2592f",
+    "telegram:zaihuapd:46054",
+    "rss:feeds.bloomberg.com_technology_news.rss:1d2e6022fe137689",
+    "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:bc7593befa5993b4",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+    "rss:rss.eastmoney.com_rss_partener.xml:a74c741ba40b63a7",
+    "google_news:article:fe0406615e35bd6a",
+    "rss:rss.eastmoney.com_rss_partener.xml:07a474516a5062dd",
+    "google_news:article:1a1e991c838c6118",
+    "rss:hub.slarker.me_yicai_news:42301865cc62a612",
+    "rss:www.digitimes.com_rss_daily.xml:b46cb6a7d7739c5c",
+    "rss:www.digitimes.com_rss_daily.xml:8570740124639767",
+    "rss:feeds.bloomberg.com_markets_news.rss:cf72685b9d9d70c3",
+    "rss:feeds.bloomberg.com_technology_news.rss:810e8dd372168705",
+    "rss:technode.com_feed_:99bb21c985f5ef89",
+    "rss:rss.eastmoney.com_rss_partener.xml:baaec8cdc8582d00",
+    "rss:rss.eastmoney.com_rss_partener.xml:05d866fda4b898e1",
+    "telegram:zaihuapd:46044",
+    "google_news:article:92c9f0dbe700bb37",
+    "google_news:article:35532afc7c419dea",
+    "google_news:article:d17e5cbb4f130a80",
+    "google_news:article:ed125c6ef1c06617",
+    "google_news:article:b4a6adf5b7079119",
+    "google_news:article:6cf1f4cb4c8d2070",
+    "google_news:article:42222ba899c986e8",
+    "google_news:article:1abc16335f8f3315",
+    "google_news:article:f8713c99421e8f74",
+    "google_news:article:741899a6286e4db6",
+    "google_news:article:d3b666769d840ccb",
+    "google_news:article:7aa032f4f22a39f2",
+    "google_news:article:347d4a426cca37e2",
+    "google_news:article:dfdc73f1143a0fac",
+    "insightintochina:touyan_51903:1152b46fba91a089",
+    "rss:rss.eastmoney.com_rss_partener.xml:6b5315a7aa58ecc2",
+    "telegram:zaihuapd:46059",
+    "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:1cae2af89ba19ead",
+    "rss:the-decoder.com_feed_:b6769745c45e7f2e",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9f1fa96923ad8cb3",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:f9f21b96e7541f6a",
+    "rss:feeds.bbci.co.uk_news_business_rss.xml:804ffc4a13123abb",
+    "rss:www.stats.gov.cn_sj_zxfb_rss.xml:f8aa5d1f0d641855",
+    "rss:rss.eastmoney.com_rss_partener.xml:39684b585ad89266",
+    "rss:rss.eastmoney.com_rss_partener.xml:41442539d22e1439",
+    "google_news:article:1d00c8165213ce20",
+    "google_news:article:2d65696e632025e8",
+    "google_news:article:6685acfbc312f76b",
+    "google_news:article:4cce0a3abba097bb",
+    "insightintochina:touyan_51924:09fbf863f522cde3",
+    "insightintochina:touyan_51932:58e8e2eff6194fa3",
+    "insightintochina:touyan_51921:30ef8961e6c3ae9c"
+   ],
+   "dropped_ids": [
+    "google_news:article:3bcd3ecf7278a1be"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "google_news:article:3bcd3ecf7278a1be",
+     "title": "China Submits First Comprehensive AI Law For Review - Dataconomy",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "china-ai-law-review",
+     "source": "Dataconomy"
+    }
+   ],
+   "note": "event_key 折叠（跨板块留主稿，同板块最多 1 主 + 1 角度）"
+  },
+  {
+   "stage": "topic_dedup",
+   "cross_profile": false,
+   "at": "2026-12-29T09:39:39+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "rss:technode.com_feed_:ae31ae2285d2592f",
+     "title": "China accounts for over 90% of global humanoid robot shipments",
+     "profile": "tech-news",
+     "score": 9.0,
+     "event_key": "china-humanoid-robot-shipments",
+     "source": "TechNode"
+    },
+    {
+     "index": 1,
+     "id": "telegram:zaihuapd:46054",
+     "title": "中国首部人工智能法提请人大审议",
+     "profile": "ai-app",
+     "score": 9.0,
+     "event_key": "npc-ai-law-draft",
+     "source": ""
+    },
+    {
+     "index": 2,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:1d2e6022fe137689",
+     "title": "US Removes Chinese Memory Linchpin CXMT from Pentagon Blacklist",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "cxmt-removed-pentagon-blacklist",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 3,
+     "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:bc7593befa5993b4",
+     "title": "Trump refuses to sign tougher AI export control bill — but will let it become law",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "trump-ai-export-bill-law",
+     "source": "The Verge AI"
+    },
+    {
+     "index": 4,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+     "title": "Trump says he will let export control bill become law without his signature",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "trump-ai-export-bill",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 5,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:a74c741ba40b63a7",
+     "title": "A股热点前瞻丨人工智能法草案提请审议；美国对古巴发动精确打击",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "china-ai-law-draft-review",
+     "source": "东方财富"
+    },
+    {
+     "index": 6,
+     "id": "google_news:article:fe0406615e35bd6a",
+     "title": "China’s top legislature begins reviewing first comprehensive AI law - South China Morning Post",
+     "profile": "ai-app",
+     "score": 8.0,
+     "event_key": "china-ai-law-review",
+     "source": "South China Morning Post"
+    },
+    {
+     "index": 7,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:07a474516a5062dd",
+     "title": "单抗类生物药集采今日合肥开标：涉15个品规 近30家企业角逐超300亿元市场",
+     "profile": "china-market",
+     "score": 7.3,
+     "event_key": "mab-vbp-hefei-bidding",
+     "source": "东方财富"
+    },
+    {
+     "index": 8,
+     "id": "google_news:article:1a1e991c838c6118",
+     "title": "China's draft AI Law submitted to NPC Standing Committee for 1st reading, outlining framework for AI development, governance - Global Times",
+     "profile": "china-market",
+     "score": 7.3,
+     "event_key": "china-ai-law-first-reading",
+     "source": "Global Times"
+    },
+    {
+     "index": 9,
+     "id": "rss:hub.slarker.me_yicai_news:42301865cc62a612",
+     "title": "人工智能法草案提请审议，如何促发展、强治理",
+     "profile": "china-market",
+     "score": 7.2,
+     "event_key": "npc-ai-law-draft-review",
+     "source": "第一财经"
+    },
+    {
+     "index": 10,
+     "id": "rss:www.digitimes.com_rss_daily.xml:b46cb6a7d7739c5c",
+     "title": "AI ESS demand drives LFP opportunities for South Korean supply chain",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "posco-lfp-cathode-shipment",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 11,
+     "id": "rss:www.digitimes.com_rss_daily.xml:8570740124639767",
+     "title": "Delta Electronics Thailand wins approval for US$400 million expansion",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-thailand-expansion-approval",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 12,
+     "id": "rss:feeds.bloomberg.com_markets_news.rss:cf72685b9d9d70c3",
+     "title": "US Stocks Slip as Trump Says He Won’t Veto Curbs on Chip Exports",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-chip-export-curbs",
+     "source": "Bloomberg Markets"
+    },
+    {
+     "index": 13,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:810e8dd372168705",
+     "title": "Strategy (MSTR) Pauses BTC Buying, Repurchases $243 Million of Preferred Shares",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "strategy-mstr-btc-buying-pause",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 14,
+     "id": "rss:technode.com_feed_:99bb21c985f5ef89",
+     "title": "BYD plans to increase stake in Horizon Robotics with investment of up to $100 million",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "byd-horizon-stake-increase",
+     "source": "TechNode"
+    },
+    {
+     "index": 15,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:baaec8cdc8582d00",
+     "title": "12月29日投资日历 | 腿式机器人出口管制生效",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "china-legged-robot-export-control",
+     "source": "东方财富"
+    },
+    {
+     "index": 16,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:05d866fda4b898e1",
+     "title": "刚刚灵巧手再进化 赛道龙头开源新技能！(附股)",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "unitree-dex5s-open-source-skills",
+     "source": "东方财富"
+    },
+    {
+     "index": 17,
+     "id": "telegram:zaihuapd:46044",
+     "title": "日本放宽无驾驶座自动驾驶车标准，12 月 27 日起免装方向盘",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "japan-autonomous-vehicle-standards",
+     "source": ""
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:92c9f0dbe700bb37",
+     "title": "China curbs on machinery exports threaten India's mobile phone production - The Economic Times",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "china-machinery-export-curbs-india-mobile",
+     "source": "The Economic Times"
+    },
+    {
+     "index": 19,
+     "id": "google_news:article:35532afc7c419dea",
+     "title": "SK Hynix Begins Mass Production of 7th-Gen HBM4E - 조선일보",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "조선일보"
+    },
+    {
+     "index": 20,
+     "id": "google_news:article:d17e5cbb4f130a80",
+     "title": "Thailand's BOI Approves Delta's THB 13.6 Billion Investment to Build AI Server Power Supply Production Base, Projected Annual Exports of THB 70 Billion - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-thailand-ai-power-supply",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 21,
+     "id": "google_news:article:ed125c6ef1c06617",
+     "title": "Weekly Recap: Dell beats revenue and EPS estimates and expects memory shortage through 2027 - TradingView",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "dell-memory-shortage-outlook",
+     "source": "TradingView"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:b4a6adf5b7079119",
+     "title": "Delta Electronics to invest B13.6bn in Samut Prakan expansion - Bangkok Post",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-electronics-samut-prakan-investment",
+     "source": "Bangkok Post"
+    },
+    {
+     "index": 23,
+     "id": "google_news:article:6cf1f4cb4c8d2070",
+     "title": "Weekly Radar 016: U.S. Chip Export Control Bill Set to Become Law on Jan 1 - TrendForce",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "us-chip-export-control-law",
+     "source": "TrendForce"
+    },
+    {
+     "index": 24,
+     "id": "google_news:article:42222ba899c986e8",
+     "title": "China's Eswin Bets USD2.2 Billion on More Than Doubling Silicon Wafer Capacity as Demand Soars - Yicai Global",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "eswin-wafer-capacity-expansion",
+     "source": "Yicai Global"
+    },
+    {
+     "index": 25,
+     "id": "google_news:article:7aa032f4f22a39f2",
+     "title": "China Begins Reviewing First Comprehensive AI Law as Beijing Seeks to Balance Innovation and Security - International Business Times",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "china-ai-law-review",
+     "source": "International Business Times"
+    },
+    {
+     "index": 26,
+     "id": "google_news:article:347d4a426cca37e2",
+     "title": "First Surgery for Neuralink Pivotal Trial for ALS Patients Performed at The Miami Project to Cure Paralysis at University of Miami Miller School of Medicine - University of Miami",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "neuralink-als-first-surgery",
+     "source": "University of Miami"
+    },
+    {
+     "index": 27,
+     "id": "google_news:article:dfdc73f1143a0fac",
+     "title": "Stock Market Update: Asian Stocks Rally as Bank of Japan Raises Rates to 1.5% - InsuranceNewsNet",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "boj-rate-hike-1-5",
+     "source": "InsuranceNewsNet"
+    },
+    {
+     "index": 28,
+     "id": "insightintochina:touyan_51903:1152b46fba91a089",
+     "title": "MIIT Reaffirms Lithium Battery Capacity Consolidation, Favors Leading Firms",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "miit-lithium-battery-capacity-regulation",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 29,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:6b5315a7aa58ecc2",
+     "title": "取代半导体成“最拥挤交易”！当美元绑定AI 这波涨势究竟能走多远？",
+     "profile": "finance-news",
+     "score": 6.5,
+     "event_key": "us-dollar-ai-crowded-trade",
+     "source": "东方财富"
+    },
+    {
+     "index": 30,
+     "id": "telegram:zaihuapd:46059",
+     "title": "工行、农行、建行计划 2027 年网络安全预算增长约 10% 至 15%",
+     "profile": "tech-news",
+     "score": 6.5,
+     "event_key": "chinese-banks-cybersecurity-budget-2027",
+     "source": ""
+    },
+    {
+     "index": 31,
+     "id": "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:1cae2af89ba19ead",
+     "title": "From AI bets to oil shocks: Turbulent 2026 in six charts",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "sp-500-2026-year-review",
+     "source": "CNBC Finance"
+    },
+    {
+     "index": 32,
+     "id": "rss:the-decoder.com_feed_:b6769745c45e7f2e",
+     "title": "Google will ban AI agents from accessing its ad manager platforms starting in January 2027",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "google-ad-manager-ai-access",
+     "source": "The Decoder"
+    },
+    {
+     "index": 33,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9f1fa96923ad8cb3",
+     "title": "Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-canada-auto-tariff-hike",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 34,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:f9f21b96e7541f6a",
+     "title": "Singapore charges former Nvidia customer Megaspeed over $162 million in alleged criminal proceeds",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "megaspeed-singapore-charges",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 35,
+     "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:804ffc4a13123abb",
+     "title": "Trump says he will not sign bill that puts tight limits on AI chip exports",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-ai-chip-export-bill",
+     "source": "BBC Business"
+    },
+    {
+     "index": 36,
+     "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:f8aa5d1f0d641855",
+     "title": "国家统计局关于2025年国内生产总值最终核实的公告",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nbs-2025-gdp-final-verification",
+     "source": "国家统计局"
+    },
+    {
+     "index": 37,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:39684b585ad89266",
+     "title": "189亿净流入股票ETF！昨日ETF资金都买了什么？",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "etf-equity-net-inflow",
+     "source": "东方财富"
+    },
+    {
+     "index": 38,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:41442539d22e1439",
+     "title": "2026题材轮动全复盘：从存储暴走到网安收官 你在哪一棒下的车？",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "a-share-theme-rotation-2026",
+     "source": "东方财富"
+    },
+    {
+     "index": 39,
+     "id": "google_news:article:1d00c8165213ce20",
+     "title": "US goods trade deficit hits a record on AI-led imports surge - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-trade-deficit-ai-imports",
+     "source": "Reuters"
+    },
+    {
+     "index": 40,
+     "id": "google_news:article:2d65696e632025e8",
+     "title": "Weekly Recap: Alphabet's Google Cloud revenue rose 103% and 2027 spending is expected to rise - TradingView",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "alphabet-google-cloud-revenue-growth",
+     "source": "TradingView"
+    },
+    {
+     "index": 41,
+     "id": "google_news:article:6685acfbc312f76b",
+     "title": "“公考第一股”拉响退市警报！中公教育实控人李永新提议回购不超4000万元，股价已连续4个跌停 - 每日经济新闻",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "zhonggong-education-delisting-buyback",
+     "source": "每日经济新闻"
+    },
+    {
+     "index": 42,
+     "id": "google_news:article:4cce0a3abba097bb",
+     "title": "Core PCE Inflation Rises to 3.4% in November, a Three-Year High - immigration-analytics.com",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-core-pce-november-inflation",
+     "source": "immigration-analytics.com"
+    },
+    {
+     "index": 43,
+     "id": "insightintochina:touyan_51924:09fbf863f522cde3",
+     "title": "Broker Highlights China Bank Security Budget Growth, AI and Post-Quantum IT Spending",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "icbc-abc-ccb-cybersecurity-budget",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 44,
+     "id": "insightintochina:touyan_51932:58e8e2eff6194fa3",
+     "title": "Broker Positive on Flat Glass Oman Expansion, Cites Cost and Trade Advantages",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "flat-glass-oman-pv-expansion",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 45,
+     "id": "insightintochina:touyan_51921:30ef8961e6c3ae9c",
+     "title": "Dongwu Securities Bullish on Zhongsheng Pharma as ZSP1601 MASH Phase III Starts",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "zhongsheng-zsp1601-phase-iii-start",
+     "source": "InsightIntoChina"
+    }
+   ],
+   "kept_ids": [
+    "rss:technode.com_feed_:ae31ae2285d2592f",
+    "telegram:zaihuapd:46054",
+    "rss:feeds.bloomberg.com_technology_news.rss:1d2e6022fe137689",
+    "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:bc7593befa5993b4",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+    "rss:rss.eastmoney.com_rss_partener.xml:a74c741ba40b63a7",
+    "rss:rss.eastmoney.com_rss_partener.xml:07a474516a5062dd",
+    "rss:www.digitimes.com_rss_daily.xml:b46cb6a7d7739c5c",
+    "rss:www.digitimes.com_rss_daily.xml:8570740124639767",
+    "rss:feeds.bloomberg.com_markets_news.rss:cf72685b9d9d70c3",
+    "rss:feeds.bloomberg.com_technology_news.rss:810e8dd372168705",
+    "rss:technode.com_feed_:99bb21c985f5ef89",
+    "rss:rss.eastmoney.com_rss_partener.xml:baaec8cdc8582d00",
+    "rss:rss.eastmoney.com_rss_partener.xml:05d866fda4b898e1",
+    "telegram:zaihuapd:46044",
+    "google_news:article:92c9f0dbe700bb37",
+    "google_news:article:35532afc7c419dea",
+    "google_news:article:ed125c6ef1c06617",
+    "google_news:article:42222ba899c986e8",
+    "google_news:article:347d4a426cca37e2",
+    "google_news:article:dfdc73f1143a0fac",
+    "insightintochina:touyan_51903:1152b46fba91a089",
+    "rss:rss.eastmoney.com_rss_partener.xml:6b5315a7aa58ecc2",
+    "telegram:zaihuapd:46059",
+    "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:1cae2af89ba19ead",
+    "rss:the-decoder.com_feed_:b6769745c45e7f2e",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9f1fa96923ad8cb3",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:f9f21b96e7541f6a",
+    "rss:www.stats.gov.cn_sj_zxfb_rss.xml:f8aa5d1f0d641855",
+    "rss:rss.eastmoney.com_rss_partener.xml:39684b585ad89266",
+    "rss:rss.eastmoney.com_rss_partener.xml:41442539d22e1439",
+    "google_news:article:1d00c8165213ce20",
+    "google_news:article:2d65696e632025e8",
+    "google_news:article:6685acfbc312f76b",
+    "google_news:article:4cce0a3abba097bb",
+    "insightintochina:touyan_51924:09fbf863f522cde3",
+    "insightintochina:touyan_51932:58e8e2eff6194fa3",
+    "insightintochina:touyan_51921:30ef8961e6c3ae9c"
+   ],
+   "dropped_ids": [
+    "google_news:article:fe0406615e35bd6a",
+    "google_news:article:1a1e991c838c6118",
+    "rss:hub.slarker.me_yicai_news:42301865cc62a612",
+    "google_news:article:d17e5cbb4f130a80",
+    "google_news:article:b4a6adf5b7079119",
+    "google_news:article:6cf1f4cb4c8d2070",
+    "google_news:article:7aa032f4f22a39f2",
+    "rss:feeds.bbci.co.uk_news_business_rss.xml:804ffc4a13123abb"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "google_news:article:fe0406615e35bd6a",
+     "title": "China’s top legislature begins reviewing first comprehensive AI law - South China Morning Post",
+     "profile": "ai-app",
+     "score": 8.0,
+     "event_key": "china-ai-law-review",
+     "source": "South China Morning Post"
+    },
+    {
+     "index": 1,
+     "id": "google_news:article:1a1e991c838c6118",
+     "title": "China's draft AI Law submitted to NPC Standing Committee for 1st reading, outlining framework for AI development, governance - Global Times",
+     "profile": "china-market",
+     "score": 7.3,
+     "event_key": "china-ai-law-first-reading",
+     "source": "Global Times"
+    },
+    {
+     "index": 2,
+     "id": "rss:hub.slarker.me_yicai_news:42301865cc62a612",
+     "title": "人工智能法草案提请审议，如何促发展、强治理",
+     "profile": "china-market",
+     "score": 7.2,
+     "event_key": "npc-ai-law-draft-review",
+     "source": "第一财经"
+    },
+    {
+     "index": 3,
+     "id": "google_news:article:d17e5cbb4f130a80",
+     "title": "Thailand's BOI Approves Delta's THB 13.6 Billion Investment to Build AI Server Power Supply Production Base, Projected Annual Exports of THB 70 Billion - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-thailand-ai-power-supply",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 4,
+     "id": "google_news:article:b4a6adf5b7079119",
+     "title": "Delta Electronics to invest B13.6bn in Samut Prakan expansion - Bangkok Post",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-electronics-samut-prakan-investment",
+     "source": "Bangkok Post"
+    },
+    {
+     "index": 5,
+     "id": "google_news:article:6cf1f4cb4c8d2070",
+     "title": "Weekly Radar 016: U.S. Chip Export Control Bill Set to Become Law on Jan 1 - TrendForce",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "us-chip-export-control-law",
+     "source": "TrendForce"
+    },
+    {
+     "index": 6,
+     "id": "google_news:article:7aa032f4f22a39f2",
+     "title": "China Begins Reviewing First Comprehensive AI Law as Beijing Seeks to Balance Innovation and Security - International Business Times",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "china-ai-law-review",
+     "source": "International Business Times"
+    },
+    {
+     "index": 7,
+     "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:804ffc4a13123abb",
+     "title": "Trump says he will not sign bill that puts tight limits on AI chip exports",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-ai-chip-export-bill",
+     "source": "BBC Business"
+    }
+   ],
+   "raw_response": "{\n  \"duplicates\": [\n    [1, 5, 6, 8, 9, 25],\n    [3, 4, 12, 23, 35],\n    [11, 20, 22],\n    [30, 43]\n  ],\n  \"keep_extra\": [5, 12, 43]\n}",
+   "parsed": {
+    "duplicates": [
+     [
+      1,
+      5,
+      6,
+      8,
+      9,
+      25
+     ],
+     [
+      3,
+      4,
+      12,
+      23,
+      35
+     ],
+     [
+      11,
+      20,
+      22
+     ],
+     [
+      30,
+      43
+     ]
+    ],
+    "keep_extra": [
+     5,
+     12,
+     43
+    ]
+   }
+  },
+  {
+   "stage": "topic_dedup",
+   "cross_profile": true,
+   "at": "2026-12-29T09:41:34+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "rss:technode.com_feed_:ae31ae2285d2592f",
+     "title": "China accounts for over 90% of global humanoid robot shipments",
+     "profile": "tech-news",
+     "score": 9.0,
+     "event_key": "china-humanoid-robot-shipments",
+     "source": "TechNode"
+    },
+    {
+     "index": 1,
+     "id": "telegram:zaihuapd:46054",
+     "title": "中国首部人工智能法提请人大审议",
+     "profile": "ai-app",
+     "score": 9.0,
+     "event_key": "npc-ai-law-draft",
+     "source": ""
+    },
+    {
+     "index": 2,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:1d2e6022fe137689",
+     "title": "US Removes Chinese Memory Linchpin CXMT from Pentagon Blacklist",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "cxmt-removed-pentagon-blacklist",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 3,
+     "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:bc7593befa5993b4",
+     "title": "Trump refuses to sign tougher AI export control bill — but will let it become law",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "trump-ai-export-bill-law",
+     "source": "The Verge AI"
+    },
+    {
+     "index": 4,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+     "title": "Trump says he will let export control bill become law without his signature",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "trump-ai-export-bill",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 5,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:a74c741ba40b63a7",
+     "title": "A股热点前瞻丨人工智能法草案提请审议；美国对古巴发动精确打击",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "china-ai-law-draft-review",
+     "source": "东方财富"
+    },
+    {
+     "index": 6,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:07a474516a5062dd",
+     "title": "单抗类生物药集采今日合肥开标：涉15个品规 近30家企业角逐超300亿元市场",
+     "profile": "china-market",
+     "score": 7.3,
+     "event_key": "mab-vbp-hefei-bidding",
+     "source": "东方财富"
+    },
+    {
+     "index": 7,
+     "id": "rss:www.digitimes.com_rss_daily.xml:b46cb6a7d7739c5c",
+     "title": "AI ESS demand drives LFP opportunities for South Korean supply chain",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "posco-lfp-cathode-shipment",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 8,
+     "id": "rss:www.digitimes.com_rss_daily.xml:8570740124639767",
+     "title": "Delta Electronics Thailand wins approval for US$400 million expansion",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-thailand-expansion-approval",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 9,
+     "id": "rss:feeds.bloomberg.com_markets_news.rss:cf72685b9d9d70c3",
+     "title": "US Stocks Slip as Trump Says He Won’t Veto Curbs on Chip Exports",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-chip-export-curbs",
+     "source": "Bloomberg Markets"
+    },
+    {
+     "index": 10,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:810e8dd372168705",
+     "title": "Strategy (MSTR) Pauses BTC Buying, Repurchases $243 Million of Preferred Shares",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "strategy-mstr-btc-buying-pause",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 11,
+     "id": "rss:technode.com_feed_:99bb21c985f5ef89",
+     "title": "BYD plans to increase stake in Horizon Robotics with investment of up to $100 million",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "byd-horizon-stake-increase",
+     "source": "TechNode"
+    },
+    {
+     "index": 12,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:baaec8cdc8582d00",
+     "title": "12月29日投资日历 | 腿式机器人出口管制生效",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "china-legged-robot-export-control",
+     "source": "东方财富"
+    },
+    {
+     "index": 13,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:05d866fda4b898e1",
+     "title": "刚刚灵巧手再进化 赛道龙头开源新技能！(附股)",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "unitree-dex5s-open-source-skills",
+     "source": "东方财富"
+    },
+    {
+     "index": 14,
+     "id": "telegram:zaihuapd:46044",
+     "title": "日本放宽无驾驶座自动驾驶车标准，12 月 27 日起免装方向盘",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "japan-autonomous-vehicle-standards",
+     "source": ""
+    },
+    {
+     "index": 15,
+     "id": "google_news:article:92c9f0dbe700bb37",
+     "title": "China curbs on machinery exports threaten India's mobile phone production - The Economic Times",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "china-machinery-export-curbs-india-mobile",
+     "source": "The Economic Times"
+    },
+    {
+     "index": 16,
+     "id": "google_news:article:35532afc7c419dea",
+     "title": "SK Hynix Begins Mass Production of 7th-Gen HBM4E - 조선일보",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "조선일보"
+    },
+    {
+     "index": 17,
+     "id": "google_news:article:ed125c6ef1c06617",
+     "title": "Weekly Recap: Dell beats revenue and EPS estimates and expects memory shortage through 2027 - TradingView",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "dell-memory-shortage-outlook",
+     "source": "TradingView"
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:42222ba899c986e8",
+     "title": "China's Eswin Bets USD2.2 Billion on More Than Doubling Silicon Wafer Capacity as Demand Soars - Yicai Global",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "eswin-wafer-capacity-expansion",
+     "source": "Yicai Global"
+    },
+    {
+     "index": 19,
+     "id": "google_news:article:347d4a426cca37e2",
+     "title": "First Surgery for Neuralink Pivotal Trial for ALS Patients Performed at The Miami Project to Cure Paralysis at University of Miami Miller School of Medicine - University of Miami",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "neuralink-als-first-surgery",
+     "source": "University of Miami"
+    },
+    {
+     "index": 20,
+     "id": "google_news:article:dfdc73f1143a0fac",
+     "title": "Stock Market Update: Asian Stocks Rally as Bank of Japan Raises Rates to 1.5% - InsuranceNewsNet",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "boj-rate-hike-1-5",
+     "source": "InsuranceNewsNet"
+    },
+    {
+     "index": 21,
+     "id": "insightintochina:touyan_51903:1152b46fba91a089",
+     "title": "MIIT Reaffirms Lithium Battery Capacity Consolidation, Favors Leading Firms",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "miit-lithium-battery-capacity-regulation",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:1abc16335f8f3315",
+     "title": "China's top 12-inch wafer maker plans US$2.35bn push before its core business makes money - digitimes",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "china-12-inch-wafer-capex",
+     "source": "digitimes"
+    },
+    {
+     "index": 23,
+     "id": "google_news:article:f8713c99421e8f74",
+     "title": "South Korea's Samsung Electro-Mechanics to Invest ₩800 Billion to Expand MLCC Output, Targeting AI Server and Autonomous Driving Demand - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "samsung-mlcc-capex-expansion",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 24,
+     "id": "google_news:article:741899a6286e4db6",
+     "title": "Munters wins about SEK 4.7B of data centre cooling orders from a US colocation company - Mugglehead Investment Magazine",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "munters-data-centre-cooling-orders",
+     "source": "Mugglehead Investment Magazine"
+    },
+    {
+     "index": 25,
+     "id": "google_news:article:d3b666769d840ccb",
+     "title": "Munters wins record orders for data center equipment with a total value of BSEK 4.7 - Cision News",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "munters-data-center-orders",
+     "source": "Cision News"
+    },
+    {
+     "index": 26,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:6b5315a7aa58ecc2",
+     "title": "取代半导体成“最拥挤交易”！当美元绑定AI 这波涨势究竟能走多远？",
+     "profile": "finance-news",
+     "score": 6.5,
+     "event_key": "us-dollar-ai-crowded-trade",
+     "source": "东方财富"
+    },
+    {
+     "index": 27,
+     "id": "telegram:zaihuapd:46059",
+     "title": "工行、农行、建行计划 2027 年网络安全预算增长约 10% 至 15%",
+     "profile": "tech-news",
+     "score": 6.5,
+     "event_key": "chinese-banks-cybersecurity-budget-2027",
+     "source": ""
+    },
+    {
+     "index": 28,
+     "id": "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:1cae2af89ba19ead",
+     "title": "From AI bets to oil shocks: Turbulent 2026 in six charts",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "sp-500-2026-year-review",
+     "source": "CNBC Finance"
+    },
+    {
+     "index": 29,
+     "id": "rss:the-decoder.com_feed_:b6769745c45e7f2e",
+     "title": "Google will ban AI agents from accessing its ad manager platforms starting in January 2027",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "google-ad-manager-ai-access",
+     "source": "The Decoder"
+    },
+    {
+     "index": 30,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9f1fa96923ad8cb3",
+     "title": "Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "trump-canada-auto-tariff-hike",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 31,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:f9f21b96e7541f6a",
+     "title": "Singapore charges former Nvidia customer Megaspeed over $162 million in alleged criminal proceeds",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "megaspeed-singapore-charges",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 32,
+     "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:f8aa5d1f0d641855",
+     "title": "国家统计局关于2025年国内生产总值最终核实的公告",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nbs-2025-gdp-final-verification",
+     "source": "国家统计局"
+    },
+    {
+     "index": 33,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:39684b585ad89266",
+     "title": "189亿净流入股票ETF！昨日ETF资金都买了什么？",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "etf-equity-net-inflow",
+     "source": "东方财富"
+    },
+    {
+     "index": 34,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:41442539d22e1439",
+     "title": "2026题材轮动全复盘：从存储暴走到网安收官 你在哪一棒下的车？",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "a-share-theme-rotation-2026",
+     "source": "东方财富"
+    },
+    {
+     "index": 35,
+     "id": "google_news:article:1d00c8165213ce20",
+     "title": "US goods trade deficit hits a record on AI-led imports surge - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-trade-deficit-ai-imports",
+     "source": "Reuters"
+    },
+    {
+     "index": 36,
+     "id": "google_news:article:2d65696e632025e8",
+     "title": "Weekly Recap: Alphabet's Google Cloud revenue rose 103% and 2027 spending is expected to rise - TradingView",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "alphabet-google-cloud-revenue-growth",
+     "source": "TradingView"
+    },
+    {
+     "index": 37,
+     "id": "google_news:article:6685acfbc312f76b",
+     "title": "“公考第一股”拉响退市警报！中公教育实控人李永新提议回购不超4000万元，股价已连续4个跌停 - 每日经济新闻",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "zhonggong-education-delisting-buyback",
+     "source": "每日经济新闻"
+    },
+    {
+     "index": 38,
+     "id": "google_news:article:4cce0a3abba097bb",
+     "title": "Core PCE Inflation Rises to 3.4% in November, a Three-Year High - immigration-analytics.com",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-core-pce-november-inflation",
+     "source": "immigration-analytics.com"
+    },
+    {
+     "index": 39,
+     "id": "insightintochina:touyan_51924:09fbf863f522cde3",
+     "title": "Broker Highlights China Bank Security Budget Growth, AI and Post-Quantum IT Spending",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "icbc-abc-ccb-cybersecurity-budget",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 40,
+     "id": "insightintochina:touyan_51932:58e8e2eff6194fa3",
+     "title": "Broker Positive on Flat Glass Oman Expansion, Cites Cost and Trade Advantages",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "flat-glass-oman-pv-expansion",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 41,
+     "id": "insightintochina:touyan_51921:30ef8961e6c3ae9c",
+     "title": "Dongwu Securities Bullish on Zhongsheng Pharma as ZSP1601 MASH Phase III Starts",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "zhongsheng-zsp1601-phase-iii-start",
+     "source": "InsightIntoChina"
+    }
+   ],
+   "kept_ids": [
+    "rss:technode.com_feed_:ae31ae2285d2592f",
+    "telegram:zaihuapd:46054",
+    "rss:feeds.bloomberg.com_technology_news.rss:1d2e6022fe137689",
+    "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:bc7593befa5993b4",
+    "rss:rss.eastmoney.com_rss_partener.xml:07a474516a5062dd",
+    "rss:www.digitimes.com_rss_daily.xml:b46cb6a7d7739c5c",
+    "rss:www.digitimes.com_rss_daily.xml:8570740124639767",
+    "rss:feeds.bloomberg.com_technology_news.rss:810e8dd372168705",
+    "rss:technode.com_feed_:99bb21c985f5ef89",
+    "rss:rss.eastmoney.com_rss_partener.xml:baaec8cdc8582d00",
+    "rss:rss.eastmoney.com_rss_partener.xml:05d866fda4b898e1",
+    "telegram:zaihuapd:46044",
+    "google_news:article:92c9f0dbe700bb37",
+    "google_news:article:35532afc7c419dea",
+    "google_news:article:ed125c6ef1c06617",
+    "google_news:article:42222ba899c986e8",
+    "google_news:article:347d4a426cca37e2",
+    "google_news:article:dfdc73f1143a0fac",
+    "insightintochina:touyan_51903:1152b46fba91a089",
+    "google_news:article:f8713c99421e8f74",
+    "google_news:article:741899a6286e4db6",
+    "rss:rss.eastmoney.com_rss_partener.xml:6b5315a7aa58ecc2",
+    "telegram:zaihuapd:46059",
+    "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:1cae2af89ba19ead",
+    "rss:the-decoder.com_feed_:b6769745c45e7f2e",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9f1fa96923ad8cb3",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:f9f21b96e7541f6a",
+    "rss:www.stats.gov.cn_sj_zxfb_rss.xml:f8aa5d1f0d641855",
+    "rss:rss.eastmoney.com_rss_partener.xml:39684b585ad89266",
+    "rss:rss.eastmoney.com_rss_partener.xml:41442539d22e1439",
+    "google_news:article:1d00c8165213ce20",
+    "google_news:article:2d65696e632025e8",
+    "google_news:article:6685acfbc312f76b",
+    "google_news:article:4cce0a3abba097bb",
+    "insightintochina:touyan_51932:58e8e2eff6194fa3",
+    "insightintochina:touyan_51921:30ef8961e6c3ae9c"
+   ],
+   "dropped_ids": [
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+    "rss:rss.eastmoney.com_rss_partener.xml:a74c741ba40b63a7",
+    "rss:feeds.bloomberg.com_markets_news.rss:cf72685b9d9d70c3",
+    "google_news:article:1abc16335f8f3315",
+    "google_news:article:d3b666769d840ccb",
+    "insightintochina:touyan_51924:09fbf863f522cde3"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:d0a393923950bebe",
+     "title": "Trump says he will let export control bill become law without his signature",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "trump-ai-export-bill",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 1,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:a74c741ba40b63a7",
+     "title": "A股热点前瞻丨人工智能法草案提请审议；美国对古巴发动精确打击",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "china-ai-law-draft-review",
+     "source": "东方财富"
+    },
+    {
+     "index": 2,
+     "id": "rss:feeds.bloomberg.com_markets_news.rss:cf72685b9d9d70c3",
+     "title": "US Stocks Slip as Trump Says He Won’t Veto Curbs on Chip Exports",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-chip-export-curbs",
+     "source": "Bloomberg Markets"
+    },
+    {
+     "index": 3,
+     "id": "google_news:article:1abc16335f8f3315",
+     "title": "China's top 12-inch wafer maker plans US$2.35bn push before its core business makes money - digitimes",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "china-12-inch-wafer-capex",
+     "source": "digitimes"
+    },
+    {
+     "index": 4,
+     "id": "google_news:article:d3b666769d840ccb",
+     "title": "Munters wins record orders for data center equipment with a total value of BSEK 4.7 - Cision News",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "munters-data-center-orders",
+     "source": "Cision News"
+    },
+    {
+     "index": 5,
+     "id": "insightintochina:touyan_51924:09fbf863f522cde3",
+     "title": "Broker Highlights China Bank Security Budget Growth, AI and Post-Quantum IT Spending",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "icbc-abc-ccb-cybersecurity-budget",
+     "source": "InsightIntoChina"
+    }
+   ],
+   "raw_response": "{\n  \"duplicates\": [\n    [1, 5],\n    [3, 4, 9],\n    [18, 22],\n    [24, 25],\n    [27, 39]\n  ],\n  \"keep_extra\": []\n}",
+   "parsed": {
+    "duplicates": [
+     [
+      1,
+      5
+     ],
+     [
+      3,
+      4,
+      9
+     ],
+     [
+      18,
+      22
+     ],
+     [
+      24,
+      25
+     ],
+     [
+      27,
+      39
+     ]
+    ],
+    "keep_extra": []
+   }
+  }
+ ]
+}
