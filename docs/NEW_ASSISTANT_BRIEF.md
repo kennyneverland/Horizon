@@ -145,8 +145,8 @@
 
 **仓库位置、文档位置与本地环境（2026-12-15 补，新会话先照此设置）**
 
-- 仓库根目录：`C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon`（Windows；下文相对路径均相对它）
-- 踩坑提示：原 OneDrive 路径（`C:\Users\kenny\OneDrive`，现已整目录为空）没有仓库、文档或数据，新会话不要从那里找，一律以本仓库根目录为准
+- 仓库根目录：`<仓库根>`（Horizon 仓库本机目录，路径不入库，以 `git rev-parse --show-toplevel` 为准）（Windows；下文相对路径均相对它）
+- 踩坑提示：原 OneDrive 目录（`<原 OneDrive 目录>`，现已整目录为空）没有仓库、文档或数据，新会话不要从那里找，一律以本仓库根目录为准
 - 文档位置：全部交接与专项文档在 `docs/`；本轮新增交接文档为 `docs/HANDOFF_2026-12-14.md`、`docs/NEW_ASSISTANT_BRIEF.md` 第九节、`docs/TODO_2026-12-14.md`、`docs/ACCEPT_2026-12-14.md`；根目录 `README*.md` 是上游产品文档，不是交接必读
 - 命令通道（本机）：`local_exec_command` 走 cmd，命令前缀 `cd /d <仓库根> & chcp 65001`，多条用 `&` 连接；多行 Python 先写 `scripts\_xNN.py` 再跑、跑完删；小文件用 `local_read_file`，大文件（如 `docs/PROGRESS.md` 6001 行）返回二进制提示时改用脚本读
 - Python 与测试：用 `.venv\Scripts\python.exe`（含 openai/feedparser/pytest）；跑测试 `.venv\Scripts\python.exe -m pytest tests -q --no-header -p no:cacheprovider`（全量约 1600+ 项）
@@ -231,4 +231,4 @@
 - **12-18 夜补文档**：新增 `docs/PRIOR_REVIEW_MODEL.md`、`docs/DATA_SIZE.md`、`docs/API_FALLBACKS.md`、`docs/OPEN_ITEMS.md`、`docs/TODO_2026-12-19.md`；12-19 待验收与待办见 `docs/TODO_2026-12-19.md`，12-19 起未结总表见 `docs/OPEN_ITEMS.md`。
 
 
-- **仓库与工作流规则（12-18 夜补）**：实际 git 仓库为 C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon；会话绑定的 D:\OneDrive\文档\KuKu\Horizon项目功能迭代 不是仓库。工作流文件默认不擅自改；已排期任务明确要求改时，先出最小 diff 经用户确认，只改目标文件的目标步骤，不改其他工作流/触发条件/权限/分支保护。
+- **仓库与工作流规则（12-18 夜补）**：实际 git 仓库为 <仓库根>；会话绑定的 <会话目录> 不是仓库。工作流文件默认不擅自改；已排期任务明确要求改时，先出最小 diff 经用户确认，只改目标文件的目标步骤，不改其他工作流/触发条件/权限/分支保护。
