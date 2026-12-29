@@ -15,7 +15,7 @@
 ```text
 你要立即接手如下交接项目，开始执行项目任务，开始前，请务必完整仔细通读如下交接内容。仓库位置、文档位置与本地环境设置（新会话先照此设置；当前最新交接为 2026-12-18：`docs/HANDOFF_2026-12-18.md`、`docs/TODO_2026-12-18.md`、`docs/TODO_2026-12-19.md`、`docs/OPEN_ITEMS.md`、`docs/ACCEPT_2026-12-17.md` 第二十三节）
 
-- 仓库根目录：{{REPO_ROOT}}（Windows；下文相对路径均相对它）。注意：会话绑定的 `<会话目录>`（本机 OneDrive 资料目录，非仓库） 不是 git 仓库，不作为仓库操作目录；实际仓库以本行为准
+- 仓库根目录：{{REPO_ROOT}}（Windows；下文相对路径均相对它）。注意：会话绑定的 `<会话目录>`（本机 OneDrive 资料目录）不是 git 仓库，不作为仓库操作目录；实际仓库以本行为准
 - 文档位置：全部交接与专项文档在 docs/；本轮新增交接文档为 {{HANDOFF_FILES}}；根目录 README*.md 是上游产品文档，不是交接必读
 - 命令通道（本机）：local_exec_command 走 cmd，命令前缀 cd /d <仓库根> & chcp 65001，多条用 & 连接；多行 Python 先写 scripts\_xNN.py 再跑、跑完删；小文件用 local_read_file，大文件（如 docs/PROGRESS.md）返回二进制提示时改用脚本读
 - Python 与测试：用 .venv\Scripts\python.exe（含 openai/feedparser/pytest）；跑测试 .venv\Scripts\python.exe -m pytest tests -q --no-header -p no:cacheprovider（全量约 1600+ 项）
