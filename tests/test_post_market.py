@@ -173,6 +173,18 @@ def test_prompt_states_macro_is_reference_only(post_market):
     assert "不许拿它解释今天 A 股的涨跌" in text
 
 
+def test_prompt_requires_citing_the_three_silent_blocks(post_market):
+    """2026-12-29：AI trace 三块 0 命中（strength_trend/overseas/external_macro）→ 加引用约束。"""
+    text = post_market.SUMMARY_PROMPT.format(
+        rule=post_market.ROTATION_RULE, friday="", recent=""
+    )
+    assert "overseas 是外盘快照" in text
+    assert "strength_trend 非空时" in text
+    assert "external_macro 非空时" in text
+    assert text.count("趋势展望里至少点名") == 2
+    assert "用不用、写不写、写进哪一段，你自己判断" not in text
+
+
 # ---------------------------------------------------------------------------
 # 核对底稿：模型用没用这组数，事后要能查。只存事实（输入、四段、命中），
 # 不参与取舍；落盘失败也不能挡出报。
