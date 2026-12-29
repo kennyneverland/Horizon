@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """板块主力净额：可观测性与晚报单轮只取一次。"""
 import importlib.util
+import json
 import logging
 import sys
 import time
@@ -11,6 +12,7 @@ import pytest
 from src.processing import ths_stock_metrics as sm
 
 ROOT = Path(__file__).resolve().parents[1]
+
 
 
 class _Row:
@@ -199,6 +201,85 @@ def test_concept_strength_records_errors_per_kind(post_market, monkeypatch):
     assert len(errs) == 1 and "概念板块" in errs[0]
     assert payload["extra"]["strength_all"][0]["main_force_net"] is None
     assert payload["extra"]["industry_all"][0]["main_force_net"] == 2.0
+
+
+class _SlowBothThs(_FakeThs):
+    def concept_block_quotes(self, limit=500, timeout=None):
+        time.sleep(0.25)
+        return [_Row({"name": "机器人概念", "main_force_net_inflow": 100000000})]
+
+    def industry_block_quotes(self, limit=500, timeout=None):
+        time.sleep(0.25)
+        return [_Row({"name": "银行", "main_force_net_inflow": 200000000})]
+
+
+def test_concept_and_industry_fetched_in_parallel(monkeypatch, tmp_path):
+    monkeypatch.setattr(sm, "_THS_BOARD_TIMEOUT", 0.8)
+    monkeypatch.setitem(sys.modules, "thsdk", _SlowBothThs([], []))
+    started = time.monotonic()
+    out = sm.fetch_board_main_force(date="2026-12-30", root=str(tmp_path))
+    elapsed = time.monotonic() - started
+    assert out["concept"]["机器人概念"]["net"] == 1.0
+    assert out["industry"]["银行"]["net"] == 2.0
+    assert elapsed < 0.45  # 串行至少 0.5s
+
+
+class _BoomThs(_FakeThs):
+    def __init__(self, calls):
+        super().__init__([], [])
+        self._calls = calls
+
+    def concept_block_quotes(self, limit=500, timeout=None):
+        self._calls.append(("concept", limit))
+        raise RuntimeError("boom")
+
+    def industry_block_quotes(self, limit=500, timeout=None):
+        self._calls.append(("industry", limit))
+        raise RuntimeError("boom")
+
+
+def test_circuit_breaker_opens_after_three_failed_days(monkeypatch, tmp_path, caplog):
+    calls = []
+    monkeypatch.setitem(sys.modules, "thsdk", _BoomThs(calls))
+    for day in ("2026-12-30", "2026-12-31", "2027-01-04"):
+        assert sm.fetch_board_main_force(date=day, root=str(tmp_path)) == {"concept": {}, "industry": {}}
+    state = json.loads((tmp_path / sm.MAIN_FORCE_STATE_FILE).read_text(encoding="utf-8"))
+    assert state["fail_dates"] == ["2026-12-30", "2026-12-31", "2027-01-04"]
+    assert state["circuit_open_until"] == "2027-01-11"
+    before = len(calls)
+    with caplog.at_level(logging.WARNING):
+        assert sm.fetch_board_main_force(date="2027-01-05", root=str(tmp_path)) == {"concept": {}, "industry": {}}
+    assert len(calls) == before  # 熔断期内不再调用 sdk
+    assert "熔断中" in caplog.text
+    # 复测日再试一次，仍失败则顺延一周
+    sm.fetch_board_main_force(date="2027-01-11", root=str(tmp_path))
+    assert len(calls) > before
+    state = json.loads((tmp_path / sm.MAIN_FORCE_STATE_FILE).read_text(encoding="utf-8"))
+    assert state["circuit_open_until"] == "2027-01-18"
+
+
+def test_same_day_failure_not_retried(monkeypatch, tmp_path, caplog):
+    calls = []
+    monkeypatch.setitem(sys.modules, "thsdk", _BoomThs(calls))
+    sm.fetch_board_main_force(date="2026-12-30", root=str(tmp_path))
+    first = len(calls)
+    with caplog.at_level(logging.WARNING):
+        sm.fetch_board_main_force(date="2026-12-30", root=str(tmp_path))
+    assert len(calls) == first
+    assert "今日已失败" in caplog.text
+
+
+def test_success_clears_fail_streak(monkeypatch, tmp_path):
+    monkeypatch.setitem(sys.modules, "thsdk", _BoomThs([]))
+    sm.fetch_board_main_force(date="2026-12-30", root=str(tmp_path))
+    sm.fetch_board_main_force(date="2026-12-31", root=str(tmp_path))
+    _install(monkeypatch, [_Row({"name": "机器人概念", "main_force_net_inflow": 100000000})], [])
+    out = sm.fetch_board_main_force(date="2027-01-04", root=str(tmp_path))
+    assert out["concept"]["机器人概念"]["net"] == 1.0
+    state = json.loads((tmp_path / sm.MAIN_FORCE_STATE_FILE).read_text(encoding="utf-8"))
+    assert state["fail_dates"] == []
+    assert state["circuit_open_until"] == ""
+    assert state["last_ok_date"] == "2027-01-04"
 
 
 def test_parse_ths_block_rows_ignores_fund_net(post_market):

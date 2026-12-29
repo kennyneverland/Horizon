@@ -5,6 +5,7 @@
 资金净额（gnzjl 第 7 列 f / strength_all 的 net）不得作为展示或落盘字段。
 """
 import asyncio
+from pathlib import Path
 from types import SimpleNamespace
 
 from src.processing import next_day, opening, prior_review, theme_streak
@@ -89,6 +90,17 @@ def test_opening_main_force_errors_helper():
     only_concept = opening._main_force_errors({}, {"乙": {"net": 2.0}})
     assert len(only_concept) == 1 and "概念板块" in only_concept[0]
     assert opening._main_force_errors({"甲": {"net": 1.0}}, {"乙": {"net": 2.0}}) == []
+
+
+def test_opening_does_not_wait_for_board_main_force():
+    """2026-12-29 A5（用户同意）：开盘块不再同步等待主力净额。"""
+    src = Path("src/processing/opening.py").read_text(encoding="utf-8")
+    assert "fetch_board_main_force" not in src
+    assert "_ths_board_main_force" not in src
+    errs = opening._main_force_errors({}, {}, why="开盘块不同步取同花顺凭证")
+    assert len(errs) == 2
+    assert all("开盘块不同步取" in e for e in errs)
+    assert all("main_force_net 留空" in e and "页面不出资金净额列" in e for e in errs)
 
 
 def test_theme_streak_ignores_fund_net():

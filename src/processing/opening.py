@@ -839,25 +839,21 @@ async def _ths_block_top(client: httpx.AsyncClient, date: str) -> List[Dict[str,
 
 
 
-async def _ths_board_main_force() -> Dict[str, Any]:
-    """09:45 同花顺板块主力净额（概念+行业），失败返回空表，不挡开盘块。"""
-    try:
-        from . import ths_stock_metrics as _sm
-        return await asyncio.to_thread(_sm.fetch_board_main_force)
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("Opening board main_force failed: %s", exc)
-        return {"concept": {}, "industry": {}}
-
-def _main_force_errors(mf_concept: Dict[str, Any], mf_industry: Dict[str, Any]) -> List[str]:
+def _main_force_errors(
+    mf_concept: Dict[str, Any],
+    mf_industry: Dict[str, Any],
+    *,
+    why: str = "同花顺凭证",
+) -> List[str]:
     """主力净额取不到时按概念/行业分别记 errors：留空标源，页面不出资金净额列。"""
     errs: List[str] = []
     if not mf_concept:
         errs.append(
-            "ths main_force_net: 同花顺凭证概念板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
+            f"ths main_force_net: {why}概念板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
         )
     if not mf_industry:
         errs.append(
-            "ths main_force_net: 同花顺凭证行业板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
+            f"ths main_force_net: {why}行业板块主力净额不可用，main_force_net 留空（页面不出资金净额列）"
         )
     return errs
 
@@ -1025,9 +1021,9 @@ async def fetch_opening(
         # 概念板块与涨停数只在开市且有涨停池时才有意义；先并行取，后面按 today 决定用不用。
         concepts_task = _ths_concept_flow(client)
         top_task = _ths_block_top(client, date)
-        mf_task = _ths_board_main_force()
-        boards_resp, (sealed, sealed_source), (broken, broken_source), concept_rows, top_rows, board_mf = await asyncio.gather(
-            boards_task, sealed_task, broken_task, concepts_task, top_task, mf_task
+        # 2026-12-29 A5（用户同意）：主力净额退出开盘块同步等待，不再等 thsdk 凭证板块接口。
+        boards_resp, (sealed, sealed_source), (broken, broken_source), concept_rows, top_rows = await asyncio.gather(
+            boards_task, sealed_task, broken_task, concepts_task, top_task
         )
         today = _counts(sealed or [], broken or []) if sealed else None
         # 炸板池没通时 ``_counts`` 会算出 0，再配上同比就成了「炸板 0 只，-13」
@@ -1047,33 +1043,22 @@ async def fetch_opening(
         logger.warning("Opening block unavailable: no pool and no boards")
         return None
 
-    mf_concept = (board_mf or {}).get("concept") or {}
-    mf_industry = (board_mf or {}).get("industry") or {}
-    mf_errors = _main_force_errors(mf_concept, mf_industry)
-    if mf_errors:
-        logger.warning("Opening main_force empty: main_force_net 留空标源，页面不出资金净额列")
+    # 2026-12-29 A5（用户同意）：开盘块不等待主力净额（不调用 thsdk 凭证板块接口），
+    # 概念/行业两侧 main_force_net 留空标源，页面不出资金净额列；晚报侧另行取数并带熔断。
+    mf_errors = _main_force_errors({}, {}, why="开盘块不同步取同花顺凭证")
+    logger.warning(
+        "Opening main_force skipped: 开盘块不同步取主力净额，main_force_net 留空标源，页面不出资金净额列"
+    )
     for r in concept_rows or []:
-        hit = mf_concept.get(str(r.get("n") or "")) or {}
-        r["main_force_net"] = hit.get("net")
+        r["main_force_net"] = None
     for r in top_rows or []:
-        hit = mf_concept.get(str(r.get("n") or "")) or {}
-        r["main_force_net"] = hit.get("net")
-    if today and mf_industry:
-        seen_boards = {str(r.get("n") or "") for r in (concept_rows or [])}
-        for name, hit in mf_industry.items():
-            if not name or name in seen_boards:
-                continue
-            concept_rows.append({
-                "n": name, "p": hit.get("pct"), "l": "", "lc": "",
-                "main_force_net": hit.get("net"), "kind": "industry",
-            })
-            seen_boards.add(name)
+        r["main_force_net"] = None
     concepts_doc: Optional[Dict[str, Any]] = None
     if today and (concept_rows or top_rows):
         concepts_doc = {
             "window": CUT_LABEL,
             "source": "同花顺概念资金流 + 概念板块涨停家数",
-            "main_force_source": "同花顺主力净额（thsdk concept_block_quotes / industry_block_quotes，09:45）",
+            "main_force_source": "开盘块不取主力净额（2026-12-29 起退出同步等待，main_force_net 留空标源）",
             "errors": list(mf_errors),
             "boards": concept_rows,
             "top": top_rows,

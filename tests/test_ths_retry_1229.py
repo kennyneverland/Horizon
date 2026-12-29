@@ -7,8 +7,11 @@ import sys
 import urllib.error
 import urllib.request
 
+import pytest
+
 from src.processing import ths_finance
 from src.processing import ths_stock_metrics as sm
+
 
 
 class _Resp:
