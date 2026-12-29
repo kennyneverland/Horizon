@@ -27,8 +27,8 @@
 ## 二、环境与操作（踩坑最多）
 
 ### 2.1 仓库与拉码
-- 真实 git 仓库：`C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon`（main 分支，已推送）。
-- 会话绑定的 OneDrive 目录 `D:\OneDrive\文档\KuKu\Horizon项目功能迭代` **不是仓库**，不要在里面改代码。
+- 真实 git 仓库：`<仓库根>`（Horizon 仓库本机目录，路径不入库，以 `git rev-parse --show-toplevel` 为准）（main 分支，已推送）。
+- 会话绑定的 `<会话目录>`（本机 OneDrive 资料目录，非仓库） **不是仓库**，不要在里面改代码。
 - 拉码：`git fetch origin && git merge origin/main`；本机 git 旧版无 `--no-rebase` 选项，**严禁 rebase**。
 
 ### 2.2 本机执行（Windows cmd）

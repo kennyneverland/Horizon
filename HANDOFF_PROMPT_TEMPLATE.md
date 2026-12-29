@@ -15,7 +15,7 @@
 ```text
 你要立即接手如下交接项目，开始执行项目任务，开始前，请务必完整仔细通读如下交接内容。仓库位置、文档位置与本地环境设置（新会话先照此设置；当前最新交接为 2026-12-18：`docs/HANDOFF_2026-12-18.md`、`docs/TODO_2026-12-18.md`、`docs/TODO_2026-12-19.md`、`docs/OPEN_ITEMS.md`、`docs/ACCEPT_2026-12-17.md` 第二十三节）
 
-- 仓库根目录：{{REPO_ROOT}}（Windows；下文相对路径均相对它）。注意：会话绑定的 D:\OneDrive\文档\KuKu\Horizon项目功能迭代 不是 git 仓库，不作为仓库操作目录；实际仓库以本行为准
+- 仓库根目录：{{REPO_ROOT}}（Windows；下文相对路径均相对它）。注意：会话绑定的 `<会话目录>`（本机 OneDrive 资料目录，非仓库） 不是 git 仓库，不作为仓库操作目录；实际仓库以本行为准
 - 文档位置：全部交接与专项文档在 docs/；本轮新增交接文档为 {{HANDOFF_FILES}}；根目录 README*.md 是上游产品文档，不是交接必读
 - 命令通道（本机）：local_exec_command 走 cmd，命令前缀 cd /d <仓库根> & chcp 65001，多条用 & 连接；多行 Python 先写 scripts\_xNN.py 再跑、跑完删；小文件用 local_read_file，大文件（如 docs/PROGRESS.md）返回二进制提示时改用脚本读
 - Python 与测试：用 .venv\Scripts\python.exe（含 openai/feedparser/pytest）；跑测试 .venv\Scripts\python.exe -m pytest tests -q --no-header -p no:cacheprovider（全量约 1600+ 项）
@@ -36,7 +36,7 @@
 - signal 缺主语要补：剔名造成断句时补回主语。
 - 已发页面不回改，修复从下一期起生效（12-18 页面与落盘不回改，修复自 12-21 起生效）。
 - 仓库可见性尚未拍板，助手不得擅自改。
-- 仓库位置：实际 git 仓库为 C:\Users\kenny\AppData\Roaming\baidu\KukuAI\workspace\9790e0087a6566ec102de2bd960590c69fc3d82f\output\Horizon；会话绑定的 D:\OneDrive\文档\KuKu\Horizon项目功能迭代 不是仓库。
+- 仓库位置：实际 git 仓库为 `<仓库根>`（Horizon 仓库本机目录，路径不入库，以 `git rev-parse --show-toplevel` 为准）；会话绑定的 `<会话目录>`（本机 OneDrive 资料目录，非仓库） 不是仓库。
 - 工作流文件：默认不擅自改；已排期任务明确要求改工作流时，先出最小 diff 经用户确认，只改目标文件的目标步骤，不改其他工作流、触发条件、权限或分支保护（12-19 theme_keywords 接定期任务按此改 .github/workflows/theme-pool.yml）。
 - 周六周日不出晚报、周末不出早报；周末闸已上线，由 worker 触发后任务应整步跳过（周末闸规则本次确认生效）。
 - 两份记录冲突时，以更晚、带提交号的那份为准。
