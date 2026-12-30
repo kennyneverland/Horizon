@@ -7439,3 +7439,16 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - **2026-12-28 晚本机实测 HITHINK_FINANCE_API_KEY（用 Windows 用户环境变量里的 key，key 不回显）**：更正前文「本机没有这把 key」——key 存在于用户环境变量（当前 cmd 进程未继承），已实测三个端点：
   - A2 `calendar/trading-days`（2026-12-01..2026-12-31）：返回 23 个交易日（含 20261228、20261229，不含 20261226 周六），`item[].date` 为 yyyyMMdd，与 `ths_finance.trading_days` 解析一致 → 端点可用、格式匹配、A2 数据可取。仍受两点限制：交易日早报开盘快照短路不触发日历；`data/ths_trading_days.json` 不在 workflow 提交清单。
   - A1 `limit-up-pool`（2026-12-28）：53 行（c/n/fbt/lbc 等字段正常）；`limit-break-pool`：16 行（ticker/first_seal_time 等字段正常）→ 两端点收盘后取数可用、字段可被 `opening._ths_finance_pool` 解析。未验证：09:45 盘中实时性（本次为收盘后测全天池），仍待 12-29 09:45 看 `today.sources`。
+
+
+## 2026-12-30 暂缓项处置（A9/B4/A7/C2，提交 b22a736d）与行业表自动维护（提交 76d4cc1e）
+
+- 来源：`docs/TODO_2026-12-29.md` 第一节暂缓项（A9/B4/A7/C2）按用户「按顺序改，全量测试后推送」落地；随后按用户「能自动化，不要人等判断和手动执行」把 A7 的行业表改为晚报自动维护。详细记录见 `docs/TODO_2026-12-29.md` 第十八、十九节。
+- A9 删 `eastmoney.calendar()` 及仅它用的 `_cap`/`_bonus`；全仓无残留调用（`lianban_calendar.fetch_calendar`、`premarket.parse_calendar` 属连板网日历，未动）。
+- B4 删 `src/processing/concept_source.py` 与唯一引用者 `scripts/build_theme_from_limitup.py`（`data/theme_from_limitup` 无下游消费）；`scripts/build_theme_crosswalk.py:157` 的 `"concept_source"` 是来源标签文案、非模块引用；历史文档旧表述保留不改。
+- A7 `scripts/fetch_industry_em.py` 保留为离线脚本（不接 workflow、不换同花顺），顶部加决定说明；产出 `log/industry_em.json` 被 `src/ai/gate_shadow.py`（早报资金承载判档）、`scripts/build_industry_theme_map.py`（行业↔题材共现，晚报板块名→题材兜底）、`scripts/build_theme_name_crosswalk.py`、`scripts/industry_audit.py` 消费。当时口径：在册 5583 只（`data/stock_codes.json` 12-24 更新）em 覆盖 5583/5583=100%。
+- C2 亚太开盘：12-30 11:33 盘中实测 thsdk 2.0.5 `asia_pacific_index_quotes()` auth 0.18–0.42s、8 条 0.21–0.35s，含 open/previous_close 真实点位，但不带报价日期字段 → 不能独立过「报价日期必须是今天」闸门（2026-11-23 日本勤劳感谢日东财 f86 教训）。改法：日经225/韩国KOSPI 首选 thsdk，但须新浪报价日期（`session_days`，每轮已拉）也报今天才收，旁证缺失或非今天整源跳过；东财 ulist 降第二源（自带 f86）；新浪末位；TWSE、港股 rt_hk 不变；thsdk 仅第 1 次尝试、`asyncio.to_thread` + `wait_for` 10s 上限；收下哪源打日志 `Asia open <date>: N rows via <source>`。
+- C2 实测（12-30 盘中真网络只读）：新浪日期四市场均 2026-12-30；`_from_thsdk` 0.69s 放行 2 行——日经225 开 60564.52（较前收 60755.81，-0.31%）、韩国KOSPI 开 5160.62（较前收 5238.44，-1.49%）。自 12-31 早报起生效；2027-01-01 休市日验 thsdk 被拒进 closed。
+- 行业表自动维护（提交 76d4cc1e）：新增 `scripts/refresh_industry_em.py`，接入 `post-market.yml`「Record the market history」步骤；判据=在册代码 em 为空数>0（无缺口直接退出，不抓不写）；有缺口自动调 `fetch_industry_em.py` 重抓（失败不覆盖旧文件）→ 重算缺口 → 清零则调 `build_industry_theme_map.py` 重建 `data/industry_theme_map.json`，仍缺只 `::warning::`、次晚自动再试；`log/industry_em.json`、`data/industry_theme_map.json` 已加入该步提交清单。本机实跑：`industry_em: 在册 5583 只，em 覆盖 5583，缺口 0`，退出 0、无文件改动。自 2026-12-30 晚报起生效。限制：行业归属调整（重组/主业变更）无外部判据，不自动检出。
+- 测试：新增 `tests/test_asia_open_thsdk_1230.py` 4 条、`tests/test_refresh_industry_em_1230.py` 4 条；两次全量 pytest 均 0 失败（仅既有 1 条 asyncio 警告）。
+- 提交：b22a736d（A9/B4/A7/C2）、76d4cc1e（行业表自动维护）。
