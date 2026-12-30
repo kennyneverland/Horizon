@@ -939,5 +939,57 @@
     "poem_by": "刘禹锡（唐）"
    }
   ]
+ },
+ {
+  "date": "2026-12-30",
+  "at": "2026-12-30 18:34:43",
+  "banned": [
+   "《天净沙》",
+   "《宣州谢朓楼饯别校书叔云》",
+   "《春日》",
+   "《次北固山下》",
+   "《江雪》",
+   "《游山西村》",
+   "《滁州西涧》",
+   "《行路难》",
+   "《过零丁洋》",
+   "《送友人》",
+   "《酬乐天扬州初逢席上见赠》",
+   "《雁门太守行》"
+  ],
+  "trace": [
+   {
+    "attempt": "first",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。",
+    "poem_from": "《江雪》",
+    "poem_by": "柳宗元（唐）"
+   },
+   {
+    "attempt": "banned-retry",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪",
+    "poem_from": "《江雪》",
+    "poem_by": "柳宗元（唐）"
+   },
+   {
+    "attempt": "swap-retry-1",
+    "verdict": "ok",
+    "source": "model",
+    "poem": "风急天高猿啸哀，渚清沙白鸟飞回",
+    "poem_from": "《登高》",
+    "poem_by": "杜甫（唐）"
+   },
+   {
+    "attempt": "final",
+    "verdict": "printed",
+    "source": "model",
+    "poem": "风急天高猿啸哀，渚清沙白鸟飞回",
+    "poem_from": "《登高》",
+    "poem_by": "杜甫（唐）"
+   }
+  ]
  }
 ]

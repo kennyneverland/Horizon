@@ -1,0 +1,44 @@
+{
+ "date": "2026-12-30",
+ "primary_count": 49,
+ "fallback_count": 41,
+ "intersection_count": 41,
+ "only_primary": [
+  {
+   "code": "002306",
+   "name": "ST云网"
+  },
+  {
+   "code": "002528",
+   "name": "*ST英飞"
+  },
+  {
+   "code": "002547",
+   "name": "*ST春兴"
+  },
+  {
+   "code": "300027",
+   "name": "ST华谊"
+  },
+  {
+   "code": "600187",
+   "name": "*ST国中"
+  },
+  {
+   "code": "600491",
+   "name": "ST龙元"
+  },
+  {
+   "code": "603429",
+   "name": "*ST集友"
+  },
+  {
+   "code": "688066",
+   "name": "*ST航图"
+  }
+ ],
+ "only_fallback": [],
+ "primary_source": "ths_finance",
+ "fallback_source": "eastmoney",
+ "fallback_used": false
+}

@@ -1,0 +1,118 @@
+{
+ "date": "2026-12-30",
+ "generated_at": "2026-12-30T10:38:50",
+ "model_called": true,
+ "model_error": "",
+ "items": [
+  {
+   "date": "2026-12-30",
+   "concept": "共享单车",
+   "C": 0.0769,
+   "m": 1,
+   "N": 13,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "仅1家涨停，基数小且无连续性，动能不足",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-30",
+   "concept": "深圳国企改革",
+   "C": 0.0714,
+   "m": 2,
+   "N": 28,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "2家涨停占比低，首日启动缺乏持续合力",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-30",
+   "concept": "烟草",
+   "C": 0.05,
+   "m": 2,
+   "N": 40,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "成分股多但涨停少，资金分散难成主线",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-30",
+   "concept": "特色小镇",
+   "C": 0.0667,
+   "m": 2,
+   "N": 30,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "涨停率偏低，首日爆发力弱于共振要求",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-30",
+   "concept": "电子身份证",
+   "C": 0.0526,
+   "m": 2,
+   "N": 38,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "2家涨停对38只成分股而言强度不足",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-30",
+   "concept": "电池",
+   "C": 0.0654,
+   "m": 7,
+   "N": 107,
+   "threshold_verdict": "否",
+   "model_verdict": "升级",
+   "model_reason": "7家涨停绝对值高，板块容量大具扩散潜力",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-30",
+   "concept": "综合",
+   "C": 0.0556,
+   "m": 1,
+   "N": 18,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "单点涨停，概念模糊且缺乏联动效应",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-30",
+   "concept": "贸易",
+   "C": 0.0714,
+   "m": 1,
+   "N": 14,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "仅1家涨停，市场关注度极低难以发酵",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-30",
+   "concept": "金属铅",
+   "C": 0.0526,
+   "m": 2,
+   "N": 38,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "2家涨停占比低，周期属性难获短线溢价",
+   "model_called": true
+  },
+  {
+   "date": "2026-12-30",
+   "concept": "钛白粉概念",
+   "C": 0.0667,
+   "m": 1,
+   "N": 15,
+   "threshold_verdict": "否",
+   "model_verdict": "维持",
+   "model_reason": "孤票行情，无梯队支撑明日大概率回落",
+   "model_called": true
+  }
+ ]
+}
