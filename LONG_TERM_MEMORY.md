@@ -230,3 +230,11 @@
 2. `docs/HANDOFF_GATE.md`（交接必读与仓库根约定）。
 3. 专项：题材管理优化看 `docs/THEME_OPS_MEMORY.md`，审计看 `docs/AUDIT_MEMORY.md` 与 `docs/AUDIT_STANDARD_2026-12-29.md`（审计专项只记审计记忆，不写入本文件）。
 4. 当前待办以 `docs/OPEN_ITEMS.md`、`docs/TODO_2026-12-29.md` 为准。
+
+
+## 龙虎榜信源破例：东财优先、同花顺兜底（2026-12-30 用户要求追加，唯一特例）
+
+- 用户 2026-12-30 告知：龙虎榜信源已由开发团队改为东财优先、同花顺兜底，并明确这是「同花顺优先于东财」的特例（破例），要求写入长期记忆。与上文「同花顺优先于东财」冲突处，以本条为准，但仅限龙虎榜这一项数据。
+- 核实（仓库 main，提交 `8c2358b3`，2026-12-29 23:32，`scripts/post_market.py` 的 `_resolve_lhb`）：东财当日榜（`eastmoney.lhb`）≥ 10 只为主源，`source=eastmoney`；东财异常或不足 10 只时转同花顺 Financial-API（`dragon-tiger-list` + `dragon-tiger-stock-institution`，`source=ths_finance`）兜底；两源都不足 10 只则保留站点 `lhb.html` 并写 errors，宁缺勿错挂。
+- 破例理由：东财是唯一能提供「买一席位买入额 ÷ 当日总成交额」（`seat_buy_pct`）的源，且东财买卖前五明细可同时复算 `seat_org_ratio`（口径不变：机构专用席位数 ÷ 买卖席位总数）。
+- 边界：只适用于龙虎榜；其他数据项仍按「同花顺优先于东财」（涨停池、K 线、宽度等不变）；资金口径仍只采用主力净额、不降东财，与龙虎榜不是同一数据项，互不影响。
