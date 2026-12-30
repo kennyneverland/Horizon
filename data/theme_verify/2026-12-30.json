@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-30",
+  "source_date": "2026-12-29",
+  "distribution": {
+    "new": 1,
+    "none": 3,
+    "adverse": 0
+  },
+  "rows": [
+    {
+      "bucket": "主线",
+      "theme": "数字经济",
+      "matched": [
+        "数字经济"
+      ],
+      "state": "none",
+      "hits": [
+        "2025年全国数字经济核心产业增加值占GDP比重为11.0%"
+      ],
+      "reason": "今日 1 条报道均为复述或观点，无新事实"
+    },
+    {
+      "bucket": "主线",
+      "theme": "机器人概念",
+      "matched": [
+        "机器人"
+      ],
+      "state": "new",
+      "hits": [
+        "A股热点前瞻丨2027年“两新”政策发布；“人造太阳”核心测试装置取得新突破"
+      ],
+      "reason": "今日 1 条报道带新事实"
+    },
+    {
+      "bucket": "主线",
+      "theme": "核电",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    },
+    {
+      "bucket": "活跃",
+      "theme": "稀土永磁",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    }
+  ]
+}

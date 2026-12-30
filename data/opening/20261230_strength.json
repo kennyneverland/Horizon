@@ -1,0 +1,623 @@
+{
+  "date": "2026-12-30",
+  "generated_at": "2026-12-30T02:05:51+00:00",
+  "source": "next_day.watch_strength_detail",
+  "limit": 5,
+  "candidate_count": 22,
+  "selected_count": 5,
+  "candidates": [
+    {
+      "rank": 1,
+      "selected": true,
+      "theme": "网络安全",
+      "board": "网络安全",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 8,
+      "lb": 5,
+      "pct": 0.4831,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": 0,
+        "net": null
+      },
+      "score": 4,
+      "grade": "中",
+      "reasons": [
+        "涨停 8 家",
+        "连板 5 家"
+      ]
+    },
+    {
+      "rank": 2,
+      "selected": true,
+      "theme": "中字头股票",
+      "board": "中字头股票",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 6,
+      "lb": 0,
+      "pct": 1.94,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 0,
+        "pct": 1,
+        "net": null
+      },
+      "score": 4,
+      "grade": "中",
+      "reasons": [
+        "涨停 6 家",
+        "涨幅 +1.94%"
+      ]
+    },
+    {
+      "rank": 3,
+      "selected": true,
+      "theme": "DeepSeek概念",
+      "board": "DeepSeek概念",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 10,
+      "lb": 4,
+      "pct": -0.6,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 10 家",
+        "连板 4 家",
+        "涨幅 -0.60%"
+      ]
+    },
+    {
+      "rank": 4,
+      "selected": true,
+      "theme": "人工智能",
+      "board": "人工智能",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 10,
+      "lb": 4,
+      "pct": -0.64,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 10 家",
+        "连板 4 家",
+        "涨幅 -0.64%"
+      ]
+    },
+    {
+      "rank": 5,
+      "selected": true,
+      "theme": "一带一路",
+      "board": "一带一路",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 10,
+      "lb": 2,
+      "pct": -0.67,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 10 家",
+        "连板 2 家",
+        "涨幅 -0.67%"
+      ]
+    },
+    {
+      "rank": 6,
+      "selected": false,
+      "theme": "工业互联网",
+      "board": "工业互联网",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 8,
+      "lb": 5,
+      "pct": -0.63,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 8 家",
+        "连板 5 家",
+        "涨幅 -0.63%"
+      ]
+    },
+    {
+      "rank": 7,
+      "selected": false,
+      "theme": "数据要素",
+      "board": "数据要素",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 8,
+      "lb": 5,
+      "pct": -0.66,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 8 家",
+        "连板 5 家",
+        "涨幅 -0.66%"
+      ]
+    },
+    {
+      "rank": 8,
+      "selected": false,
+      "theme": "华为概念",
+      "board": "华为概念",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 8,
+      "lb": 5,
+      "pct": -1.17,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 8 家",
+        "连板 5 家",
+        "涨幅 -1.17%"
+      ]
+    },
+    {
+      "rank": 9,
+      "selected": false,
+      "theme": "央企国企改革",
+      "board": "央企国企改革",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 7,
+      "lb": 0,
+      "pct": 0.77,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 0,
+        "pct": 0,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 7 家"
+      ]
+    },
+    {
+      "rank": 10,
+      "selected": false,
+      "theme": "信创",
+      "board": "信创",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 7,
+      "lb": 5,
+      "pct": -0.59,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 7 家",
+        "连板 5 家",
+        "涨幅 -0.59%"
+      ]
+    },
+    {
+      "rank": 11,
+      "selected": false,
+      "theme": "数字经济",
+      "board": "数字经济",
+      "tag": "承接",
+      "bucket": "主线",
+      "limit_up": 7,
+      "lb": 6,
+      "pct": -0.63,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 7 家",
+        "连板 6 家",
+        "涨幅 -0.63%"
+      ]
+    },
+    {
+      "rank": 12,
+      "selected": false,
+      "theme": "智慧城市",
+      "board": "智慧城市",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 7,
+      "lb": 4,
+      "pct": -0.64,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 7 家",
+        "连板 4 家",
+        "涨幅 -0.64%"
+      ]
+    },
+    {
+      "rank": 13,
+      "selected": false,
+      "theme": "智慧政务",
+      "board": "智慧政务",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 7,
+      "lb": 5,
+      "pct": -0.64,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 7 家",
+        "连板 5 家",
+        "涨幅 -0.64%"
+      ]
+    },
+    {
+      "rank": 14,
+      "selected": false,
+      "theme": "AI应用",
+      "board": "AI应用",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 6,
+      "lb": 4,
+      "pct": -0.2225,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 6 家",
+        "连板 4 家",
+        "涨幅 -0.22%"
+      ]
+    },
+    {
+      "rank": 15,
+      "selected": false,
+      "theme": "数据安全",
+      "board": "数据安全",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 6,
+      "lb": 5,
+      "pct": -0.38,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 6 家",
+        "连板 5 家",
+        "涨幅 -0.38%"
+      ]
+    },
+    {
+      "rank": 16,
+      "selected": false,
+      "theme": "华为鲲鹏",
+      "board": "华为鲲鹏",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 6,
+      "lb": 5,
+      "pct": -0.41,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 6 家",
+        "连板 5 家",
+        "涨幅 -0.41%"
+      ]
+    },
+    {
+      "rank": 17,
+      "selected": false,
+      "theme": "物业管理",
+      "board": "物业管理",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 6,
+      "lb": 3,
+      "pct": -0.48,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 6 家",
+        "连板 3 家",
+        "涨幅 -0.48%"
+      ]
+    },
+    {
+      "rank": 18,
+      "selected": false,
+      "theme": "AI智能体",
+      "board": "AI智能体",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 6,
+      "lb": 4,
+      "pct": -0.56,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 6 家",
+        "连板 4 家",
+        "涨幅 -0.56%"
+      ]
+    },
+    {
+      "rank": 19,
+      "selected": false,
+      "theme": "东数西算(算力)",
+      "board": "东数西算(算力)",
+      "tag": "新晋",
+      "bucket": "",
+      "limit_up": 6,
+      "lb": 4,
+      "pct": -1.16,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 6 家",
+        "连板 4 家",
+        "涨幅 -1.16%"
+      ]
+    },
+    {
+      "rank": 20,
+      "selected": false,
+      "theme": "机器人概念",
+      "board": "机器人概念",
+      "tag": "承接",
+      "bucket": "主线",
+      "limit_up": 6,
+      "lb": 3,
+      "pct": -1.23,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 1,
+        "pct": -1,
+        "net": null
+      },
+      "score": 3,
+      "grade": "中",
+      "reasons": [
+        "涨停 6 家",
+        "连板 3 家",
+        "涨幅 -1.23%"
+      ]
+    },
+    {
+      "rank": 21,
+      "selected": false,
+      "theme": "核电",
+      "board": "核电",
+      "tag": "承接",
+      "bucket": "主线",
+      "limit_up": 5,
+      "lb": 1,
+      "pct": -0.57,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 3,
+        "lb": 0,
+        "pct": -1,
+        "net": null
+      },
+      "score": 2,
+      "grade": "弱",
+      "reasons": [
+        "涨停 5 家",
+        "涨幅 -0.57%"
+      ]
+    },
+    {
+      "rank": 22,
+      "selected": false,
+      "theme": "稀土永磁",
+      "board": "稀土永磁",
+      "tag": "承接",
+      "bucket": "活跃",
+      "limit_up": 2,
+      "lb": 1,
+      "pct": 0.26,
+      "main_force_net": null,
+      "factors": {
+        "limit_up": 1,
+        "lb": 0,
+        "pct": 0,
+        "net": null
+      },
+      "score": 1,
+      "grade": "弱",
+      "reasons": [
+        "涨停 2 家"
+      ]
+    }
+  ],
+  "homogeneity": {
+    "method": "成员重叠率 = 交集成员数 / 较小概念成员数；≥0.5 计高重叠对",
+    "members_source": "data/ths_concept_members.json",
+    "members_available": true,
+    "pairs": [
+      {
+        "a": "网络安全",
+        "b": "中字头股票",
+        "shared": 6,
+        "overlap": 0.045
+      },
+      {
+        "a": "网络安全",
+        "b": "DeepSeek概念",
+        "shared": 133,
+        "overlap": 0.689
+      },
+      {
+        "a": "网络安全",
+        "b": "人工智能",
+        "shared": 142,
+        "overlap": 0.736
+      },
+      {
+        "a": "网络安全",
+        "b": "一带一路",
+        "shared": 34,
+        "overlap": 0.176
+      },
+      {
+        "a": "中字头股票",
+        "b": "DeepSeek概念",
+        "shared": 29,
+        "overlap": 0.216
+      },
+      {
+        "a": "中字头股票",
+        "b": "人工智能",
+        "shared": 31,
+        "overlap": 0.231
+      },
+      {
+        "a": "中字头股票",
+        "b": "一带一路",
+        "shared": 51,
+        "overlap": 0.381
+      },
+      {
+        "a": "DeepSeek概念",
+        "b": "人工智能",
+        "shared": 490,
+        "overlap": 0.645
+      },
+      {
+        "a": "DeepSeek概念",
+        "b": "一带一路",
+        "shared": 130,
+        "overlap": 0.171
+      },
+      {
+        "a": "人工智能",
+        "b": "一带一路",
+        "shared": 174,
+        "overlap": 0.222
+      }
+    ],
+    "max_overlap": 0.736,
+    "high_overlap_pairs": 3,
+    "missing": []
+  }
+}

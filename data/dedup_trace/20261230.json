@@ -1,0 +1,1421 @@
+{
+ "date": "20261230",
+ "passes": [
+  {
+   "stage": "topic_dedup",
+   "cross_profile": false,
+   "at": "2026-12-30T09:41:49+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "rss:hub.slarker.me_yicai_news:aa566c7016c5077f",
+     "title": "多方合力稳市！国资委部署央企稳市，部分上市国企已出手回购",
+     "profile": "china-market",
+     "score": 8.2,
+     "event_key": "sasac-central-enterprise-stabilization",
+     "source": "第一财经"
+    },
+    {
+     "index": 1,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:58fbdc3625bf2430",
+     "title": "Google System Breached by Hacker Who Stole AI Model Code",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "google-gemini-code-breach",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 2,
+     "id": "rss:the-decoder.com_feed_:eef594ee521f9157",
+     "title": "OpenAI prioritizes revenue and efficiency over user growth ahead of its planned IPO",
+     "profile": "ai-app",
+     "score": 8.0,
+     "event_key": "openai-revenue-ipo-plan",
+     "source": "The Decoder"
+    },
+    {
+     "index": 3,
+     "id": "rss:technode.com_feed_:e7562eec22c512a6",
+     "title": "Ant Group’s robotics startup Robbyant raises nearly $900 million in Series A funding",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "robbyant-series-a-funding",
+     "source": "TechNode"
+    },
+    {
+     "index": 4,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:a08c50818132b7be",
+     "title": "A股热点前瞻丨2027年“两新”政策发布；“人造太阳”核心测试装置取得新突破",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "ndrc-mof-two-new-policy",
+     "source": "东方财富"
+    },
+    {
+     "index": 5,
+     "id": "google_news:article:ebf318c93a7fec6a",
+     "title": "奔驰撤回2030年全面电动化目标并下调2026年销售利润率预期，转向区域化经营 - 虎嗅网",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "mercedes-ev-target-reversal",
+     "source": "虎嗅网"
+    },
+    {
+     "index": 6,
+     "id": "insightintochina:touyan_52058:1002a40d922c9693",
+     "title": "China 2027 Trade-In Policy Shifts Auto Subsidies Fully to NEVs, Adds First-Time Buyer Incentive",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "china-nev-trade-in-policy",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 7,
+     "id": "rss:hub.slarker.me_yicai_news:0163b7222faa1d6d",
+     "title": "盘前必读丨事关稳市！国务院国资委重磅发声；2027年“国补”政策来了",
+     "profile": "china-market",
+     "score": 7.7,
+     "event_key": "sasac-central-soe-market-stabilization",
+     "source": "第一财经"
+    },
+    {
+     "index": 8,
+     "id": "rss:www.digitimes.com_rss_daily.xml:827155db818fb9c2",
+     "title": "Samsung orders chip tools for China plant as US license deadline looms",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "samsung-xian-equipment-order",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 9,
+     "id": "rss:www.digitimes.com_rss_daily.xml:7fae14dd99b3362c",
+     "title": "BYD plans up to HK$780 million investment in Horizon Robotics",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "byd-horizon-investment-plan",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 10,
+     "id": "rss:www.digitimes.com_rss_daily.xml:6db5bac1093dabe1",
+     "title": "Taiwan's high-end PCB shipments, prices rise as AI demand grows",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "tpca-pcb-price-rise",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 11,
+     "id": "rss:www.servethehome.com_feed_:a7d4a4d9fe695b93",
+     "title": "SK hynix Starts Mass Production of 8-High HBM4E",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "ServeTheHome"
+    },
+    {
+     "index": 12,
+     "id": "rss:technode.com_feed_:36e0456811177401",
+     "title": "DJI captures 59% of global wearable camera market ahead of Osmo Nano 2 launch",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "dji-wearable-camera-market-share",
+     "source": "TechNode"
+    },
+    {
+     "index": 13,
+     "id": "rss:technode.com_feed_:6774173d53cd5b35",
+     "title": "Moore Threads unveils new AI training and inference chips alongside 100,000-GPU cluster",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "moore-threads-ai-chips-launch",
+     "source": "TechNode"
+    },
+    {
+     "index": 14,
+     "id": "telegram:zaihuapd:46076",
+     "title": "2027 年国家补贴政策正式公布，住宅电梯更新、清洁机器人获支持",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "ndrc-mof-2027-subsidy",
+     "source": ""
+    },
+    {
+     "index": 15,
+     "id": "telegram:zaihuapd:46088",
+     "title": "美国监管机构将特斯拉门把手调查扩至约 370 万辆，29 起投诉称乘员被困",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "nhtsa-tesla-door-handle-investigation",
+     "source": ""
+    },
+    {
+     "index": 16,
+     "id": "google_news:article:acc8d14442bddb05",
+     "title": "Samsung, SK Hynix to Skip NAND Capacity Expansion Next Year, Focus on Conversion Investment in AI High-Value Products - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "samsung-sk-hynix-nand-capex",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 17,
+     "id": "google_news:article:f9f7d6301a2a69c3",
+     "title": "SK hynix Mass-Produces HBM4E AI Memory, Putting Smaller 32GB Stack First - Tech Times",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "Tech Times"
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:a4b8d6057bdfb6c2",
+     "title": "Thailand approves Delta's $400M plant to feed global AI server demand - Dealroom",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-thailand-plant-approval",
+     "source": "Dealroom"
+    },
+    {
+     "index": 19,
+     "id": "google_news:article:c1832b85bf09e74f",
+     "title": "Delta Electronics Thailand Wins Thai Approval for THB 13.6 Billion Plant Expansion, Targeting 2027 Production to Capture AI Server Opportunities - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-thailand-plant-expansion-approval",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 20,
+     "id": "google_news:article:55282eb037e757c6",
+     "title": "Japanese Maker's Order Visibility Stretches to 2035; Taiwan's Big Three ABF Substrate Stocks Hit Limit-Up in Unison as Unimicron Reclaims NT$600 Mark - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "abf-substrate-stocks-limit-up",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 21,
+     "id": "google_news:article:cebe626d9a178eff",
+     "title": "DSP Shortage Persists Through the Year: 800G Optical Module Spot Prices Jump 10%, 1.6T Seen Rising Up to 30% - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "dsp-shortage-optical-prices",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:77b6e7bb099a2e8a",
+     "title": "Shanghai targets $127bn AI industry by 2028 in new action plan - MLex",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "shanghai-ai-industry-target-2028",
+     "source": "MLex"
+    },
+    {
+     "index": 23,
+     "id": "google_news:article:54cc2ef4bdff7d9f",
+     "title": "车企供应链资本战升温：入股欣旺达动力后，小米又以3亿元入股中车电驱 - Forbes China",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "xiaomi-crrc-electric-drive-investment",
+     "source": "Forbes China"
+    },
+    {
+     "index": 24,
+     "id": "google_news:article:0018ceb1097c94c2",
+     "title": "Yokohama Rubber to invest ₹1,000 crore to expand tyre manufacturing capacity in Andhra Pradesh - The Economic Times",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "yokohama-rubber-tyre-investment",
+     "source": "The Economic Times"
+    },
+    {
+     "index": 25,
+     "id": "google_news:article:81daf1455dc56589",
+     "title": "Robbyant raises $890M to build a general-purpose robot ‘brain’ - SiliconANGLE",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "robbyant-raises-890m-robot-brain",
+     "source": "SiliconANGLE"
+    },
+    {
+     "index": 26,
+     "id": "google_news:article:fa153a789148f8b4",
+     "title": "Ant-backed embodied AI firm Robbyant raises US$896m in first funding round - South China Morning Post",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "robbyant-usd896m-funding",
+     "source": "South China Morning Post"
+    },
+    {
+     "index": 27,
+     "id": "google_news:article:d86d34bd19452925",
+     "title": "Ant Group-founded robotics firm RobbyAnt raises $840M Series A - MLQ.ai",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "robbyant-840m-series-a",
+     "source": "MLQ.ai"
+    },
+    {
+     "index": 28,
+     "id": "google_news:article:2f2983c16f4dd4cc",
+     "title": "牛市早报｜2027年“两新”政策公布，国务院国资委明确支持中央企业股票回购增持 - 新浪财经",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "sasac-central-soe-buyback-support",
+     "source": "新浪财经"
+    },
+    {
+     "index": 29,
+     "id": "insightintochina:touyan_52079:df14a9f4314559dc",
+     "title": "CITIC Auto: 2027 China Vehicle Subsidy Extends NEV Trade-In Support, Adds First-Purchase Subsidy",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "citic-2027-nev-subsidy-policy",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 30,
+     "id": "insightintochina:touyan_52066:5dec3ca9e82d678a",
+     "title": "Broker: China's 2027 'Two New' Policy to Boost EV Penetration and Lithium Battery Demand",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "ndrc-two-new-nev-policy",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 31,
+     "id": "rss:www.scmp.com_rss_92_feed:0d0f22c27bfe6aff",
+     "title": "China pushes powerful SOEs to take greater role in stabilising stock market",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "sasac-soe-stabilization",
+     "source": "SCMP Business"
+    },
+    {
+     "index": 32,
+     "id": "google_news:article:2fb014fe3feed0e7",
+     "title": "国务院国资委：加大回购增持力度，持续督导中央企业及控股上市公司积极落实增持回购计划 - 36Kr",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "sasac-buyback-increase",
+     "source": "36Kr"
+    },
+    {
+     "index": 33,
+     "id": "insightintochina:touyan_52075:b45b37c242da643a",
+     "title": "Dongwu Securities: China's 2027 EV Subsidy Policy Exceeds Expectations, Positive for Lithium Battery Demand",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "china-2027-ev-subsidy-policy",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 34,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:219cbdeb381816ba",
+     "title": "券商接连下调盈利预期 三星电子单季营业利润仍有望再创新高",
+     "profile": "finance-news",
+     "score": 6.5,
+     "event_key": "samsung-q4-profit-forecast",
+     "source": "东方财富"
+    },
+    {
+     "index": 35,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:fbae473df486ac3f",
+     "title": "全球首次！6G技术取得新进展 多股明年业绩有望高增(附股)",
+     "profile": "china-market",
+     "score": 6.3,
+     "event_key": "telecom-6g-fronthaul-trial",
+     "source": "东方财富"
+    },
+    {
+     "index": 36,
+     "id": "rss:hub.slarker.me_yicai_news:5d4dca7d00cf8761",
+     "title": "手机国补退出全国统一支持范围，2027年手机市场承压",
+     "profile": "china-market",
+     "score": 6.2,
+     "event_key": "ndrc-phone-subsidy-exit",
+     "source": "第一财经"
+    },
+    {
+     "index": 37,
+     "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:51736c87232fe8ee",
+     "title": "Anthropic removes Claude feature that silently scanned your devices",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "anthropic-claude-scanner-removal",
+     "source": "The Verge AI"
+    },
+    {
+     "index": 38,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:94e32618c158cf2f",
+     "title": "Google says attacker stole code of Gemini AI models in cyber breach",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "alphabet-gemini-code-breach",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 39,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:1afcd787865a2da2",
+     "title": "China's stock market is headed for its worst year since 2022. Here’s what to expect in 2027",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-stock-worst-year-2026",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 40,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:6d9f4e8b654648f3",
+     "title": "House Democrats call Musk, Amodei, Altman, Zuckerberg to testify in February",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "house-democrats-ai-hearing-testimony",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 41,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:2237b49b566cb80e",
+     "title": "Trump says U.S. has 'total control' of Hormuz as Iran questions Washington's commitment to talks",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-iran-hormuz-oil-blockade",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 42,
+     "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:7056e65488836b6b",
+     "title": "2025年全国数字经济核心产业增加值占GDP比重为11.0%",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-digital-economy-core-gdp",
+     "source": "国家统计局"
+    },
+    {
+     "index": 43,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:a737899e85486db2",
+     "title": "地缘冲突推高航运费！油轮利润有望翻倍 多股获融资加仓(名单)",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "oil-tanker-freight-rates",
+     "source": "东方财富"
+    },
+    {
+     "index": 44,
+     "id": "rss:www.chinanews.com.cn_rss_finance.xml:acbc850c8c7bc990",
+     "title": "四类贷款贴息政策的优化调整 将如何惠及企业和居民？",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-finance-loan-subsidy-extension",
+     "source": "中新网财经"
+    },
+    {
+     "index": 45,
+     "id": "rss:www.chinanews.com.cn_rss_finance.xml:0d57761e8daa248f",
+     "title": "2027年“国补”政策来了！买哪些消费品有补贴？",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "ndrc-mof-2027-subsidy-policy",
+     "source": "中新网财经"
+    },
+    {
+     "index": 46,
+     "id": "rss:www.chinanews.com.cn_rss_finance.xml:b560413d6a2c34a7",
+     "title": "企业利润增长14.8%，电子行业利润翻番",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-industrial-profit-growth",
+     "source": "中新网财经"
+    },
+    {
+     "index": 47,
+     "id": "telegram:zaihuapd:46080",
+     "title": "六部门印发城市基础设施建设“十五五”规划，2030 年基本建成现代化体系",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "six-ministries-city-infrastructure-plan",
+     "source": ""
+    },
+    {
+     "index": 48,
+     "id": "google_news:article:777a72a542233c43",
+     "title": "J&J moves ahead with $5.5 billion talc settlement - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "jnj-talc-settlement",
+     "source": "Reuters"
+    },
+    {
+     "index": 49,
+     "id": "google_news:article:a3d454f0aa381f60",
+     "title": "Moderna avoids $1.3 billion payout in COVID vaccine patent case - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "moderna-covid-patent-payout",
+     "source": "Reuters"
+    },
+    {
+     "index": 50,
+     "id": "google_news:article:c13a12fe3018200a",
+     "title": "[News] Advanced Packaging Project with RMB 15 Billion Planned in Zhuhai of China’s Guangdong Province - TrendForce",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "zhuhai-advanced-packaging-project",
+     "source": "TrendForce"
+    },
+    {
+     "index": 51,
+     "id": "google_news:article:a115f9b84da8ea69",
+     "title": "China seeks to steer AI development, strengthen safety governance through new legislation - China's State Council Information Office",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "china-ai-legislation",
+     "source": "China's State Council Information Office"
+    },
+    {
+     "index": 52,
+     "id": "google_news:article:9a79a66488001150",
+     "title": "Chinese AI Companion App Tipsy Chat Doubles to $1B+ on $30M 5Y Capital Round Despite Apple Ban - AI Weekly",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "tipsy-chat-30m-round",
+     "source": "AI Weekly"
+    },
+    {
+     "index": 53,
+     "id": "google_news:article:8cc4a0a19189ee0c",
+     "title": "Tipsy Chat valuation doubles to over $1B despite App Store removal - The Next Web",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "tipsy-chat-valuation-1b",
+     "source": "The Next Web"
+    },
+    {
+     "index": 54,
+     "id": "google_news:article:644942e1a8b6a7a4",
+     "title": "China renews consumer goods trade-in scheme but leaves out smartphones and petrol cars - CNA",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-consumer-trade-in-renewal",
+     "source": "CNA"
+    },
+    {
+     "index": 55,
+     "id": "google_news:article:f4af14d4523a2458",
+     "title": "US and China extend trade truce for another six months - Kuehne+Nagel",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "us-china-trade-truce-extension",
+     "source": "Kuehne+Nagel"
+    }
+   ],
+   "kept_ids": [
+    "rss:hub.slarker.me_yicai_news:aa566c7016c5077f",
+    "rss:feeds.bloomberg.com_technology_news.rss:58fbdc3625bf2430",
+    "rss:the-decoder.com_feed_:eef594ee521f9157",
+    "rss:technode.com_feed_:e7562eec22c512a6",
+    "rss:rss.eastmoney.com_rss_partener.xml:a08c50818132b7be",
+    "google_news:article:ebf318c93a7fec6a",
+    "insightintochina:touyan_52058:1002a40d922c9693",
+    "rss:www.digitimes.com_rss_daily.xml:827155db818fb9c2",
+    "rss:www.digitimes.com_rss_daily.xml:7fae14dd99b3362c",
+    "rss:www.digitimes.com_rss_daily.xml:6db5bac1093dabe1",
+    "rss:www.servethehome.com_feed_:a7d4a4d9fe695b93",
+    "rss:technode.com_feed_:36e0456811177401",
+    "rss:technode.com_feed_:6774173d53cd5b35",
+    "telegram:zaihuapd:46076",
+    "telegram:zaihuapd:46088",
+    "google_news:article:acc8d14442bddb05",
+    "google_news:article:a4b8d6057bdfb6c2",
+    "google_news:article:55282eb037e757c6",
+    "google_news:article:cebe626d9a178eff",
+    "google_news:article:77b6e7bb099a2e8a",
+    "google_news:article:54cc2ef4bdff7d9f",
+    "google_news:article:0018ceb1097c94c2",
+    "google_news:article:2f2983c16f4dd4cc",
+    "rss:rss.eastmoney.com_rss_partener.xml:219cbdeb381816ba",
+    "rss:rss.eastmoney.com_rss_partener.xml:fbae473df486ac3f",
+    "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:51736c87232fe8ee",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:94e32618c158cf2f",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:1afcd787865a2da2",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:6d9f4e8b654648f3",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:2237b49b566cb80e",
+    "rss:www.stats.gov.cn_sj_zxfb_rss.xml:7056e65488836b6b",
+    "rss:rss.eastmoney.com_rss_partener.xml:a737899e85486db2",
+    "rss:www.chinanews.com.cn_rss_finance.xml:acbc850c8c7bc990",
+    "rss:www.chinanews.com.cn_rss_finance.xml:b560413d6a2c34a7",
+    "telegram:zaihuapd:46080",
+    "google_news:article:777a72a542233c43",
+    "google_news:article:a3d454f0aa381f60",
+    "google_news:article:c13a12fe3018200a",
+    "google_news:article:a115f9b84da8ea69",
+    "google_news:article:9a79a66488001150",
+    "google_news:article:f4af14d4523a2458"
+   ],
+   "dropped_ids": [
+    "rss:hub.slarker.me_yicai_news:0163b7222faa1d6d",
+    "google_news:article:f9f7d6301a2a69c3",
+    "google_news:article:c1832b85bf09e74f",
+    "google_news:article:81daf1455dc56589",
+    "google_news:article:fa153a789148f8b4",
+    "google_news:article:d86d34bd19452925",
+    "insightintochina:touyan_52079:df14a9f4314559dc",
+    "insightintochina:touyan_52066:5dec3ca9e82d678a",
+    "rss:www.scmp.com_rss_92_feed:0d0f22c27bfe6aff",
+    "google_news:article:2fb014fe3feed0e7",
+    "insightintochina:touyan_52075:b45b37c242da643a",
+    "rss:hub.slarker.me_yicai_news:5d4dca7d00cf8761",
+    "rss:www.chinanews.com.cn_rss_finance.xml:0d57761e8daa248f",
+    "google_news:article:8cc4a0a19189ee0c",
+    "google_news:article:644942e1a8b6a7a4"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "rss:hub.slarker.me_yicai_news:0163b7222faa1d6d",
+     "title": "盘前必读丨事关稳市！国务院国资委重磅发声；2027年“国补”政策来了",
+     "profile": "china-market",
+     "score": 7.7,
+     "event_key": "sasac-central-soe-market-stabilization",
+     "source": "第一财经"
+    },
+    {
+     "index": 1,
+     "id": "google_news:article:f9f7d6301a2a69c3",
+     "title": "SK hynix Mass-Produces HBM4E AI Memory, Putting Smaller 32GB Stack First - Tech Times",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "Tech Times"
+    },
+    {
+     "index": 2,
+     "id": "google_news:article:c1832b85bf09e74f",
+     "title": "Delta Electronics Thailand Wins Thai Approval for THB 13.6 Billion Plant Expansion, Targeting 2027 Production to Capture AI Server Opportunities - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-thailand-plant-expansion-approval",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 3,
+     "id": "google_news:article:81daf1455dc56589",
+     "title": "Robbyant raises $890M to build a general-purpose robot ‘brain’ - SiliconANGLE",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "robbyant-raises-890m-robot-brain",
+     "source": "SiliconANGLE"
+    },
+    {
+     "index": 4,
+     "id": "google_news:article:fa153a789148f8b4",
+     "title": "Ant-backed embodied AI firm Robbyant raises US$896m in first funding round - South China Morning Post",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "robbyant-usd896m-funding",
+     "source": "South China Morning Post"
+    },
+    {
+     "index": 5,
+     "id": "google_news:article:d86d34bd19452925",
+     "title": "Ant Group-founded robotics firm RobbyAnt raises $840M Series A - MLQ.ai",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "robbyant-840m-series-a",
+     "source": "MLQ.ai"
+    },
+    {
+     "index": 6,
+     "id": "insightintochina:touyan_52079:df14a9f4314559dc",
+     "title": "CITIC Auto: 2027 China Vehicle Subsidy Extends NEV Trade-In Support, Adds First-Purchase Subsidy",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "citic-2027-nev-subsidy-policy",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 7,
+     "id": "insightintochina:touyan_52066:5dec3ca9e82d678a",
+     "title": "Broker: China's 2027 'Two New' Policy to Boost EV Penetration and Lithium Battery Demand",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "ndrc-two-new-nev-policy",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 8,
+     "id": "rss:www.scmp.com_rss_92_feed:0d0f22c27bfe6aff",
+     "title": "China pushes powerful SOEs to take greater role in stabilising stock market",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "sasac-soe-stabilization",
+     "source": "SCMP Business"
+    },
+    {
+     "index": 9,
+     "id": "google_news:article:2fb014fe3feed0e7",
+     "title": "国务院国资委：加大回购增持力度，持续督导中央企业及控股上市公司积极落实增持回购计划 - 36Kr",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "sasac-buyback-increase",
+     "source": "36Kr"
+    },
+    {
+     "index": 10,
+     "id": "insightintochina:touyan_52075:b45b37c242da643a",
+     "title": "Dongwu Securities: China's 2027 EV Subsidy Policy Exceeds Expectations, Positive for Lithium Battery Demand",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "china-2027-ev-subsidy-policy",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 11,
+     "id": "rss:hub.slarker.me_yicai_news:5d4dca7d00cf8761",
+     "title": "手机国补退出全国统一支持范围，2027年手机市场承压",
+     "profile": "china-market",
+     "score": 6.2,
+     "event_key": "ndrc-phone-subsidy-exit",
+     "source": "第一财经"
+    },
+    {
+     "index": 12,
+     "id": "rss:www.chinanews.com.cn_rss_finance.xml:0d57761e8daa248f",
+     "title": "2027年“国补”政策来了！买哪些消费品有补贴？",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "ndrc-mof-2027-subsidy-policy",
+     "source": "中新网财经"
+    },
+    {
+     "index": 13,
+     "id": "google_news:article:8cc4a0a19189ee0c",
+     "title": "Tipsy Chat valuation doubles to over $1B despite App Store removal - The Next Web",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "tipsy-chat-valuation-1b",
+     "source": "The Next Web"
+    },
+    {
+     "index": 14,
+     "id": "google_news:article:644942e1a8b6a7a4",
+     "title": "China renews consumer goods trade-in scheme but leaves out smartphones and petrol cars - CNA",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-consumer-trade-in-renewal",
+     "source": "CNA"
+    }
+   ],
+   "raw_response": "{\n  \"duplicates\": [\n    [0, 7, 28, 31, 32],\n    [1, 38],\n    [3, 25, 26, 27],\n    [4, 6, 14, 29, 30, 33, 36, 45, 54],\n    [11, 17],\n    [18, 19],\n    [52, 53]\n  ],\n  \"keep_extra\": [6]\n}",
+   "parsed": {
+    "duplicates": [
+     [
+      0,
+      7,
+      28,
+      31,
+      32
+     ],
+     [
+      1,
+      38
+     ],
+     [
+      3,
+      25,
+      26,
+      27
+     ],
+     [
+      4,
+      6,
+      14,
+      29,
+      30,
+      33,
+      36,
+      45,
+      54
+     ],
+     [
+      11,
+      17
+     ],
+     [
+      18,
+      19
+     ],
+     [
+      52,
+      53
+     ]
+    ],
+    "keep_extra": [
+     6
+    ]
+   }
+  },
+  {
+   "stage": "topic_dedup",
+   "cross_profile": true,
+   "at": "2026-12-30T09:44:12+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "rss:hub.slarker.me_yicai_news:aa566c7016c5077f",
+     "title": "多方合力稳市！国资委部署央企稳市，部分上市国企已出手回购",
+     "profile": "china-market",
+     "score": 8.2,
+     "event_key": "sasac-central-enterprise-stabilization",
+     "source": "第一财经"
+    },
+    {
+     "index": 1,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:58fbdc3625bf2430",
+     "title": "Google System Breached by Hacker Who Stole AI Model Code",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "google-gemini-code-breach",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 2,
+     "id": "rss:the-decoder.com_feed_:eef594ee521f9157",
+     "title": "OpenAI prioritizes revenue and efficiency over user growth ahead of its planned IPO",
+     "profile": "ai-app",
+     "score": 8.0,
+     "event_key": "openai-revenue-ipo-plan",
+     "source": "The Decoder"
+    },
+    {
+     "index": 3,
+     "id": "rss:technode.com_feed_:e7562eec22c512a6",
+     "title": "Ant Group’s robotics startup Robbyant raises nearly $900 million in Series A funding",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "robbyant-series-a-funding",
+     "source": "TechNode"
+    },
+    {
+     "index": 4,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:a08c50818132b7be",
+     "title": "A股热点前瞻丨2027年“两新”政策发布；“人造太阳”核心测试装置取得新突破",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "ndrc-mof-two-new-policy",
+     "source": "东方财富"
+    },
+    {
+     "index": 5,
+     "id": "google_news:article:ebf318c93a7fec6a",
+     "title": "奔驰撤回2030年全面电动化目标并下调2026年销售利润率预期，转向区域化经营 - 虎嗅网",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "mercedes-ev-target-reversal",
+     "source": "虎嗅网"
+    },
+    {
+     "index": 6,
+     "id": "insightintochina:touyan_52058:1002a40d922c9693",
+     "title": "China 2027 Trade-In Policy Shifts Auto Subsidies Fully to NEVs, Adds First-Time Buyer Incentive",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "china-nev-trade-in-policy",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 7,
+     "id": "rss:www.digitimes.com_rss_daily.xml:827155db818fb9c2",
+     "title": "Samsung orders chip tools for China plant as US license deadline looms",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "samsung-xian-equipment-order",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 8,
+     "id": "rss:www.digitimes.com_rss_daily.xml:7fae14dd99b3362c",
+     "title": "BYD plans up to HK$780 million investment in Horizon Robotics",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "byd-horizon-investment-plan",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 9,
+     "id": "rss:www.digitimes.com_rss_daily.xml:6db5bac1093dabe1",
+     "title": "Taiwan's high-end PCB shipments, prices rise as AI demand grows",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "tpca-pcb-price-rise",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 10,
+     "id": "rss:www.servethehome.com_feed_:a7d4a4d9fe695b93",
+     "title": "SK hynix Starts Mass Production of 8-High HBM4E",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-hbm4e-mass-production",
+     "source": "ServeTheHome"
+    },
+    {
+     "index": 11,
+     "id": "rss:technode.com_feed_:36e0456811177401",
+     "title": "DJI captures 59% of global wearable camera market ahead of Osmo Nano 2 launch",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "dji-wearable-camera-market-share",
+     "source": "TechNode"
+    },
+    {
+     "index": 12,
+     "id": "rss:technode.com_feed_:6774173d53cd5b35",
+     "title": "Moore Threads unveils new AI training and inference chips alongside 100,000-GPU cluster",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "moore-threads-ai-chips-launch",
+     "source": "TechNode"
+    },
+    {
+     "index": 13,
+     "id": "telegram:zaihuapd:46076",
+     "title": "2027 年国家补贴政策正式公布，住宅电梯更新、清洁机器人获支持",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "ndrc-mof-2027-subsidy",
+     "source": ""
+    },
+    {
+     "index": 14,
+     "id": "telegram:zaihuapd:46088",
+     "title": "美国监管机构将特斯拉门把手调查扩至约 370 万辆，29 起投诉称乘员被困",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "nhtsa-tesla-door-handle-investigation",
+     "source": ""
+    },
+    {
+     "index": 15,
+     "id": "google_news:article:acc8d14442bddb05",
+     "title": "Samsung, SK Hynix to Skip NAND Capacity Expansion Next Year, Focus on Conversion Investment in AI High-Value Products - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "samsung-sk-hynix-nand-capex",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 16,
+     "id": "google_news:article:a4b8d6057bdfb6c2",
+     "title": "Thailand approves Delta's $400M plant to feed global AI server demand - Dealroom",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "delta-thailand-plant-approval",
+     "source": "Dealroom"
+    },
+    {
+     "index": 17,
+     "id": "google_news:article:55282eb037e757c6",
+     "title": "Japanese Maker's Order Visibility Stretches to 2035; Taiwan's Big Three ABF Substrate Stocks Hit Limit-Up in Unison as Unimicron Reclaims NT$600 Mark - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "abf-substrate-stocks-limit-up",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:cebe626d9a178eff",
+     "title": "DSP Shortage Persists Through the Year: 800G Optical Module Spot Prices Jump 10%, 1.6T Seen Rising Up to 30% - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "dsp-shortage-optical-prices",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 19,
+     "id": "google_news:article:77b6e7bb099a2e8a",
+     "title": "Shanghai targets $127bn AI industry by 2028 in new action plan - MLex",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "shanghai-ai-industry-target-2028",
+     "source": "MLex"
+    },
+    {
+     "index": 20,
+     "id": "google_news:article:54cc2ef4bdff7d9f",
+     "title": "车企供应链资本战升温：入股欣旺达动力后，小米又以3亿元入股中车电驱 - Forbes China",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "xiaomi-crrc-electric-drive-investment",
+     "source": "Forbes China"
+    },
+    {
+     "index": 21,
+     "id": "google_news:article:0018ceb1097c94c2",
+     "title": "Yokohama Rubber to invest ₹1,000 crore to expand tyre manufacturing capacity in Andhra Pradesh - The Economic Times",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "yokohama-rubber-tyre-investment",
+     "source": "The Economic Times"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:2f2983c16f4dd4cc",
+     "title": "牛市早报｜2027年“两新”政策公布，国务院国资委明确支持中央企业股票回购增持 - 新浪财经",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "sasac-central-soe-buyback-support",
+     "source": "新浪财经"
+    },
+    {
+     "index": 23,
+     "id": "google_news:article:4d50506dae233a36",
+     "title": "TCL Zhonghuan to Invest CNY 8.2 Billion in 12-Inch Silicon Wafer Plant in Hefei, Targeting Semiconductor Supply Shortage - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "tcl-zhonghuan-hefei-wafer-investment",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 24,
+     "id": "google_news:article:5202c2c3065f127d",
+     "title": "Munters lands record SEK 4.7bn data center cooling orders ... - eeNews Europe",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "munters-data-center-cooling-orders",
+     "source": "eeNews Europe"
+    },
+    {
+     "index": 25,
+     "id": "google_news:article:fe6107164d90cbf0",
+     "title": "Munters lands €420m data centre orders - Cooling Post",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "munters-data-centre-orders",
+     "source": "Cooling Post"
+    },
+    {
+     "index": 26,
+     "id": "google_news:article:d0732a6c3704656f",
+     "title": "China's Humanoid Race Heats Up as Ant-Backed Robbyant Lands Nearly $900 Mn - Analytics India Magazine",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "robbyant-900m-funding",
+     "source": "Analytics India Magazine"
+    },
+    {
+     "index": 27,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:219cbdeb381816ba",
+     "title": "券商接连下调盈利预期 三星电子单季营业利润仍有望再创新高",
+     "profile": "finance-news",
+     "score": 6.5,
+     "event_key": "samsung-q4-profit-forecast",
+     "source": "东方财富"
+    },
+    {
+     "index": 28,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:fbae473df486ac3f",
+     "title": "全球首次！6G技术取得新进展 多股明年业绩有望高增(附股)",
+     "profile": "china-market",
+     "score": 6.3,
+     "event_key": "telecom-6g-fronthaul-trial",
+     "source": "东方财富"
+    },
+    {
+     "index": 29,
+     "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:51736c87232fe8ee",
+     "title": "Anthropic removes Claude feature that silently scanned your devices",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "anthropic-claude-scanner-removal",
+     "source": "The Verge AI"
+    },
+    {
+     "index": 30,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:94e32618c158cf2f",
+     "title": "Google says attacker stole code of Gemini AI models in cyber breach",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "alphabet-gemini-code-breach",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 31,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:1afcd787865a2da2",
+     "title": "China's stock market is headed for its worst year since 2022. Here’s what to expect in 2027",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-stock-worst-year-2026",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 32,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:6d9f4e8b654648f3",
+     "title": "House Democrats call Musk, Amodei, Altman, Zuckerberg to testify in February",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "house-democrats-ai-hearing-testimony",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 33,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:2237b49b566cb80e",
+     "title": "Trump says U.S. has 'total control' of Hormuz as Iran questions Washington's commitment to talks",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-iran-hormuz-oil-blockade",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 34,
+     "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:7056e65488836b6b",
+     "title": "2025年全国数字经济核心产业增加值占GDP比重为11.0%",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-digital-economy-core-gdp",
+     "source": "国家统计局"
+    },
+    {
+     "index": 35,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:a737899e85486db2",
+     "title": "地缘冲突推高航运费！油轮利润有望翻倍 多股获融资加仓(名单)",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "oil-tanker-freight-rates",
+     "source": "东方财富"
+    },
+    {
+     "index": 36,
+     "id": "rss:www.chinanews.com.cn_rss_finance.xml:acbc850c8c7bc990",
+     "title": "四类贷款贴息政策的优化调整 将如何惠及企业和居民？",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-finance-loan-subsidy-extension",
+     "source": "中新网财经"
+    },
+    {
+     "index": 37,
+     "id": "rss:www.chinanews.com.cn_rss_finance.xml:b560413d6a2c34a7",
+     "title": "企业利润增长14.8%，电子行业利润翻番",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-industrial-profit-growth",
+     "source": "中新网财经"
+    },
+    {
+     "index": 38,
+     "id": "telegram:zaihuapd:46080",
+     "title": "六部门印发城市基础设施建设“十五五”规划，2030 年基本建成现代化体系",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "six-ministries-city-infrastructure-plan",
+     "source": ""
+    },
+    {
+     "index": 39,
+     "id": "google_news:article:777a72a542233c43",
+     "title": "J&J moves ahead with $5.5 billion talc settlement - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "jnj-talc-settlement",
+     "source": "Reuters"
+    },
+    {
+     "index": 40,
+     "id": "google_news:article:a3d454f0aa381f60",
+     "title": "Moderna avoids $1.3 billion payout in COVID vaccine patent case - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "moderna-covid-patent-payout",
+     "source": "Reuters"
+    },
+    {
+     "index": 41,
+     "id": "google_news:article:c13a12fe3018200a",
+     "title": "[News] Advanced Packaging Project with RMB 15 Billion Planned in Zhuhai of China’s Guangdong Province - TrendForce",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "zhuhai-advanced-packaging-project",
+     "source": "TrendForce"
+    },
+    {
+     "index": 42,
+     "id": "google_news:article:a115f9b84da8ea69",
+     "title": "China seeks to steer AI development, strengthen safety governance through new legislation - China's State Council Information Office",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "china-ai-legislation",
+     "source": "China's State Council Information Office"
+    },
+    {
+     "index": 43,
+     "id": "google_news:article:9a79a66488001150",
+     "title": "Chinese AI Companion App Tipsy Chat Doubles to $1B+ on $30M 5Y Capital Round Despite Apple Ban - AI Weekly",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "tipsy-chat-30m-round",
+     "source": "AI Weekly"
+    },
+    {
+     "index": 44,
+     "id": "google_news:article:1e6d2e441e433c33",
+     "title": "高盛：预计明年AI投资支出将达1.4万亿美元 - 凤凰网科技",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "goldman-ai-spending-forecast",
+     "source": "凤凰网科技"
+    },
+    {
+     "index": 45,
+     "id": "google_news:article:4d83fccf03bae788",
+     "title": "财政部、国家发改委、工信部、商务部、央行、金融监管总局发布通知，四类贷款贴息政策延至2027年底 - 凤凰网",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "mof-loan-subsidy-extension",
+     "source": "凤凰网"
+    },
+    {
+     "index": 46,
+     "id": "google_news:article:73380ce5db7fc1f6",
+     "title": "稳市成效将与央企负责人业绩考核挂钩，国务院国资委介绍下一步稳市工作 - 北京日报",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "sasac-market-stability-performance-link",
+     "source": "北京日报"
+    },
+    {
+     "index": 47,
+     "id": "google_news:article:baf53ecfcd15a5bb",
+     "title": "Moderna wins U.S. appeal, avoids $1.3 billion payment in Arbutus patent settlement - CNBC",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "moderna-arbutus-patent-appeal",
+     "source": "CNBC"
+    },
+    {
+     "index": 48,
+     "id": "google_news:article:f4af14d4523a2458",
+     "title": "US and China extend trade truce for another six months - Kuehne+Nagel",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "us-china-trade-truce-extension",
+     "source": "Kuehne+Nagel"
+    },
+    {
+     "index": 49,
+     "id": "google_news:article:9d9973effd8d283a",
+     "title": "中国国资委支持央企回购增持股票 健全常态化稳市机制 - 联合早报",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "sasac-central-soe-buyback",
+     "source": "联合早报"
+    },
+    {
+     "index": 50,
+     "id": "insightintochina:touyan_52072:eb699a9d5734391c",
+     "title": "SWS Research: China Adds Gas-Saving Appliances and Cleaning Robots to 2027 Trade-In Subsidy Program",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "ndrc-2027-trade-in-subsidies",
+     "source": "InsightIntoChina"
+    }
+   ],
+   "kept_ids": [
+    "rss:hub.slarker.me_yicai_news:aa566c7016c5077f",
+    "rss:feeds.bloomberg.com_technology_news.rss:58fbdc3625bf2430",
+    "rss:the-decoder.com_feed_:eef594ee521f9157",
+    "rss:technode.com_feed_:e7562eec22c512a6",
+    "rss:rss.eastmoney.com_rss_partener.xml:a08c50818132b7be",
+    "google_news:article:ebf318c93a7fec6a",
+    "rss:www.digitimes.com_rss_daily.xml:827155db818fb9c2",
+    "rss:www.digitimes.com_rss_daily.xml:7fae14dd99b3362c",
+    "rss:www.digitimes.com_rss_daily.xml:6db5bac1093dabe1",
+    "rss:www.servethehome.com_feed_:a7d4a4d9fe695b93",
+    "rss:technode.com_feed_:36e0456811177401",
+    "rss:technode.com_feed_:6774173d53cd5b35",
+    "telegram:zaihuapd:46088",
+    "google_news:article:acc8d14442bddb05",
+    "google_news:article:a4b8d6057bdfb6c2",
+    "google_news:article:55282eb037e757c6",
+    "google_news:article:cebe626d9a178eff",
+    "google_news:article:77b6e7bb099a2e8a",
+    "google_news:article:54cc2ef4bdff7d9f",
+    "google_news:article:0018ceb1097c94c2",
+    "google_news:article:4d50506dae233a36",
+    "google_news:article:5202c2c3065f127d",
+    "rss:rss.eastmoney.com_rss_partener.xml:219cbdeb381816ba",
+    "rss:rss.eastmoney.com_rss_partener.xml:fbae473df486ac3f",
+    "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:51736c87232fe8ee",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:1afcd787865a2da2",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:6d9f4e8b654648f3",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:2237b49b566cb80e",
+    "rss:www.stats.gov.cn_sj_zxfb_rss.xml:7056e65488836b6b",
+    "rss:rss.eastmoney.com_rss_partener.xml:a737899e85486db2",
+    "rss:www.chinanews.com.cn_rss_finance.xml:acbc850c8c7bc990",
+    "rss:www.chinanews.com.cn_rss_finance.xml:b560413d6a2c34a7",
+    "telegram:zaihuapd:46080",
+    "google_news:article:777a72a542233c43",
+    "google_news:article:a3d454f0aa381f60",
+    "google_news:article:c13a12fe3018200a",
+    "google_news:article:a115f9b84da8ea69",
+    "google_news:article:9a79a66488001150",
+    "google_news:article:1e6d2e441e433c33",
+    "google_news:article:f4af14d4523a2458"
+   ],
+   "dropped_ids": [
+    "insightintochina:touyan_52058:1002a40d922c9693",
+    "telegram:zaihuapd:46076",
+    "google_news:article:2f2983c16f4dd4cc",
+    "google_news:article:fe6107164d90cbf0",
+    "google_news:article:d0732a6c3704656f",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:94e32618c158cf2f",
+    "google_news:article:4d83fccf03bae788",
+    "google_news:article:73380ce5db7fc1f6",
+    "google_news:article:baf53ecfcd15a5bb",
+    "google_news:article:9d9973effd8d283a",
+    "insightintochina:touyan_52072:eb699a9d5734391c"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "insightintochina:touyan_52058:1002a40d922c9693",
+     "title": "China 2027 Trade-In Policy Shifts Auto Subsidies Fully to NEVs, Adds First-Time Buyer Incentive",
+     "profile": "china-market",
+     "score": 8.0,
+     "event_key": "china-nev-trade-in-policy",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 1,
+     "id": "telegram:zaihuapd:46076",
+     "title": "2027 年国家补贴政策正式公布，住宅电梯更新、清洁机器人获支持",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "ndrc-mof-2027-subsidy",
+     "source": ""
+    },
+    {
+     "index": 2,
+     "id": "google_news:article:2f2983c16f4dd4cc",
+     "title": "牛市早报｜2027年“两新”政策公布，国务院国资委明确支持中央企业股票回购增持 - 新浪财经",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "sasac-central-soe-buyback-support",
+     "source": "新浪财经"
+    },
+    {
+     "index": 3,
+     "id": "google_news:article:fe6107164d90cbf0",
+     "title": "Munters lands €420m data centre orders - Cooling Post",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "munters-data-centre-orders",
+     "source": "Cooling Post"
+    },
+    {
+     "index": 4,
+     "id": "google_news:article:d0732a6c3704656f",
+     "title": "China's Humanoid Race Heats Up as Ant-Backed Robbyant Lands Nearly $900 Mn - Analytics India Magazine",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "robbyant-900m-funding",
+     "source": "Analytics India Magazine"
+    },
+    {
+     "index": 5,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:94e32618c158cf2f",
+     "title": "Google says attacker stole code of Gemini AI models in cyber breach",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "alphabet-gemini-code-breach",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 6,
+     "id": "google_news:article:4d83fccf03bae788",
+     "title": "财政部、国家发改委、工信部、商务部、央行、金融监管总局发布通知，四类贷款贴息政策延至2027年底 - 凤凰网",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "mof-loan-subsidy-extension",
+     "source": "凤凰网"
+    },
+    {
+     "index": 7,
+     "id": "google_news:article:73380ce5db7fc1f6",
+     "title": "稳市成效将与央企负责人业绩考核挂钩，国务院国资委介绍下一步稳市工作 - 北京日报",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "sasac-market-stability-performance-link",
+     "source": "北京日报"
+    },
+    {
+     "index": 8,
+     "id": "google_news:article:baf53ecfcd15a5bb",
+     "title": "Moderna wins U.S. appeal, avoids $1.3 billion payment in Arbutus patent settlement - CNBC",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "moderna-arbutus-patent-appeal",
+     "source": "CNBC"
+    },
+    {
+     "index": 9,
+     "id": "google_news:article:9d9973effd8d283a",
+     "title": "中国国资委支持央企回购增持股票 健全常态化稳市机制 - 联合早报",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "sasac-central-soe-buyback",
+     "source": "联合早报"
+    },
+    {
+     "index": 10,
+     "id": "insightintochina:touyan_52072:eb699a9d5734391c",
+     "title": "SWS Research: China Adds Gas-Saving Appliances and Cleaning Robots to 2027 Trade-In Subsidy Program",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "ndrc-2027-trade-in-subsidies",
+     "source": "InsightIntoChina"
+    }
+   ],
+   "raw_response": "{\n  \"duplicates\": [\n    [0, 22, 46, 49],\n    [1, 30],\n    [3, 26],\n    [4, 6, 13, 50],\n    [24, 25],\n    [36, 45],\n    [40, 47]\n  ],\n  \"keep_extra\": []\n}",
+   "parsed": {
+    "duplicates": [
+     [
+      0,
+      22,
+      46,
+      49
+     ],
+     [
+      1,
+      30
+     ],
+     [
+      3,
+      26
+     ],
+     [
+      4,
+      6,
+      13,
+      50
+     ],
+     [
+      24,
+      25
+     ],
+     [
+      36,
+      45
+     ],
+     [
+      40,
+      47
+     ]
+    ],
+    "keep_extra": []
+   }
+  }
+ ]
+}
