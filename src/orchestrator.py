@@ -1756,13 +1756,23 @@ class HorizonOrchestrator:
         """
         codes: List[str] = []
         themes: List[dict] = []
+        # 2026-12-30：正文实际渲染的 (code, theme) 对一并交给 record 入档。
+        # 只按 codes 反查题材池成员会漏掉题材池外补充票（12-30 漏 2 对），
+        # 导致资金承载覆盖率分母少算。
+        pairs: List[tuple] = []
         for item in items:
             for theme in (item.metadata or {}).get("ashare_themes") or []:
                 themes.append(theme)
+                theme_name = str(theme.get("name") or "").strip()
                 for name in theme.get("members") or []:
                     match = re.search(r"[（(](\d{6})[）)]", str(name))
-                    if match and match.group(1) not in codes:
-                        codes.append(match.group(1))
+                    if not match:
+                        continue
+                    code = match.group(1)
+                    if code not in codes:
+                        codes.append(code)
+                    if theme_name:
+                        pairs.append((code, theme_name))
         if not codes:
             self.console.print("   Gate shadow: 0 codes, skipped")
             return
@@ -1774,7 +1784,7 @@ class HorizonOrchestrator:
             # 2026-12-28 起正文「（主营无对应，属资金承载）」只认 gate_shadow 四档
             # carrier：在这里按同一套口径给每个题材写 carry_tier（只标注，不改名单）。
             gate_shadow.annotate(themes, ctx)
-            written = gate_shadow.record(codes, date, ctx=ctx)
+            written = gate_shadow.record(codes, date, ctx=ctx, pairs=pairs)
         except Exception as exc:  # noqa: BLE001 - 记档失败不该挡整份早报
             self.console.print(f"   [yellow]Gate shadow skipped: {exc}[/yellow]")
             return

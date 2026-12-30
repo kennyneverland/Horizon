@@ -200,12 +200,16 @@ def _seen(date):
             out.add((str(r.get("code")), str(r.get("theme"))))
     return out
 
-def record(codes, date, themes=None, ctx=None):
+def record(codes, date, themes=None, ctx=None, pairs=None):
     """记录候选票的四档判定，返回写入行数。
 
     ``codes`` 只收纯代码（``300324``），不收「旋极信息（300324）」；
     ``themes`` 为空时按题材池反查该代码所属的全部题材；
-    ``ctx`` 可传已加载的 ``build()`` 结果，避免同一轮重复读盘。
+    ``ctx`` 可传已加载的 ``build()`` 结果，避免同一轮重复读盘；
+    ``pairs`` 是当日正文实际渲染的 ``(code, theme)`` 对：早报成员里可能有
+    不在该题材池成员表内的票（题材池外补充票），只按 ``cmap`` 反查会漏记，
+    2026-12-30 实测渲染判 carrier 59 对、日志只记到 57 对；显式 pairs 一并
+    入档，与 ``annotate`` 同一套 ``classify``/``tops`` 口径。
     """
     # 先清掉另一个 runner 写进来的重复行，再算 seen。
     _dropped = dedupe()
@@ -217,29 +221,34 @@ def record(codes, date, themes=None, ctx=None):
         for m in e.get("members") or []:
             cmap[str(m.get("code"))].append(th)
     tc = {}
+    todo = []
+    for c in [str(x) for x in codes]:
+        for th in themes or cmap.get(c) or []:
+            todo.append((c, th))
+    for c, th in pairs or []:
+        todo.append((str(c), str(th)))
     n = 0
     seen = _seen(date)
     f = OUT.open("a", encoding="utf-8")
-    for c in [str(x) for x in codes]:
-        for th in themes or cmap.get(c) or []:
-            if th not in tc:
-                ms = [
-                    str(m.get("code"))
-                    for m in ((pool.get(th) or {}).get("members") or [])
-                ]
-                tc[th] = tops(ms, ind)
-            if (c, th) in seen:
-                continue
-            seen.add((c, th))
-            t = classify(th, c, prof, ind, terms, tc[th])
-            f.write(
-                json.dumps(
-                    {"date": date, "theme": th, "code": c, "tier": t, "rule_version": RULE_VERSION},
-                    ensure_ascii=False,
-                )
-                + "\n"
+    for c, th in todo:
+        if th not in tc:
+            ms = [
+                str(m.get("code"))
+                for m in ((pool.get(th) or {}).get("members") or [])
+            ]
+            tc[th] = tops(ms, ind)
+        if (c, th) in seen:
+            continue
+        seen.add((c, th))
+        t = classify(th, c, prof, ind, terms, tc[th])
+        f.write(
+            json.dumps(
+                {"date": date, "theme": th, "code": c, "tier": t, "rule_version": RULE_VERSION},
+                ensure_ascii=False,
             )
-            n = n + 1
+            + "\n"
+        )
+        n = n + 1
     f.close()
     return n
 

@@ -11,10 +11,15 @@
   2026-12-29 起分母改为实际渲染成员行）：
   只统计 `--date` 当日早报实际渲染的题材×个股行。分母 = 当日 `data/morning_history/<date>.json`
   的 `rendered_pairs`（渲染时由 `_stock_lines` 收集，同题材去重不重印、neutral 方向不渲染的成员不计）
-  中 `log/gate_shadow.jsonl` 当日判为 carrier 的行数；字段缺失时回退到全部 (theme, code) 对
+  中判为 carrier 的去重 (题材, 代码) 对数（2026-12-30 起按与渲染时 `annotate` 同一套
+  `classify`/`tops` 口径复算，不再依赖 `log/gate_shadow.jsonl` 是否把该对写全；日志口径并列落
+  `carrier_rows_logged` / `carrier_rows_log_gap` 作对照）；字段缺失时回退到全部 (theme, code) 对
   （denominator 标明 `morning_history_all_pairs_fallback`），原口径并列落 `carrier_rows_all_pairs` /
-  `coverage_all_pairs_pct`；同题材索引行与「新增：…」名单不计入分母、不加后缀；分子 = 当日
-  summary-zh / morning_history / morning_card 文本中「主营无对应，属资金承载」出现次数。
+  `coverage_all_pairs_pct`；同题材索引行与「新增：…」名单不计入分母、不加后缀。分子（2026-12-30 起）
+  = 当日早报 markdown 正文（docs/_posts、outputs）按「题材标题 + 含标注的成员行」解析出的去重
+  (题材, 代码) 对与分母的交集个数，上限 100%；文本出现次数并列落 `labeled_occurrences` /
+  `coverage_occurrences_pct` 作旧口径对照；正文标注了但不在分母的对照 `labeled_pairs_extra`，
+  分母中未标注的对照 `carrier_pairs_unlabeled`；未扫到任何 markdown 正文时按对口径留空（None）。
   2026-12-28 起正文后缀只认 gate_shadow 四档 carrier（orchestrator 在记档时写
   `theme["carry_tier"]`）；`member_profile.carry_mark` 只作参考字段、不再驱动标签。
   `scan_files` 列出实际扫描到的文件（含 hits=0），用于确认扫描链路能读到当日新文件。
@@ -35,6 +40,7 @@ sys.path.insert(0, ROOT)
 from src.ai import gate_shadow as gs  # noqa: E402
 
 LABEL = '主营无对应，属资金承载'
+THEME_HEAD_RE = re.compile(r'^- \*\*(.+?)\*\*')
 CST = timezone(timedelta(hours=8))
 
 
@@ -130,6 +136,40 @@ def scan_label_hits(date):
     return hits, scan_files
 
 
+def extract_labeled_pairs(date):
+    """从当日早报 markdown 正文解析带「主营无对应，属资金承载」的去重 (题材, 代码) 对。
+
+    口径（2026-12-30 起）：题材标题行形如 ``- **题材名** · …``（顶格），成员行缩进且带六位代码；
+    同对在多个文件/多行重复出现只算一次。没有扫到任何 .md 文件时返回 (None, [])，
+    表示按对口径无法核对（缺失留空，不补 0）。
+    """
+    files = []
+    for d in ('docs/_posts', 'outputs'):
+        if os.path.isdir(d):
+            for fn in sorted(os.listdir(d)):
+                if fn.startswith(date) and fn.endswith('.md'):
+                    files.append(os.path.join(d, fn))
+    if not files:
+        return None, []
+    pairs = set()
+    for path in files:
+        try:
+            lines = io.open(path, encoding='utf-8', errors='ignore').read().splitlines()
+        except Exception:
+            continue
+        cur = ''
+        for line in lines:
+            m = THEME_HEAD_RE.match(line)
+            if m:
+                cur = m.group(1).strip()
+            if LABEL not in line:
+                continue
+            c = re.search(r'(?<!\d)(\d{6})(?!\d)', line)
+            if c and cur:
+                pairs.add((cur, c.group(1)))
+    return pairs, files
+
+
 def main():
     parser = argparse.ArgumentParser(description='主营闸门回看三项指标')
     parser.add_argument('--date', default=None, help='统计日期 YYYY-MM-DD；默认北京时间当天')
@@ -223,8 +263,21 @@ def main():
     # （渲染时由 _stock_lines 收集，同题材去重不重印、neutral 方向不渲染的成员不计）；
     # 字段缺失（历史日期或渲染未落盘）回退到全部 (题材, 代码) 对，并在 denominator 标明。
     pairs = actual_pairs if actual_pairs is not None else all_pairs
-    carrier_rows = sum(1 for p in pairs if tier_by_pair.get(p) == 'carrier')
-    carrier_rows_all = sum(1 for p in all_pairs if tier_by_pair.get(p) == 'carrier')
+
+    def is_carrier(pair):
+        th, code = pair
+        return gs.classify(th, code, prof, ind, terms, theme_tops(th)) == 'carrier'
+
+    # 2026-12-30 修复：分母不再依赖 gate_shadow 日志是否把该 (题材, 代码) 对写全，
+    # 直接按与渲染时 annotate 同一套 classify/tops 口径复算 rendered_pairs 的 carrier 对；
+    # 日志口径并列落 carrier_rows_logged / carrier_rows_log_gap 作对照（12-30 实测
+    # 渲染判 59 对、日志只记 57 对，差的是题材池成员表外的渲染票）。
+    carrier_pairs = {p for p in pairs if is_carrier(p)}
+    carrier_rows = len(carrier_pairs)
+    carrier_rows_all = sum(1 for p in all_pairs if is_carrier(p))
+    logged_carrier_pairs = {p for p in pairs if tier_by_pair.get(p) == 'carrier'}
+    carrier_rows_logged = len(logged_carrier_pairs)
+    carrier_rows_log_gap = [list(p) for p in sorted(carrier_pairs - logged_carrier_pairs)]
     pool_carrier = sum(1 for r in target_rows if r.get('tier') == 'carrier')
     # 2026-12-28 口径统一（用户裁决）：版式上的「（主营无对应，属资金承载）」只认
     # gate_shadow 四档 carrier（主营词不中但行业在主导集合），由 orchestrator 记档时
@@ -238,25 +291,56 @@ def main():
     except Exception:
         label_rule_rows = None
     label_hits, scan_files = scan_label_hits(date)
+    labeled_set, label_files = extract_labeled_pairs(date)
+    if labeled_set is None:
+        # 未扫到当日 markdown 正文：按对口径缺失留空，不补 0。
+        labeled_pairs = None
+        labeled_pairs_extra = None
+        carrier_pairs_unlabeled = None
+        coverage_pct = None
+        coverage_all_pairs_pct = None
+    else:
+        labeled_pairs = len(labeled_set & carrier_pairs)
+        labeled_pairs_extra = [list(p) for p in sorted(labeled_set - carrier_pairs)]
+        carrier_pairs_unlabeled = [list(p) for p in sorted(carrier_pairs - labeled_set)]
+        coverage_pct = round(100.0 * labeled_pairs / carrier_rows, 2) if carrier_rows else None
+        coverage_all_pairs_pct = round(100.0 * labeled_pairs / carrier_rows_all, 2) if carrier_rows_all else None
+    coverage_occurrences_pct = round(100.0 * label_hits / carrier_rows, 2) if carrier_rows else None
+    # 历史对照（carry_mark 仅参考字段、不再驱动标签）：仍按旧分子口径（文本出现次数）计
+    coverage_label_rule_pct = round(100.0 * label_hits / label_rule_rows, 2) if label_rule_rows else None
     coverage = {
         'date': date,
         'denominator': 'rendered_member_rows' if actual_pairs is not None else 'morning_history_all_pairs_fallback',
         'carrier_rows_total': carrier_rows,
+        'labeled_pairs': labeled_pairs,
+        'coverage_pct': coverage_pct,
+        'labeled_pairs_extra': labeled_pairs_extra,
+        'carrier_pairs_unlabeled': carrier_pairs_unlabeled,
+        'labeled_occurrences': label_hits,
+        'coverage_occurrences_pct': coverage_occurrences_pct,
+        'carrier_rows_logged': carrier_rows_logged,
+        'carrier_rows_log_gap': carrier_rows_log_gap,
         'carrier_rows_all_pairs': carrier_rows_all,
-        'labeled_rows': label_hits,
+        'coverage_all_pairs_pct': coverage_all_pairs_pct,
         'scan_files': scan_files,
-        'coverage_pct': round(100.0 * label_hits / carrier_rows, 2) if carrier_rows else None,
-        'coverage_all_pairs_pct': round(100.0 * label_hits / carrier_rows_all, 2) if carrier_rows_all else None,
+        'label_files': label_files,
         'carrier_rows_label_rule': label_rule_rows,
-        'coverage_label_rule_pct': (round(100.0 * label_hits / label_rule_rows, 2) if label_rule_rows else None),
+        'coverage_label_rule_pct': coverage_label_rule_pct,
         'carrier_rows_pool_total': pool_carrier,
         'rendered_pairs': len(pairs),
         'rendered_pairs_all': len(all_pairs),
         'note': (
-            '2026-12-29 起分母 = 早报正文实际渲染成员行的 (题材, 代码) 对中 gate_shadow 四档 carrier 行数'
+            '2026-12-29 起分母 = 早报正文实际渲染成员行的 (题材, 代码) 对中 carrier 对数'
             '（morning_history.rendered_pairs，渲染时收集；同题材去重不重印、neutral 方向不渲染的成员不计，'
-            '同题材索引行与「新增：…」名单不计入分母、不加后缀）；字段缺失时回退 morning_history 全部'
-            ' (题材, 代码) 对并在 denominator 标明；carrier_rows_all_pairs / coverage_all_pairs_pct 为原口径对照；'
+            '同题材索引行与「新增：…」名单不计入分母、不加后缀）；2026-12-30 起分母按与渲染时 annotate 同一套'
+            ' gate_shadow classify/tops 口径复算（不再依赖 log/gate_shadow.jsonl 写全，日志口径并列落 '
+            'carrier_rows_logged / carrier_rows_log_gap）；分子 = 当日 markdown 正文（docs/_posts、outputs）'
+            '按「题材标题 + 含标注成员行」解析出的去重 (题材, 代码) 对 ∩ 分母（上限 100%）；'
+            'labeled_occurrences / coverage_occurrences_pct 为旧分子口径（文本出现次数）对照；'
+            'labeled_pairs_extra 为正文有标注但不在分母的对，carrier_pairs_unlabeled 为分母中正文未标注的对；'
+            '未扫到 markdown 正文时 labeled_pairs / coverage_pct 留空；字段缺失时回退 morning_history 全部'
+            ' (题材, 代码) 对并在 denominator 标明；carrier_rows_all_pairs / coverage_all_pairs_pct 为全部'
+            ' (题材, 代码) 对（非渲染口径）的对照；'
             'carrier_rows_label_rule 为历史对照（carry_mark 仅参考字段、不再驱动标签）'
         ),
     }
@@ -292,7 +376,7 @@ def main():
     print('WROTE', out)
     print('carrier_ratio stock avg=%s%% row avg=%s%% any_carrier=%s%% (threshold >=5%%)' % (summary['carrier_ratio']['avg_stock_pct'], summary['carrier_ratio']['avg_row_pct'], summary['carrier_ratio']['avg_any_carrier_pct']))
     print('limit_up_miss avg=%s%% (threshold <=10%%)' % summary['limit_up_miss']['avg_miss_pct'])
-    print('label_coverage=%s%% (%d/%d) date=%s pool_carrier=%d rendered_pairs=%d all_pairs=%d scan_files=%d' % (coverage['coverage_pct'], coverage['labeled_rows'], coverage['carrier_rows_total'], date, coverage['carrier_rows_pool_total'], coverage['rendered_pairs'], coverage['rendered_pairs_all'], len(coverage['scan_files'])))
+    print('label_coverage=%s%% (%s/%d pairs) occurrences=%s (occ_pct=%s%%) logged=%d gap=%d date=%s pool_carrier=%d rendered_pairs=%d all_pairs=%d scan_files=%d' % (coverage['coverage_pct'], coverage['labeled_pairs'], coverage['carrier_rows_total'], coverage['labeled_occurrences'], coverage['coverage_occurrences_pct'], coverage['carrier_rows_logged'], len(coverage['carrier_rows_log_gap']), date, coverage['carrier_rows_pool_total'], coverage['rendered_pairs'], coverage['rendered_pairs_all'], len(coverage['scan_files'])))
     for d in days:
         print(' C', d['date'], 'rec', d['rec_codes'], 'stock_carrier', d['carrier_stock'], d['carrier_ratio_stock_pct'], 'row%', d['carrier_ratio_row_pct'], 'any', d['any_carrier_stock'])
     for d in zt_days:

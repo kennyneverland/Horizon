@@ -7469,3 +7469,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 12-30 回放（不改历史文件）：overseas/strength_trend 拼入模板句，external_macro 判 model_body；回放后三块 coverage 均 >0，费城半导体 value_hit=["1.94"]、美债 1.2 假命中消失。
 - 测试：新增 `tests/test_block_refs_1231.py` 8 条；`tests/test_post_market.py` 提示词断言同步；定向 26 条 + 全量 pytest 通过（0 失败）。
 - 生效：自 2026-12-31 晚报起；验收见 `docs/TODO_2026-12-31.md` 第 7 项。历史 trace 不回改，新口径与历史覆盖率不可直接比。详见 `docs/TODO_2026-12-29.md` 第二十一节。
+
+
+## 2026-12-30 夜 资金承载覆盖率分子口径修复：去重对 ∩ 分母 + 分母按渲染口径复算（追加）
+
+- 根因：12-30 `coverage_pct=103.51%` 不是标注超标——渲染时 `annotate` 判 carrier 59 对与正文 59 行逐对一致；`gate_shadow.record()` 只按代码反查题材池成员表，漏记正文实际渲染但不在该题材池成员表内的 2 对（网络安全/920171、贸易/000626），分母 57 少算 2 对；分子又按文本出现次数计。
+- 改动：`src/ai/gate_shadow.py::record` 增 `pairs`（显式渲染 (code, theme) 对）入档；`src/orchestrator.py::_record_gate_shadow` 收集 `ashare_themes` 的 (code, theme_name) 传入；`scripts/compute_gate_metrics.py` 分母改为对 `rendered_pairs` 按与渲染同一套 `classify`/`tops` 复算（并列 `carrier_rows_logged`/`carrier_rows_log_gap`），分子改为 `extract_labeled_pairs` 从 markdown 正文解析的去重 (题材, 代码) 对 ∩ 分母（上限 100%），并列 `labeled_occurrences`/`coverage_occurrences_pct` 旧口径、`labeled_pairs_extra`、`carrier_pairs_unlabeled`、`label_files`；未扫到 md 时按对口径留空。
+- 12-30 重算：`carrier_rows_total=59`、`labeled_pairs=59`、`coverage_pct=100.0`、`labeled_occurrences=59`、`carrier_rows_logged=57`、gap 2 对、`carrier_rows_all_pairs=69`（85.51%）；旧 103.51% 作废。已发页面与归档不改。
+- 测试：定向 17 条通过（新增 5 条：去重对、日志漏对复算、多标对、缺 md 留空、渲染对入档）。自 2026-12-31 早报起生效；验收见 `docs/TODO_2026-12-31.md` 第 8 项。详见 `docs/TODO_2026-12-29.md` 第二十二节。

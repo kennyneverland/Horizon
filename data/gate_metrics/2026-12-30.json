@@ -1,10 +1,10 @@
 {
  "date": "2026-12-30",
- "computed_at": "2026-12-30 10:06:37",
+ "computed_at": "2026-12-30 23:35:53",
  "rule_version": 1,
  "sample": {
   "gate_shadow_dates": 19,
-  "zt_pool_dates": 17,
+  "zt_pool_dates": 18,
   "first_date": "2026-12-07",
   "last_date": "2026-12-30",
   "coverage_date": "2026-12-30"
@@ -284,7 +284,7 @@
  },
  "limit_up_miss": {
   "threshold_pct": "<=10 (20-day mean)",
-  "avg_miss_pct": 4.78,
+  "avg_miss_pct": 4.65,
   "days": [
    {
     "date": "2026-12-07",
@@ -578,40 +578,70 @@
      "003023"
     ],
     "source": "eastmoney"
+   },
+   {
+    "date": "2026-12-30",
+    "zt_total": 49,
+    "zt_in_pool_mapped": 41,
+    "tier_counts_stock": {
+     "benefit": 29,
+     "carrier": 11,
+     "drop": 1
+    },
+    "drop": 1,
+    "miss_rate_pct": 2.44,
+    "drop_codes": [
+     "600881"
+    ],
+    "source": "ths_finance"
    }
   ]
  },
  "fund_label_coverage": {
   "date": "2026-12-30",
   "denominator": "rendered_member_rows",
-  "carrier_rows_total": 57,
-  "carrier_rows_all_pairs": 67,
-  "labeled_rows": 59,
+  "carrier_rows_total": 59,
+  "labeled_pairs": 59,
+  "coverage_pct": 100.0,
+  "labeled_pairs_extra": [],
+  "carrier_pairs_unlabeled": [],
+  "labeled_occurrences": 59,
+  "coverage_occurrences_pct": 100.0,
+  "carrier_rows_logged": 57,
+  "carrier_rows_log_gap": [
+   [
+    "网络安全",
+    "920171"
+   ],
+   [
+    "贸易",
+    "000626"
+   ]
+  ],
+  "carrier_rows_all_pairs": 69,
+  "coverage_all_pairs_pct": 85.51,
   "scan_files": [
    {
-    "path": "docs/_posts/2026-12-30-summary-en.md",
-    "hits": 0
-   },
-   {
-    "path": "docs/_posts/2026-12-30-summary-zh.md",
+    "path": "docs/_posts\\2026-12-30-summary-zh.md",
     "hits": 59
    },
    {
-    "path": "data/morning_history/2026-12-30.json",
+    "path": "data/morning_history\\2026-12-30.json",
     "hits": 0
    },
    {
-    "path": "data/morning_card/2026-12-30.json",
+    "path": "data/morning_card\\2026-12-30.json",
     "hits": 0
    }
   ],
-  "coverage_pct": 103.51,
-  "coverage_all_pairs_pct": 88.06,
-  "carrier_rows_label_rule": null,
-  "coverage_label_rule_pct": null,
+  "label_files": [
+   "docs/_posts\\2026-12-30-summary-zh.md"
+  ],
+  "carrier_rows_label_rule": 1,
+  "coverage_label_rule_pct": 5900.0,
   "carrier_rows_pool_total": 432,
   "rendered_pairs": 140,
   "rendered_pairs_all": 187,
-  "note": "2026-12-29 起分母 = 早报正文实际渲染成员行的 (题材, 代码) 对中 gate_shadow 四档 carrier 行数（morning_history.rendered_pairs，渲染时收集；同题材去重不重印、neutral 方向不渲染的成员不计，同题材索引行与「新增：…」名单不计入分母、不加后缀）；字段缺失时回退 morning_history 全部 (题材, 代码) 对并在 denominator 标明；carrier_rows_all_pairs / coverage_all_pairs_pct 为原口径对照；carrier_rows_label_rule 为历史对照（carry_mark 仅参考字段、不再驱动标签）"
+  "note": "2026-12-29 起分母 = 早报正文实际渲染成员行的 (题材, 代码) 对中 carrier 对数（morning_history.rendered_pairs，渲染时收集；同题材去重不重印、neutral 方向不渲染的成员不计，同题材索引行与「新增：…」名单不计入分母、不加后缀）；2026-12-30 起分母按与渲染时 annotate 同一套 gate_shadow classify/tops 口径复算（不再依赖 log/gate_shadow.jsonl 写全，日志口径并列落 carrier_rows_logged / carrier_rows_log_gap）；分子 = 当日 markdown 正文（docs/_posts、outputs）按「题材标题 + 含标注成员行」解析出的去重 (题材, 代码) 对 ∩ 分母（上限 100%）；labeled_occurrences / coverage_occurrences_pct 为旧分子口径（文本出现次数）对照；labeled_pairs_extra 为正文有标注但不在分母的对，carrier_pairs_unlabeled 为分母中正文未标注的对；未扫到 markdown 正文时 labeled_pairs / coverage_pct 留空；字段缺失时回退 morning_history 全部 (题材, 代码) 对并在 denominator 标明；carrier_rows_all_pairs / coverage_all_pairs_pct 为全部 (题材, 代码) 对（非渲染口径）的对照；carrier_rows_label_rule 为历史对照（carry_mark 仅参考字段、不再驱动标签）"
  }
 }
