@@ -102,4 +102,7 @@ jobs:
       - name: Notify failure
         env:
           HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
+          CONTRACT_RESULT: ${{ needs.contract.result }}
+          LOCALIZED_RESULT: ${{ needs.localized.result }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/notify_ci_failure.py

@@ -47,6 +47,9 @@ def test_notify_ci_failure_posts_form_to_all_endpoints(monkeypatch):
         monkeypatch.setenv("GITHUB_SERVER_URL", "https://github.com")
         monkeypatch.setenv("GITHUB_REF_NAME", "main")
         monkeypatch.setenv("GITHUB_SHA", "abcdef123456")
+        monkeypatch.setenv("CONTRACT_RESULT", "failure")
+        monkeypatch.setenv("LOCALIZED_RESULT", "success")
+        monkeypatch.delenv("GITHUB_TOKEN", raising=False)
         assert ncf.main() == 0
     finally:
         server.shutdown()
@@ -55,8 +58,54 @@ def test_notify_ci_failure_posts_form_to_all_endpoints(monkeypatch):
     assert received[0][0] == "/send?a=1"
     form = received[0][1]
     assert "Horizon CI 失败" in form["title"][0]
-    assert "main" in form["desp"][0]
-    assert "actions/runs/12345" in form["desp"][0]
+    desp = form["desp"][0]
+    assert "main" in desp
+    assert "actions/runs/12345" in desp
+    assert "【问题说明】" in desp and "【解决手段】" in desp
+    assert "contract" in desp and "version_table.py" in desp
+
+
+def test_notify_ci_failure_diagnoses_version_table_step(monkeypatch):
+    import urllib.parse
+
+    received = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            size = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(size).decode("utf-8")
+            received.append(urllib.parse.parse_qs(raw))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"code":0}')
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        monkeypatch.setenv("HORIZON_WEBHOOK_URL", f"http://127.0.0.1:{server.server_port}/send")
+        monkeypatch.setenv("GITHUB_WORKFLOW", "localized-tests")
+        monkeypatch.setenv("GITHUB_RUN_ID", "52751965454")
+        monkeypatch.setenv("GITHUB_REPOSITORY", "kennyneverland/Horizon")
+        monkeypatch.setenv("GITHUB_REF_NAME", "main")
+        monkeypatch.setenv("GITHUB_SHA", "9ea2a723ffffff")
+        monkeypatch.setattr(
+            ncf,
+            "_fetch_failed_steps",
+            lambda repo, run_id, token: [{"job": "contract", "steps": ["Version table (blocking)"]}],
+        )
+        assert ncf.main() == 0
+    finally:
+        server.shutdown()
+        server.server_close()
+    desp = received[0]["desp"][0]
+    assert "contract → Version table (blocking)" in desp
+    assert "版本表与仓库实际文件不一致" in desp
+    assert "python scripts/version_table.py --write" in desp
 
 
 def test_notify_ci_failure_warns_but_exits_zero_on_http_error(monkeypatch, capsys):
