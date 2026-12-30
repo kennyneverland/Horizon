@@ -93,7 +93,7 @@ jobs:
         run: uv sync --extra fedwatch
 
       - name: Install thsdk for 同花顺主力净额
-        run: uv pip install "thsdk==2.0.4" || echo "::warning::thsdk 安装失败，主力净额将留空标源（不采用资金净额）"
+        run: uv pip install "thsdk==2.0.5" || uv pip install "thsdk>=2.0.5,<3" || echo "::error::thsdk 安装失败（2.0.5 与 2.x 回退均不可用），主力净额将留空标源（不采用资金净额）"
 
       # Chromium 每次 run 都要重下一遍（约 120 MB），playwright 又没锁版本，
       # 上游一升级就可能换浏览器内核。版本写死在这里，缓存 key 跟着版本走：

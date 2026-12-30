@@ -170,3 +170,19 @@ def test_daily_summary_blocks_long_image_without_cjk_font():
     assert "apt-get update -qq && sudo apt-get install" not in text, (
         "字体安装又绑回整条 apt-get update：任何第三方源失败都会短路中文字体安装"
     )
+
+
+def test_thsdk_install_pin_has_fallback():
+    """2026-12-30：thsdk 钉死 2.0.4，上游从 PyPI 删掉该版本后两期安装失败，
+    晚报 stock_flow 未落盘、主力净额与成交额主源整块退化（安装失败只 warning 不阻断）。
+    契约：主钉 2.0.5 + 2.x 范围回退 + 最终失败提级 ::error::，两个 workflow 同步。
+    """
+    for rel in (".github/workflows/post-market.yml", ".github/workflows/daily-summary.yml"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "thsdk==2.0.4" not in text, f"{rel} 仍钉在 PyPI 已不存在的 thsdk==2.0.4"
+        lines = [ln for ln in text.splitlines() if "thsdk==" in ln or "thsdk>=" in ln]
+        assert len(lines) == 1, f"{rel} 应有且只有一行 thsdk 安装命令: {lines}"
+        cmd = lines[0]
+        assert "thsdk==2.0.5" in cmd, f"{rel} 未主钉 thsdk==2.0.5"
+        assert "thsdk>=2.0.5,<3" in cmd, f"{rel} 缺少 2.x 范围回退（上游再删版本时会重演整块退化）"
+        assert "::error::" in cmd, f"{rel} thsdk 安装失败仍只是 ::warning::，应提级 ::error::"
