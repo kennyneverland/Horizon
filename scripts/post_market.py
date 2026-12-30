@@ -2049,10 +2049,10 @@ def _input_coverage(model_input: Dict[str, Any], body: str) -> List[Dict[str, An
         # 留在表里只会污染「哪块被忽略」的判断。
         if not isinstance(value, (dict, list)):
             continue
-        names = _names(value)
+        names = _coverage_names(key, value)
         nums = _fingerprints(json.dumps(value, ensure_ascii=False))
         nh = sum(1 for t in names if t in body)
-        mh = sum(1 for t in nums if t in body)
+        mh = sum(1 for t in nums if _num_in_text(t, body))
         total = len(names) + len(nums)
         ratio: Optional[float] = round((nh + mh) / total, 3) if total else None
         rows.append(
@@ -2090,14 +2090,268 @@ def _macro_hits(body: str, macro: Dict[str, Any]) -> List[Dict[str, Any]]:
             prints.append(str(value))
         if x.get("bp") is not None:
             prints.append(f"{abs(float(x['bp'])):.1f}")
+        if x.get("pct") is not None:
+            # 2026-12-30：正文写「费城半导体前夜下跌1.94%」引的是 pct，不是 value/bp；
+            # 旧口径只比 value/bp，把真实引用判成没引。pct 两位小数（带符号与不带符号）都认。
+            try:
+                _pct = float(x["pct"])
+            except (TypeError, ValueError):
+                _pct = None
+            if _pct is not None:
+                prints.append(f"{_pct:.2f}")
+                prints.append(f"{abs(_pct):.2f}")
         hits.append(
             {
                 "name": name,
                 "named": bool(name) and name in body,
-                "value_hit": [t for t in dict.fromkeys(prints) if t and t in body],
+                "value_hit": [
+                    t for t in dict.fromkeys(prints) if t and _num_in_text(t, body)
+                ],
             }
         )
     return hits
+
+
+# 2026-12-30：三块引用（strength_trend/overseas/external_macro）落位。
+# 12-29 只在提示词里加了引用要求，12-30 首验 overseas 仍 0 命中、strength_trend/external_macro
+# 只各剩 1 个数字命中——约束不是校验。改法：模型把三句写进 block_refs 字段（模型选哪条、
+# 怎么措辞），代码原样接在对应段落末尾；字段缺了用模板句兜底（只陈述输入里已有的名称与
+# 数字，不替模型做判断）；正文已引用过的不重复拼。逐块来源写进 ai_trace.block_refs。
+_BLOCK_REF_KEYS = ("strength_trend", "overseas", "external_macro")
+_BLOCK_REF_TARGET = {
+    "strength_trend": "盘面总结",
+    "overseas": "趋势展望",
+    "external_macro": "趋势展望",
+}
+
+
+def _num_in_text(tok: str, body: str) -> bool:
+    """数字指纹在正文里独立出现：前后不能紧挨数字或小数点。
+
+    旧口径是子串比对：「1.2」（美债 bp）会命中「1.25 万亿」，把假命中算成引用了。
+    负号兼容正文里的 U+2212。
+    """
+    if not tok or not body:
+        return False
+    text = body.replace("\u2212", "-")
+    if tok.startswith("-"):
+        pattern = r"(?<![0-9])" + re.escape(tok) + r"(?![0-9.])"
+    else:
+        pattern = r"(?<![0-9.])" + re.escape(tok) + r"(?![0-9.])"
+    return re.search(pattern, text) is not None
+
+
+def _coverage_names(key: str, value: Any) -> List[str]:
+    """一块输入里的名称指纹。
+
+    overseas 是「组名 → 指数名 → 涨跌幅」的映射，指数名是键不是值；旧口径只抓值
+    （抓到的全是「+1.01%」这类涨跌幅字符串），名称命中永远对不上「点了哪个指数」。
+    这里对 overseas 取二级键（指数名）当名称指纹，其余块仍用 _names。
+    """
+    if key == "overseas" and isinstance(value, dict):
+        out: List[str] = []
+        for v in value.values():
+            if isinstance(v, dict):
+                for name in v:
+                    t = str(name).strip()
+                    if len(t) >= 2 and t not in out:
+                        out.append(t)
+        return out[:40]
+    return _names(value)
+
+
+def _clean_block_refs(raw: Any) -> Dict[str, str]:
+    if not isinstance(raw, dict):
+        return {}
+    out: Dict[str, str] = {}
+    for k in _BLOCK_REF_KEYS:
+        v = raw.get(k)
+        if isinstance(v, str) and v.strip():
+            out[k] = re.sub(r"\s+", " ", v.strip())[:120]
+    return out
+
+
+def _block_nonempty(key: str, value: Any) -> bool:
+    if key == "external_macro":
+        return bool(isinstance(value, dict) and (value.get("items") or []))
+    if key == "strength_trend":
+        return bool(
+            isinstance(value, dict)
+            and ((value.get("strengthening") or []) or (value.get("weakening") or []))
+        )
+    if key == "overseas":
+        return bool(
+            isinstance(value, dict)
+            and any(isinstance(v, dict) and v for v in value.values())
+        )
+    return bool(value)
+
+
+def _block_cited(key: str, value: Any, body: str) -> bool:
+    names = _coverage_names(key, value)
+    nums = _fingerprints(json.dumps(value, ensure_ascii=False))
+    if any(t and t in body for t in names):
+        return True
+    return any(_num_in_text(t, body) for t in nums)
+
+
+def _fmt_num(x: Any) -> str:
+    """原样短写：1.18 写 1.18、1.1 写 1.1，不补零（补零后与输入指纹对不上）。"""
+    try:
+        return f"{float(x):g}"
+    except (TypeError, ValueError):
+        return ""
+
+
+def _block_ref_fallback(key: str, value: Any) -> str:
+    """模型没填 block_refs 时的兜底句：只用输入里已有的名称与数字，不写判断。"""
+    if key == "strength_trend" and isinstance(value, dict):
+        bits: List[str] = []
+        for side, word, cmp_word in (
+            ("strengthening", "收正", "高于"),
+            ("weakening", "收跌", "低于"),
+        ):
+            rows = value.get(side) or []
+            if not rows or not isinstance(rows[0], dict):
+                continue
+            r = rows[0]
+            name = str(r.get("name") or "").strip()
+            try:
+                gap = _fmt_num(abs(float(r.get("gap"))))
+            except (TypeError, ValueError):
+                gap = ""
+            try:
+                run = abs(int(r.get("run") or 0))
+                days = int(r.get("days") or 0)
+            except (TypeError, ValueError):
+                run, days = 0, 0
+            if not name or not gap:
+                continue
+            if days >= 3 and run >= 1:
+                bits.append(
+                    f"{name}连续 {run} 天{word}、今日{cmp_word}区间均值 {gap} 个百分点"
+                )
+            else:
+                bits.append(f"{name}今日{cmp_word}区间均值 {gap} 个百分点")
+        return ("板块层面，" + "；".join(bits) + "。") if bits else ""
+    if key == "overseas" and isinstance(value, dict):
+        bits = []
+        for grp, v in value.items():
+            if not isinstance(v, dict) or not v:
+                continue
+            name, pct = next(iter(v.items()))
+            label = str(grp)
+            if "亚太" in label:
+                bits.append(f"亚太同日{name} {pct}")
+            elif "美股" in label:
+                bits.append(f"美股前夜{name} {pct}")
+            elif "期指" in label:
+                bits.append(f"期指（发报时点）{name} {pct}")
+        return ("外盘方面，" + "，".join(bits) + "。") if bits else ""
+    if key == "external_macro" and isinstance(value, dict):
+        items = [x for x in (value.get("items") or []) if isinstance(x, dict)]
+        picked: List[str] = []
+        by_name = {str(x.get("name") or ""): x for x in items}
+        order = [by_name.get("美债10年")] + [
+            x for x in items if x.get("name") != "美债10年"
+        ]
+        for x in order:
+            if not x:
+                continue
+            name = str(x.get("name") or "").strip()
+            if not name:
+                continue
+            if name == "美债10年" and x.get("bp") is not None:
+                try:
+                    picked.append(f"{name} {float(x['bp']):+.1f}bp")
+                except (TypeError, ValueError):
+                    pass
+            elif isinstance(x.get("value"), (int, float)):
+                unit = str(x.get("unit") or "")
+                pct = x.get("pct")
+                tail = ""
+                if isinstance(pct, (int, float)):
+                    tail = f"（{pct:+.2f}%）"
+                picked.append(f"{name} {float(x['value']):.2f}{unit}{tail}")
+            if len(picked) >= 2:
+                break
+        return ("明早外部变量：" + "、".join(picked) + "。") if picked else ""
+    return ""
+
+
+def _finish_ref_sentence(text: str) -> str:
+    t = re.sub(r"\s+", " ", str(text or "").strip()).strip("；;，, ")
+    if not t:
+        return ""
+    if len(t) > 118:
+        t = t[:118].rstrip("；;，, ")
+    if t[-1] not in "。！？!?":
+        t += "。"
+    return t
+
+
+def _apply_block_refs(read: Any, model_input: Any) -> "tuple[Any, List[Dict[str, str]]]":
+    """把三块引用落进正文：模型句优先、模板兜底、已引用不重复。
+
+    返回 (read, trace)。trace 逐块记 source：
+    model_body（正文已引用）、model_field（block_refs 模型句）、fallback（代码模板句）、
+    dup_in_body（模型句与正文重复）、skipped（兜底句为空）。
+    """
+    trace: List[Dict[str, str]] = []
+    if not isinstance(read, dict) or not read:
+        return read, trace
+    sections = [dict(s) for s in (read.get("sections") or []) if isinstance(s, dict)]
+    if not sections:
+        return read, trace
+    body = " ".join(str(s.get("p") or "") for s in sections)
+    body += " " + str(read.get("risk") or "")
+    body += " " + json.dumps(read.get("watch") or [], ensure_ascii=False)
+    refs = read.get("block_refs") if isinstance(read.get("block_refs"), dict) else {}
+    changed = False
+    for key in _BLOCK_REF_KEYS:
+        value = (model_input or {}).get(key) if isinstance(model_input, dict) else None
+        if not _block_nonempty(key, value):
+            continue
+        if _block_cited(key, value, body):
+            trace.append({"key": key, "source": "model_body", "sentence": "", "target": ""})
+            continue
+        sentence = _finish_ref_sentence(str(refs.get(key) or ""))
+        source = "model_field"
+        if not sentence:
+            sentence = _finish_ref_sentence(_block_ref_fallback(key, value))
+            source = "fallback"
+        if not sentence:
+            trace.append({"key": key, "source": "skipped", "sentence": "", "target": ""})
+            continue
+        if sentence in body:
+            trace.append(
+                {"key": key, "source": "dup_in_body", "sentence": sentence, "target": ""}
+            )
+            continue
+        head = _BLOCK_REF_TARGET.get(key) or ""
+        idx = next(
+            (i for i, s in enumerate(sections) if head and head in str(s.get("h") or "")),
+            None,
+        )
+        if idx is None:
+            idx = len(sections) - 1
+        p = str(sections[idx].get("p") or "").strip()
+        sections[idx]["p"] = (p + sentence) if p else sentence
+        body += " " + sentence
+        changed = True
+        trace.append(
+            {
+                "key": key,
+                "source": source,
+                "sentence": sentence,
+                "target": str(sections[idx].get("h") or ""),
+            }
+        )
+    out = dict(read)
+    if changed:
+        out["sections"] = sections
+    out["block_refs_trace"] = trace
+    return out, trace
 
 
 def _save_ai_trace(
@@ -2147,6 +2401,8 @@ def _save_ai_trace(
                     "watch": read.get("watch") or [],
                     # 2026-12-15：watch 回检也要留痕，否则仓库里看不到 review 结论。
                     "review": read.get("review") or [],
+                    # 2026-12-30：三块引用落位留痕（model_body/model_field/fallback）。
+                    "block_refs": read.get("block_refs_trace") or [],
                 },
                 fh,
                 ensure_ascii=False,
@@ -2165,6 +2421,13 @@ def _save_ai_trace(
         + ")",
         file=sys.stderr,
     )
+    refs = read.get("block_refs_trace") or []
+    if refs:
+        print(
+            "ai trace: block_refs "
+            + " ".join(f"{r.get('key')}={r.get('source')}" for r in refs),
+            file=sys.stderr,
+        )
 
 
 def _save_verify_rows(payload: Dict[str, Any], read: Any) -> None:
@@ -3287,8 +3550,8 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   · phase_transition 已收成当日那一行：phase 是今日阶段（带「期」），next 是历史上同阶段次日落到六个去向各自的频率（键不带「期」）。「·」表示该去向样本不足，不是 0%；整组是频率分布，不是明日去向的预测。万一拿到的是 next_phases 加 rows 的整表，说明当日阶段与站点行名没对上，按盘面情绪阶段自己对行，不要默认取第一行。
 - third_party_review 是第三方信源自己写的复盘正文，已核对为当日定版，写的是它的判断而不是数据，通常只有两三段（情绪与资金归因、重点游资），不一定给方向结论。你的任务不是表态同意不同意，而是拿手里的数据逐条检验它：把它的主张摘出来，用 industry_lines 的 recent5／peak_10d／delta_1d／delta_3d／streak、breadth_history 的 pct_rank_60d、money_flow 的板块主力净额、relay、lhb 的净额、theme_watch 的涨停家数与连板高度去核，判「同／异／它没说」。
   判定口径：只有两边结论方向相反才记「异」；结论一致、只是依据或措辞不同就记「同」；它没表态才记「它没说」。2026-12-03 中京电子那条两边都说「不能据个股席位判断板块资金」，结论一致，当时误标成「异」。它为空表示今天没有可取的第二意见，dissent.checks 与 dissent.summary 都留空。
-- strength_trend 是概念板块连续走强／走弱，只给两端各 8 个：strengthening 是连续收正且今天高于区间均值的板块，weakening 相反；run 是连续同向天数（正为涨、负为跌），gap 是今天涨幅减区间均值，main_force_net 是今天同花顺主力净额（亿元），days 是实际有落盘的天数。days 少于 3 时不要写「连续几天」，只描述今天。判板块是走强还是走弱用它，它覆盖 387 个概念板块，比 money_flow 的 5+5 全。引用要求：strength_trend 非空时，盘面总结或趋势展望里至少引用一条走强或走弱的板块（板块名 + run 或 gap 的具体数字，如「稀土永磁连续 4 天收正、今日高于区间均值 1.09 个百分点」），用它说明板块层面的强弱分化；不许只写「部分板块走强」这类不点名的空话。
-- overseas 是外盘快照：键是「亚太」「美股」或带时点的期指标签（如「今日期指目前涨跌（18:32）」），值是名称到涨跌幅的映射，休市组给一句说明。亚太与 A 股同日、美股是前夜、期指是发报时点，三者时点不同，写的时候必须点明是哪一组，不许混成同一天，也不许拿它解释今天 A 股的涨跌（只作明早的跨日参考）。引用要求：overseas 非空时，趋势展望里至少点名一个指数并带上涨跌幅（如「恒指 +0.50%」「纳综前夜 −0.38%」），不许只写「外盘偏暖」这类不点名的空话；overseas 为空对象就不提。
+- strength_trend 是概念板块连续走强／走弱，只给两端各 8 个：strengthening 是连续收正且今天高于区间均值的板块，weakening 相反；run 是连续同向天数（正为涨、负为跌），gap 是今天涨幅减区间均值，main_force_net 是今天同花顺主力净额（亿元），days 是实际有落盘的天数。days 少于 3 时不要写「连续几天」，只描述今天。判板块是走强还是走弱用它，它覆盖 387 个概念板块，比 money_flow 的 5+5 全。引用要求：strength_trend 非空时，必须在输出 JSON 的 block_refs.strength_trend 里填一句（字段见【输出格式】），点名一条走强或走弱的板块并带 run 或 gap 的具体数字（如「稀土永磁连续 4 天收正、今日高于区间均值 1.09 个百分点」），由系统接在盘面总结末尾；不许只写「部分板块走强」这类不点名的空话。
+- overseas 是外盘快照：键是「亚太」「美股」或带时点的期指标签（如「今日期指目前涨跌（18:32）」），值是名称到涨跌幅的映射，休市组给一句说明。亚太与 A 股同日、美股是前夜、期指是发报时点，三者时点不同，写的时候必须点明是哪一组，不许混成同一天，也不许拿它解释今天 A 股的涨跌（只作明早的跨日参考）。引用要求：overseas 非空时，必须在输出 JSON 的 block_refs.overseas 里填一句，点名至少一个指数并带上涨跌幅（如「恒指 +0.50%」「纳综前夜 −0.38%」），由系统接在趋势展望末尾；不许只写「外盘偏暖」这类不点名的空话；overseas 为空对象就留空字符串。
 - mainline_10d 是每条产业线过去 10 个交易日的涨停家数：dates 与每条 counts 一一对应、最新在前，overheat_at 是连板网自己标的过热线（当日家数达到这个数就算过热），hot_days 是这 10 天里过热几天。给的是全量线，不只今天前八——一条线今天掉出前八，不代表它昨天没在主线上。判「主线是延续还是退潮」用它，别只看 industry_lines 那 8 条。
 - morning_today 是今日早报的落盘：overnight 是早报隔夜外围与传导，opening 是早报 09:45 开盘异动，close 是收盘对照，hits 是早报点到、今日真涨停的个股（theme 是它在今日主线/题材里的归属，sector 是涨停池板块）。盘面变动归因段里，hits 里的票要写进对应主线题材的催化，写成「早报 09:11 提到 X，今日涨停」，只作并列事实、不写成因果；隔夜外围与开盘异动的兑现由页面固定段交代，正文不要重复报开盘封板数。morning_today 为空就不提。
 - prior_watch 是前一个交易日晚报正文里写下的观察点与明日风险（watch 逐字取自上一期正文，source_date 是上一期日期），连同昨日结论 conclusions 与今天早盘与收盘的读数。回检分两件事：①昨日条件是否触发（triggered 用 触发/未触发/无法判定）；②昨日结论是否成立（conclusion_verdict 用 成立/不成立/无法判定）。条件未触发不等于结论不成立，两者分开写，不得把「条件未触发」写成「未成立」。morning 是早盘窗口（约 09:45）的封板快照，close 是收盘，必须点明早盘还是收盘。prior_watch 为空表示昨日没有可回检的条件，review 留空数组。回检成交额条件时用 close.turnover_yi 的原始值（亿元）与阈值直接比较，写成「今日两市成交 13,466 亿，低于阈值 13,500 亿（条件未触发）」这种带原始值和阈值比较的句子，watch 里若带 turnover_check 就照抄它的数字；不得用「1.35 万亿」这类约数判断触发与否，也不得写「较前一日减少47亿」这类截断值。今日成交额与变化照抄 breadth.turnover 与 breadth.turnover_change。
@@ -3302,7 +3565,7 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
 
 - 题材级（today_themes）与产业线级（industry_lines）是两套口径，数量不可相加、不可互相换算。today_themes 的条目若带 fallback=industry_lines，表示页面当日题材块尚未发布，这里给的是当日产业线（与 industry_lines 是同一批数字的另一种视角），不要重复计数，也不要为它们编造驱动逻辑或龙头。
 - catalysts 是当日 09:15–15:05 的政策与产业快讯，按发布时间排列，最多 8 条；boards 是正文里点到名的板块与它当日涨幅，空数组表示正文没点任何板块名。它是线索，不是证据：一条消息出现在这里，不等于它造成了当天的涨跌。提到它只能写「12:22 国常会…」，不许写成「国常会带动…」「受消息刺激…」。
-- external_macro 是发报时点（约 18:30）外部因子的最新读数：美债10年（带 bp，收益率用基点讲，不写百分比）、美元指数、离岸人民币、纽约黄金、伦铜、纽约原油、费城半导体。它们和今天 A 股收盘不在同一时点，明早开盘前还会继续走；as_of 是其中六项的数据日期，10Y 的日期是美东，比 as_of 早一天，不要混成同一天。这一组只作趋势展望的参考输入——你本来就在拿当日盘面做次日推演，这些是「明早见分晓」的外部变量。三条边界：不许拿它解释今天 A 股的涨跌（那是 catalysts 与资金面的事），不许由它推点位或涨跌幅，items 里没有的项就是没取到（missing 列出缺哪些），不许自己补一个数。引用要求：external_macro 非空时，趋势展望里至少点名其中一项并带上它的数值（如「美债10年 +6.1bp」或「费城半导体 9825.07 点」），说清明早的外部变量性质；不许只写「外围扰动」这类不点名的空话。external_macro 为空对象表示这一期没取到，正文一个字都不要提它。
+- external_macro 是发报时点（约 18:30）外部因子的最新读数：美债10年（带 bp，收益率用基点讲，不写百分比）、美元指数、离岸人民币、纽约黄金、伦铜、纽约原油、费城半导体。它们和今天 A 股收盘不在同一时点，明早开盘前还会继续走；as_of 是其中六项的数据日期，10Y 的日期是美东，比 as_of 早一天，不要混成同一天。这一组只作趋势展望的参考输入——你本来就在拿当日盘面做次日推演，这些是「明早见分晓」的外部变量。三条边界：不许拿它解释今天 A 股的涨跌（那是 catalysts 与资金面的事），不许由它推点位或涨跌幅，items 里没有的项就是没取到（missing 列出缺哪些），不许自己补一个数。引用要求：external_macro 非空时，必须在输出 JSON 的 block_refs.external_macro 里填一句，点名其中一项并带上它的数值（如「美债10年 +6.1bp」或「费城半导体 9825.07 点」），说清明早的外部变量性质，由系统接在趋势展望末尾；不许只写「外围扰动」这类不点名的空话。external_macro 为空对象表示这一期没取到，正文一个字都不要提它，block_refs.external_macro 留空字符串。
 - 跌停家数与昨日的变化必须在盘面总结里单独交代一句：跌停从 0 增到 15 只这类跃升不能只写「抛压极轻」，要说清增量来自哪类票（高位股、ST 还是个别板块），并据此调整语气。
 - 引用板块涨幅只能用 industry_lines 或主线强度表里的数字，不许自己另取一个近似值：2026-12-03 盘面变动归因写「数字经济涨 1.2%」，同一页强度表是 +1.3%。
 - 涨停家数只说明资金今天在买什么，不能证明某条新闻驱动了它。
@@ -3397,6 +3660,10 @@ SUMMARY_PROMPT = """你是 A 股收盘复盘的主笔，写的是盘后洞察，
   {{"h": "盘面变动归因", "p": "70-110 字"}},
   {{"h": "趋势展望", "p": "70-110 字"}}
  ],
+ "block_refs": {{
+  "strength_trend": "strength_trend 非空时必填：一句，点名一条走强或走弱板块并带 run 或 gap 的具体数字，如「稀土永磁连续 4 天收正、今日高于区间均值 1.09 个百分点」；块为空留空字符串",
+  "overseas": "overseas 非空时必填：一句，点名一个指数并带涨跌幅、点明亚太同日／美股前夜／期指发报时点，如「亚太同日恒指 +0.50%，美股前夜纳综 -0.38%」；块为空留空字符串",
+  "external_macro": "external_macro 非空时必填：一句，点名一项外部因子并带数值（美债用 bp 不写百分比），如「美债10年 +1.2bp」或「费城半导体 9634.80 点（-1.94%）」；块为空留空字符串"}},
  "focus": {{
   "潜伏": [
    {{"theme": "该票在候选表里的 sector 题材标签，只写板块名，不加括注",
@@ -3447,6 +3714,11 @@ review 的硬性要求：
 6. evidence 必须点名具体读数，并标明是早盘还是收盘；「盘面符合预期」「走势印证判断」这类空话不算依据。
 7. 回检的是昨日的话，不是今天的判断：这一段只回答「昨天说的那个条件和结论兑现了没有」，不要借它重写今天的主线结论。
 8. prior_watch 为空时 review 给空数组，不要自己编几条来填。
+
+block_refs 的硬性要求：
+1. strength_trend、overseas、external_macro 三块非空就必填，一句 15 到 50 字，只用该块输入里已有的名称与数字，不许编；块为空就留空字符串。
+2. 这三句由系统原样接在段落末尾（strength_trend 接盘面总结，overseas 与 external_macro 接趋势展望）；正文里已经写过的不必重复，但字段不能空。
+3. 口径同各块说明：overseas 点明时点组、不许拿它解释今天涨跌；external_macro 美债用 bp、不写百分比、不许推点位；strength_trend 写板块名 + run 或 gap 的具体数字。
 
 focus 的硬性要求：三类各 2 到 3 条题材（蓄势可为空，活跃不得为空），每条题材 1 到 3 只个股（主线可到 4 只，其中补涨必须 1 只——只有 mainline_pullback 里该题材为空时才允许空着），全篇合计不超过 22 只；题材名不许自造；同一只票只出现在一类里；三类都不要把 members 原样罗列。活跃里从龙虎榜来的票，题材对不上就不许放进该题材，宁可这条题材少写——代码会按题材索引复核，对不上的票会被直接删掉。每条 signal 都要有主语：先写哪只票、它现在几板，再说要看什么——「2板后能否引领板块加速」这种没主语的写法，读者没法自己核对；主语只能取本条 stocks 里的票名，写到票池外的名字会被代码剔掉，句子就断了。写法固定为「个股名（N连板）」开头，例如「华新精科（4连板）若无法晋级5板，则需警惕板块退潮风险。」 signal 里提到的板块／题材，只能是本条 theme，或本条 stocks 中该股在输入里标注的题材之一，不得跨题材套用。
 
@@ -6539,6 +6811,7 @@ def _parse_read(
                 "headline": str(doc.get("headline") or "").strip(),
                 "risk": str(doc.get("risk") or "").strip(),
                 "sections": sections,
+                "block_refs": _clean_block_refs(doc.get("block_refs")),
                 "watch": watch_points,
                 "review": review,
                 "watchlist": watch,
@@ -7159,6 +7432,8 @@ def llm_read(
     )
     _write_poem_log(_payload_date(payload), trace, banned)
     _prune_focus_lhb(read, payload)
+    # 2026-12-30：三块引用落位（模型句优先、模板兜底），在留痕与渲染之前完成。
+    read, _block_ref_trace = _apply_block_refs(read, model_input)
     # 周五要求自创，模型仍引了现成诗句时只留痕，不改写：把别人的句子署成自己的
     # 名字比少一首诗糟得多，宁可让日志暴露这件事。
     if _is_friday(_payload_date(payload)):
