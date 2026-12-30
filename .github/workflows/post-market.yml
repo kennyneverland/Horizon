@@ -418,12 +418,16 @@ jobs:
           # 否则 us_movers.py 取热度时静默为空，页面上分不清「美股没动」还是「映射失效」。
           # 只报不改、不写任何数据文件、退出码恒 0，不影响出报，也不改变当日输出。
           python3 scripts/check_us_movers_map.py || echo "::warning::美股映射校验脚本异常"
+          # 2026-12-30：行业表自动维护。在册股票出现行业缺口才重抓东财行业分类并重建
+          # 行业↔题材共现表；无缺口直接退出（毫秒级比对两份 JSON）。失败只告警、沿用旧表，
+          # 不挡晚报；有缺口时重抓成功会自动重建 data/industry_theme_map.json。
+          python3 scripts/refresh_industry_em.py || echo "::warning::行业表自动维护失败，沿用旧表"
           # 2026-12-03：data/morning_history 当天没生成时，git add 因 pathspec 不存在
           # 整步退出 128，连 market_history 与 zt_pool 一起没提交。只暂存存在的路径。
           paths=""
           # log/poem.json 是诗句留痕：只写在 runner 上、不提交，第二天就查不到
           # 「模型是主动留空还是重试被挡掉」。它随这批一起提交。
-          for p in data/market_history data/zt_pool data/zt_pool_compare data/morning_history data/stock_codes.json data/verify data/focus_prune data/news_pool data/resonance_judge data/prior_review data/ai_trace data/theme_streak.json data/theme_next_day data/ths_hot_list log/poem.json data/stock_flow data/ths_trading_days.json data/backfill data/resonance_shadow data/ths_main_force_state.json; do
+          for p in data/market_history data/zt_pool data/zt_pool_compare data/morning_history data/stock_codes.json data/verify data/focus_prune data/news_pool data/resonance_judge data/prior_review data/ai_trace data/theme_streak.json data/theme_next_day data/ths_hot_list log/poem.json data/stock_flow data/ths_trading_days.json data/backfill data/resonance_shadow data/ths_main_force_state.json log/industry_em.json data/industry_theme_map.json; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ] || [ -z "$(git status --porcelain $paths 2>/dev/null)" ]; then
