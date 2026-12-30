@@ -8955,8 +8955,10 @@ def _board_flow_lines(payload: Dict[str, Any]) -> List[str]:
             continue
         out.append(f"**{group}**")
         # 2026-12-22 审计 P2-3：排序键是近 5 日净额，标题把窗口写在前面，如「行业 - 5日净流入前5」。
-        for descending, title in ((True, "5日净流入前5"), (False, "5日净流出前5")):
-            out.append(f"**{label} · {title}**")
+        # 2026-12-30 用户要求：每张表单独标注排序口径，流入/流出分别写明。
+        win = "5日" if has5 else "当日"
+        for descending, flow_word in ((True, "净流入"), (False, "净流出")):
+            out.append(f"**{label} · {win}{flow_word}前5**（按{win}主力{flow_word}排序）")
             for r in _pick(rows, descending):
                 head = [str(r.get("name") or "")]
                 if isinstance(r.get("pct"), (int, float)):

@@ -7477,3 +7477,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 改动：`src/ai/gate_shadow.py::record` 增 `pairs`（显式渲染 (code, theme) 对）入档；`src/orchestrator.py::_record_gate_shadow` 收集 `ashare_themes` 的 (code, theme_name) 传入；`scripts/compute_gate_metrics.py` 分母改为对 `rendered_pairs` 按与渲染同一套 `classify`/`tops` 复算（并列 `carrier_rows_logged`/`carrier_rows_log_gap`），分子改为 `extract_labeled_pairs` 从 markdown 正文解析的去重 (题材, 代码) 对 ∩ 分母（上限 100%），并列 `labeled_occurrences`/`coverage_occurrences_pct` 旧口径、`labeled_pairs_extra`、`carrier_pairs_unlabeled`、`label_files`；未扫到 md 时按对口径留空。
 - 12-30 重算：`carrier_rows_total=59`、`labeled_pairs=59`、`coverage_pct=100.0`、`labeled_occurrences=59`、`carrier_rows_logged=57`、gap 2 对、`carrier_rows_all_pairs=69`（85.51%）；旧 103.51% 作废。已发页面与归档不改。
 - 测试：定向 17 条通过（新增 5 条：去重对、日志漏对复算、多标对、缺 md 留空、渲染对入档）。自 2026-12-31 早报起生效；验收见 `docs/TODO_2026-12-31.md` 第 8 项。详见 `docs/TODO_2026-12-29.md` 第二十二节。
+
+
+## 2026-12-30 夜 晚报资金流向四张表分别标注排序口径（追加）
+
+- 用户要求：晚报里资金近期动向下面的行业/概念净流入/净流出表分别标注「按5日主力净流入（净流出）排序」。
+- 改动：`scripts/lianban_extra.py::_board_flow_html` 四张表（行业/概念 × 净流入前5/净流出前5）表头下各加一行小字「按5日主力净流入排序」/「按5日主力净流出排序」，新增 `.bfn` 样式；`scripts/post_market.py::_board_flow_lines` 标题补「（按5日主力净流入/净流出排序）」；无近 5 日基数（has5=False，如 source=ths）时窗口自动写「当日」，与 `board_flow_rank` 当日净额排序一致。
+- 测试：`tests/test_board_flow_1216.py` 更新 2 处断言并新增 1 条（当日回落），定向 9 条 + `test_render_snapshots.py`/`test_post_market.py` 31 条通过；`check_local_paths --strict`、`workflow_contract --check` 通过。
+- 生效：已发 12-30 页面不回改，自 2026-12-31 晚报起生效；验收见 `docs/TODO_2026-12-31.md` 第 9 项。详见 `docs/TODO_2026-12-29.md` 第二十三节。

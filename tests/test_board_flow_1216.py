@@ -126,6 +126,14 @@ def test_board_flow_html_has_both_titles_and_rows(monkeypatch):
     ) in html
     assert html.count(">板块主力净额</span>") == 4
     assert "板块主力净额" not in html.split("<div class='bfg'>", 1)[0]
+    # 2026-12-30 用户要求：四张表分别标注排序口径，流入/流出各自写明。
+    assert html.count("按5日主力净流入排序") == 2
+    assert html.count("按5日主力净流出排序") == 2
+    assert (
+        html.index("行业 · 净流入前5") < html.index("按5日主力净流入排序") < html.index("行业 · 净流出前5")
+        < html.index("按5日主力净流出排序") < html.index("概念 · 净流入前5")
+        < html.index("按5日主力净流入排序", html.index("概念 · 净流入前5"))
+    )
 
 
 def test_board_flow_model_and_lines(monkeypatch):
@@ -143,6 +151,10 @@ def test_board_flow_model_and_lines(monkeypatch):
     lines = pm._board_flow_lines({"extra": {"board_flow": bf}})
     assert "**行业板块**" in lines and "**概念题材**" in lines
     assert any("行业 · 5日净流入前5" in x for x in lines)  # 2026-12-22 审计 P2-3
+    assert any(x == "**行业 · 5日净流入前5**（按5日主力净流入排序）" for x in lines)
+    assert any(x == "**行业 · 5日净流出前5**（按5日主力净流出排序）" for x in lines)
+    assert any(x == "**概念 · 5日净流入前5**（按5日主力净流入排序）" for x in lines)
+    assert any(x == "**概念 · 5日净流出前5**（按5日主力净流出排序）" for x in lines)
     row = next(x for x in lines if x.startswith("- 电子"))
     # 2026-12-18 审计 P1-7：领涨股与板块当日净额分列两行。
     assert "今日涨跌幅：+1.50%" in row
@@ -181,6 +193,23 @@ def test_save_market_history_keeps_board_flow_even_without_matrix(tmp_path, monk
     rec = json.loads((tmp_path / "2026-12-16.json").read_text(encoding="utf-8"))
     assert rec["board_flow"]["source"] == "lianban"
     assert rec["board_flow"]["industry"][0]["name"] == "电子"
+
+def test_board_flow_sort_label_falls_back_to_today_without_5d():
+    """无近5日基数（如同花顺仅当日）时，表内标注写「当日」而不是谎称 5 日。"""
+    bf = {
+        "source": "ths",
+        "status": "closed",
+        "industry": [{"name": "电子", "net": 1.0, "net_5d": None, "pct": 1.0}],
+        "concept": [],
+    }
+    html = le._board_flow_html({"extra": {"board_flow": bf}})
+    assert "按当日主力净流入排序" in html
+    assert "按当日主力净流出排序" in html
+    assert "按5日主力" not in html
+    lines = pm._board_flow_lines({"extra": {"board_flow": bf}})
+    assert any(x == "**行业 · 当日净流入前5**（按当日主力净流入排序）" for x in lines)
+    assert any(x == "**行业 · 当日净流出前5**（按当日主力净流出排序）" for x in lines)
+
 
 def test_missing_5d_rows_are_not_ranked():
     bf = {

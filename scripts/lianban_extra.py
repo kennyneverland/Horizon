@@ -1676,6 +1676,7 @@ EXTRA_CSS = """
 .bfh{font-size:15px;font-weight:700;color:#2b3440;margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid #e6e9ef}
 .bfc .bfzh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .bfzh span:last-child{white-space:nowrap;font-weight:600;color:#667085}
+.bfn{font-size:11px;color:#8a94a6;margin:-2px 0 6px}
 .bfr{padding:6px 0;border-bottom:1px solid #f4f6f8}
 .bfr .t{display:flex;align-items:baseline;gap:8px;font-size:13px}
 .bfr .l{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;overflow:hidden}
@@ -2033,9 +2034,15 @@ def _board_flow_html(payload: Dict[str, Any]) -> str:
         if not rows:
             continue
         sub = []
-        for descending, title in ((True, "净流入前5"), (False, "净流出前5")):
+        # 2026-12-30 用户要求：每张表单独标注排序口径，流入/流出分别写明。
+        win = "5日" if has5 else "当日"
+        for descending, title, flow_word in (
+            (True, "净流入前5", "净流入"),
+            (False, "净流出前5", "净流出"),
+        ):
             body = [
-                f"<div class='zh bfzh'><span>{label} · {title}</span><span>板块主力净额</span></div>"
+                f"<div class='zh bfzh'><span>{label} · {title}</span><span>板块主力净额</span></div>",
+                f"<div class='bfn'>按{win}主力{flow_word}排序</div>",
             ]
             body.extend(_row_html(r) for r in _rows(rows, descending))
             sub.append(f"<div class='bfc'>{''.join(body)}</div>")
