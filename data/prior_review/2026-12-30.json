@@ -1,0 +1,160 @@
+{
+  "checked_on": "2026-12-30",
+  "source_date": "2026-12-29",
+  "model": "qwen3.8-flash",
+  "status": "ok",
+  "reviews": [
+    {
+      "theme": "数字经济",
+      "condition_status": "not_triggered",
+      "conclusion_status": "not_occurred",
+      "review": "奇安信未断板（涨5.1%），退潮风险条件未触发；板块微跌但8家涨停，偏空结论未兑现",
+      "source": "model"
+    },
+    {
+      "theme": "机器人概念",
+      "condition_status": "triggered",
+      "conclusion_status": "occurred",
+      "review": "精锻科技走弱（跌0.22%）且板块跌2.58%，扩散失败条件触发；题材仅2家涨停，偏空结论兑现",
+      "source": "model"
+    },
+    {
+      "theme": "稀土永磁",
+      "condition_status": "triggered",
+      "conclusion_status": "occurred",
+      "review": "英洛华回落（跌1.2%）未带动板块，超跌反弹条件触发；惠城环保虽2连板但板块微跌，偏空结论兑现",
+      "source": "model"
+    }
+  ],
+  "rejected": [],
+  "errors": [],
+  "input": {
+    "checked_on": "2026-12-30",
+    "source_date": "2026-12-29",
+    "items": [
+      {
+        "theme": "数字经济",
+        "bucket": "主线",
+        "signal": "奇安信则确认主线地位；否则若断板，则需警惕板块退潮风险。",
+        "stocks": [
+          "奇安信",
+          "恒宝股份"
+        ],
+        "stock_today": [
+          {
+            "name": "奇安信",
+            "pct": 5.1,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 279539.0,
+            "vol_ratio": 2.2
+          },
+          {
+            "name": "恒宝股份",
+            "pct": -8.53,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 228356.0,
+            "vol_ratio": 1.5
+          }
+        ],
+        "theme_today": {
+          "zt_count": 8,
+          "zt_names": [
+            "中新赛克",
+            "吉大正元",
+            "启明星辰",
+            "榕基软件",
+            "电科数字"
+          ],
+          "sector_pct": -1.69,
+          "net_yi": null,
+          "in_mainline": true,
+          "code_why": "题材当日 8 家涨停（主线追踪口径：中新赛克、吉大正元、启明星辰、榕基软件、电科数字）；同花顺概念口径 6 家（仅参考）"
+        }
+      },
+      {
+        "theme": "机器人概念",
+        "bucket": "主线",
+        "signal": "精锻科技若明日能维持强势并带动减速器分支，则确认主线韧性；否则若走弱，则视为题材扩散失败。",
+        "stocks": [
+          "光洋股份",
+          "雷赛智能",
+          "精锻科技"
+        ],
+        "stock_today": [
+          {
+            "name": "光洋股份",
+            "pct": 1.48,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 237967.0,
+            "vol_ratio": 1.59
+          },
+          {
+            "name": "雷赛智能",
+            "pct": -6.53,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 137552.0,
+            "vol_ratio": 1.1
+          },
+          {
+            "name": "精锻科技",
+            "pct": -0.22,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 95022.0,
+            "vol_ratio": 1.02
+          }
+        ],
+        "theme_today": {
+          "zt_count": 2,
+          "zt_names": [],
+          "sector_pct": -2.58,
+          "net_yi": null,
+          "in_mainline": true,
+          "code_why": "进主线追踪（2 家涨停）"
+        }
+      },
+      {
+        "theme": "稀土永磁",
+        "bucket": "活跃",
+        "signal": "英洛华（首板）若明日能持续走强并带动磁材板块，则确认资源品回暖；否则若回落，则视为超跌反弹。",
+        "stocks": [
+          "英洛华",
+          "惠城环保"
+        ],
+        "stock_today": [
+          {
+            "name": "英洛华",
+            "pct": -1.2,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 297178.0,
+            "vol_ratio": 1.22
+          },
+          {
+            "name": "惠城环保",
+            "pct": 20.01,
+            "limit_up": true,
+            "boards": 2,
+            "amount_wan": 35433.0,
+            "vol_ratio": 0.88
+          }
+        ],
+        "theme_today": {
+          "zt_count": 2,
+          "zt_names": [
+            "惠城环保",
+            "中铝国际"
+          ],
+          "sector_pct": -0.33,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "推荐成员涨停：惠城环保；题材当日 2 家涨停（同花顺概念口径：惠城环保、中铝国际）"
+        }
+      }
+    ]
+  }
+}

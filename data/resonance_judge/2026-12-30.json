@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-30",
+  "generated_at": "2026-12-30T10:33:22",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "厨卫电器",
+      "影视院线",
+      "小金属",
+      "共享单车",
+      "贸易",
+      "深圳国企改革",
+      "钛白粉概念",
+      "特色小镇"
+    ],
+    "news_counts": {
+      "厨卫电器": 3,
+      "影视院线": 10,
+      "小金属": 10,
+      "共享单车": 0,
+      "贸易": 14,
+      "深圳国企改革": 0,
+      "钛白粉概念": 0,
+      "特色小镇": 1
+    },
+    "search_counts": {
+      "厨卫电器": 3,
+      "影视院线": 10,
+      "小金属": 10,
+      "共享单车": 0,
+      "贸易": 10,
+      "深圳国企改革": 0,
+      "钛白粉概念": 0,
+      "特色小镇": 1
+    }
+  },
+  "themes": [
+    {
+      "name": "厨卫电器",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 2,
+          "why": "国补新规刺激板块，属政策利好",
+          "title": "“国补”新规刺激厨卫电器板块，万和电气涨停",
+          "date": "2026-12-30",
+          "source": "东财搜索/大河财立方",
+          "url": "https://finance.eastmoney.com/a/202612303967790476.html"
+        }
+      ],
+      "reason": "国补新规落地直接提振厨卫需求，构成有效催化"
+    },
+    {
+      "name": "影视院线",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻多为盘面涨跌复述，无具体事件驱动"
+    },
+    {
+      "name": "小金属",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 17,
+          "why": "氧化钼价格创历史新高，涨价逻辑",
+          "title": "小金属概念盘中走强 国际氧化钼价格再创历史新高",
+          "date": "2026-12-30",
+          "source": "东财搜索/21世纪经济报道",
+          "url": "https://finance.eastmoney.com/a/202612303967927630.html"
+        },
+        {
+          "idx": 22,
+          "why": "钼价高位带动相关概念股拉升",
+          "title": "钼价涨至历史高位！小金属概念股拉升，关注这些细分方向",
+          "date": "2026-12-30",
+          "source": "东财搜索/21世纪经济报道",
+          "url": "https://finance.eastmoney.com/a/202612303967933592.html"
+        }
+      ],
+      "reason": "核心品种钼价创历史新高，价格上涨驱动板块走强"
+    },
+    {
+      "name": "共享单车",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻覆盖，缺乏上涨解释"
+    },
+    {
+      "name": "贸易",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 32,
+          "why": "国务院推广自贸区改革经验，政策利好",
+          "title": "国务院：做好自由贸易试验区第八批改革试点经验复制推广工作",
+          "date": "2026-12-30",
+          "source": "东财搜索/财联社",
+          "url": "https://finance.eastmoney.com/a/202612303968041668.html"
+        },
+        {
+          "idx": 24,
+          "why": "中美贸易休战延长，改善外部环境",
+          "title": "美国宣布中美贸易休战协议再延长六个月至 2027 年 7 月 10 日",
+          "date": "2026-12-25",
+          "source": "telegram",
+          "url": "https://www.zaobao.com.sg/news/world/story20261224-10199781"
+        }
+      ],
+      "reason": "自贸区政策推进及中美贸易关系缓和共同支撑"
+    },
+    {
+      "name": "深圳国企改革",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻覆盖，缺乏上涨解释"
+    },
+    {
+      "name": "钛白粉概念",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "无相关新闻覆盖，缺乏上涨解释"
+    },
+    {
+      "name": "特色小镇",
+      "resonance": false,
+      "direction": "down",
+      "evidence": [
+        {
+          "idx": 37,
+          "why": "报道显示概念下跌且资金净流出",
+          "title": "特色小镇概念下跌0.98%，主力资金净流出27股",
+          "date": "2026-12-29",
+          "source": "东财搜索/证券时报网",
+          "url": "https://finance.eastmoney.com/a/202612293966823190.html"
+        }
+      ],
+      "reason": "仅有负面或中性盘面描述，无正向事件共振"
+    }
+  ],
+  "rejected": []
+}
