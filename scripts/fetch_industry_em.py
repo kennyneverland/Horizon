@@ -1,3 +1,9 @@
+"""离线脚本：抓东财行业分类（EM2016 + 证监会行业）落盘 log/industry_em.json。
+
+2026-12-30 决定（A7）：保留为离线脚本，不接 workflow、不换同花顺；行业分类是慢变量，
+按需手动重跑即可。产出被 scripts/build_industry_theme_map.py（行业↔题材共现层）、
+src/ai/gate_shadow.py、scripts/build_theme_name_crosswalk.py、scripts/industry_audit.py 消费。
+"""
 import json, time, urllib.request as u, urllib.parse as p
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent

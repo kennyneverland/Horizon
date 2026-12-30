@@ -9,11 +9,16 @@ level the tape happened to hold when the digest was built would be a different
 number from what its own label promises. The opening print is a fixed value once
 the bell rings, which is why a run that is late still reads correctly here.
 
-Eastmoney is the source: ``f46`` is the day's open and ``f60`` the previous
-close, so the percent is the open measured against yesterday's close. Sina's
-``b_NKY`` / ``b_KOSPI`` feeds are the fallback (field 8 open, field 9 previous
-close) — not the ``int_*`` codes, which still carry a 44,946 Nikkei print while
-the live index trades at 56,436.
+Since 2026-12-30 (C2) the first source for the two 09:00 exchanges is
+ThinkHorse's ``thsdk.asia_pacific_index_quotes`` snapshot — ``open`` against
+``previous_close``, real levels, no scaling. That snapshot carries no quote
+date, so it is never admitted on its own: a row is taken only when Sina's quote
+date (``session_days``, already fetched every run) also says today. Without
+that corroboration the snapshot is skipped whole and Eastmoney takes over:
+``f46`` is the day's open and ``f60`` the previous close, stamped ``f86``. Sina's
+``b_NKY`` / ``b_KOSPI`` feeds are the last fallback (field 8 open, field 9
+previous close) — not the ``int_*`` codes, which still carry a 44,946 Nikkei
+print while the live index trades at 56,436.
 
 Two gates keep the row honest:
 
@@ -51,6 +56,12 @@ ASIA = (
     ("日经225", "100.N225", "b_NKY"),
     ("韩国KOSPI", "100.KS11", "b_KOSPI"),
 )
+
+# 2026-12-30 C2：日经/韩国首选同花顺凭证快照（push2 在 CI 偶发超时）。快照
+# 不带报价日期，必须由新浪报价日期（``session_days``）旁证「今天开了」才收下；
+# 旁证缺失或不是今天时整源跳过，交给东财的 f86 时间戳接手。
+THS_CODE_BY_LABEL = {"日经225": "N225", "韩国KOSPI": "KS11"}
+THSDK_TIMEOUT_SECONDS = 10.0
 
 # Hong Kong rings in at 09:30, which is what OPEN_BELL below waits for. A run
 # that reads before the bell gets no Hong Kong row at all: the open field is a
@@ -140,10 +151,81 @@ def _row(label: str, quote: Dict[str, Any]) -> Dict[str, Any]:
     return {"name": label, "last": quote["price"], "pct": quote["pct"], "mode": "open"}
 
 
+def _thsdk_snapshot() -> List[Dict[str, Any]]:
+    """同花顺亚太指数快照（同步阻塞调用，由调用方放进线程并限时）。"""
+    import thsdk  # noqa: PLC0415 - 可选依赖，未装或未授权时由调用方降级
+
+    thsdk.auth()
+    rows = thsdk.asia_pacific_index_quotes(timeout=THSDK_TIMEOUT_SECONDS) or []
+    out: List[Dict[str, Any]] = []
+    for row in rows:
+        if hasattr(row, "to_dict"):
+            item = row.to_dict()
+        elif isinstance(row, dict):
+            item = row
+        else:
+            item = getattr(row, "__dict__", {}) or {}
+        if isinstance(item, dict):
+            out.append(item)
+    return out
+
+
+async def _from_thsdk(
+    client: httpx.AsyncClient, today: str, session_days: Optional[Dict[str, str]] = None
+) -> List[Dict[str, Any]]:
+    """同花顺亚太指数快照作日经/韩国首选源（2026-12-30 C2）。
+
+    ``open`` / ``previous_close`` 是真实点位，但整份快照不带报价日期：休市日
+    它停在上一交易日，单看数值分不出是不是今天开的（2026-11-23 日本勤劳感谢
+    日东财 f86 时间戳就是这么差点印错的）。所以这一源不独立放行，必须拿新浪
+    报价日期（``session_days``）当旁证：只有新浪也报今天才收；旁证缺失或不
+    是今天，整源放弃，交给东财的 ``f86`` 时间戳接手。
+    """
+    del client  # 走 SDK，不用 httpx
+    if not session_days:
+        logger.warning("Asia open: thsdk skipped, no Sina session-day corroboration")
+        return []
+    try:
+        raw_rows = await asyncio.wait_for(
+            asyncio.to_thread(_thsdk_snapshot), timeout=THSDK_TIMEOUT_SECONDS
+        )
+    except Exception as exc:  # noqa: BLE001 - 主源失败立刻降级，不拖早报
+        logger.warning("Asia open via thsdk failed: %s", exc)
+        return []
+    by_code = {
+        str(item.get("code") or "").strip().upper(): item
+        for item in raw_rows
+        if isinstance(item, dict)
+    }
+    rows: List[Dict[str, Any]] = []
+    for label, _, _ in ASIA:
+        item = by_code.get(THS_CODE_BY_LABEL[label])
+        if not item:
+            logger.warning("Asia open: %s missing from thsdk snapshot", label)
+            continue
+        session = session_days.get(label)
+        if session != today:
+            logger.warning(
+                "Asia open: %s thsdk row not admitted (Sina session date %s != %s)",
+                label,
+                session or "none",
+                today,
+            )
+            continue
+        quote = _quote(item.get("open"), item.get("previous_close"))
+        if not quote:
+            logger.warning("Asia open: %s has no opening print on thsdk", label)
+            continue
+        rows.append(_row(label, quote))
+    return rows
+
+
 async def _from_eastmoney(
     client: httpx.AsyncClient, today: str, session_days: Optional[Dict[str, str]] = None
 ) -> List[Dict[str, Any]]:
     """``f46`` open, ``f60`` previous close, ``f86`` the quote stamp.
+
+    2026-12-30 C2 起为日经/韩国的第二源（thsdk 需新浪日期旁证，东财自带 f86）。
 
     ``session_days`` is the gate that keeps a closed market out. Eastmoney stamps
     its rows with the current time even on a holiday and hands back a quote from
@@ -389,7 +471,10 @@ async def fetch_asia_open(
 ) -> Optional[Dict[str, Any]]:
     """Tokyo, Seoul, Taiwan and Hong Kong prints for today's session, or ``None``.
 
-    Eastmoney then Sina for the two 09:00 exchanges; Taiwan is read from its own
+    ThinkHorse (thsdk) then Eastmoney then Sina for the two 09:00 exchanges;
+    thsdk is only admitted with Sina's session date as corroboration, and it is
+    tried once (attempt 1) so a slow SDK cannot stretch the fallback chain;
+    Taiwan is read from its own
     exchange endpoint and Hong Kong from Sina's ``rt_hk`` feeds. The three
     groups fail independently — losing Taiwan must not take the Nikkei row with
     it — and a source that answers with a print dated before today is treated as
@@ -416,13 +501,25 @@ async def fetch_asia_open(
         closed: List[Dict[str, str]] = []
         session_days = await _sina_session_days(client)
         for attempt in (1, 2):
-            for source, fetch in (("eastmoney", _from_eastmoney), ("sina", _from_sina)):
+            sources = (
+                (
+                    ("thsdk", _from_thsdk),
+                    ("eastmoney", _from_eastmoney),
+                    ("sina", _from_sina),
+                )
+                if attempt == 1
+                else (("eastmoney", _from_eastmoney), ("sina", _from_sina))
+            )
+            for source, fetch in sources:
                 try:
                     got = await fetch(client, today, session_days)
                 except Exception as exc:  # noqa: BLE001 - the block is optional
                     logger.warning("Asia open via %s failed: %s", source, exc)
                     continue
                 if got:
+                    logger.warning(
+                        "Asia open %s: %d rows via %s", today, len(got), source
+                    )
                     rows = got
                     break
             if rows:
