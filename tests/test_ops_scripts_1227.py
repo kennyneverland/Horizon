@@ -51,7 +51,8 @@ def test_notify_ci_failure_posts_form_to_all_endpoints(monkeypatch):
     finally:
         server.shutdown()
         server.server_close()
-    assert len(received) == 2, "两个端点都应收到通知"
+    assert len(received) == 1, "只应发第 1 个端点，其余收件人额度留给早晚报"
+    assert received[0][0] == "/send?a=1"
     form = received[0][1]
     assert "Horizon CI 失败" in form["title"][0]
     assert "main" in form["desp"][0]

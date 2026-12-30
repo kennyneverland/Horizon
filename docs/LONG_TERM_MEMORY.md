@@ -238,3 +238,10 @@
 - 核实（仓库 main，提交 `8c2358b3`，2026-12-29 23:32，`scripts/post_market.py` 的 `_resolve_lhb`）：东财当日榜（`eastmoney.lhb`）≥ 10 只为主源，`source=eastmoney`；东财异常或不足 10 只时转同花顺 Financial-API（`dragon-tiger-list` + `dragon-tiger-stock-institution`，`source=ths_finance`）兜底；两源都不足 10 只则保留站点 `lhb.html` 并写 errors，宁缺勿错挂。
 - 破例理由：东财是唯一能提供「买一席位买入额 ÷ 当日总成交额」（`seat_buy_pct`）的源，且东财买卖前五明细可同时复算 `seat_org_ratio`（口径不变：机构专用席位数 ÷ 买卖席位总数）。
 - 边界：只适用于龙虎榜；其他数据项仍按「同花顺优先于东财」（涨停池、K 线、宽度等不变）；资金口径仍只采用主力净额、不降东财，与龙虎榜不是同一数据项，互不影响。
+
+
+## 微信推送收件人与 Server酱额度（2026-12-30 用户说明，追加）
+
+- `HORIZON_WEBHOOK_URL` 目前 3 个收件人（顺序对应 `data/webhook_banners.json` 的 `banners`）：第 1 个是用户本人，第 2 个是「噜妹」，第 3 个是「舅舅和舅妈」。
+- 用户本人是 Server酱会员，可以每天接收多条；另两位读者每天只有 5 条额度，目前早报图文 + 晚报图文 + 长图已占 4 条，仅剩 1 条余量。
+- 因此非早晚报的通知（如 CI 失败通知）只发第 1 个端点（用户本人），不得消耗另两位读者的额度；早晚报三条推送链路共用同一份名单与顺序的约定不变。

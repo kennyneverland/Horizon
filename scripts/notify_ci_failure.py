@@ -58,10 +58,15 @@ def _post(url: str, title: str, desp: str, timeout: float = 15.0):
 
 def main() -> int:
     raw = (os.getenv("HORIZON_WEBHOOK_URL") or "").strip()
-    targets = _endpoints(raw)
-    if not targets:
+    all_targets = _endpoints(raw)
+    if not all_targets:
         print("HORIZON_WEBHOOK_URL 未配置，跳过 CI 失败通知")
         return 0
+    # 2026-12-30 用户说明：第 1 个端点是本人（Server酱会员，可多条）；另两位读者
+    # 每天只有 5 条额度，早报+晚报文字/卡片+长图已占 4 条，CI 失败通知只发第 1 个端点。
+    targets = all_targets[:1]
+    if len(all_targets) > 1:
+        print(f"CI 失败通知只发第 1 个端点（共 {len(all_targets)} 个收件人，其余留给早晚报额度）")
     workflow = os.getenv("GITHUB_WORKFLOW") or "CI"
     run_id = os.getenv("GITHUB_RUN_ID") or ""
     repo = os.getenv("GITHUB_REPOSITORY") or ""
