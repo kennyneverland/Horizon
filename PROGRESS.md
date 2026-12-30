@@ -7452,3 +7452,12 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 行业表自动维护（提交 76d4cc1e）：新增 `scripts/refresh_industry_em.py`，接入 `post-market.yml`「Record the market history」步骤；判据=在册代码 em 为空数>0（无缺口直接退出，不抓不写）；有缺口自动调 `fetch_industry_em.py` 重抓（失败不覆盖旧文件）→ 重算缺口 → 清零则调 `build_industry_theme_map.py` 重建 `data/industry_theme_map.json`，仍缺只 `::warning::`、次晚自动再试；`log/industry_em.json`、`data/industry_theme_map.json` 已加入该步提交清单。本机实跑：`industry_em: 在册 5583 只，em 覆盖 5583，缺口 0`，退出 0、无文件改动。自 2026-12-30 晚报起生效。限制：行业归属调整（重组/主业变更）无外部判据，不自动检出。
 - 测试：新增 `tests/test_asia_open_thsdk_1230.py` 4 条、`tests/test_refresh_industry_em_1230.py` 4 条；两次全量 pytest 均 0 失败（仅既有 1 条 asyncio 警告）。
 - 提交：b22a736d（A9/B4/A7/C2）、76d4cc1e（行业表自动维护）。
+
+
+## 2026-12-30 夜 thsdk 版本修复、12-30 验收与 30001 重试（追加，只追加不改写）
+
+- **12-30 未落盘根因**：12-30 早报/晚报两期 `pip/uv install thsdk==2.0.4` 失败（PyPI 现存 1.7.18、2.0.5，2.0.4 在 12-29 晚报后消失；12-29 日志仍能下载 2.0.4），只 warning 不阻断 → `ModuleNotFoundError` → 晚报 `stock_flow` 未落盘、主力净额 0/387、成交额主源退东财。修复 `3b174181`：两 workflow 主钉 `thsdk==2.0.5`、失败回退 `thsdk>=2.0.5,<3`、均失败打 `::error::`，补契约测试 `test_thsdk_install_pin_has_fallback`；本机 2.0.5 实测 `fetch_stock_flow_ths` 两批 3000×2 共 5575 只 7.05s、ok_batches 2/2。12-30 晚报不重跑，12-29/12-30 缺档不补算。
+- **本机 HITHINK key 更正（`1e23814e`）**：本机用户环境变量存在 `HITHINK_FINANCE_API_KEY`（41 位），前轮称「本机无 key」为 12-28 后二次误判；注入后实测交易日历 2026-11-30～12-30 共 23 个交易日、`_flow_trading_window("2026-12-30")` 返回 12-24/25/28/29/30；Financial API 前复权 000596 共 70 根含 12-30 收盘 106.44，截至 12-29 与公开 d.10jqka 共同 69 日逐日收盘最大差 0.00、60 日涨幅均 +18.14%。
+- **12-30 早晚报验收**：详见 `docs/TODO_2026-12-29.md` 第二十节。通过：开盘块 09:50:03/elapsed 3.83s、关联个股无主力净额、gnzjl 8 页/hyzjl 2 页、龙虎榜 `lhb_source=eastmoney` 席位 15/15、A3 对账落盘、行业表缺口 0、推送正常；未通过/待办：thsdk 未装（转 12-31）、提示词三块引用覆盖 overseas 0/10 等未达标、资金承载覆盖率 103.51%（分子口径待裁决）、早报推送 30001 复现。
+- **30001 重试（`5f0fb711`）**：12-30 早报 02:06:33–36 三端点 HTTP 400 `{"code":"30001","message":"database error"}`（12-29 同类），按 12-29 决定改 `src/services/webhook.py`：400 且 code=30001 判可重试，重试 1 次间隔 5s，仍失败只告警不阻断（长图推送兜底）；`tests/test_webhook.py` 新增 `TestServerChanTransientRetry` 3 条；全量 pytest 通过（0 失败）。
+- **12-31 待验收**：`docs/TODO_2026-12-31.md`（6 项）并同步 `docs/OPEN_ITEMS.md` 时点总表（`d325e72e`）。
