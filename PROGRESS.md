@@ -7461,3 +7461,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - **12-30 早晚报验收**：详见 `docs/TODO_2026-12-29.md` 第二十节。通过：开盘块 09:50:03/elapsed 3.83s、关联个股无主力净额、gnzjl 8 页/hyzjl 2 页、龙虎榜 `lhb_source=eastmoney` 席位 15/15、A3 对账落盘、行业表缺口 0、推送正常；未通过/待办：thsdk 未装（转 12-31）、提示词三块引用覆盖 overseas 0/10 等未达标、资金承载覆盖率 103.51%（分子口径待裁决）、早报推送 30001 复现。
 - **30001 重试（`5f0fb711`）**：12-30 早报 02:06:33–36 三端点 HTTP 400 `{"code":"30001","message":"database error"}`（12-29 同类），按 12-29 决定改 `src/services/webhook.py`：400 且 code=30001 判可重试，重试 1 次间隔 5s，仍失败只告警不阻断（长图推送兜底）；`tests/test_webhook.py` 新增 `TestServerChanTransientRetry` 3 条；全量 pytest 通过（0 失败）。
 - **12-31 待验收**：`docs/TODO_2026-12-31.md`（6 项）并同步 `docs/OPEN_ITEMS.md` 时点总表（`d325e72e`）。
+
+## 2026-12-30 夜 晚报三块引用约束修复：block_refs 结构化落位 + 度量修正（追加）
+
+- 背景：12-30 首验未达标（`ai_trace/2026-12-30.json`：overseas 名称 0/10、数字 0/10；strength_trend 0/16、1/48；external_macro 1/10、1/16；macro_hits 仅费城半导体 named=1、value_hit 0/7）。根因：12-29 只改提示词；且 `_names` 对 overseas 只抓值不抓指数名、数字命中用子串（「1.2」命中「1.25万亿」）、`_macro_hits` 不认 pct。
+- 改动（`scripts/post_market.py`）：输出 JSON 增 `block_refs` 必填字段（模型选条与措辞）+「block_refs 的硬性要求」；新增 `_apply_block_refs`（正文已引→model_body；未引→model_field 模型句；缺→fallback 模板句，只陈述输入里已有名称与数字），strength_trend 接盘面总结末尾、overseas/external_macro 接趋势展望末尾；`_num_in_text` 数字独立匹配、`_coverage_names` overseas 取指数名、`_macro_hits` 认 pct；`_parse_read` 透传、`llm_read` 落位、`_save_ai_trace` 落 `block_refs` 并打日志 `ai trace: block_refs …`。
+- 12-30 回放（不改历史文件）：overseas/strength_trend 拼入模板句，external_macro 判 model_body；回放后三块 coverage 均 >0，费城半导体 value_hit=["1.94"]、美债 1.2 假命中消失。
+- 测试：新增 `tests/test_block_refs_1231.py` 8 条；`tests/test_post_market.py` 提示词断言同步；定向 26 条 + 全量 pytest 通过（0 失败）。
+- 生效：自 2026-12-31 晚报起；验收见 `docs/TODO_2026-12-31.md` 第 7 项。历史 trace 不回改，新口径与历史覆盖率不可直接比。详见 `docs/TODO_2026-12-29.md` 第二十一节。
