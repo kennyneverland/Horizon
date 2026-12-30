@@ -81,6 +81,10 @@ def _rows(root: Path) -> list[tuple[str, int, str]]:
         if not path.is_file():
             raise SystemExit(f"::error::版本表列出了不存在的文件：{rel}")
         data = path.read_bytes()
+        # 2026-12-30：Windows 本地工作区可能被 autocrlf 转成 CRLF，而仓库与 CI 是 LF；
+        # 版本表锁的是入库内容，统一按 LF 计算，避免本地 --write 出与 CI 不一致的行。
+        if b"\r\n" in data:
+            data = data.replace(b"\r\n", b"\n")
         # 与 git hash-object 同一算法：sha1("blob <len>\\0" + bytes)
         digest = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()[:8]
         out.append((rel, len(data), digest))

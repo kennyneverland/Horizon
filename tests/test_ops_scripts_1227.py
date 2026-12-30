@@ -17,16 +17,20 @@ import three_state_lines as tsl  # noqa: E402
 import verify_watchlist as vw  # noqa: E402
 
 
-def test_notify_ci_failure_posts_to_local_webhook(monkeypatch):
+def test_notify_ci_failure_posts_form_to_all_endpoints(monkeypatch):
+    import urllib.parse
+
     received = []
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_POST(self):
             size = int(self.headers.get("Content-Length") or 0)
-            received.append(json.loads(self.rfile.read(size).decode("utf-8")))
+            raw = self.rfile.read(size).decode("utf-8")
+            received.append((self.path, urllib.parse.parse_qs(raw)))
             self.send_response(200)
+            self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(b"ok")
+            self.wfile.write(b'{"code":0}')
 
         def log_message(self, *args):
             pass
@@ -34,8 +38,9 @@ def test_notify_ci_failure_posts_to_local_webhook(monkeypatch):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    base = f"http://127.0.0.1:{server.server_port}"
     try:
-        monkeypatch.setenv("HORIZON_WEBHOOK_URL", f"http://127.0.0.1:{server.server_port}/send")
+        monkeypatch.setenv("HORIZON_WEBHOOK_URL", f"{base}/send?a=1,{base}/send?a=2")
         monkeypatch.setenv("GITHUB_WORKFLOW", "CI")
         monkeypatch.setenv("GITHUB_RUN_ID", "12345")
         monkeypatch.setenv("GITHUB_REPOSITORY", "kennyneverland/Horizon")
@@ -46,10 +51,32 @@ def test_notify_ci_failure_posts_to_local_webhook(monkeypatch):
     finally:
         server.shutdown()
         server.server_close()
-    assert received, "本地 webhook 没有收到请求"
-    assert "Horizon CI 失败" in received[0]["title"]
-    assert "main" in received[0]["desp"]
-    assert "actions/runs/12345" in received[0]["desp"]
+    assert len(received) == 2, "两个端点都应收到通知"
+    form = received[0][1]
+    assert "Horizon CI 失败" in form["title"][0]
+    assert "main" in form["desp"][0]
+    assert "actions/runs/12345" in form["desp"][0]
+
+
+def test_notify_ci_failure_warns_but_exits_zero_on_http_error(monkeypatch, capsys):
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.send_response(404)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        monkeypatch.setenv("HORIZON_WEBHOOK_URL", f"http://127.0.0.1:{server.server_port}/send")
+        assert ncf.main() == 0
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert "::warning::CI 失败通知发送失败" in capsys.readouterr().out
 
 
 def test_notify_ci_failure_skips_without_webhook(monkeypatch, capsys):
