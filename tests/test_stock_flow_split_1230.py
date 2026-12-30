@@ -169,3 +169,27 @@ def test_post_market_ok_has_no_error(monkeypatch, tmp_path):
     assert "errors" not in payload
     rec = json.loads((hist / "2026-12-30.json").read_text(encoding="utf-8"))
     assert rec["stock_flow"]["status"] == "ok" and rec["stock_flow"]["ok_batches"] == 2
+
+
+def test_post_market_fetch_exception_records_missing(monkeypatch, tmp_path, capsys):
+    import scripts.post_market as pm
+
+    hist = tmp_path / "market_history"
+    hist.mkdir()
+    (hist / "2026-12-30.json").write_text(
+        json.dumps({"date": "2026-12-30"}, ensure_ascii=False), encoding="utf-8"
+    )
+    monkeypatch.setattr(pm, "HISTORY_DIR", hist)
+
+    def boom(root, status=None):
+        raise RuntimeError("auth failed")
+
+    monkeypatch.setattr(sm, "fetch_stock_flow_ths", boom)
+    payload = {}
+    pm._stock_flow_post_market("2026-12-30", payload, root=str(tmp_path))
+    assert payload["errors"] and "未落盘" in payload["errors"][0] and "auth failed" in payload["errors"][0]
+    rec = json.loads((hist / "2026-12-30.json").read_text(encoding="utf-8"))
+    assert rec["stock_flow"]["status"] == "missing"
+    assert "auth failed" in rec["stock_flow"]["failed"][0]
+    out = capsys.readouterr()
+    assert "::warning::stock_flow: 未落盘" in out.out

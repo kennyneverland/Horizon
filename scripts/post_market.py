@@ -4301,32 +4301,42 @@ def _stock_flow_post_market(date: str, payload: Dict[str, Any], root: str = "dat
     """
     from src.processing import ths_stock_metrics as _sm
     st: Dict[str, Any] = {}
-    rows = _sm.fetch_stock_flow_ths(root, status=st)
-    failed = st.get("failed") or []
-    info: Dict[str, Any] = {
-        "batches": st.get("batches", 2),
-        "ok_batches": st.get("ok_batches", 0),
-        "failed": failed,
-        "n": len(rows or {}),
-    }
-    if rows:
-        _sm.save_stock_flow_ths(root, date, rows)
-        if failed:
-            info["status"] = "partial"
-            msg = (
-                f"stock_flow: 部分落盘 {len(rows)} 只（{info['ok_batches']}/{info['batches']} 批成功；"
-                f"失败 {'; '.join(failed)}）"
-            )
+    info: Dict[str, Any] = {"batches": 2, "ok_batches": 0, "failed": [], "n": 0}
+    try:
+        rows = _sm.fetch_stock_flow_ths(root, status=st)
+        failed = st.get("failed") or []
+        info = {
+            "batches": st.get("batches", 2),
+            "ok_batches": st.get("ok_batches", 0),
+            "failed": failed,
+            "n": len(rows or {}),
+        }
+        if rows:
+            _sm.save_stock_flow_ths(root, date, rows)
+            if failed:
+                info["status"] = "partial"
+                msg = (
+                    f"stock_flow: 部分落盘 {len(rows)} 只（{info['ok_batches']}/{info['batches']} 批成功；"
+                    f"失败 {'; '.join(failed)}）"
+                )
+                print(f"::warning::{msg}")
+                payload.setdefault("errors", []).append(msg)
+                print(f"source failed: {msg}", file=sys.stderr)
+            else:
+                info["status"] = "ok"
+                print(f"stock_flow: 落盘 {len(rows)} 只 source=ths")
+        else:
+            info["status"] = "missing"
+            why = "; ".join(failed) if failed else "同花顺返回空"
+            msg = f"stock_flow: 未落盘（{why}）；次日早报关联个股的昨日/5日主力净额将为空"
             print(f"::warning::{msg}")
             payload.setdefault("errors", []).append(msg)
             print(f"source failed: {msg}", file=sys.stderr)
-        else:
-            info["status"] = "ok"
-            print(f"stock_flow: 落盘 {len(rows)} 只 source=ths")
-    else:
+    except Exception as exc:  # noqa: BLE001 - 取数/落盘异常也必须留痕，不能只打 stdout
+        why = f"{type(exc).__name__}: {exc}"[:200]
         info["status"] = "missing"
-        why = "; ".join(failed) if failed else "同花顺返回空"
-        msg = f"stock_flow: 未落盘（{why}）；次日早报关联个股的昨日/5日主力净额将为空"
+        info["failed"] = list(st.get("failed") or []) + [why]
+        msg = f"stock_flow: 未落盘（异常 {why}）；次日早报关联个股的昨日/5日主力净额将为空"
         print(f"::warning::{msg}")
         payload.setdefault("errors", []).append(msg)
         print(f"source failed: {msg}", file=sys.stderr)

@@ -480,8 +480,11 @@ def _bars_ths_sdk(code: str) -> Tuple[list, list, str]:
     """同花顺凭证 thsdk 前复权日线（C1 第四层）。"""
     try:
         import thsdk  # noqa: PLC0415
-        from . import ths_finance
-        rows = thsdk.klines(ths_finance._thscode(code), count=FETCH_BARS, adjust="forward", interval="day")
+        from . import ths_quotes
+        full = ths_quotes.ths_code(code)
+        if not full:
+            return [], [], "bad_code"
+        rows = thsdk.klines(full, count=FETCH_BARS, adjust="forward", interval="day")
     except Exception as exc:  # noqa: BLE001
         logger.warning("kline(%s) thsdk failed: %s", code, exc)
         return [], [], "net_error"

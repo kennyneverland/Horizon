@@ -2,35 +2,35 @@
 
 | 文件 | 字节 | blob sha |
 |---|---|---|
-| `scripts/post_market.py` | 509,741 | `51792cee` |
-| `scripts/post_market_page.py` | 112,701 | `524ffdcf` |
-| `scripts/lianban_extra.py` | 104,418 | `5c77ab87` |
-| `scripts/renqi.py` | 15,760 | `e923fd14` |
+| `scripts/post_market.py` | 513,222 | `b212e9be` |
+| `scripts/post_market_page.py` | 112,692 | `53e684a7` |
+| `scripts/lianban_extra.py` | 100,931 | `ba4415e8` |
+| `scripts/renqi.py` | 16,709 | `8f2c459b` |
 | `scripts/mainline_matrix.py` | 12,987 | `f3366795` |
 | `scripts/long_image.py` | 34,354 | `209779c0` |
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
-| `src/ai/summarizer.py` | 113,770 | `555553db` |
+| `src/ai/summarizer.py` | 114,400 | `c93a8af5` |
 | `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
-| `src/processing/next_day.py` | 74,694 | `d1813374` |
-| `src/processing/asia_open.py` | 20,795 | `03b600d2` |
-| `src/processing/opening.py` | 47,135 | `37e6af28` |
+| `src/processing/next_day.py` | 74,293 | `dc4c167f` |
+| `src/processing/asia_open.py` | 25,074 | `ff05d911` |
+| `src/processing/opening.py` | 51,296 | `189668c8` |
 | `src/processing/overnight.py` | 12,341 | `2c20ed5b` |
-| `src/processing/session.py` | 3,810 | `e79970aa` |
+| `src/processing/session.py` | 3,148 | `1b29491d` |
 | `src/processing/premarket.py` | 12,541 | `4e65d207` |
 | `src/processing/conduction.py` | 9,118 | `145a56c6` |
 | `src/processing/theme_weight.py` | 10,783 | `c6bbe238` |
-| `src/processing/eastmoney.py` | 18,825 | `ac842a52` |
+| `src/processing/eastmoney.py` | 20,349 | `f9c7911c` |
 | `src/processing/turnover.py` | 7,766 | `256108db` |
 | `src/processing/ths_quotes.py` | 7,339 | `bec0fc2d` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
 | `src/processing/digest_rules.py` | 35,286 | `feec56f5` |
 | `src/processing/focus_ledger.py` | 31,919 | `89f3dfbc` |
 | `src/processing/focus_history.py` | 24,196 | `0b3447df` |
-| `src/processing/price_stage.py` | 17,001 | `2bb30d14` |
-| `.github/workflows/daily-summary.yml` | 20,956 | `eeec5218` |
-| `.github/workflows/post-market.yml` | 29,097 | `c3ca3eef` |
+| `src/processing/price_stage.py` | 20,443 | `814f98d7` |
+| `.github/workflows/daily-summary.yml` | 21,106 | `903b5541` |
+| `.github/workflows/post-market.yml` | 29,662 | `cd346ad1` |
 | `.github/workflows/theme-pool-60d.yml` | 4,027 | `a6aec0a7` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
@@ -38,4 +38,4 @@
 | `scripts/data_size.py` | 11,618 | `caed18f7` |
 | `scripts/morning_eval.py` | 15,277 | `1c6c8a54` |
 | `.github/workflows/data-size.yml` | 4,030 | `50980e82` |
-| `src/processing/morning_history.py` | 4,381 | `8d0330ee` |
+| `src/processing/morning_history.py` | 5,712 | `f73dcdbd` |
