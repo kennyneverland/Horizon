@@ -1,11 +1,10 @@
 {
- "updated": "2026-12-29T19:52:31",
- "snapshot_built": "12-28",
+ "updated": "2026-12-30T19:26:17",
+ "snapshot_built": "12-29",
  "unmapped": [
   "事件驱动",
   "未归类",
-  "物理AI",
-  "风电"
+  "物理AI"
  ],
  "rows": [
   {
@@ -27,32 +26,6 @@
    "hot_days": 2,
    "fingerprint": "pool:物理AI",
    "strong": [],
-   "weak": []
-  },
-  {
-   "line": "风电",
-   "hot_days": 1,
-   "fingerprint": "none",
-   "strong": [
-    {
-     "theme": "风电设备",
-     "conf": 0.9,
-     "rule": "contains",
-     "tier": 2
-    },
-    {
-     "theme": "风电零部件",
-     "conf": 0.9,
-     "rule": "contains",
-     "tier": 2
-    },
-    {
-     "theme": "风能",
-     "conf": 0.964,
-     "rule": "members",
-     "tier": 1
-    }
-   ],
    "weak": []
   }
  ]
