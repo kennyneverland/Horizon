@@ -1,5 +1,6 @@
 """Webhook notification service for Horizon."""
 
+import asyncio
 import json
 import logging
 from functools import lru_cache
@@ -66,6 +67,12 @@ _REFERENCE_DETAILS_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
+
+# Server酱瞬时故障：HTTP 400 且返回体 code=30001（database error）。
+# 2026-12-29 用户决定：再次出现同类 30001 判为可重试，重试 1 次间隔 5s；
+# 仍失败只告警不阻断，长图推送兜底（早晚报共用推送通道）。
+_SERVERCHAN_TRANSIENT_CODE = "30001"
+_SERVERCHAN_TRANSIENT_RETRY_DELAY = 5.0
 
 _WEEKDAYS_CN = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
@@ -258,6 +265,17 @@ def _extract_headers(headers_str: Optional[str]) -> dict:
         headers[k] = v
 
     return headers
+
+
+def _is_serverchan_transient(result: WebhookDeliveryResult) -> bool:
+    """HTTP 400 且返回体 code=30001（Server酱 database error）：可重试一次。"""
+    if result.status != WebhookDeliveryStatus.HTTP_FAILURE or result.status_code != 400:
+        return False
+    try:
+        data = json.loads(result.detail or "")
+    except (TypeError, ValueError):
+        return False
+    return isinstance(data, dict) and str(data.get("code")) == _SERVERCHAN_TRANSIENT_CODE
 
 
 def redact_url(url: str) -> str:
@@ -734,63 +752,83 @@ class WebhookNotifier:
                 len(body_content or ""),
             )
 
-        try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                if body_content is None:
-                    response = await safe_request(
-                        client, "GET", request_url, headers=headers
-                    )
-                else:
-                    response = await safe_request(
-                        client,
-                        "POST",
-                        request_url,
-                        content=body_content.encode("utf-8"),
-                        headers=headers,
-                    )
+        for attempt in (1, 2):
+            try:
+                async with httpx.AsyncClient(timeout=30.0) as client:
+                    if body_content is None:
+                        response = await safe_request(
+                            client, "GET", request_url, headers=headers
+                        )
+                    else:
+                        response = await safe_request(
+                            client,
+                            "POST",
+                            request_url,
+                            content=body_content.encode("utf-8"),
+                            headers=headers,
+                        )
+            except (httpx.InvalidURL, UnsafeURLError) as e:
+                self.console.print(
+                    f"[red]Webhook URL is invalid: {e}[/red]"
+                )
+                logger.error("Webhook URL invalid: %s, env var: %s", e, self.config.url_env)
+                return WebhookDeliveryResult(
+                    WebhookDeliveryStatus.NETWORK_FAILURE,
+                    detail=str(e),
+                    error_type="invalid_url",
+                )
+            except httpx.ConnectError as e:
+                self.console.print(
+                    f"[red]Webhook connection failed: {e}[/red]"
+                )
+                logger.error("Webhook connection failed: URL=%s, error=%s", safe_url, e)
+                return WebhookDeliveryResult(
+                    WebhookDeliveryStatus.NETWORK_FAILURE,
+                    detail=str(e),
+                    error_type="connect",
+                )
+            except httpx.TimeoutException as e:
+                self.console.print(
+                    f"[red]Webhook request timed out: {e}[/red]"
+                )
+                logger.error("Webhook timeout: URL=%s, error=%s", safe_url, e)
+                return WebhookDeliveryResult(
+                    WebhookDeliveryStatus.NETWORK_FAILURE,
+                    detail=str(e),
+                    error_type="timeout",
+                )
+            except Exception as e:
+                self.console.print(
+                    f"[red]Webhook call failed unexpectedly: {type(e).__name__}: {e}[/red]"
+                )
+                logger.error("Webhook unexpected error: URL=%s, type=%s, error=%s", safe_url, type(e).__name__, e)
+                return WebhookDeliveryResult(
+                    WebhookDeliveryStatus.INTERNAL_FAILURE,
+                    detail=str(e),
+                    error_type=type(e).__name__,
+                )
 
-            return self._handle_response_status(response, safe_url)
-
-        except (httpx.InvalidURL, UnsafeURLError) as e:
-            self.console.print(
-                f"[red]Webhook URL is invalid: {e}[/red]"
-            )
-            logger.error("Webhook URL invalid: %s, env var: %s", e, self.config.url_env)
-            return WebhookDeliveryResult(
-                WebhookDeliveryStatus.NETWORK_FAILURE,
-                detail=str(e),
-                error_type="invalid_url",
-            )
-        except httpx.ConnectError as e:
-            self.console.print(
-                f"[red]Webhook connection failed: {e}[/red]"
-            )
-            logger.error("Webhook connection failed: URL=%s, error=%s", safe_url, e)
-            return WebhookDeliveryResult(
-                WebhookDeliveryStatus.NETWORK_FAILURE,
-                detail=str(e),
-                error_type="connect",
-            )
-        except httpx.TimeoutException as e:
-            self.console.print(
-                f"[red]Webhook request timed out: {e}[/red]"
-            )
-            logger.error("Webhook timeout: URL=%s, error=%s", safe_url, e)
-            return WebhookDeliveryResult(
-                WebhookDeliveryStatus.NETWORK_FAILURE,
-                detail=str(e),
-                error_type="timeout",
-            )
-        except Exception as e:
-            self.console.print(
-                f"[red]Webhook call failed unexpectedly: {type(e).__name__}: {e}[/red]"
-            )
-            logger.error("Webhook unexpected error: URL=%s, type=%s, error=%s", safe_url, type(e).__name__, e)
-            return WebhookDeliveryResult(
-                WebhookDeliveryStatus.INTERNAL_FAILURE,
-                detail=str(e),
-                error_type=type(e).__name__,
-            )
+            result = self._handle_response_status(response, safe_url)
+            if _is_serverchan_transient(result):
+                if attempt == 1:
+                    logger.warning(
+                        "Webhook 400/30001 瞬时故障，%.0fs 后重试一次: URL=%s",
+                        _SERVERCHAN_TRANSIENT_RETRY_DELAY, safe_url,
+                    )
+                    self.console.print(
+                        "[yellow]Webhook 400/30001 瞬时故障，5 秒后重试一次[/yellow]"
+                    )
+                    await asyncio.sleep(_SERVERCHAN_TRANSIENT_RETRY_DELAY)
+                    continue
+                logger.warning(
+                    "Webhook 400/30001 重试仍失败，只告警不阻断（长图推送兜底）: URL=%s",
+                    safe_url,
+                )
+                self.console.print(
+                    "[yellow]Webhook 400/30001 重试仍失败，只告警不阻断（长图推送兜底）[/yellow]"
+                )
+            return result
+        return result
 
     def _check_body_error_code(self, body: str) -> Optional[str]:
         """Check if a 2xx response body contains a platform-specific error code.

@@ -1857,3 +1857,72 @@ class TestSkipConsoleOutput:
         assert mock_console.print.call_count >= 1
         printed = " ".join(str(c) for c in mock_console.print.call_args_list)
         assert "not set" in printed.lower() or "empty" in printed.lower()
+
+
+# ── Server酱 400/30001 瞬时故障重试（2026-12-30） ──
+
+
+class TestServerChanTransientRetry:
+    """2026-12-29 用户决定：HTTP 400 且返回体 code=30001 判为可重试，
+    重试 1 次间隔 5s；仍失败只告警不阻断，长图推送兜底（早晚报共用推送通道）。"""
+
+    def _notifier(self):
+        os.environ[_TEST_URL_ENV] = _TEST_URL
+        config = WebhookConfig(enabled=True, url_env=_TEST_URL_ENV)
+        notifier = WebhookNotifier(config)
+        notifier.console = MagicMock()
+        return notifier
+
+    @staticmethod
+    def _resp(status, text):
+        r = MagicMock()
+        r.status_code = status
+        r.text = text
+        return r
+
+    def _patch_client(self):
+        mock_client = AsyncMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=False)
+        return patch("httpx.AsyncClient", return_value=mock_client)
+
+    def test_400_30001_retries_once_then_succeeds(self):
+        notifier = self._notifier()
+        first = self._resp(400, '{"code":"30001","message":"database error"}')
+        second = self._resp(200, "ok")
+        sleep_mock = AsyncMock()
+        req = AsyncMock(side_effect=[first, second])
+        with self._patch_client(), patch("src.services.webhook.safe_request", new=req), \
+                patch("src.services.webhook.asyncio.sleep", new=sleep_mock):
+            result = _run_async(notifier.notify({"date": "2026-12-30"}))
+        os.environ.pop(_TEST_URL_ENV, None)
+        assert req.call_count == 2
+        sleep_mock.assert_awaited_once_with(5.0)
+        assert result.status == WebhookDeliveryStatus.SUCCESS
+
+    def test_400_30001_twice_warns_without_raising(self):
+        notifier = self._notifier()
+        body = '{"code":"30001","message":"database error"}'
+        sleep_mock = AsyncMock()
+        req = AsyncMock(side_effect=[self._resp(400, body), self._resp(400, body)])
+        with self._patch_client(), patch("src.services.webhook.safe_request", new=req), \
+                patch("src.services.webhook.asyncio.sleep", new=sleep_mock):
+            result = _run_async(notifier.notify({"date": "2026-12-30"}))
+        os.environ.pop(_TEST_URL_ENV, None)
+        assert req.call_count == 2
+        sleep_mock.assert_awaited_once_with(5.0)
+        assert result.status == WebhookDeliveryStatus.HTTP_FAILURE
+        printed = " ".join(str(c) for c in notifier.console.print.call_args_list)
+        assert "重试仍失败" in printed
+
+    def test_400_other_body_does_not_retry(self):
+        notifier = self._notifier()
+        sleep_mock = AsyncMock()
+        req = AsyncMock(side_effect=[self._resp(400, "Bad request")])
+        with self._patch_client(), patch("src.services.webhook.safe_request", new=req), \
+                patch("src.services.webhook.asyncio.sleep", new=sleep_mock):
+            result = _run_async(notifier.notify({"date": "2026-12-30"}))
+        os.environ.pop(_TEST_URL_ENV, None)
+        assert req.call_count == 1
+        sleep_mock.assert_not_awaited()
+        assert result.status == WebhookDeliveryStatus.HTTP_FAILURE
