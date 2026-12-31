@@ -7499,3 +7499,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - **早报改读前日落盘（不再实时抓同花顺）**：`opening.py` 开盘块概念快照的 `main_force_net` 改为前日主力净额、新增 `main_force_net_5d` 为前5日主力净额，均读前交易日 `data/board_flow/<前日>.json` 自算；`concepts.main_force_source` 与 `main_force_date` 留痕；文件缺失时留空标源、写 `errors`，不补 0、不采用资金净额。早盘强度（`next_day.py`）展示「前日主力净额 … · 前5日主力净额 …」，评分主力净额因子按前日值计分；新闻关联板块行（`summarizer._sector_line`）优先读同一落盘并标注「前日主力净额 / 前5日主力净额（同花顺）」，该文件存在时不再回退旧口径。
 - **测试**：新增 `tests/test_board_flow_1231.py` 7 条（with_code 取数、5 日严格窗口累加、落盘名称匹配、落盘状态与 errors 留痕、开盘全量概念带 5 日、早盘强度渲染前日/前5日）；同步 `tests/test_sector_line_1223.py` 标签断言并新增前日落盘优先 1 条；全量 pytest 通过（0 失败），`version_table.py --write`、`workflow_contract.py --check`、`check_local_paths.py --strict` 均通过。
 - **生效时点**：自 2026-12-31 晚报落盘起；2027-01-01 休市、01-02/03 周末，01-04 早报首次读取该落盘（前交易日 12-31）；12-31 及以前已发页面不回改。本机无 `HITHINK_FINANCE_API_KEY` 进程环境变量，5 日窗口需 CI 注入该 Secret 后累加（同 `stock_flow` 口径）。
+
+
+## 2026-12-31 深夜核对：今晚晚报未落盘板块主力净额（跑的是旧代码）+ 本机补抓落盘（追加）
+
+- **核对结论**：2026-12-31 晚报由 guard 约 18:37（UTC 10:37）跑完并部署（gh-pages 提交 8ca24f66 版本），早于本次板块落盘代码提交 `1be39c03`（23:11 推送），故 `data/board_flow/2026-12-31.json` 未生成。`origin/main` 的 `data/market_history/2026-12-31.json`：`strength_all` 387 行 `main_force_net` 0/387 有值、`industry_all` 0 行、`board_flow` 为连板网口径（concept 120 / industry 31）、无 `board_flow_ths` 字段；`stock_flow` 5576 只 `status=ok`。上轮回复「今晚晚报生成 12-31 板块落盘」有误，以本条为准；已发页面与 market_history 不回改。
+- **本机补抓落盘**：注入用户环境变量 `HITHINK_FINANCE_API_KEY` 后，`_flow_trading_window("2026-12-31")` 返回 2026-12-25/28/29/30/31；凭证 thsdk 抓当日收盘口径概念 390 / 行业 90 行（含主力净额、涨跌幅、板块代码），落盘 `data/board_flow/2026-12-31.json`（source=ths）。`d5_net` 390+90 行全为 null：12-25/28/29/30 无历史落盘文件，按严格交易日窗口缺日留空、不事后补算；5 日窗口需自 12-31 起连续 5 个交易日（至 2027-01-07 晚报）落盘齐全才累加。未改写 `data/ths_main_force_state.json`（取数用临时目录状态）。
+- **生效**：2027-01-04 早报可读 12-31 落盘的前日主力净额，前5日主力净额标「—」；2027-01-04 晚报起由新代码自动落盘（01-01 休市、01-02/03 周末不出晚报）。
+- **本机 key 误判第三次**：见 `docs/LONG_TERM_MEMORY.md` 2026-12-31 追加。
