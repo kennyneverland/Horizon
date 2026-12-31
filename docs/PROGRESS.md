@@ -7540,3 +7540,28 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - **生效时点与不可复验说明**：本机 `DASHSCOPE_API_KEY` 不在环境（探针 `absent`），无法真调模型复验；12-31 已落盘 `data/resonance_shadow/2026-12-31.json`（43 条 `model_called=false`）不回改；自 2027-01-04 晚报起按新分批逻辑运行，01-04 核对 `model_called=true` 且 `model_error=""`（或仅记失败批次）。
 - **其余 4 项核对（无可修）**：① A5 主力净额熔断——本机注入用户环境变量后实测 thsdk 2.0.5 认证 0.14s、`concept_block_quotes(limit=500, timeout=12)` 390 行 2.38s、`industry_block_quotes` 90 行 0.3s、`fetch_board_main_force(date="2026-12-31")` 概念 390/行业 90、合计 2.69s、状态 ok、`fail_dates=[]`（用临时目录状态，未改仓库状态文件）；说明 12-30/31 CI 超时非代码缺陷、接口已恢复，12-31 实际状态 `fail_dates=["2026-12-30","2026-12-31"]` 不回改；01-04 若再失败为第 3 日熔断，按预期核对「熔断中」日志与状态入库。② C3 `_resolve_ths_flows` 主源在、兜底未触发，上一轮已有 5 条离线用例（`tests/test_post_market.py`），本轮无改动。③ `d5_net` 5576/5576 留空符合严格 5 日交易日窗口预期，恢复日 2027-01-07。④ 30001 重试真实触发且只告警不阻断、长图兜底 3/3 成功；CI 失败通知代码已就位但无真实失败样本，本次推送 main 会触发 CI，为下一个样本。
 - **门禁**：定向 7 条通过；`version_table.py --write`、`workflow_contract.py --check`、`check_local_paths.py --strict` 通过。
+
+
+## 2027-01-01 近几轮修改成果汇总（12-30～01-01，按提交逐条，只追加不改写）
+
+本节把 12-30 至 01-01 已落地并推送的改动集中列出，供交接与验收对账；过程细节见本文件前述各节与 `docs/TODO_2026-12-31.md`。
+
+| 时间 | 提交 | 修改成果 | 生效 / 验收 |
+| --- | --- | --- | --- |
+| 12-30 22:43 | `3b174181` | CI 依赖：`thsdk` 版本钉 2.0.5 并加 2.x 回退（12-30 因 2.0.4 从 PyPI 消失导致安装失败，stock_flow / 主力净额 / 成交额整块退化）；`tests/test_workflow_contract.py` 补 1 条 | 12-31 晚报日志 `Successfully installed thsdk-2.0.5 tzdata-2026.6`，`turnover.source=ths`，通过 |
+| 12-30 23:09 | `5f0fb711` | 推送 webhook：Server酱 400/30001 瞬时故障 5 秒后重试 1 次，仍失败只告警不阻断（长图推送照常）；`tests/test_webhook.py` 补 3 条 | 12-31 早报真实触发重试（3 个端点同样处理），长图 3/3 成功，通过 |
+| 12-30 23:24 | `f9591676` | 晚报三块引用改 `block_refs` 结构化落位 + 模板兜底，修正数字 / pct / overseas 名称度量；新增 `tests/test_block_refs_1231.py` | 12-31 晚报四张表 2+2 处排序标注与趋势展望末尾两句已渲染（gh-pages 页面核对），通过 |
+| 12-30 23:37 | `46492260` | 资金承载覆盖率分子改为去重（题材, 代码）对 ∩ 分母，分母按渲染口径复算并补记渲染对（12-30 原 103.51% 虚高，修为 59/59）；补 5 条（`test_gate_metrics_rendered_1229.py` 4 条、`test_gate_shadow_record.py` 1 条） | 12-31 覆盖率 37/40=92.5%（第 1 项未达标，修复 `2aa44a46` 自 01-04 生效） |
+| 12-30 23:54 | `fde70656` | 晚报资金流向近期趋势四张表分别标注排序口径（按 5 日主力净流入 / 净流出；无 5 日基数回落当日口径）；`tests/test_board_flow_1216.py` 补 1 条 | 12-31 晚报页面已渲染标注，通过 |
+| 12-31 19:23 | `2aa44a46` | 三项：① 资金承载标题 markdown 反转义修复；② 60 日线缓存 10 只（301221–301231）换回同花顺；③ C3 兜底抽 `_resolve_ths_flows` 并补离线用例 | 60 日线 `sources` 5388/5388 全 `ths_financial`（tencent_fallback 0）通过；反转义修复自 01-04 生效；C3 已有 5 条离线用例 |
+| 12-31 19:33 | `ae4b0b40` | 新闻筛选评分埋点日志补 `G= / H= / T=` 字母，`tradability` 缺失分母改为「应判板块 X/Y，全样本 N」；`tests/test_tradability_gate.py` 补 1 条 | 自 01-04 早报日志起生效（12-31 为 39/112，原 30/631 口径作废） |
+| 12-31 23:11 | `1be39c03` | 晚报落盘板块主力净额 `data/board_flow/<date>.json`（`source=ths`，concept 390 / industry 90，字段 `y_net / pct / ths_code / d5_net`）；早报改读前交易日落盘自算前日 / 前 5 日主力净额（`main_force_source`、`main_force_date` 留痕，缺失留空不补 0、不用资金净额）；`post-market.yml` 提交清单加 `data/board_flow`；新增 `tests/test_board_flow_1231.py` 7 条、`test_sector_line_1223.py` 补 1 条 | 01-04 早报首次读取 12-31 落盘，01-04 晚报起自动落盘；`d5_net` 恢复日 2027-01-07 |
+| 12-31 23:24 | `f4139b1e` | 本机补抓落盘 `data/board_flow/2026-12-31.json`（概念 390 / 行业 90，`d5_net` 全 null 按严格 5 日交易日窗口缺日留空） | 01-04 早报可读 12-31 前日主力净额，前 5 日标「—」 |
+| 12-31 23:35 | `b1a28033` | 新增 `scripts/local_env.py`（注入 Windows 用户级环境变量后执行仓库 python 命令；`--probe` 输出 key 是否 present/len、5 日窗口、`thsdk.auth()` 结果）与 `tests/test_local_env_1231.py` 2 条 | 探针实测 `present len=41`、`d5_window` 12-25/28/29/30/31、`thsdk_auth: True`、`PROBE_OK`；防「本机无 key」误判复发 |
+| 12-31 23:42 | `5278f85d` | C2 亚太 thsdk 超时预算拆分：认证 5s + 取数 10s、外层总限时 15s；超时单独打印 `TimeoutError (outer limit 15.0s = auth 5.0s + fetch 10.0s)`，其他异常打印 `类型: 消息`（空消息打 `(empty message)`）；`tests/test_asia_open_thsdk_1230.py` 补 3 条 | 休市日不判通过或失败，01-04 是第一个有效验证日（看是否 `2 rows via thsdk`） |
+| 12-31 23:54 | `ea576ade` | 题材名 markdown 反转义统一到 `src/processing/theme_key.py`（`unescape_markdown_label` / `normalize_theme_label`），`compute_gate_metrics` 删本地实现改复用，15 处按题材名匹配入口全部接入；新增 `tests/test_theme_key_escape_1231.py` 6 条 | 定向 42 条、相关模块 280 条通过；39/40 对差 1 根因为行业缓存盘后刷新（数据时点口径差），12-31 指标文件不回改，01-04 起以指标文件自身分母为准 |
+| 01-01 00:02 | `a4a38134` | 共振边缘带模型判定改分批（每批 12 条、`max_tokens` 2000），截断 / JSON 解析失败对半拆批重试到单条，网络异常不拆批继续下一批；部分失败 `called=true` + `model_error` 留痕，仅返回条目 `model_called=true`；新增 `tests/test_resonance_shadow_1231.py` 5 条 | 与原有 2 条合计 7 条通过；12-31 落盘文件不回改；01-04 晚报起生效，核对 `model_called=true`、`model_error=""` |
+
+**同期文档与长期记忆**：`docs/LONG_TERM_MEMORY.md`、`docs/LESSONS.md`（第七十四～七十七条）、`docs/THEME_OPS_MODEL.md` 与 `docs/THEME_OPS_COLLAB.md` 已按只追加方式同步上述各轮；12-31 早晚报 17 项验收判定与口径更正记在 `docs/TODO_2026-12-31.md` 末节，01-02 回验与配额驱动判定清单在 `docs/TODO_2027-01-02.md`。
+
+**待验清单（01-04 起逐项核对）**：① C2 亚太 `Asia open 2027-01-04` 是否 `2 rows via thsdk`；② 早报是否读到 12-31 落盘的前日主力净额；③ 共振边缘带 `model_called=true` 且 `model_error` 为空；④ 新闻筛选日志出现 `G= / H= / T=` 与应判板块分母；⑤ 资金承载覆盖率按修复后口径重算；⑥ A5 主力净额熔断（01-04 若再失败即第 3 日熔断，核对「熔断中」日志与状态入库）；⑦ 板块 `d5_net` 恢复日 2027-01-07；⑧ CI 失败通知真实失败样本（本次推送已触发 CI）。
