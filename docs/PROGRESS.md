@@ -7565,3 +7565,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 **同期文档与长期记忆**：`docs/LONG_TERM_MEMORY.md`、`docs/LESSONS.md`（第七十四～七十七条）、`docs/THEME_OPS_MODEL.md` 与 `docs/THEME_OPS_COLLAB.md` 已按只追加方式同步上述各轮；12-31 早晚报 17 项验收判定与口径更正记在 `docs/TODO_2026-12-31.md` 末节，01-02 回验与配额驱动判定清单在 `docs/TODO_2027-01-02.md`。
 
 **待验清单（01-04 起逐项核对）**：① C2 亚太 `Asia open 2027-01-04` 是否 `2 rows via thsdk`；② 早报是否读到 12-31 落盘的前日主力净额；③ 共振边缘带 `model_called=true` 且 `model_error` 为空；④ 新闻筛选日志出现 `G= / H= / T=` 与应判板块分母；⑤ 资金承载覆盖率按修复后口径重算；⑥ A5 主力净额熔断（01-04 若再失败即第 3 日熔断，核对「熔断中」日志与状态入库）；⑦ 板块 `d5_net` 恢复日 2027-01-07；⑧ CI 失败通知真实失败样本（本次推送已触发 CI）。
+
+
+## 2027-01-01 个股主力净额上早报（读前日落盘）+ 板块主力净额 CI 超时复测与预算对齐（追加）
+
+- **个股主力净额上早报（用户要求，与板块行同口径）**：早报新闻关联个股的指标行新增「前日主力净额 / 前5日主力净额」，读前一交易日 `data/stock_flow/<前日>.json`（`source=ths` 才采用，非 ths 不冒充同花顺口径），前日取 `y_net`、前5日取 `d5_net`（严格 5 日交易日窗口不齐时留空）；取不到标「—」、不补 0、不用资金净额。与板块行的差别：个股主力净额单独走 `flow_bits` 只用于渲染，仍不进「关联个股一句话总结」的模型输入（沿用 12-29 决定）。新增 `src/processing/ths_stock_metrics.py::load_stock_flow_doc` / `stock_flow_metrics`，`src/ai/summarizer.py` 的 `_stock_metric_rows` / `_stock_lines` 接入。自 2027-01-04 早报起生效（前一交易日 12-31 落盘已在本机补抓：`y_net` 5576 只有值、`d5_net` 全空按窗口标「—」，恢复日 01-07）。
+- **板块主力净额 CI 超时（12-30、12-31）复测与修复**：本机按 CI 同路径实测（显式账号、空目录无会话文件）：认证 0.33s、概念 390 行 0.37s、行业 90 行 0.32s、`all_a_share_quotes` 3000 行 7.70s；无账号走内置临时账号认证被拒（`session_rejected` 0.2s），说明 CI 走的是账号认证且认证、个股快照都正常，只有板块接口在 12s 单次预算内没返回。同进程里用 60s 预算的 `stock_flow` 两批都成功，判定为 CI 到同花顺的耗时远高于本机，不是接口不可用。修复：单次预算 12s→60s（对齐 stock_flow）、总等待 15s→130s（thsdk 同进程共用一把锁，概念与行业实际串行，2×60s+10s 余量）；每次调用的认证/概念/行业耗时与行数写入 `data/ths_main_force_state.json` 的 `last_detail`，晚报日志新增 `main_force: 概念 X 行 / 行业 Y 行；认证 …s，概念 …s，行业 …s`，01-04 晚报起用日志与 `last_detail` 直接核对（仍连续 3 个交易日失败即熔断的口径不变）。
+- **测试**：新增 `tests/test_stock_flow_morning_0101.py` 4 条、`tests/test_ths_board_budget_0101.py` 4 条，并更新 `tests/test_stock_lines_1223.py` 断言；定向 49 条与全量 pytest 均通过；`version_table.py --write`、`workflow_contract.py --check`、`check_local_paths.py --strict` 通过。

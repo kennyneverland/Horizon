@@ -2331,10 +2331,12 @@ def _fold_concept(name: object) -> str:
 
 
 def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "data", today: str = "") -> list:
-    """关联个股盘面指标（全部同花顺口径，取不到标「—」）。返回 [{name, code, note, bits}]。
+    """关联个股盘面指标（全部同花顺口径，取不到标「—」）。返回 [{name, code, note, bits, flow_bits}]。
 
-    2026-12-29 用户要求：新闻关联个股不放主力净额数值（昨日/5 日），bits 只留涨跌幅与 60 日位置；
-    个股主力净额仍由盘后 stock_flow 落盘备查，不在此展示、也不进关联个股一句话总结的模型输入。
+    2026-12-29：bits 只留涨跌幅与 60 日位置，个股主力净额不进关联个股一句话总结的模型输入。
+    2027-01-01 用户要求：个股主力净额也上早报，与板块行同口径发布前日/前5日主力净额——
+    读前一交易日 data/stock_flow/<前日>.json（source=ths），取不到标「—」不补 0；
+    单独放 flow_bits，只用于渲染，仍不进一句话总结的模型输入。
     """
     from datetime import datetime as _dt
     from ..processing import ths_stock_metrics as _sm
@@ -2347,9 +2349,14 @@ def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "dat
     codes = [c for _, c, _ in parsed]
     kline = _sm.fetch_many(codes, today)
     quotes = _sm.ensure_opening_quotes(root, today, codes)
+    yday = str((board or {}).get("date") or "").replace("-", "")
+    flow_doc = _sm.load_stock_flow_doc(root, yday) if len(yday) == 8 else None
 
     def _p(v):
         return "—" if v is None else f"{v:+.2f}%"
+
+    def _n(v):
+        return "—" if v is None else f"{v:+.2f} 亿"
 
     rows = []
     for name, code, note in parsed:
@@ -2373,7 +2380,17 @@ def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "dat
         else:
             sixty += " · 距 60 日高点 —"
         bits.append(sixty)
-        rows.append({"name": name, "code": code, "note": note, "bits": bits})
+        fm = _sm.stock_flow_metrics(flow_doc, code)
+        flow_bits = []
+        for label, key in (("前日主力净额", "main_force_net"), ("前5日主力净额", "main_force_net_5d")):
+            val = fm.get(key)
+            txt = _n(val)
+            if val is not None:
+                txt += "（同花顺）"
+            flow_bits.append(f"{label} {txt}")
+        rows.append({
+            "name": name, "code": code, "note": note, "bits": bits, "flow_bits": flow_bits,
+        })
     return rows
 
 def _carry_suffix(theme: dict, name: str, code: str = "") -> str:
@@ -2425,7 +2442,7 @@ def _stock_lines(theme: dict, members: list, board: dict, item: object = None, r
         out.append(f"  - {label}")
         if rendered is not None and code:
             rendered.append([str(theme.get("name") or "").strip(), code])
-        bits = list(r["bits"])
+        bits = list(r["bits"]) + list(r.get("flow_bits") or [])
         summary = str(summaries.get(code) or "").strip()
         if summary:
             bits.append(_escape_markdown(summary))

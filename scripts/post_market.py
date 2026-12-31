@@ -4875,6 +4875,15 @@ def _ths_main_force_maps() -> Tuple[Dict[str, float], Dict[str, float]]:
     try:
         from src.processing import ths_stock_metrics as _sm
         data = _sm.fetch_board_main_force(with_code=True) or {}
+        _detail = getattr(_sm, "LAST_BOARD_FORCE_DETAIL", None) or {}
+        _auth = _detail.get("auth") if isinstance(_detail.get("auth"), dict) else {}
+        _con = _detail.get("concept") if isinstance(_detail.get("concept"), dict) else {}
+        _ind = _detail.get("industry") if isinstance(_detail.get("industry"), dict) else {}
+        print(
+            f"main_force: 概念 {_detail.get('concept_rows', 0)} 行 / 行业 {_detail.get('industry_rows', 0)} 行；"
+            f"认证 {_auth.get('elapsed_s', '—')}s，概念 {_con.get('elapsed_s', '—')}s，"
+            f"行业 {_ind.get('elapsed_s', '—')}s（同花顺板块主力净额）"
+        )
     except Exception as exc:  # noqa: BLE001
         print(f"main_force: 同花顺板块主力净额取数失败: {exc}", file=sys.stderr)
         return {}, {}

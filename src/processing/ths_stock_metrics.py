@@ -5,8 +5,8 @@
   截至上一交易日收盘），取不到返回 None，页面标「—」，不补 0。
 - 今日 09:45 涨跌幅：读 `data/opening/<YYYYMMDD>.json` 的 `stock_quotes`
   （09:50 开盘窗口落盘，口径同概念快照）；未落盘标「—」。
-- 昨日及 5 日主力净额：读 `data/stock_flow/<YYYY-MM-DD>.json`（盘后落盘，
-  同花顺个股资金流）；未落盘标「—」。
+- 前日及前5日主力净额：读前一交易日 `data/stock_flow/<YYYY-MM-DD>.json`（盘后落盘，
+  同花顺个股资金流，source=ths 才采用）；未落盘或非 ths 标「—」，不补 0。
 """
 
 from __future__ import annotations
@@ -38,11 +38,15 @@ QUOTE_URL = "https://d.10jqka.com.cn/v6/realhead/hs_{code}/last.js"
 TIMEOUT = 8.0
 CST = timezone(timedelta(hours=8))
 logger = logging.getLogger(__name__)
-# 2026-12-29 A5（用户同意）：概念、行业并行取数，总等待上限 15s；SDK 自带 timeout 略低于
-# 外层，正常情况让 SDK 先返回，外层只兜底服务端挂起。连续 3 个交易日失败即熔断，
+# 2026-12-29 A5（用户同意）：概念、行业并行取数，连续 3 个交易日失败即熔断，
 # 熔断期内不再调用（当日直接留空只记日志），7 天后复测一次；任一侧有数据即清零。
-_THS_BOARD_TIMEOUT = 15.0
-_THS_BOARD_CALL_TIMEOUT = 12.0
+# 2027-01-01 复测：本机冷启动（无会话文件、显式账号）认证 0.33s、概念 390 行 0.37s、
+# 行业 90 行 0.32s；12-30、12-31 CI 内概念/行业在 12s 单次预算内没返回，而同进程里
+# 用 60s 预算的 stock_flow 两批都成功，说明是 CI 到同花顺的耗时远高于本机、不是接口
+# 不可用。单次预算对齐 stock_flow 的 60s，总等待给到 2 个串行调用 + 10s 余量（thsdk
+# 同进程共用一把锁，概念与行业实际串行）；每次调用的耗时与行数写进状态文件留痕。
+_THS_BOARD_TIMEOUT = 130.0
+_THS_BOARD_CALL_TIMEOUT = 60.0
 MAIN_FORCE_STATE_FILE = "ths_main_force_state.json"
 MAIN_FORCE_STATE_ROOT = "data"
 MAIN_FORCE_FAIL_THRESHOLD = 3
@@ -331,6 +335,43 @@ def load_stock_flow(root: str, yday: str) -> Dict[str, Any]:
     return rows
 
 
+def load_stock_flow_doc(root: str, date: str) -> Optional[Dict[str, Any]]:
+    """读 data/stock_flow/<date>.json（date 接受 YYYYMMDD 或 YYYY-MM-DD）；缺失/非 ths 返回 None。
+
+    2027-01-01 用户要求：早报关联个股的前日/前5日主力净额改读前一交易日 stock_flow 落盘，
+    与板块行同口径；source != ths 的文件不冒充同花顺主力净额。
+    """
+    d = str(date or "").strip()
+    if len(d) == 8 and d.isdigit():
+        d = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+    if len(d) != 10:
+        return None
+    try:
+        doc = json.loads((Path(root) / "stock_flow" / f"{d}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(doc, dict) or doc.get("source") != "ths":
+        return None
+    return doc
+
+
+def stock_flow_metrics(doc: Optional[Dict[str, Any]], code: str) -> Dict[str, Any]:
+    """从个股主力净额落盘里按 6 位代码取前日（main_force_net）与前5日（main_force_net_5d）；
+    取不到返回 None，不补 0。"""
+    out: Dict[str, Any] = {"main_force_net": None, "main_force_net_5d": None}
+    if not isinstance(doc, dict) or not code:
+        return out
+    rows = doc.get("stocks") if isinstance(doc.get("stocks"), dict) else {}
+    hit = rows.get(str(code))
+    if not isinstance(hit, dict):
+        return out
+    if isinstance(hit.get("y_net"), (int, float)):
+        out["main_force_net"] = float(hit["y_net"])
+    if isinstance(hit.get("d5_net"), (int, float)):
+        out["main_force_net_5d"] = float(hit["d5_net"])
+    return out
+
+
 # 已作废（2026-12-25）：东财口径不写入 stock_flow，仅保留历史实现备查
 def fetch_stock_flow_eastmoney(timeout: float = 12.0) -> Dict[str, Dict[str, Any]]:
     """东财全市场个股当日/5 日主力净额（亿元）。f62=当日，f164=5 日。"""
@@ -436,10 +477,16 @@ def _main_force_skip_reason(state: Dict[str, Any], today: str) -> Optional[str]:
 
 
 def _record_main_force_result(
-    path: Optional[Path], state: Dict[str, Any], today: str, ok: bool
+    path: Optional[Path], state: Dict[str, Any], today: str, ok: bool,
+    detail: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """写熔断状态：成功清零；失败记当日，连续 3 个交易日失败则熔断，7 天后复测。"""
+    """写熔断状态：成功清零；失败记当日，连续 3 个交易日失败则熔断，7 天后复测。
+
+    2027-01-01：detail 记本次认证与概念/行业每类的耗时、行数（复测 CI 超时原因留痕）。
+    """
     state = dict(state or {})
+    if detail:
+        state["last_detail"] = detail
     fail_dates = [d for d in (state.get("fail_dates") or []) if isinstance(d, str)]
     state["last_attempt_date"] = today
     state["last_result"] = "ok" if ok else "fail"
@@ -468,6 +515,9 @@ def _record_main_force_result(
     return state
 
 
+LAST_BOARD_FORCE_DETAIL: Dict[str, Any] = {}
+
+
 def _board_rows_for_kind(kind: str, fn) -> Optional[List[Any]]:
     """单类板块（概念/行业）取一次；超时/失败返回 None 并记 WARNING。"""
     for _limit in (500, 100):
@@ -489,18 +539,24 @@ def _board_rows_for_kind(kind: str, fn) -> Optional[List[Any]]:
     return None
 
 
-def _fetch_board_kinds(pairs) -> Dict[str, Optional[List[Any]]]:
-    """概念、行业并行取数；总等待上限 _THS_BOARD_TIMEOUT，超时的类直接放弃。"""
+def _fetch_board_kinds(
+    pairs, detail: Optional[Dict[str, Any]] = None
+) -> Dict[str, Optional[List[Any]]]:
+    """概念、行业并行取数；每类各等 _THS_BOARD_TIMEOUT，超时的类直接放弃。
+
+    2027-01-01：detail 传入 dict 时写入每类 {rows, elapsed_s, ok}，供状态文件留痕与 CI 日志核对。
+    """
     q: "queue.Queue" = queue.Queue()
     results: Dict[str, Optional[List[Any]]] = {kind: None for kind, _ in pairs}
+    started = time.monotonic()
     for kind, fn in pairs:
-        def _worker(k: str = kind, f=fn) -> None:
+        def _worker(k: str = kind, f=fn, t0: float = time.monotonic()) -> None:
             try:
                 rows = _board_rows_for_kind(k, f)
             except Exception as exc:  # noqa: BLE001 - worker 异常不能让协调方等到超时
                 logger.warning("main_force %s 接口失败（limit=%d）: %s", k, 500, exc)
                 rows = None
-            q.put((k, rows))
+            q.put((k, rows, time.monotonic() - t0))
 
         threading.Thread(target=_worker, daemon=True).start()
     pending = {kind for kind, _ in pairs}
@@ -510,12 +566,24 @@ def _fetch_board_kinds(pairs) -> Dict[str, Optional[List[Any]]]:
         if remaining <= 0:
             break
         try:
-            kind, rows = q.get(timeout=remaining)
+            kind, rows, elapsed = q.get(timeout=remaining)
         except queue.Empty:
             break
         pending.discard(kind)
         results[kind] = rows
+        if detail is not None:
+            detail[kind] = {
+                "rows": len(rows) if rows is not None else 0,
+                "elapsed_s": round(elapsed, 2),
+                "ok": rows is not None,
+            }
     for kind in sorted(pending):
+        if detail is not None:
+            detail[kind] = {
+                "rows": 0,
+                "elapsed_s": round(time.monotonic() - started, 2),
+                "ok": False,
+            }
         logger.warning(
             "main_force %s 接口超时（limit=%d, %ss）: 超过 %.1fs 未返回",
             kind, 500, _THS_BOARD_TIMEOUT, _THS_BOARD_TIMEOUT,
@@ -535,10 +603,13 @@ def fetch_board_main_force(
     熔断期内不再调用 sdk（直接返回空表、只记日志），7 天后复测；任一侧有数据即
     算当日成功并清零。
     """
+    global LAST_BOARD_FORCE_DETAIL
     out: Dict[str, Dict[str, Dict[str, float]]] = {"concept": {}, "industry": {}}
     today = _main_force_day(date)
     state_path = _main_force_state_path(root)
     state = _load_main_force_state(state_path)
+    detail: Dict[str, Any] = {}
+    LAST_BOARD_FORCE_DETAIL = detail
     skip = _main_force_skip_reason(state, today)
     if skip:
         logger.warning(
@@ -550,22 +621,30 @@ def fetch_board_main_force(
         import thsdk
     except Exception as exc:  # noqa: BLE001
         logger.warning("main_force 导入 thsdk 失败: %s", exc)
-        _record_main_force_result(state_path, state, today, False)
+        _record_main_force_result(state_path, state, today, False, {"import_error": str(exc)[:120]})
         return out
+    t_auth = time.monotonic()
     try:
         _call_with_timeout(thsdk.auth, _THS_BOARD_TIMEOUT)
+        detail["auth"] = {"ok": True, "elapsed_s": round(time.monotonic() - t_auth, 2)}
     except TimeoutError as exc:
         logger.warning("main_force thsdk 认证超时: %s", exc)
-        _record_main_force_result(state_path, state, today, False)
+        _record_main_force_result(
+            state_path, state, today, False,
+            {"auth": {"ok": False, "elapsed_s": round(time.monotonic() - t_auth, 2), "error": str(exc)[:120]}},
+        )
         return out
     except Exception as exc:  # noqa: BLE001
         logger.warning("main_force thsdk 认证失败: %s", exc)
-        _record_main_force_result(state_path, state, today, False)
+        _record_main_force_result(
+            state_path, state, today, False,
+            {"auth": {"ok": False, "elapsed_s": round(time.monotonic() - t_auth, 2), "error": str(exc)[:120]}},
+        )
         return out
     results = _fetch_board_kinds((
         ("concept", thsdk.concept_block_quotes),
         ("industry", thsdk.industry_block_quotes),
-    ))
+    ), detail)
     for kind in ("concept", "industry"):
         rows = results.get(kind)
         if rows is None:
@@ -613,7 +692,9 @@ def fetch_board_main_force(
         elif n_bad:
             logger.warning("main_force %s 有 %d/%d 行结构不符，已跳过", kind, n_bad, len(rows))
     ok = bool(out["concept"] or out["industry"])
-    _record_main_force_result(state_path, state, today, ok)
+    detail["concept_rows"] = len(out["concept"])
+    detail["industry_rows"] = len(out["industry"])
+    _record_main_force_result(state_path, state, today, ok, detail)
     if not ok:
         logger.warning("main_force 概念与行业均为空：main_force_net 留空标源，页面不出资金净额列（不采用资金净额）")
     return out
