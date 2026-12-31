@@ -1,0 +1,2896 @@
+{
+ "date": "2026-12-31",
+ "source": "ths",
+ "concept": {
+  "数据安全": {
+   "y_net": 130.1,
+   "pct": 7.86,
+   "ths_code": "URFI885942",
+   "d5_net": null
+  },
+  "电子身份证": {
+   "y_net": 17.42,
+   "pct": 7.4,
+   "ths_code": "URFI885975",
+   "d5_net": null
+  },
+  "MLOps概念": {
+   "y_net": 5.19,
+   "pct": 7.18,
+   "ths_code": "URFI886040",
+   "d5_net": null
+  },
+  "华为欧拉": {
+   "y_net": 10.44,
+   "pct": 7.13,
+   "ths_code": "URFI885982",
+   "d5_net": null
+  },
+  "网络安全": {
+   "y_net": 123.8,
+   "pct": 7.09,
+   "ths_code": "URFI885459",
+   "d5_net": null
+  },
+  "数字水印": {
+   "y_net": 15.17,
+   "pct": 6.81,
+   "ths_code": "URFI886034",
+   "d5_net": null
+  },
+  "华为鲲鹏": {
+   "y_net": 75.97,
+   "pct": 6.8,
+   "ths_code": "URFI885980",
+   "d5_net": null
+  },
+  "财税数字化": {
+   "y_net": 31.42,
+   "pct": 6.72,
+   "ths_code": "URFI886080",
+   "d5_net": null
+  },
+  "国产操作系统": {
+   "y_net": 65.42,
+   "pct": 6.7,
+   "ths_code": "URFI885844",
+   "d5_net": null
+  },
+  "数字货币": {
+   "y_net": 43.34,
+   "pct": 6.67,
+   "ths_code": "URFI885866",
+   "d5_net": null
+  },
+  "华为昇腾": {
+   "y_net": 38.85,
+   "pct": 6.62,
+   "ths_code": "URFI886058",
+   "d5_net": null
+  },
+  "信创": {
+   "y_net": 125.55,
+   "pct": 6.48,
+   "ths_code": "URFI886013",
+   "d5_net": null
+  },
+  "华为盘古": {
+   "y_net": 16.61,
+   "pct": 6.3,
+   "ths_code": "URFI886094",
+   "d5_net": null
+  },
+  "云计算": {
+   "y_net": 107.68,
+   "pct": 6.08,
+   "ths_code": "URFI885362",
+   "d5_net": null
+  },
+  "量子科技": {
+   "y_net": 54.41,
+   "pct": 5.87,
+   "ths_code": "URFI885730",
+   "d5_net": null
+  },
+  "智谱AI": {
+   "y_net": 41.7,
+   "pct": 5.64,
+   "ths_code": "URFI886090",
+   "d5_net": null
+  },
+  "云办公": {
+   "y_net": 31.16,
+   "pct": 5.57,
+   "ths_code": "URFI885881",
+   "d5_net": null
+  },
+  "智慧政务": {
+   "y_net": 79.99,
+   "pct": 5.52,
+   "ths_code": "URFI885956",
+   "d5_net": null
+  },
+  "DRG/DIP": {
+   "y_net": 4.41,
+   "pct": 5.47,
+   "ths_code": "URFI885947",
+   "d5_net": null
+  },
+  "移动支付": {
+   "y_net": 34.35,
+   "pct": 5.33,
+   "ths_code": "URFI885333",
+   "d5_net": null
+  },
+  "中国AI 50": {
+   "y_net": 50.4,
+   "pct": 5.3,
+   "ths_code": "URFI886102",
+   "d5_net": null
+  },
+  "跨境支付(CIPS)": {
+   "y_net": 12.23,
+   "pct": 5.16,
+   "ths_code": "URFI885966",
+   "d5_net": null
+  },
+  "鸿蒙概念": {
+   "y_net": 81.12,
+   "pct": 5.11,
+   "ths_code": "URFI885923",
+   "d5_net": null
+  },
+  "ChatGPT概念": {
+   "y_net": 65.11,
+   "pct": 5.07,
+   "ths_code": "URFI886031",
+   "d5_net": null
+  },
+  "ERP概念": {
+   "y_net": 23.09,
+   "pct": 4.97,
+   "ths_code": "URFI886039",
+   "d5_net": null
+  },
+  "军工信息化": {
+   "y_net": 15.23,
+   "pct": 4.83,
+   "ths_code": "URFI886076",
+   "d5_net": null
+  },
+  "AI语料": {
+   "y_net": 27.02,
+   "pct": 4.8,
+   "ths_code": "URFI886074",
+   "d5_net": null
+  },
+  "多模态AI": {
+   "y_net": 63.18,
+   "pct": 4.8,
+   "ths_code": "URFI886062",
+   "d5_net": null
+  },
+  "国资云": {
+   "y_net": 44.72,
+   "pct": 4.8,
+   "ths_code": "URFI885977",
+   "d5_net": null
+  },
+  "AI智能体": {
+   "y_net": 128.6,
+   "pct": 4.71,
+   "ths_code": "URFI886099",
+   "d5_net": null
+  },
+  "数据确权": {
+   "y_net": 18.55,
+   "pct": 4.71,
+   "ths_code": "URFI886023",
+   "d5_net": null
+  },
+  "EDR概念": {
+   "y_net": 25.08,
+   "pct": 4.69,
+   "ths_code": "URFI885943",
+   "d5_net": null
+  },
+  "数据要素": {
+   "y_net": 77.69,
+   "pct": 4.55,
+   "ths_code": "URFI886041",
+   "d5_net": null
+  },
+  "Web3.0": {
+   "y_net": 9.86,
+   "pct": 4.49,
+   "ths_code": "URFI886017",
+   "d5_net": null
+  },
+  "互联网保险": {
+   "y_net": 1.96,
+   "pct": 4.4,
+   "ths_code": "URFI885767",
+   "d5_net": null
+  },
+  "AI应用": {
+   "y_net": 122.11,
+   "pct": 4.37,
+   "ths_code": "URFI886108",
+   "d5_net": null
+  },
+  "区块链": {
+   "y_net": 90.83,
+   "pct": 4.36,
+   "ths_code": "URFI885757",
+   "d5_net": null
+  },
+  "人脸识别": {
+   "y_net": 17.47,
+   "pct": 4.29,
+   "ths_code": "URFI885759",
+   "d5_net": null
+  },
+  "AIGC概念": {
+   "y_net": 82.5,
+   "pct": 4.23,
+   "ths_code": "URFI886019",
+   "d5_net": null
+  },
+  "数字乡村": {
+   "y_net": 33.2,
+   "pct": 4.19,
+   "ths_code": "URFI885842",
+   "d5_net": null
+  },
+  "蚂蚁集团概念": {
+   "y_net": 14.17,
+   "pct": 4.15,
+   "ths_code": "URFI885749",
+   "d5_net": null
+  },
+  "空间计算": {
+   "y_net": 4.42,
+   "pct": 4.14,
+   "ths_code": "URFI886049",
+   "d5_net": null
+  },
+  "车联网(车路协同)": {
+   "y_net": 88.93,
+   "pct": 4.03,
+   "ths_code": "URFI885662",
+   "d5_net": null
+  },
+  "ETC": {
+   "y_net": 9.02,
+   "pct": 4.01,
+   "ths_code": "URFI885861",
+   "d5_net": null
+  },
+  "虚拟数字人": {
+   "y_net": 63.58,
+   "pct": 3.98,
+   "ths_code": "URFI885950",
+   "d5_net": null
+  },
+  "星闪概念": {
+   "y_net": 10.2,
+   "pct": 3.96,
+   "ths_code": "URFI886055",
+   "d5_net": null
+  },
+  "算力租赁": {
+   "y_net": 65.8,
+   "pct": 3.87,
+   "ths_code": "URFI886050",
+   "d5_net": null
+  },
+  "腾讯概念": {
+   "y_net": 63.67,
+   "pct": 3.87,
+   "ths_code": "URFI885779",
+   "d5_net": null
+  },
+  "AI视频": {
+   "y_net": 34.66,
+   "pct": 3.86,
+   "ths_code": "URFI886068",
+   "d5_net": null
+  },
+  "知识产权保护": {
+   "y_net": 10.08,
+   "pct": 3.85,
+   "ths_code": "URFI885791",
+   "d5_net": null
+  },
+  "智慧城市": {
+   "y_net": 91.49,
+   "pct": 3.83,
+   "ths_code": "URFI885378",
+   "d5_net": null
+  },
+  "DeepSeek概念": {
+   "y_net": 150.84,
+   "pct": 3.82,
+   "ths_code": "URFI886100",
+   "d5_net": null
+  },
+  "互联网金融": {
+   "y_net": 51.59,
+   "pct": 3.81,
+   "ths_code": "URFI885456",
+   "d5_net": null
+  },
+  "时空大数据": {
+   "y_net": 3.58,
+   "pct": 3.8,
+   "ths_code": "URFI886036",
+   "d5_net": null
+  },
+  "阿里巴巴概念": {
+   "y_net": 85.89,
+   "pct": 3.75,
+   "ths_code": "URFI885611",
+   "d5_net": null
+  },
+  "东数西算(算力)": {
+   "y_net": 113.81,
+   "pct": 3.75,
+   "ths_code": "URFI885957",
+   "d5_net": null
+  },
+  "安防": {
+   "y_net": 29.73,
+   "pct": 3.7,
+   "ths_code": "URFI885423",
+   "d5_net": null
+  },
+  "百度概念": {
+   "y_net": 57.96,
+   "pct": 3.67,
+   "ths_code": "URFI885797",
+   "d5_net": null
+  },
+  "英伟达概念": {
+   "y_net": 31.02,
+   "pct": 3.65,
+   "ths_code": "URFI886048",
+   "d5_net": null
+  },
+  "快手概念": {
+   "y_net": 7.45,
+   "pct": 3.65,
+   "ths_code": "URFI885918",
+   "d5_net": null
+  },
+  "卫星导航": {
+   "y_net": 44.61,
+   "pct": 3.62,
+   "ths_code": "URFI885574",
+   "d5_net": null
+  },
+  "数字经济": {
+   "y_net": 104.22,
+   "pct": 3.59,
+   "ths_code": "URFI885976",
+   "d5_net": null
+  },
+  "WiFi 6": {
+   "y_net": 23.53,
+   "pct": 3.59,
+   "ths_code": "URFI885940",
+   "d5_net": null
+  },
+  "云游戏": {
+   "y_net": 3.49,
+   "pct": 3.58,
+   "ths_code": "URFI885874",
+   "d5_net": null
+  },
+  "物联网": {
+   "y_net": 83.4,
+   "pct": 3.56,
+   "ths_code": "URFI885312",
+   "d5_net": null
+  },
+  "数字孪生": {
+   "y_net": 45.32,
+   "pct": 3.54,
+   "ths_code": "URFI885820",
+   "d5_net": null
+  },
+  "语音技术": {
+   "y_net": 4.76,
+   "pct": 3.52,
+   "ths_code": "URFI885772",
+   "d5_net": null
+  },
+  "在线教育": {
+   "y_net": 18.51,
+   "pct": 3.51,
+   "ths_code": "URFI885480",
+   "d5_net": null
+  },
+  "小红书概念": {
+   "y_net": 22.6,
+   "pct": 3.51,
+   "ths_code": "URFI886098",
+   "d5_net": null
+  },
+  "6G概念": {
+   "y_net": 26.07,
+   "pct": 3.46,
+   "ths_code": "URFI886037",
+   "d5_net": null
+  },
+  "人工智能": {
+   "y_net": 166.36,
+   "pct": 3.44,
+   "ths_code": "URFI885728",
+   "d5_net": null
+  },
+  "智慧灯杆": {
+   "y_net": 2.81,
+   "pct": 3.43,
+   "ths_code": "URFI885963",
+   "d5_net": null
+  },
+  "抖音概念(字节概念)": {
+   "y_net": 58.66,
+   "pct": 3.4,
+   "ths_code": "URFI885890",
+   "d5_net": null
+  },
+  "华为概念": {
+   "y_net": 132.21,
+   "pct": 3.34,
+   "ths_code": "URFI885806",
+   "d5_net": null
+  },
+  "智能医疗": {
+   "y_net": 62.78,
+   "pct": 3.32,
+   "ths_code": "URFI885402",
+   "d5_net": null
+  },
+  "家庭医生": {
+   "y_net": 5.08,
+   "pct": 3.3,
+   "ths_code": "URFI885981",
+   "d5_net": null
+  },
+  "元宇宙": {
+   "y_net": 48.38,
+   "pct": 3.27,
+   "ths_code": "URFI885934",
+   "d5_net": null
+  },
+  "太赫兹": {
+   "y_net": 6.27,
+   "pct": 3.26,
+   "ths_code": "URFI886043",
+   "d5_net": null
+  },
+  "工业互联网": {
+   "y_net": 82.11,
+   "pct": 3.26,
+   "ths_code": "URFI885783",
+   "d5_net": null
+  },
+  "AI PC": {
+   "y_net": 20.47,
+   "pct": 3.22,
+   "ths_code": "URFI886071",
+   "d5_net": null
+  },
+  "减速器": {
+   "y_net": 24.23,
+   "pct": 3.17,
+   "ths_code": "URFI886008",
+   "d5_net": null
+  },
+  "金属铅": {
+   "y_net": 26.44,
+   "pct": 3.15,
+   "ths_code": "URFI885971",
+   "d5_net": null
+  },
+  "智能座舱": {
+   "y_net": 20.98,
+   "pct": 3.14,
+   "ths_code": "URFI886059",
+   "d5_net": null
+  },
+  "华为海思概念股": {
+   "y_net": 10.31,
+   "pct": 3.14,
+   "ths_code": "URFI885843",
+   "d5_net": null
+  },
+  "电力物联网": {
+   "y_net": 4.85,
+   "pct": 3.11,
+   "ths_code": "URFI885819",
+   "d5_net": null
+  },
+  "机器视觉": {
+   "y_net": 23.89,
+   "pct": 3.09,
+   "ths_code": "URFI886002",
+   "d5_net": null
+  },
+  "短剧游戏": {
+   "y_net": 15.59,
+   "pct": 3.06,
+   "ths_code": "URFI886060",
+   "d5_net": null
+  },
+  "无人零售": {
+   "y_net": -0.73,
+   "pct": 3.01,
+   "ths_code": "URFI885768",
+   "d5_net": null
+  },
+  "人形机器人": {
+   "y_net": 59.89,
+   "pct": 2.98,
+   "ths_code": "URFI886069",
+   "d5_net": null
+  },
+  "数据中心(AIDC)": {
+   "y_net": 96.54,
+   "pct": 2.95,
+   "ths_code": "URFI885887",
+   "d5_net": null
+  },
+  "虚拟现实": {
+   "y_net": 40.99,
+   "pct": 2.94,
+   "ths_code": "URFI885709",
+   "d5_net": null
+  },
+  "5G": {
+   "y_net": 60.59,
+   "pct": 2.93,
+   "ths_code": "URFI885556",
+   "d5_net": null
+  },
+  "MCU芯片": {
+   "y_net": 12.29,
+   "pct": 2.93,
+   "ths_code": "URFI885925",
+   "d5_net": null
+  },
+  "F5G概念": {
+   "y_net": 1.48,
+   "pct": 2.91,
+   "ths_code": "URFI885998",
+   "d5_net": null
+  },
+  "智能电网": {
+   "y_net": 27.46,
+   "pct": 2.91,
+   "ths_code": "URFI885311",
+   "d5_net": null
+  },
+  "职业教育": {
+   "y_net": 11.46,
+   "pct": 2.91,
+   "ths_code": "URFI885586",
+   "d5_net": null
+  },
+  "脑机接口": {
+   "y_net": 6.7,
+   "pct": 2.9,
+   "ths_code": "URFI886047",
+   "d5_net": null
+  },
+  "低空经济": {
+   "y_net": 47.18,
+   "pct": 2.89,
+   "ths_code": "URFI886067",
+   "d5_net": null
+  },
+  "商业航天": {
+   "y_net": 45.93,
+   "pct": 2.89,
+   "ths_code": "URFI886078",
+   "d5_net": null
+  },
+  "独角兽概念": {
+   "y_net": 19.34,
+   "pct": 2.88,
+   "ths_code": "URFI885787",
+   "d5_net": null
+  },
+  "汽车芯片": {
+   "y_net": 25.47,
+   "pct": 2.85,
+   "ths_code": "URFI885945",
+   "d5_net": null
+  },
+  "同花顺新质50": {
+   "y_net": 9.13,
+   "pct": 2.85,
+   "ths_code": "URFI886096",
+   "d5_net": null
+  },
+  "传感器": {
+   "y_net": 12.37,
+   "pct": 2.84,
+   "ths_code": "URFI885946",
+   "d5_net": null
+  },
+  "AI手机": {
+   "y_net": 6.45,
+   "pct": 2.82,
+   "ths_code": "URFI886070",
+   "d5_net": null
+  },
+  "同花顺果指数": {
+   "y_net": 8.62,
+   "pct": 2.82,
+   "ths_code": "URFI886082",
+   "d5_net": null
+  },
+  "金属锌": {
+   "y_net": 25.48,
+   "pct": 2.8,
+   "ths_code": "URFI885970",
+   "d5_net": null
+  },
+  "无人驾驶": {
+   "y_net": 28.26,
+   "pct": 2.79,
+   "ths_code": "URFI885736",
+   "d5_net": null
+  },
+  "黄金概念": {
+   "y_net": 53.63,
+   "pct": 2.78,
+   "ths_code": "URFI885530",
+   "d5_net": null
+  },
+  "NFT概念": {
+   "y_net": 13.02,
+   "pct": 2.77,
+   "ths_code": "URFI885933",
+   "d5_net": null
+  },
+  "阿尔茨海默概念": {
+   "y_net": 9.84,
+   "pct": 2.76,
+   "ths_code": "URFI886056",
+   "d5_net": null
+  },
+  "无人机": {
+   "y_net": 29.82,
+   "pct": 2.76,
+   "ths_code": "URFI885564",
+   "d5_net": null
+  },
+  "军民融合": {
+   "y_net": 16.35,
+   "pct": 2.74,
+   "ths_code": "URFI885743",
+   "d5_net": null
+  },
+  "科创次新股": {
+   "y_net": 2.45,
+   "pct": 2.73,
+   "ths_code": "URFI885907",
+   "d5_net": null
+  },
+  "国家大基金持股": {
+   "y_net": 20.58,
+   "pct": 2.71,
+   "ths_code": "URFI885893",
+   "d5_net": null
+  },
+  "军工": {
+   "y_net": 45.2,
+   "pct": 2.71,
+   "ths_code": "URFI885700",
+   "d5_net": null
+  },
+  "拼多多概念": {
+   "y_net": 0.47,
+   "pct": 2.7,
+   "ths_code": "URFI885910",
+   "d5_net": null
+  },
+  "液冷服务器": {
+   "y_net": 58.97,
+   "pct": 2.69,
+   "ths_code": "URFI886044",
+   "d5_net": null
+  },
+  "CRO概念": {
+   "y_net": -1.02,
+   "pct": 2.65,
+   "ths_code": "URFI885927",
+   "d5_net": null
+  },
+  "华为汽车": {
+   "y_net": 14.82,
+   "pct": 2.64,
+   "ths_code": "URFI885834",
+   "d5_net": null
+  },
+  "金属镍": {
+   "y_net": 24.62,
+   "pct": 2.63,
+   "ths_code": "URFI885969",
+   "d5_net": null
+  },
+  "金属铜": {
+   "y_net": 53.78,
+   "pct": 2.61,
+   "ths_code": "URFI885973",
+   "d5_net": null
+  },
+  "民爆概念": {
+   "y_net": 2.19,
+   "pct": 2.61,
+   "ths_code": "URFI885960",
+   "d5_net": null
+  },
+  "大飞机": {
+   "y_net": 12.65,
+   "pct": 2.6,
+   "ths_code": "URFI885566",
+   "d5_net": null
+  },
+  "MR(混合现实)": {
+   "y_net": 19.31,
+   "pct": 2.6,
+   "ths_code": "URFI886046",
+   "d5_net": null
+  },
+  "长安汽车概念": {
+   "y_net": 18.1,
+   "pct": 2.59,
+   "ths_code": "URFI886061",
+   "d5_net": null
+  },
+  "汽车电子": {
+   "y_net": 42.33,
+   "pct": 2.59,
+   "ths_code": "URFI885545",
+   "d5_net": null
+  },
+  "机器人概念": {
+   "y_net": 119.07,
+   "pct": 2.58,
+   "ths_code": "URFI885517",
+   "d5_net": null
+  },
+  "特斯拉概念": {
+   "y_net": 23.69,
+   "pct": 2.57,
+   "ths_code": "URFI885467",
+   "d5_net": null
+  },
+  "手机游戏": {
+   "y_net": 9.57,
+   "pct": 2.56,
+   "ths_code": "URFI885457",
+   "d5_net": null
+  },
+  "小米汽车": {
+   "y_net": 9.86,
+   "pct": 2.54,
+   "ths_code": "URFI886064",
+   "d5_net": null
+  },
+  "新型工业化": {
+   "y_net": 27.38,
+   "pct": 2.54,
+   "ths_code": "URFI886057",
+   "d5_net": null
+  },
+  "光刻机": {
+   "y_net": 8.52,
+   "pct": 2.53,
+   "ths_code": "URFI886054",
+   "d5_net": null
+  },
+  "重组蛋白": {
+   "y_net": 0.92,
+   "pct": 2.53,
+   "ths_code": "URFI885955",
+   "d5_net": null
+  },
+  "智能穿戴": {
+   "y_net": 49.51,
+   "pct": 2.52,
+   "ths_code": "URFI885454",
+   "d5_net": null
+  },
+  "芯片概念": {
+   "y_net": 102.38,
+   "pct": 2.51,
+   "ths_code": "URFI885756",
+   "d5_net": null
+  },
+  "减肥药": {
+   "y_net": 0.36,
+   "pct": 2.51,
+   "ths_code": "URFI886051",
+   "d5_net": null
+  },
+  "金属钴": {
+   "y_net": 32.83,
+   "pct": 2.5,
+   "ths_code": "URFI885865",
+   "d5_net": null
+  },
+  "毫米波雷达": {
+   "y_net": 10.63,
+   "pct": 2.5,
+   "ths_code": "URFI886035",
+   "d5_net": null
+  },
+  "细胞免疫治疗": {
+   "y_net": 2.62,
+   "pct": 2.48,
+   "ths_code": "URFI885769",
+   "d5_net": null
+  },
+  "航空发动机": {
+   "y_net": 9.1,
+   "pct": 2.48,
+   "ths_code": "URFI885884",
+   "d5_net": null
+  },
+  "基因测序": {
+   "y_net": 1.12,
+   "pct": 2.47,
+   "ths_code": "URFI885578",
+   "d5_net": null
+  },
+  "3D打印": {
+   "y_net": 12.53,
+   "pct": 2.47,
+   "ths_code": "URFI885537",
+   "d5_net": null
+  },
+  "智能音箱": {
+   "y_net": 15.29,
+   "pct": 2.46,
+   "ths_code": "URFI885771",
+   "d5_net": null
+  },
+  "小米概念": {
+   "y_net": 17.09,
+   "pct": 2.44,
+   "ths_code": "URFI885785",
+   "d5_net": null
+  },
+  "C2M概念": {
+   "y_net": 3.37,
+   "pct": 2.44,
+   "ths_code": "URFI885888",
+   "d5_net": null
+  },
+  "专精特新": {
+   "y_net": 37.82,
+   "pct": 2.43,
+   "ths_code": "URFI885929",
+   "d5_net": null
+  },
+  "飞行汽车(eVTOL)": {
+   "y_net": 3.29,
+   "pct": 2.42,
+   "ths_code": "URFI886066",
+   "d5_net": null
+  },
+  "AI眼镜": {
+   "y_net": 21.91,
+   "pct": 2.4,
+   "ths_code": "URFI886085",
+   "d5_net": null
+  },
+  "PEEK材料": {
+   "y_net": 5.68,
+   "pct": 2.4,
+   "ths_code": "URFI886063",
+   "d5_net": null
+  },
+  "文化传媒概念": {
+   "y_net": 29.38,
+   "pct": 2.37,
+   "ths_code": "URFI885418",
+   "d5_net": null
+  },
+  "PM2.5": {
+   "y_net": -0.26,
+   "pct": 2.36,
+   "ths_code": "URFI885555",
+   "d5_net": null
+  },
+  "汽车热管理": {
+   "y_net": 5.88,
+   "pct": 2.36,
+   "ths_code": "URFI885999",
+   "d5_net": null
+  },
+  "电子竞技": {
+   "y_net": 1.61,
+   "pct": 2.36,
+   "ths_code": "URFI885737",
+   "d5_net": null
+  },
+  "虚拟电厂": {
+   "y_net": 9.78,
+   "pct": 2.35,
+   "ths_code": "URFI886004",
+   "d5_net": null
+  },
+  "食品安全": {
+   "y_net": 0.2,
+   "pct": 2.34,
+   "ths_code": "URFI885406",
+   "d5_net": null
+  },
+  "一体化压铸": {
+   "y_net": -0.64,
+   "pct": 2.32,
+   "ths_code": "URFI886000",
+   "d5_net": null
+  },
+  "辅助生殖": {
+   "y_net": -0.05,
+   "pct": 2.32,
+   "ths_code": "URFI885909",
+   "d5_net": null
+  },
+  "无线耳机": {
+   "y_net": 15.53,
+   "pct": 2.32,
+   "ths_code": "URFI885868",
+   "d5_net": null
+  },
+  "无线充电": {
+   "y_net": 4.67,
+   "pct": 2.29,
+   "ths_code": "URFI885774",
+   "d5_net": null
+  },
+  "兵装重组概念": {
+   "y_net": 0.67,
+   "pct": 2.28,
+   "ths_code": "URFI886101",
+   "d5_net": null
+  },
+  "海工装备": {
+   "y_net": 16.36,
+   "pct": 2.25,
+   "ths_code": "URFI885426",
+   "d5_net": null
+  },
+  "MicroLED概念": {
+   "y_net": 2.33,
+   "pct": 2.24,
+   "ths_code": "URFI885987",
+   "d5_net": null
+  },
+  "特高压": {
+   "y_net": 6.48,
+   "pct": 2.23,
+   "ths_code": "URFI885425",
+   "d5_net": null
+  },
+  "比亚迪概念": {
+   "y_net": 49.61,
+   "pct": 2.21,
+   "ths_code": "URFI885997",
+   "d5_net": null
+  },
+  "京津冀一体化": {
+   "y_net": 19.58,
+   "pct": 2.2,
+   "ths_code": "URFI885514",
+   "d5_net": null
+  },
+  "盐湖提锂": {
+   "y_net": 40.17,
+   "pct": 2.19,
+   "ths_code": "URFI885922",
+   "d5_net": null
+  },
+  "深股通": {
+   "y_net": 158.4,
+   "pct": 2.16,
+   "ths_code": "URFI885694",
+   "d5_net": null
+  },
+  "核污染防治": {
+   "y_net": 1.75,
+   "pct": 2.15,
+   "ths_code": "URFI886052",
+   "d5_net": null
+  },
+  "充电桩": {
+   "y_net": 36.84,
+   "pct": 2.15,
+   "ths_code": "URFI885461",
+   "d5_net": null
+  },
+  "注册制次新股": {
+   "y_net": 11.69,
+   "pct": 2.14,
+   "ths_code": "URFI885905",
+   "d5_net": null
+  },
+  "共封装光学(CPO)": {
+   "y_net": 26.23,
+   "pct": 2.14,
+   "ths_code": "URFI886033",
+   "d5_net": null
+  },
+  "水利": {
+   "y_net": 22.55,
+   "pct": 2.13,
+   "ths_code": "URFI885572",
+   "d5_net": null
+  },
+  "上海自贸区": {
+   "y_net": 4.61,
+   "pct": 2.13,
+   "ths_code": "URFI885472",
+   "d5_net": null
+  },
+  "农机": {
+   "y_net": 2.7,
+   "pct": 2.12,
+   "ths_code": "URFI885706",
+   "d5_net": null
+  },
+  "消费电子概念": {
+   "y_net": 65.67,
+   "pct": 2.12,
+   "ths_code": "URFI885800",
+   "d5_net": null
+  },
+  "华为手机": {
+   "y_net": 6.09,
+   "pct": 2.12,
+   "ths_code": "URFI886091",
+   "d5_net": null
+  },
+  "猴痘概念": {
+   "y_net": -0.3,
+   "pct": 2.11,
+   "ths_code": "URFI885994",
+   "d5_net": null
+  },
+  "小金属概念": {
+   "y_net": 53.67,
+   "pct": 2.1,
+   "ths_code": "URFI885552",
+   "d5_net": null
+  },
+  "眼科医疗": {
+   "y_net": 2.35,
+   "pct": 2.1,
+   "ths_code": "URFI885838",
+   "d5_net": null
+  },
+  "石墨电极": {
+   "y_net": 1.99,
+   "pct": 2.1,
+   "ths_code": "URFI885781",
+   "d5_net": null
+  },
+  "福建自贸区": {
+   "y_net": 24.95,
+   "pct": 2.1,
+   "ths_code": "URFI885617",
+   "d5_net": null
+  },
+  "BC电池": {
+   "y_net": 4.23,
+   "pct": 2.09,
+   "ths_code": "URFI886053",
+   "d5_net": null
+  },
+  "智能家居": {
+   "y_net": 10.32,
+   "pct": 2.08,
+   "ths_code": "URFI885478",
+   "d5_net": null
+  },
+  "融资融券": {
+   "y_net": 251.59,
+   "pct": 2.07,
+   "ths_code": "URFI885338",
+   "d5_net": null
+  },
+  "动物疫苗": {
+   "y_net": 0.21,
+   "pct": 2.07,
+   "ths_code": "URFI885846",
+   "d5_net": null
+  },
+  "摘帽": {
+   "y_net": 1.71,
+   "pct": 2.07,
+   "ths_code": "URFI885742",
+   "d5_net": null
+  },
+  "存储芯片": {
+   "y_net": 25.56,
+   "pct": 2.06,
+   "ths_code": "URFI886042",
+   "d5_net": null
+  },
+  "深圳国企改革": {
+   "y_net": 0.3,
+   "pct": 2.06,
+   "ths_code": "URFI885697",
+   "d5_net": null
+  },
+  "医疗器械概念": {
+   "y_net": 11.02,
+   "pct": 2.06,
+   "ths_code": "URFI885539",
+   "d5_net": null
+  },
+  "华为数字能源": {
+   "y_net": 3.32,
+   "pct": 2.06,
+   "ths_code": "URFI886093",
+   "d5_net": null
+  },
+  "宁德时代概念": {
+   "y_net": 30.96,
+   "pct": 2.05,
+   "ths_code": "URFI885789",
+   "d5_net": null
+  },
+  "人民币贬值受益": {
+   "y_net": 27.81,
+   "pct": 2.04,
+   "ths_code": "URFI885840",
+   "d5_net": null
+  },
+  "富士康概念": {
+   "y_net": 9.94,
+   "pct": 2.03,
+   "ths_code": "URFI885786",
+   "d5_net": null
+  },
+  "网络游戏": {
+   "y_net": 19.73,
+   "pct": 2.03,
+   "ths_code": "URFI885603",
+   "d5_net": null
+  },
+  "柔性屏(折叠屏)": {
+   "y_net": 5.52,
+   "pct": 2.03,
+   "ths_code": "URFI885809",
+   "d5_net": null
+  },
+  "电子纸": {
+   "y_net": -1.4,
+   "pct": 2.02,
+   "ths_code": "URFI885953",
+   "d5_net": null
+  },
+  "网约车": {
+   "y_net": -0.15,
+   "pct": 2.02,
+   "ths_code": "URFI885753",
+   "d5_net": null
+  },
+  "超级电容": {
+   "y_net": 3.62,
+   "pct": 2.01,
+   "ths_code": "URFI885886",
+   "d5_net": null
+  },
+  "粤港澳大湾区": {
+   "y_net": 36.72,
+   "pct": 2.01,
+   "ths_code": "URFI885521",
+   "d5_net": null
+  },
+  "海峡两岸": {
+   "y_net": 30.25,
+   "pct": 2.0,
+   "ths_code": "URFI885939",
+   "d5_net": null
+  },
+  "新能源汽车": {
+   "y_net": 47.22,
+   "pct": 2.0,
+   "ths_code": "URFI885431",
+   "d5_net": null
+  },
+  "换电概念": {
+   "y_net": 1.55,
+   "pct": 1.99,
+   "ths_code": "URFI885938",
+   "d5_net": null
+  },
+  "国产航母": {
+   "y_net": 1.61,
+   "pct": 1.98,
+   "ths_code": "URFI885795",
+   "d5_net": null
+  },
+  "光纤概念": {
+   "y_net": 8.24,
+   "pct": 1.97,
+   "ths_code": "URFI886084",
+   "d5_net": null
+  },
+  "MLCC概念": {
+   "y_net": 3.93,
+   "pct": 1.96,
+   "ths_code": "URFI886112",
+   "d5_net": null
+  },
+  "黑龙江自贸区": {
+   "y_net": -0.25,
+   "pct": 1.95,
+   "ths_code": "URFI885849",
+   "d5_net": null
+  },
+  "创投": {
+   "y_net": 25.91,
+   "pct": 1.94,
+   "ths_code": "URFI885413",
+   "d5_net": null
+  },
+  "中芯国际概念": {
+   "y_net": 11.61,
+   "pct": 1.93,
+   "ths_code": "URFI885897",
+   "d5_net": null
+  },
+  "苹果概念": {
+   "y_net": 15.64,
+   "pct": 1.92,
+   "ths_code": "URFI885376",
+   "d5_net": null
+  },
+  "高压快充": {
+   "y_net": 0.34,
+   "pct": 1.92,
+   "ths_code": "URFI886001",
+   "d5_net": null
+  },
+  "同花顺出海50": {
+   "y_net": 36.81,
+   "pct": 1.92,
+   "ths_code": "URFI886075",
+   "d5_net": null
+  },
+  "钒电池": {
+   "y_net": 6.13,
+   "pct": 1.92,
+   "ths_code": "URFI886003",
+   "d5_net": null
+  },
+  "POE胶膜": {
+   "y_net": -3.1,
+   "pct": 1.92,
+   "ths_code": "URFI886026",
+   "d5_net": null
+  },
+  "铜缆高速连接": {
+   "y_net": 9.51,
+   "pct": 1.91,
+   "ths_code": "URFI886073",
+   "d5_net": null
+  },
+  "股权转让(并购重组)": {
+   "y_net": 5.69,
+   "pct": 1.91,
+   "ths_code": "URFI885739",
+   "d5_net": null
+  },
+  "储能": {
+   "y_net": 47.12,
+   "pct": 1.9,
+   "ths_code": "URFI885921",
+   "d5_net": null
+  },
+  "智能物流": {
+   "y_net": 4.02,
+   "pct": 1.89,
+   "ths_code": "URFI885770",
+   "d5_net": null
+  },
+  "柔性直流输电": {
+   "y_net": 4.47,
+   "pct": 1.89,
+   "ths_code": "URFI885948",
+   "d5_net": null
+  },
+  "MiniLED": {
+   "y_net": 1.53,
+   "pct": 1.89,
+   "ths_code": "URFI885875",
+   "d5_net": null
+  },
+  "OLED": {
+   "y_net": 19.4,
+   "pct": 1.88,
+   "ths_code": "URFI885738",
+   "d5_net": null
+  },
+  "高铁": {
+   "y_net": 6.62,
+   "pct": 1.87,
+   "ths_code": "URFI885562",
+   "d5_net": null
+  },
+  "成飞概念": {
+   "y_net": 0.28,
+   "pct": 1.87,
+   "ths_code": "URFI886030",
+   "d5_net": null
+  },
+  "合成生物": {
+   "y_net": 0.68,
+   "pct": 1.87,
+   "ths_code": "URFI886077",
+   "d5_net": null
+  },
+  "高端装备": {
+   "y_net": 16.31,
+   "pct": 1.87,
+   "ths_code": "URFI885427",
+   "d5_net": null
+  },
+  "2026三季报预增": {
+   "y_net": 34.04,
+   "pct": 1.86,
+   "ths_code": "URFI886113",
+   "d5_net": null
+  },
+  "IP经济(谷子经济)": {
+   "y_net": 10.1,
+   "pct": 1.84,
+   "ths_code": "URFI886095",
+   "d5_net": null
+  },
+  "雅下水电概念": {
+   "y_net": 5.08,
+   "pct": 1.84,
+   "ths_code": "URFI886105",
+   "d5_net": null
+  },
+  "先进封装": {
+   "y_net": 22.23,
+   "pct": 1.84,
+   "ths_code": "URFI886009",
+   "d5_net": null
+  },
+  "钛白粉概念": {
+   "y_net": 0.76,
+   "pct": 1.84,
+   "ths_code": "URFI885652",
+   "d5_net": null
+  },
+  "房屋检测": {
+   "y_net": -0.16,
+   "pct": 1.83,
+   "ths_code": "URFI886087",
+   "d5_net": null
+  },
+  "沪股通": {
+   "y_net": 91.66,
+   "pct": 1.82,
+   "ths_code": "URFI885520",
+   "d5_net": null
+  },
+  "第三代半导体": {
+   "y_net": 18.57,
+   "pct": 1.82,
+   "ths_code": "URFI885908",
+   "d5_net": null
+  },
+  "血氧仪": {
+   "y_net": -0.33,
+   "pct": 1.82,
+   "ths_code": "URFI886028",
+   "d5_net": null
+  },
+  "创新药": {
+   "y_net": -0.72,
+   "pct": 1.81,
+   "ths_code": "URFI886015",
+   "d5_net": null
+  },
+  "跨境电商": {
+   "y_net": 28.53,
+   "pct": 1.81,
+   "ths_code": "URFI885642",
+   "d5_net": null
+  },
+  "燃料电池": {
+   "y_net": 8.41,
+   "pct": 1.81,
+   "ths_code": "URFI885775",
+   "d5_net": null
+  },
+  "锂电池概念": {
+   "y_net": 50.42,
+   "pct": 1.81,
+   "ths_code": "URFI885710",
+   "d5_net": null
+  },
+  "2026中报预增": {
+   "y_net": 84.03,
+   "pct": 1.8,
+   "ths_code": "URFI886110",
+   "d5_net": null
+  },
+  "PCB概念": {
+   "y_net": 14.25,
+   "pct": 1.79,
+   "ths_code": "URFI885959",
+   "d5_net": null
+  },
+  "牙科医疗": {
+   "y_net": -0.77,
+   "pct": 1.79,
+   "ths_code": "URFI885926",
+   "d5_net": null
+  },
+  "磷化工": {
+   "y_net": 16.88,
+   "pct": 1.78,
+   "ths_code": "URFI885863",
+   "d5_net": null
+  },
+  "央企国企改革": {
+   "y_net": 21.38,
+   "pct": 1.77,
+   "ths_code": "URFI885595",
+   "d5_net": null
+  },
+  "风电": {
+   "y_net": 28.93,
+   "pct": 1.77,
+   "ths_code": "URFI885641",
+   "d5_net": null
+  },
+  "肝炎概念": {
+   "y_net": 0.59,
+   "pct": 1.76,
+   "ths_code": "URFI885989",
+   "d5_net": null
+  },
+  "生物疫苗": {
+   "y_net": -0.12,
+   "pct": 1.76,
+   "ths_code": "URFI885845",
+   "d5_net": null
+  },
+  "化债概念(AMC概念)": {
+   "y_net": 3.56,
+   "pct": 1.76,
+   "ths_code": "URFI885740",
+   "d5_net": null
+  },
+  "玻璃基板": {
+   "y_net": 4.18,
+   "pct": 1.75,
+   "ths_code": "URFI886111",
+   "d5_net": null
+  },
+  "中俄贸易概念": {
+   "y_net": 2.27,
+   "pct": 1.75,
+   "ths_code": "URFI885965",
+   "d5_net": null
+  },
+  "宠物经济": {
+   "y_net": 0.17,
+   "pct": 1.74,
+   "ths_code": "URFI886012",
+   "d5_net": null
+  },
+  "金属回收": {
+   "y_net": 15.08,
+   "pct": 1.74,
+   "ths_code": "URFI885972",
+   "d5_net": null
+  },
+  "汽车拆解概念": {
+   "y_net": 0.85,
+   "pct": 1.74,
+   "ths_code": "URFI885902",
+   "d5_net": null
+  },
+  "光刻胶": {
+   "y_net": 3.22,
+   "pct": 1.73,
+   "ths_code": "URFI885864",
+   "d5_net": null
+  },
+  "乡村振兴": {
+   "y_net": 31.9,
+   "pct": 1.73,
+   "ths_code": "URFI885705",
+   "d5_net": null
+  },
+  "一带一路": {
+   "y_net": 40.61,
+   "pct": 1.73,
+   "ths_code": "URFI885494",
+   "d5_net": null
+  },
+  "地下管网": {
+   "y_net": 0.65,
+   "pct": 1.73,
+   "ths_code": "URFI885692",
+   "d5_net": null
+  },
+  "啤酒概念": {
+   "y_net": -0.29,
+   "pct": 1.71,
+   "ths_code": "URFI885780",
+   "d5_net": null
+  },
+  "超导概念": {
+   "y_net": 3.71,
+   "pct": 1.71,
+   "ths_code": "URFI886038",
+   "d5_net": null
+  },
+  "核电": {
+   "y_net": 5.28,
+   "pct": 1.71,
+   "ths_code": "URFI885571",
+   "d5_net": null
+  },
+  "HJT电池": {
+   "y_net": 4.08,
+   "pct": 1.69,
+   "ths_code": "URFI885878",
+   "d5_net": null
+  },
+  "碳纤维": {
+   "y_net": -0.72,
+   "pct": 1.68,
+   "ths_code": "URFI885650",
+   "d5_net": null
+  },
+  "光伏概念": {
+   "y_net": 24.37,
+   "pct": 1.68,
+   "ths_code": "URFI885531",
+   "d5_net": null
+  },
+  "共同富裕示范区": {
+   "y_net": 6.06,
+   "pct": 1.66,
+   "ths_code": "URFI885924",
+   "d5_net": null
+  },
+  "转基因": {
+   "y_net": 0.41,
+   "pct": 1.66,
+   "ths_code": "URFI885877",
+   "d5_net": null
+  },
+  "建筑节能": {
+   "y_net": 0.37,
+   "pct": 1.66,
+   "ths_code": "URFI885386",
+   "d5_net": null
+  },
+  "同花顺漂亮100": {
+   "y_net": 54.3,
+   "pct": 1.66,
+   "ths_code": "URFI885916",
+   "d5_net": null
+  },
+  "氢能源": {
+   "y_net": 25.34,
+   "pct": 1.65,
+   "ths_code": "URFI885823",
+   "d5_net": null
+  },
+  "钙钛矿电池": {
+   "y_net": 3.47,
+   "pct": 1.64,
+   "ths_code": "URFI886006",
+   "d5_net": null
+  },
+  "雄安新区": {
+   "y_net": 10.56,
+   "pct": 1.64,
+   "ths_code": "URFI885744",
+   "d5_net": null
+  },
+  "可控核聚变": {
+   "y_net": 10.23,
+   "pct": 1.64,
+   "ths_code": "URFI886065",
+   "d5_net": null
+  },
+  "PET铜箔": {
+   "y_net": 0.88,
+   "pct": 1.62,
+   "ths_code": "URFI886020",
+   "d5_net": null
+  },
+  "碳中和": {
+   "y_net": 10.03,
+   "pct": 1.62,
+   "ths_code": "URFI885919",
+   "d5_net": null
+  },
+  "中字头股票": {
+   "y_net": 2.95,
+   "pct": 1.61,
+   "ths_code": "URFI885741",
+   "d5_net": null
+  },
+  "俄乌冲突概念": {
+   "y_net": -0.02,
+   "pct": 1.6,
+   "ths_code": "URFI885964",
+   "d5_net": null
+  },
+  "西部大开发": {
+   "y_net": 26.81,
+   "pct": 1.6,
+   "ths_code": "URFI886086",
+   "d5_net": null
+  },
+  "石墨烯": {
+   "y_net": 0.93,
+   "pct": 1.59,
+   "ths_code": "URFI885355",
+   "d5_net": null
+  },
+  "流感": {
+   "y_net": -1.54,
+   "pct": 1.58,
+   "ths_code": "URFI885879",
+   "d5_net": null
+  },
+  "新股与次新股": {
+   "y_net": 10.85,
+   "pct": 1.57,
+   "ths_code": "URFI885598",
+   "d5_net": null
+  },
+  "国企改革": {
+   "y_net": 95.08,
+   "pct": 1.57,
+   "ths_code": "URFI886021",
+   "d5_net": null
+  },
+  "农村电商": {
+   "y_net": 2.07,
+   "pct": 1.57,
+   "ths_code": "URFI885629",
+   "d5_net": null
+  },
+  "烟草": {
+   "y_net": -5.73,
+   "pct": 1.56,
+   "ths_code": "URFI885851",
+   "d5_net": null
+  },
+  "固态电池": {
+   "y_net": 5.93,
+   "pct": 1.56,
+   "ths_code": "URFI886032",
+   "d5_net": null
+  },
+  "家用电器": {
+   "y_net": 4.44,
+   "pct": 1.55,
+   "ths_code": "URFI885543",
+   "d5_net": null
+  },
+  "工业母机": {
+   "y_net": 3.62,
+   "pct": 1.55,
+   "ths_code": "URFI885930",
+   "d5_net": null
+  },
+  "信托概念": {
+   "y_net": 2.28,
+   "pct": 1.54,
+   "ths_code": "URFI885814",
+   "d5_net": null
+  },
+  "体育产业": {
+   "y_net": 2.28,
+   "pct": 1.53,
+   "ths_code": "URFI885615",
+   "d5_net": null
+  },
+  "动力电池回收": {
+   "y_net": 0.57,
+   "pct": 1.53,
+   "ths_code": "URFI885944",
+   "d5_net": null
+  },
+  "上海国企改革": {
+   "y_net": 2.94,
+   "pct": 1.52,
+   "ths_code": "URFI885493",
+   "d5_net": null
+  },
+  "钠离子电池": {
+   "y_net": 2.58,
+   "pct": 1.5,
+   "ths_code": "URFI885928",
+   "d5_net": null
+  },
+  "参股保险": {
+   "y_net": 2.98,
+   "pct": 1.5,
+   "ths_code": "URFI885623",
+   "d5_net": null
+  },
+  "禽流感": {
+   "y_net": -0.76,
+   "pct": 1.5,
+   "ths_code": "URFI885508",
+   "d5_net": null
+  },
+  "可降解塑料": {
+   "y_net": -1.86,
+   "pct": 1.49,
+   "ths_code": "URFI885901",
+   "d5_net": null
+  },
+  "新疆振兴": {
+   "y_net": 4.03,
+   "pct": 1.49,
+   "ths_code": "URFI885345",
+   "d5_net": null
+  },
+  "露营经济": {
+   "y_net": 0.13,
+   "pct": 1.49,
+   "ths_code": "URFI885990",
+   "d5_net": null
+  },
+  "空气能热泵": {
+   "y_net": 0.24,
+   "pct": 1.48,
+   "ths_code": "URFI886010",
+   "d5_net": null
+  },
+  "医美概念": {
+   "y_net": -1.27,
+   "pct": 1.48,
+   "ths_code": "URFI885913",
+   "d5_net": null
+  },
+  "养老概念": {
+   "y_net": 3.3,
+   "pct": 1.48,
+   "ths_code": "URFI885522",
+   "d5_net": null
+  },
+  "幽门螺杆菌概念": {
+   "y_net": -3.42,
+   "pct": 1.48,
+   "ths_code": "URFI885952",
+   "d5_net": null
+  },
+  "化肥": {
+   "y_net": 4.02,
+   "pct": 1.48,
+   "ths_code": "URFI885967",
+   "d5_net": null
+  },
+  "页岩气": {
+   "y_net": -0.44,
+   "pct": 1.47,
+   "ths_code": "URFI885372",
+   "d5_net": null
+  },
+  "维生素": {
+   "y_net": 0.19,
+   "pct": 1.46,
+   "ths_code": "URFI886081",
+   "d5_net": null
+  },
+  "新型烟草(电子烟)": {
+   "y_net": 4.14,
+   "pct": 1.44,
+   "ths_code": "URFI885899",
+   "d5_net": null
+  },
+  "托育服务": {
+   "y_net": 0.66,
+   "pct": 1.43,
+   "ths_code": "URFI885968",
+   "d5_net": null
+  },
+  "毛发医疗": {
+   "y_net": -0.08,
+   "pct": 1.43,
+   "ths_code": "URFI885985",
+   "d5_net": null
+  },
+  "培育钻石": {
+   "y_net": -0.3,
+   "pct": 1.43,
+   "ths_code": "URFI885937",
+   "d5_net": null
+  },
+  "供销社": {
+   "y_net": -0.42,
+   "pct": 1.43,
+   "ths_code": "URFI886016",
+   "d5_net": null
+  },
+  "大豆": {
+   "y_net": 0.14,
+   "pct": 1.43,
+   "ths_code": "URFI885810",
+   "d5_net": null
+  },
+  "广东自贸区": {
+   "y_net": 2.76,
+   "pct": 1.43,
+   "ths_code": "URFI885734",
+   "d5_net": null
+  },
+  "抽水蓄能": {
+   "y_net": 1.43,
+   "pct": 1.42,
+   "ths_code": "URFI885935",
+   "d5_net": null
+  },
+  "光伏建筑一体化": {
+   "y_net": 0.37,
+   "pct": 1.42,
+   "ths_code": "URFI885920",
+   "d5_net": null
+  },
+  "足球概念": {
+   "y_net": -1.25,
+   "pct": 1.4,
+   "ths_code": "URFI885580",
+   "d5_net": null
+  },
+  "两轮车": {
+   "y_net": -1.57,
+   "pct": 1.4,
+   "ths_code": "URFI885974",
+   "d5_net": null
+  },
+  "染料": {
+   "y_net": 0.09,
+   "pct": 1.4,
+   "ths_code": "URFI885633",
+   "d5_net": null
+  },
+  "有机硅概念": {
+   "y_net": -1.26,
+   "pct": 1.33,
+   "ths_code": "URFI885912",
+   "d5_net": null
+  },
+  "三胎概念": {
+   "y_net": 3.52,
+   "pct": 1.33,
+   "ths_code": "URFI885540",
+   "d5_net": null
+  },
+  "举牌": {
+   "y_net": -0.19,
+   "pct": 1.32,
+   "ths_code": "URFI885587",
+   "d5_net": null
+  },
+  "绿色电力": {
+   "y_net": 15.43,
+   "pct": 1.32,
+   "ths_code": "URFI885936",
+   "d5_net": null
+  },
+  "长三角一体化": {
+   "y_net": 4.6,
+   "pct": 1.3,
+   "ths_code": "URFI885832",
+   "d5_net": null
+  },
+  "超超临界发电": {
+   "y_net": 4.29,
+   "pct": 1.3,
+   "ths_code": "URFI885996",
+   "d5_net": null
+  },
+  "土壤修复": {
+   "y_net": 0.08,
+   "pct": 1.3,
+   "ths_code": "URFI885962",
+   "d5_net": null
+  },
+  "医药电商": {
+   "y_net": -1.02,
+   "pct": 1.29,
+   "ths_code": "URFI885661",
+   "d5_net": null
+  },
+  "垃圾分类": {
+   "y_net": 2.79,
+   "pct": 1.28,
+   "ths_code": "URFI885854",
+   "d5_net": null
+  },
+  "硅能源": {
+   "y_net": 0.76,
+   "pct": 1.27,
+   "ths_code": "URFI885958",
+   "d5_net": null
+  },
+  "仿制药一致性评价": {
+   "y_net": -1.35,
+   "pct": 1.26,
+   "ths_code": "URFI885856",
+   "d5_net": null
+  },
+  "光热发电": {
+   "y_net": 0.21,
+   "pct": 1.26,
+   "ths_code": "URFI886011",
+   "d5_net": null
+  },
+  "TOPCON电池": {
+   "y_net": 5.66,
+   "pct": 1.25,
+   "ths_code": "URFI886007",
+   "d5_net": null
+  },
+  "期货概念": {
+   "y_net": -1.36,
+   "pct": 1.24,
+   "ths_code": "URFI885570",
+   "d5_net": null
+  },
+  "PVDF概念": {
+   "y_net": -0.06,
+   "pct": 1.24,
+   "ths_code": "URFI885931",
+   "d5_net": null
+  },
+  "民营医院": {
+   "y_net": 1.04,
+   "pct": 1.24,
+   "ths_code": "URFI885490",
+   "d5_net": null
+  },
+  "环氧丙烷": {
+   "y_net": -1.87,
+   "pct": 1.22,
+   "ths_code": "URFI885903",
+   "d5_net": null
+  },
+  "网红经济": {
+   "y_net": 3.95,
+   "pct": 1.21,
+   "ths_code": "URFI885876",
+   "d5_net": null
+  },
+  "氟化工概念": {
+   "y_net": 2.04,
+   "pct": 1.2,
+   "ths_code": "URFI885551",
+   "d5_net": null
+  },
+  "冷链物流": {
+   "y_net": 10.9,
+   "pct": 1.19,
+   "ths_code": "URFI885502",
+   "d5_net": null
+  },
+  "碳交易": {
+   "y_net": 2.74,
+   "pct": 1.19,
+   "ths_code": "URFI885986",
+   "d5_net": null
+  },
+  "污水处理": {
+   "y_net": 0.76,
+   "pct": 1.18,
+   "ths_code": "URFI885412",
+   "d5_net": null
+  },
+  "中船系": {
+   "y_net": -0.44,
+   "pct": 1.17,
+   "ths_code": "URFI885860",
+   "d5_net": null
+  },
+  "煤化工概念": {
+   "y_net": -4.58,
+   "pct": 1.17,
+   "ths_code": "URFI885398",
+   "d5_net": null
+  },
+  "天然气": {
+   "y_net": -1.28,
+   "pct": 1.15,
+   "ths_code": "URFI885430",
+   "d5_net": null
+  },
+  "稀土永磁": {
+   "y_net": -3.01,
+   "pct": 1.13,
+   "ths_code": "URFI885343",
+   "d5_net": null
+  },
+  "冰雪产业": {
+   "y_net": 0.76,
+   "pct": 1.1,
+   "ths_code": "URFI885825",
+   "d5_net": null
+  },
+  "草甘膦": {
+   "y_net": 0.23,
+   "pct": 1.09,
+   "ths_code": "URFI885640",
+   "d5_net": null
+  },
+  "参股券商": {
+   "y_net": 5.87,
+   "pct": 1.08,
+   "ths_code": "URFI885620",
+   "d5_net": null
+  },
+  "可燃冰": {
+   "y_net": -1.33,
+   "pct": 1.07,
+   "ths_code": "URFI885748",
+   "d5_net": null
+  },
+  "横琴新区": {
+   "y_net": 2.11,
+   "pct": 1.07,
+   "ths_code": "URFI885827",
+   "d5_net": null
+  },
+  "粮食概念": {
+   "y_net": -0.39,
+   "pct": 1.05,
+   "ths_code": "URFI885995",
+   "d5_net": null
+  },
+  "净水概念": {
+   "y_net": -2.29,
+   "pct": 1.04,
+   "ths_code": "URFI885961",
+   "d5_net": null
+  },
+  "玉米": {
+   "y_net": 0.19,
+   "pct": 1.02,
+   "ths_code": "URFI885811",
+   "d5_net": null
+  },
+  "旅游概念": {
+   "y_net": 5.23,
+   "pct": 1.01,
+   "ths_code": "URFI885497",
+   "d5_net": null
+  },
+  "参股银行": {
+   "y_net": 23.66,
+   "pct": 0.99,
+   "ths_code": "URFI885835",
+   "d5_net": null
+  },
+  "NMN概念": {
+   "y_net": -0.71,
+   "pct": 0.99,
+   "ths_code": "URFI885900",
+   "d5_net": null
+  },
+  "新型城镇化": {
+   "y_net": 1.23,
+   "pct": 0.97,
+   "ths_code": "URFI885991",
+   "d5_net": null
+  },
+  "丙烯酸": {
+   "y_net": -2.35,
+   "pct": 0.96,
+   "ths_code": "URFI885829",
+   "d5_net": null
+  },
+  "高压氧舱": {
+   "y_net": 0.04,
+   "pct": 0.95,
+   "ths_code": "URFI886018",
+   "d5_net": null
+  },
+  "养鸡": {
+   "y_net": -0.67,
+   "pct": 0.94,
+   "ths_code": "URFI885808",
+   "d5_net": null
+  },
+  "装配式建筑": {
+   "y_net": -2.84,
+   "pct": 0.92,
+   "ths_code": "URFI885760",
+   "d5_net": null
+  },
+  "猪肉": {
+   "y_net": -0.83,
+   "pct": 0.92,
+   "ths_code": "URFI885573",
+   "d5_net": null
+  },
+  "消毒剂": {
+   "y_net": -1.2,
+   "pct": 0.91,
+   "ths_code": "URFI885882",
+   "d5_net": null
+  },
+  "农业种植": {
+   "y_net": -0.57,
+   "pct": 0.9,
+   "ths_code": "URFI885812",
+   "d5_net": null
+  },
+  "统一大市场": {
+   "y_net": -1.41,
+   "pct": 0.88,
+   "ths_code": "URFI885988",
+   "d5_net": null
+  },
+  "人造肉": {
+   "y_net": -0.25,
+   "pct": 0.86,
+   "ths_code": "URFI885839",
+   "d5_net": null
+  },
+  "同花顺中特估100": {
+   "y_net": -6.53,
+   "pct": 0.81,
+   "ths_code": "URFI886045",
+   "d5_net": null
+  },
+  "天津自贸区": {
+   "y_net": 0.45,
+   "pct": 0.8,
+   "ths_code": "URFI885487",
+   "d5_net": null
+  },
+  "煤炭概念": {
+   "y_net": -1.73,
+   "pct": 0.79,
+   "ths_code": "URFI885914",
+   "d5_net": null
+  },
+  "共享单车": {
+   "y_net": -0.87,
+   "pct": 0.76,
+   "ths_code": "URFI885747",
+   "d5_net": null
+  },
+  "水泥概念": {
+   "y_net": 0.13,
+   "pct": 0.71,
+   "ths_code": "URFI885782",
+   "d5_net": null
+  },
+  "乳业": {
+   "y_net": -0.4,
+   "pct": 0.69,
+   "ths_code": "URFI885462",
+   "d5_net": null
+  },
+  "白酒概念": {
+   "y_net": -0.25,
+   "pct": 0.69,
+   "ths_code": "URFI885525",
+   "d5_net": null
+  },
+  "工业大麻": {
+   "y_net": 0.31,
+   "pct": 0.68,
+   "ths_code": "URFI885818",
+   "d5_net": null
+  },
+  "免税店": {
+   "y_net": 0.02,
+   "pct": 0.67,
+   "ths_code": "URFI885898",
+   "d5_net": null
+  },
+  "生物质能发电": {
+   "y_net": 0.56,
+   "pct": 0.66,
+   "ths_code": "URFI886005",
+   "d5_net": null
+  },
+  "航运概念": {
+   "y_net": -3.36,
+   "pct": 0.64,
+   "ths_code": "URFI885733",
+   "d5_net": null
+  },
+  "物业管理": {
+   "y_net": 6.71,
+   "pct": 0.58,
+   "ths_code": "URFI885915",
+   "d5_net": null
+  },
+  "固废处理": {
+   "y_net": 2.78,
+   "pct": 0.57,
+   "ths_code": "URFI885410",
+   "d5_net": null
+  },
+  "PPP概念": {
+   "y_net": -1.56,
+   "pct": 0.55,
+   "ths_code": "URFI885690",
+   "d5_net": null
+  },
+  "生态农业": {
+   "y_net": 0.66,
+   "pct": 0.55,
+   "ths_code": "URFI885505",
+   "d5_net": null
+  },
+  "中韩自贸区": {
+   "y_net": -0.92,
+   "pct": 0.52,
+   "ths_code": "URFI885591",
+   "d5_net": null
+  },
+  "海南自贸区": {
+   "y_net": 0.17,
+   "pct": 0.51,
+   "ths_code": "URFI885894",
+   "d5_net": null
+  },
+  "自由贸易港": {
+   "y_net": -1.58,
+   "pct": 0.44,
+   "ths_code": "URFI885764",
+   "d5_net": null
+  },
+  "代糖概念": {
+   "y_net": 0.13,
+   "pct": 0.43,
+   "ths_code": "URFI885904",
+   "d5_net": null
+  },
+  "芬太尼": {
+   "y_net": -0.41,
+   "pct": 0.42,
+   "ths_code": "URFI885805",
+   "d5_net": null
+  },
+  "特钢概念": {
+   "y_net": 0.04,
+   "pct": 0.4,
+   "ths_code": "URFI885428",
+   "d5_net": null
+  },
+  "高股息精选": {
+   "y_net": -0.95,
+   "pct": 0.37,
+   "ths_code": "URFI886072",
+   "d5_net": null
+  },
+  "预制菜": {
+   "y_net": -3.78,
+   "pct": 0.36,
+   "ths_code": "URFI885951",
+   "d5_net": null
+  },
+  "青蒿素": {
+   "y_net": 0.12,
+   "pct": 0.34,
+   "ths_code": "URFI885852",
+   "d5_net": null
+  },
+  "租售同权": {
+   "y_net": 0.84,
+   "pct": 0.28,
+   "ths_code": "URFI885758",
+   "d5_net": null
+  },
+  "土地流转": {
+   "y_net": -0.54,
+   "pct": 0.2,
+   "ths_code": "URFI885439",
+   "d5_net": null
+  },
+  "超级品牌": {
+   "y_net": -3.64,
+   "pct": 0.12,
+   "ths_code": "URFI885761",
+   "d5_net": null
+  },
+  "证金持股": {
+   "y_net": -13.2,
+   "pct": 0.1,
+   "ths_code": "URFI885663",
+   "d5_net": null
+  },
+  "ST板块": {
+   "y_net": -1.8,
+   "pct": -0.02,
+   "ths_code": "URFI885699",
+   "d5_net": null
+  },
+  "特色小镇": {
+   "y_net": -1.27,
+   "pct": -0.31,
+   "ths_code": "URFI885750",
+   "d5_net": null
+  },
+  "赛马概念": {
+   "y_net": -0.08,
+   "pct": -1.37,
+   "ths_code": "URFI885792",
+   "d5_net": null
+  }
+ },
+ "industry": {
+  "软件开发": {
+   "y_net": 58.74,
+   "pct": 7.71,
+   "ths_code": "URFI881272",
+   "d5_net": null
+  },
+  "IT服务": {
+   "y_net": 57.72,
+   "pct": 5.21,
+   "ths_code": "URFI881271",
+   "d5_net": null
+  },
+  "计算机设备": {
+   "y_net": 19.89,
+   "pct": 4.97,
+   "ths_code": "URFI881130",
+   "d5_net": null
+  },
+  "通信服务": {
+   "y_net": 1.24,
+   "pct": 4.3,
+   "ths_code": "URFI881162",
+   "d5_net": null
+  },
+  "军工电子": {
+   "y_net": 7.09,
+   "pct": 3.57,
+   "ths_code": "URFI881276",
+   "d5_net": null
+  },
+  "工业金属": {
+   "y_net": 32.65,
+   "pct": 3.36,
+   "ths_code": "URFI881168",
+   "d5_net": null
+  },
+  "通信设备": {
+   "y_net": 1.58,
+   "pct": 3.21,
+   "ths_code": "URFI881129",
+   "d5_net": null
+  },
+  "医疗服务": {
+   "y_net": 1.66,
+   "pct": 3.16,
+   "ths_code": "URFI881175",
+   "d5_net": null
+  },
+  "互联网电商": {
+   "y_net": 0.47,
+   "pct": 2.87,
+   "ths_code": "URFI881177",
+   "d5_net": null
+  },
+  "文化传媒": {
+   "y_net": 9.03,
+   "pct": 2.83,
+   "ths_code": "URFI881164",
+   "d5_net": null
+  },
+  "生物制品": {
+   "y_net": 1.54,
+   "pct": 2.76,
+   "ths_code": "URFI881142",
+   "d5_net": null
+  },
+  "风电设备": {
+   "y_net": 2.06,
+   "pct": 2.72,
+   "ths_code": "URFI881280",
+   "d5_net": null
+  },
+  "小金属": {
+   "y_net": 4.96,
+   "pct": 2.66,
+   "ths_code": "URFI881170",
+   "d5_net": null
+  },
+  "游戏": {
+   "y_net": 0.85,
+   "pct": 2.61,
+   "ths_code": "URFI881275",
+   "d5_net": null
+  },
+  "汽车零部件": {
+   "y_net": 13.47,
+   "pct": 2.57,
+   "ths_code": "URFI881126",
+   "d5_net": null
+  },
+  "黑色家电": {
+   "y_net": 0.53,
+   "pct": 2.54,
+   "ths_code": "URFI881132",
+   "d5_net": null
+  },
+  "自动化设备": {
+   "y_net": 6.26,
+   "pct": 2.54,
+   "ths_code": "URFI881171",
+   "d5_net": null
+  },
+  "影视院线": {
+   "y_net": 4.74,
+   "pct": 2.47,
+   "ths_code": "URFI881274",
+   "d5_net": null
+  },
+  "军工装备": {
+   "y_net": 4.17,
+   "pct": 2.42,
+   "ths_code": "URFI881166",
+   "d5_net": null
+  },
+  "能源金属": {
+   "y_net": 0.53,
+   "pct": 2.42,
+   "ths_code": "URFI881267",
+   "d5_net": null
+  },
+  "半导体": {
+   "y_net": 23.84,
+   "pct": 2.33,
+   "ths_code": "URFI881121",
+   "d5_net": null
+  },
+  "贵金属": {
+   "y_net": 15.34,
+   "pct": 2.18,
+   "ths_code": "URFI881169",
+   "d5_net": null
+  },
+  "其他电源设备": {
+   "y_net": 3.63,
+   "pct": 2.17,
+   "ths_code": "URFI881282",
+   "d5_net": null
+  },
+  "光学光电子": {
+   "y_net": 2.73,
+   "pct": 2.13,
+   "ths_code": "URFI881122",
+   "d5_net": null
+  },
+  "油气开采及服务": {
+   "y_net": 0.83,
+   "pct": 2.09,
+   "ths_code": "URFI881107",
+   "d5_net": null
+  },
+  "医疗器械": {
+   "y_net": -1.61,
+   "pct": 2.09,
+   "ths_code": "URFI881144",
+   "d5_net": null
+  },
+  "其他社会服务": {
+   "y_net": -1.02,
+   "pct": 2.07,
+   "ths_code": "URFI881179",
+   "d5_net": null
+  },
+  "消费电子": {
+   "y_net": 17.44,
+   "pct": 2.03,
+   "ths_code": "URFI881124",
+   "d5_net": null
+  },
+  "通用设备": {
+   "y_net": 5.87,
+   "pct": 2.02,
+   "ths_code": "URFI881117",
+   "d5_net": null
+  },
+  "其他电子": {
+   "y_net": 0.37,
+   "pct": 1.87,
+   "ths_code": "URFI881123",
+   "d5_net": null
+  },
+  "化学制药": {
+   "y_net": 0.23,
+   "pct": 1.82,
+   "ths_code": "URFI881140",
+   "d5_net": null
+  },
+  "专用设备": {
+   "y_net": 2.78,
+   "pct": 1.81,
+   "ths_code": "URFI881118",
+   "d5_net": null
+  },
+  "电网设备": {
+   "y_net": 1.93,
+   "pct": 1.77,
+   "ths_code": "URFI881278",
+   "d5_net": null
+  },
+  "塑料制品": {
+   "y_net": 1.98,
+   "pct": 1.77,
+   "ths_code": "URFI881265",
+   "d5_net": null
+  },
+  "电机": {
+   "y_net": -0.08,
+   "pct": 1.73,
+   "ths_code": "URFI881277",
+   "d5_net": null
+  },
+  "电子化学品": {
+   "y_net": 1.68,
+   "pct": 1.66,
+   "ths_code": "URFI881172",
+   "d5_net": null
+  },
+  "种植业与林业": {
+   "y_net": 1.26,
+   "pct": 1.65,
+   "ths_code": "URFI881101",
+   "d5_net": null
+  },
+  "工程机械": {
+   "y_net": 0.09,
+   "pct": 1.64,
+   "ths_code": "URFI881268",
+   "d5_net": null
+  },
+  "白色家电": {
+   "y_net": 0.97,
+   "pct": 1.64,
+   "ths_code": "URFI881131",
+   "d5_net": null
+  },
+  "非金属材料": {
+   "y_net": -0.11,
+   "pct": 1.59,
+   "ths_code": "URFI881167",
+   "d5_net": null
+  },
+  "化学制品": {
+   "y_net": -1.8,
+   "pct": 1.59,
+   "ths_code": "URFI881109",
+   "d5_net": null
+  },
+  "元件": {
+   "y_net": 1.9,
+   "pct": 1.56,
+   "ths_code": "URFI881270",
+   "d5_net": null
+  },
+  "化学纤维": {
+   "y_net": -0.63,
+   "pct": 1.53,
+   "ths_code": "URFI881264",
+   "d5_net": null
+  },
+  "养殖业": {
+   "y_net": -0.55,
+   "pct": 1.5,
+   "ths_code": "URFI881102",
+   "d5_net": null
+  },
+  "包装印刷": {
+   "y_net": 0.23,
+   "pct": 1.48,
+   "ths_code": "URFI881138",
+   "d5_net": null
+  },
+  "金属新材料": {
+   "y_net": -0.66,
+   "pct": 1.46,
+   "ths_code": "URFI881114",
+   "d5_net": null
+  },
+  "家居用品": {
+   "y_net": -0.01,
+   "pct": 1.46,
+   "ths_code": "URFI881139",
+   "d5_net": null
+  },
+  "光伏设备": {
+   "y_net": 2.81,
+   "pct": 1.39,
+   "ths_code": "URFI881279",
+   "d5_net": null
+  },
+  "美容护理": {
+   "y_net": 0.25,
+   "pct": 1.39,
+   "ths_code": "URFI881182",
+   "d5_net": null
+  },
+  "汽车服务及其他": {
+   "y_net": -0.98,
+   "pct": 1.35,
+   "ths_code": "URFI881128",
+   "d5_net": null
+  },
+  "服装家纺": {
+   "y_net": 1.01,
+   "pct": 1.35,
+   "ths_code": "URFI881136",
+   "d5_net": null
+  },
+  "纺织制造": {
+   "y_net": 0.18,
+   "pct": 1.34,
+   "ths_code": "URFI881135",
+   "d5_net": null
+  },
+  "农化制品": {
+   "y_net": 2.8,
+   "pct": 1.31,
+   "ths_code": "URFI881263",
+   "d5_net": null
+  },
+  "电池": {
+   "y_net": -2.93,
+   "pct": 1.21,
+   "ths_code": "URFI881281",
+   "d5_net": null
+  },
+  "建筑装饰": {
+   "y_net": -2.01,
+   "pct": 1.21,
+   "ths_code": "URFI881116",
+   "d5_net": null
+  },
+  "教育": {
+   "y_net": -0.5,
+   "pct": 1.18,
+   "ths_code": "URFI881178",
+   "d5_net": null
+  },
+  "小家电": {
+   "y_net": -0.82,
+   "pct": 1.18,
+   "ths_code": "URFI881173",
+   "d5_net": null
+  },
+  "机场航运": {
+   "y_net": 0.15,
+   "pct": 1.11,
+   "ths_code": "URFI881151",
+   "d5_net": null
+  },
+  "化学原料": {
+   "y_net": -0.64,
+   "pct": 1.11,
+   "ths_code": "URFI881108",
+   "d5_net": null
+  },
+  "综合": {
+   "y_net": 0.42,
+   "pct": 1.1,
+   "ths_code": "URFI881165",
+   "d5_net": null
+  },
+  "煤炭开采加工": {
+   "y_net": -1.92,
+   "pct": 1.1,
+   "ths_code": "URFI881105",
+   "d5_net": null
+  },
+  "建筑材料": {
+   "y_net": 0.67,
+   "pct": 1.09,
+   "ths_code": "URFI881115",
+   "d5_net": null
+  },
+  "贸易": {
+   "y_net": 0.28,
+   "pct": 1.08,
+   "ths_code": "URFI881159",
+   "d5_net": null
+  },
+  "多元金融": {
+   "y_net": -0.37,
+   "pct": 1.07,
+   "ths_code": "URFI881283",
+   "d5_net": null
+  },
+  "轨交设备": {
+   "y_net": -1.91,
+   "pct": 1.06,
+   "ths_code": "URFI881269",
+   "d5_net": null
+  },
+  "物流": {
+   "y_net": 0.03,
+   "pct": 0.97,
+   "ths_code": "URFI881152",
+   "d5_net": null
+  },
+  "环境治理": {
+   "y_net": -1.32,
+   "pct": 0.92,
+   "ths_code": "URFI881181",
+   "d5_net": null
+  },
+  "环保设备": {
+   "y_net": 0.15,
+   "pct": 0.9,
+   "ths_code": "URFI881284",
+   "d5_net": null
+  },
+  "橡胶制品": {
+   "y_net": -0.08,
+   "pct": 0.88,
+   "ths_code": "URFI881266",
+   "d5_net": null
+  },
+  "证券": {
+   "y_net": -3.19,
+   "pct": 0.83,
+   "ths_code": "URFI881157",
+   "d5_net": null
+  },
+  "零售": {
+   "y_net": -0.02,
+   "pct": 0.82,
+   "ths_code": "URFI881158",
+   "d5_net": null
+  },
+  "石油加工贸易": {
+   "y_net": -2.26,
+   "pct": 0.71,
+   "ths_code": "URFI881180",
+   "d5_net": null
+  },
+  "饮料制造": {
+   "y_net": -0.62,
+   "pct": 0.69,
+   "ths_code": "URFI881133",
+   "d5_net": null
+  },
+  "燃气": {
+   "y_net": 0.33,
+   "pct": 0.69,
+   "ths_code": "URFI881146",
+   "d5_net": null
+  },
+  "旅游及酒店": {
+   "y_net": -0.0,
+   "pct": 0.67,
+   "ths_code": "URFI881160",
+   "d5_net": null
+  },
+  "医药商业": {
+   "y_net": -0.41,
+   "pct": 0.66,
+   "ths_code": "URFI881143",
+   "d5_net": null
+  },
+  "电力": {
+   "y_net": -0.53,
+   "pct": 0.63,
+   "ths_code": "URFI881145",
+   "d5_net": null
+  },
+  "中药": {
+   "y_net": -1.17,
+   "pct": 0.54,
+   "ths_code": "URFI881141",
+   "d5_net": null
+  },
+  "钢铁": {
+   "y_net": -0.63,
+   "pct": 0.44,
+   "ths_code": "URFI881112",
+   "d5_net": null
+  },
+  "农产品加工": {
+   "y_net": -1.72,
+   "pct": 0.38,
+   "ths_code": "URFI881103",
+   "d5_net": null
+  },
+  "保险": {
+   "y_net": 0.84,
+   "pct": 0.34,
+   "ths_code": "URFI881156",
+   "d5_net": null
+  },
+  "食品加工制造": {
+   "y_net": -0.9,
+   "pct": 0.32,
+   "ths_code": "URFI881134",
+   "d5_net": null
+  },
+  "汽车整车": {
+   "y_net": 0.28,
+   "pct": 0.21,
+   "ths_code": "URFI881125",
+   "d5_net": null
+  },
+  "白酒": {
+   "y_net": -0.78,
+   "pct": 0.2,
+   "ths_code": "URFI881273",
+   "d5_net": null
+  },
+  "公路铁路运输": {
+   "y_net": 1.35,
+   "pct": 0.16,
+   "ths_code": "URFI881149",
+   "d5_net": null
+  },
+  "港口航运": {
+   "y_net": -2.03,
+   "pct": 0.11,
+   "ths_code": "URFI881148",
+   "d5_net": null
+  },
+  "房地产": {
+   "y_net": -0.47,
+   "pct": -0.38,
+   "ths_code": "URFI881153",
+   "d5_net": null
+  },
+  "厨卫电器": {
+   "y_net": -0.26,
+   "pct": -0.77,
+   "ths_code": "URFI881174",
+   "d5_net": null
+  },
+  "造纸": {
+   "y_net": 0.06,
+   "pct": -0.8,
+   "ths_code": "URFI881137",
+   "d5_net": null
+  },
+  "银行": {
+   "y_net": -14.05,
+   "pct": -1.46,
+   "ths_code": "URFI881155",
+   "d5_net": null
+  }
+ },
+ "d5_window": [
+  "2026-12-25",
+  "2026-12-28",
+  "2026-12-29",
+  "2026-12-30",
+  "2026-12-31"
+ ],
+ "saved_at": "2026-12-31T23:24:27+08:00"
+}
