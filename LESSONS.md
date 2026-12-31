@@ -1472,3 +1472,10 @@ summary」，把结果拼成 `written` 列表；而 `docs/_posts/*.md` 在 `.git
 - 现象：正文题材标题经 `summarizer._escape_markdown` 输出（`html.escape` + ASCII 标点反斜杠 + 行首块标记），`compute_gate_metrics` 直接取标题原文，导致 `飞行汽车\(eVTOL\)` 3 对对不上原始名（12-31 覆盖率 37/40）；只修这一处，下一处从正文读题材名的地方还会复发。
 - 根因：转义规则写在渲染侧，反转义没有单一归属，各匹配入口各自 `_fold`/`_norm`，字符集与 html 实体处理不一致。
 - 规则：反转义统一放 `src/processing/theme_key.py::unescape_markdown_label`（与 `_escape_markdown` 字符集一一对应，改一处必须同步另一处），`normalize_theme_label` 供正文标题解析、`normalize_theme_name` 先反转义再归一；所有按题材名匹配的 `_fold`/`_norm`/`_key` 入口统一接入，不得各写一份。同一次计算内分子分母同口径；事后用新数据复算得到的差异按「数据时点口径差」记录，不回改历史指标文件，验收以指标文件自身分母为准（12-31 920961 行业缓存盘后刷新：40 对 vs 39 对）。
+
+
+## 第七十七条：大批量模型 JSON 输出要分批 + 留 max_tokens 余量 + 截断拆批，不得整批降级（2027-01-01）
+
+- 现象：12-31 共振边缘带 43 条一次送模型、`max_tokens=1200`，输出被截断（`Unterminated string…`），`json.loads` 抛错，整批 43 条按「模型未调用、维持」落盘，10 日观察第 5 日作废。
+- 根因：输出 token 随条目线性增长而 `max_tokens` 写死；解析失败与调用失败共用同一个 `except`，一个字符截断就丢掉全部判定。
+- 规则：① 批量判定按固定小批调用（≤12 条/批），`max_tokens` 给足（≥2000）并留余量；② 读 `finish_reason=length` 直接判截断，抛可识别异常；③ 截断/JSON 解析失败对半拆批重试到单条，只丢单条不丢整批；网络/HTTP 异常不拆批，记错误继续下一批；④ 部分失败落盘 `called=true` + `model_error`，逐行 `model_called` 只标真正返回的条目，全失败才 `called=false`；无条目时 `called=false` 并写明「无边缘带条目」。
