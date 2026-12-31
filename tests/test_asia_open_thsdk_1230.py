@@ -126,3 +126,37 @@ def test_thsdk_failure_falls_back_to_eastmoney_and_is_tried_once(monkeypatch):
     assert out["rows"][0]["name"] == "日经225"
     # 第 1 次尝试：thsdk 一次 + 东财空；第 2 次尝试不再调 thsdk，东财拿到
     assert calls == {"thsdk": 1, "eastmoney": 2}
+
+
+def test_thsdk_timeout_logs_exception_type_and_budget(monkeypatch, caplog):
+    import logging
+
+    def snap():
+        raise TimeoutError("")
+
+    monkeypatch.setattr(asia_open, "_thsdk_snapshot", snap)
+    with caplog.at_level(logging.WARNING, logger=asia_open.logger.name):
+        rows = asyncio.run(asia_open._from_thsdk(None, TODAY, {"日经225": TODAY}))
+    assert rows == []
+    assert "Asia open via thsdk failed: TimeoutError" in caplog.text
+    assert "outer limit" in caplog.text and "auth 5.0s" in caplog.text and "fetch 10.0s" in caplog.text
+
+
+def test_thsdk_error_logs_type_and_empty_message(monkeypatch, caplog):
+    import logging
+
+    def snap():
+        raise RuntimeError("")
+
+    monkeypatch.setattr(asia_open, "_thsdk_snapshot", snap)
+    with caplog.at_level(logging.WARNING, logger=asia_open.logger.name):
+        rows = asyncio.run(asia_open._from_thsdk(None, TODAY, {"日经225": TODAY}))
+    assert rows == []
+    assert "Asia open via thsdk failed: RuntimeError: (empty message)" in caplog.text
+
+
+def test_thsdk_total_timeout_covers_auth_plus_fetch():
+    assert asia_open.THSDK_TOTAL_TIMEOUT_SECONDS == (
+        asia_open.THSDK_AUTH_TIMEOUT_SECONDS + asia_open.THSDK_TIMEOUT_SECONDS
+    )
+    assert asia_open.THSDK_TOTAL_TIMEOUT_SECONDS > asia_open.THSDK_TIMEOUT_SECONDS

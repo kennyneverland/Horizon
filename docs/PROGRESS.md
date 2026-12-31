@@ -7518,3 +7518,11 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 ## 2026-12-31 本机 key 防复发：包装脚本 + 探针落地（追加）
 
 - 新增 `scripts/local_env.py`（注入 Windows 用户级环境变量后执行仓库 python 命令；`--probe` 输出 key 是否 present/len、5 日交易日窗口、`thsdk.auth()` 结果与 `PROBE_OK`）与 `tests/test_local_env_1231.py` 2 条；实测 `--probe`：`HITHINK_FINANCE_API_KEY: present len=41`、`d5_window` 2026-12-25/28/29/30/31、`thsdk_auth: True 0.22s`、`PROBE_OK`；`python scripts/local_env.py -- -m pytest ...` 运行通过。规则写入 `docs/LONG_TERM_MEMORY.md` 与 `docs/LESSONS.md` 第七十四条补充。
+
+
+## 2026-12-31 夜 C2 亚太 thsdk 超时预算与异常类型补全（追加）
+
+- 现象：12-31 早报日志 `Asia open via thsdk failed:` 异常文本为空，是外层 10s 限时（同时包住 `thsdk.auth()` 与取数）已到触发的 `TimeoutError`，不是接口报错。
+- 修复（`src/processing/asia_open.py`）：拆分预算——取数 `THSDK_TIMEOUT_SECONDS=10s`、认证 `THSDK_AUTH_TIMEOUT_SECONDS=5s`，外层 `wait_for` 总限时 `THSDK_TOTAL_TIMEOUT_SECONDS=15s`；超时分支单独打印 `TimeoutError (outer limit 15.0s = auth 5.0s + fetch 10.0s)`，其他异常打印 `类型: 消息`（空消息打 `(empty message)`）。
+- 验收口径：休市日不判通过或失败，01-04（周一）是 C2 第一个有效验证日（看 `Asia open 2027-01-04` 是否 `2 rows via thsdk`、日经225/韩国KOSPI 与前收涨跌一致）。
+- 测试：`tests/test_asia_open_thsdk_1230.py` 新增 3 条（超时类型与预算日志、异常类型与空消息、总限时覆盖认证+取数），定向 7 条通过。

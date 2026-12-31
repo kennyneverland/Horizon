@@ -61,7 +61,12 @@ ASIA = (
 # 不带报价日期，必须由新浪报价日期（``session_days``）旁证「今天开了」才收下；
 # 旁证缺失或不是今天时整源跳过，交给东财的 f86 时间戳接手。
 THS_CODE_BY_LABEL = {"日经225": "N225", "韩国KOSPI": "KS11"}
+# 2026-12-31：原 10s 同时包住 auth() 与取数，auth 一慢外层 wait_for 就在取数完成前
+# 触发，且 TimeoutError 文本为空，日志分不清是限时到了还是接口报错。拆开预算：
+# 认证 5s + 取数 10s，外层总限时 15s；异常按类型打印。
 THSDK_TIMEOUT_SECONDS = 10.0
+THSDK_AUTH_TIMEOUT_SECONDS = 5.0
+THSDK_TOTAL_TIMEOUT_SECONDS = THSDK_AUTH_TIMEOUT_SECONDS + THSDK_TIMEOUT_SECONDS
 
 # Hong Kong rings in at 09:30, which is what OPEN_BELL below waits for. A run
 # that reads before the bell gets no Hong Kong row at all: the open field is a
@@ -152,7 +157,12 @@ def _row(label: str, quote: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _thsdk_snapshot() -> List[Dict[str, Any]]:
-    """同花顺亚太指数快照（同步阻塞调用，由调用方放进线程并限时）。"""
+    """同花顺亚太指数快照（同步阻塞调用，由调用方放进线程并限时）。
+
+    认证与取数在同一线程里串行：取数自带 timeout=THSDK_TIMEOUT_SECONDS（10s），
+    外层总限时 THSDK_TOTAL_TIMEOUT_SECONDS（认证 5s + 取数 10s = 15s），避免认证耗时
+    挤占取数预算导致 10s 提前超时。
+    """
     import thsdk  # noqa: PLC0415 - 可选依赖，未装或未授权时由调用方降级
 
     thsdk.auth()
@@ -187,10 +197,20 @@ async def _from_thsdk(
         return []
     try:
         raw_rows = await asyncio.wait_for(
-            asyncio.to_thread(_thsdk_snapshot), timeout=THSDK_TIMEOUT_SECONDS
+            asyncio.to_thread(_thsdk_snapshot), timeout=THSDK_TOTAL_TIMEOUT_SECONDS
         )
+    except TimeoutError as exc:
+        logger.warning(
+            "Asia open via thsdk failed: %s (outer limit %.1fs = auth %.1fs + fetch %.1fs)",
+            type(exc).__name__, THSDK_TOTAL_TIMEOUT_SECONDS,
+            THSDK_AUTH_TIMEOUT_SECONDS, THSDK_TIMEOUT_SECONDS,
+        )
+        return []
     except Exception as exc:  # noqa: BLE001 - 主源失败立刻降级，不拖早报
-        logger.warning("Asia open via thsdk failed: %s", exc)
+        logger.warning(
+            "Asia open via thsdk failed: %s: %s",
+            type(exc).__name__, str(exc).strip() or "(empty message)",
+        )
         return []
     by_code = {
         str(item.get("code") or "").strip().upper(): item
