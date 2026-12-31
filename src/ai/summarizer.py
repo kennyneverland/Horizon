@@ -2435,12 +2435,12 @@ def _stock_lines(theme: dict, members: list, board: dict, item: object = None, r
 def _sector_line(theme: dict, item: object = None, root: str = "data", today: str = "") -> str:
     """题材行下的板块数据行（2026-12-23 用户方案第 2 条，全部同花顺口径）：
 
-    昨日涨跌幅、昨日主力净额取 market_history.strength_all（同花顺收盘，main_force_net）；
+    昨日涨跌幅取 market_history.strength_all（同花顺收盘）；
     今日 09:45 涨跌幅取 opening/<今日>.json 的 concepts.all（同花顺概念资金流）；
     昨日是否进主线及连续几日取 market_history.lines（连板网主线矩阵）；
-    昨日与过去 5 日主力净额优先取 market_history.board_flow（source=ths 时才是同花顺主力净额）；
-    未命中时昨日主力净额回退 strength_all.main_force_net，5 日标「—」；
-    第三方 board_flow 不冒充同花顺主力净额。取不到标「—」，不补 0。
+    前日主力净额与前5日主力净额优先取前日落盘 data/board_flow/<前日>.json（source=ths，
+    2026-12-31 起自算），该文件存在时不再回退；缺失时才回退 market_history.board_flow /
+    strength_all.main_force_net；第三方 board_flow 不冒充同花顺主力净额。取不到标「—」，不补 0。
     """
     import json as _json
     import os as _os
@@ -2476,24 +2476,53 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
                     y_net = float(it["main_force_net"])
                     y_net_src = "ths"
                 break
-        # 昨日与过去 5 日主力净额：晚报落盘的 board_flow 全量表（net / net_5d 直接取用，
-        # 不相加）；命中时昨日也取该表 net，保证两组同口径。
-        bf = mh.get("board_flow") or {}
-        bf_source = str(bf.get("source") or "")
-        for bucket in ("concept", "industry"):
-            for row in bf.get(bucket) or []:
-                rn = _fold_concept(row.get("name"))
-                if not rn or not key:
+        # 2026-12-31：优先读前日落盘 data/board_flow/<前日>.json（同花顺口径，自算），
+        # 取前日主力净额（y_net）与前5日主力净额（d5_net）；该文件存在时不再回退旧口径。
+        bf_source = ""
+        bf_ths = _load(
+            _os.path.join(root, "board_flow", f"{yday[:4]}-{yday[4:6]}-{yday[6:]}.json")
+        )
+        if isinstance(bf_ths, dict) and bf_ths.get("source") == "ths":
+            y_net, y_net_src, d5_net = None, "", None
+            bf_source = "ths"
+            for bucket in ("concept", "industry"):
+                rows = bf_ths.get(bucket) or {}
+                if not isinstance(rows, dict):
                     continue
-                if rn == key or rn in key or key in rn:
-                    if isinstance(row.get("net"), (int, float)):
-                        y_net = float(row["net"])
-                        y_net_src = bf_source or "third"
-                    if isinstance(row.get("net_5d"), (int, float)):
-                        d5_net = float(row["net_5d"])
-                    break
-            if d5_net is not None:
+                hit_name = ""
+                for rn in rows:
+                    rk = _fold_concept(rn)
+                    if rk and key and (rk == key or rk in key or key in rk):
+                        hit_name = rn
+                        break
+                if not hit_name:
+                    continue
+                row = rows.get(hit_name) or {}
+                if isinstance(row.get("y_net"), (int, float)):
+                    y_net = float(row["y_net"])
+                    y_net_src = "ths"
+                if isinstance(row.get("d5_net"), (int, float)):
+                    d5_net = float(row["d5_net"])
                 break
+        else:
+            # 落盘缺失时的旧口径回退：market_history.board_flow 全量表（net / net_5d 直接取用，
+            # 不相加）；命中时昨日也取该表 net，保证两组同口径。
+            bf = mh.get("board_flow") or {}
+            bf_source = str(bf.get("source") or "")
+            for bucket in ("concept", "industry"):
+                for row in bf.get(bucket) or []:
+                    rn = _fold_concept(row.get("name"))
+                    if not rn or not key:
+                        continue
+                    if rn == key or rn in key or key in rn:
+                        if isinstance(row.get("net"), (int, float)):
+                            y_net = float(row["net"])
+                            y_net_src = bf_source or "third"
+                        if isinstance(row.get("net_5d"), (int, float)):
+                            d5_net = float(row["net_5d"])
+                        break
+                if d5_net is not None:
+                    break
         for ln in mh.get("lines") or []:
             fl = _fold_concept(ln.get("line"))
             if fl and key and (fl == key or fl in key or key in fl):
@@ -2533,5 +2562,5 @@ def _sector_line(theme: dict, item: object = None, root: str = "data", today: st
         d5_txt += f"（{_src_label(bf_source)}）"
     return (
         f"  - 板块：昨日 {_p(y_pct)} · 今日 09:45 {_p(s945)} · 昨日{main_txt}"
-        f" · 昨日主力净额 {_n(y_net)}{src_txt} · 5 日主力净额 {d5_txt}"
+        f" · 前日主力净额 {_n(y_net)}{src_txt} · 前5日主力净额 {d5_txt}"
     )

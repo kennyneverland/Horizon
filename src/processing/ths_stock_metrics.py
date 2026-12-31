@@ -522,7 +522,7 @@ def _fetch_board_kinds(pairs) -> Dict[str, Optional[List[Any]]]:
 
 
 def fetch_board_main_force(
-    date: Optional[str] = None, root: Optional[str] = None
+    date: Optional[str] = None, root: Optional[str] = None, *, with_code: bool = False
 ) -> Dict[str, Dict[str, Dict[str, float]]]:
     """同花顺板块主力净额与涨幅：概念/行业各一张 {板块名: {net, pct}}，净额单位亿元。
 
@@ -596,10 +596,13 @@ def fetch_board_main_force(
             v = d.get("main_force_net_inflow")
             pct = d.get("change_percent")
             if name and isinstance(v, (int, float)):
-                out[kind][name] = {
+                entry = {
                     "net": round(float(v) / 100000000, 2),
                     "pct": round(float(pct), 2) if isinstance(pct, (int, float)) else None,
                 }
+                if with_code:
+                    entry["code"] = str(d.get("ths_code") or "").strip()
+                out[kind][name] = entry
         if not out[kind]:
             logger.warning(
                 "main_force %s 返回 %d 行但无可解析主力净额（结构不符或字段缺失，坏行 %d）",
@@ -774,3 +777,121 @@ def save_stock_flow_ths(root: str, date: str, rows: Dict[str, Dict[str, Any]]) -
         "saved_at": datetime.now(CST).isoformat(timespec="seconds"),
     }
     (base / f"{date}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+_BOARD_FLOW_KINDS = ("concept", "industry")
+
+
+def _norm_board_date(date: str) -> str:
+    d = str(date or "").strip()
+    if len(d) == 8 and d.isdigit():
+        return f"{d[:4]}-{d[4:6]}-{d[6:]}"
+    return d
+
+
+def save_board_flow_ths(root: str, date: str, data: Dict[str, Dict[str, Any]]) -> None:
+    """落盘同花顺当日概念/行业板块主力净额，并按严格交易日窗口累加前 5 日主力净额。
+
+    2026-12-31 用户要求：复用个股主力净额（stock_flow）的落盘方式，每天晚报抓取行业和概念
+    板块主力净额并落盘，供次日早报自算前日/前5日主力净额（早报不再实时抓同花顺）。
+    data = {"concept": {name: {"net","pct","code"}}, "industry": {...}}；
+    落盘每行 {y_net, pct, ths_code, d5_net}，单位亿元；d5_net 只在「当日+前4个交易日」
+    5 份同花顺落盘齐全且该板块每日均有值时累加，缺任一日留空 None，不往前顶替、不补 0。
+    """
+    date = _norm_board_date(date)
+    rows: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for kind in _BOARD_FLOW_KINDS:
+        krows: Dict[str, Dict[str, Any]] = {}
+        for name, hit in (data.get(kind) or {}).items():
+            if not isinstance(hit, dict) or not isinstance(hit.get("net"), (int, float)):
+                continue
+            krows[str(name)] = {
+                "y_net": round(float(hit["net"]), 2),
+                "pct": round(float(hit["pct"]), 2) if isinstance(hit.get("pct"), (int, float)) else None,
+                "ths_code": str(hit.get("code") or ""),
+                "d5_net": None,
+            }
+        if krows:
+            rows[kind] = krows
+    if not rows:
+        return
+    base = Path(root) / "board_flow"
+    base.mkdir(parents=True, exist_ok=True)
+    window = _flow_trading_window(date, root)
+    hist: Optional[List[Dict[str, Any]]] = [] if window else None
+    if hist is not None:
+        for d in window[:-1]:
+            p = base / f"{d}.json"
+            try:
+                doc = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                doc = None
+            if not isinstance(doc, dict) or doc.get("source") != "ths":
+                hist = None
+                break
+            hist.append(doc)
+    if hist is not None:
+        for kind, krows in rows.items():
+            for name, row in krows.items():
+                vals = [row.get("y_net")]
+                for h in hist:
+                    hk = h.get(kind) if isinstance(h.get(kind), dict) else {}
+                    hv = (hk.get(name) or {}).get("y_net") if isinstance(hk.get(name), dict) else None
+                    vals.append(hv)
+                if len(vals) == 5 and all(isinstance(v, (int, float)) for v in vals):
+                    row["d5_net"] = round(sum(vals), 2)
+    doc = {
+        "date": date, "source": "ths",
+        "concept": rows.get("concept") or {},
+        "industry": rows.get("industry") or {},
+        "d5_window": window,
+        "saved_at": datetime.now(CST).isoformat(timespec="seconds"),
+    }
+    (base / f"{date}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def load_board_flow_doc(root: str, date: str) -> Optional[Dict[str, Any]]:
+    """读 data/board_flow/<date>.json（date 接受 YYYYMMDD 或 YYYY-MM-DD）；缺失/非 ths 返回 None。"""
+    d = _norm_board_date(date)
+    if len(d) != 10:
+        return None
+    try:
+        doc = json.loads((Path(root) / "board_flow" / f"{d}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(doc, dict) or doc.get("source") != "ths":
+        return None
+    return doc
+
+
+def _fold_board_name(name: str) -> str:
+    return "".join(str(name or "").split()).lower()
+
+
+def board_flow_metrics(doc: Optional[Dict[str, Any]], name: str) -> Dict[str, Any]:
+    """从板块主力净额落盘里按名称取前日（main_force_net）与前5日（main_force_net_5d）；
+    概念优先、再行业；精确名优先、去空白小写后相等兜底；取不到返回 None，不补 0。"""
+    out: Dict[str, Any] = {"main_force_net": None, "main_force_net_5d": None, "board": ""}
+    if not isinstance(doc, dict) or not name:
+        return out
+    key = _fold_board_name(name)
+    for kind in _BOARD_FLOW_KINDS:
+        rows = doc.get(kind) or {}
+        if not isinstance(rows, dict):
+            continue
+        hit_name = name if name in rows else ""
+        if not hit_name:
+            for k in rows:
+                if _fold_board_name(k) == key:
+                    hit_name = k
+                    break
+        if not hit_name:
+            continue
+        hit = rows.get(hit_name) or {}
+        if isinstance(hit.get("y_net"), (int, float)):
+            out["main_force_net"] = float(hit["y_net"])
+        if isinstance(hit.get("d5_net"), (int, float)):
+            out["main_force_net_5d"] = float(hit["d5_net"])
+        out["board"] = str(hit_name)
+        return out
+    return out

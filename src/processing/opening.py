@@ -899,6 +899,7 @@ def _full_concepts(
         item = {
             "n": name, "p": row.get("p"),
             "main_force_net": row.get("main_force_net"),
+            "main_force_net_5d": row.get("main_force_net_5d"),
             "l": row.get("l"), "lc": row.get("lc"),
         }
         if row.get("kind"):
@@ -936,6 +937,7 @@ def _full_concepts(
             "n": name,
             "p": t.get("p"),
             "main_force_net": t.get("main_force_net"),
+            "main_force_net_5d": t.get("main_force_net_5d"),
             "l": "",
             "lc": "",
             "lu": int(t.get("lu") or 0),
@@ -1043,22 +1045,50 @@ async def fetch_opening(
         logger.warning("Opening block unavailable: no pool and no boards")
         return None
 
-    # 2026-12-29 A5（用户同意）：开盘块不等待主力净额（不调用 thsdk 凭证板块接口），
-    # 概念/行业两侧 main_force_net 留空标源，页面不出资金净额列；晚报侧另行取数并带熔断。
-    mf_errors = _main_force_errors({}, {}, why="开盘块不同步取同花顺凭证")
-    logger.warning(
-        "Opening main_force skipped: 开盘块不同步取主力净额，main_force_net 留空标源，页面不出资金净额列"
+    # 2026-12-31：早报板块主力净额改用前日落盘 data/board_flow/<前交易日>.json 自算，
+    # 不再实时调用同花顺：main_force_net = 前日主力净额，main_force_net_5d = 前5日主力净额。
+    prev_iso = (
+        f"{expected[:4]}-{expected[4:6]}-{expected[6:]}" if expected and len(expected) == 8 else ""
     )
-    for r in concept_rows or []:
-        r["main_force_net"] = None
-    for r in top_rows or []:
-        r["main_force_net"] = None
+    mf_doc: Optional[Dict[str, Any]] = None
+    if prev_iso:
+        try:
+            from .ths_stock_metrics import load_board_flow_doc as _load_board_flow
+            mf_doc = _load_board_flow("data", prev_iso)
+        except Exception as exc:  # noqa: BLE001 - 落盘读不到按留空处理，不挡早报
+            logger.warning("Opening board main_force load failed: %s", exc)
+    mf_concept = (mf_doc or {}).get("concept") or {}
+    mf_industry = (mf_doc or {}).get("industry") or {}
+    if not (mf_concept or mf_industry):
+        mf_why = f"前日落盘 data/board_flow/{prev_iso or '缺失'}.json 未取到，"
+        logger.warning(
+            "Opening main_force unavailable: 前日落盘 data/board_flow/%s.json 未取到，"
+            "main_force_net 留空标源，页面不出资金净额列",
+            prev_iso or "缺失",
+        )
+    else:
+        mf_why = f"前日落盘 data/board_flow/{prev_iso}.json 缺少"
+    mf_errors = _main_force_errors(mf_concept, mf_industry, why=mf_why)
+    try:
+        from .ths_stock_metrics import board_flow_metrics as _board_flow_metrics
+    except Exception:  # noqa: BLE001
+        def _board_flow_metrics(doc, nm):
+            return {"main_force_net": None, "main_force_net_5d": None, "board": ""}
+    for _rows in (concept_rows or [], top_rows or []):
+        for r in _rows:
+            m = _board_flow_metrics(mf_doc, str(r.get("n") or ""))
+            r["main_force_net"] = m["main_force_net"]
+            r["main_force_net_5d"] = m["main_force_net_5d"]
     concepts_doc: Optional[Dict[str, Any]] = None
     if today and (concept_rows or top_rows):
         concepts_doc = {
             "window": CUT_LABEL,
             "source": "同花顺概念资金流 + 概念板块涨停家数",
-            "main_force_source": "开盘块不取主力净额（2026-12-29 起退出同步等待，main_force_net 留空标源）",
+            "main_force_source": (
+                f"前日落盘 data/board_flow/{prev_iso}.json（同花顺主力口径）："
+                "main_force_net=前日主力净额，main_force_net_5d=前5日主力净额"
+            ),
+            "main_force_date": prev_iso,
             "errors": list(mf_errors),
             "boards": concept_rows,
             "top": top_rows,

@@ -4620,6 +4620,74 @@ def _record_stock_flow(date: str, info: Dict[str, Any]) -> None:
         print(f"stock_flow: 状态留痕失败 {type(exc).__name__}: {exc}", file=sys.stderr)
 
 
+def _record_board_flow(date: str, info: Dict[str, Any]) -> None:
+    """把当日板块主力净额落盘状态补写进 market_history/<date>.json 的 board_flow_ths 字段。"""
+    if not date:
+        return
+    p = HISTORY_DIR / f"{date}.json"
+    if not p.exists():
+        print(
+            f"board_flow: market_history 无当日文件，状态未留痕（{info.get('status')}）",
+            file=sys.stderr,
+        )
+        return
+    try:
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        rec["board_flow_ths"] = info
+        p.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        print(f"board_flow: 状态留痕失败 {type(exc).__name__}: {exc}", file=sys.stderr)
+
+
+def _board_flow_post_market(date: str, payload: Dict[str, Any], root: str = "data") -> None:
+    """盘后落一份概念/行业板块主力净额（data/board_flow/<date>.json），供次日早报自算。
+
+    2026-12-31 用户要求：复用个股主力净额（stock_flow）落盘方式，每天晚报抓取行业和概念
+    板块主力净额并落盘；早报早盘强度与新闻关联板块改用前日落盘的前日/前5日主力净额。
+    复用 _concept_strength 已取的原始结果（_BOARD_MF_RAW），没有再取一次；两侧均为空则
+    不落盘、写 errors 并在 market_history.board_flow_ths 留痕，不补 0。
+    """
+    from src.processing import ths_stock_metrics as _sm
+    info: Dict[str, Any] = {"concept_n": 0, "industry_n": 0, "status": "missing"}
+    try:
+        raw = _BOARD_MF_RAW if (_BOARD_MF_RAW.get("concept") or _BOARD_MF_RAW.get("industry")) else None
+        if raw is None:
+            raw = _sm.fetch_board_main_force(date=date, with_code=True) or {}
+        concept = raw.get("concept") or {}
+        industry = raw.get("industry") or {}
+        info["concept_n"] = len(concept)
+        info["industry_n"] = len(industry)
+        if concept or industry:
+            _sm.save_board_flow_ths(root, date, {"concept": concept, "industry": industry})
+            if concept and industry:
+                info["status"] = "ok"
+                print(f"board_flow: 落盘 概念 {len(concept)} / 行业 {len(industry)} source=ths")
+            else:
+                info["status"] = "partial"
+                miss = "行业" if concept else "概念"
+                msg = (
+                    f"board_flow: 部分落盘 概念 {len(concept)} / 行业 {len(industry)}"
+                    f"（{miss}板块主力净额未取到）；缺失一侧次日早报前日/前5日主力净额为空"
+                )
+                print(f"::warning::{msg}")
+                payload.setdefault("errors", []).append(msg)
+                print(f"source failed: {msg}", file=sys.stderr)
+        else:
+            msg = "board_flow: 未落盘（同花顺概念/行业板块主力净额均为空）；次日早报前日/前5日主力净额将为空"
+            print(f"::warning::{msg}")
+            payload.setdefault("errors", []).append(msg)
+            print(f"source failed: {msg}", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001 - 取数/落盘异常也必须留痕，不能只打 stdout
+        why = f"{type(exc).__name__}: {exc}"[:200]
+        info["status"] = "missing"
+        info["error"] = why
+        msg = f"board_flow: 未落盘（异常 {why}）；次日早报前日/前5日主力净额将为空"
+        print(f"::warning::{msg}")
+        payload.setdefault("errors", []).append(msg)
+        print(f"source failed: {msg}", file=sys.stderr)
+    _record_board_flow(date, info)
+
+
 def _stock_flow_post_market(date: str, payload: Dict[str, Any], root: str = "data") -> None:
     """盘后落一份全市场个股主力净额（data/stock_flow/<date>.json），供次日早报关联个股读。
 
@@ -4793,14 +4861,27 @@ def _theme_next_day(payload: Dict[str, Any], day: str) -> Dict[str, Any]:
     return result
 
 
+_BOARD_MF_RAW: Dict[str, Any] = {}
+
+
 def _ths_main_force_maps() -> Tuple[Dict[str, float], Dict[str, float]]:
-    """同花顺概念/行业板块主力净额（亿元）名称映射；失败对应侧返回空表，不阻断晚报。"""
+    """同花顺概念/行业板块主力净额（亿元）名称映射；失败对应侧返回空表，不阻断晚报。
+
+    取数时带板块代码（with_code=True），原始结果留在 _BOARD_MF_RAW 供盘后落盘
+    data/board_flow/<date>.json 复用，同一轮晚报不重复调同花顺。
+    """
+    global _BOARD_MF_RAW
+    _BOARD_MF_RAW = {}
     try:
         from src.processing import ths_stock_metrics as _sm
-        data = _sm.fetch_board_main_force() or {}
+        data = _sm.fetch_board_main_force(with_code=True) or {}
     except Exception as exc:  # noqa: BLE001
         print(f"main_force: 同花顺板块主力净额取数失败: {exc}", file=sys.stderr)
         return {}, {}
+    _BOARD_MF_RAW = {
+        "concept": data.get("concept") or {},
+        "industry": data.get("industry") or {},
+    }
 
     def _one(kind: str) -> Dict[str, float]:
         out: Dict[str, float] = {}
@@ -10633,6 +10714,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         _stock_flow_post_market(date, payload)
     except Exception as _exc:  # noqa: BLE001 - 不阻断出报
         print(f"stock_flow: WARNING 落盘失败 {type(_exc).__name__}: {_exc}")
+    # 2026-12-31：盘后落一份概念/行业板块主力净额，供次日早报自算前日/前5日主力净额。
+    try:
+        _board_flow_post_market(date, payload)
+    except Exception as _exc:  # noqa: BLE001 - 不阻断出报
+        print(f"board_flow: WARNING 落盘失败 {type(_exc).__name__}: {_exc}")
 
     if args.no_push:
         print("push skipped (--no-push)")
