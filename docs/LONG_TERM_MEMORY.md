@@ -265,3 +265,9 @@
 - **决定（用户 2026-12-31 定）**：① 凭证方式可抓行业/概念板块主力净额（本机 thsdk 2.0.5 实测概念 390 / 行业 90 行，含 `main_force_net_inflow`、`change_percent`、`ths_code`）；② 每天晚报抓取并落盘 `data/board_flow/<YYYY-MM-DD>.json`（`source=ths`，`concept`/`industry` 各 `{板块名: {y_net, pct, ths_code, d5_net}}`，亿元），复用个股 `stock_flow` 的落盘方式与严格交易日窗口口径（当日+前 4 交易日 5 份同花顺落盘齐全才累加，缺日留空 `None`、不往前顶替、不补 0）；③ 早报早盘强度与新闻关联板块的板块主力净额不再实时抓同花顺，改读前交易日 `data/board_flow/<前日>.json` 自算「前日主力净额」与「前5日主力净额」，文件缺失留空标「—」并写 errors，不采用资金净额。
 - **提交与生效**：代码 `1be39c03`（晚报落盘 + 早报改读 + post-market.yml 提交清单加 `data/board_flow` 一处）；本机补抓 12-31 落盘 `f4139b1e`（概念 390 / 行业 90，`d5_net` 全 null 因 12-25/28/29/30 无历史落盘）。2026-12-31 晚报 18:37 已用旧代码（`8ca24f66`）跑完，未落盘，`strength_all` 387 行 `main_force_net` 0/387；2027-01-04 早报首次读 12-31 落盘（前5日标「—」），2027-01-04 晚报起自动落盘，5 日窗口需至 01-07 晚报落盘后齐备。
 - **本机 key/凭证事实（第三次误判后重申）**：本机用户环境变量已配置 `HITHINK_FINANCE_API_KEY`（41 位，未入库、不写日志），`thsdk` 凭证可用；当前 cmd 进程默认不继承，需 `winreg`/PowerShell 读用户级环境变量注入后再用。**禁止**以当前进程 `os.environ` 为空写「本机无 key」；写任何本机 key/凭证结论前必须先运行注入探针（`_flow_trading_window` 返回 5 日窗口、thsdk `auth()` 成功）并以探针输出为准。
+
+
+## 本机 key 误判防复发机制落地：包装 + 探针（2026-12-31 追加）
+
+- 新增 `scripts/local_env.py`（本机环境包装与探针）：① 从 Windows 用户级环境变量（`HKCU\Environment`）读出当前进程缺失的变量注入后再执行仓库 python 命令（默认 cwd=仓库根、`PYTHONPATH` 含 `.venv` site-packages），本机命令统一走 `python scripts/local_env.py -- <python 参数>`；② `python scripts/local_env.py --probe [--date YYYY-MM-DD]` 打印 key 是否存在与长度（绝不打印值）、`_flow_trading_window` 返回的 5 日窗口、`thsdk.auth()` 结果，末行 `PROBE_OK`/`PROBE_FAIL`。
+- 规则：凡涉及本机 key/凭证/接口可用性的结论，先跑 `--probe` 并以输出为准；本机执行需要 key 的命令一律走包装脚本，不再裸调 python。实测 2026-12-31：`HITHINK_FINANCE_API_KEY: present len=41`、`d5_window` 2026-12-25/28/29/30/31、`thsdk_auth: True 0.22s`、`PROBE_OK`。

@@ -7513,3 +7513,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - 本轮修改（板块主力净额晚报落盘 + 早报改读前日落盘，提交 `1be39c03`；本机补抓 12-31 落盘 `f4139b1e`）与教训已同步写入 `docs/LONG_TERM_MEMORY.md`、`docs/LESSONS.md`、`docs/THEME_OPS_MODEL.md`（主文档）与 `docs/THEME_OPS_COLLAB.md`（协同文档，按双写约定同步，主团队补记标注）；本文件前述两节为过程记录，以本节为收口索引。
 - 教训（防复发，见 LESSONS）：① 本机 key/凭证结论必须先运行注入探针，不得以当前进程环境变量为空推断「本机无 key」（12-28、12-30、12-31 三次同类误判）；② 断言「今晚某任务会/已产生某产物」前必须核对运行时刻、运行版本与远端产物（`origin/main` 文件 / gh-pages 提交），不得用尚未推送的代码推断已跑完的任务。
+
+
+## 2026-12-31 本机 key 防复发：包装脚本 + 探针落地（追加）
+
+- 新增 `scripts/local_env.py`（注入 Windows 用户级环境变量后执行仓库 python 命令；`--probe` 输出 key 是否 present/len、5 日交易日窗口、`thsdk.auth()` 结果与 `PROBE_OK`）与 `tests/test_local_env_1231.py` 2 条；实测 `--probe`：`HITHINK_FINANCE_API_KEY: present len=41`、`d5_window` 2026-12-25/28/29/30/31、`thsdk_auth: True 0.22s`、`PROBE_OK`；`python scripts/local_env.py -- -m pytest ...` 运行通过。规则写入 `docs/LONG_TERM_MEMORY.md` 与 `docs/LESSONS.md` 第七十四条补充。
