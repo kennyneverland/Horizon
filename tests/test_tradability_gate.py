@@ -330,6 +330,33 @@ def test_missing_tradability_is_reported_as_a_failure(tmp_path: Path):
     assert "闸门未生效" in text
 
 
+def test_summary_prints_g_h_t_and_missing_denominator(tmp_path: Path, monkeypatch):
+    """日志直接写 G/H/T 字母；缺失分母只算应判板块，不拿全样本凑数。"""
+    import src.processing.analysis_log as log_mod
+
+    settings = {
+        "china-market": ProfileSettingsConfig(threshold=6.0),
+        "finance-news": ProfileSettingsConfig(threshold=6.0),
+    }
+    monkeypatch.setattr(log_mod, "_theme_matcher", lambda: (lambda item: ["AI硬件"]))
+    console = Console(record=True, width=220)
+    write_analysis_log(
+        [
+            make_item("a", 9.0, tradability=0),
+            make_item("b", 6.5, tradability=0),
+            make_item("c", 6.5),
+            make_item("d", 6.5, profile="finance-news"),
+        ],
+        settings,
+        tmp_path,
+        today="20261213",
+        console=console,
+    )
+    text = console.export_text()
+    assert "G=2 / H=1 / T=2" in text
+    assert "tradability 缺失 1 条（应判板块 1/3，全样本 4 条）" in text
+
+
 def test_partial_missing_tradability_is_counted_only(tmp_path: Path):
     """部分缺失只报数，不升级成故障：旧数据混在新数据里是正常情况。"""
     settings = {"china-market": ProfileSettingsConfig(threshold=6.0)}

@@ -243,6 +243,8 @@ def write_analysis_log(
     # tradability 缺失计数：模型不产出这个字段时，闸门条件永远不成立，
     # 汇总行会一直显示「拦掉 0」——看起来像闸门宽松，实际是没生效。
     trad_missing = 0
+    # 应判板块条数（当前仅中国股市）：缺失率分母应是它，不是全样本。
+    trad_eligible = 0
     for item in items:
         profile = _profile_of(item, default_profile)
         threshold = _threshold_of(profile_settings.get(profile))
@@ -250,6 +252,8 @@ def write_analysis_log(
         penalty = _penalty_of(item)
         tradability = _tradability_of(item)
         tradability_strict = _tradability_strict_of(item)
+        if tradability_applies(profile):
+            trad_eligible += 1
         if tradability_strict is not None:
             strict_seen += 1
         if tradability_strict == 0:
@@ -321,7 +325,8 @@ def write_analysis_log(
             f"      评分埋点：{len(items)} 条 → {path.name}"
             f"（过线 {passed}，落题材 {themed}，其中 rumor 过线 {rumor_passed}，" 
             f"tradability 拦掉 {gated_count}，其中原分≥8 的 {gated_high} 条、"
-            f"落题材的 {gated_themed} 条）\n"
+            f"落题材的 {gated_themed} 条；G={gated_count} / H={gated_high} / "
+            f"T={gated_themed}）\n"
         )
         if strict_seen:
             console.print(
@@ -329,13 +334,16 @@ def write_analysis_log(
             )
         # 全缺失要报成故障，不是报成 0 条被拦。
         if trad_missing:
-            if trad_missing == len(items):
+            if trad_eligible and trad_missing == trad_eligible:
                 console.print(
-                    f"[yellow]      tradability 全部缺失（{trad_missing} 条）："
+                    f"[yellow]      tradability 全部缺失（{trad_missing}/{trad_eligible} 条）："
                     f"模型未产出该字段，闸门未生效[/yellow]\n"
                 )
             else:
-                console.print(f"      tradability 缺失 {trad_missing} 条\n")
+                console.print(
+                    f"      tradability 缺失 {trad_missing} 条"
+                    f"（应判板块 {trad_missing}/{trad_eligible}，全样本 {len(items)} 条）\n"
+                )
         # 失效板块每次都报：只打一次的 WARNING 第二天就沉进滚动日志了。
         weak = [
             pid
