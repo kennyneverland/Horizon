@@ -353,3 +353,13 @@
 | C2 亚太开盘 / A5 熔断 / 30001 / CI 通知 | C2 自 12-31 早报生效；A5 熔断状态 `data/ths_main_force_state.json` 约 01-05 观察；30001 重试 `5f0fb711` 待下次同类故障；CI 失败通知 12-30 首次真实触发 404 未送达、已修待复验 | C2 的 12-31 首验与 01-01 休市验证、A5 熔断、30001 未列入 `TODO_2026-12-31.md` / `TODO_2027-01-02.md` 的对应清单；CI 到达复验已记在 `TODO_2027-01-02.md` 第二节，未入结转表 |
 | 关联个股昨日主力净额 | 12-29 用户要求早报关联个股去掉主力净额数值，12-30 早报已验（全文 0 次） | 原「5 日净额待 2027-01-04 验」失效，销项 |
 | 长期跟踪 | — | `theme_aliases` 新表观察一周（12-24 起）无回验记录；主线映射覆盖率（12-24 在册 211/759=27.8%）每周复核无新记录；12-27 月度桥接/落盘月检无验收记录 |
+
+## 2026-12-29 / 12-30 逐日验收明细（2026-12-31 补记，只追加）
+
+**12-29**：① 晚报 `concepts` 1/54 fetched live、5384 in index；A1 `today.sources` 为 `sealed=ths_finance`、`broken=ths_finance`（sealed 22 / broken 3），开盘块 09:54:02、elapsed 242.42s（主因主力净额超时，12-29 夜已改开盘块不同步取）；② A5 `strength_all` 250 行 `main_force_net` 0/250 有值、无 `net` 键，errors 分记概念/行业两条；③ A3 对账两键为 null，`zt_source=eastmoney`（同花顺涨停池 SSL 握手超时）；④ A4 `lhb_source=ths_finance`、席位 14/15（600271 超时）；⑤ `stock_flow` 未落盘（同花顺行情超时）；`verify` 12 只、`seat_buy_pct` 0/12；⑥ `theme_verify` 7 行 none7；`resonance_shadow` 23 条 `model_called=true`；60 日缓存 `covered 5388/5388`、`tencent_qfq 0`、short 18；⑦ `gate_metrics` `labeled_rows 35/51=68.63%`；⑧ 新闻筛选第 2 日 33 条入报（抓取 637、去重后 613），AI trace 三块 0 命中；早报推送 400/30001，长图兜底成功。
+
+**12-29 夜修复**：A5 并行 15s + 熔断、开盘块退出同步等待；gnzjl/hyzjl 单页失败重试一次；晚报三块引用提示词约束；龙虎榜切东财当日榜；`stock_flow` 改两批 3000×2 + 单批重试；早报关联个股去主力净额；资金承载分母改实际渲染成员行。
+
+**12-30**：① 早报开盘块 09:50:03、elapsed 3.83s；关联个股全文无「主力净额」；资金承载新分母下 `carrier 57 / labeled 59=103.51%`（旧口径，12-30 夜作废）；早报推送 30001 复现，长图兜底成功；② 晚报 gnzjl 387 板块 8 页、hyzjl 90 板块 2 页；龙虎榜 `lhb_source=eastmoney`、15 只、`seat_buy_pct` 与 `seat_org_ratio` 均 15/15；A3 `zt_source=ths_finance`、两对账键落盘（差异为 ST 口径）；行业表自动维护 `在册 5583、em 覆盖 5583、缺口 0`；③ 三块引用首验未达标：overseas 名称 0/10、数字 0/10，strength_trend 名称 0/16、数字 1/48，external_macro 名称 1/10、数字 1/16；④ `thsdk==2.0.4` 从 PyPI 消失致两期安装失败：晚报 `stock_flow` 未落盘、主力净额 0/387、`turnover.source=eastmoney`；⑤ 晚报推送 3/3 ok。
+
+**12-30 夜修复**：thsdk 主钉 2.0.5 + 2.x 回退 + `::error::`（`3b174181`）；三块引用改 `block_refs` 结构化落位 + 模板兜底（`f9591676`）；资金承载按去重 (题材, 代码) 对重算 59/59=100.0%，旧 103.51% 作废（`46492260`）；资金流向四张表排序口径标注（`fde70656`）；CI 失败通知 404 修复；Server酱 30001 重试 1 次间隔 5s（`5f0fb711`）。
