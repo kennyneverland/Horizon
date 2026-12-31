@@ -1463,3 +1463,6 @@ summary」，把结果拼成 `written` 列表；而 `docs/_posts/*.md` 在 `.git
 - 现象：12-31 23:11 推送板块落盘代码后，回复「今晚晚报生成 12-31 的板块落盘」；实际晚报约 18:37 已用旧版本（`8ca24f66`）跑完并部署，`origin/main` 无 `data/board_flow/2026-12-31.json`，`market_history/2026-12-31.json` 的 `strength_all.main_force_net` 0/387、`board_flow` 仍是连板网口径。
 - 根因：用「代码已提交」推断「任务会用新代码」，没有核对定时任务的实际运行时刻与所用提交，也没有核对远端产物是否存在。
 - 规则：涉及已跑/将跑任务产物的断言，先查三件事再下结论：① 远端分支/页面上的产物文件是否存在（`git ls-tree origin/main <path>`、gh-pages 提交时间）；② 当日 `market_history/<date>.json` 实际字段与计数；③ 任务运行时刻与代码提交时刻的先后。代码推送晚于任务运行时刻时，只能写「自下一期生效」，并说明下一期时点；缺产物时先确认能否本机按同一口径补抓（收盘后数据可补落盘、不改已发页面与历史文件），补前说明口径与窗口留空规则。
+
+
+- 第七十四条补充（2026-12-31 落地）：包装与探针已落成 `scripts/local_env.py`——本机命令统一 `python scripts/local_env.py -- <python 参数>`（自动注入用户级环境变量），结论前先 `python scripts/local_env.py --probe`，以 `PROBE_OK` 与 `present len=41`、5 日窗口、`thsdk_auth: True` 输出为准；回复中不得再出现「本机无 key / 进程没有 key」。
