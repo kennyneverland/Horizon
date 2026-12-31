@@ -7572,3 +7572,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - **个股主力净额上早报（用户要求，与板块行同口径）**：早报新闻关联个股的指标行新增「前日主力净额 / 前5日主力净额」，读前一交易日 `data/stock_flow/<前日>.json`（`source=ths` 才采用，非 ths 不冒充同花顺口径），前日取 `y_net`、前5日取 `d5_net`（严格 5 日交易日窗口不齐时留空）；取不到标「—」、不补 0、不用资金净额。与板块行的差别：个股主力净额单独走 `flow_bits` 只用于渲染，仍不进「关联个股一句话总结」的模型输入（沿用 12-29 决定）。新增 `src/processing/ths_stock_metrics.py::load_stock_flow_doc` / `stock_flow_metrics`，`src/ai/summarizer.py` 的 `_stock_metric_rows` / `_stock_lines` 接入。自 2027-01-04 早报起生效（前一交易日 12-31 落盘已在本机补抓：`y_net` 5576 只有值、`d5_net` 全空按窗口标「—」，恢复日 01-07）。
 - **板块主力净额 CI 超时（12-30、12-31）复测与修复**：本机按 CI 同路径实测（显式账号、空目录无会话文件）：认证 0.33s、概念 390 行 0.37s、行业 90 行 0.32s、`all_a_share_quotes` 3000 行 7.70s；无账号走内置临时账号认证被拒（`session_rejected` 0.2s），说明 CI 走的是账号认证且认证、个股快照都正常，只有板块接口在 12s 单次预算内没返回。同进程里用 60s 预算的 `stock_flow` 两批都成功，判定为 CI 到同花顺的耗时远高于本机，不是接口不可用。修复：单次预算 12s→60s（对齐 stock_flow）、总等待 15s→130s（thsdk 同进程共用一把锁，概念与行业实际串行，2×60s+10s 余量）；每次调用的认证/概念/行业耗时与行数写入 `data/ths_main_force_state.json` 的 `last_detail`，晚报日志新增 `main_force: 概念 X 行 / 行业 Y 行；认证 …s，概念 …s，行业 …s`，01-04 晚报起用日志与 `last_detail` 直接核对（仍连续 3 个交易日失败即熔断的口径不变）。
 - **测试**：新增 `tests/test_stock_flow_morning_0101.py` 4 条、`tests/test_ths_board_budget_0101.py` 4 条，并更新 `tests/test_stock_lines_1223.py` 断言；定向 49 条与全量 pytest 均通过；`version_table.py --write`、`workflow_contract.py --check`、`check_local_paths.py --strict` 通过。
+
+
+## 2027-01-01 放开个股主力净额进「关联个股一句话总结」模型输入（追加）
+
+- **用户拍板放开**（撤销 12-29「个股不放主力净额数值」的模型输入限制）：`src/ai/summarizer.py::_attach_stock_summaries` 把 `flow_bits`（前日主力净额、前5日主力净额，同花顺口径）与 `bits` 一并拼进模型输入的个股盘面，仍过滤含「—」的项；提示词 `src/ai/prompting/stock_summary.py` 的「个股盘面」清单加入「前日主力净额、前5日主力净额（同花顺口径，亿元）」，删掉「个股不放主力净额数值」。数值来源不变，仍读前一交易日 `data/stock_flow/<前日>.json`（`source=ths`）；硬约束「不得编造数字、输入标『—』的指标不得提及」不变。
+- **测试**：`tests/test_stock_summary_prompt_1223.py` 断言更新（提示词含个股前日/前5日主力净额；`_attach_stock_summaries` 实际送进模型的 user 文本含「前日主力净额 +0.12 亿（同花顺）」「前5日主力净额 -0.34 亿（同花顺）」），定向 14 条通过。自 2027-01-04 早报起生效。
