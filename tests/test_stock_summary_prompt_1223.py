@@ -14,10 +14,11 @@ def test_prompt_binds_reason_and_metrics():
     assert "不写买卖建议" in STOCK_SUMMARY_SYSTEM
     assert "机会" in STOCK_SUMMARY_SYSTEM and "风险" in STOCK_SUMMARY_SYSTEM
     assert "近 10 日走弱" in STOCK_SUMMARY_SYSTEM
-    # 题材盘面保留板块主力净额；个股盘面 2026-12-29 起不再含主力净额
+    # 题材盘面保留板块主力净额；2027-01-01 用户放开，个股盘面也含前日/前5日主力净额
     assert "过去 5 日主力净额" in STOCK_SUMMARY_SYSTEM
     assert "个股盘面：昨日涨跌幅、今日 09:45 涨跌幅、60 日涨幅" in STOCK_SUMMARY_SYSTEM
-    assert "昨日与 5 日主力净额" not in STOCK_SUMMARY_SYSTEM
+    assert "前日主力净额、前5日主力净额（同花顺口径，亿元）" in STOCK_SUMMARY_SYSTEM
+    assert "个股不放主力净额数值" not in STOCK_SUMMARY_SYSTEM
     blocks = build_blocks([{"title": "某新闻", "summary": "摘要", "themes": [
         {"name": "机器人", "direction": "positive", "reason": "订单落地",
          "board": "昨日 +1.20% · 昨日主线（连续 2 天） · 昨日主力净额 +3.40 亿 · 5 日主力净额 -6.10 亿",
@@ -43,7 +44,12 @@ def test_attach_stock_summaries_with_metrics(monkeypatch):
         "300324": {"y_pct": -1.51, "gain60": 10.63, "new_high60": False, "high60_dist": -36.3}})
     monkeypatch.setattr(sm, "load_opening_quotes", lambda root, today: {})
     monkeypatch.setattr(sm, "load_stock_flow", lambda root, yday: {})
+    monkeypatch.setattr(
+        sm, "load_stock_flow_doc",
+        lambda root, date: {"source": "ths", "stocks": {"300324": {"y_net": 0.12, "d5_net": -0.34}}},
+    )
     themes = [{"name": "机器人", "direction": "positive", "reason": "订单落地",
+               "board": {"date": "20261223"},
                "members": ["旋极信息(300324)（近 10 日走弱）"]}]
     item = SimpleNamespace(title="t", metadata={"ashare_themes": themes},
                            processing=SimpleNamespace(analysis=SimpleNamespace(summary="s")))
@@ -53,6 +59,8 @@ def test_attach_stock_summaries_with_metrics(monkeypatch):
     assert "备注：近 10 日走弱" in client.user
     assert "昨日 -1.51%" in client.user and "60 日 +10.63%" in client.user
     assert "距 60 日高点 -36.30%" in client.user
+    assert "前日主力净额 +0.12 亿（同花顺）" in client.user
+    assert "前5日主力净额 -0.34 亿（同花顺）" in client.user
     assert "题材盘面：" in client.user
     assert themes[0]["stock_summaries"]["300324"].startswith("与订单落地相关")
 

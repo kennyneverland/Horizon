@@ -1071,7 +1071,11 @@ class DailySummarizer:
                 board_text = _sector_line(t, item, root=root, today=today).replace("  - 板块：", "").strip()
                 members = []
                 for r in metric_rows:
-                    avail = [b for b in r["bits"] if "—" not in b]
+                    # 2027-01-01 用户放开：个股前日/前5日主力净额（flow_bits）一并进模型输入。
+                    avail = [
+                        b for b in list(r["bits"]) + list(r.get("flow_bits") or [])
+                        if "—" not in b
+                    ]
                     members.append({
                         "name": r["name"], "code": r["code"], "note": r["note"],
                         "metrics": " · ".join(avail),
@@ -2336,7 +2340,7 @@ def _stock_metric_rows(theme: dict, members: list, board: dict, root: str = "dat
     2026-12-29：bits 只留涨跌幅与 60 日位置，个股主力净额不进关联个股一句话总结的模型输入。
     2027-01-01 用户要求：个股主力净额也上早报，与板块行同口径发布前日/前5日主力净额——
     读前一交易日 data/stock_flow/<前日>.json（source=ths），取不到标「—」不补 0；
-    单独放 flow_bits，只用于渲染，仍不进一句话总结的模型输入。
+    单独放 flow_bits；同日用户放开，flow_bits 与 bits 一起进一句话总结的模型输入。
     """
     from datetime import datetime as _dt
     from ..processing import ths_stock_metrics as _sm

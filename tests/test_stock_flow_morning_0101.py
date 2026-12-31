@@ -41,7 +41,7 @@ def test_stock_metric_rows_flow_bits_separate_from_model_bits(tmp_path, monkeypa
     theme = {"name": "测试", "members": ["旋极信息(300324)"], "board": {"date": "20261223"}}
     rows = summarizer._stock_metric_rows(theme, theme["members"], theme["board"], root=str(tmp_path), today="20261224")
     row = rows[0]
-    assert all("主力净额" not in b for b in row["bits"])  # 一句话总结的模型输入仍不含个股主力净额
+    assert all("主力净额" not in b for b in row["bits"])  # bits 只放涨跌幅与 60 日位置，主力净额单列 flow_bits
     assert row["flow_bits"] == ["前日主力净额 +0.12 亿（同花顺）", "前5日主力净额 -0.34 亿（同花顺）"]
 
 
