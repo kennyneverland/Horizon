@@ -21,6 +21,7 @@ from ..processing.overnight import fetch_overnight
 from ..processing.us_movers import fetch_us_movers
 from ..processing.premarket import PAGE_READY as PREMARKET_READY, fetch_premarket
 from ..processing import opening
+from ..processing.theme_key import unescape_markdown_label
 
 logger = logging.getLogger(__name__)
 
@@ -470,7 +471,7 @@ def _carrier_line(theme: dict, members: list, brief_doc: object) -> str:
 
 def _theme_key(theme: dict) -> str:
     """题材去重键：去括号、去「概念/板块/指数」后缀，与台账口径一致。"""
-    name = re.sub(r"[（(][^）)]*[）)]", "", str(theme.get("name") or ""))
+    name = re.sub(r"[（(][^）)]*[）)]", "", unescape_markdown_label(theme.get("name")))
     return re.sub(r"(概念|板块|指数)$", "", re.sub(r"\s+", "", name))
 
 
@@ -1237,7 +1238,7 @@ class DailySummarizer:
         from .utils import parse_json_response
 
         def _fold(text: object) -> str:
-            return re.sub(r"[\s（）()·]", "", str(text or ""))
+            return re.sub(r"[\s（）()·]", "", unescape_markdown_label(text))
 
         strength_txt = "\n".join(
             f"- {it['theme']}（{it['tag']}{'·' + it['bucket'] if it.get('bucket') else ''}）："
@@ -2322,7 +2323,7 @@ def _cache_news_titles(view: DailySummaryView, date: str) -> None:
 
 
 def _fold_concept(name: object) -> str:
-    x = str(name or "").strip().lower()
+    x = unescape_markdown_label(name).strip().lower()
     for suf in ("概念", "板块", "指数"):
         if x.endswith(suf) and len(x) > len(suf):
             x = x[: -len(suf)]

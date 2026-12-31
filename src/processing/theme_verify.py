@@ -22,6 +22,8 @@ import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
+from .theme_key import unescape_markdown_label
+
 logger = logging.getLogger(__name__)
 
 STATE_NEW = "new"
@@ -99,7 +101,7 @@ _THEME_ALIASES: Dict[str, tuple] = {
 
 
 def _fold(text: Any) -> str:
-    return _FOLD_RE.sub("", str(text or "")).lower()
+    return _FOLD_RE.sub("", unescape_markdown_label(text)).lower()
 
 
 def _alias_index() -> Dict[str, tuple]:

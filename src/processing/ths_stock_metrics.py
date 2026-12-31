@@ -24,6 +24,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from .theme_key import unescape_markdown_label
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -865,7 +867,7 @@ def load_board_flow_doc(root: str, date: str) -> Optional[Dict[str, Any]]:
 
 
 def _fold_board_name(name: str) -> str:
-    return "".join(str(name or "").split()).lower()
+    return "".join(unescape_markdown_label(name).split()).lower()
 
 
 def board_flow_metrics(doc: Optional[Dict[str, Any]], name: str) -> Dict[str, Any]:

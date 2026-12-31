@@ -72,7 +72,7 @@ from src.processing import (  # noqa: E402
     ths_quotes,
     zt_pool,
 )
-from src.processing.theme_key import normalize_theme_name  # noqa: E402
+from src.processing.theme_key import normalize_theme_name, unescape_markdown_label  # noqa: E402
 from src.processing.weekend import weekend_notice  # noqa: E402
 from lianban_extra import (  # noqa: E402
     _prev_value,
@@ -3118,7 +3118,7 @@ def _fix_base_rate_stance(payload: Dict[str, Any], read: Any) -> None:
 
 def _theme_tokens(text: Any) -> List[str]:
     """题材名拆成可匹配的词，括号里的别名也拆出来。"""
-    return [t for t in re.split(r"[^\w\u4e00-\u9fff]+", str(text or "")) if len(t) >= 2]
+    return [t for t in re.split(r"[^\w\u4e00-\u9fff]+", unescape_markdown_label(text)) if len(t) >= 2]
 
 
 def _zhaban_rate_pct(limit_up: Any, zhaban: Any) -> Optional[float]:
@@ -3148,7 +3148,7 @@ def _theme_match(theme: Any, labels: Any) -> bool:
     if isinstance(labels, str):
         labels = [labels]
     for raw in labels or []:
-        label = str(raw or "").replace(" ", "")
+        label = unescape_markdown_label(raw).replace(" ", "")
         # 单字标签会撞上任何含这个字的题材名（「业」就在「商业航天」里），
         # 传进来的如果是字符串还会被逐字迭代，所以先挡掉。
         if len(label) < 2:
@@ -4967,7 +4967,7 @@ CROSSWALK_PATH = Path("data/theme_crosswalk.json")
 
 def _norm_board(name: str) -> str:
     """板块名去掉「概念／板块／指数」尾词再比，两边命名习惯不一样。"""
-    text = str(name or "").strip()
+    text = unescape_markdown_label(name).strip()
     for tail in ("概念", "板块", "指数", "行业"):
         if text.endswith(tail) and len(text) > len(tail):
             text = text[: -len(tail)]
@@ -6254,7 +6254,7 @@ def _morning_today(
 
 def _theme_key(text: Any) -> str:
     """题材名去括号与空白：``数字经济(量子科技)`` 与 ``数字经济`` 对得上。"""
-    raw = re.sub(r"[（(][^）)]*[）)]", "", str(text or ""))
+    raw = re.sub(r"[（(][^）)]*[）)]", "", unescape_markdown_label(text))
     return re.sub(r"\s+", "", raw)
 
 
@@ -8428,7 +8428,7 @@ _STRENGTH_ALIASES_HY = {
 
 def _concept_match(theme: str, boards: List[Dict[str, Any]], aliases=None):
     """主线名 → 最贴近的板块，返回 (板块, 命中名)；对不上返回 (None, "")。"""
-    key = re.split(r"[（(]", theme)[0].strip()
+    key = re.split(r"[（(]", unescape_markdown_label(theme))[0].strip()
     if not key:
         return None, ""
     table = _STRENGTH_ALIASES if aliases is None else aliases

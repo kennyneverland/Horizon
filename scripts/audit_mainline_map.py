@@ -38,6 +38,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from src.processing.theme_key import unescape_markdown_label  # noqa: E402
 MAP = os.path.join(ROOT, 'data', 'mainline_map.json')
 POOL = os.path.join(ROOT, 'data', 'theme_pool', 'pool.json')
 SNAP = os.path.join(ROOT, 'data', 'mainline_snapshot.json')
@@ -54,7 +56,7 @@ def norm(name):
     """\u673a\u5668\u4eba\u6982\u5ff5 -> \u673a\u5668\u4eba\uff1bPCB\u6982\u5ff5 -> PCB\uff1b\u6570\u5b57\u7ecf\u6d4e(\u91cf\u5b50\u79d1\u6280) -> \u6570\u5b57\u7ecf\u6d4e\u3002"""
     if not name:
         return ''
-    n = _BRACKET.sub('', str(name)).strip()
+    n = _BRACKET.sub('', unescape_markdown_label(name)).strip()
     for s in SUFFIX:
         if n.endswith(s) and len(n) > len(s):
             n = n[:-len(s)]

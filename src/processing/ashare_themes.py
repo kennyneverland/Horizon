@@ -158,7 +158,8 @@ def _normalise(text: Any) -> str:
     """Fold width and case so a term matches regardless of how it was typed."""
     if not text:
         return ""
-    return unicodedata.normalize("NFKC", str(text)).lower()
+    from .theme_key import unescape_markdown_label
+    return unicodedata.normalize("NFKC", unescape_markdown_label(text)).lower()
 
 
 def _parse_theme_links(html: str) -> Dict[str, str]:

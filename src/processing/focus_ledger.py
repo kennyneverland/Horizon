@@ -27,6 +27,7 @@ from datetime import date as _date
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .theme_key import unescape_markdown_label
 from .zt_pool import normalize_rows as _normalize_zt_rows
 
 # 测试与回放时可以指到别处；CI 里就是仓库下的 data/focus_ledger。
@@ -46,13 +47,13 @@ BUCKETS = ("主线", "活跃", "潜伏")
 
 def _norm(text: Any) -> str:
     """去括号内容与空白：光刻机（胶）与 光刻机 是同一件事。"""
-    raw = re.sub(r"[（(][^）)]*[）)]", "", str(text or ""))
+    raw = re.sub(r"[（(][^）)]*[）)]", "", unescape_markdown_label(text))
     return re.sub(r"\s+", "", raw)
 
 
 def _loose(text: Any) -> str:
     """页面 _theme_members / _loose 的同一条归一：去括号、间隔号与空白。"""
-    return re.sub(r"[（）()·\s]", "", str(text or ""))
+    return re.sub(r"[（）()·\s]", "", unescape_markdown_label(text))
 
 
 def _theme_members(payload: Dict[str, Any]) -> Dict[str, set]:

@@ -164,7 +164,8 @@ def resolve_pool_key(theme_name: str, alias_map: Optional[Dict[str, str]] = None
 
     只做整名替换，不做模糊匹配：对不上就原样返回，由调用方按「池里没有」处理。
     """
-    name = str(theme_name or "").strip()
+    from .theme_key import unescape_markdown_label
+    name = unescape_markdown_label(theme_name).strip()
     if not name:
         return ""
     return (alias_map or {}).get(name, name)

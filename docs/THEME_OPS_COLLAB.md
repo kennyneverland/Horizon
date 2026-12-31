@@ -379,3 +379,9 @@
 ## 【主团队补记 2026-12-31】板块主力净额晚报落盘与早报改读前日落盘（提交 `1be39c03`、`f4139b1e`，与主文档同步）
 
 - 主团队日常早晚报改动，知会专项：新增 `data/board_flow/<YYYY-MM-DD>.json`（同花顺概念/行业板块主力净额，`source=ths`，`y_net/pct/ths_code/d5_net`），晚报落盘、早报读前交易日落盘自算前日/前5日主力净额（口径与严格 5 日交易日窗口同个股 `stock_flow`，缺日留空不补 0）；12-31 晚报用旧代码未落盘，已本机补抓 12-31 收盘口径（概念 390 / 行业 90，`d5_net` 全 null），2027-01-04 早报首次读取。教训见 `docs/LESSONS.md` 第七十四、七十五条。不改专项内容，仅追加主团队补记。
+
+## 【主团队补记 2026-12-31】转义归一化统一到 theme_key 一份实现（与主文档同步）
+
+- 主团队日常改动，知会专项：`src/processing/theme_key.py` 新增 `unescape_markdown_label` / `normalize_theme_label`（`summarizer._escape_markdown` 的逆操作），`normalize_theme_name` 先反转义；`scripts/compute_gate_metrics.py` 删除本地 `normalize_theme_label` 改为复用，分母 `rendered_pairs` 与分子正文标题同走该函数；其余按题材名匹配入口（`summarizer`、`next_day`、`theme_verify`、`theme_picker`、`verify_opening_close`、`ths_stock_metrics`、`post_market`、`mainline_resolve`、`focus_history`、`focus_ledger`、`ashare_themes`、`theme_streak`、`ths_members`、`audit_mainline_map`、`stock_concepts`）统一接入。
+- 12-31 指标文件 40 对与事后页面渲染复算 39 对差异根因：当晚 18:41 `bf84ba9b` 刷新行业缓存，920961 东财行业由通信设备改为通用设备，「卫星互联网」该对由 carrier 变 drop；旧缓存复算 40/40、现行缓存复算 39/39，均自洽。12-31 指标文件不回改，01-04 起以指标文件自身分母为准。
+- 新增 `tests/test_theme_key_escape_1231.py` 6 条；不改专项内容，仅追加记录。

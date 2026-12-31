@@ -27,7 +27,6 @@
 """
 import argparse
 import collections
-import html
 import io
 import json
 import os
@@ -39,17 +38,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 sys.path.insert(0, ROOT)
 from src.ai import gate_shadow as gs  # noqa: E402
+from src.processing.theme_key import normalize_theme_label  # noqa: E402
 
 LABEL = '主营无对应，属资金承载'
 THEME_HEAD_RE = re.compile(r'^- \*\*(.+?)\*\*')
 CST = timezone(timedelta(hours=8))
-
-
-def normalize_theme_label(label):
-    """正文题材标题经 summarizer._escape_markdown 输出（html.escape + 反斜杠转义 ASCII 标点），
-    解析后反转义回原题材名；全/半角括号均保留原样，不改变题材名语义。"""
-    s = html.unescape(str(label or '')).strip()
-    return re.sub(r'\\([\\`*_{}\[\]()<>#!|&~-])', r'\1', s)
 
 
 def stock_tier(tiers):
@@ -78,7 +71,7 @@ def rendered_pairs(path):
     pairs = set()
     for item in data.get('items') or []:
         for theme in item.get('themes') or []:
-            name = str(theme.get('name') or '').strip()
+            name = normalize_theme_label(theme.get('name'))
             if not name:
                 continue
             for member in theme.get('members') or []:
@@ -105,7 +98,7 @@ def actual_rendered_pairs(path):
     pairs = set()
     for x in raw:
         if isinstance(x, (list, tuple)) and len(x) == 2:
-            t, c = str(x[0] or '').strip(), str(x[1] or '').strip()
+            t, c = normalize_theme_label(x[0]), str(x[1] or '').strip()
             if t and len(c) == 6:
                 pairs.add((t, c))
     return pairs
@@ -349,7 +342,10 @@ def main():
             '未扫到 markdown 正文时 labeled_pairs / coverage_pct 留空；字段缺失时回退 morning_history 全部'
             ' (题材, 代码) 对并在 denominator 标明；carrier_rows_all_pairs / coverage_all_pairs_pct 为全部'
             ' (题材, 代码) 对（非渲染口径）的对照；'
-            'carrier_rows_label_rule 为历史对照（carry_mark 仅参考字段、不再驱动标签）'
+            'carrier_rows_label_rule 为历史对照（carry_mark 仅参考字段、不再驱动标签）；'
+            '分母按计算时点 gate_shadow 数据复算，收盘后若行业缓存刷新，事后复算可能差个别对'
+            '（2026-12-31：920961 东财行业由通信设备改为通用设备，卫星互联网该对由 carrier 变 drop，'
+            '指标文件 40 对 / 事后复算 39 对），验收以指标文件自身分母为准'
         ),
     }
 

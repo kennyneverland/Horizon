@@ -38,6 +38,8 @@ import re
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from .theme_key import unescape_markdown_label
+
 logger = logging.getLogger(__name__)
 
 # 交易日窗口，不是自然日：ledger 每个交易日一行。
@@ -72,7 +74,7 @@ MIN_KEY = 2
 
 def _norm(text: Any) -> str:
     """去括号内容、空白与「概念／板块」后缀：机器人概念与机器人是同一件事。"""
-    raw = re.sub(r"[（(][^）)]*[）)]", "", str(text or ""))
+    raw = re.sub(r"[（(][^）)]*[）)]", "", unescape_markdown_label(text))
     raw = re.sub(r"\s+", "", raw)
     return re.sub(r"(概念|板块|指数)$", "", raw)
 

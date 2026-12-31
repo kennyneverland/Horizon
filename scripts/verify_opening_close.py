@@ -38,6 +38,9 @@ from typing import Any, Dict, List, Optional, Tuple
 ROOT = Path("data")
 OUT_DIR = ROOT / "verify" / "opening"
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.processing.theme_key import unescape_markdown_label  # noqa: E402
+
 
 def _key(day: str) -> str:
     return re.sub(r"\D", "", str(day or ""))
@@ -53,7 +56,7 @@ _SUFFIX = ("概念", "板块", "指数")
 
 
 def _fold(name: Any) -> str:
-    s = _FOLD_RE.sub("", str(name or "")).lower()
+    s = _FOLD_RE.sub("", unescape_markdown_label(name)).lower()
     for suf in _SUFFIX:
         if s.endswith(suf) and len(s) > len(suf):
             s = s[: -len(suf)]

@@ -42,6 +42,7 @@ import html as html_mod
 import json
 import logging
 import re
+import sys
 import time
 import unicodedata
 import urllib.error
@@ -51,6 +52,9 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.processing.theme_key import unescape_markdown_label  # noqa: E402
 
 BASE = "https://basic.10jqka.com.cn"
 INDEX_PARTS = ["data/stock_concepts.json.gz.b64"] + [
@@ -119,7 +123,7 @@ def _clip(text: str, limit: int = DESC_LIMIT) -> str:
 
 def _norm(name: str) -> str:
     """Comparison key: no parenthetical, no spaces, width-folded, upper-cased."""
-    text = unicodedata.normalize("NFKC", name or "")
+    text = unicodedata.normalize("NFKC", unescape_markdown_label(name))
     text = re.sub(r"[（(].*?[)）]", "", text)
     return _WS_RE.sub("", text).upper()
 

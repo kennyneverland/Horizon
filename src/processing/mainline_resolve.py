@@ -38,6 +38,8 @@ import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from .theme_key import unescape_markdown_label
+
 # Rows that are buckets, not industries. A theme under one of these is not on a
 # line, so it must not inherit the row's weight or its overheat flag.
 PSEUDO_LINES = ("未归类", "事件驱动", "当日涨停")
@@ -59,7 +61,7 @@ def norm(name: Any) -> str:
     """
     if not name:
         return ""
-    n = _BRACKET.sub("", str(name))
+    n = _BRACKET.sub("", unescape_markdown_label(name))
     n = _WS.sub("", n).strip()
     for suffix in SUFFIXES:
         if n.endswith(suffix) and len(n) > len(suffix):
@@ -208,7 +210,7 @@ def inner_name(name: Any) -> str:
     answer different questions: ``norm`` asks what the row is called, this asks
     what the row is a slice of.
     """
-    match = _BRACKET.search(str(name or ""))
+    match = _BRACKET.search(unescape_markdown_label(name))
     return match.group(0)[1:-1].strip() if match else ""
 
 

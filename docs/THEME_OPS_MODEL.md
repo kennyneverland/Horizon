@@ -1301,3 +1301,9 @@ CI 网络下压测访客账号（连续跑几天看成功率、是否被限）�
 - 主团队日常早晚报改动，知会专项：新增 `data/board_flow/<YYYY-MM-DD>.json`（同花顺概念/行业板块主力净额，`source=ths`，字段 `y_net/pct/ths_code/d5_net`，亿元），晚报在 `stock_flow` 落盘后抓取落盘（复用 `_concept_strength` 已取的 `with_code=True` 原始结果，同一轮不重复调接口）；`d5_net` 口径同个股 5 日主力净额（当日+前 4 交易日 5 份同花顺落盘齐全才累加，缺日留空，不补 0）。早报开盘块 `main_force_net`=前日主力净额、`main_force_net_5d`=前5日主力净额，读前交易日该落盘自算，不再实时抓同花顺；早盘强度与新闻关联板块行同步改口径（标签「前日主力净额 / 前5日主力净额（同花顺）」）。`post-market.yml` 提交清单加 `data/board_flow` 一处。
 - 12-31 晚报 18:37 已用旧代码（`8ca24f66`）跑完，未落盘（`strength_all` 387 行 `main_force_net` 0/387）；已本机补抓 12-31 收盘口径落盘（概念 390 / 行业 90，`d5_net` 全 null 因 12-25/28/29/30 无历史落盘，按严格窗口留空）。2027-01-04 早报首次读取 12-31 落盘，01-04 晚报起自动落盘。
 - 教训（同 `docs/LESSONS.md` 第七十四、七十五条）：本机 key/凭证结论先跑注入探针（本机用户环境变量有 `HITHINK_FINANCE_API_KEY` 41 位、thsdk 凭证可用，12-28/12-30/12-31 三次误判已记 `LONG_TERM_MEMORY.md`）；任务产物断言先核对运行时刻、运行版本与 `origin/main` 产物。不改专项内容，仅追加主团队补记。
+
+## 【主团队补记 2026-12-31】转义归一化统一到 theme_key 一份实现（与主文档同步）
+
+- 主团队日常改动，知会专项：`src/processing/theme_key.py` 新增 `unescape_markdown_label` / `normalize_theme_label`（`summarizer._escape_markdown` 的逆操作），`normalize_theme_name` 先反转义；`scripts/compute_gate_metrics.py` 删除本地 `normalize_theme_label` 改为复用，分母 `rendered_pairs` 与分子正文标题同走该函数；其余按题材名匹配入口（`summarizer`、`next_day`、`theme_verify`、`theme_picker`、`verify_opening_close`、`ths_stock_metrics`、`post_market`、`mainline_resolve`、`focus_history`、`focus_ledger`、`ashare_themes`、`theme_streak`、`ths_members`、`audit_mainline_map`、`stock_concepts`）统一接入。
+- 12-31 指标文件 40 对与事后页面渲染复算 39 对差异根因：当晚 18:41 `bf84ba9b` 刷新行业缓存，920961 东财行业由通信设备改为通用设备，「卫星互联网」该对由 carrier 变 drop；旧缓存复算 40/40、现行缓存复算 39/39，均自洽。12-31 指标文件不回改，01-04 起以指标文件自身分母为准。
+- 新增 `tests/test_theme_key_escape_1231.py` 6 条；不改专项内容，仅追加记录。

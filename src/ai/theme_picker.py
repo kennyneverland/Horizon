@@ -38,6 +38,7 @@ from typing import Any, List, Optional, Sequence
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from .utils import parse_json_response
+from ..processing.theme_key import unescape_markdown_label
 
 logger = logging.getLogger(__name__)
 
@@ -115,7 +116,7 @@ def _strip_attribution(text: str) -> str:
 
 def _fold(text: Any) -> str:
     """Fold width and case so a copied name matches the catalogue entry."""
-    return unicodedata.normalize("NFKC", str(text or "")).strip().lower()
+    return unicodedata.normalize("NFKC", unescape_markdown_label(text)).strip().lower()
 
 
 class ThemePickItem(BaseModel):

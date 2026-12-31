@@ -36,7 +36,7 @@ import statistics
 
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from .theme_key import AGGREGATE_THEME_NAMES, normalize_theme_name
+from .theme_key import AGGREGATE_THEME_NAMES, normalize_theme_name, unescape_markdown_label
 from . import theme_tape
 from .ths_members import (
     E_RESONANCE,
@@ -111,6 +111,7 @@ def _match_strength(
     # 括号里的才是细分方向：「数字经济(量子科技)」对应的是
     # 「量子科技」板块，不是「数字经济」板块。两者等长时取最长匹配会选错
     # —— 2026-12-04 实测：数字经济 −3.42%，量子科技 −0.87%。
+    raw_name = unescape_markdown_label(raw_name)
     inner = re.findall(r"[（(]([^）)]+)[）)]", str(raw_name or ""))
     for piece in reversed(inner):
         piece = piece.strip()

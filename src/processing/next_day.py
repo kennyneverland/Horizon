@@ -32,6 +32,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from .theme_key import unescape_markdown_label
+
 try:  # 包内导入
     from . import session as _session
 except ImportError:  # 以单文件方式导入（脚本、独立用例）
@@ -84,7 +86,7 @@ _NOISE_RE = re.compile(r"[（(][^）)]*[）)]|\s+")
 
 def _fold(text: Any) -> str:
     """Drop brackets, spaces and the 概念/板块 suffix so two names can be compared."""
-    out = _NOISE_RE.sub("", str(text or ""))
+    out = _NOISE_RE.sub("", unescape_markdown_label(text))
     for suffix in ("概念", "板块", "指数", "行业"):
         if out.endswith(suffix) and len(out) > len(suffix) + 1:
             out = out[: -len(suffix)]
@@ -675,7 +677,7 @@ def _cell(text: str) -> str:
 
 def _theme_norm(text: Any) -> str:
     """题材名归一：去括号、去概念/板块/指数后缀、去空白，用于行内去重。"""
-    raw = re.sub(r"[（(][^）)]*[）)]", "", str(text or ""))
+    raw = re.sub(r"[（(][^）)]*[）)]", "", unescape_markdown_label(text))
     return re.sub(r"(概念|板块|指数)$", "", re.sub(r"\s+", "", raw))
 
 
@@ -1016,6 +1018,7 @@ def _watch_theme_map() -> Dict[str, str]:
 
 
 def _match_watch_board(theme: str, by_name: Dict[str, Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    theme = unescape_markdown_label(theme)
     key = re.split(r"[（(]", str(theme or ""))[0].strip()
     if not key:
         return None
