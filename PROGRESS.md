@@ -7485,3 +7485,8 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 改动：`scripts/lianban_extra.py::_board_flow_html` 四张表（行业/概念 × 净流入前5/净流出前5）表头下各加一行小字「按5日主力净流入排序」/「按5日主力净流出排序」，新增 `.bfn` 样式；`scripts/post_market.py::_board_flow_lines` 标题补「（按5日主力净流入/净流出排序）」；无近 5 日基数（has5=False，如 source=ths）时窗口自动写「当日」，与 `board_flow_rank` 当日净额排序一致。
 - 测试：`tests/test_board_flow_1216.py` 更新 2 处断言并新增 1 条（当日回落），定向 9 条 + `test_render_snapshots.py`/`test_post_market.py` 31 条通过；`check_local_paths --strict`、`workflow_contract --check` 通过。
 - 生效：已发 12-30 页面不回改，自 2026-12-31 晚报起生效；验收见 `docs/TODO_2026-12-31.md` 第 9 项。详见 `docs/TODO_2026-12-29.md` 第二十三节。
+
+## 2026-12-31 验收回填：17 项逐项判定与新闻筛选 G/H/T 口径落地（追加）
+
+- 按 12-31 早报/晚报日志（附件）与仓库落盘逐项验收 `docs/TODO_2026-12-31.md` 17 项：通过 8 项（1/3/4/5/7/11/13/15）；未通过 3 项（2 主力净额 `strength_all` 0/387、早报候选 0/22，同花顺凭证 concept/industry 接口 15s 超时；8 资金承载 37/40=92.5%，修复 `2aa44a46` 自 01-04 生效；10 C2 亚太 `Asia open via thsdk failed`、东财 502，未出现 `2 rows via thsdk`）；符合预期/待验/异常 6 项（6 d5_net 5576/5576 留空符合预期、9 页面未入库无法核对四张表标注、12 共振边缘带 43 条 `model_called=false` 因 JSON 截断、14 C3 主源 `lianban` 在未触发、16 熔断第 2 日失败、17 30001 真实触发重试 1 次仍失败后只告警不阻断且长图兜底 3/3 成功、CI 通知待真实失败样本）。逐项表与口径更正见 `docs/TODO_2026-12-31.md` 末节。
+- 新闻筛选事项 3：12-30 第 3 日 G=10/H=0/T=0、12-31 第 4 日 G=6/H=0/T=0；`tradability` 缺失分母更正为应判 china-market 30/112、39/112（原 30/631 作废）；提交 `ae4b0b40` 改 `src/processing/analysis_log.py` 日志补 `G=/H=/T=` 与应判板块分母（含全样本对照），`tests/test_tradability_gate.py` 新增 1 条，定向 21 条通过；01-02 回验+配额驱动判定清单与四日窗口（12-28～12-31 共 4 个交易日，第 5 个交易日 01-04）写入 `docs/TODO_2027-01-02.md` 第六、八节；逐日明细见 `docs/TODO_2026-12-29.md` 第二十五节。
