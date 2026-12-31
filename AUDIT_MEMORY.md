@@ -103,3 +103,15 @@
 - 破例理由：东财是唯一能给出 `seat_buy_pct`（买一席位买入额 ÷ 当日总成交额）的源，买卖前五明细可同时复算 `seat_org_ratio`（口径不变：机构专用席位数 ÷ 买卖席位总数）。
 - 审计验收口径相应调整：A4 龙虎榜不再以「是否同花顺」为通过标准，改为看 ① 当日 `source` 为 `eastmoney` 或 `ths_finance` 或站点兜底与 errors 是否写明；② ≥ 10 只门槛是否生效；③ 席位占比口径与历史字段白名单（`tests/test_lhb_history_fields.py`）一致；④ 新增回归 `tests/test_lhb_eastmoney_1230.py`。
 - 边界：仅龙虎榜例外；资金块（B2/C3/A5）仍只采用主力净额、不降东财；其他数据项同花顺优先不变。
+
+
+## 十一、主力净额改为晚报落盘、早报读前日/前5日落盘（2026-12-31 追加）
+
+- 用户 2026-12-31 定：个股主力净额与板块主力净额均改为晚报抓取落盘；早报不再取实时主力净额，改用落盘数据发布「前日主力净额」与「前5日主力净额」。第三节「主力净额来源」中「只能由凭证 thsdk 板块接口提供」的表述自本条起调整为：晚报仍由凭证 thsdk 抓取并展示/落盘，早报只读前一交易日落盘，不再实时调同花顺。
+- 代码与文档核实（提交 `1be39c03`，2026-12-31 23:11；`docs/PROGRESS.md` 「2026-12-31 板块主力净额落盘与早报改读前日落盘」）：
+  - **晚报落盘**：`data/board_flow/<YYYY-MM-DD>.json`（`source=ths`），`concept`/`industry` 各 `{板块名: {y_net, pct, ths_code, d5_net}}`（亿元）；`d5_net` 严格 5 日窗口（当日+前 4 个交易日共 5 份同花顺落盘齐全且该板块每日均有值才累加，缺任一日 `None`，不往前顶替、不补 0）；复用晚报 `_concept_strength` 已取原始结果（`with_code=True`），同一轮不重复调接口；两侧为空不落盘、写 errors 并在 `market_history/<date>.json` 的 `board_flow_ths` 留痕（`status=ok/partial/missing`）；`post-market.yml` 提交清单加 `data/board_flow`。
+  - **早报改读**：`opening.py` 开盘块 `concept/top` 的 `main_force_net` 改读前一交易日 `board_flow` 的 `y_net`（前日主力净额），新增 `main_force_net_5d`（前5日主力净额）；`concepts.main_force_source`、`main_force_date` 留痕；文件缺失留空标源、写 errors，不补 0、不采用资金净额。`next_day.py` 早盘强度展示「前日主力净额 … · 前5日主力净额 …」，评分主力净额因子按前日值计分。`summarizer._sector_line` 新闻关联板块行优先读同一落盘并标「前日主力净额 / 前5日主力净额（同花顺）」；落盘缺失才回退 `market_history.board_flow` / `strength_all.main_force_net`，第三方 `board_flow` 不冒充同花顺主力净额。
+  - **个股**：`data/stock_flow/<date>.json` 晚报落盘全市场个股主力净额（12-31 5576 只 `status=ok`；`y_net`/`d5_net` 同严格 5 日窗口）；但早报关联个股自 12-29 起不展示个股主力净额数值（提交 `77a73016`），仅落盘备查、不进模型输入。即「发布前日/前5日主力净额」目前落在板块行，个股主力净额未上早报版面。
+- 生效与现状：2026-12-31 晚报 18:37 由旧代码跑完未落盘（`strength_all` 387 行 `main_force_net` 0/387），已发页面与 `market_history` 不回改；本机补抓 12-31 落盘（提交 `f4139b1e`，概念 390 / 行业 90，`source=ths`，`d5_net` 全 null 因 12-25/28/29/30 无历史落盘）。2027-01-04 早报首次读 12-31 落盘（前日主力净额有值、前5日标「—」）；2027-01-04 晚报起新代码自动落盘；5 日窗口自 12-31 起需连续 5 个交易日（至 2027-01-07 晚报落盘）才齐备，供 2027-01-08 早报读。
+- 审计验收口径（替代原 A5/B2 早报项）：① 晚报 `data/board_flow/<date>.json` 存在、`source=ths`、concept/industry 覆盖（参考 390/90）、`d5_window` 记录、`market_history.board_flow_ths` 状态；② 早报 `concepts.main_force_source`/`main_force_date` 为前一交易日，页面/推送出现「前日主力净额」「前5日主力净额」，缺失标「—」、不出资金净额列、不补 0；③ 01-04 前5日应为「—」，01-07 晚报落盘后 `d5_net` 方有值；④ 不再以「早报是否实时调 thsdk」为通过标准，改为确认早报无实时板块主力净额调用（仅晚报调用）；⑤ 个股主力净额只验 `stock_flow` 落盘与状态留痕，不验早报展示（现行设计为不展示）。
+- 未结项/风险：① 12-30、12-31 CI 内 thsdk concept/industry 15s 超时原因未在 CI 复测（本机实测 0.25s/0.16s 可抓 390/90 行），看下一次新代码晚报（2027-01-04）日志；② `d5_net` 最早 2027-01-07 晚报落盘后可验；③ 个股主力净额是否要在早报展示「前日/前5日」与现行「关联个股不展示」不同，待用户明确后再改，审计不擅自改；④ 落盘缺失时 `summarizer` 仍回退旧口径（`market_history.board_flow` / `strength_all.main_force_net`），验收需确认回退时来源标注不冒充同花顺。
