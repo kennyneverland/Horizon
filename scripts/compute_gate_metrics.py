@@ -27,6 +27,7 @@
 """
 import argparse
 import collections
+import html
 import io
 import json
 import os
@@ -42,6 +43,13 @@ from src.ai import gate_shadow as gs  # noqa: E402
 LABEL = '主营无对应，属资金承载'
 THEME_HEAD_RE = re.compile(r'^- \*\*(.+?)\*\*')
 CST = timezone(timedelta(hours=8))
+
+
+def normalize_theme_label(label):
+    """正文题材标题经 summarizer._escape_markdown 输出（html.escape + 反斜杠转义 ASCII 标点），
+    解析后反转义回原题材名；全/半角括号均保留原样，不改变题材名语义。"""
+    s = html.unescape(str(label or '')).strip()
+    return re.sub(r'\\([\\`*_{}\[\]()<>#!|&~-])', r'\1', s)
 
 
 def stock_tier(tiers):
@@ -161,7 +169,7 @@ def extract_labeled_pairs(date):
         for line in lines:
             m = THEME_HEAD_RE.match(line)
             if m:
-                cur = m.group(1).strip()
+                cur = normalize_theme_label(m.group(1))
             if LABEL not in line:
                 continue
             c = re.search(r'(?<!\d)(\d{6})(?!\d)', line)

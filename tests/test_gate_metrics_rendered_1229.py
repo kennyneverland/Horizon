@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 from src.ai import summarizer
 from src.processing import morning_history as mh
 
@@ -101,14 +103,14 @@ _DEFAULT_MD = (
 )
 
 
-def _run_main(cgm, tmp_path, monkeypatch, doc, date="2026-12-30", md=_DEFAULT_MD, rows=None, md_names=None):
+def _run_main(cgm, tmp_path, monkeypatch, doc, date="2026-12-30", md=_DEFAULT_MD, rows=None, md_names=None, theme="贸易"):
     monkeypatch.chdir(tmp_path)
     log_dir = tmp_path / "log"
     log_dir.mkdir(exist_ok=True)
     if rows is None:
         rows = [
-            {"date": date, "theme": "贸易", "code": "000626", "tier": "carrier"},
-            {"date": date, "theme": "贸易", "code": "600058", "tier": "carrier"},
+            {"date": date, "theme": theme, "code": "000626", "tier": "carrier"},
+            {"date": date, "theme": theme, "code": "600058", "tier": "carrier"},
         ]
     (log_dir / "gate_shadow.jsonl").write_text(
         "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8"
@@ -123,7 +125,7 @@ def _run_main(cgm, tmp_path, monkeypatch, doc, date="2026-12-30", md=_DEFAULT_MD
             (posts / name).write_text(md, encoding="utf-8")
     # classify 上下文：题材池「贸易」主导行业为半导体，两张票二级行业都是半导体 → carrier
     ctx = (
-        {"贸易": {"members": [{"code": "000626"}, {"code": "600058"}]}},
+        {theme: {"members": [{"code": "000626"}, {"code": "600058"}]}},
         {},
         {"000626": "半导体", "600058": "半导体"},
         {},
@@ -238,3 +240,31 @@ def test_missing_markdown_leaves_pair_coverage_empty(tmp_path, monkeypatch):
     assert cov["labeled_pairs"] is None
     assert cov["coverage_pct"] is None
     assert cov["labeled_occurrences"] == 0
+
+
+def test_normalize_theme_label_unescapes_markdown_and_html():
+    cgm = _load()
+    assert cgm.normalize_theme_label(r"飞行汽车\(eVTOL\)") == "飞行汽车(eVTOL)"
+    assert cgm.normalize_theme_label("智算中心（AIDC）") == "智算中心（AIDC）"
+    assert cgm.normalize_theme_label(r"A&amp;B\(eVTOL\)") == "A&B(eVTOL)"
+
+
+@pytest.mark.parametrize("theme", ["飞行汽车(eVTOL)", "智算中心（AIDC）", "车联网(车路云)", "A&B(eVTOL)"])
+def test_escaped_theme_title_matches_rendered_pair(tmp_path, monkeypatch, theme):
+    cgm = _load()
+    title = summarizer._escape_markdown(theme)
+    md = (
+        "**影响**\n\n"
+        f"- **{title}** · 受益方：x\n"
+        "  - 测试股 000626（主营无对应，属资金承载）\n"
+    )
+    doc = {
+        "items": [{"themes": [{"name": theme, "members": ["测试股(000626)"]}]}],
+        "rendered_pairs": [[theme, "000626"]],
+    }
+    cov = _run_main(cgm, tmp_path, monkeypatch, doc, md=md, theme=theme)
+    assert cov["carrier_rows_total"] == 1
+    assert cov["labeled_pairs"] == 1
+    assert cov["coverage_pct"] == 100.0
+    assert cov["labeled_pairs_extra"] == []
+    assert cov["carrier_pairs_unlabeled"] == []

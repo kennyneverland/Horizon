@@ -296,3 +296,66 @@ def test_ai_trace_keeps_the_whole_model_input(tmp_path, post_market, monkeypatch
     assert rows["breadth"]["numbers_hit"] == 2
     assert rows["catalysts"]["numbers"] == 0  # 空块没有指纹，记 None 不是 0%
     assert rows["catalysts"]["ratio"] is None
+
+
+def test_ths_flows_skips_when_primary_flows_present(post_market):
+    payload = {"extra": {"flows": {"主力净流入": [{"name": "原有"}]}}, "errors": []}
+
+    def _fetch():
+        raise AssertionError("主源 flows 已存在时不应调用同花顺兜底")
+
+    assert post_market._resolve_ths_flows(payload, fetch=_fetch) is False
+    assert payload["extra"]["flows"] == {"主力净流入": [{"name": "原有"}]}
+    assert "flows_source" not in payload["extra"]
+    assert payload["errors"] == []
+
+
+def test_ths_flows_fallback_writes_rows_and_source(post_market):
+    payload = {"extra": {}, "errors": []}
+    mf = {
+        "industry": {
+            "半导体": {"net": 3.5, "pct": 1.2},
+            "银行": {"net": -2.0, "pct": -0.5},
+            "无效": {"net": "3.0", "pct": 9.9},
+        },
+        "concept": {"算力": {"net": 1.0, "pct": 0.3}},
+    }
+    assert post_market._resolve_ths_flows(payload, fetch=lambda: mf) is True
+    assert payload["extra"]["flows_source"] == "ths"
+    flows = payload["extra"]["flows"]
+    assert flows["主力净流入（同花顺）"] == [
+        {"name": "半导体", "amount": "+3.50 亿", "pct": "+1.20%", "net_raw": 3.5}
+    ]
+    assert flows["主力净流出（同花顺）"] == [
+        {"name": "银行", "amount": "-2.00 亿", "pct": "-0.50%", "net_raw": -2.0}
+    ]
+    assert payload["errors"] == []
+
+
+def test_ths_flows_falls_back_to_concept_when_industry_empty(post_market):
+    payload = {"extra": {}, "errors": []}
+    mf = {"industry": {}, "concept": {"算力": {"net": 1.0, "pct": 0.3}}}
+    assert post_market._resolve_ths_flows(payload, fetch=lambda: mf) is True
+    flows = payload["extra"]["flows"]
+    assert flows["主力净流入（同花顺）"][0]["name"] == "算力"
+    assert flows["主力净流出（同花顺）"] == []
+
+
+def test_ths_flows_empty_rows_records_error(post_market):
+    payload = {"extra": {}, "errors": []}
+    assert post_market._resolve_ths_flows(payload, fetch=lambda: {"industry": {}, "concept": {}}) is False
+    assert payload["errors"] == ["ths flow: 同花顺凭证板块主力净额不可用，资金面块不出"]
+    assert "flows" not in payload["extra"]
+    assert "flows_source" not in payload["extra"]
+
+
+def test_ths_flows_exception_records_error(post_market):
+    payload = {"extra": {}, "errors": []}
+
+    def _boom():
+        raise RuntimeError("boom")
+
+    assert post_market._resolve_ths_flows(payload, fetch=_boom) is False
+    assert payload["errors"] == ["ths flow: boom"]
+    assert "flows" not in payload["extra"]
+    assert "flows_source" not in payload["extra"]

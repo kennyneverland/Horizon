@@ -43,7 +43,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 # scripts/ 只作兜底放末尾：这 5 个模块只住在 scripts/ 下，仓库根置顶供 `from src...` 解析。
 sys.path.append(str(Path(__file__).resolve().parent))
@@ -504,6 +504,62 @@ def _ths_lhb(date: str, errors: Optional[List[str]] = None, limit: int = 15) -> 
         "source": "ths_finance",
         "seat_caliber": "机构专用席位数 ÷ 买卖席位总数（同花顺个股机构交易详情，当日榜优先）",
     }
+
+
+def _resolve_ths_flows(
+    payload: Dict[str, Any], fetch: Optional[Callable[[], Dict[str, Any]]] = None
+) -> bool:
+    """2026-12-27 C3：主源 flows 缺失时用同花顺凭证板块主力净额 Top5（只取当日）补齐。
+
+    主源 extra.flows 已存在则不动；同花顺取不到或抛异常时只写 errors，不降东财、
+    不拿资金净额顶替。返回是否写入了同花顺兜底块。"""
+    if (payload.get("extra") or {}).get("flows"):
+        return False
+    try:
+        if fetch is None:
+            from src.processing import ths_stock_metrics as _tsm  # noqa: PLC0415
+            fetch = _tsm.fetch_board_main_force
+        mf = fetch() or {}
+        rows_mf = [
+            (name, hit) for name, hit in (mf.get("industry") or {}).items()
+            if isinstance(hit, dict) and isinstance(hit.get("net"), (int, float))
+        ]
+        if not rows_mf:
+            rows_mf = [
+                (name, hit) for name, hit in (mf.get("concept") or {}).items()
+                if isinstance(hit, dict) and isinstance(hit.get("net"), (int, float))
+            ]
+        if not rows_mf:
+            payload["errors"].append("ths flow: 同花顺凭证板块主力净额不可用，资金面块不出")
+            return False
+        rows_mf.sort(key=lambda x: x[1]["net"], reverse=True)
+
+        def _flow_row(name: str, hit: Dict[str, Any]) -> Dict[str, Any]:
+            pct = hit.get("pct")
+            return {
+                "name": name,
+                "amount": f"{hit['net']:+.2f} 亿",
+                "pct": f"{pct:+.2f}%" if isinstance(pct, (int, float)) else "",
+                "net_raw": hit["net"],
+            }
+
+        inflow = [_flow_row(n, h) for n, h in rows_mf if h["net"] > 0][:5]
+        outflow = [_flow_row(n, h) for n, h in reversed(rows_mf) if h["net"] < 0][:5]
+        if not (inflow or outflow):
+            return False
+        extra = payload.get("extra")
+        if not isinstance(extra, dict):
+            extra = {}
+            payload["extra"] = extra
+        extra["flows"] = {
+            "主力净流入（同花顺）": inflow,
+            "主力净流出（同花顺）": outflow,
+        }
+        extra["flows_source"] = "ths"
+        return True
+    except Exception as exc:  # noqa: BLE001
+        payload["errors"].append(f"ths flow: {exc}")
+        return False
 
 
 def _resolve_lhb(
@@ -10364,44 +10420,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # 2026-12-27 C3：连板网 flows 缺失时改用同花顺凭证板块主力净额 Top5（只取当日），
     # 不再降东财、不拿资金净额顶替；凭证失败该块不出并写 errors。
-    if not ((payload.get("extra") or {}).get("flows")):
-        try:
-            from src.processing import ths_stock_metrics as _tsm  # noqa: PLC0415
-            mf = _tsm.fetch_board_main_force()
-            rows_mf = [
-                (name, hit) for name, hit in (mf.get("industry") or {}).items()
-                if isinstance(hit, dict) and isinstance(hit.get("net"), (int, float))
-            ]
-            if not rows_mf:
-                rows_mf = [
-                    (name, hit) for name, hit in (mf.get("concept") or {}).items()
-                    if isinstance(hit, dict) and isinstance(hit.get("net"), (int, float))
-                ]
-            if rows_mf:
-                rows_mf.sort(key=lambda x: x[1]["net"], reverse=True)
-
-                def _flow_row(name: str, hit: Dict[str, Any]) -> Dict[str, Any]:
-                    pct = hit.get("pct")
-                    return {
-                        "name": name,
-                        "amount": f"{hit['net']:+.2f} 亿",
-                        "pct": f"{pct:+.2f}%" if isinstance(pct, (int, float)) else "",
-                        "net_raw": hit["net"],
-                    }
-
-                inflow = [_flow_row(n, h) for n, h in rows_mf if h["net"] > 0][:5]
-                outflow = [_flow_row(n, h) for n, h in reversed(rows_mf) if h["net"] < 0][:5]
-                if inflow or outflow:
-                    extra = payload.setdefault("extra", {})
-                    extra["flows"] = {
-                        "主力净流入（同花顺）": inflow,
-                        "主力净流出（同花顺）": outflow,
-                    }
-                    extra["flows_source"] = "ths"
-            else:
-                payload["errors"].append("ths flow: 同花顺凭证板块主力净额不可用，资金面块不出")
-        except Exception as exc:  # noqa: BLE001
-            payload["errors"].append(f"ths flow: {exc}")
+    _resolve_ths_flows(payload)
 
     _attach_board_flow(payload, date)
 
