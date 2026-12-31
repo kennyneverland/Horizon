@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "date": "2026-12-31",
+  "buckets": {
+    "主线": [
+      {
+        "theme": "数字经济",
+        "role": "",
+        "stocks": [
+          "恒宝股份"
+        ]
+      },
+      {
+        "theme": "机器人概念",
+        "role": "",
+        "stocks": [
+          "雷赛智能"
+        ]
+      }
+    ],
+    "潜伏": [
+      {
+        "theme": "金属锌",
+        "role": "",
+        "stocks": [
+          "盛龙股份"
+        ]
+      }
+    ]
+  },
+  "cited_news": [],
+  "counts": {
+    "themes": 3,
+    "stocks": 3,
+    "cited_news": 0
+  }
+}
