@@ -27,11 +27,69 @@ concept、C（概念内涨停率）、m（涨停家数）、N（成分股数）�
 只输出 JSON：{"items":[{"concept":"...","verdict":"升级|维持","reason":"30字内"}]}"""
 
 
+# 2026-12-31：43 条一次请求时 max_tokens=1200 被截断（Unterminated string），整批判定作废。
+# 改为分批（每批 12 条）+ 单批 max_tokens 2000；单批仍解析失败（截断/JSON 不完整）时
+# 对半拆批重试，直到单条，保证截断只影响失败的那条、不拖垮整批。
+MODEL_BATCH_SIZE = 12
+MODEL_MAX_TOKENS = 2000
+MODEL_TIMEOUT_SECONDS = 25.0
+
+
+def _parse_model_text(text: str) -> Dict[str, Dict[str, str]]:
+    parsed = json.loads(text)
+    out: Dict[str, Dict[str, str]] = {}
+    for it in parsed.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        name = str(it.get("concept") or "").strip()
+        verdict = str(it.get("verdict") or "").strip()
+        if name and verdict in ("升级", "维持"):
+            out[name] = {"verdict": verdict, "reason": str(it.get("reason") or "").strip()[:80]}
+    return out
+
+
+def _call_batch(batch: List[Dict[str, Any]], key: str, url: str, model: str) -> Dict[str, Dict[str, str]]:
+    body = {
+        "model": model,
+        "messages": [{"role": "system", "content": PROMPT}, {"role": "user", "content": json.dumps({"items": batch}, ensure_ascii=False)}],
+        "temperature": 0.1, "max_tokens": MODEL_MAX_TOKENS, "enable_thinking": False,
+        "response_format": {"type": "json_object"},
+    }
+    req = urllib.request.Request(url, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+    doc = json.loads(urllib.request.urlopen(req, timeout=MODEL_TIMEOUT_SECONDS).read().decode("utf-8", "replace"))
+    choice = (doc.get("choices") or [{}])[0]
+    if choice.get("finish_reason") == "length":
+        raise ValueError("模型输出被 max_tokens 截断（finish_reason=length）")
+    text = (choice.get("message") or {}).get("content") or ""
+    return _parse_model_text(text)
+
+
+def _call_with_split(
+    batch: List[Dict[str, Any]], key: str, url: str, model: str
+) -> Tuple[Dict[str, Dict[str, str]], List[str], bool]:
+    """单批调用；输出截断/JSON 解析失败时对半拆批重试。返回 (判定, 错误列表, 是否有成功调用)。"""
+    try:
+        return _call_batch(batch, key, url, model), [], True
+    except ValueError as exc:
+        # JSONDecodeError 也是 ValueError：截断/不完整都走拆批，不把整批判成失败。
+        if len(batch) > 1:
+            mid = len(batch) // 2
+            v1, e1, ok1 = _call_with_split(batch[:mid], key, url, model)
+            v2, e2, ok2 = _call_with_split(batch[mid:], key, url, model)
+            merged = dict(v1)
+            merged.update(v2)
+            return merged, e1 + e2, ok1 or ok2
+        return {}, [f"模型输出无法解析（{batch[0].get('concept')}）：{exc}"], False
+    except Exception as exc:  # noqa: BLE001 - 网络/HTTP 失败不拆批，记录错误继续下一批
+        return {}, [f"{type(exc).__name__}: {exc}"], False
+
+
 def _call_model(items: List[Dict[str, Any]]) -> Tuple[Dict[str, Dict[str, str]], Dict[str, Any]]:
     """返回 (按概念归并的判定, 调用元信息)。
 
     缺 Key 或调用失败时不再静默返回空字典：打印 WARNING，并由落盘记录
     model_called=false，避免把「假维持」混进 10 日观察窗口。
+    分批调用：单批失败只影响该批条目，其余批次照常落盘；部分失败记 model_error。
     """
     key = (os.getenv("DASHSCOPE_API_KEY") or "").strip()
     if not key:
@@ -46,26 +104,31 @@ def _call_model(items: List[Dict[str, Any]]) -> Tuple[Dict[str, Dict[str, str]],
         conf = json.loads((ROOT / "data" / "config.github.json").read_text(encoding="utf-8"))
         ai = conf.get("ai") or {}
         url = str(ai.get("base_url") or "https://dashscope.aliyuncs.com/compatible-mode/v1").rstrip("/") + "/chat/completions"
-        body = {
-            "model": ai.get("model") or "qwen3.8-flash",
-            "messages": [{"role": "system", "content": PROMPT}, {"role": "user", "content": json.dumps({"items": items}, ensure_ascii=False)}],
-            "temperature": 0.1, "max_tokens": 1200, "enable_thinking": False,
-            "response_format": {"type": "json_object"},
-        }
-        req = urllib.request.Request(url, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
-        doc = json.loads(urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "replace"))
-        text = doc["choices"][0]["message"]["content"]
-        parsed = json.loads(text)
-        out = {}
-        for it in parsed.get("items") or []:
-            name = str(it.get("concept") or "").strip()
-            verdict = str(it.get("verdict") or "").strip()
-            if name and verdict in ("升级", "维持"):
-                out[name] = {"verdict": verdict, "reason": str(it.get("reason") or "").strip()[:80]}
-        return out, {"called": True, "error": ""}
+        model = ai.get("model") or "qwen3.8-flash"
     except Exception as exc:  # noqa: BLE001
         print(f"resonance_shadow: 模型调用失败，按维持记录：{exc}", file=sys.stderr)
         return {}, {"called": False, "error": str(exc)[:200]}
+    out: Dict[str, Dict[str, str]] = {}
+    errors: List[str] = []
+    ok_any = False
+    for start in range(0, len(items), MODEL_BATCH_SIZE):
+        batch = items[start:start + MODEL_BATCH_SIZE]
+        try:
+            got, errs, ok = _call_with_split(batch, key, url, model)
+        except Exception as exc:  # noqa: BLE001
+            got, errs, ok = {}, [f"{type(exc).__name__}: {exc}"], False
+        out.update(got)
+        errors.extend(errs)
+        ok_any = ok_any or ok
+    if not ok_any:
+        err = "；".join(errors)[:200] if errors else "模型未返回有效判定"
+        print(f"resonance_shadow: 模型调用失败，按维持记录：{err}", file=sys.stderr)
+        return {}, {"called": False, "error": err}
+    if errors:
+        err = "；".join(errors)[:200]
+        print(f"resonance_shadow: 模型部分批次失败，缺失条目按维持记录：{err}", file=sys.stderr)
+        return out, {"called": True, "error": err}
+    return out, {"called": True, "error": ""}
 
 
 def main() -> int:

@@ -385,3 +385,9 @@
 - 主团队日常改动，知会专项：`src/processing/theme_key.py` 新增 `unescape_markdown_label` / `normalize_theme_label`（`summarizer._escape_markdown` 的逆操作），`normalize_theme_name` 先反转义；`scripts/compute_gate_metrics.py` 删除本地 `normalize_theme_label` 改为复用，分母 `rendered_pairs` 与分子正文标题同走该函数；其余按题材名匹配入口（`summarizer`、`next_day`、`theme_verify`、`theme_picker`、`verify_opening_close`、`ths_stock_metrics`、`post_market`、`mainline_resolve`、`focus_history`、`focus_ledger`、`ashare_themes`、`theme_streak`、`ths_members`、`audit_mainline_map`、`stock_concepts`）统一接入。
 - 12-31 指标文件 40 对与事后页面渲染复算 39 对差异根因：当晚 18:41 `bf84ba9b` 刷新行业缓存，920961 东财行业由通信设备改为通用设备，「卫星互联网」该对由 carrier 变 drop；旧缓存复算 40/40、现行缓存复算 39/39，均自洽。12-31 指标文件不回改，01-04 起以指标文件自身分母为准。
 - 新增 `tests/test_theme_key_escape_1231.py` 6 条；不改专项内容，仅追加记录。
+
+
+## 【主团队补记 2027-01-01】共振边缘带模型输出截断修复（与主文档同步）
+
+- 主团队日常改动，知会专项：12-31 共振边缘带第 5 日 43 条一次请求被 `max_tokens=1200` 截断，整批按维持落盘；`scripts/resonance_shadow.py` 改为每批 12 条 + `max_tokens=2000`，截断/JSON 解析失败对半拆批重试至单条，网络异常不拆批继续下一批；部分批次失败 `called=true` 且 `model_error` 留痕，仅返回条目 `model_called=true`；无边缘带条目 `called=false`、`error="无边缘带条目"`。不改阈值、不改档位、不改观察口径；新增 `tests/test_resonance_shadow_1231.py` 5 条；12-31 落盘文件不回改，01-04 晚报起生效。教训见 `docs/LESSONS.md` 第七十七条。
+- 其余 4 项核对无可修：A5 主力净额本机实测 thsdk 已恢复（概念 390/行业 90、2.69s、状态 ok），12-31 状态 `fail_dates` 两日不回改，01-04 若再失败即第 3 日熔断；C3 主源在未触发；`d5_net` 留空符合窗口预期（恢复日 01-07）；CI 失败通知待真实失败样本。
