@@ -1,12 +1,26 @@
 {
- "updated": "2026-12-30T19:26:17",
- "snapshot_built": "12-29",
+ "updated": "2026-12-31T19:46:12",
+ "snapshot_built": "12-30",
  "unmapped": [
+  "中字头",
   "事件驱动",
-  "未归类",
-  "物理AI"
+  "未归类"
  ],
  "rows": [
+  {
+   "line": "中字头",
+   "hot_days": 1,
+   "fingerprint": "pool:中字头",
+   "strong": [
+    {
+     "theme": "中字头",
+     "conf": 1.0,
+     "rule": "name",
+     "tier": 4
+    }
+   ],
+   "weak": []
+  },
   {
    "line": "事件驱动",
    "hot_days": 12,
@@ -18,13 +32,6 @@
    "line": "未归类",
    "hot_days": 20,
    "fingerprint": "none",
-   "strong": [],
-   "weak": []
-  },
-  {
-   "line": "物理AI",
-   "hot_days": 2,
-   "fingerprint": "pool:物理AI",
    "strong": [],
    "weak": []
   }
