@@ -7526,3 +7526,9 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - 修复（`src/processing/asia_open.py`）：拆分预算——取数 `THSDK_TIMEOUT_SECONDS=10s`、认证 `THSDK_AUTH_TIMEOUT_SECONDS=5s`，外层 `wait_for` 总限时 `THSDK_TOTAL_TIMEOUT_SECONDS=15s`；超时分支单独打印 `TimeoutError (outer limit 15.0s = auth 5.0s + fetch 10.0s)`，其他异常打印 `类型: 消息`（空消息打 `(empty message)`）。
 - 验收口径：休市日不判通过或失败，01-04（周一）是 C2 第一个有效验证日（看 `Asia open 2027-01-04` 是否 `2 rows via thsdk`、日经225/韩国KOSPI 与前收涨跌一致）。
 - 测试：`tests/test_asia_open_thsdk_1230.py` 新增 3 条（超时类型与预算日志、异常类型与空消息、总限时覆盖认证+取数），定向 7 条通过。
+
+## 2026-12-31 夜 转义归一化统一与 39/40 对口径核对（追加）
+
+- **39/40 对口径差根因**：12-31 指标文件计算时（10:33）行业缓存为 `cf204089` 版（920961＝通信设备 → 「卫星互联网」carrier），当晚 18:41 `bf84ba9b` 刷新为通用设备（drop）。同一份 `rendered_pairs` 复算：旧缓存 carrier 40、正文命中 40/40；现行缓存 carrier 39、正文命中 39/39。差 1 对为数据时点口径差，非匹配或分类逻辑错误；12-31 指标文件不回改，01-04 起以指标文件自身分母为准，`compute_gate_metrics.py` 的 `note` 已写明。
+- **统一归一化**：`src/processing/theme_key.py` 新增 `unescape_markdown_label` / `normalize_theme_label`（`summarizer._escape_markdown` 的逆操作），`normalize_theme_name` 先反转义；`scripts/compute_gate_metrics.py` 删除本地实现改为复用，且分母/分子两侧同走该函数；其余按题材名匹配的入口（`summarizer`、`next_day`、`theme_verify`、`theme_picker`、`verify_opening_close`、`ths_stock_metrics`、`post_market`、`mainline_resolve`、`focus_history`、`focus_ledger`、`ashare_themes`、`theme_streak`、`ths_members`、`audit_mainline_map`、`stock_concepts`）全部接入同一反转义。全仓仅 `compute_gate_metrics` 从 markdown 正文解析题材名，其余读 JSON/内存原名。
+- **验证**：新增 `tests/test_theme_key_escape_1231.py` 6 条；定向 42 条、相关模块 280 条通过；`workflow_contract.py --check`、`check_local_paths.py --strict` 通过；`version_table.py --write` 已同步。

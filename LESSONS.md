@@ -1466,3 +1466,9 @@ summary」，把结果拼成 `written` 列表；而 `docs/_posts/*.md` 在 `.git
 
 
 - 第七十四条补充（2026-12-31 落地）：包装与探针已落成 `scripts/local_env.py`——本机命令统一 `python scripts/local_env.py -- <python 参数>`（自动注入用户级环境变量），结论前先 `python scripts/local_env.py --probe`，以 `PROBE_OK` 与 `present len=41`、5 日窗口、`thsdk_auth: True` 输出为准；回复中不得再出现「本机无 key / 进程没有 key」。
+
+## 第七十六条：markdown 转义反转义只留一份实现，按题材名匹配的入口统一接入（2026-12-31）
+
+- 现象：正文题材标题经 `summarizer._escape_markdown` 输出（`html.escape` + ASCII 标点反斜杠 + 行首块标记），`compute_gate_metrics` 直接取标题原文，导致 `飞行汽车\(eVTOL\)` 3 对对不上原始名（12-31 覆盖率 37/40）；只修这一处，下一处从正文读题材名的地方还会复发。
+- 根因：转义规则写在渲染侧，反转义没有单一归属，各匹配入口各自 `_fold`/`_norm`，字符集与 html 实体处理不一致。
+- 规则：反转义统一放 `src/processing/theme_key.py::unescape_markdown_label`（与 `_escape_markdown` 字符集一一对应，改一处必须同步另一处），`normalize_theme_label` 供正文标题解析、`normalize_theme_name` 先反转义再归一；所有按题材名匹配的 `_fold`/`_norm`/`_key` 入口统一接入，不得各写一份。同一次计算内分子分母同口径；事后用新数据复算得到的差异按「数据时点口径差」记录，不回改历史指标文件，验收以指标文件自身分母为准（12-31 920961 行业缓存盘后刷新：40 对 vs 39 对）。
