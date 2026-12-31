@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T10:33:30",
+  "model": "qwen3.8-flash",
+  "news_days": 7,
+  "input": {
+    "themes": [
+      "国产操作系统",
+      "软件开发",
+      "数字货币",
+      "华为昇腾",
+      "数字水印",
+      "电子身份证",
+      "ETC",
+      "国资云"
+    ],
+    "news_counts": {
+      "国产操作系统": 3,
+      "软件开发": 7,
+      "数字货币": 4,
+      "华为昇腾": 9,
+      "数字水印": 2,
+      "电子身份证": 5,
+      "ETC": 0,
+      "国资云": 0
+    },
+    "search_counts": {
+      "国产操作系统": 3,
+      "软件开发": 7,
+      "数字货币": 4,
+      "华为昇腾": 8,
+      "数字水印": 2,
+      "电子身份证": 5,
+      "ETC": 0,
+      "国资云": 0
+    }
+  },
+  "themes": [
+    {
+      "name": "国产操作系统",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 0,
+          "why": "龙蜥支撑超10亿次智能体运行，技术进展",
+          "title": "龙蜥已支撑超10亿次智能体运行 国产操作系统加快进化",
+          "date": "2026-12-30",
+          "source": "东财搜索/证券日报",
+          "url": "https://finance.eastmoney.com/a/202612303968255711.html"
+        }
+      ],
+      "reason": "龙蜥系统适配AI智能体取得量化突破，构成实质催化"
+    },
+    {
+      "name": "软件开发",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻多为盘面涨跌复述或机构预测，无具体事件驱动"
+    },
+    {
+      "name": "数字货币",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅有板块异动和资金流向播报，缺乏政策或业务落地消息"
+    },
+    {
+      "name": "华为昇腾",
+      "resonance": true,
+      "direction": "up",
+      "evidence": [
+        {
+          "idx": 16,
+          "why": "获多家头部大模型接入，算力份额提升",
+          "title": "华为昇腾芯片获多家头部大模型接入 算力份额逼近英伟达",
+          "date": "2026-12-30",
+          "source": "东财搜索/财中社",
+          "url": "https://finance.eastmoney.com/a/202612303967899179.html"
+        },
+        {
+          "idx": 21,
+          "why": "无锡首个950DT算力集群上线，产能落地",
+          "title": "无锡首个华为昇腾950DT算力集群上线 本土训练与推理需求有望爆发",
+          "date": "2026-12-24",
+          "source": "东财搜索/财联社",
+          "url": "https://finance.eastmoney.com/a/202612243962938384.html"
+        }
+      ],
+      "reason": "芯片获主流大模型适配及新算力集群上线，基本面利好"
+    },
+    {
+      "name": "数字水印",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "仅见概念涨幅统计，无监管新规或技术发布等实质催化"
+    },
+    {
+      "name": "电子身份证",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "新闻均为个股涨停复盘及板块涨幅描述，无行业事件"
+    },
+    {
+      "name": "ETC",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "未检索到相关有效新闻，无法解释上涨逻辑"
+    },
+    {
+      "name": "国资云",
+      "resonance": false,
+      "direction": "flat",
+      "evidence": [],
+      "reason": "未检索到相关有效新闻，无法解释上涨逻辑"
+    }
+  ],
+  "rejected": []
+}

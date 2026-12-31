@@ -991,5 +991,82 @@
     "poem_by": "杜甫（唐）"
    }
   ]
+ },
+ {
+  "date": "2026-12-31",
+  "at": "2026-12-31 18:35:06",
+  "banned": [
+   "《天净沙》",
+   "《宣州谢朓楼饯别校书叔云》",
+   "《春日》",
+   "《次北固山下》",
+   "《江雪》",
+   "《游山西村》",
+   "《滁州西涧》",
+   "《登高》",
+   "《行路难》",
+   "《过零丁洋》",
+   "《送友人》",
+   "《酬乐天扬州初逢席上见赠》",
+   "《雁门太守行》"
+  ],
+  "trace": [
+   {
+    "attempt": "first",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "潮平两岸阔，风正一帆悬",
+    "poem_from": "《次北固山下》",
+    "poem_by": "王湾（唐）"
+   },
+   {
+    "attempt": "banned-retry",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "潮平两岸阔，风正一帆悬",
+    "poem_from": "《次北固山下》",
+    "poem_by": "王湾（唐）"
+   },
+   {
+    "attempt": "swap-retry-1",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "沉舟侧畔千帆过，病树前头万木春",
+    "poem_from": "《酬乐天扬州初逢席上见赠》",
+    "poem_by": "刘禹锡（唐）"
+   },
+   {
+    "attempt": "swap-retry-2",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "春潮带雨晚来急，野渡无人舟自横",
+    "poem_from": "《滁州西涧》",
+    "poem_by": "韦应物（唐）"
+   },
+   {
+    "attempt": "swap-retry-3",
+    "verdict": "banned",
+    "source": "model",
+    "poem": "潮平两岸阔，风正一帆悬",
+    "poem_from": "《次北固山下》",
+    "poem_by": "王湾（唐）"
+   },
+   {
+    "attempt": "fallback",
+    "verdict": "used",
+    "source": "fallback",
+    "poem": "乱花渐欲迷人眼，浅草才能没马蹄。",
+    "poem_from": "《钱塘湖春行》",
+    "poem_by": "白居易（唐）"
+   },
+   {
+    "attempt": "final",
+    "verdict": "printed",
+    "source": "fallback",
+    "poem": "乱花渐欲迷人眼，浅草才能没马蹄。",
+    "poem_from": "《钱塘湖春行》",
+    "poem_by": "白居易（唐）"
+   }
+  ]
  }
 ]

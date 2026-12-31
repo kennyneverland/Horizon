@@ -1,0 +1,256 @@
+{
+  "checked_on": "2026-12-31",
+  "source_date": "2026-12-30",
+  "model": "qwen3.8-flash",
+  "status": "ok",
+  "reviews": [
+    {
+      "theme": "数字经济",
+      "condition_status": "triggered",
+      "conclusion_status": "not_occurred",
+      "review": "榕基软件未晋级4板触发风险条件，但板块涨3.59%且31家涨停，偏空结论未兑现",
+      "source": "model"
+    },
+    {
+      "theme": "锂电池",
+      "condition_status": "triggered",
+      "conclusion_status": "occurred",
+      "review": "时代万恒未晋级3板触发风险条件，仅6家涨停且推荐股普跌，偏空结论已兑现",
+      "source": "model"
+    },
+    {
+      "theme": "中字头",
+      "condition_status": "not_triggered",
+      "conclusion_status": "not_occurred",
+      "review": "中铝国际成功封住2板，风险条件未触发；题材仅1家涨停，偏空结论未兑现",
+      "source": "model"
+    },
+    {
+      "theme": "网络安全",
+      "condition_status": "not_triggered",
+      "conclusion_status": "not_occurred",
+      "review": "电科数字晋级2板（非3板）致条件未触发；板块涨7.09%且21家涨停，偏空结论未兑现",
+      "source": "model"
+    }
+  ],
+  "rejected": [
+    {
+      "theme": "有色金属",
+      "reason": "数字不在输入中：2"
+    }
+  ],
+  "errors": [],
+  "input": {
+    "checked_on": "2026-12-31",
+    "source_date": "2026-12-30",
+    "items": [
+      {
+        "theme": "数字经济",
+        "bucket": "主线",
+        "signal": "榕基软件（首板）（4天3板）若无法晋级4板，则需警惕网络安全方向退潮风险。",
+        "stocks": [
+          "榕基软件",
+          "深信服"
+        ],
+        "stock_today": [
+          {
+            "name": "榕基软件",
+            "pct": 3.16,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 170029.0,
+            "vol_ratio": 1.78
+          },
+          {
+            "name": "深信服",
+            "pct": 15.66,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 595326.0,
+            "vol_ratio": 1.74
+          }
+        ],
+        "theme_today": {
+          "zt_count": 31,
+          "zt_names": [],
+          "sector_pct": 3.59,
+          "net_yi": null,
+          "in_mainline": true,
+          "code_why": "进主线追踪（31 家涨停）"
+        }
+      },
+      {
+        "theme": "锂电池",
+        "bucket": "主线",
+        "signal": "时代万恒（首板）（3天2板）若无法晋级3板，则需警惕固态电池方向一日游风险。",
+        "stocks": [
+          "恩捷股份",
+          "海科新源",
+          "维科技术",
+          "时代万恒"
+        ],
+        "stock_today": [
+          {
+            "name": "恩捷股份",
+            "pct": 0.21,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 139356.0,
+            "vol_ratio": 1.83
+          },
+          {
+            "name": "海科新源",
+            "pct": -2.69,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 126913.0,
+            "vol_ratio": 1.83
+          },
+          {
+            "name": "维科技术",
+            "pct": -4.21,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 45827.0,
+            "vol_ratio": 0.75
+          },
+          {
+            "name": "时代万恒",
+            "pct": 6.82,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 77979.0,
+            "vol_ratio": 3.83
+          }
+        ],
+        "theme_today": {
+          "zt_count": 6,
+          "zt_names": [
+            "深中华A",
+            "藏格矿业",
+            "粤宏远Ａ",
+            "乐凯胶片",
+            "西部矿业"
+          ],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "题材当日 6 家涨停（同花顺概念口径：深中华A、藏格矿业、粤宏远Ａ、乐凯胶片、西部矿业）"
+        }
+      },
+      {
+        "theme": "中字头",
+        "bucket": "活跃",
+        "signal": "中铝国际（首板）若明日无法封住二板，则需警惕央企基建方向一日游风险。",
+        "stocks": [
+          "中铝国际",
+          "中国一重",
+          "中铁装配"
+        ],
+        "stock_today": [
+          {
+            "name": "中铝国际",
+            "pct": 9.92,
+            "limit_up": true,
+            "boards": 2,
+            "amount_wan": 4435.0,
+            "vol_ratio": 1.39
+          },
+          {
+            "name": "中国一重",
+            "pct": -3.48,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 52950.0,
+            "vol_ratio": 2.99
+          },
+          {
+            "name": "中铁装配",
+            "pct": 4.74,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 29654.0,
+            "vol_ratio": 4.42
+          }
+        ],
+        "theme_today": {
+          "zt_count": 1,
+          "zt_names": [
+            "中铝国际"
+          ],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "推荐成员涨停：中铝国际；题材当日 1 家涨停（同花顺概念口径：中铝国际）"
+        }
+      },
+      {
+        "theme": "有色金属",
+        "bucket": "活跃",
+        "signal": "科恒股份若明日无法封住二板，则需警惕资源品方向冲高回落风险。",
+        "stocks": [
+          "科恒股份"
+        ],
+        "stock_today": [
+          {
+            "name": "科恒股份",
+            "pct": 1.24,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 51806.0,
+            "vol_ratio": 1.29
+          }
+        ],
+        "theme_today": {
+          "zt_count": 7,
+          "zt_names": [],
+          "sector_pct": null,
+          "net_yi": null,
+          "in_mainline": true,
+          "code_why": "进主线追踪（7 家涨停）"
+        }
+      },
+      {
+        "theme": "网络安全",
+        "bucket": "活跃",
+        "signal": "电科数字（首板）（2连板）若明日无法晋级3板，则需警惕数据安全方向退潮风险。",
+        "stocks": [
+          "电科数字",
+          "国安股份"
+        ],
+        "stock_today": [
+          {
+            "name": "电科数字",
+            "pct": 10.03,
+            "limit_up": true,
+            "boards": 2,
+            "amount_wan": 63411.0,
+            "vol_ratio": 0.78
+          },
+          {
+            "name": "国安股份",
+            "pct": 0.0,
+            "limit_up": false,
+            "boards": null,
+            "amount_wan": 83326.0,
+            "vol_ratio": 3.68
+          }
+        ],
+        "theme_today": {
+          "zt_count": 21,
+          "zt_names": [
+            "中新赛克",
+            "吉大正元",
+            "电科数字",
+            "常山北明",
+            "航天发展"
+          ],
+          "sector_pct": 7.09,
+          "net_yi": null,
+          "in_mainline": false,
+          "code_why": "推荐成员涨停：电科数字；题材当日 21 家涨停（同花顺概念口径：中新赛克、吉大正元、电科数字、常山北明、航天发展）"
+        }
+      }
+    ]
+  }
+}
