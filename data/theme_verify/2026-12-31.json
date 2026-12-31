@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-31",
+  "source_date": "2026-12-30",
+  "distribution": {
+    "new": 0,
+    "none": 4,
+    "adverse": 0
+  },
+  "rows": [
+    {
+      "bucket": "主线",
+      "theme": "数字经济",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    },
+    {
+      "bucket": "主线",
+      "theme": "锂电池",
+      "matched": [
+        "锂电池"
+      ],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    },
+    {
+      "bucket": "活跃",
+      "theme": "中字头",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    },
+    {
+      "bucket": "活跃",
+      "theme": "网络安全",
+      "matched": [
+        "网络安全"
+      ],
+      "state": "none",
+      "hits": [
+        "企业千万资金被盗、谷歌代码失窃，AI改写网络安全生意"
+      ],
+      "reason": "今日 1 条报道均为复述或观点，无新事实"
+    }
+  ]
+}

@@ -1,0 +1,1105 @@
+{
+ "date": "20261231",
+ "passes": [
+  {
+   "stage": "topic_dedup",
+   "cross_profile": false,
+   "at": "2026-12-31T09:39:45+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:458279ee4a2b5536",
+     "title": "Fed officials see more rate hikes ahead, with some open to bigger moves, minutes show",
+     "profile": "finance-news",
+     "score": 9.0,
+     "event_key": "fed-fomc-minutes-rate-hikes",
+     "source": "CNBC Finance"
+    },
+    {
+     "index": 1,
+     "id": "google_news:article:68986eabba589f1a",
+     "title": "“国家队”出手！中国诚通、中国国新已累计增持约1300亿元，坚定看好中国资本市场 - ThePaper.cn",
+     "profile": "china-market",
+     "score": 8.7,
+     "event_key": "state-team-equity-buying",
+     "source": "ThePaper.cn"
+    },
+    {
+     "index": 2,
+     "id": "rss:technode.com_feed_:55cb1fa841e50db9",
+     "title": "Horizon Robotics overtakes Nvidia in China’s advanced driver-assistance chip market",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "horizon-robotics-adas-chip-share",
+     "source": "TechNode"
+    },
+    {
+     "index": 3,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:da865f47d6fa76fb",
+     "title": "凌晨加息大消息！美联储重磅发布！",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "fed-december-minutes-hawkish",
+     "source": "东方财富"
+    },
+    {
+     "index": 4,
+     "id": "telegram:zaihuapd:46108",
+     "title": "市场监管总局发布外卖补贴规范十条，平台不得强制商家骑手承担补贴成本",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "samr-food-delivery-subsidy-rules",
+     "source": ""
+    },
+    {
+     "index": 5,
+     "id": "telegram:zaihuapd:46109",
+     "title": "汽车 L2 辅助驾驶首个强制性国标 2027 年 1 月 1 日起实施，分为三类",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "samr-l2-adas-mandatory-standard",
+     "source": ""
+    },
+    {
+     "index": 6,
+     "id": "google_news:article:f408290fdfcd2027",
+     "title": "Fed Minutes Show All Officials Supported December Rate Hike - Bloomberg.com",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "fed-december-rate-hike-minutes",
+     "source": "Bloomberg.com"
+    },
+    {
+     "index": 7,
+     "id": "rss:hub.slarker.me_yicai_news:85adac96a9ba77db",
+     "title": "盘前必读丨中国诚通、中国国新最新发声；美联储会议纪要重磅信号",
+     "profile": "china-market",
+     "score": 7.3,
+     "event_key": "",
+     "source": "第一财经"
+    },
+    {
+     "index": 8,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:03f7c43e216cca5a",
+     "title": "上海方案点名全光算力网！光通信深度回撤 融资客逆势加仓这14股(名单)",
+     "profile": "china-market",
+     "score": 7.3,
+     "event_key": "shanghai-optical-computing-plan",
+     "source": "东方财富"
+    },
+    {
+     "index": 9,
+     "id": "rss:www.digitimes.com_rss_daily.xml:8cf6ee515424cd44",
+     "title": "From auto powerhouse to AI server arsenal: How Mexico is cashing in on the US-China supply chain shift",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "mexico-ai-server-exports",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 10,
+     "id": "rss:feeds.bloomberg.com_markets_news.rss:37fdce65f802937b",
+     "title": "The US Benchmark Yield Is Set to End the Year at 25-Year Peak",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "us-treasury-yield-5pct-year-end",
+     "source": "Bloomberg Markets"
+    },
+    {
+     "index": 11,
+     "id": "rss:www.qbitai.com_feed:caf1d969f2a9b6d3",
+     "title": "元点机器人达成全球首个5000台消费级人形机器人量产交付，全球首度开放消费级人形机器人量产工厂",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "yuandian-m1-5000-delivery",
+     "source": "量子位"
+    },
+    {
+     "index": 12,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:118685fc298206ff",
+     "title": "Bombshell court ruling takes down one of crypto’s hottest trades",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "coinbase-single-stock-perps-halt",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 13,
+     "id": "rss:hub.slarker.me_yicai_news:09e66c49dc340ef3",
+     "title": "理想汽车旗下芯片公司再获2亿元增资",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "lixiang-chip-subsidiary-funding",
+     "source": "第一财经"
+    },
+    {
+     "index": 14,
+     "id": "rss:technode.com_feed_:b8233d07492acc1f",
+     "title": "BYD launches record-breaking Denza Z electric supercar at $80,600",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "byd-denza-z-launch",
+     "source": "TechNode"
+    },
+    {
+     "index": 15,
+     "id": "rss:technode.com_feed_:44352ba4d0ca784c",
+     "title": "Huawei expects annual revenue to surpass $150 billion for the first time",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "huawei-2026-revenue-forecast",
+     "source": "TechNode"
+    },
+    {
+     "index": 16,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:74f6f2941346776a",
+     "title": "美联储12月会议纪要：几乎所有官员认为仍需进一步加息 通胀风险偏向上行",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "fed-december-meeting-minutes",
+     "source": "东方财富"
+    },
+    {
+     "index": 17,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:9af306cd7c317cdc",
+     "title": "工行、农行、中行、建行、交行、邮储银行集体发声",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "banks-fiscal-loan-subsidy-extension",
+     "source": "东方财富"
+    },
+    {
+     "index": 18,
+     "id": "rss:www.ft.com_markets?format=rss:858290f93e0bb2a9",
+     "title": "Five tech giants on track to spend $1.2tn next year as AI dominates Wall Street",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "tech-giants-ai-capex-forecast",
+     "source": "FT Markets"
+    },
+    {
+     "index": 19,
+     "id": "telegram:zaihuapd:46098",
+     "title": "🤖 阿里发布 Qwen-Audio-4 系列语音模型，TTS 获两项全球第一",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "alibaba-qwen-audio-4-launch",
+     "source": ""
+    },
+    {
+     "index": 20,
+     "id": "telegram:zaihuapd:46103",
+     "title": "🤖 Qwen 发布 Qwen-Image-3.5 图像生成与编辑模型",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "qwen-image-3-5-release",
+     "source": ""
+    },
+    {
+     "index": 21,
+     "id": "google_news:article:600bd0b2c09b935f",
+     "title": "Fed December meeting minutes show strong lean to more rate hikes, heightened inflation concern - Reuters",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "fed-december-minutes-rate-hikes",
+     "source": "Reuters"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:295551d6b54c85a6",
+     "title": "SK Hynix splurges $6.9 billion to secure ASML lithography machines! The memory supercycle reaches a turning point—DRAM on the rise, NAND on the decline? - 富途牛牛",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-asml-litho-order",
+     "source": "富途牛牛"
+    },
+    {
+     "index": 23,
+     "id": "google_news:article:fa018c389e57a34e",
+     "title": "Chinese PCB Maker Dynamic Electronics Plans USD1 Billion Thai Expansion to Meet AI Server Demand - Yicai Global",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "dynamic-electronics-thai-expansion",
+     "source": "Yicai Global"
+    },
+    {
+     "index": 24,
+     "id": "google_news:article:5202c2c3065f127d",
+     "title": "Munters lands record SEK 4.7bn data center cooling orders ... - eeNews Europe",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "munters-data-center-cooling-orders",
+     "source": "eeNews Europe"
+    },
+    {
+     "index": 25,
+     "id": "google_news:article:06e2a845dba00561",
+     "title": "IMVARIA gains FDA clearance for lung nodule detection tool - MobiHealthNews",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "imvaria-fda-lung-nodule-clearance",
+     "source": "MobiHealthNews"
+    },
+    {
+     "index": 26,
+     "id": "google_news:article:91f735efcd4c95e4",
+     "title": "车企供应链资本战升温：入股欣旺达动力后，小米又以3亿元入股中车电驱 - Forbes China",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "xiaomi-invests-crrc-electric-drive",
+     "source": "Forbes China"
+    },
+    {
+     "index": 27,
+     "id": "google_news:article:c08f3a83c87d7f82",
+     "title": "Ather Energy starts trial production at Sambhajinagar factory, targets 5 lakh units annual capacity - ET Auto",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "ather-energy-trial-production",
+     "source": "ET Auto"
+    },
+    {
+     "index": 28,
+     "id": "google_news:article:a983469b2d9960b1",
+     "title": "Fed officials see more rate hikes ahead, with some open to bigger moves, minutes show - CNBC",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "fed-minutes-more-rate-hikes",
+     "source": "CNBC"
+    },
+    {
+     "index": 29,
+     "id": "google_news:article:84b3539365db4b24",
+     "title": "Fed officials see further rate hikes amid US inflation concern, minutes show - The Guardian",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "fed-minutes-further-rate-hikes",
+     "source": "The Guardian"
+    },
+    {
+     "index": 30,
+     "id": "google_news:article:78cf984967da9040",
+     "title": "Federal Reserve meeting minutes point to more rate hikes - The Hill",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "fed-minutes-rate-hikes",
+     "source": "The Hill"
+    },
+    {
+     "index": 31,
+     "id": "google_news:article:fe7ea7b228bf63dc",
+     "title": "China rolls out 40b yuan in trade-in subsidies ahead of holidays - Global Times",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "china-40b-trade-in-subsidies",
+     "source": "Global Times"
+    },
+    {
+     "index": 32,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:6db0c6699d19293f",
+     "title": "A股热点前瞻丨个人消费贷贴息延至明年底；“国芯训国模”提速；226款国产游戏获批",
+     "profile": "china-market",
+     "score": 6.5,
+     "event_key": "mof-consumer-loan-subsidy-extension",
+     "source": "东方财富"
+    },
+    {
+     "index": 33,
+     "id": "rss:hub.slarker.me_yicai_news:4182fc7039f06f3d",
+     "title": "美联储会议纪要重磅信号！预计未来进一步加息，或打破25个基点节奏",
+     "profile": "china-market",
+     "score": 6.2,
+     "event_key": "fed-meeting-minutes-hike-signal",
+     "source": "第一财经"
+    },
+    {
+     "index": 34,
+     "id": "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:30041df1373c6098",
+     "title": "Prediction market traders are split on rate outlook for 2027",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-2027-rate-odds",
+     "source": "CNBC Finance"
+    },
+    {
+     "index": 35,
+     "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:9246625904318d29",
+     "title": "Nvidia funded an explosion of AI companies — now it might leave them hanging",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "nvidia-neocloud-financing",
+     "source": "The Verge AI"
+    },
+    {
+     "index": 36,
+     "id": "rss:hub.slarker.me_yicai_news:65629961684de94e",
+     "title": "企业千万资金被盗、谷歌代码失窃，AI改写网络安全生意",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "ai-attack-cybersecurity-theme",
+     "source": "第一财经"
+    },
+    {
+     "index": 37,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:209f8002d3b31b20",
+     "title": "三天涨近55%热门股，公告火箭业务进展！上海发布利好，事关卫星互联网",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "shanghai-satellite-internet-plan",
+     "source": "东方财富"
+    },
+    {
+     "index": 38,
+     "id": "google_news:article:160cbb2edfeab095",
+     "title": "Pentagon removes CXMT from military blacklist amid US-China technology tensions - New Electronics",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "pentagon-cxmt-blacklist-removal",
+     "source": "New Electronics"
+    },
+    {
+     "index": 39,
+     "id": "google_news:article:4bc1b8fa85afdad6",
+     "title": "China’s Shengyi Unveils USD1 Billion PCB Copper-Clad Laminate Capacity Expansion Plan - Yicai Global",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "shengyi-pcb-ccl-expansion-plan",
+     "source": "Yicai Global"
+    },
+    {
+     "index": 40,
+     "id": "google_news:article:0f3cd26db9c0e009",
+     "title": "AI cannot be a patent inventor, China’s top court rules, leaving open who to name on AI-made inventions - CASRAI",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "china-court-ai-inventor-ruling",
+     "source": "CASRAI"
+    },
+    {
+     "index": 41,
+     "id": "google_news:article:34753b7e48d44a91",
+     "title": "Shanghai Releases Plan for 20,000 Robots in Real-World Use, Never Defines ‘Use’ - Tech Times",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "shanghai-robot-deployment-plan",
+     "source": "Tech Times"
+    }
+   ],
+   "kept_ids": [
+    "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:458279ee4a2b5536",
+    "google_news:article:68986eabba589f1a",
+    "rss:technode.com_feed_:55cb1fa841e50db9",
+    "rss:rss.eastmoney.com_rss_partener.xml:da865f47d6fa76fb",
+    "telegram:zaihuapd:46108",
+    "telegram:zaihuapd:46109",
+    "rss:rss.eastmoney.com_rss_partener.xml:03f7c43e216cca5a",
+    "rss:www.digitimes.com_rss_daily.xml:8cf6ee515424cd44",
+    "rss:feeds.bloomberg.com_markets_news.rss:37fdce65f802937b",
+    "rss:www.qbitai.com_feed:caf1d969f2a9b6d3",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:118685fc298206ff",
+    "rss:hub.slarker.me_yicai_news:09e66c49dc340ef3",
+    "rss:technode.com_feed_:b8233d07492acc1f",
+    "rss:technode.com_feed_:44352ba4d0ca784c",
+    "rss:rss.eastmoney.com_rss_partener.xml:9af306cd7c317cdc",
+    "rss:www.ft.com_markets?format=rss:858290f93e0bb2a9",
+    "telegram:zaihuapd:46098",
+    "telegram:zaihuapd:46103",
+    "google_news:article:295551d6b54c85a6",
+    "google_news:article:fa018c389e57a34e",
+    "google_news:article:5202c2c3065f127d",
+    "google_news:article:06e2a845dba00561",
+    "google_news:article:91f735efcd4c95e4",
+    "google_news:article:c08f3a83c87d7f82",
+    "google_news:article:fe7ea7b228bf63dc",
+    "rss:hub.slarker.me_yicai_news:4182fc7039f06f3d",
+    "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:30041df1373c6098",
+    "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:9246625904318d29",
+    "rss:hub.slarker.me_yicai_news:65629961684de94e",
+    "rss:rss.eastmoney.com_rss_partener.xml:209f8002d3b31b20",
+    "google_news:article:160cbb2edfeab095",
+    "google_news:article:4bc1b8fa85afdad6",
+    "google_news:article:0f3cd26db9c0e009",
+    "google_news:article:34753b7e48d44a91"
+   ],
+   "dropped_ids": [
+    "google_news:article:f408290fdfcd2027",
+    "rss:hub.slarker.me_yicai_news:85adac96a9ba77db",
+    "rss:rss.eastmoney.com_rss_partener.xml:74f6f2941346776a",
+    "google_news:article:600bd0b2c09b935f",
+    "google_news:article:a983469b2d9960b1",
+    "google_news:article:84b3539365db4b24",
+    "google_news:article:78cf984967da9040",
+    "rss:rss.eastmoney.com_rss_partener.xml:6db0c6699d19293f"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "google_news:article:f408290fdfcd2027",
+     "title": "Fed Minutes Show All Officials Supported December Rate Hike - Bloomberg.com",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "fed-december-rate-hike-minutes",
+     "source": "Bloomberg.com"
+    },
+    {
+     "index": 1,
+     "id": "rss:hub.slarker.me_yicai_news:85adac96a9ba77db",
+     "title": "盘前必读丨中国诚通、中国国新最新发声；美联储会议纪要重磅信号",
+     "profile": "china-market",
+     "score": 7.3,
+     "event_key": "",
+     "source": "第一财经"
+    },
+    {
+     "index": 2,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:74f6f2941346776a",
+     "title": "美联储12月会议纪要：几乎所有官员认为仍需进一步加息 通胀风险偏向上行",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "fed-december-meeting-minutes",
+     "source": "东方财富"
+    },
+    {
+     "index": 3,
+     "id": "google_news:article:600bd0b2c09b935f",
+     "title": "Fed December meeting minutes show strong lean to more rate hikes, heightened inflation concern - Reuters",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "fed-december-minutes-rate-hikes",
+     "source": "Reuters"
+    },
+    {
+     "index": 4,
+     "id": "google_news:article:a983469b2d9960b1",
+     "title": "Fed officials see more rate hikes ahead, with some open to bigger moves, minutes show - CNBC",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "fed-minutes-more-rate-hikes",
+     "source": "CNBC"
+    },
+    {
+     "index": 5,
+     "id": "google_news:article:84b3539365db4b24",
+     "title": "Fed officials see further rate hikes amid US inflation concern, minutes show - The Guardian",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "fed-minutes-further-rate-hikes",
+     "source": "The Guardian"
+    },
+    {
+     "index": 6,
+     "id": "google_news:article:78cf984967da9040",
+     "title": "Federal Reserve meeting minutes point to more rate hikes - The Hill",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "fed-minutes-rate-hikes",
+     "source": "The Hill"
+    },
+    {
+     "index": 7,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:6db0c6699d19293f",
+     "title": "A股热点前瞻丨个人消费贷贴息延至明年底；“国芯训国模”提速；226款国产游戏获批",
+     "profile": "china-market",
+     "score": 6.5,
+     "event_key": "mof-consumer-loan-subsidy-extension",
+     "source": "东方财富"
+    }
+   ],
+   "raw_response": "{\n  \"duplicates\": [\n    [0, 3, 6, 16, 21, 28, 29, 30, 33],\n    [1, 7],\n    [17, 32]\n  ],\n  \"keep_extra\": [3]\n}",
+   "parsed": {
+    "duplicates": [
+     [
+      0,
+      3,
+      6,
+      16,
+      21,
+      28,
+      29,
+      30,
+      33
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      17,
+      32
+     ]
+    ],
+    "keep_extra": [
+     3
+    ]
+   }
+  },
+  {
+   "stage": "topic_dedup",
+   "cross_profile": true,
+   "at": "2026-12-31T09:42:16+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:458279ee4a2b5536",
+     "title": "Fed officials see more rate hikes ahead, with some open to bigger moves, minutes show",
+     "profile": "finance-news",
+     "score": 9.0,
+     "event_key": "fed-fomc-minutes-rate-hikes",
+     "source": "CNBC Finance"
+    },
+    {
+     "index": 1,
+     "id": "google_news:article:68986eabba589f1a",
+     "title": "“国家队”出手！中国诚通、中国国新已累计增持约1300亿元，坚定看好中国资本市场 - ThePaper.cn",
+     "profile": "china-market",
+     "score": 8.7,
+     "event_key": "state-team-equity-buying",
+     "source": "ThePaper.cn"
+    },
+    {
+     "index": 2,
+     "id": "rss:technode.com_feed_:55cb1fa841e50db9",
+     "title": "Horizon Robotics overtakes Nvidia in China’s advanced driver-assistance chip market",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "horizon-robotics-adas-chip-share",
+     "source": "TechNode"
+    },
+    {
+     "index": 3,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:da865f47d6fa76fb",
+     "title": "凌晨加息大消息！美联储重磅发布！",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "fed-december-minutes-hawkish",
+     "source": "东方财富"
+    },
+    {
+     "index": 4,
+     "id": "telegram:zaihuapd:46108",
+     "title": "市场监管总局发布外卖补贴规范十条，平台不得强制商家骑手承担补贴成本",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "samr-food-delivery-subsidy-rules",
+     "source": ""
+    },
+    {
+     "index": 5,
+     "id": "telegram:zaihuapd:46109",
+     "title": "汽车 L2 辅助驾驶首个强制性国标 2027 年 1 月 1 日起实施，分为三类",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "samr-l2-adas-mandatory-standard",
+     "source": ""
+    },
+    {
+     "index": 6,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:03f7c43e216cca5a",
+     "title": "上海方案点名全光算力网！光通信深度回撤 融资客逆势加仓这14股(名单)",
+     "profile": "china-market",
+     "score": 7.3,
+     "event_key": "shanghai-optical-computing-plan",
+     "source": "东方财富"
+    },
+    {
+     "index": 7,
+     "id": "rss:www.digitimes.com_rss_daily.xml:8cf6ee515424cd44",
+     "title": "From auto powerhouse to AI server arsenal: How Mexico is cashing in on the US-China supply chain shift",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "mexico-ai-server-exports",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 8,
+     "id": "rss:feeds.bloomberg.com_markets_news.rss:37fdce65f802937b",
+     "title": "The US Benchmark Yield Is Set to End the Year at 25-Year Peak",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "us-treasury-yield-5pct-year-end",
+     "source": "Bloomberg Markets"
+    },
+    {
+     "index": 9,
+     "id": "rss:www.qbitai.com_feed:caf1d969f2a9b6d3",
+     "title": "元点机器人达成全球首个5000台消费级人形机器人量产交付，全球首度开放消费级人形机器人量产工厂",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "yuandian-m1-5000-delivery",
+     "source": "量子位"
+    },
+    {
+     "index": 10,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:118685fc298206ff",
+     "title": "Bombshell court ruling takes down one of crypto’s hottest trades",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "coinbase-single-stock-perps-halt",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 11,
+     "id": "rss:hub.slarker.me_yicai_news:09e66c49dc340ef3",
+     "title": "理想汽车旗下芯片公司再获2亿元增资",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "lixiang-chip-subsidiary-funding",
+     "source": "第一财经"
+    },
+    {
+     "index": 12,
+     "id": "rss:technode.com_feed_:b8233d07492acc1f",
+     "title": "BYD launches record-breaking Denza Z electric supercar at $80,600",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "byd-denza-z-launch",
+     "source": "TechNode"
+    },
+    {
+     "index": 13,
+     "id": "rss:technode.com_feed_:44352ba4d0ca784c",
+     "title": "Huawei expects annual revenue to surpass $150 billion for the first time",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "huawei-2026-revenue-forecast",
+     "source": "TechNode"
+    },
+    {
+     "index": 14,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:9af306cd7c317cdc",
+     "title": "工行、农行、中行、建行、交行、邮储银行集体发声",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "banks-fiscal-loan-subsidy-extension",
+     "source": "东方财富"
+    },
+    {
+     "index": 15,
+     "id": "rss:www.ft.com_markets?format=rss:858290f93e0bb2a9",
+     "title": "Five tech giants on track to spend $1.2tn next year as AI dominates Wall Street",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "tech-giants-ai-capex-forecast",
+     "source": "FT Markets"
+    },
+    {
+     "index": 16,
+     "id": "telegram:zaihuapd:46098",
+     "title": "🤖 阿里发布 Qwen-Audio-4 系列语音模型，TTS 获两项全球第一",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "alibaba-qwen-audio-4-launch",
+     "source": ""
+    },
+    {
+     "index": 17,
+     "id": "telegram:zaihuapd:46103",
+     "title": "🤖 Qwen 发布 Qwen-Image-3.5 图像生成与编辑模型",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "qwen-image-3-5-release",
+     "source": ""
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:295551d6b54c85a6",
+     "title": "SK Hynix splurges $6.9 billion to secure ASML lithography machines! The memory supercycle reaches a turning point—DRAM on the rise, NAND on the decline? - 富途牛牛",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sk-hynix-asml-litho-order",
+     "source": "富途牛牛"
+    },
+    {
+     "index": 19,
+     "id": "google_news:article:fa018c389e57a34e",
+     "title": "Chinese PCB Maker Dynamic Electronics Plans USD1 Billion Thai Expansion to Meet AI Server Demand - Yicai Global",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "dynamic-electronics-thai-expansion",
+     "source": "Yicai Global"
+    },
+    {
+     "index": 20,
+     "id": "google_news:article:5202c2c3065f127d",
+     "title": "Munters lands record SEK 4.7bn data center cooling orders ... - eeNews Europe",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "munters-data-center-cooling-orders",
+     "source": "eeNews Europe"
+    },
+    {
+     "index": 21,
+     "id": "google_news:article:06e2a845dba00561",
+     "title": "IMVARIA gains FDA clearance for lung nodule detection tool - MobiHealthNews",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "imvaria-fda-lung-nodule-clearance",
+     "source": "MobiHealthNews"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:91f735efcd4c95e4",
+     "title": "车企供应链资本战升温：入股欣旺达动力后，小米又以3亿元入股中车电驱 - Forbes China",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "xiaomi-invests-crrc-electric-drive",
+     "source": "Forbes China"
+    },
+    {
+     "index": 23,
+     "id": "google_news:article:c08f3a83c87d7f82",
+     "title": "Ather Energy starts trial production at Sambhajinagar factory, targets 5 lakh units annual capacity - ET Auto",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "ather-energy-trial-production",
+     "source": "ET Auto"
+    },
+    {
+     "index": 24,
+     "id": "google_news:article:fe7ea7b228bf63dc",
+     "title": "China rolls out 40b yuan in trade-in subsidies ahead of holidays - Global Times",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "china-40b-trade-in-subsidies",
+     "source": "Global Times"
+    },
+    {
+     "index": 25,
+     "id": "rss:hub.slarker.me_yicai_news:4182fc7039f06f3d",
+     "title": "美联储会议纪要重磅信号！预计未来进一步加息，或打破25个基点节奏",
+     "profile": "china-market",
+     "score": 6.2,
+     "event_key": "fed-meeting-minutes-hike-signal",
+     "source": "第一财经"
+    },
+    {
+     "index": 26,
+     "id": "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:30041df1373c6098",
+     "title": "Prediction market traders are split on rate outlook for 2027",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-2027-rate-odds",
+     "source": "CNBC Finance"
+    },
+    {
+     "index": 27,
+     "id": "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:9246625904318d29",
+     "title": "Nvidia funded an explosion of AI companies — now it might leave them hanging",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "nvidia-neocloud-financing",
+     "source": "The Verge AI"
+    },
+    {
+     "index": 28,
+     "id": "rss:hub.slarker.me_yicai_news:65629961684de94e",
+     "title": "企业千万资金被盗、谷歌代码失窃，AI改写网络安全生意",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "ai-attack-cybersecurity-theme",
+     "source": "第一财经"
+    },
+    {
+     "index": 29,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:209f8002d3b31b20",
+     "title": "三天涨近55%热门股，公告火箭业务进展！上海发布利好，事关卫星互联网",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "shanghai-satellite-internet-plan",
+     "source": "东方财富"
+    },
+    {
+     "index": 30,
+     "id": "google_news:article:160cbb2edfeab095",
+     "title": "Pentagon removes CXMT from military blacklist amid US-China technology tensions - New Electronics",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "pentagon-cxmt-blacklist-removal",
+     "source": "New Electronics"
+    },
+    {
+     "index": 31,
+     "id": "google_news:article:4bc1b8fa85afdad6",
+     "title": "China’s Shengyi Unveils USD1 Billion PCB Copper-Clad Laminate Capacity Expansion Plan - Yicai Global",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "shengyi-pcb-ccl-expansion-plan",
+     "source": "Yicai Global"
+    },
+    {
+     "index": 32,
+     "id": "google_news:article:0f3cd26db9c0e009",
+     "title": "AI cannot be a patent inventor, China’s top court rules, leaving open who to name on AI-made inventions - CASRAI",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "china-court-ai-inventor-ruling",
+     "source": "CASRAI"
+    },
+    {
+     "index": 33,
+     "id": "google_news:article:34753b7e48d44a91",
+     "title": "Shanghai Releases Plan for 20,000 Robots in Real-World Use, Never Defines ‘Use’ - Tech Times",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "shanghai-robot-deployment-plan",
+     "source": "Tech Times"
+    },
+    {
+     "index": 34,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:f2636c91a7c62fac",
+     "title": "This tiny Asian country is set to be the first to fly tourists in air taxis",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "ehang-sri-lanka-cert",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 35,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:303616e1726a065e",
+     "title": "Google says the Gemini hack was material. It hasn’t said why",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "alphabet-sec-gemini-hack-disclosure",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 36,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:0aeecaeea2c25d97",
+     "title": "Snap agrees to pay up to $500 million in settlement with state AGs over child social media use",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "snap-child-safety-settlement",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 37,
+     "id": "rss:feeds.marketwatch.com_marketwatch_topstories_:e75c0aa84f078daa",
+     "title": "Fed officials backed more aggressive rate hikes in 2027 after inflation fight ‘stalled’",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-rate-hike-signal",
+     "source": "MarketWatch"
+    },
+    {
+     "index": 38,
+     "id": "rss:www.channelnewsasia.com_api_v1_rss-outbound-feed?_format=xml:ab4726b7c0a4e4bf",
+     "title": "South Korea inflation quickens to 2.7% in 2026, keeps policy tightening bias alive",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "south-korea-inflation-2026",
+     "source": "CNA Business"
+    },
+    {
+     "index": 39,
+     "id": "rss:www.channelnewsasia.com_api_v1_rss-outbound-feed?_format=xml:e7399c0fb4d1f9e9",
+     "title": "Judge rejects Google, Meta, TikTok bid to block California youth social media law",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "google-meta-tiktok-california-law",
+     "source": "CNA Business"
+    },
+    {
+     "index": 40,
+     "id": "google_news:article:3ef0af6d38105fc6",
+     "title": "NRG Energy to build $3.2 billion Texas plant under 15-year AI hyperscaler deal - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nrg-texas-ai-hyperscaler-plant",
+     "source": "Reuters"
+    },
+    {
+     "index": 41,
+     "id": "google_news:article:db6a2f0ead7345f2",
+     "title": "美国9月PPI数据大幅走高，“恐怖数据”大超预期！-市场参考 - 金十数据",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-september-ppi-data",
+     "source": "金十数据"
+    },
+    {
+     "index": 42,
+     "id": "google_news:article:4826ec9f3ed9738e",
+     "title": "韩国2026年CPI同比上涨2.7% 涨幅创近三年新高 - 亚洲日报",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "korea-cpi-2026",
+     "source": "亚洲日报"
+    },
+    {
+     "index": 43,
+     "id": "google_news:article:f54e58b5b1665df6",
+     "title": "Fed officials backed more aggressive rate hikes in 2027 after inflation fight ‘stalled’ - MarketWatch",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-rate-hike-2027",
+     "source": "MarketWatch"
+    },
+    {
+     "index": 44,
+     "id": "google_news:article:c97a6ac450847589",
+     "title": "Fed signals more rate hikes - Semafor",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-rate-hike-signal",
+     "source": "Semafor"
+    },
+    {
+     "index": 45,
+     "id": "google_news:article:4cce0a3abba097bb",
+     "title": "Core PCE Inflation Rises to 3.4% in November, a Three-Year High - immigration-analytics.com",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "us-core-pce-november",
+     "source": "immigration-analytics.com"
+    },
+    {
+     "index": 46,
+     "id": "google_news:article:7517336a7f932e0a",
+     "title": "BYD and Chinese EV stocks rally on Beijing's new subsidies - Nikkei Asia",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "byd-ev-rally-beijing-subsidies",
+     "source": "Nikkei Asia"
+    }
+   ],
+   "kept_ids": [
+    "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:458279ee4a2b5536",
+    "google_news:article:68986eabba589f1a",
+    "rss:technode.com_feed_:55cb1fa841e50db9",
+    "telegram:zaihuapd:46108",
+    "telegram:zaihuapd:46109",
+    "rss:rss.eastmoney.com_rss_partener.xml:03f7c43e216cca5a",
+    "rss:www.digitimes.com_rss_daily.xml:8cf6ee515424cd44",
+    "rss:feeds.bloomberg.com_markets_news.rss:37fdce65f802937b",
+    "rss:www.qbitai.com_feed:caf1d969f2a9b6d3",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:118685fc298206ff",
+    "rss:hub.slarker.me_yicai_news:09e66c49dc340ef3",
+    "rss:technode.com_feed_:b8233d07492acc1f",
+    "rss:technode.com_feed_:44352ba4d0ca784c",
+    "rss:rss.eastmoney.com_rss_partener.xml:9af306cd7c317cdc",
+    "rss:www.ft.com_markets?format=rss:858290f93e0bb2a9",
+    "telegram:zaihuapd:46098",
+    "telegram:zaihuapd:46103",
+    "google_news:article:295551d6b54c85a6",
+    "google_news:article:fa018c389e57a34e",
+    "google_news:article:5202c2c3065f127d",
+    "google_news:article:06e2a845dba00561",
+    "google_news:article:91f735efcd4c95e4",
+    "google_news:article:c08f3a83c87d7f82",
+    "google_news:article:fe7ea7b228bf63dc",
+    "rss:search.cnbc.com_rs_search_combinedcms_view.xml?partnerId=wrss01&id=10000664:30041df1373c6098",
+    "rss:www.theverge.com_rss_ai-artificial-intelligence_index.xml:9246625904318d29",
+    "rss:hub.slarker.me_yicai_news:65629961684de94e",
+    "rss:rss.eastmoney.com_rss_partener.xml:209f8002d3b31b20",
+    "google_news:article:160cbb2edfeab095",
+    "google_news:article:4bc1b8fa85afdad6",
+    "google_news:article:0f3cd26db9c0e009",
+    "google_news:article:34753b7e48d44a91",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:f2636c91a7c62fac",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:303616e1726a065e",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:0aeecaeea2c25d97",
+    "rss:www.channelnewsasia.com_api_v1_rss-outbound-feed?_format=xml:ab4726b7c0a4e4bf",
+    "rss:www.channelnewsasia.com_api_v1_rss-outbound-feed?_format=xml:e7399c0fb4d1f9e9",
+    "google_news:article:3ef0af6d38105fc6",
+    "google_news:article:db6a2f0ead7345f2",
+    "google_news:article:4cce0a3abba097bb"
+   ],
+   "dropped_ids": [
+    "rss:rss.eastmoney.com_rss_partener.xml:da865f47d6fa76fb",
+    "rss:hub.slarker.me_yicai_news:4182fc7039f06f3d",
+    "rss:feeds.marketwatch.com_marketwatch_topstories_:e75c0aa84f078daa",
+    "google_news:article:4826ec9f3ed9738e",
+    "google_news:article:f54e58b5b1665df6",
+    "google_news:article:c97a6ac450847589",
+    "google_news:article:7517336a7f932e0a"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:da865f47d6fa76fb",
+     "title": "凌晨加息大消息！美联储重磅发布！",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "fed-december-minutes-hawkish",
+     "source": "东方财富"
+    },
+    {
+     "index": 1,
+     "id": "rss:hub.slarker.me_yicai_news:4182fc7039f06f3d",
+     "title": "美联储会议纪要重磅信号！预计未来进一步加息，或打破25个基点节奏",
+     "profile": "china-market",
+     "score": 6.2,
+     "event_key": "fed-meeting-minutes-hike-signal",
+     "source": "第一财经"
+    },
+    {
+     "index": 2,
+     "id": "rss:feeds.marketwatch.com_marketwatch_topstories_:e75c0aa84f078daa",
+     "title": "Fed officials backed more aggressive rate hikes in 2027 after inflation fight ‘stalled’",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-rate-hike-signal",
+     "source": "MarketWatch"
+    },
+    {
+     "index": 3,
+     "id": "google_news:article:4826ec9f3ed9738e",
+     "title": "韩国2026年CPI同比上涨2.7% 涨幅创近三年新高 - 亚洲日报",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "korea-cpi-2026",
+     "source": "亚洲日报"
+    },
+    {
+     "index": 4,
+     "id": "google_news:article:f54e58b5b1665df6",
+     "title": "Fed officials backed more aggressive rate hikes in 2027 after inflation fight ‘stalled’ - MarketWatch",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-rate-hike-2027",
+     "source": "MarketWatch"
+    },
+    {
+     "index": 5,
+     "id": "google_news:article:c97a6ac450847589",
+     "title": "Fed signals more rate hikes - Semafor",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-rate-hike-signal",
+     "source": "Semafor"
+    },
+    {
+     "index": 6,
+     "id": "google_news:article:7517336a7f932e0a",
+     "title": "BYD and Chinese EV stocks rally on Beijing's new subsidies - Nikkei Asia",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "byd-ev-rally-beijing-subsidies",
+     "source": "Nikkei Asia"
+    }
+   ],
+   "raw_response": "{\n  \"duplicates\": [\n    [0, 3, 25, 37, 43, 44],\n    [24, 46],\n    [38, 42]\n  ],\n  \"keep_extra\": []\n}",
+   "parsed": {
+    "duplicates": [
+     [
+      0,
+      3,
+      25,
+      37,
+      43,
+      44
+     ],
+     [
+      24,
+      46
+     ],
+     [
+      38,
+      42
+     ]
+    ],
+    "keep_extra": []
+   }
+  }
+ ]
+}
