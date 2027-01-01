@@ -36,6 +36,12 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+_ROOT = Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from src.processing import market_calendar  # noqa: E402
+
 SINA_HQ = "https://hq.sinajs.cn/list={codes}"
 SINA_LIST = (
     "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
@@ -273,11 +279,30 @@ def evaluate(
     }
 
 
+def _is_session(day: str) -> bool:
+    """``day`` 是不是 A 股交易日：周末不算，日历表里记着的工作日休市也不算。
+
+    只用来挑「该回填哪份早报」，不用于当天的开市判定。休市日早报（如 2027-01-01
+    元旦按计划出版的那份）当天没有自己的盘面可核，不进回填队列：它若占掉「一次
+    只回填最新一份」的名额，上一交易日那份会被挤到再下一个交易日、基准日错位。
+    临时休市不在表里，漏判时仍按交易日回填，与改前一致。
+    """
+    try:
+        if dt.date.fromisoformat(day).weekday() >= 5:
+            return False
+    except (TypeError, ValueError):
+        return True
+    return not market_calendar.known(day, "CN")
+
+
 def _pending(files: List[Path], as_of: str) -> List[Path]:
-    """date < as_of 且还没有 eval 的档案，新的在前。"""
+    """date < as_of 且还没有 eval 的档案，新的在前；休市日早报不回填。"""
     out = []
     for path in files:
         if path.stem >= as_of:
+            continue
+        if not _is_session(path.stem):
+            print(f"eval: {path.stem} 休市日早报，不回填", file=sys.stderr)
             continue
         try:
             doc = json.loads(path.read_text(encoding="utf-8"))
