@@ -1,32 +1,78 @@
 {
- "updated": "2026-12-31T19:46:12",
- "snapshot_built": "12-30",
+ "updated": "2027-01-01T19:45:09",
+ "snapshot_built": "12-31",
  "unmapped": [
-  "中字头",
   "事件驱动",
+  "文化传媒(短剧)",
+  "有色金属(金属铜)",
   "未归类"
  ],
  "rows": [
   {
-   "line": "中字头",
-   "hot_days": 1,
-   "fingerprint": "pool:中字头",
-   "strong": [
-    {
-     "theme": "中字头",
-     "conf": 1.0,
-     "rule": "name",
-     "tier": 4
-    }
-   ],
-   "weak": []
-  },
-  {
    "line": "事件驱动",
-   "hot_days": 12,
+   "hot_days": 13,
    "fingerprint": "none",
    "strong": [],
    "weak": []
+  },
+  {
+   "line": "文化传媒(短剧)",
+   "hot_days": 1,
+   "fingerprint": "none",
+   "strong": [],
+   "weak": [
+    {
+     "theme": "文娱消费",
+     "conf": 0.553,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
+  },
+  {
+   "line": "有色金属(金属铜)",
+   "hot_days": 1,
+   "fingerprint": "pool:金属铜",
+   "strong": [
+    {
+     "theme": "金属铜",
+     "conf": 0.95,
+     "rule": "inner",
+     "tier": 2
+    }
+   ],
+   "weak": [
+    {
+     "theme": "小金属概念",
+     "conf": 0.541,
+     "rule": "members",
+     "tier": 0
+    },
+    {
+     "theme": "金属锌",
+     "conf": 0.392,
+     "rule": "members",
+     "tier": 0
+    },
+    {
+     "theme": "黄金概念",
+     "conf": 0.392,
+     "rule": "members",
+     "tier": 0
+    },
+    {
+     "theme": "金属铅",
+     "conf": 0.365,
+     "rule": "members",
+     "tier": 0
+    },
+    {
+     "theme": "金属回收",
+     "conf": 0.351,
+     "rule": "members",
+     "tier": 0
+    }
+   ]
   },
   {
    "line": "未归类",
