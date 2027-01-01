@@ -21,6 +21,10 @@ HEADERS = {
     "Referer": "https://stockpage.10jqka.com.cn/",
 }
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.processing import market_calendar  # noqa: E402
 
 
 def _load(path: Path) -> Any:
@@ -54,10 +58,16 @@ def _name_map() -> Dict[str, str]:
 def _collect(start: str, end: str) -> List[Dict[str, Any]]:
     rows: List[Dict[str, Any]] = []
     names = _name_map()
+    # 休市日档案（2027-01-01 元旦按计划出版的早报与影子记录）没有自己的 K 线，
+    # 进宽表只会是一批全空的 d1/d3/d10 行，按交易日历整日跳过。
+    skipped_holiday = set()
     # 晚报明日关注
     for p in sorted((ROOT / "data" / "verify").glob("*.json")):
         d = p.stem
         if not (start <= d <= end):
+            continue
+        if not market_calendar.is_session(d, "CN"):
+            skipped_holiday.add(d)
             continue
         doc = _load(p) or {}
         for r in doc.get("rows") or []:
@@ -73,6 +83,9 @@ def _collect(start: str, end: str) -> List[Dict[str, Any]]:
     for p in sorted((ROOT / "data" / "morning_history").glob("*.json")):
         d = p.stem
         if not (start <= d <= end):
+            continue
+        if not market_calendar.is_session(d, "CN"):
+            skipped_holiday.add(d)
             continue
         doc = _load(p) or {}
         for item in doc.get("items") or []:
@@ -106,12 +119,20 @@ def _collect(start: str, end: str) -> List[Dict[str, Any]]:
             code = str(r.get("code") or "").strip()
             if not (start <= d <= end) or len(code) != 6 or not code.isdigit():
                 continue
+            if not market_calendar.is_session(d, "CN"):
+                skipped_holiday.add(d)
+                continue
             rows.append({
                 "date": d, "code": code, "name": names.get(code, ""),
                 "source": "影子记录", "tier": str(r.get("tier") or ""),
                 "rule_version": r.get("rule_version"), "theme": str(r.get("theme") or ""),
                 "sector": "",
             })
+    if skipped_holiday:
+        print(
+            "backfill: 休市日档案不进宽表：" + "、".join(sorted(skipped_holiday)),
+            file=sys.stderr,
+        )
     # 去重：同一 date/code/source/theme 只留一条
     seen = set()
     uniq = []

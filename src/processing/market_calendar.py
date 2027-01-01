@@ -36,6 +36,7 @@
 
 from __future__ import annotations
 
+from datetime import date as _date
 from typing import Dict, Optional
 
 # 市场代码 → 中文名。日报里出现的是「日经225」「恒生指数」这类指数名，
@@ -213,6 +214,22 @@ def known(day: object, market: str = "CN") -> bool:
     只用于诊断日志：判定开不开市仍然只认报价日期，这个函数回答不了那个问题。
     """
     return bool(reason(day, market))
+
+
+def is_session(day: object, market: str = "CN") -> bool:
+    """``day`` 是不是那个市场的交易日：周末不算，表里记着的工作日休市也不算。
+
+    只用于「挑该进交易日统计的档案」（早报命中率回填、推荐票回验宽表），不用于
+    当天的开市判定——临时休市（台风、国葬）不在表里，漏判时按交易日算，与改前
+    一致；认不出的日期也按交易日算，不替它下结论。
+    """
+    key = _day(day)
+    try:
+        if _date.fromisoformat(key).weekday() >= 5:
+            return False
+    except ValueError:
+        return True
+    return not known(key, market)
 
 
 def markets_with_table() -> Dict[str, int]:

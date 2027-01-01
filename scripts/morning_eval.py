@@ -280,19 +280,14 @@ def evaluate(
 
 
 def _is_session(day: str) -> bool:
-    """``day`` 是不是 A 股交易日：周末不算，日历表里记着的工作日休市也不算。
+    """``day`` 是不是 A 股交易日（周末与日历表里的工作日休市都不算）。
 
     只用来挑「该回填哪份早报」，不用于当天的开市判定。休市日早报（如 2027-01-01
     元旦按计划出版的那份）当天没有自己的盘面可核，不进回填队列：它若占掉「一次
     只回填最新一份」的名额，上一交易日那份会被挤到再下一个交易日、基准日错位。
     临时休市不在表里，漏判时仍按交易日回填，与改前一致。
     """
-    try:
-        if dt.date.fromisoformat(day).weekday() >= 5:
-            return False
-    except (TypeError, ValueError):
-        return True
-    return not market_calendar.known(day, "CN")
+    return market_calendar.is_session(day, "CN")
 
 
 def _pending(files: List[Path], as_of: str) -> List[Path]:
