@@ -976,7 +976,14 @@ class DailySummarizer:
         # 快照就是开市，没落才问一次东财；问不到是 None，不是休市。
         trading: Optional[bool] = None
         if language == "zh":
-            trading = True if opening_snapshot else self._trading_day(date)
+            # 2027-01-01：开盘块快照非空不等于开市——休市日板块表（boards）照
+            # 样能取到实时快照，只有当日封板池（today）有数才算开市。否则会跳过
+            # 交易日历判定，把休市日当交易日：不印休市提示，还照印「早盘观察」。
+            trading = (
+                True
+                if (opening_snapshot or {}).get("today")
+                else self._trading_day(date)
+            )
             if trading is None:
                 # 判不出来时两块的处理不一样：开盘块自己有 qdate 校验，取不到
                 # 就当天空着，可以照试；题材块读的是昨晚晚报，没有第二道校验，
@@ -1004,7 +1011,15 @@ class DailySummarizer:
                 )
             except Exception as exc:  # noqa: BLE001 - 拿不到晚报不该拖垮早报
                 logger.warning("Next-day brief unavailable: %s", exc)
-        nextday = await self._next_day_block(items, date) if language == "zh" else ""
+        # 2027-01-01：休市日（trading is False）与判不出开不开市（None）都不印
+        # 「早盘观察（承接昨日晚报）」——该块是「昨日题材 + 今日 09:45 数据检验」，
+        # 没有今日开盘就没有检验，印出来全是「—」与 0 分；顺带不写 theme_verify
+        # 与早盘强度明细（休市日样本不进三态五日窗）。
+        nextday = (
+            await self._next_day_block(items, date)
+            if language == "zh" and trading is True
+            else ""
+        )
         # 第三句个股要等题材段才有题材与成员，所以在这里回填到隔夜块末尾。
         # 顺序仍是「因子 → 映射 → 个股」，插在分隔线之前，不单起一段。
         if language == "zh" and premarket:

@@ -200,9 +200,12 @@ jobs:
             # 休市（该出休市版）。判据只认报价日期，不认日历。
             CLOSED=$(python -c "import sys;sys.path.insert(0,'.');from src.processing import session;print('yes' if session.opened('$TARGET') is False else 'no')" 2>/dev/null || echo no)
             if [ "$CLOSED" = "yes" ]; then
-              echo "ok=true" >> "$GITHUB_OUTPUT"
+              # 2027-01-01 用户决定：休市日不出晚报（页面与推送都不出）。
+              # 此前走「休市版」（外盘参考 + 今日人气榜）；改为整期跳过，
+              # 下面所有步骤都按 ok=='true' 判断，ok=false 时一个都不跑。
+              echo "ok=false" >> "$GITHUB_OUTPUT"
               echo "closed=true" >> "$GITHUB_OUTPUT"
-              echo "::notice::$TARGET 休市：出休市版，不印盘面与题材"
+              echo "::notice::$TARGET 休市：晚报不出（不出页面、不推送）"
             else
               echo "ok=false" >> "$GITHUB_OUTPUT"
               echo "::warning::lianban's latest page is '$DATE_PART', not '$TARGET' — the brief is skipped"

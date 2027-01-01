@@ -186,3 +186,24 @@ def test_thsdk_install_pin_has_fallback():
         assert "thsdk==2.0.5" in cmd, f"{rel} 未主钉 thsdk==2.0.5"
         assert "thsdk>=2.0.5,<3" in cmd, f"{rel} 缺少 2.x 范围回退（上游再删版本时会重演整块退化）"
         assert "::error::" in cmd, f"{rel} thsdk 安装失败仍只是 ::warning::，应提级 ::error::"
+
+
+def test_holiday_no_evening_brief_and_no_morning_watch():
+    """2027-01-01（元旦休市，周五）：用户决定休市日不出晚报、早报不印早盘观察段。
+
+    晚报：fresh 闸的休市分支改 ok=false（此前 ok=true 出休市版），下游全部按
+    ok=='true' 判断，整期跳过；早报：开盘块快照非空不等于开市，只有当日封板池
+    (today) 有数才算开市，且「早盘观察（承接昨日晚报）」只在 trading is True 时渲染。
+    """
+    text = (ROOT / ".github/workflows/post-market.yml").read_text(encoding="utf-8")
+    assert "休市：晚报不出" in text, "休市分支没有改成不出晚报"
+    seg = text.split('if [ "$CLOSED" = "yes" ]; then', 1)[1].split("else", 1)[0]
+    assert 'echo "ok=false"' in seg, "休市分支仍放行（ok 不是 false）"
+    assert 'echo "ok=true"' not in seg, "休市分支仍写 ok=true"
+    summ = (ROOT / "src/ai/summarizer.py").read_text(encoding="utf-8")
+    assert '(opening_snapshot or {}).get("today")' in summ, (
+        "开盘块快照非空仍被当成开市：休市日会跳过交易日历判定"
+    )
+    assert 'if language == "zh" and trading is True' in summ, (
+        "早盘观察段没有按 trading is True 收口：休市日/判不出来仍会印"
+    )
