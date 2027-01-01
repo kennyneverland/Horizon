@@ -1,0 +1,31 @@
+{
+  "date": "2027-01-01",
+  "source_date": "2026-12-31",
+  "distribution": {
+    "new": 0,
+    "none": 2,
+    "adverse": 0
+  },
+  "rows": [
+    {
+      "bucket": "主线",
+      "theme": "机器人概念",
+      "matched": [
+        "机器人"
+      ],
+      "state": "none",
+      "hits": [
+        "China’s Pudu Robotics Raises About $150M in New Funding at Valuation Above $2B - AI Insider"
+      ],
+      "reason": "今日 1 条报道均为复述或观点，无新事实"
+    },
+    {
+      "bucket": "潜伏",
+      "theme": "金属锌",
+      "matched": [],
+      "state": "none",
+      "hits": [],
+      "reason": "今日新闻里没有这条线的报道"
+    }
+  ]
+}

@@ -1,0 +1,2129 @@
+{
+ "date": "20270101",
+ "passes": [
+  {
+   "stage": "event_collapse",
+   "cross_profile": true,
+   "at": "2027-01-01T09:38:01+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:7cc7ab23602c54a3",
+     "title": "清晨集体跳水！美联储加息大消息！",
+     "profile": "finance-news",
+     "score": 8.5,
+     "event_key": "fed-dec-minutes-hawkish",
+     "source": "东方财富"
+    },
+    {
+     "index": 1,
+     "id": "rss:www.digitimes.com_rss_daily.xml:9068d66d216fa913",
+     "title": "Trump reportedly signs 15-year US ban on Chinese cars",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "trump-china-car-ban",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 2,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:fa9fa1c45e740264",
+     "title": "Copper prices jump the most since July 2025 after Trump’s 15% tariff",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "white-house-copper-tariff",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 3,
+     "id": "telegram:zaihuapd:46117",
+     "title": "美国政府五机构呼吁加速后量子密码迁移，NIST 设 2027 年禁用期限",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "nist-post-quantum-crypto-deadline",
+     "source": ""
+    },
+    {
+     "index": 4,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:5fa3f21b5839e39d",
+     "title": "《医疗保障法》今起正式施行 影响多大？",
+     "profile": "china-market",
+     "score": 7.2,
+     "event_key": "medical-insurance-law-implementation",
+     "source": "东方财富"
+    },
+    {
+     "index": 5,
+     "id": "rss:www.digitimes.com_rss_daily.xml:11ab4343c58c2050",
+     "title": "What keeps Taiwan's AI supply chain growing over 50% through Nvidia's transition?",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "taiwan-ai-supply-chain-revenue",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 6,
+     "id": "rss:www.digitimes.com_rss_daily.xml:9d3c293bf2125219",
+     "title": "Sharon AI lands US$920 million GPU deal after US export curbs",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sharon-ai-gpu-deal",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 7,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:f34b9e027312c934",
+     "title": "Xcel Strikes 20-Year Deal to Power Data Center for Hyperscaler",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "xcel-hyperscaler-power-deal",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 8,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9da05625aacaac59",
+     "title": "Trump hikes Canada auto tariffs to 35%",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-canada-auto-tariff-hike",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 9,
+     "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:79567e1cb3f0b9a7",
+     "title": "Trump signs legislation to ban Chinese cars from US market",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-chinese-car-ban",
+     "source": "BBC Business"
+    },
+    {
+     "index": 10,
+     "id": "rss:hub.slarker.me_yicai_news:94e010541b3ca838",
+     "title": "从“首发扩募”走向“平台整合”，REITs合并指引落地",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "shsz-reits-merger-guidelines",
+     "source": "第一财经"
+    },
+    {
+     "index": 11,
+     "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:2891d892e0325f2b",
+     "title": "2026年12月中国采购经理指数运行情况",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "china-pmi-dec-2026",
+     "source": "国家统计局"
+    },
+    {
+     "index": 12,
+     "id": "rss:www.ft.com_markets?format=rss:2f8250bd29b84568",
+     "title": "Copper surges after Trump imposes new tariff",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-copper-tariff",
+     "source": "FT Markets"
+    },
+    {
+     "index": 13,
+     "id": "telegram:zaihuapd:46121",
+     "title": "《儿童手表安全技术要求》2027 年 1 月 1 日起实施，跨品牌可交换号码",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "child-watch-safety-standard-effective",
+     "source": ""
+    },
+    {
+     "index": 14,
+     "id": "telegram:zaihuapd:46125",
+     "title": "腾讯总办发全员信：所有核心业务站上 AI 前线，Token 日调用超 100T",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "tencent-ai-core-business-email",
+     "source": ""
+    },
+    {
+     "index": 15,
+     "id": "telegram:zaihuapd:46128",
+     "title": "特朗普签署法案 禁止中国汽车在美销售至少至 2042 年",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-china-car-sales-ban",
+     "source": ""
+    },
+    {
+     "index": 16,
+     "id": "telegram:zaihuapd:46134",
+     "title": "多家手机厂商年末下调中高端机型价格，最高降 1000 元",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "huawei-phone-price-cut",
+     "source": ""
+    },
+    {
+     "index": 17,
+     "id": "google_news:article:9e28ec805adbe968",
+     "title": "Trump hits refined copper imports with 15% tariff - Reuters",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-refined-copper-tariff",
+     "source": "Reuters"
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:765bbe0d9fa8b8ea",
+     "title": "Foxconn commits $419M to expand AI server bases in US, Vietnam - Dealroom",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "foxconn-ai-server-base-expansion",
+     "source": "Dealroom"
+    },
+    {
+     "index": 19,
+     "id": "google_news:article:e1b3e712a9a3a94b",
+     "title": "Apple (AAPL.US) Accepts ~30% Price Hike for Samsung Mobile DRAM: AI Server Demand Squeezes Capacity, Price Pressure Expected to Persist Until 2027 - Moomoo",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "apple-samsung-dram-price-hike",
+     "source": "Moomoo"
+    },
+    {
+     "index": 20,
+     "id": "google_news:article:64f1d26351ba1e88",
+     "title": "BIS rules slow server demand; Apaq sees orders pushed back to at least first quarter of 2027 - digitimes",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "bis-rules-server-demand-delay",
+     "source": "digitimes"
+    },
+    {
+     "index": 21,
+     "id": "google_news:article:6bb1dcb11acb15c3",
+     "title": "Nvidia to Pour $6.1 Billion Into Samsung Electro-Mechanics for Dedicated AI Substrate Lines - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "nvidia-samsung-ai-substrate-investment",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:ce6c0f205ce0caea",
+     "title": "Dynamic Holding to invest US$1 billion in second-phase PCB Thailand expansion - digitimes",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "dynamic-holding-pcb-thailand-expansion",
+     "source": "digitimes"
+    },
+    {
+     "index": 23,
+     "id": "google_news:article:14e521a4a6a9c861",
+     "title": "Trump Cuts Auto Tariff Rate For Firms That Expand US Production - Bloomberg",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "trump-auto-tariff-cut",
+     "source": "Bloomberg"
+    },
+    {
+     "index": 24,
+     "id": "google_news:article:7ba08ef1db07d552",
+     "title": "特朗普将加拿大汽车关税提高至35%，赴美扩产可享10%优惠税率 - 腾讯新闻",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "trump-canada-auto-tariff",
+     "source": "腾讯新闻"
+    },
+    {
+     "index": 25,
+     "id": "google_news:article:e618bd82e4e7c8c8",
+     "title": "China’s Pudu Robotics Raises About $150M in New Funding at Valuation Above $2B - AI Insider",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "pudu-robotics-funding",
+     "source": "AI Insider"
+    },
+    {
+     "index": 26,
+     "id": "google_news:article:6f1d9fced75f525e",
+     "title": "12月统计局制造业PMI微升至49.5 供强需弱之下库存、价格加速下降 - Caixin Global",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "china-manufacturing-pmi-december",
+     "source": "Caixin Global"
+    },
+    {
+     "index": 27,
+     "id": "rss:hub.slarker.me_caixin_latest:1199df36bee0d46f",
+     "title": "境外债重组刚满一年 碧桂园再度停止偿债",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "country-garden-offshore-debt-halt",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 28,
+     "id": "rss:hub.slarker.me_caixin_latest:f238a5d20b553115",
+     "title": "美精炼铜关税落地 拉涨全球铜价",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "us-refined-copper-tariff",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 29,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:f421b2be1a243d2e",
+     "title": "新版医保商保目录今起落地执行 多地要求定点医院1月底前开药事会",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "nhsa-2026-drug-catalog-execution",
+     "source": "东方财富"
+    },
+    {
+     "index": 30,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:c348d8a9d74ac67b",
+     "title": "汽车门把手、辅助驾驶两项强制国标今日实施 对消费者和车企意味着什么？",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "mii-auto-safety-standards-effective",
+     "source": "东方财富"
+    },
+    {
+     "index": 31,
+     "id": "google_news:article:bea18ddb555bed7b",
+     "title": "诚通国新超600亿近700亿增持科技央企 再贷款自有资金待接续 - 同花顺财经",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "chengtong-guoxin-tech-soe-buying",
+     "source": "同花顺财经"
+    },
+    {
+     "index": 32,
+     "id": "rss:hub.slarker.me_yicai_news:8be8fdbbf20c21ae",
+     "title": "美铜飙涨近20%！布油重返90美元，特朗普掀超级行情",
+     "profile": "china-market",
+     "score": 6.5,
+     "event_key": "us-copper-import-tariff",
+     "source": "第一财经"
+    },
+    {
+     "index": 33,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:1b36b83526f53e15",
+     "title": "跨年夜“突生变局”！交易员火速押注美联储年中前加息三次",
+     "profile": "finance-news",
+     "score": 6.5,
+     "event_key": "fed-hike-bets",
+     "source": "东方财富"
+    },
+    {
+     "index": 34,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:5124f292a4e85377",
+     "title": "Houthis deploy mines at oil chokepoint in southern Red Sea, Saudi military says",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "houthis-red-sea-mines",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 35,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:7f90742b33f12a41",
+     "title": "Oil prices post biggest annual gain in 5 years as Trump weighs renewed Iran strikes",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "oil-trump-iran-strikes",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 36,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:a9c9285668336b21",
+     "title": "Hassett says cyber risks have dropped even as NSA urges faster security upgrades",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nsa-post-quantum-cyber-warning",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 37,
+     "id": "rss:www.scmp.com_rss_92_feed:c814ae075854d99f",
+     "title": "Demand surges, but bottlenecks persist. How far can China’s chip supply chain go in 2027?",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-chip-supply-chain-bottlenecks",
+     "source": "SCMP Business"
+    },
+    {
+     "index": 38,
+     "id": "rss:hub.slarker.me_yicai_news:e3e387b9ed60e08c",
+     "title": "从万福生科到晶华微，中国证券市场先行赔付制度“十年铸剑”",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidelines",
+     "source": "第一财经"
+    },
+    {
+     "index": 39,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:cf19c9d8fa1f9058",
+     "title": "一张图总结2026年环球资产表现：油气价格飙升、美元强势回归、黄金黯然失色",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "global-assets-2026-performance",
+     "source": "东方财富"
+    },
+    {
+     "index": 40,
+     "id": "rss:www.cnbc.com_id_20910258_device_rss_rss.html:741974bd65c02090",
+     "title": "China's factory activity contracts for a third straight month",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-factory-activity-contracts",
+     "source": "CNBC Economy"
+    },
+    {
+     "index": 41,
+     "id": "telegram:zaihuapd:46118",
+     "title": "📱 微软 Office 负责人：ChatGPT、Claude 等 AI 办公工具只是“玩具”，Office 不会消失",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "microsoft-office-head-remarks",
+     "source": ""
+    },
+    {
+     "index": 42,
+     "id": "telegram:zaihuapd:46127",
+     "title": "马斯克反驳纽约时报：实际为自己方主动暂停 Anthropic 模型使用，双方问题已被解决",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "musk-anthropic-access-dispute",
+     "source": ""
+    },
+    {
+     "index": 43,
+     "id": "google_news:article:fad5e3410e3d3c0a",
+     "title": "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "oil-surge-trump-iran",
+     "source": "Reuters"
+    },
+    {
+     "index": 44,
+     "id": "google_news:article:08d0e4d332e0286f",
+     "title": "China Ramps Up HBM Equipment Imports via Singapore, Cutting Reliance on US to 4.3% from 16% - BigGo Finance",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-hbm-equipment-imports-singapore",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 45,
+     "id": "google_news:article:b28ec88c20016c22",
+     "title": "Silicon carbide wafer production line opens in Chongqing - China Daily",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "chongqing-sic-wafer-line-opens",
+     "source": "China Daily"
+    },
+    {
+     "index": 46,
+     "id": "google_news:article:2818e149d98d8f80",
+     "title": "Gemini API Pricing: Flash Models Double on Jan. 1 - shattered.io",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "gemini-flash-price-increase",
+     "source": "shattered.io"
+    },
+    {
+     "index": 47,
+     "id": "google_news:article:adcb59866b6c729d",
+     "title": "Microsoft Maia 200 Runs Copilot as Nvidia Rubin Racks Reach Azure: AI Inference Chip Competition Grows - Windows Forum",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "microsoft-maia200-copilot-azure-rubin",
+     "source": "Windows Forum"
+    },
+    {
+     "index": 48,
+     "id": "google_news:article:e7f98b4bc61fa6dd",
+     "title": "China’s Draft AI Law and Intellectual Property: Training Data, AI Output, and Open Questions - The National Law Review",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "china-draft-ai-law-ip",
+     "source": "The National Law Review"
+    },
+    {
+     "index": 49,
+     "id": "google_news:article:f3184d7ee0c59307",
+     "title": "China Mobile Plans to Buy Servers With 11,000 Alibaba AI Accelerator Cards - Caixin Global",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-mobile-alibaba-ai-procurement",
+     "source": "Caixin Global"
+    },
+    {
+     "index": 50,
+     "id": "google_news:article:40b315743489440b",
+     "title": "12月份我国制造业PMI为49.5% - 中国日报网",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-manufacturing-pmi-december",
+     "source": "中国日报网"
+    },
+    {
+     "index": 51,
+     "id": "google_news:article:0a7440a614f570e0",
+     "title": "国家统计局：12月制造业PMI为49.5%，继续小幅上升 - 东方财富",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nbs-december-manufacturing-pmi",
+     "source": "东方财富"
+    },
+    {
+     "index": 52,
+     "id": "google_news:article:bade787486232690",
+     "title": "国家统计局：12月制造业PMI为49.5% 大型企业PMI升至50.8% - 搜狐网",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nbs-china-manufacturing-pmi-december",
+     "source": "搜狐网"
+    },
+    {
+     "index": 53,
+     "id": "google_news:article:e0f4fbab403d5519",
+     "title": "国家统计局：12月份制造业PMI为49.5%，比上月上升0.1个百分点 - 大河财立方",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-manufacturing-pmi-dec",
+     "source": "大河财立方"
+    },
+    {
+     "index": 54,
+     "id": "google_news:article:3126e7d7c6cb87e7",
+     "title": "中国证监会发布先行赔付指导意见 加强投资者权益保护 - 联合早报",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidance",
+     "source": "联合早报"
+    },
+    {
+     "index": 55,
+     "id": "google_news:article:427dff7b0d43e33b",
+     "title": "重磅！证监会发布《证券市场先行赔付指导意见》 - 21财经",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidance",
+     "source": "21财经"
+    },
+    {
+     "index": 56,
+     "id": "google_news:article:ab7ade20ec2578ad",
+     "title": "中国证监会发布《证券市场先行赔付指导意见》，明确支持、鼓励实施先行赔付 - 新京报",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidance",
+     "source": "新京报"
+    },
+    {
+     "index": 57,
+     "id": "google_news:article:9ca5b277363ef179",
+     "title": "证监会发布《证券市场先行赔付指导意见》 - 凤凰网",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidance",
+     "source": "凤凰网"
+    },
+    {
+     "index": 58,
+     "id": "google_news:article:e3ac051f7a471bb2",
+     "title": "韩国12月出口同比 103.3%，预期 89%，前值 100.2%。韩国12月进口同比 39%，预期 35%，前值 - 新浪网",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "korea-december-trade-data",
+     "source": "新浪网"
+    },
+    {
+     "index": 59,
+     "id": "google_news:article:dc4e502a07de9fd2",
+     "title": "韩国12月贸易顺差创历史新高，出口强劲推动增长 提供者 Investing.com - 英为财情 Investing.com",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "south-korea-december-trade-surplus-record",
+     "source": "英为财情 Investing.com"
+    },
+    {
+     "index": 60,
+     "id": "google_news:article:c44c3fec2a07736d",
+     "title": "FOMC minutes: Despite unanimous December decision, a jumbo Fed rate hike was discussed - Scotsman Guide",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fomc-december-minutes-hike-discussion",
+     "source": "Scotsman Guide"
+    },
+    {
+     "index": 61,
+     "id": "google_news:article:fe85274840b85d4a",
+     "title": "All officials at the US Fed backed hike, minutes show - Taipei Times",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-minutes-hike-consensus",
+     "source": "Taipei Times"
+    },
+    {
+     "index": 62,
+     "id": "google_news:article:8a6f113d1f47f675",
+     "title": "Minutes Show All Fed Officials Supported December Rate Hike - Moomoo",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-minutes-december-rate-hike",
+     "source": "Moomoo"
+    },
+    {
+     "index": 63,
+     "id": "google_news:article:f6f06d5ebbab8f60",
+     "title": "中国12月制造业采购经理指数（PMI）为49.5% - www.hkcna.hk",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-dec-manufacturing-pmi",
+     "source": "www.hkcna.hk"
+    },
+    {
+     "index": 64,
+     "id": "insightintochina:touyan_52312:0d5ca4b9f4f61952",
+     "title": "RoboSense Launches SC1 Spatial Camera, Targets Silicon Valley AI Supply Chain",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "robosense-sc1-camera-launch",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 65,
+     "id": "rss:hub.slarker.me_yicai_news:21a0e692263ad98a",
+     "title": "百强房企2026年度销售排行榜透露哪些信号",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "cih-2026-property-sales-ranking",
+     "source": "第一财经"
+    },
+    {
+     "index": 66,
+     "id": "google_news:article:b2fd1052ca54f428",
+     "title": "Trump signs legislation to ban Chinese cars through at least 2042 - Reuters",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "trump-chinese-car-ban",
+     "source": "Reuters"
+    },
+    {
+     "index": 67,
+     "id": "google_news:article:f893a852f7e07ccb",
+     "title": "China's Country Garden suspends offshore debt payments amid liquidity crunch - ET Realty",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "country-garden-offshore-debt-suspension",
+     "source": "ET Realty"
+    },
+    {
+     "index": 68,
+     "id": "insightintochina:touyan_52306:d491029366de9397",
+     "title": "CITIC Telecom Team Remains Bullish on Domestic Computing Super Nodes; Highlights 2.27B RMB Connector Order",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "shenglan-connector-order",
+     "source": "InsightIntoChina"
+    }
+   ],
+   "kept_ids": [
+    "rss:rss.eastmoney.com_rss_partener.xml:7cc7ab23602c54a3",
+    "rss:www.digitimes.com_rss_daily.xml:9068d66d216fa913",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:fa9fa1c45e740264",
+    "telegram:zaihuapd:46117",
+    "rss:rss.eastmoney.com_rss_partener.xml:5fa3f21b5839e39d",
+    "rss:www.digitimes.com_rss_daily.xml:11ab4343c58c2050",
+    "rss:www.digitimes.com_rss_daily.xml:9d3c293bf2125219",
+    "rss:feeds.bloomberg.com_technology_news.rss:f34b9e027312c934",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9da05625aacaac59",
+    "rss:feeds.bbci.co.uk_news_business_rss.xml:79567e1cb3f0b9a7",
+    "rss:hub.slarker.me_yicai_news:94e010541b3ca838",
+    "rss:www.stats.gov.cn_sj_zxfb_rss.xml:2891d892e0325f2b",
+    "rss:www.ft.com_markets?format=rss:2f8250bd29b84568",
+    "telegram:zaihuapd:46121",
+    "telegram:zaihuapd:46125",
+    "telegram:zaihuapd:46128",
+    "telegram:zaihuapd:46134",
+    "google_news:article:9e28ec805adbe968",
+    "google_news:article:765bbe0d9fa8b8ea",
+    "google_news:article:e1b3e712a9a3a94b",
+    "google_news:article:64f1d26351ba1e88",
+    "google_news:article:6bb1dcb11acb15c3",
+    "google_news:article:ce6c0f205ce0caea",
+    "google_news:article:14e521a4a6a9c861",
+    "google_news:article:7ba08ef1db07d552",
+    "google_news:article:e618bd82e4e7c8c8",
+    "google_news:article:6f1d9fced75f525e",
+    "rss:hub.slarker.me_caixin_latest:1199df36bee0d46f",
+    "rss:hub.slarker.me_caixin_latest:f238a5d20b553115",
+    "rss:rss.eastmoney.com_rss_partener.xml:f421b2be1a243d2e",
+    "rss:rss.eastmoney.com_rss_partener.xml:c348d8a9d74ac67b",
+    "google_news:article:bea18ddb555bed7b",
+    "rss:hub.slarker.me_yicai_news:8be8fdbbf20c21ae",
+    "rss:rss.eastmoney.com_rss_partener.xml:1b36b83526f53e15",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:5124f292a4e85377",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:7f90742b33f12a41",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:a9c9285668336b21",
+    "rss:www.scmp.com_rss_92_feed:c814ae075854d99f",
+    "rss:hub.slarker.me_yicai_news:e3e387b9ed60e08c",
+    "rss:rss.eastmoney.com_rss_partener.xml:cf19c9d8fa1f9058",
+    "rss:www.cnbc.com_id_20910258_device_rss_rss.html:741974bd65c02090",
+    "telegram:zaihuapd:46118",
+    "telegram:zaihuapd:46127",
+    "google_news:article:fad5e3410e3d3c0a",
+    "google_news:article:08d0e4d332e0286f",
+    "google_news:article:b28ec88c20016c22",
+    "google_news:article:2818e149d98d8f80",
+    "google_news:article:adcb59866b6c729d",
+    "google_news:article:e7f98b4bc61fa6dd",
+    "google_news:article:f3184d7ee0c59307",
+    "google_news:article:40b315743489440b",
+    "google_news:article:0a7440a614f570e0",
+    "google_news:article:bade787486232690",
+    "google_news:article:e0f4fbab403d5519",
+    "google_news:article:3126e7d7c6cb87e7",
+    "google_news:article:427dff7b0d43e33b",
+    "google_news:article:e3ac051f7a471bb2",
+    "google_news:article:dc4e502a07de9fd2",
+    "google_news:article:c44c3fec2a07736d",
+    "google_news:article:fe85274840b85d4a",
+    "google_news:article:8a6f113d1f47f675",
+    "google_news:article:f6f06d5ebbab8f60",
+    "insightintochina:touyan_52312:0d5ca4b9f4f61952",
+    "rss:hub.slarker.me_yicai_news:21a0e692263ad98a",
+    "google_news:article:f893a852f7e07ccb",
+    "insightintochina:touyan_52306:d491029366de9397"
+   ],
+   "dropped_ids": [
+    "google_news:article:ab7ade20ec2578ad",
+    "google_news:article:9ca5b277363ef179",
+    "google_news:article:b2fd1052ca54f428"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "google_news:article:ab7ade20ec2578ad",
+     "title": "中国证监会发布《证券市场先行赔付指导意见》，明确支持、鼓励实施先行赔付 - 新京报",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidance",
+     "source": "新京报"
+    },
+    {
+     "index": 1,
+     "id": "google_news:article:9ca5b277363ef179",
+     "title": "证监会发布《证券市场先行赔付指导意见》 - 凤凰网",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidance",
+     "source": "凤凰网"
+    },
+    {
+     "index": 2,
+     "id": "google_news:article:b2fd1052ca54f428",
+     "title": "Trump signs legislation to ban Chinese cars through at least 2042 - Reuters",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "trump-chinese-car-ban",
+     "source": "Reuters"
+    }
+   ],
+   "note": "event_key 折叠（跨板块留主稿，同板块最多 1 主 + 1 角度）"
+  },
+  {
+   "stage": "topic_dedup",
+   "cross_profile": false,
+   "at": "2027-01-01T09:42:51+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:7cc7ab23602c54a3",
+     "title": "清晨集体跳水！美联储加息大消息！",
+     "profile": "finance-news",
+     "score": 8.5,
+     "event_key": "fed-dec-minutes-hawkish",
+     "source": "东方财富"
+    },
+    {
+     "index": 1,
+     "id": "rss:www.digitimes.com_rss_daily.xml:9068d66d216fa913",
+     "title": "Trump reportedly signs 15-year US ban on Chinese cars",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "trump-china-car-ban",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 2,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:fa9fa1c45e740264",
+     "title": "Copper prices jump the most since July 2025 after Trump’s 15% tariff",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "white-house-copper-tariff",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 3,
+     "id": "telegram:zaihuapd:46117",
+     "title": "美国政府五机构呼吁加速后量子密码迁移，NIST 设 2027 年禁用期限",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "nist-post-quantum-crypto-deadline",
+     "source": ""
+    },
+    {
+     "index": 4,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:5fa3f21b5839e39d",
+     "title": "《医疗保障法》今起正式施行 影响多大？",
+     "profile": "china-market",
+     "score": 7.2,
+     "event_key": "medical-insurance-law-implementation",
+     "source": "东方财富"
+    },
+    {
+     "index": 5,
+     "id": "rss:www.digitimes.com_rss_daily.xml:11ab4343c58c2050",
+     "title": "What keeps Taiwan's AI supply chain growing over 50% through Nvidia's transition?",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "taiwan-ai-supply-chain-revenue",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 6,
+     "id": "rss:www.digitimes.com_rss_daily.xml:9d3c293bf2125219",
+     "title": "Sharon AI lands US$920 million GPU deal after US export curbs",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sharon-ai-gpu-deal",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 7,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:f34b9e027312c934",
+     "title": "Xcel Strikes 20-Year Deal to Power Data Center for Hyperscaler",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "xcel-hyperscaler-power-deal",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 8,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9da05625aacaac59",
+     "title": "Trump hikes Canada auto tariffs to 35%",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-canada-auto-tariff-hike",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 9,
+     "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:79567e1cb3f0b9a7",
+     "title": "Trump signs legislation to ban Chinese cars from US market",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-chinese-car-ban",
+     "source": "BBC Business"
+    },
+    {
+     "index": 10,
+     "id": "rss:hub.slarker.me_yicai_news:94e010541b3ca838",
+     "title": "从“首发扩募”走向“平台整合”，REITs合并指引落地",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "shsz-reits-merger-guidelines",
+     "source": "第一财经"
+    },
+    {
+     "index": 11,
+     "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:2891d892e0325f2b",
+     "title": "2026年12月中国采购经理指数运行情况",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "china-pmi-dec-2026",
+     "source": "国家统计局"
+    },
+    {
+     "index": 12,
+     "id": "rss:www.ft.com_markets?format=rss:2f8250bd29b84568",
+     "title": "Copper surges after Trump imposes new tariff",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-copper-tariff",
+     "source": "FT Markets"
+    },
+    {
+     "index": 13,
+     "id": "telegram:zaihuapd:46121",
+     "title": "《儿童手表安全技术要求》2027 年 1 月 1 日起实施，跨品牌可交换号码",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "child-watch-safety-standard-effective",
+     "source": ""
+    },
+    {
+     "index": 14,
+     "id": "telegram:zaihuapd:46125",
+     "title": "腾讯总办发全员信：所有核心业务站上 AI 前线，Token 日调用超 100T",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "tencent-ai-core-business-email",
+     "source": ""
+    },
+    {
+     "index": 15,
+     "id": "telegram:zaihuapd:46128",
+     "title": "特朗普签署法案 禁止中国汽车在美销售至少至 2042 年",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-china-car-sales-ban",
+     "source": ""
+    },
+    {
+     "index": 16,
+     "id": "telegram:zaihuapd:46134",
+     "title": "多家手机厂商年末下调中高端机型价格，最高降 1000 元",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "huawei-phone-price-cut",
+     "source": ""
+    },
+    {
+     "index": 17,
+     "id": "google_news:article:9e28ec805adbe968",
+     "title": "Trump hits refined copper imports with 15% tariff - Reuters",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-refined-copper-tariff",
+     "source": "Reuters"
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:765bbe0d9fa8b8ea",
+     "title": "Foxconn commits $419M to expand AI server bases in US, Vietnam - Dealroom",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "foxconn-ai-server-base-expansion",
+     "source": "Dealroom"
+    },
+    {
+     "index": 19,
+     "id": "google_news:article:e1b3e712a9a3a94b",
+     "title": "Apple (AAPL.US) Accepts ~30% Price Hike for Samsung Mobile DRAM: AI Server Demand Squeezes Capacity, Price Pressure Expected to Persist Until 2027 - Moomoo",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "apple-samsung-dram-price-hike",
+     "source": "Moomoo"
+    },
+    {
+     "index": 20,
+     "id": "google_news:article:64f1d26351ba1e88",
+     "title": "BIS rules slow server demand; Apaq sees orders pushed back to at least first quarter of 2027 - digitimes",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "bis-rules-server-demand-delay",
+     "source": "digitimes"
+    },
+    {
+     "index": 21,
+     "id": "google_news:article:6bb1dcb11acb15c3",
+     "title": "Nvidia to Pour $6.1 Billion Into Samsung Electro-Mechanics for Dedicated AI Substrate Lines - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "nvidia-samsung-ai-substrate-investment",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:ce6c0f205ce0caea",
+     "title": "Dynamic Holding to invest US$1 billion in second-phase PCB Thailand expansion - digitimes",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "dynamic-holding-pcb-thailand-expansion",
+     "source": "digitimes"
+    },
+    {
+     "index": 23,
+     "id": "google_news:article:14e521a4a6a9c861",
+     "title": "Trump Cuts Auto Tariff Rate For Firms That Expand US Production - Bloomberg",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "trump-auto-tariff-cut",
+     "source": "Bloomberg"
+    },
+    {
+     "index": 24,
+     "id": "google_news:article:7ba08ef1db07d552",
+     "title": "特朗普将加拿大汽车关税提高至35%，赴美扩产可享10%优惠税率 - 腾讯新闻",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "trump-canada-auto-tariff",
+     "source": "腾讯新闻"
+    },
+    {
+     "index": 25,
+     "id": "google_news:article:e618bd82e4e7c8c8",
+     "title": "China’s Pudu Robotics Raises About $150M in New Funding at Valuation Above $2B - AI Insider",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "pudu-robotics-funding",
+     "source": "AI Insider"
+    },
+    {
+     "index": 26,
+     "id": "google_news:article:6f1d9fced75f525e",
+     "title": "12月统计局制造业PMI微升至49.5 供强需弱之下库存、价格加速下降 - Caixin Global",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "china-manufacturing-pmi-december",
+     "source": "Caixin Global"
+    },
+    {
+     "index": 27,
+     "id": "rss:hub.slarker.me_caixin_latest:1199df36bee0d46f",
+     "title": "境外债重组刚满一年 碧桂园再度停止偿债",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "country-garden-offshore-debt-halt",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 28,
+     "id": "rss:hub.slarker.me_caixin_latest:f238a5d20b553115",
+     "title": "美精炼铜关税落地 拉涨全球铜价",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "us-refined-copper-tariff",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 29,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:f421b2be1a243d2e",
+     "title": "新版医保商保目录今起落地执行 多地要求定点医院1月底前开药事会",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "nhsa-2026-drug-catalog-execution",
+     "source": "东方财富"
+    },
+    {
+     "index": 30,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:c348d8a9d74ac67b",
+     "title": "汽车门把手、辅助驾驶两项强制国标今日实施 对消费者和车企意味着什么？",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "mii-auto-safety-standards-effective",
+     "source": "东方财富"
+    },
+    {
+     "index": 31,
+     "id": "google_news:article:bea18ddb555bed7b",
+     "title": "诚通国新超600亿近700亿增持科技央企 再贷款自有资金待接续 - 同花顺财经",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "chengtong-guoxin-tech-soe-buying",
+     "source": "同花顺财经"
+    },
+    {
+     "index": 32,
+     "id": "rss:hub.slarker.me_yicai_news:8be8fdbbf20c21ae",
+     "title": "美铜飙涨近20%！布油重返90美元，特朗普掀超级行情",
+     "profile": "china-market",
+     "score": 6.5,
+     "event_key": "us-copper-import-tariff",
+     "source": "第一财经"
+    },
+    {
+     "index": 33,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:1b36b83526f53e15",
+     "title": "跨年夜“突生变局”！交易员火速押注美联储年中前加息三次",
+     "profile": "finance-news",
+     "score": 6.5,
+     "event_key": "fed-hike-bets",
+     "source": "东方财富"
+    },
+    {
+     "index": 34,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:5124f292a4e85377",
+     "title": "Houthis deploy mines at oil chokepoint in southern Red Sea, Saudi military says",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "houthis-red-sea-mines",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 35,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:7f90742b33f12a41",
+     "title": "Oil prices post biggest annual gain in 5 years as Trump weighs renewed Iran strikes",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "oil-trump-iran-strikes",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 36,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:a9c9285668336b21",
+     "title": "Hassett says cyber risks have dropped even as NSA urges faster security upgrades",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nsa-post-quantum-cyber-warning",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 37,
+     "id": "rss:www.scmp.com_rss_92_feed:c814ae075854d99f",
+     "title": "Demand surges, but bottlenecks persist. How far can China’s chip supply chain go in 2027?",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-chip-supply-chain-bottlenecks",
+     "source": "SCMP Business"
+    },
+    {
+     "index": 38,
+     "id": "rss:hub.slarker.me_yicai_news:e3e387b9ed60e08c",
+     "title": "从万福生科到晶华微，中国证券市场先行赔付制度“十年铸剑”",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidelines",
+     "source": "第一财经"
+    },
+    {
+     "index": 39,
+     "id": "telegram:zaihuapd:46118",
+     "title": "📱 微软 Office 负责人：ChatGPT、Claude 等 AI 办公工具只是“玩具”，Office 不会消失",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "microsoft-office-head-remarks",
+     "source": ""
+    },
+    {
+     "index": 40,
+     "id": "telegram:zaihuapd:46127",
+     "title": "马斯克反驳纽约时报：实际为自己方主动暂停 Anthropic 模型使用，双方问题已被解决",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "musk-anthropic-access-dispute",
+     "source": ""
+    },
+    {
+     "index": 41,
+     "id": "google_news:article:08d0e4d332e0286f",
+     "title": "China Ramps Up HBM Equipment Imports via Singapore, Cutting Reliance on US to 4.3% from 16% - BigGo Finance",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-hbm-equipment-imports-singapore",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 42,
+     "id": "google_news:article:b28ec88c20016c22",
+     "title": "Silicon carbide wafer production line opens in Chongqing - China Daily",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "chongqing-sic-wafer-line-opens",
+     "source": "China Daily"
+    },
+    {
+     "index": 43,
+     "id": "google_news:article:2818e149d98d8f80",
+     "title": "Gemini API Pricing: Flash Models Double on Jan. 1 - shattered.io",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "gemini-flash-price-increase",
+     "source": "shattered.io"
+    },
+    {
+     "index": 44,
+     "id": "google_news:article:adcb59866b6c729d",
+     "title": "Microsoft Maia 200 Runs Copilot as Nvidia Rubin Racks Reach Azure: AI Inference Chip Competition Grows - Windows Forum",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "microsoft-maia200-copilot-azure-rubin",
+     "source": "Windows Forum"
+    },
+    {
+     "index": 45,
+     "id": "google_news:article:e7f98b4bc61fa6dd",
+     "title": "China’s Draft AI Law and Intellectual Property: Training Data, AI Output, and Open Questions - The National Law Review",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "china-draft-ai-law-ip",
+     "source": "The National Law Review"
+    },
+    {
+     "index": 46,
+     "id": "google_news:article:f3184d7ee0c59307",
+     "title": "China Mobile Plans to Buy Servers With 11,000 Alibaba AI Accelerator Cards - Caixin Global",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-mobile-alibaba-ai-procurement",
+     "source": "Caixin Global"
+    },
+    {
+     "index": 47,
+     "id": "insightintochina:touyan_52312:0d5ca4b9f4f61952",
+     "title": "RoboSense Launches SC1 Spatial Camera, Targets Silicon Valley AI Supply Chain",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "robosense-sc1-camera-launch",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 48,
+     "id": "rss:hub.slarker.me_yicai_news:21a0e692263ad98a",
+     "title": "百强房企2026年度销售排行榜透露哪些信号",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "cih-2026-property-sales-ranking",
+     "source": "第一财经"
+    }
+   ],
+   "kept_ids": [
+    "rss:rss.eastmoney.com_rss_partener.xml:7cc7ab23602c54a3",
+    "rss:www.digitimes.com_rss_daily.xml:9068d66d216fa913",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:fa9fa1c45e740264",
+    "telegram:zaihuapd:46117",
+    "rss:rss.eastmoney.com_rss_partener.xml:5fa3f21b5839e39d",
+    "rss:www.digitimes.com_rss_daily.xml:11ab4343c58c2050",
+    "rss:www.digitimes.com_rss_daily.xml:9d3c293bf2125219",
+    "rss:feeds.bloomberg.com_technology_news.rss:f34b9e027312c934",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9da05625aacaac59",
+    "rss:feeds.bbci.co.uk_news_business_rss.xml:79567e1cb3f0b9a7",
+    "rss:hub.slarker.me_yicai_news:94e010541b3ca838",
+    "rss:www.stats.gov.cn_sj_zxfb_rss.xml:2891d892e0325f2b",
+    "telegram:zaihuapd:46121",
+    "telegram:zaihuapd:46125",
+    "telegram:zaihuapd:46134",
+    "google_news:article:765bbe0d9fa8b8ea",
+    "google_news:article:e1b3e712a9a3a94b",
+    "google_news:article:64f1d26351ba1e88",
+    "google_news:article:6bb1dcb11acb15c3",
+    "google_news:article:ce6c0f205ce0caea",
+    "google_news:article:14e521a4a6a9c861",
+    "google_news:article:7ba08ef1db07d552",
+    "google_news:article:e618bd82e4e7c8c8",
+    "google_news:article:6f1d9fced75f525e",
+    "rss:hub.slarker.me_caixin_latest:1199df36bee0d46f",
+    "rss:hub.slarker.me_caixin_latest:f238a5d20b553115",
+    "rss:rss.eastmoney.com_rss_partener.xml:f421b2be1a243d2e",
+    "rss:rss.eastmoney.com_rss_partener.xml:c348d8a9d74ac67b",
+    "google_news:article:bea18ddb555bed7b",
+    "rss:rss.eastmoney.com_rss_partener.xml:1b36b83526f53e15",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:5124f292a4e85377",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:7f90742b33f12a41",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:a9c9285668336b21",
+    "rss:www.scmp.com_rss_92_feed:c814ae075854d99f",
+    "rss:hub.slarker.me_yicai_news:e3e387b9ed60e08c",
+    "telegram:zaihuapd:46118",
+    "telegram:zaihuapd:46127",
+    "google_news:article:08d0e4d332e0286f",
+    "google_news:article:b28ec88c20016c22",
+    "google_news:article:2818e149d98d8f80",
+    "google_news:article:adcb59866b6c729d",
+    "google_news:article:e7f98b4bc61fa6dd",
+    "google_news:article:f3184d7ee0c59307",
+    "insightintochina:touyan_52312:0d5ca4b9f4f61952",
+    "rss:hub.slarker.me_yicai_news:21a0e692263ad98a"
+   ],
+   "dropped_ids": [
+    "rss:www.ft.com_markets?format=rss:2f8250bd29b84568",
+    "telegram:zaihuapd:46128",
+    "google_news:article:9e28ec805adbe968",
+    "rss:hub.slarker.me_yicai_news:8be8fdbbf20c21ae"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "rss:www.ft.com_markets?format=rss:2f8250bd29b84568",
+     "title": "Copper surges after Trump imposes new tariff",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-copper-tariff",
+     "source": "FT Markets"
+    },
+    {
+     "index": 1,
+     "id": "telegram:zaihuapd:46128",
+     "title": "特朗普签署法案 禁止中国汽车在美销售至少至 2042 年",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-china-car-sales-ban",
+     "source": ""
+    },
+    {
+     "index": 2,
+     "id": "google_news:article:9e28ec805adbe968",
+     "title": "Trump hits refined copper imports with 15% tariff - Reuters",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-refined-copper-tariff",
+     "source": "Reuters"
+    },
+    {
+     "index": 3,
+     "id": "rss:hub.slarker.me_yicai_news:8be8fdbbf20c21ae",
+     "title": "美铜飙涨近20%！布油重返90美元，特朗普掀超级行情",
+     "profile": "china-market",
+     "score": 6.5,
+     "event_key": "us-copper-import-tariff",
+     "source": "第一财经"
+    }
+   ],
+   "raw_response": "{\n  \"duplicates\": [\n    [1, 9, 15],\n    [2, 12, 17, 28, 32],\n    [8, 24],\n    [11, 26]\n  ],\n  \"keep_extra\": [26]\n}",
+   "parsed": {
+    "duplicates": [
+     [
+      1,
+      9,
+      15
+     ],
+     [
+      2,
+      12,
+      17,
+      28,
+      32
+     ],
+     [
+      8,
+      24
+     ],
+     [
+      11,
+      26
+     ]
+    ],
+    "keep_extra": [
+     26
+    ]
+   }
+  },
+  {
+   "stage": "topic_dedup",
+   "cross_profile": true,
+   "at": "2027-01-01T09:44:56+08:00",
+   "input": [
+    {
+     "index": 0,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:7cc7ab23602c54a3",
+     "title": "清晨集体跳水！美联储加息大消息！",
+     "profile": "finance-news",
+     "score": 8.5,
+     "event_key": "fed-dec-minutes-hawkish",
+     "source": "东方财富"
+    },
+    {
+     "index": 1,
+     "id": "rss:www.digitimes.com_rss_daily.xml:9068d66d216fa913",
+     "title": "Trump reportedly signs 15-year US ban on Chinese cars",
+     "profile": "ai-hardware",
+     "score": 8.0,
+     "event_key": "trump-china-car-ban",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 2,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:fa9fa1c45e740264",
+     "title": "Copper prices jump the most since July 2025 after Trump’s 15% tariff",
+     "profile": "finance-news",
+     "score": 8.0,
+     "event_key": "white-house-copper-tariff",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 3,
+     "id": "telegram:zaihuapd:46117",
+     "title": "美国政府五机构呼吁加速后量子密码迁移，NIST 设 2027 年禁用期限",
+     "profile": "tech-news",
+     "score": 8.0,
+     "event_key": "nist-post-quantum-crypto-deadline",
+     "source": ""
+    },
+    {
+     "index": 4,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:5fa3f21b5839e39d",
+     "title": "《医疗保障法》今起正式施行 影响多大？",
+     "profile": "china-market",
+     "score": 7.2,
+     "event_key": "medical-insurance-law-implementation",
+     "source": "东方财富"
+    },
+    {
+     "index": 5,
+     "id": "rss:www.digitimes.com_rss_daily.xml:11ab4343c58c2050",
+     "title": "What keeps Taiwan's AI supply chain growing over 50% through Nvidia's transition?",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "taiwan-ai-supply-chain-revenue",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 6,
+     "id": "rss:www.digitimes.com_rss_daily.xml:9d3c293bf2125219",
+     "title": "Sharon AI lands US$920 million GPU deal after US export curbs",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "sharon-ai-gpu-deal",
+     "source": "DigiTimes"
+    },
+    {
+     "index": 7,
+     "id": "rss:feeds.bloomberg.com_technology_news.rss:f34b9e027312c934",
+     "title": "Xcel Strikes 20-Year Deal to Power Data Center for Hyperscaler",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "xcel-hyperscaler-power-deal",
+     "source": "Bloomberg Technology"
+    },
+    {
+     "index": 8,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9da05625aacaac59",
+     "title": "Trump hikes Canada auto tariffs to 35%",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-canada-auto-tariff-hike",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 9,
+     "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:79567e1cb3f0b9a7",
+     "title": "Trump signs legislation to ban Chinese cars from US market",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-chinese-car-ban",
+     "source": "BBC Business"
+    },
+    {
+     "index": 10,
+     "id": "rss:hub.slarker.me_yicai_news:94e010541b3ca838",
+     "title": "从“首发扩募”走向“平台整合”，REITs合并指引落地",
+     "profile": "china-market",
+     "score": 7.0,
+     "event_key": "shsz-reits-merger-guidelines",
+     "source": "第一财经"
+    },
+    {
+     "index": 11,
+     "id": "rss:www.stats.gov.cn_sj_zxfb_rss.xml:2891d892e0325f2b",
+     "title": "2026年12月中国采购经理指数运行情况",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "china-pmi-dec-2026",
+     "source": "国家统计局"
+    },
+    {
+     "index": 12,
+     "id": "telegram:zaihuapd:46121",
+     "title": "《儿童手表安全技术要求》2027 年 1 月 1 日起实施，跨品牌可交换号码",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "child-watch-safety-standard-effective",
+     "source": ""
+    },
+    {
+     "index": 13,
+     "id": "telegram:zaihuapd:46125",
+     "title": "腾讯总办发全员信：所有核心业务站上 AI 前线，Token 日调用超 100T",
+     "profile": "ai-app",
+     "score": 7.0,
+     "event_key": "tencent-ai-core-business-email",
+     "source": ""
+    },
+    {
+     "index": 14,
+     "id": "telegram:zaihuapd:46134",
+     "title": "多家手机厂商年末下调中高端机型价格，最高降 1000 元",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "huawei-phone-price-cut",
+     "source": ""
+    },
+    {
+     "index": 15,
+     "id": "google_news:article:765bbe0d9fa8b8ea",
+     "title": "Foxconn commits $419M to expand AI server bases in US, Vietnam - Dealroom",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "foxconn-ai-server-base-expansion",
+     "source": "Dealroom"
+    },
+    {
+     "index": 16,
+     "id": "google_news:article:e1b3e712a9a3a94b",
+     "title": "Apple (AAPL.US) Accepts ~30% Price Hike for Samsung Mobile DRAM: AI Server Demand Squeezes Capacity, Price Pressure Expected to Persist Until 2027 - Moomoo",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "apple-samsung-dram-price-hike",
+     "source": "Moomoo"
+    },
+    {
+     "index": 17,
+     "id": "google_news:article:64f1d26351ba1e88",
+     "title": "BIS rules slow server demand; Apaq sees orders pushed back to at least first quarter of 2027 - digitimes",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "bis-rules-server-demand-delay",
+     "source": "digitimes"
+    },
+    {
+     "index": 18,
+     "id": "google_news:article:6bb1dcb11acb15c3",
+     "title": "Nvidia to Pour $6.1 Billion Into Samsung Electro-Mechanics for Dedicated AI Substrate Lines - BigGo Finance",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "nvidia-samsung-ai-substrate-investment",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 19,
+     "id": "google_news:article:ce6c0f205ce0caea",
+     "title": "Dynamic Holding to invest US$1 billion in second-phase PCB Thailand expansion - digitimes",
+     "profile": "ai-hardware",
+     "score": 7.0,
+     "event_key": "dynamic-holding-pcb-thailand-expansion",
+     "source": "digitimes"
+    },
+    {
+     "index": 20,
+     "id": "google_news:article:14e521a4a6a9c861",
+     "title": "Trump Cuts Auto Tariff Rate For Firms That Expand US Production - Bloomberg",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "trump-auto-tariff-cut",
+     "source": "Bloomberg"
+    },
+    {
+     "index": 21,
+     "id": "google_news:article:7ba08ef1db07d552",
+     "title": "特朗普将加拿大汽车关税提高至35%，赴美扩产可享10%优惠税率 - 腾讯新闻",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "trump-canada-auto-tariff",
+     "source": "腾讯新闻"
+    },
+    {
+     "index": 22,
+     "id": "google_news:article:e618bd82e4e7c8c8",
+     "title": "China’s Pudu Robotics Raises About $150M in New Funding at Valuation Above $2B - AI Insider",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "pudu-robotics-funding",
+     "source": "AI Insider"
+    },
+    {
+     "index": 23,
+     "id": "google_news:article:6f1d9fced75f525e",
+     "title": "12月统计局制造业PMI微升至49.5 供强需弱之下库存、价格加速下降 - Caixin Global",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "china-manufacturing-pmi-december",
+     "source": "Caixin Global"
+    },
+    {
+     "index": 24,
+     "id": "rss:hub.slarker.me_caixin_latest:1199df36bee0d46f",
+     "title": "境外债重组刚满一年 碧桂园再度停止偿债",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "country-garden-offshore-debt-halt",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 25,
+     "id": "rss:hub.slarker.me_caixin_latest:f238a5d20b553115",
+     "title": "美精炼铜关税落地 拉涨全球铜价",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "us-refined-copper-tariff",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 26,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:f421b2be1a243d2e",
+     "title": "新版医保商保目录今起落地执行 多地要求定点医院1月底前开药事会",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "nhsa-2026-drug-catalog-execution",
+     "source": "东方财富"
+    },
+    {
+     "index": 27,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:c348d8a9d74ac67b",
+     "title": "汽车门把手、辅助驾驶两项强制国标今日实施 对消费者和车企意味着什么？",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "mii-auto-safety-standards-effective",
+     "source": "东方财富"
+    },
+    {
+     "index": 28,
+     "id": "google_news:article:bea18ddb555bed7b",
+     "title": "诚通国新超600亿近700亿增持科技央企 再贷款自有资金待接续 - 同花顺财经",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "chengtong-guoxin-tech-soe-buying",
+     "source": "同花顺财经"
+    },
+    {
+     "index": 29,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:1b36b83526f53e15",
+     "title": "跨年夜“突生变局”！交易员火速押注美联储年中前加息三次",
+     "profile": "finance-news",
+     "score": 6.5,
+     "event_key": "fed-hike-bets",
+     "source": "东方财富"
+    },
+    {
+     "index": 30,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:5124f292a4e85377",
+     "title": "Houthis deploy mines at oil chokepoint in southern Red Sea, Saudi military says",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "houthis-red-sea-mines",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 31,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:7f90742b33f12a41",
+     "title": "Oil prices post biggest annual gain in 5 years as Trump weighs renewed Iran strikes",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "oil-trump-iran-strikes",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 32,
+     "id": "rss:www.cnbc.com_id_100003114_device_rss_rss.html:a9c9285668336b21",
+     "title": "Hassett says cyber risks have dropped even as NSA urges faster security upgrades",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nsa-post-quantum-cyber-warning",
+     "source": "CNBC Top News"
+    },
+    {
+     "index": 33,
+     "id": "rss:www.scmp.com_rss_92_feed:c814ae075854d99f",
+     "title": "Demand surges, but bottlenecks persist. How far can China’s chip supply chain go in 2027?",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-chip-supply-chain-bottlenecks",
+     "source": "SCMP Business"
+    },
+    {
+     "index": 34,
+     "id": "rss:hub.slarker.me_yicai_news:e3e387b9ed60e08c",
+     "title": "从万福生科到晶华微，中国证券市场先行赔付制度“十年铸剑”",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidelines",
+     "source": "第一财经"
+    },
+    {
+     "index": 35,
+     "id": "telegram:zaihuapd:46118",
+     "title": "📱 微软 Office 负责人：ChatGPT、Claude 等 AI 办公工具只是“玩具”，Office 不会消失",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "microsoft-office-head-remarks",
+     "source": ""
+    },
+    {
+     "index": 36,
+     "id": "telegram:zaihuapd:46127",
+     "title": "马斯克反驳纽约时报：实际为自己方主动暂停 Anthropic 模型使用，双方问题已被解决",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "musk-anthropic-access-dispute",
+     "source": ""
+    },
+    {
+     "index": 37,
+     "id": "google_news:article:08d0e4d332e0286f",
+     "title": "China Ramps Up HBM Equipment Imports via Singapore, Cutting Reliance on US to 4.3% from 16% - BigGo Finance",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-hbm-equipment-imports-singapore",
+     "source": "BigGo Finance"
+    },
+    {
+     "index": 38,
+     "id": "google_news:article:b28ec88c20016c22",
+     "title": "Silicon carbide wafer production line opens in Chongqing - China Daily",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "chongqing-sic-wafer-line-opens",
+     "source": "China Daily"
+    },
+    {
+     "index": 39,
+     "id": "google_news:article:2818e149d98d8f80",
+     "title": "Gemini API Pricing: Flash Models Double on Jan. 1 - shattered.io",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "gemini-flash-price-increase",
+     "source": "shattered.io"
+    },
+    {
+     "index": 40,
+     "id": "google_news:article:adcb59866b6c729d",
+     "title": "Microsoft Maia 200 Runs Copilot as Nvidia Rubin Racks Reach Azure: AI Inference Chip Competition Grows - Windows Forum",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "microsoft-maia200-copilot-azure-rubin",
+     "source": "Windows Forum"
+    },
+    {
+     "index": 41,
+     "id": "google_news:article:e7f98b4bc61fa6dd",
+     "title": "China’s Draft AI Law and Intellectual Property: Training Data, AI Output, and Open Questions - The National Law Review",
+     "profile": "ai-app",
+     "score": 6.0,
+     "event_key": "china-draft-ai-law-ip",
+     "source": "The National Law Review"
+    },
+    {
+     "index": 42,
+     "id": "google_news:article:f3184d7ee0c59307",
+     "title": "China Mobile Plans to Buy Servers With 11,000 Alibaba AI Accelerator Cards - Caixin Global",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "china-mobile-alibaba-ai-procurement",
+     "source": "Caixin Global"
+    },
+    {
+     "index": 43,
+     "id": "insightintochina:touyan_52312:0d5ca4b9f4f61952",
+     "title": "RoboSense Launches SC1 Spatial Camera, Targets Silicon Valley AI Supply Chain",
+     "profile": "china-market",
+     "score": 6.0,
+     "event_key": "robosense-sc1-camera-launch",
+     "source": "InsightIntoChina"
+    },
+    {
+     "index": 44,
+     "id": "rss:rss.eastmoney.com_rss_partener.xml:cf19c9d8fa1f9058",
+     "title": "一张图总结2026年环球资产表现：油气价格飙升、美元强势回归、黄金黯然失色",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "global-assets-2026-performance",
+     "source": "东方财富"
+    },
+    {
+     "index": 45,
+     "id": "rss:www.cnbc.com_id_20910258_device_rss_rss.html:741974bd65c02090",
+     "title": "China's factory activity contracts for a third straight month",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-factory-activity-contracts",
+     "source": "CNBC Economy"
+    },
+    {
+     "index": 46,
+     "id": "google_news:article:fad5e3410e3d3c0a",
+     "title": "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "oil-surge-trump-iran",
+     "source": "Reuters"
+    },
+    {
+     "index": 47,
+     "id": "google_news:article:0a7440a614f570e0",
+     "title": "国家统计局：12月制造业PMI为49.5%，继续小幅上升 - 东方财富",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nbs-december-manufacturing-pmi",
+     "source": "东方财富"
+    },
+    {
+     "index": 48,
+     "id": "google_news:article:bade787486232690",
+     "title": "国家统计局：12月制造业PMI为49.5% 大型企业PMI升至50.8% - 搜狐网",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nbs-china-manufacturing-pmi-december",
+     "source": "搜狐网"
+    },
+    {
+     "index": 49,
+     "id": "google_news:article:e0f4fbab403d5519",
+     "title": "国家统计局：12月份制造业PMI为49.5%，比上月上升0.1个百分点 - 大河财立方",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-manufacturing-pmi-dec",
+     "source": "大河财立方"
+    },
+    {
+     "index": 50,
+     "id": "google_news:article:3126e7d7c6cb87e7",
+     "title": "中国证监会发布先行赔付指导意见 加强投资者权益保护 - 联合早报",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidance",
+     "source": "联合早报"
+    },
+    {
+     "index": 51,
+     "id": "google_news:article:427dff7b0d43e33b",
+     "title": "重磅！证监会发布《证券市场先行赔付指导意见》 - 21财经",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidance",
+     "source": "21财经"
+    },
+    {
+     "index": 52,
+     "id": "google_news:article:e3ac051f7a471bb2",
+     "title": "韩国12月出口同比 103.3%，预期 89%，前值 100.2%。韩国12月进口同比 39%，预期 35%，前值 - 新浪网",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "korea-december-trade-data",
+     "source": "新浪网"
+    },
+    {
+     "index": 53,
+     "id": "google_news:article:dc4e502a07de9fd2",
+     "title": "韩国12月贸易顺差创历史新高，出口强劲推动增长 提供者 Investing.com - 英为财情 Investing.com",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "south-korea-december-trade-surplus-record",
+     "source": "英为财情 Investing.com"
+    },
+    {
+     "index": 54,
+     "id": "google_news:article:c44c3fec2a07736d",
+     "title": "FOMC minutes: Despite unanimous December decision, a jumbo Fed rate hike was discussed - Scotsman Guide",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fomc-december-minutes-hike-discussion",
+     "source": "Scotsman Guide"
+    },
+    {
+     "index": 55,
+     "id": "google_news:article:fe85274840b85d4a",
+     "title": "All officials at the US Fed backed hike, minutes show - Taipei Times",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-minutes-hike-consensus",
+     "source": "Taipei Times"
+    },
+    {
+     "index": 56,
+     "id": "google_news:article:8a6f113d1f47f675",
+     "title": "Minutes Show All Fed Officials Supported December Rate Hike - Moomoo",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-minutes-december-rate-hike",
+     "source": "Moomoo"
+    },
+    {
+     "index": 57,
+     "id": "google_news:article:f6f06d5ebbab8f60",
+     "title": "中国12月制造业采购经理指数（PMI）为49.5% - www.hkcna.hk",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-dec-manufacturing-pmi",
+     "source": "www.hkcna.hk"
+    },
+    {
+     "index": 58,
+     "id": "rss:hub.slarker.me_yicai_news:21a0e692263ad98a",
+     "title": "百强房企2026年度销售排行榜透露哪些信号",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "cih-2026-property-sales-ranking",
+     "source": "第一财经"
+    },
+    {
+     "index": 59,
+     "id": "google_news:article:f893a852f7e07ccb",
+     "title": "China's Country Garden suspends offshore debt payments amid liquidity crunch - ET Realty",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "country-garden-offshore-debt-suspension",
+     "source": "ET Realty"
+    },
+    {
+     "index": 60,
+     "id": "insightintochina:touyan_52306:d491029366de9397",
+     "title": "CITIC Telecom Team Remains Bullish on Domestic Computing Super Nodes; Highlights 2.27B RMB Connector Order",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "shenglan-connector-order",
+     "source": "InsightIntoChina"
+    }
+   ],
+   "kept_ids": [
+    "rss:rss.eastmoney.com_rss_partener.xml:7cc7ab23602c54a3",
+    "rss:www.digitimes.com_rss_daily.xml:9068d66d216fa913",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:fa9fa1c45e740264",
+    "telegram:zaihuapd:46117",
+    "rss:rss.eastmoney.com_rss_partener.xml:5fa3f21b5839e39d",
+    "rss:www.digitimes.com_rss_daily.xml:11ab4343c58c2050",
+    "rss:www.digitimes.com_rss_daily.xml:9d3c293bf2125219",
+    "rss:feeds.bloomberg.com_technology_news.rss:f34b9e027312c934",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:9da05625aacaac59",
+    "rss:hub.slarker.me_yicai_news:94e010541b3ca838",
+    "rss:www.stats.gov.cn_sj_zxfb_rss.xml:2891d892e0325f2b",
+    "telegram:zaihuapd:46121",
+    "telegram:zaihuapd:46125",
+    "telegram:zaihuapd:46134",
+    "google_news:article:765bbe0d9fa8b8ea",
+    "google_news:article:e1b3e712a9a3a94b",
+    "google_news:article:64f1d26351ba1e88",
+    "google_news:article:6bb1dcb11acb15c3",
+    "google_news:article:ce6c0f205ce0caea",
+    "google_news:article:14e521a4a6a9c861",
+    "google_news:article:e618bd82e4e7c8c8",
+    "rss:hub.slarker.me_caixin_latest:1199df36bee0d46f",
+    "rss:rss.eastmoney.com_rss_partener.xml:f421b2be1a243d2e",
+    "rss:rss.eastmoney.com_rss_partener.xml:c348d8a9d74ac67b",
+    "google_news:article:bea18ddb555bed7b",
+    "rss:rss.eastmoney.com_rss_partener.xml:1b36b83526f53e15",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:5124f292a4e85377",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:7f90742b33f12a41",
+    "rss:www.cnbc.com_id_100003114_device_rss_rss.html:a9c9285668336b21",
+    "rss:www.scmp.com_rss_92_feed:c814ae075854d99f",
+    "rss:hub.slarker.me_yicai_news:e3e387b9ed60e08c",
+    "telegram:zaihuapd:46118",
+    "telegram:zaihuapd:46127",
+    "google_news:article:08d0e4d332e0286f",
+    "google_news:article:b28ec88c20016c22",
+    "google_news:article:2818e149d98d8f80",
+    "google_news:article:adcb59866b6c729d",
+    "google_news:article:e7f98b4bc61fa6dd",
+    "google_news:article:f3184d7ee0c59307",
+    "insightintochina:touyan_52312:0d5ca4b9f4f61952",
+    "rss:rss.eastmoney.com_rss_partener.xml:cf19c9d8fa1f9058",
+    "google_news:article:e3ac051f7a471bb2",
+    "rss:hub.slarker.me_yicai_news:21a0e692263ad98a",
+    "insightintochina:touyan_52306:d491029366de9397"
+   ],
+   "dropped_ids": [
+    "rss:feeds.bbci.co.uk_news_business_rss.xml:79567e1cb3f0b9a7",
+    "google_news:article:7ba08ef1db07d552",
+    "google_news:article:6f1d9fced75f525e",
+    "rss:hub.slarker.me_caixin_latest:f238a5d20b553115",
+    "rss:www.cnbc.com_id_20910258_device_rss_rss.html:741974bd65c02090",
+    "google_news:article:fad5e3410e3d3c0a",
+    "google_news:article:0a7440a614f570e0",
+    "google_news:article:bade787486232690",
+    "google_news:article:e0f4fbab403d5519",
+    "google_news:article:3126e7d7c6cb87e7",
+    "google_news:article:427dff7b0d43e33b",
+    "google_news:article:dc4e502a07de9fd2",
+    "google_news:article:c44c3fec2a07736d",
+    "google_news:article:fe85274840b85d4a",
+    "google_news:article:8a6f113d1f47f675",
+    "google_news:article:f6f06d5ebbab8f60",
+    "google_news:article:f893a852f7e07ccb"
+   ],
+   "dropped": [
+    {
+     "index": 0,
+     "id": "rss:feeds.bbci.co.uk_news_business_rss.xml:79567e1cb3f0b9a7",
+     "title": "Trump signs legislation to ban Chinese cars from US market",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "trump-chinese-car-ban",
+     "source": "BBC Business"
+    },
+    {
+     "index": 1,
+     "id": "google_news:article:7ba08ef1db07d552",
+     "title": "特朗普将加拿大汽车关税提高至35%，赴美扩产可享10%优惠税率 - 腾讯新闻",
+     "profile": "tech-news",
+     "score": 7.0,
+     "event_key": "trump-canada-auto-tariff",
+     "source": "腾讯新闻"
+    },
+    {
+     "index": 2,
+     "id": "google_news:article:6f1d9fced75f525e",
+     "title": "12月统计局制造业PMI微升至49.5 供强需弱之下库存、价格加速下降 - Caixin Global",
+     "profile": "finance-news",
+     "score": 7.0,
+     "event_key": "china-manufacturing-pmi-december",
+     "source": "Caixin Global"
+    },
+    {
+     "index": 3,
+     "id": "rss:hub.slarker.me_caixin_latest:f238a5d20b553115",
+     "title": "美精炼铜关税落地 拉涨全球铜价",
+     "profile": "china-market",
+     "score": 6.7,
+     "event_key": "us-refined-copper-tariff",
+     "source": "Caixin 财新"
+    },
+    {
+     "index": 4,
+     "id": "rss:www.cnbc.com_id_20910258_device_rss_rss.html:741974bd65c02090",
+     "title": "China's factory activity contracts for a third straight month",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-factory-activity-contracts",
+     "source": "CNBC Economy"
+    },
+    {
+     "index": 5,
+     "id": "google_news:article:fad5e3410e3d3c0a",
+     "title": "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "oil-surge-trump-iran",
+     "source": "Reuters"
+    },
+    {
+     "index": 6,
+     "id": "google_news:article:0a7440a614f570e0",
+     "title": "国家统计局：12月制造业PMI为49.5%，继续小幅上升 - 东方财富",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nbs-december-manufacturing-pmi",
+     "source": "东方财富"
+    },
+    {
+     "index": 7,
+     "id": "google_news:article:bade787486232690",
+     "title": "国家统计局：12月制造业PMI为49.5% 大型企业PMI升至50.8% - 搜狐网",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "nbs-china-manufacturing-pmi-december",
+     "source": "搜狐网"
+    },
+    {
+     "index": 8,
+     "id": "google_news:article:e0f4fbab403d5519",
+     "title": "国家统计局：12月份制造业PMI为49.5%，比上月上升0.1个百分点 - 大河财立方",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-manufacturing-pmi-dec",
+     "source": "大河财立方"
+    },
+    {
+     "index": 9,
+     "id": "google_news:article:3126e7d7c6cb87e7",
+     "title": "中国证监会发布先行赔付指导意见 加强投资者权益保护 - 联合早报",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidance",
+     "source": "联合早报"
+    },
+    {
+     "index": 10,
+     "id": "google_news:article:427dff7b0d43e33b",
+     "title": "重磅！证监会发布《证券市场先行赔付指导意见》 - 21财经",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "csrc-advance-compensation-guidance",
+     "source": "21财经"
+    },
+    {
+     "index": 11,
+     "id": "google_news:article:dc4e502a07de9fd2",
+     "title": "韩国12月贸易顺差创历史新高，出口强劲推动增长 提供者 Investing.com - 英为财情 Investing.com",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "south-korea-december-trade-surplus-record",
+     "source": "英为财情 Investing.com"
+    },
+    {
+     "index": 12,
+     "id": "google_news:article:c44c3fec2a07736d",
+     "title": "FOMC minutes: Despite unanimous December decision, a jumbo Fed rate hike was discussed - Scotsman Guide",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fomc-december-minutes-hike-discussion",
+     "source": "Scotsman Guide"
+    },
+    {
+     "index": 13,
+     "id": "google_news:article:fe85274840b85d4a",
+     "title": "All officials at the US Fed backed hike, minutes show - Taipei Times",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-minutes-hike-consensus",
+     "source": "Taipei Times"
+    },
+    {
+     "index": 14,
+     "id": "google_news:article:8a6f113d1f47f675",
+     "title": "Minutes Show All Fed Officials Supported December Rate Hike - Moomoo",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "fed-minutes-december-rate-hike",
+     "source": "Moomoo"
+    },
+    {
+     "index": 15,
+     "id": "google_news:article:f6f06d5ebbab8f60",
+     "title": "中国12月制造业采购经理指数（PMI）为49.5% - www.hkcna.hk",
+     "profile": "finance-news",
+     "score": 6.0,
+     "event_key": "china-dec-manufacturing-pmi",
+     "source": "www.hkcna.hk"
+    },
+    {
+     "index": 16,
+     "id": "google_news:article:f893a852f7e07ccb",
+     "title": "China's Country Garden suspends offshore debt payments amid liquidity crunch - ET Realty",
+     "profile": "china-market",
+     "score": 5.7,
+     "event_key": "country-garden-offshore-debt-suspension",
+     "source": "ET Realty"
+    }
+   ],
+   "raw_response": "{\n  \"duplicates\": [\n    [0, 54, 55, 56],\n    [1, 9],\n    [2, 25],\n    [8, 21],\n    [11, 23, 45, 47, 48, 49, 57],\n    [24, 59],\n    [31, 46],\n    [34, 50, 51],\n    [52, 53]\n  ],\n  \"keep_extra\": []\n}",
+   "parsed": {
+    "duplicates": [
+     [
+      0,
+      54,
+      55,
+      56
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      2,
+      25
+     ],
+     [
+      8,
+      21
+     ],
+     [
+      11,
+      23,
+      45,
+      47,
+      48,
+      49,
+      57
+     ],
+     [
+      24,
+      59
+     ],
+     [
+      31,
+      46
+     ],
+     [
+      34,
+      50,
+      51
+     ],
+     [
+      52,
+      53
+     ]
+    ],
+    "keep_extra": []
+   }
+  }
+ ]
+}

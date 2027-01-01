@@ -1,0 +1,47 @@
+{
+  "date": "2027-01-01",
+  "window_hours": 24,
+  "max_per_query": 2,
+  "queries": {
+    "Anthropic, PBC": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Southern": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Symbotic": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "CoreWeave": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "C.H. Robinson Worldwide": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Interactive Brokers": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    },
+    "Medline": {
+      "recalled": 5,
+      "in_window": 5,
+      "kept": 2
+    }
+  },
+  "totals": {
+    "recalled": 35,
+    "in_window": 35,
+    "kept": 14
+  }
+}

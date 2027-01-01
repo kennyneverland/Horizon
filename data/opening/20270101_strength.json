@@ -1,0 +1,70 @@
+{
+  "date": "2027-01-01",
+  "generated_at": "2027-01-01T02:11:41+00:00",
+  "source": "next_day.watch_strength_detail",
+  "limit": 5,
+  "candidate_count": 2,
+  "selected_count": 2,
+  "candidates": [
+    {
+      "rank": 1,
+      "selected": true,
+      "theme": "机器人概念",
+      "board": "",
+      "tag": "承接",
+      "bucket": "主线",
+      "limit_up": null,
+      "lb": null,
+      "pct": null,
+      "main_force_net": null,
+      "main_force_net_5d": null,
+      "factors": {
+        "limit_up": null,
+        "lb": null,
+        "pct": null,
+        "net": null
+      },
+      "score": 0,
+      "grade": "弱",
+      "reasons": []
+    },
+    {
+      "rank": 2,
+      "selected": true,
+      "theme": "金属锌",
+      "board": "",
+      "tag": "承接",
+      "bucket": "蓄势",
+      "limit_up": null,
+      "lb": null,
+      "pct": null,
+      "main_force_net": null,
+      "main_force_net_5d": null,
+      "factors": {
+        "limit_up": null,
+        "lb": null,
+        "pct": null,
+        "net": null
+      },
+      "score": 0,
+      "grade": "弱",
+      "reasons": []
+    }
+  ],
+  "homogeneity": {
+    "method": "成员重叠率 = 交集成员数 / 较小概念成员数；≥0.5 计高重叠对",
+    "members_source": "data/ths_concept_members.json",
+    "members_available": true,
+    "pairs": [
+      {
+        "a": "机器人概念",
+        "b": "金属锌",
+        "shared": 0,
+        "overlap": 0.0
+      }
+    ],
+    "max_overlap": 0.0,
+    "high_overlap_pairs": 0,
+    "missing": []
+  }
+}
