@@ -12,7 +12,7 @@
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
 | `src/ai/summarizer.py` | 117,914 | `cfe3e44e` |
-| `src/processing/market_calendar.py` | 10,307 | `a9b2d667` |
+| `src/processing/market_calendar.py` | 11,008 | `b112f855` |
 | `src/processing/next_day.py` | 73,574 | `aac4e1b7` |
 | `src/processing/asia_open.py` | 26,135 | `0f287406` |
 | `src/processing/opening.py` | 52,828 | `4735e488` |
@@ -36,6 +36,6 @@
 | `.github/workflows/push-longimage.yml` | 1,957 | `e69ec513` |
 | `.github/workflows/deploy-docs.yml` | 1,086 | `fd79bce5` |
 | `scripts/data_size.py` | 11,618 | `caed18f7` |
-| `scripts/morning_eval.py` | 16,389 | `d69329be` |
+| `scripts/morning_eval.py` | 16,237 | `31dd43c4` |
 | `.github/workflows/data-size.yml` | 4,030 | `50980e82` |
 | `src/processing/morning_history.py` | 5,712 | `f73dcdbd` |
