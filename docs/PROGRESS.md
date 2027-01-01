@@ -7578,3 +7578,13 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 
 - **用户拍板放开**（撤销 12-29「个股不放主力净额数值」的模型输入限制）：`src/ai/summarizer.py::_attach_stock_summaries` 把 `flow_bits`（前日主力净额、前5日主力净额，同花顺口径）与 `bits` 一并拼进模型输入的个股盘面，仍过滤含「—」的项；提示词 `src/ai/prompting/stock_summary.py` 的「个股盘面」清单加入「前日主力净额、前5日主力净额（同花顺口径，亿元）」，删掉「个股不放主力净额数值」。数值来源不变，仍读前一交易日 `data/stock_flow/<前日>.json`（`source=ths`）；硬约束「不得编造数字、输入标『—』的指标不得提及」不变。
 - **测试**：`tests/test_stock_summary_prompt_1223.py` 断言更新（提示词含个股前日/前5日主力净额；`_attach_stock_summaries` 实际送进模型的 user 文本含「前日主力净额 +0.12 亿（同花顺）」「前5日主力净额 -0.34 亿（同花顺）」），定向 14 条通过。自 2027-01-04 早报起生效。
+
+
+## 2027-01-01 休市日口径：不出晚报、早报隐藏早盘观察（追加）
+
+- **用户决定（2027-01-01 元旦休市，周五）**：早报按计划出版（已发不回改）；今日不出晚报；早报「早盘观察（承接昨日晚报）」段今日隐藏。
+- **改动（`f64f63d0`）**：① `.github/workflows/post-market.yml` 休市分支 `ok=true` → `ok=false`（下游全部按 `ok=='true'` 判断，整期跳过，不出页面、不推送）；② `src/ai/summarizer.py` 开盘块快照非空不再当作开市（只有 `today` 有数才算开市，否则走 `_trading_day` 交易日历），「早盘观察」只在 `trading is True` 时渲染，休市与判不出来都不印，且不写 theme_verify / 早盘强度明细。
+- **根因**：01-01 早报日志 `Opening block: boards=True pool=False broken=False prev=True`——休市日板块表仍能取到实时快照，旧判据 `trading = True if opening_snapshot else _trading_day(date)` 因此跳过交易日历，把休市日当交易日，无休市提示并照印早盘观察段（全「—」、0 分）。本机实测 `session.opened("2027-01-01")` 为 False、`ths_finance.is_trading_day("2027-01-01")` 为 False。
+- **生效时点**：01-01 早报 09:35 已用旧代码发出，页面不回改；自下一期早报（2027-01-04）生效；01-01 晚报 18:30 起整期不出。
+- **测试**：`tests/test_workflow_contract.py` 新增 1 条（`test_holiday_no_evening_brief_and_no_morning_watch`）；定向 29 条、相关 102 条、summarizer 相关 90 条全通过；版本表、workflow 契约、本机路径检查通过。
+- **验收**：01-01 18:30 后 gh-pages 无 01-01 晚报页面、无晚报推送；01-04 早报正常含早盘观察段；再遇工作日休市时早报无该段、无 theme_verify 与早盘强度明细文件。
