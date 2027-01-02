@@ -7611,3 +7611,12 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - **改动（`75698a9a`）**：① `src/processing/resonance.py::load_pool` 先按交易日过滤再取最近 `days` 个文件（窗口按交易日数算，不是文件数）；② `scripts/post_market.py::_prev_analysis_day` 跳过休市日早报埋点并打日志；③ `scripts/compute_gate_metrics.py` 新增 `load_shadow_rows`，carrier 占比样本只收交易日影子记录，跳过日期写入 `sample.skipped_non_session_dates` 与日志。新增 `tests/test_holiday_0101_consumers.py` 4 条。
 - **核对**：仓库真实数据——共振候选池 12-23～12-31 共 7 个交易日 4056 条、无 01-01；`_prev_analysis_day("2027-01-04")=20261231` 且 12-31 被拦题材为 0（01-04 隔日回验整块不印）；影子记录样本日 19 天，跳过 2026-12-12 与 2027-01-01。全量 pytest 通过；版本表、workflow 契约、本机路径检查通过。
 - **生效与验收**：01-04 晚报起生效；验收看 `data/gate_metrics/2027-01-04.json` 的 `sample.skipped_non_session_dates`、日志「theme next day: 休市日早报埋点不进隔日回验：…」与共振块「近 7 天候选池」日期。已发页面与 12-31 及以前的指标文件不回改。
+
+
+## 2027-01-02 新闻噪声每日审计脚本 + 每周复核时间点（追加）
+
+- **用户拍板**：「可以，按你建议执行，确保每日自动脚本和你每周复核工作都有合理且明确的时间点，并记入长期记忆文档和新闻筛选专项文档。」分两层：每日脚本只落盘 + 告警 + 归因草稿，不改筛选；助手每周一 16:30（周一休市顺延至当周首个交易日）做周复核并提最小改动，经用户确认后在下一期验证。
+- **新增 `scripts/news_noise_audit.py`**：读 `data/morning_history/<date>.json` 入报清单（按 id/标题从 `data/news_pool/<date>.json` 补摘要 180 字），分批 ≤12 条/批调模型判 12-18 三档（保留/可留/噪声），截断/解析失败对半拆批到单条、网络异常不拆批（LESSONS 第七十七条），未判留空不补 0；落盘 `data/news_audit/<date>.json`（沿用 12-31 结构，新增 `sample.judged`/`model`/`alert`/`attribution`）；告警：单日噪声 ≥5 条或 5 日滚动均值 >12.6% 标红（`[RED]` + `::warning::news_noise_alert`，不阻断出报），5 日窗口按 `market_calendar.is_session` 过滤；归因草稿（五类 + 1–3 条只改 rubric 措辞/示例的建议）只落盘；已有非模型底稿不覆盖；`--calibrate` 回放 12-18（33 条）与 12-21～24（95 条）人工底稿写 `data/news_audit/calibration.json`，每日步骤 `--auto-calibrate` 在 calibration.json 不存在时首跑自动做一次。
+- **接入 `daily-summary.yml`**：新增步骤 `Audit news noise`（位于 `Compute gate metrics` 之后、`Commit daily archives` 之前，`if: always()`、`continue-on-error`、`timeout-minutes: 10`，注入 `DASHSCOPE_API_KEY`，`--date "$(TZ=Asia/Shanghai date +%F)" --auto-calibrate`），`Commit daily archives` 的 `$paths` 增加 `data/news_audit`；`scripts/workflow_contract.py` 的 daily-summary 契约步骤加入 `Audit news noise`；`scripts/version_table.py` 的 FILES 加入 `scripts/news_noise_audit.py`，`docs/version-table.md` 已重生成。
+- **测试**：新增 `tests/test_news_noise_audit_0102.py` 13 条（样本采集/分批、三档解析与噪声类别、截断对半拆批、网络异常不拆批、漏条补调、落盘与正常告警、单日阈值 + 5 日滚动 + 休市日不进窗口、不覆盖人工底稿、模型不可用留空、12-18 文档表格 33 条解析、12-21～24 底稿 95 条读取、校准一致率与失配）。定向 pytest（新测试 + `test_workflow_contract.py`）全过；`workflow_contract.py --check`、`check_local_paths.py --strict` 通过。
+- **本机限制**：本机进程与用户环境变量均无 `DASHSCOPE_API_KEY`，本机未真实调用模型；首跑与校准在 GitHub Actions（有该 Secret）完成。自 2027-01-04 早报起生效。

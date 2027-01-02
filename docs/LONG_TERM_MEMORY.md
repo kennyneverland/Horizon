@@ -271,3 +271,15 @@
 
 - 新增 `scripts/local_env.py`（本机环境包装与探针）：① 从 Windows 用户级环境变量（`HKCU\Environment`）读出当前进程缺失的变量注入后再执行仓库 python 命令（默认 cwd=仓库根、`PYTHONPATH` 含 `.venv` site-packages），本机命令统一走 `python scripts/local_env.py -- <python 参数>`；② `python scripts/local_env.py --probe [--date YYYY-MM-DD]` 打印 key 是否存在与长度（绝不打印值）、`_flow_trading_window` 返回的 5 日窗口、`thsdk.auth()` 结果，末行 `PROBE_OK`/`PROBE_FAIL`。
 - 规则：凡涉及本机 key/凭证/接口可用性的结论，先跑 `--probe` 并以输出为准；本机执行需要 key 的命令一律走包装脚本，不再裸调 python。实测 2026-12-31：`HITHINK_FINANCE_API_KEY: present len=41`、`d5_window` 2026-12-25/28/29/30/31、`thsdk_auth: True 0.22s`、`PROBE_OK`。
+
+
+## 新闻噪声每日审计与每周复核时间点（2027-01-02 用户拍板，追加）
+
+- 用户 2027-01-02 拍板：「可以，按你建议执行，确保每日自动脚本和你每周复核工作都有合理且明确的时间点，并记入长期记忆文档和新闻筛选专项文档。」两层分工：脚本只落盘 + 告警 + 归因草稿，不改筛选；助手每周复核后提最小改动，经用户确认再在下一期验证。
+- **每日自动脚本**：`scripts/news_noise_audit.py`，接在 `daily-summary.yml` 早报 workflow 的「Compute gate metrics」之后、「Commit daily archives」之前（步骤名 `Audit news noise`，`if: always()`、`continue-on-error`，注入 `DASHSCOPE_API_KEY`）。时间点跟随早报：主路径 Worker 09:02 触发、兜底 cron 10:20，脚本在早报落盘 `data/morning_history/<date>.json` 之后即跑（正常约北京 09:30–10:00），落盘 `data/news_audit/<date>.json` 并随 `Commit daily archives` 提交。当日无早报档案（周末/早报失败）自动跳过；已有非模型底稿（如 12-31 人工补算那份）不覆盖。
+- **口径**：沿用 12-18 三档（保留/可留/噪声），分批 ≤12 条/批、`max_tokens=4096`，截断/解析失败对半拆批到单条，网络/HTTP 异常不拆批只记错误；未判条目留空单列「未判」，噪声率分母＝已判条数，不补 0。噪声率基线 12.6%（12-21～24 的 12/95）。
+- **告警**：单日噪声 ≥5 条，或最近 5 个交易日噪声率均值 >12.6% → 标红（日志 `[RED]` + `::warning::news_noise_alert`，不阻断出报）。5 日窗口按交易日历过滤（`market_calendar.is_session`），休市日档案不进窗口。
+- **归因草稿**：当日噪声条目交模型归入五类（组织调整/生活人物、海外招聘、泛工具发布、香港本地金融、券商评级复述，可自拟短名）并给 1–3 条只改 rubric 措辞/示例的最小改动建议，落盘 `attribution` 字段，只落盘不自动上线。
+- **校准**：首跑（`--auto-calibrate`，`data/news_audit/calibration.json` 不存在时）自动回放 12-18 文档表格 33 条（保留 21/可留 6/噪声 6）与 12-21～24 底稿 95 条（保留 76/可留 7/噪声 12），一致率只作基线记录、不设硬门槛，是否调整 rubric 由用户确认。
+- **每周复核（助手）**：每周一 16:30（北京时间，晚报出报前；周一休市则顺延至当周首个交易日 16:30）。读上周 5 个交易日 `data/news_audit/*.json`（噪声率、归因草稿、未判数），并读同日 `data/analysis` 的 G/H/T、rumor 过线占比与早报板块填充率；出周复核结论与 1–3 条最小改动建议，经用户点头确认后在下一期验证；周复核记录追加进 `docs/NEWS_FILTER_MODEL.md` 与 `docs/PROGRESS.md`。
+- 边界：不改评分、阈值、配额、提示词；不进关键词黑名单；告警只提示，不自动下线任何新闻。

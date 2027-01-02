@@ -242,3 +242,16 @@
 - 12-27 补充（用户要求财经要闻尽可能补国外源，不只加国内源）：`data/config.github.json` 财经要闻新增 4 条国外 RSS（CNBC Economy、Economist Finance、FT Markets、Federal Reserve Press）与 4 条英文 google_news 查询（美联储利率、美国通胀/就业/GDP、美股科技七巨头财报与资本开支、日韩台亚股），并把已有 SCMP Business 同时供给财经要闻；RSS 45→49、google_news 44→48。阈值、配额未动。
 - 12-27 核实「国外源权重大于国内源」现状：代码里只有一条整份早报层面的规则 `src/processing/source_cap.py::_trim_by_domestic_balance`（最终入报里国内源条目数须少于国外源条目数，否则从国内贡献最多的发布方逐条裁掉、空位由其他条目补；`foreign==0` 时不裁），**没有按板块分别设权重或比例**；各板块的国外源优势来自信源配置——除中国股市外，财经要闻、其他科技行业动态、AI 硬件与算力、AI 应用与智能体四个板块的国外信源数都多于国内信源（新增后财经要闻 RSS 18 外/3 内、google_news 11 外/5 内），中国股市是唯一国内源为主的板块。
 - 12-27 补充（回放留痕）：AI 去重原始输出与同事件折叠落盘到 `data/dedup_trace/<YYYYMMDD>.json`（`src/processing/dedup_trace.py::write_dedup_trace`，在 `orchestrator.merge_topic_duplicates` 的普通/跨板块两次调用与 `digest_rules._collapse_same_event` 中写入）。每趟 pass 记输入条目摘要（id、title、profile、score、event_key、source）、模型原始返回 `raw_response`、解析结果 `parsed`、`kept_ids`、`dropped_ids` 及被并走条目明细；解析失败/AI 失败也记 `note`。同一天多次调用按 `passes` 追加；写失败只打 WARNING 不拖垮出报。`daily-summary.yml` 归档路径已加 `data/dedup_trace`（带存在性判断）；测试隔离在临时目录（`tests/conftest.py::isolate_dedup_trace`），新增 `tests/test_dedup_trace_1227.py` 3 项。
+
+
+## 十四、每日噪声审计与每周复核（2027-01-02 拍板，只记录不改筛选）
+
+- **背景**：12-18 入报噪声 6/33=18.2%、12-21～24 噪声 12/95=12.6%（现行基线）、12-31 人工补算 3/33=9.09%；人工抽检不能连续，故做成每日脚本 + 每周复核两层。
+- **每日自动**：`scripts/news_noise_audit.py` 由 `daily-summary.yml` 的 `Audit news noise` 步骤在早报落盘 `data/morning_history/<date>.json` 之后、`Commit daily archives` 之前运行（主路径 09:02 触发、兜底 10:20，正常约 09:30–10:00 完成），结果落盘 `data/news_audit/<date>.json` 并随 archives 提交。字段沿用 12-31 那份（date/source/sample/judged_by/rubric/counts/noise_rate_pct/keep_rate_pct/maybe_rate_pct/generated_at/items），新增 `sample.judged`、`model`、`alert`、`attribution`。
+- **口径**：三档同 12-18；分批 ≤12 条/批、`max_tokens=4096`，`finish_reason=length` 或解析失败对半拆批到单条，网络/HTTP 异常不拆批记错误（LESSONS 第七十七条）；未判条目 verdict 留空、计入 `counts.未判`，噪声率分母＝已判条数（全部未判时为 null），不补 0；已有非模型底稿（`judged_by` 不以 `model` 开头，如 12-31 人工版）默认不覆盖（`--force` 才覆盖）。
+- **告警**：`alert.level=red` 当且仅当 单日噪声 ≥5 条 或 5 日滚动均值 >12.6%；日志打 `[RED] news audit: …` 与 `::warning::news_noise_alert`，不阻断出报；5 日窗口＝最近 5 个交易日（`market_calendar.is_session` 过滤，休市日档案不进窗口）的噪声率均值，当日用内存值，`noise_rate_pct` 为空的日占窗口但不参与均值。
+- **归因草稿**：模型把噪声条目归入类别（优先五类：组织调整/生活人物、海外招聘、泛工具发布、香港本地金融、券商评级复述；可自拟短名）并给 1–3 条只改 rubric 措辞/示例的建议；`attribution.generated_by=model|unavailable|none`，模型不可用时留空不补写；只落盘，不自动上线。
+- **校准**：`--calibrate` 回放 12-18（`docs/AUDIT_2026-12-18_news_filter_content.md` 第三节表格 33 条）与 12-21～24（`data/review/news_content_audit_1221_1224.json` 95 条），写 `data/news_audit/calibration.json`（三档一致率、噪声二分类一致率、噪声召回/精确、混淆矩阵、失配清单）。每日步骤带 `--auto-calibrate`：`calibration.json` 不存在时首跑自动做一次，存在则跳过。一致率只作基线记录，不设硬门槛。
+- **每周复核（助手）**：每周一 16:30 北京时间（晚报前；周一休市顺延至当周首个交易日 16:30）。读上周 5 个交易日审计档案 + 同日 `data/analysis` G/H/T、rumor 过线占比、早报板块填充率；出周复核记录与最小改动建议，经用户确认后在下一期验证；记录追加进本文件与 `docs/PROGRESS.md`。
+- **边界**：不改评分/阈值/配额/提示词，不上关键词黑名单，不自动下线新闻；本机无 `DASHSCOPE_API_KEY`，校准与首跑在 GitHub Actions（有该 Secret）完成。
+- **生效与验收**：自 2027-01-04（下一交易日）早报起生效。验收：① `data/news_audit/2027-01-04.json` 生成，`sample.reported` 等于当日入报条数、`counts` 四档合计等于 reported；② 日志出现 `news audit: 2027-01-04 入报 … 噪声率 …；5 日滚动 …；告警 …`；③ 首次运行同时生成 `data/news_audit/calibration.json`（两份底稿的一致率与失配清单）；④ 12-31 人工底稿未被覆盖；⑤ 周一 01-04 16:30 做第一次周复核并记入本文件。
