@@ -52,7 +52,7 @@ CONTRACTS: Dict[str, Dict] = {
         "jobs": ["guard", "daily-summary"],
         "gated": {"daily-summary": "guard"},
         "steps": {
-            "daily-summary": ["Compute gate metrics"],
+            "daily-summary": ["Compute gate metrics", "Audit news noise"],
         },
     },
     ".github/workflows/mainline-matrix.yml": {

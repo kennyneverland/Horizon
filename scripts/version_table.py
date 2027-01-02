@@ -31,6 +31,7 @@ FILES = (
     "scripts/long_image.py",
     "scripts/dispatch_guard.py",
     "scripts/audit_llm_usage.py",
+    "scripts/news_noise_audit.py",
     "src/ai/enricher.py",
     "src/ai/summarizer.py",
     "src/processing/market_calendar.py",

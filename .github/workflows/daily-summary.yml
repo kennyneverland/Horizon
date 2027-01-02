@@ -185,6 +185,21 @@ jobs:
           fi
           python3 scripts/compute_gate_metrics.py --date "$DATE" || echo "::warning::gate_metrics 计算失败，不挡出报"
 
+      # 新闻噪声每日审计（2027-01-02 起）：读当天早报入报清单，按 12-18 三档口径逐条判
+      # 保留/可留/噪声，落盘 data/news_audit/<date>.json，只落盘 + 告警 + 归因草稿，
+      # 不改筛选、不进版面；首跑先回放 12-18 与 12-21～24 人工底稿校准一次（存在则跳过）。
+      # 失败只告警不挡出报；结果随 Commit daily archives 一起提交。
+      - name: Audit news noise
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+        run: |
+          set -euo pipefail
+          DATE="$(TZ=Asia/Shanghai date +%F)"
+          python3 scripts/news_noise_audit.py --date "$DATE" --auto-calibrate || echo "::warning::新闻噪声审计失败，不挡出报"
+
         # The job log is only readable with admin rights on the repository, so a
       # run that dies (timeout included) leaves nothing to review afterwards.
       # The artifact keeps the same output reachable from the Actions API.
@@ -216,7 +231,7 @@ jobs:
           # data/us_movers_hits 是美股异动的召回率账：只写在 runner 上不提交，第二天
           # 就只剩「没有这个目录」，会被误读成「当天没有异动」。2026-12-10 查过一次，
           # 317 只报价里 10 只过 3% 门槛，异动一直有，是这个列表漏了它。
-          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json log/gate_shadow.jsonl data/news_pool data/asia_closed data/us_movers_hits data/morning_history data/ths_trading_days.json data/morning_card data/morning_overnight data/theme_verify data/gate_metrics data/dedup_trace data/ths_main_force_state.json; do
+          for p in data/calendar data/opening data/analysis data/mainline_snapshot.json log/gate_shadow.jsonl data/news_pool data/asia_closed data/us_movers_hits data/morning_history data/ths_trading_days.json data/morning_card data/morning_overnight data/theme_verify data/gate_metrics data/news_audit data/dedup_trace data/ths_main_force_state.json; do
             if [ -e "$p" ]; then paths="$paths $p"; fi
           done
           if [ -z "$paths" ]; then
