@@ -1356,3 +1356,11 @@ CI 网络下压测访客账号（连续跑几天看成功率、是否被限）�
 
 - `ashare_themes.ThemeIndex._load_alias_overlay` 按索引题材名精确匹配（`by_name.get(theme_name)` 不存在即 `continue`），所以别名组的 `themes` 必须在索引 804 名里才生效；词经 `_normalise` 后长度 ≥2 才入匹配（ASCII 词按字母边界）。
 - 回验口径：索引名命中率 + 词级冲突（同一词指向不同题材组）+ 一词对多题材 + 与另一题材名同名 + 新闻池文本包含统计。
+
+### `theme_aliases` 对齐与去重口径（2027-01-02 定，2027-01-03 起生效）
+
+- 归一化位置：`src/processing/theme_alias.py`——`load_index_names`（读索引 804 名）、`align_theme_name`（THEME_RENAMES 改名映射 + 去罗马数字后缀 Ⅱ/Ⅲ）、`normalize_groups`（对齐 + 同名词去重 + 同题材同权同源合并）。写方 `scripts/build_theme_aliases.py` 只传索引名；读不到索引则跳过归一化并在 stderr 告警。
+- 丢弃规则：题材名对不上索引（改名映射、去后缀后仍无）→ 整组丢弃；词对齐后等于本组题材名或本身就是索引里另一题材的正名 → 去重；去词后无词 → 丢组。
+- 读方无需改动（`ashare_themes._load_alias_overlay`、`theme_picker._merge_aliases` 只读 `w/themes/terms`）；`generated.normalized` 仅作处置明细，读方忽略。
+- 现状（2027-01-02 21:56）：117 组 / 511 词，auto 生成组 0、手工英文 overlay 116、显式 1；题材名全部在索引内；无同名/自名词；共用词 67（设计内跨题材英文/中文同义词）。
+- 未改：`scripts/post_market.py` 共振同义表用的 `theme_alias.combined_mapping(build_from_members(...))` 仍自举出失效名与同名对（39 键、25 键不在索引、14 个值为另一题材正名），下轮用同一归一化处理。
