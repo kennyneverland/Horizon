@@ -288,3 +288,7 @@
 - ⑤ 纯盘面复述单列字段：`ContentAnalysis.market_recap`（模型输出契约与共享规则新增，纯盘面复盘/板块拉升/涨停潮/收评/ETF 推介/券商评级复述等无新增事实填 true），`morning_history` 落该字段；`day_metrics.hot` 增 `recap_reported`/`recap_judged`（旧档案缺字段时 judged=0）与 `hot_boosted_applied`，周汇总 `summary.hot` 增 `recap_reported_total`/`recap_judged_total`/`hot_boosted_applied_total`；`hot_reported_noboost` 保留为代理指标不再当作纯盘面复述。
 - ⑥ `apply_digest_with_rules` 在 `cap_by_subject`/`cap_by_hot_theme` 之后按新 `selected` 重算分组计数，后续补位循环按新计数判断组容量，不再沿用 `base_balance` 旧计数。
 - 测试：新增 `tests/test_review_fixes_0102.py` 6 条，扩展相关定向套件 182 条全过；版本表同步。
+## 2027-01-02 再核查 2 项修复（《新闻筛选开发修改结果再核查_2027-01-02》）
+- ① `analysis_log` 行补写 `hot_boost_applied` 与 `market_recap`（此前 `data/analysis` 行只有 `hot_theme_match`/`hot_boost`/`hot_reason`，导致审计 `hot_boosted_applied` 按 rows 统计恒为 0，也查不到实际加分差与纯盘面复述标记）。
+- ② `apply_hot_boost` 清空非 confirmed 热点时一并清空 `hot_reason`，不再出现「命中为空但理由仍有内容」。
+- 测试：`tests/test_review_fixes_0102.py` 增 `test_analysis_log_writes_applied_and_recap_then_audit_counts` 并补 `hot_reason` 清空断言；定向 71 条全过。自 2027-01-04 早报落盘起生效。

@@ -380,12 +380,18 @@ def apply_hot_boost(analysis, *, allowed=None, cap: float = 2.0, ceiling: float 
     if theme and allowed is not None and theme not in allowed:
         try:
             return analysis.model_copy(
-                update={"hot_theme_match": "", "hot_boost": 0.0, "hot_boost_applied": 0.0}
+                update={
+                    "hot_theme_match": "",
+                    "hot_boost": 0.0,
+                    "hot_boost_applied": 0.0,
+                    "hot_reason": "",
+                }
             )
         except AttributeError:
             analysis.hot_theme_match = ""
             analysis.hot_boost = 0.0
             analysis.hot_boost_applied = 0.0
+            analysis.hot_reason = ""
             return analysis
     if not theme or boost <= 0:
         return analysis

@@ -56,7 +56,7 @@ def test_apply_hot_boost_whitelist_and_applied_delta():
     cleaned = mc.apply_hot_boost(bad, allowed={"数字经济"})
     assert cleaned.score == 6.5
     assert cleaned.hot_theme_match == "" and cleaned.hot_boost == 0.0
-    assert cleaned.hot_boost_applied == 0.0
+    assert cleaned.hot_boost_applied == 0.0 and cleaned.hot_reason == ""
     # 空白名单（当日无确认热点）同样清空
     assert mc.apply_hot_boost(ca, allowed=set()).hot_theme_match == ""
     # 基础分已达 8 分以上不加分
@@ -136,6 +136,36 @@ def _item(iid, score, hot="", boost=2.0, profile="A"):
         id=iid, title=iid,
         processing=SimpleNamespace(analysis=analysis, classification=SimpleNamespace(profile=profile)),
     )
+
+
+def test_analysis_log_writes_applied_and_recap_then_audit_counts(tmp_path):
+    """再核查修复：analysis_log 行写 hot_boost_applied/market_recap，审计 hot_boosted_applied 按行统计非 0。"""
+    from src.processing.analysis_log import write_analysis_log
+
+    a = _item("r1", 7.0, "数字经济", boost=2.0, profile="china-market")
+    a.processing.analysis = ContentAnalysis.model_validate({
+        "score": 7.0, "reason": "r", "summary": "s",
+        "hot_theme_match": "数字经济", "hot_boost": 2.0, "hot_boost_applied": 0.5,
+        "hot_reason": "预算", "market_recap": False,
+    })
+    b = _item("r2", 5.0, "", boost=0.0, profile="china-market")
+    b.processing.analysis = ContentAnalysis.model_validate({
+        "score": 5.0, "reason": "r", "summary": "s", "market_recap": True,
+    })
+    out = tmp_path / "data" / "analysis"
+    path = write_analysis_log([a, b], {}, out, today="20270104")
+    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    by = {r["id"]: r for r in rows}
+    assert by["r1"]["hot_boost_applied"] == 0.5 and by["r1"]["market_recap"] is False
+    assert by["r2"]["market_recap"] is True and by["r2"]["hot_boost_applied"] == 0.0
+    p = tmp_path / "data" / "morning_history" / "2027-01-04.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"items": [
+        {"id": "r1", "title": "r1", "profile": "china-market", "market_recap": False},
+    ]}, ensure_ascii=False), encoding="utf-8")
+    mod = _mod("news_noise_audit_recheck_mod", "scripts/news_noise_audit.py")
+    dm = mod.collect_day_metrics(tmp_path, "2027-01-04")
+    assert dm["hot"]["hot_boosted_applied"] == 1
 
 
 def test_group_counts_recomputed_after_hot_cap():
