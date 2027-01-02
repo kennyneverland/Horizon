@@ -1,0 +1,452 @@
+{
+ "date": "2026-12-31",
+ "source": "data/morning_history/2026-12-31.json",
+ "sample": {
+  "reported": 33
+ },
+ "judged_by": "assistant_manual_rubric_2026-12-18（本机无 DASHSCOPE_API_KEY，未调用模型）",
+ "rubric": "12-18 审计三档：保留=核心信息或有清晰 A 股/产业传导；可留=一般但可接受、传导偏弱；噪声=不应进早报",
+ "counts": {
+  "保留": 20,
+  "可留": 10,
+  "噪声": 3
+ },
+ "noise_rate_pct": 9.09,
+ "keep_rate_pct": 60.61,
+ "maybe_rate_pct": 30.3,
+ "generated_at": "2027-01-02 12:42:26",
+ "items": [
+  {
+   "i": 1,
+   "profile": "finance-news",
+   "section": "财经要闻",
+   "score": 9.0,
+   "title": "Fed officials see more rate hikes ahead, with some open to bigger moves, minutes show",
+   "themes": [
+    "数据中心",
+    "液冷服务器"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "美联储纪要，利率路径核心宏观信息"
+  },
+  {
+   "i": 2,
+   "profile": "china-market",
+   "section": "中国股市",
+   "score": 8.7,
+   "title": "“国家队”出手！中国诚通、中国国新已累计增持约1300亿元，坚定看好中国资本市场 - ThePaper.cn",
+   "themes": [
+    "券商概念"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "国家队增持约1300亿，A股核心增量资金"
+  },
+  {
+   "i": 3,
+   "profile": "tech-news",
+   "section": "其他科技",
+   "score": 8.0,
+   "title": "Horizon Robotics overtakes Nvidia in China’s advanced driver-assistance chip market",
+   "themes": [
+    "汽车电子电气系统"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "智驾芯片份额超英伟达，汽车电子传导"
+  },
+  {
+   "i": 4,
+   "profile": "finance-news",
+   "section": "财经要闻",
+   "score": 8.0,
+   "title": "市场监管总局发布外卖补贴规范十条，平台不得强制商家骑手承担补贴成本",
+   "themes": [],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "全国性平台监管政策，平台成本结构"
+  },
+  {
+   "i": 5,
+   "profile": "tech-news",
+   "section": "其他科技",
+   "score": 8.0,
+   "title": "汽车 L2 辅助驾驶首个强制性国标 2027 年 1 月 1 日起实施，分为三类",
+   "themes": [
+    "汽车电子电气系统",
+    "汽车零部件",
+    "车联网(车路云)"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "L2首个强制性国标落地，智驾产业链"
+  },
+  {
+   "i": 6,
+   "profile": "china-market",
+   "section": "中国股市",
+   "score": 7.3,
+   "title": "上海方案点名全光算力网！光通信深度回撤 融资客逆势加仓这14股(名单)",
+   "themes": [
+    "光通信模块",
+    "光纤概念",
+    "智算中心（AIDC）"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "上海方案点名全光算力网，光通信传导"
+  },
+  {
+   "i": 7,
+   "profile": "ai-hardware",
+   "section": "AI硬件",
+   "score": 7.0,
+   "title": "From auto powerhouse to AI server arsenal: How Mexico is cashing in on the US-China supply chain shift",
+   "themes": [
+    "印制电路板",
+    "光通信模块"
+   ],
+   "verdict": "可留",
+   "noise_category": "",
+   "reason": "墨西哥AI服务器产业稿，A股传导偏弱"
+  },
+  {
+   "i": 8,
+   "profile": "finance-news",
+   "section": "财经要闻",
+   "score": 7.0,
+   "title": "The US Benchmark Yield Is Set to End the Year at 25-Year Peak",
+   "themes": [],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "美债收益率25年高位，全球流动性核心"
+  },
+  {
+   "i": 9,
+   "profile": "tech-news",
+   "section": "其他科技",
+   "score": 7.0,
+   "title": "元点机器人达成全球首个5000台消费级人形机器人量产交付，全球首度开放消费级人形机器人量产工厂",
+   "themes": [],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "人形机器人5000台量产交付，机器人链"
+  },
+  {
+   "i": 10,
+   "profile": "finance-news",
+   "section": "财经要闻",
+   "score": 7.0,
+   "title": "Bombshell court ruling takes down one of crypto’s hottest trades",
+   "themes": [
+    "证券",
+    "期货概念"
+   ],
+   "verdict": "可留",
+   "noise_category": "",
+   "reason": "美国加密司法裁决，A股传导弱"
+  },
+  {
+   "i": 11,
+   "profile": "china-market",
+   "section": "中国股市",
+   "score": 7.0,
+   "title": "理想汽车旗下芯片公司再获2亿元增资",
+   "themes": [
+    "汽车芯片"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "理想芯片公司增资，汽车芯片产业事实"
+  },
+  {
+   "i": 12,
+   "profile": "tech-news",
+   "section": "其他科技",
+   "score": 7.0,
+   "title": "BYD launches record-breaking Denza Z electric supercar at $80,600",
+   "themes": [],
+   "verdict": "可留",
+   "noise_category": "",
+   "reason": "比亚迪新车发布，常规产品信息"
+  },
+  {
+   "i": 13,
+   "profile": "tech-news",
+   "section": "其他科技",
+   "score": 7.0,
+   "title": "Huawei expects annual revenue to surpass $150 billion for the first time",
+   "themes": [
+    "鸿蒙概念"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "华为年营收超1500亿美元，核心产业主体"
+  },
+  {
+   "i": 14,
+   "profile": "china-market",
+   "section": "中国股市",
+   "score": 7.0,
+   "title": "工行、农行、中行、建行、交行、邮储银行集体发声",
+   "themes": [
+    "银行"
+   ],
+   "verdict": "可留",
+   "noise_category": "",
+   "reason": "六大行集体发声，标题无实质内容"
+  },
+  {
+   "i": 15,
+   "profile": "finance-news",
+   "section": "财经要闻",
+   "score": 7.0,
+   "title": "Five tech giants on track to spend $1.2tn next year as AI dominates Wall Street",
+   "themes": [
+    "数据中心",
+    "光通信模块",
+    "电力设备"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "五大科技巨头1.2万亿资本开支，算力链"
+  },
+  {
+   "i": 16,
+   "profile": "ai-app",
+   "section": "AI应用",
+   "score": 7.0,
+   "title": "🤖 阿里发布 Qwen-Audio-4 系列语音模型，TTS 获两项全球第一",
+   "themes": [
+    "阿里概念"
+   ],
+   "verdict": "可留",
+   "noise_category": "",
+   "reason": "阿里语音模型发布，无商业硬信息"
+  },
+  {
+   "i": 17,
+   "profile": "ai-app",
+   "section": "AI应用",
+   "score": 7.0,
+   "title": "🤖 Qwen 发布 Qwen-Image-3.5 图像生成与编辑模型",
+   "themes": [],
+   "verdict": "可留",
+   "noise_category": "",
+   "reason": "阿里图像模型发布，无商业硬信息"
+  },
+  {
+   "i": 18,
+   "profile": "ai-hardware",
+   "section": "AI硬件",
+   "score": 7.0,
+   "title": "SK Hynix splurges $6.9 billion to secure ASML lithography machines! The memory supercycle reaches a turning point—DRAM on the rise, NAND on the decline? - 富途牛牛",
+   "themes": [
+    "存储芯片",
+    "光刻机"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "海力士69亿美元购光刻机，存储扩产"
+  },
+  {
+   "i": 19,
+   "profile": "ai-hardware",
+   "section": "AI硬件",
+   "score": 7.0,
+   "title": "Chinese PCB Maker Dynamic Electronics Plans USD1 Billion Thai Expansion to Meet AI Server Demand - Yicai Global",
+   "themes": [
+    "贸易"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "PCB厂10亿美元泰国产能，AI服务器链"
+  },
+  {
+   "i": 20,
+   "profile": "ai-hardware",
+   "section": "AI硬件",
+   "score": 7.0,
+   "title": "Munters lands record SEK 4.7bn data center cooling orders ... - eeNews Europe",
+   "themes": [
+    "液冷服务器",
+    "制冷空调设备",
+    "数据中心"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "Munters数据中心冷却订单创纪录，液冷链"
+  },
+  {
+   "i": 21,
+   "profile": "china-market",
+   "section": "中国股市",
+   "score": 6.7,
+   "title": "China rolls out 40b yuan in trade-in subsidies ahead of holidays - Global Times",
+   "themes": [
+    "汽车整车",
+    "汽车零部件"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "400亿以旧换新补贴，汽车消费政策"
+  },
+  {
+   "i": 22,
+   "profile": "finance-news",
+   "section": "财经要闻",
+   "score": 6.0,
+   "title": "Prediction market traders are split on rate outlook for 2027",
+   "themes": [],
+   "verdict": "噪声",
+   "noise_category": "评论/观点",
+   "reason": "预测市场观点民调，无增量事实"
+  },
+  {
+   "i": 23,
+   "profile": "ai-app",
+   "section": "AI应用",
+   "score": 6.0,
+   "title": "Nvidia funded an explosion of AI companies — now it might leave them hanging",
+   "themes": [
+    "算力租赁",
+    "数据中心",
+    "AI芯片"
+   ],
+   "verdict": "噪声",
+   "noise_category": "评论/观点",
+   "reason": "评论分析稿，推测性判断无硬信息"
+  },
+  {
+   "i": 24,
+   "profile": "china-market",
+   "section": "中国股市",
+   "score": 6.0,
+   "title": "企业千万资金被盗、谷歌代码失窃，AI改写网络安全生意",
+   "themes": [
+    "网络安全"
+   ],
+   "verdict": "可留",
+   "noise_category": "",
+   "reason": "网络安全产业观察稿，案例型传导一般"
+  },
+  {
+   "i": 25,
+   "profile": "china-market",
+   "section": "中国股市",
+   "score": 6.0,
+   "title": "三天涨近55%热门股，公告火箭业务进展！上海发布利好，事关卫星互联网",
+   "themes": [
+    "卫星互联网",
+    "航天航空"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "卫星互联网政策与公司公告，题材清晰"
+  },
+  {
+   "i": 26,
+   "profile": "china-market",
+   "section": "中国股市",
+   "score": 6.0,
+   "title": "Pentagon removes CXMT from military blacklist amid US-China technology tensions - New Electronics",
+   "themes": [
+    "存储芯片"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "五角大楼移出长鑫，存储芯片中美"
+  },
+  {
+   "i": 27,
+   "profile": "china-market",
+   "section": "中国股市",
+   "score": 6.0,
+   "title": "China’s Shengyi Unveils USD1 Billion PCB Copper-Clad Laminate Capacity Expansion Plan - Yicai Global",
+   "themes": [
+    "印制电路板"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "生益科技覆铜板扩产，PCB产业链"
+  },
+  {
+   "i": 28,
+   "profile": "ai-app",
+   "section": "AI应用",
+   "score": 6.0,
+   "title": "AI cannot be a patent inventor, China’s top court rules, leaving open who to name on AI-made inventions - CASRAI",
+   "themes": [
+    "AIGC概念"
+   ],
+   "verdict": "可留",
+   "noise_category": "",
+   "reason": "最高法AI专利裁定，规则类传导偏弱"
+  },
+  {
+   "i": 29,
+   "profile": "china-market",
+   "section": "中国股市",
+   "score": 6.0,
+   "title": "Shanghai Releases Plan for 20,000 Robots in Real-World Use, Never Defines ‘Use’ - Tech Times",
+   "themes": [
+    "机器人",
+    "减速器"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "上海2万台机器人应用方案，机器人链"
+  },
+  {
+   "i": 30,
+   "profile": "finance-news",
+   "section": "财经要闻",
+   "score": 6.0,
+   "title": "This tiny Asian country is set to be the first to fly tourists in air taxis",
+   "themes": [
+    "飞行汽车(eVTOL)"
+   ],
+   "verdict": "可留",
+   "noise_category": "",
+   "reason": "亿航空中出租车海外首飞，场景落地"
+  },
+  {
+   "i": 31,
+   "profile": "finance-news",
+   "section": "财经要闻",
+   "score": 6.0,
+   "title": "Google says the Gemini hack was material. It hasn’t said why",
+   "themes": [],
+   "verdict": "可留",
+   "noise_category": "",
+   "reason": "谷歌Gemini被黑披露，海外安全事件"
+  },
+  {
+   "i": 32,
+   "profile": "tech-news",
+   "section": "其他科技",
+   "score": 7.0,
+   "title": "IMVARIA gains FDA clearance for lung nodule detection tool - MobiHealthNews",
+   "themes": [],
+   "verdict": "噪声",
+   "noise_category": "海外低传导",
+   "reason": "海外医疗AI小公司获批，A股无传导"
+  },
+  {
+   "i": 33,
+   "profile": "tech-news",
+   "section": "其他科技",
+   "score": 7.0,
+   "title": "车企供应链资本战升温：入股欣旺达动力后，小米又以3亿元入股中车电驱 - Forbes China",
+   "themes": [
+    "小米汽车",
+    "锂电池",
+    "汽车零部件"
+   ],
+   "verdict": "保留",
+   "noise_category": "",
+   "reason": "小米入股中车电驱，汽车供应链资本"
+  }
+ ]
+}
