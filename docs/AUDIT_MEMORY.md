@@ -148,3 +148,9 @@
 - 核实提交 0c61ca4d；定向测试 39 条通过。6 项残留均已处理：shadow 不注入 prompt（focus_prompt 仅 on 生效）；apply_hot_boost 增加 allowed 白名单并清空非 confirmed 热点；prompt/rubric 统一 score 为基础分、程序按 hot_boost 加分并记 hot_boost_applied；12-31 focus_themes 补 8 条 cited_news、01-04 morning_context cited_news=8；新增 market_recap 字段与 recap_reported/recap_judged；apply_digest_with_rules 在 cap 后按新 selected 重算 counts。
 - 仍存问题：① analysis_log.py 未写 hot_boost_applied 与 market_recap，导致 data/analysis 行缺字段，news_noise_audit 的 hot_boosted_applied 按 rows 统计恒为 0（tests 未覆盖）；② apply_hot_boost 清空非法热点时未清 hot_reason，留痕会出现 match 空但 reason 有值。
 - 结论：6 项复核问题已修，可进入 01-04 观察；建议补 analysis_log 两字段并加回归测试。
+
+
+## 十六、再核查2项修复（2027-01-02 追加）
+
+- 核实提交 a3d3d744；定向测试 22 条通过。① analysis_log.py 已补 hot_boost_applied 与 market_recap，新增回归测试验证 hot_boosted_applied 按 data/analysis 行统计为 1；② apply_hot_boost 清空非 confirmed 热点时已一并清 hot_reason。
+- 结论：上轮 2 项均修完，未发现新的代码层遗漏；待 01-04 早报实跑验证字段落盘与模型侧效果。
