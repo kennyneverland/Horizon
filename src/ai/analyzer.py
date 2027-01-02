@@ -199,7 +199,12 @@ class ContentAnalyzer:
 
         if item.processing:
             adjusted = await adjust_analysis(item, result)
-            item.processing.analysis = boost_analysis(item, adjusted)
+            analysis = boost_analysis(item, adjusted)
+            # 2027-01-02 审计修复：hot_boost 不再只靠提示词，代码落分；
+            # shadow 只记录命中与拟加分，不改分。
+            if morning_context.mode() == "on":
+                analysis = morning_context.apply_hot_boost(analysis)
+            item.processing.analysis = analysis
 
     @classmethod
     def _validate_analysis_response(

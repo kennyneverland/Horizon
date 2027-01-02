@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
-from .analysis_log import _profile_of, _score_of, _source_label
+from .analysis_log import _analysis_of, _profile_of, _score_of, _source_label
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +90,13 @@ def write_morning_history(
                 "profile": _profile_of(item, "unclassified"),
                 "score": _score_of(item),
                 "themes": themes,
+                "hot_theme_match": str(
+                    getattr(_analysis_of(item), "hot_theme_match", "") or ""
+                ),
+                "hot_boost": getattr(_analysis_of(item), "hot_boost", 0.0) or 0.0,
+                "hot_reason": str(
+                    getattr(_analysis_of(item), "hot_reason", "") or ""
+                ),
             }
         )
     doc = {

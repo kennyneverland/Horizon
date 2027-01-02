@@ -58,4 +58,9 @@ Use three to five specific topic tags.
 - 评论/观点/预测：社论、专栏、观点访谈、预测性评论，没有新增事实；
 - 泛低价值产品：泛泛的 AI 工具/功能上线、产品改名、内部工具开放，没有定价、付费客户、收入或成本影响。
 
+近期实例（12-21～12-31 审计噪声，按内容判断不是关键词）：
+- 海外低传导：IMVARIA 获 FDA 肺结节检测工具许可（海外小公司获批，MobiHealthNews）；
+- 评论/观点/预测：Prediction market traders are split on rate outlook for 2027、Quoting Artificial Analysis；
+- 泛低价值产品：Friend's AI 吊坠月费 999 美元、Meta 把聊天变成社交广告、印度非营利组织请求监管封堵 WhatsApp 上的 Muse。
+
 同时不得为降噪声漏掉国内大模型、算力、应用商业化稿件。

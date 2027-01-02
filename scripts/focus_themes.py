@@ -69,7 +69,9 @@ def _cited_news(payload: Any) -> List[Dict[str, str]]:
     for item in items:
         if not isinstance(item, dict):
             continue
-        title = _text(item.get("title"))
+        # 2027-01-02 审计修复：catalysts 条目字段是 text（不是 title），
+        # 此前只读 title 导致 19 期 cited_news 全为 0。
+        title = _text(item.get("title")) or _text(item.get("text")) or _text(item.get("content"))
         if not title:
             continue
         out.append(

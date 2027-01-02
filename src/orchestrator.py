@@ -1809,6 +1809,18 @@ class HorizonOrchestrator:
             if morning_context.mode() != "off":
                 today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
                 focus_context = morning_context.ensure(today)
+                if focus_context:
+                    kept, dropped = morning_context.filter_cited(items, focus_context)
+                    if morning_context.mode() == "on":
+                        if dropped:
+                            items = kept
+                            self.console.print(
+                                f"   Morning context: 剔除晚报已引新闻 {len(dropped)} 条"
+                            )
+                    elif dropped:
+                        self.console.print(
+                            f"   Morning context shadow: 拟剔除晚报已引新闻 {len(dropped)} 条（不改筛选）"
+                        )
         except Exception as exc:  # noqa: BLE001 - 上下文缺失不该挡早报
             self.console.print(f"   [yellow]Morning context skipped: {exc}[/yellow]")
 

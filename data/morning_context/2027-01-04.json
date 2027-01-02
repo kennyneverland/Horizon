@@ -2,11 +2,12 @@
  "schema": 1,
  "date": "2027-01-04",
  "source_date": "2026-12-31",
- "generated_at": "2027-01-02T21:41:16+08:00",
+ "generated_at": "2027-01-02T22:26:31+08:00",
  "source": "data/focus_themes/2026-12-31.json + data/market_history/2026-12-31.json（lines/strength_all/board_flow）",
  "switch": "on",
  "confirmed": [
-  "数字经济"
+  "数字经济",
+  "机器人概念"
  ],
  "cited_news": [],
  "themes": [
@@ -32,11 +33,14 @@
    "streak": null,
    "limit_up": null,
    "pct": 2.58,
-   "net": null,
+   "net": 112.66,
    "focus_bucket": "主线",
    "source_date": "2026-12-31",
-   "is_confirmed": false,
-   "confirm_reasons": []
+   "is_confirmed": true,
+   "confirm_reasons": [
+    "主力净额第 8"
+   ],
+   "missed_streak": 0
   },
   {
    "theme": "金属锌",

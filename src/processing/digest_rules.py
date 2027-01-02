@@ -667,20 +667,50 @@ def cap_by_subject(orchestrator, selected, pool, *, cap: int = SUBJECT_CAP, log:
 
 
 def _hot_theme_of(item) -> str:
-    """2027-01-02 建议一：这条新闻命中的前日晚报确认热点题材名，空串表示未命中。"""
+    """2027-01-02 建议一：这条新闻命中的前日晚报确认热点题材名，空串表示未命中。
+
+    2027-01-02 审计修复：只统计 ``hot_boost > 0`` 的驱动稿——命中热点但未给加分的
+    盘面复述/非驱动稿不占热点名额，避免挤掉真正的驱动稿。
+    """
     analysis = getattr(getattr(item, "processing", None), "analysis", None)
     raw = getattr(analysis, "hot_theme_match", "")
-    return str(raw or "").strip()
+    name = str(raw or "").strip()
+    if not name:
+        return ""
+    try:
+        boost = float(getattr(analysis, "hot_boost", 0) or 0)
+    except (TypeError, ValueError):
+        boost = 0.0
+    return name if boost > 0 else ""
+
+
+def _group_limits_of(orchestrator) -> dict:
+    digest = getattr(getattr(orchestrator, "config", None), "digest", None)
+    groups = getattr(digest, "category_groups", {}) or {}
+    out = {}
+    for key, group in groups.items():
+        lim = getattr(group, "limit", None)
+        if lim:
+            out[key] = int(lim)
+    return out
 
 
 def cap_by_hot_theme(orchestrator, selected, pool, *, cap: int = HOT_THEME_CAP, log: bool = True):
     """同一确认热点每日入报最多 ``cap`` 条（软上限），多出的用池子里次选补位。
 
-    只数模型标了 ``hot_theme_match`` 的条目；未命中热点的条目不占名额。被挤出的位置
-    优先由不命中该热点（或未达上限）的次高分补上，总数不变。只记录、不改分数。
+    只数 ``hot_boost > 0`` 的驱动稿；未命中热点或未加分的条目不占名额。被挤出的位置
+    优先由不命中该热点（或未达上限）的次高分补上，补位不破各板块配额（组内已有条数
+    未达上限才补）。``FOCUS_CONTEXT=shadow`` 时不改选择。只记录、不改分数。
     """
     if not selected or cap <= 0:
         return selected, 0
+    try:
+        from . import morning_context
+
+        if morning_context.mode() != "on":
+            return selected, 0
+    except Exception:  # noqa: BLE001 - 开关读不到按 on 处理
+        pass
 
     counts: dict = {}
     kept = []
@@ -699,6 +729,11 @@ def cap_by_hot_theme(orchestrator, selected, pool, *, cap: int = HOT_THEME_CAP, 
         return selected, 0
 
     chosen = {id(item) for item in kept}
+    limits = _group_limits_of(orchestrator)
+    gcounts: dict = {}
+    for item in kept:
+        gk = _group_key_for(orchestrator, item)
+        gcounts[gk] = gcounts.get(gk, 0) + 1
     for item in sorted(pool, key=_score_of, reverse=True):
         if len(kept) >= len(selected):
             break
@@ -707,8 +742,13 @@ def cap_by_hot_theme(orchestrator, selected, pool, *, cap: int = HOT_THEME_CAP, 
         name = _hot_theme_of(item)
         if name and counts.get(name, 0) >= cap:
             continue
+        gk = _group_key_for(orchestrator, item)
+        lim = limits.get(gk)
+        if lim is not None and gcounts.get(gk, 0) >= lim:
+            continue
         kept.append(item)
         chosen.add(id(item))
+        gcounts[gk] = gcounts.get(gk, 0) + 1
         if name:
             counts[name] = counts.get(name, 0) + 1
 
@@ -838,6 +878,22 @@ def apply_digest_with_rules(orchestrator, items, base_balance, *, log: bool = Tr
             )
 
         added = 0
+        # 2027-01-02 审计修复：补位循环也要守热点软上限，否则被 cap_by_hot_theme
+        # 挤出的热点条目会从 leftovers 原路补回。
+        hot_cap = HOT_THEME_CAP
+        hot_counts: dict = {}
+        hot_on = False
+        try:
+            from . import morning_context
+
+            hot_on = morning_context.mode() == "on"
+        except Exception:  # noqa: BLE001
+            hot_on = True
+        if hot_on:
+            for item in selected:
+                hn = _hot_theme_of(item)
+                if hn:
+                    hot_counts[hn] = hot_counts.get(hn, 0) + 1
         # 先补未满组，再允许溢出：否则高分票会把「财经要闻 7/8」的空位跳过，
         # 补到已满的「其他科技 5→6」（2026-12-18 审计 P2）。
         for allow_overflow in (False, True):
@@ -848,6 +904,9 @@ def apply_digest_with_rules(orchestrator, items, base_balance, *, log: bool = Tr
                     continue
                 event_key = _event_key_of(item)
                 if event_key and event_key in chosen_events:
+                    continue
+                hn = _hot_theme_of(item)
+                if hot_on and hn and hot_counts.get(hn, 0) >= hot_cap:
                     continue
                 group_key = _group_of(item)
                 limit = limits.get(group_key)
@@ -866,6 +925,8 @@ def apply_digest_with_rules(orchestrator, items, base_balance, *, log: bool = Tr
                 if event_key:
                     chosen_events.add(event_key)
                 counts[group_key] = current + 1
+                if hot_on and hn:
+                    hot_counts[hn] = hot_counts.get(hn, 0) + 1
                 added += 1
 
         if added and log:

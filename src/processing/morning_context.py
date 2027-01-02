@@ -111,19 +111,42 @@ def _pct_on(root: Path, day: Optional[str], theme: str) -> Optional[float]:
     return None
 
 
+def _line_today(root: Path, day: str, theme: str) -> Optional[float]:
+    """``data/market_history/<day>.json`` 的 ``lines`` 里该题材当日涨停家数。"""
+    mh = _load(root / "data" / "market_history" / ("%s.json" % day))
+    if not isinstance(mh, dict):
+        return None
+    for row in mh.get("lines") or []:
+        if isinstance(row, dict) and str(row.get("line") or "") == theme:
+            return _num(row.get("today"))
+    return None
+
+
 def _missed_streak(root: Path, date: str, theme: str, days: int = DEMOTE_MISS_DAYS) -> int:
-    """从最近一个交易日往前数：连续多少日「进了焦点题材但次日涨幅回落（≤0）」。"""
+    """从最近一个交易日往前数：连续多少日「进了焦点题材但次日未兑现」。
+
+    未兑现＝次日 ``strength_all`` 涨幅 ≤0 **或** 次日涨停家数回落（``lines.today``
+    比前日少）；两个数据都取不到时才跳过该日不计。主题不在次日 ``strength_all``
+    时仍用涨停家数判断，不再直接跳过。
+    """
     missed = 0
     for d in _sessions_before(date, days + 2):
         nxt = _next_session(d)
         if not nxt or nxt >= date:
             continue  # 次日行情还没出（或就是今天），不计入未兑现
-        pct = _pct_on(root, nxt, theme)
-        if pct is None:
-            continue
         if theme not in _focus_themes_of(root, d):
             break
-        if pct <= 0:
+        pct = _pct_on(root, nxt, theme)
+        lu_prev = _line_today(root, d, theme)
+        lu_next = _line_today(root, nxt, theme)
+        signals = []
+        if pct is not None:
+            signals.append(pct <= 0)
+        if lu_prev is not None and lu_next is not None:
+            signals.append(lu_next < lu_prev)
+        if not signals:
+            continue  # 两套数据都缺，无法判断该日是否兑现
+        if any(signals):
             missed += 1
             if missed >= days:
                 break
@@ -175,9 +198,26 @@ def build(date: str, root: Optional[Path] = None) -> Optional[Dict[str, Any]]:
     pct_rank = _rank_map(strength, "pct")
     bf = mh.get("board_flow_ths") or mh.get("board_flow") or {}
     concepts = bf.get("concept") if isinstance(bf, dict) else None
+    if isinstance(concepts, dict):
+        concepts = list(concepts.values())
     concepts = concepts if isinstance(concepts, list) else []
-    net_of = {str(x.get("name") or ""): _num(x.get("main_force_net")) for x in concepts if isinstance(x, dict)}
-    net_rank = _rank_map(concepts, "main_force_net")
+    # 2027-01-02 审计修复：同花顺板块资金实际字段是 net（亿元），不是 main_force_net；
+    # 兼容旧测试/旧档案里的 main_force_net，两者取到哪个用哪个。
+    net_of: Dict[str, Optional[float]] = {}
+    net_rows: List[Dict[str, Any]] = []
+    for x in concepts:
+        if not isinstance(x, dict):
+            continue
+        nm = str(x.get("name") or "")
+        if not nm:
+            continue
+        raw_net = x.get("main_force_net")
+        if raw_net is None:
+            raw_net = x.get("net")
+        val = _num(raw_net)
+        net_of[nm] = val
+        net_rows.append({"name": nm, "net_value": val})
+    net_rank = _rank_map(net_rows, "net_value")
 
     themes: List[Dict[str, Any]] = []
     seen = set()
@@ -285,11 +325,65 @@ def prompt_block(doc: Optional[Dict[str, Any]]) -> str:
             bits.append("主力净额 %s" % t.get("net"))
         lines.append("- %s（%s；%s）" % (t.get("theme"), t.get("focus_bucket") or "", "，".join(bits) or "市场确认"))
     lines.append(
-        "评分口径：新闻若针对以上热点给出新增事实或催化（政策/预算、订单/中标、业绩、数据公布、公司公告、"
-        "海外映射、价格/供需变化、攻击事件、技术路线），可评 5-7 分并在 hot_reason 写明依据；"
+        "评分口径：按本板块评分口径，新闻若针对以上热点给出新增事实或催化（政策/预算、订单/中标、业绩、"
+        "数据公布、公司公告、海外映射、价格/供需变化、攻击事件、技术路线），可评 5-7 分并在 hot_reason "
+        "写明依据；单条加分上限 +2、最终不超过 7 分（独立达 8 分以上不受限）。"
         "仅盘面复盘、板块拉升、涨停潮、收评、ETF 推介、券商评级/目标价复述仍按低分处理，不因热点加分。"
     )
     return "\n".join(lines)
+
+
+def filter_cited(items, doc: Optional[Dict[str, Any]]):
+    """按晚报当晚已引新闻标题指纹剔除候选（返回 kept, dropped）。
+
+    2027-01-02 审计修复：is_cited 接入分析前候选过滤；doc 无 cited_news 时原样返回。
+    """
+    items = list(items or [])
+    titles = [str(t) for t in ((doc or {}).get("cited_news") or []) if str(t).strip()]
+    if not titles:
+        return items, []
+    kept, dropped = [], []
+    for item in items:
+        title = str(getattr(item, "title", "") or "")
+        if is_cited(title, titles):
+            dropped.append(item)
+        else:
+            kept.append(item)
+    return kept, dropped
+
+
+def apply_hot_boost(analysis, *, cap: float = 2.0, ceiling: float = 7.0):
+    """把模型给的 ``hot_boost`` 落到分数：单条上限 +2、最终不超过 7 分。
+
+    2027-01-02 审计修复：此前只由提示词约束。仅 ``mode()=="on"`` 时由分析器调用；
+    独立已达 8 分以上不加分也不设 7 分上限。未命中热点或 hot_boost<=0 原样返回。
+    """
+    score = getattr(analysis, "score", None)
+    if score is None:
+        return analysis
+    theme = str(getattr(analysis, "hot_theme_match", "") or "").strip()
+    try:
+        boost = float(getattr(analysis, "hot_boost", 0) or 0)
+    except (TypeError, ValueError):
+        boost = 0.0
+    if not theme or boost <= 0:
+        return analysis
+    if float(score) >= 8.0:
+        return analysis
+    amount = min(boost, cap)
+    new_score = round(min(float(score) + amount, ceiling), 1)
+    if new_score == float(score):
+        return analysis
+    reason = getattr(analysis, "reason", "") or ""
+    note = "前日晚报确认热点「%s」驱动新闻，按上限 +%g 分" % (theme, amount)
+    try:
+        return analysis.model_copy(
+            update={"score": new_score, "reason": f"{reason}；{note}" if reason else note}
+        )
+    except AttributeError:
+        analysis.score = new_score
+        analysis.reason = f"{reason}；{note}" if reason else note
+        return analysis
 
 
 def is_cited(title: str, cited_titles: List[str], threshold: float = CITED_SIMILARITY) -> bool:

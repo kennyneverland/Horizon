@@ -216,9 +216,15 @@ def load_pool_index(root: Path, date: str) -> Tuple[Dict[str, str], Dict[str, st
 def collect_sample(
     history_doc: Dict[str, Any],
     pool_index: Optional[Tuple[Dict[str, str], Dict[str, str]]] = None,
+    analysis_index: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> List[Dict[str, Any]]:
-    """morning_history 入报清单 -> 审计样本（i 从 1 连续，板块给中文名）。"""
+    """morning_history 入报清单 -> 审计样本（i 从 1 连续，板块给中文名）。
+
+    2027-01-02 审计修复：样本带 ``hot_theme_match``/``hot_boost``（历史档案没有时
+    按 id/标题从 ``data/analysis`` 行补齐），供周复核 ⑩-4 与分板块热点统计使用。
+    """
     by_id, by_title = pool_index or ({}, {})
+    hot_index = analysis_index or {}
     rows: List[Dict[str, Any]] = []
     for it in history_doc.get("items") or []:
         if not isinstance(it, dict):
@@ -233,6 +239,13 @@ def collect_sample(
             for t in (it.get("themes") or [])
             if isinstance(t, dict) and t.get("name")
         ]
+        hot_match = str(it.get("hot_theme_match") or "").strip()
+        hot_boost = _num(it.get("hot_boost")) or 0.0
+        if not hot_match:
+            hit = hot_index.get(str(it.get("id") or "")) or hot_index.get(title) or {}
+            hot_match = str(hit.get("hot_theme_match") or "").strip()
+            if not hot_boost:
+                hot_boost = _num(hit.get("hot_boost")) or 0.0
         rows.append(
             {
                 "i": len(rows) + 1,
@@ -242,6 +255,8 @@ def collect_sample(
                 "title": title,
                 "themes": themes,
                 "excerpt": excerpt,
+                "hot_theme_match": hot_match,
+                "hot_boost": hot_boost,
             }
         )
     return rows
@@ -446,6 +461,8 @@ def build_items(
                 "score": it["score"],
                 "title": it["title"],
                 "themes": it["themes"],
+                "hot_theme_match": str(it.get("hot_theme_match") or ""),
+                "hot_boost": it.get("hot_boost") or 0.0,
                 "verdict": verdict,
                 "noise_category": cat,
                 "reason": reason,
@@ -647,6 +664,7 @@ def collect_day_metrics(
     root: Path,
     date: str,
     history: Optional[Dict[str, Any]] = None,
+    audit_items: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """当日周复核输入指标：只读已落盘文件（morning_history / analysis / dedup_trace），
     不调模型、不改筛选；文件缺失的项留 None，不补 0。"""
@@ -666,12 +684,16 @@ def collect_day_metrics(
     hist = history
     if hist is None:
         hist = _read_json(root / "data" / "morning_history" / ("%s.json" % date))
+    hist_by: Optional[Dict[str, int]] = None
+    hist_items: List[Dict[str, Any]] = []
     if isinstance(hist, dict) and isinstance(hist.get("items"), list):
         items = [x for x in hist["items"] if isinstance(x, dict)]
+        hist_items = items
         by: Dict[str, int] = {k: 0 for k in PROFILE_QUOTAS}
         for it in items:
             prof = str(it.get("profile") or "unknown")
             by[prof] = by.get(prof, 0) + 1
+        hist_by = by
         dm["fill"] = {
             "reported": len(items),
             "by_profile": by,
@@ -753,11 +775,46 @@ def collect_day_metrics(
             "old_pass_by_profile": old_by,
             "now_pass_by_profile": now_by,
         }
-        # 2027-01-02 建议三/四：分板块漏斗（分析 → 过线 → 被闸门拦 → 挂题材 → ≥8）
+        # 2027-01-02 建议三/四：分板块漏斗（分析 → 过线 → 去重后 → 入报；附被闸门拦 / 挂题材 / ≥8）
+        # 2027-01-02 审计修复：补「去重后」「入报」两环节与分板块噪声率（审计档案 items 现算）。
+        id_prof = {str(r.get("id") or ""): str(r.get("profile") or "unknown") for r in rows}
+        dropped_by_prof: Dict[str, int] = {}
+        dt_early = _read_json(root / "data" / "dedup_trace" / ("%s.json" % date.replace("-", "")))
+        if isinstance(dt_early, dict) and isinstance(dt_early.get("passes"), list):
+            seen_drop = set()
+            for ps in dt_early["passes"]:
+                if not isinstance(ps, dict):
+                    continue
+                if str(ps.get("stage") or "") not in ("topic_dedup", "event_collapse"):
+                    continue
+                for did in ps.get("dropped_ids") or []:
+                    did = str(did)
+                    if did in seen_drop:
+                        continue
+                    seen_drop.add(did)
+                    pk = id_prof.get(did)
+                    if pk:
+                        dropped_by_prof[pk] = dropped_by_prof.get(pk, 0) + 1
+        noise_by_prof: Dict[str, Dict[str, int]] = {}
+        if isinstance(audit_items, list):
+            for it in audit_items:
+                if not isinstance(it, dict):
+                    continue
+                verdict = str(it.get("verdict") or "")
+                if verdict not in VERDICTS:
+                    continue
+                pk = str(it.get("profile") or "unknown")
+                nb = noise_by_prof.setdefault(pk, {"judged": 0, "noise": 0})
+                nb["judged"] += 1
+                if verdict == "噪声":
+                    nb["noise"] += 1
         by_prof: Dict[str, Any] = {}
         for r in rows:
             k = str(r.get("profile") or "unknown")
-            b = by_prof.setdefault(k, {"analyzed": 0, "passed": 0, "gated": 0, "themed": 0, "high": 0})
+            b = by_prof.setdefault(k, {
+                "analyzed": 0, "passed": 0, "gated": 0, "themed": 0, "high": 0,
+                "deduped": 0, "reported": 0,
+            })
             b["analyzed"] += 1
             if r.get("passed") is True:
                 b["passed"] += 1
@@ -768,17 +825,71 @@ def collect_day_metrics(
             sc0 = _num(r.get("score"))
             if sc0 is not None and sc0 >= 8.0:
                 b["high"] += 1
-        for b in by_prof.values():
+        for k in list(noise_by_prof) + list(hist_by or {}):
+            if k not in by_prof:
+                by_prof[k] = {
+                    "analyzed": 0, "passed": 0, "gated": 0, "themed": 0, "high": 0,
+                    "deduped": 0, "reported": 0,
+                }
+        for k, b in by_prof.items():
+            b["deduped"] = max(0, int(b["passed"]) - int(dropped_by_prof.get(k, 0)))
+            b["reported"] = int(hist_by.get(k, 0)) if hist_by is not None else None
             b["themed_pct"] = round(100.0 * b["themed"] / b["analyzed"], 2) if b["analyzed"] else None
+            nb = noise_by_prof.get(k)
+            if nb is not None:
+                b["noise_judged"] = nb["judged"]
+                b["noise"] = nb["noise"]
+                b["noise_rate_pct"] = (
+                    round(100.0 * nb["noise"] / nb["judged"], 2) if nb["judged"] else None
+                )
+            else:
+                b["noise_judged"] = None
+                b["noise"] = None
+                b["noise_rate_pct"] = None
         dm["by_profile"] = by_prof
         # 建议四：热点覆盖（hot_* 字段来自模型输出，morning_context 给确认热点数）
         hot_rows = [r for r in rows if str(r.get("hot_theme_match") or "").strip()]
         boosted = [r for r in rows if (_num(r.get("hot_boost")) or 0) > 0]
+        gated_high = [
+            {
+                "id": r.get("id"),
+                "title": str(r.get("title") or "")[:80],
+                "profile": r.get("profile"),
+                "score": _num(r.get("score")),
+                "hot_theme_match": str(r.get("hot_theme_match") or ""),
+            }
+            for r in rows
+            if r.get("gated") is True
+            and (_num(r.get("score")) or 0) >= 8.0
+            and str(r.get("hot_theme_match") or "").strip()
+        ]
+        # 入报条目里的热点命中 / 纯盘面复述口径（命中热点但 hot_boost<=0，含盘面复述与非驱动稿）
+        row_by_id = {str(r.get("id") or ""): r for r in rows}
+        row_by_title = {str(r.get("title") or ""): r for r in rows}
+        hot_reported = 0
+        hot_reported_noboost = 0
+        for it in hist_items:
+            hm = str(it.get("hot_theme_match") or "").strip()
+            hb = _num(it.get("hot_boost")) or 0.0
+            if not hm:
+                src = row_by_id.get(str(it.get("id") or "")) or row_by_title.get(str(it.get("title") or ""))
+                if src:
+                    hm = str(src.get("hot_theme_match") or "").strip()
+                    if not hb:
+                        hb = _num(src.get("hot_boost")) or 0.0
+            if hm:
+                hot_reported += 1
+                if hb <= 0:
+                    hot_reported_noboost += 1
         dm["hot"] = {
             "rows": len(rows),
             "hot_match": len(hot_rows),
             "hot_boosted": len(boosted),
             "hot_passed": sum(1 for r in hot_rows if r.get("passed") is True),
+            "hot_reported": hot_reported,
+            "hot_reported_noboost": hot_reported_noboost,
+            "gated_high": len(gated_high),
+            "gated_high_items": gated_high,
         }
 
     mc_doc = _read_json(root / "data" / "morning_context" / ("%s.json" % date))
@@ -876,7 +987,20 @@ def run_day(
     if not history:
         log(f"news audit: {date} 早报入报清单无法解析，跳过")
         return None
-    sample = collect_sample(history, load_pool_index(root, date))
+    a_rows = _load_analysis_rows(root, date) or []
+    analysis_index: Dict[str, Dict[str, Any]] = {}
+    for r in a_rows:
+        if not isinstance(r, dict):
+            continue
+        info = {
+            "hot_theme_match": str(r.get("hot_theme_match") or ""),
+            "hot_boost": r.get("hot_boost") or 0.0,
+        }
+        if r.get("id"):
+            analysis_index[str(r.get("id"))] = info
+        if r.get("title"):
+            analysis_index[str(r.get("title"))] = info
+    sample = collect_sample(history, load_pool_index(root, date), analysis_index)
     if not sample:
         log(f"news audit: {date} 早报入报 0 条，跳过")
         return None
@@ -903,7 +1027,7 @@ def run_day(
     rolling_raw, valid_days, window = rolling_noise_rate(audit_dir, date, noise_rate)
     alert = build_alert(counts, judged, rolling_raw, window, valid_days)
     attribution = build_attribution(items, call, model)
-    day_metrics = collect_day_metrics(root, date, history=history)
+    day_metrics = collect_day_metrics(root, date, history=history, audit_items=items)
 
     if judged == 0:
         judged_by = f"model_unavailable:{model or 'unknown'}（模型未返回任何判定）"
@@ -1007,7 +1131,7 @@ def run_week(
         dm = doc.get("day_metrics") if isinstance(doc.get("day_metrics"), dict) else None
         src = "audit_file"
         if not dm or dm.get("date") != d:
-            dm = collect_day_metrics(root, d)
+            dm = collect_day_metrics(root, d, audit_items=doc.get("items"))
             src = "recomputed"
         tnd = _read_json(root / "data" / "theme_next_day" / ("%s.json" % d))
         tnd_s = None
@@ -1148,15 +1272,26 @@ def run_week(
         "old_pass_but_gated_total": sum(int(x.get("old_pass_but_gated") or 0) for x in sc_days),
     }
 
-    bp_total: Dict[str, Dict[str, int]] = {}
+    bp_total: Dict[str, Dict[str, Any]] = {}
+    bp_fields = (
+        "analyzed", "passed", "gated", "themed", "high", "deduped",
+        "reported", "noise_judged", "noise",
+    )
     for r in per_day:
         for k, b in (r.get("by_profile") or {}).items():
-            t = bp_total.setdefault(k, {"analyzed": 0, "passed": 0, "gated": 0, "themed": 0, "high": 0})
-            for f in t:
+            t = bp_total.setdefault(k, {f: 0 for f in bp_fields})
+            for f in bp_fields:
                 try:
                     t[f] += int(b.get(f) or 0)
                 except (TypeError, ValueError):
                     continue
+    for t in bp_total.values():
+        t["noise_rate_pct"] = (
+            round(100.0 * t["noise"] / t["noise_judged"], 2) if t["noise_judged"] else None
+        )
+        t["themed_pct"] = (
+            round(100.0 * t["themed"] / t["analyzed"], 2) if t["analyzed"] else None
+        )
     summary["by_profile"] = bp_total
 
     hot_days = [r["hot"] for r in per_day if r.get("hot")]
@@ -1166,6 +1301,9 @@ def run_week(
         "hot_match_total": sum(int(x.get("hot_match") or 0) for x in hot_days),
         "hot_boosted_total": sum(int(x.get("hot_boosted") or 0) for x in hot_days),
         "hot_passed_total": sum(int(x.get("hot_passed") or 0) for x in hot_days),
+        "hot_reported_total": sum(int(x.get("hot_reported") or 0) for x in hot_days),
+        "hot_reported_noboost_total": sum(int(x.get("hot_reported_noboost") or 0) for x in hot_days),
+        "gated_high_total": sum(int(x.get("gated_high") or 0) for x in hot_days),
     }
 
     tnd_days = [r for r in per_day if r.get("theme_next_day")]
