@@ -1324,3 +1324,35 @@ CI 网络下压测访客账号（连续跑几天看成功率、是否被限）�
 ## 【主团队补记 2027-01-01】放开个股主力净额进关联个股一句话总结模型输入（与主文档同步）
 
 - 用户拍板：撤销 12-29「个股不放主力净额」的模型输入限制，关联个股一句话总结的输入加入个股「前日主力净额 / 前5日主力净额（同花顺口径）」；提示词同步删去「个股不放主力净额数值」并加入两项指标；数值仍只来自前一交易日 `data/stock_flow/<前日>.json`（`source=ths`），标「—」的不进模型输入。自 01-04 早报起生效。
+
+
+## 【2027-01-02 夜】四项口径与字段定义（与主文档同步，只追加）
+
+### `is_laggard_broken`（观察规则，不进决策）
+
+| 项 | 定义 |
+|---|---|
+| 后排范围 | 题材 `members` 中 `rank > 5`（rank 缺失或 ≤5 不算） |
+| 有效样本 | 后排成员中至少 2 只有 ≥21 根日线且最近两日收盘有效；不足 2 只记「数据不足」 |
+| 个股破位 | 最新收盘 < MA20 且最新一日涨跌幅 ≤ -3% |
+| 题材判定 | 有效后排中破位占比 ≥50% 记 True，否则 False；有效后排 <2 只记「数据不足」 |
+| 输出 | `data/laggard_broken/<date>.json`：`rule / themes_total / state_counts / items[]`（每项含 `laggard_total/valid/broken/details`）；不写页面、不进模型输入 |
+
+### B1 主营构成数据源（`member_profile`）
+
+- 主源：同花顺 F10 经营分析-主营构成（按产品），`basicapi/operate/index/v1/product_index_query/`；`market` 6xx=17、0xx/3xx=33（`THS_MARKET`，北交所 9xx 不走）。
+- 取值：`data[].analysis_type == "product"` → `time_operate_index_item_list` 取 `time` 最大报告期 → `product_index_item_list[].product_name` + `index_analysis_list[index_id=="income"].account`（小数比例，0.9899=98.99%）；≥`MIN_RATIO`(0.10) 且前 `MAX_ITEMS`(3) 项，输出「名称XX.X%、…」与东财 `parse_profile` 同格式。
+- 兜底链：`ths_operate`（同花顺经营分析）→ `f10`（东财 F10）→ `ths`（同花顺 key points）；接口异常/空结果按链走。
+- 覆盖率基线：20 只样本 18/20=90.0%（`data/b1_ths_operate_coverage_2027-01-02.json`）。
+
+### B2 板块主力净额 3/5/10 日字段（`market_history.strength_all[]`）
+
+- 字段：`main_force_net_3d / main_force_net_5d / main_force_net_10d`，单位同 `main_force_net`。
+- 窗口：含当日在内的最近 N 个交易日（`data/ths_trading_days.json`）；窗口内任一日 < `MIN_DATE`(2026-12-28) 即空窗口；缓存未覆盖目标日时调一次 `ths_finance.trading_days` 并合并回缓存。
+- 留空规则：窗口内任一日 `main_force_net` 非数值（缺文件/缺行/null）即 `null`，不补 0、不用更早日期顶替。
+- 写入点：`post_market._save_market_history`（`date` 与 `strength_all` 非空时）；回填脚本 `scripts/backfill_board_main_force_nd.py` 幂等。
+
+### `theme_aliases` 生效条件（回验口径）
+
+- `ashare_themes.ThemeIndex._load_alias_overlay` 按索引题材名精确匹配（`by_name.get(theme_name)` 不存在即 `continue`），所以别名组的 `themes` 必须在索引 804 名里才生效；词经 `_normalise` 后长度 ≥2 才入匹配（ASCII 词按字母边界）。
+- 回验口径：索引名命中率 + 词级冲突（同一词指向不同题材组）+ 一词对多题材 + 与另一题材名同名 + 新闻池文本包含统计。
