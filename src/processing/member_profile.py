@@ -19,6 +19,7 @@ import json
 import logging
 import os
 import re
+import urllib.parse
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -32,6 +33,10 @@ PROFILE_URL = (
 THS_URL = (
     "https://basic.10jqka.com.cn/fuyao/f10_stock_index/concept/v1/"
     "theme_key_points?subject={subject}"
+)
+# 2027-01-02 B1：同花顺 F10 经营分析「主营构成（按产品）」接口（页面 operate.html 的异步数据源）。
+THS_OPERATE_URL = (
+    "https://basic.10jqka.com.cn/basicapi/operate/index/v1/product_index_query/"
 )
 # 同花顺市场号：沪市 17，深市 33。
 THS_MARKET = {"6": "17", "0": "33", "3": "33"}
@@ -157,6 +162,47 @@ def parse_ths(payload: Dict[str, object]) -> str:
         if len(content) >= 20:
             return content[:120]
     return ""
+
+
+def parse_ths_operate(payload: Dict[str, object]) -> str:
+    """同花顺 F10 经营分析-主营构成（按产品）→ '光通信收发模块98.9%、其他1.0%'。
+
+    2027-01-02 B1：与东财 parse_profile 同口径，取最新报告期、按产品收入占比
+    从高到低、只留占比 >= MIN_RATIO 的前 MAX_ITEMS 项；取不到返回空串。
+    """
+    if not isinstance(payload, dict) or payload.get("status_code") not in (0, None):
+        return ""
+    product = next(
+        (
+            x
+            for x in (payload.get("data") or [])
+            if isinstance(x, dict) and x.get("analysis_type") == "product"
+        ),
+        None,
+    )
+    if not product:
+        return ""
+    periods = product.get("time_operate_index_item_list") or []
+    if not isinstance(periods, list) or not periods:
+        return ""
+    latest = max(periods, key=lambda x: str((x or {}).get("time") or ""))
+    rows = []
+    for item in (latest or {}).get("product_index_item_list") or []:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("product_name") or "").strip()
+        ratio = 0.0
+        for a in item.get("index_analysis_list") or []:
+            if isinstance(a, dict) and a.get("index_id") == "income":
+                try:
+                    ratio = float(a.get("account") or 0)
+                except (TypeError, ValueError):
+                    ratio = 0.0
+                break
+        if name and ratio >= MIN_RATIO:
+            rows.append((name, ratio))
+    rows.sort(key=lambda x: -x[1])
+    return "、".join(f"{name}{ratio * 100:.1f}%" for name, ratio in rows[:MAX_ITEMS])
 
 
 class ProfileCache:
@@ -300,11 +346,55 @@ class MemberProfiles:
         self._names: Dict[str, str] = {}
 
     def _fetch(self, code: str) -> Tuple[str, str]:
-        """F10 breakdown first, THS key points only when that says nothing."""
+        """2027-01-02 B1：同花顺主营构成（按产品）主源；失败回落东财 F10；再回落同花顺 key points。"""
+        try:
+            profile = self._fetch_ths_operate(code)
+        except Exception as exc:  # noqa: BLE001 - 主源失败按既有兜底链走
+            logger.warning("THS operate profile failed for %s: %s", code, exc)
+            profile = ""
+        if profile:
+            return profile, "ths_operate"
         profile = self._fetch_f10(code)
         if profile:
             return profile, "f10"
         return self._fetch_ths(code), "ths"
+
+    def _fetch_ths_operate(self, code: str) -> str:
+        """同花顺 F10 经营分析-主营构成（按产品）。"""
+        market = THS_MARKET.get(code[:1])
+        if not market:
+            return ""
+        query = urllib.parse.urlencode(
+            {
+                "code": code,
+                "market": market,
+                "type": "stock",
+                "timeField": "date",
+                "analysisTypes": "product",
+                "sortIndex": "income",
+                "currency": "CNY",
+                "account": "1",
+                "yoy": "1",
+                "level": "1",
+                "child": "1",
+                "expands": "product_introduction",
+                "locale": "zh_CN",
+            }
+        )
+        request = urllib.request.Request(
+            f"{THS_OPERATE_URL}?{query}",
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+                ),
+                "Referer": f"https://basic.10jqka.com.cn/{code}/operate.html",
+                "Accept": "application/json",
+            },
+        )
+        with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            payload = json.loads(response.read().decode("utf-8", "replace"))
+        return parse_ths_operate(payload)
 
     def _fetch_f10(self, code: str) -> str:
         request = urllib.request.Request(

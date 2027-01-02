@@ -1,0 +1,756 @@
+{
+ "date": "2027-01-02",
+ "sample_size": 20,
+ "method": "20 个题材名分别查旧东财 suggest 与同花顺 Financial API meta/tickers/search；仅名称全等+A股+6位代码计唯一命中，多结果记 AMBIGUOUS，空为未命中",
+ "items": [
+  {
+   "name": "机器人",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "300024",
+      "name": "机器人",
+      "kind": "深A"
+     },
+     {
+      "code": "BK1408",
+      "name": "机器人",
+      "kind": "板块"
+     },
+     {
+      "code": "H30590",
+      "name": "机器人",
+      "kind": "指数"
+     },
+     {
+      "code": "562500",
+      "name": "机器人ETF华夏",
+      "kind": "基金"
+     },
+     {
+      "code": "158037",
+      "name": "机器人ETF博时",
+      "kind": "基金"
+     }
+    ],
+    "exact": [
+     {
+      "code": "300024",
+      "name": "机器人",
+      "kind": "深A"
+     }
+    ]
+   },
+   "new_ths": {
+    "candidates": [
+     {
+      "code": "300024",
+      "name": "机器人",
+      "exchange": "SZ",
+      "asset_type": "a-share"
+     }
+    ],
+    "exact": [
+     {
+      "code": "300024",
+      "name": "机器人",
+      "exchange": "SZ",
+      "asset_type": "a-share"
+     }
+    ]
+   },
+   "old_result": "300024",
+   "new_result": "300024",
+   "same": true
+  },
+  {
+   "name": "半导体",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK1036",
+      "name": "半导体",
+      "kind": "板块"
+     },
+     {
+      "code": "H30184",
+      "name": "半导体",
+      "kind": "指数"
+     },
+     {
+      "code": "512480",
+      "name": "半导体ETF国联安",
+      "kind": "基金"
+     },
+     {
+      "code": "301660",
+      "name": "粤芯半导-U",
+      "kind": "深A"
+     },
+     {
+      "code": "SMH",
+      "name": "半导体指数ETF-VanEck",
+      "kind": "美股"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "锂电池",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK1303",
+      "name": "锂电池",
+      "kind": "板块"
+     },
+     {
+      "code": "LIT",
+      "name": "锂电池技术ETF-Global X",
+      "kind": "美股"
+     },
+     {
+      "code": "BK0574",
+      "name": "锂电池概念",
+      "kind": "板块"
+     },
+     {
+      "code": "159840",
+      "name": "锂电池ETF工银",
+      "kind": "基金"
+     },
+     {
+      "code": "015873",
+      "name": "工银锂电池ETF联接A",
+      "kind": "基金"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "军工",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0490",
+      "name": "军工",
+      "kind": "板块"
+     },
+     {
+      "code": "601606",
+      "name": "长城军工",
+      "kind": "沪A"
+     },
+     {
+      "code": "832055",
+      "name": "军工智能",
+      "kind": "三板"
+     },
+     {
+      "code": "399959",
+      "name": "军工指数",
+      "kind": "指数"
+     },
+     {
+      "code": "931066",
+      "name": "军工龙头",
+      "kind": "指数"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [
+     {
+      "code": "601606",
+      "name": "长城军工",
+      "exchange": "SH",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "688543",
+      "name": "国科军工",
+      "exchange": "SH",
+      "asset_type": "a-share"
+     }
+    ],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "白酒",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0896",
+      "name": "白酒",
+      "kind": "板块"
+     },
+     {
+      "code": "BK1277",
+      "name": "白酒Ⅱ",
+      "kind": "板块"
+     },
+     {
+      "code": "161725",
+      "name": "白酒基金LOF",
+      "kind": "基金"
+     },
+     {
+      "code": "399997",
+      "name": "中证白酒",
+      "kind": "指数"
+     },
+     {
+      "code": "930622",
+      "name": "CSSW白酒",
+      "kind": "指数"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "券商概念",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0711",
+      "name": "券商概念",
+      "kind": "板块"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "银行",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0475",
+      "name": "银行Ⅱ",
+      "kind": "板块"
+     },
+     {
+      "code": "600000",
+      "name": "浦发银行",
+      "kind": "沪A"
+     },
+     {
+      "code": "600015",
+      "name": "华夏银行",
+      "kind": "沪A"
+     },
+     {
+      "code": "600016",
+      "name": "民生银行",
+      "kind": "沪A"
+     },
+     {
+      "code": "600036",
+      "name": "招商银行",
+      "kind": "沪A"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [
+     {
+      "code": "000001",
+      "name": "平安银行",
+      "exchange": "SZ",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "001227",
+      "name": "兰州银行",
+      "exchange": "SZ",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "002142",
+      "name": "宁波银行",
+      "exchange": "SZ",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "002807",
+      "name": "江阴银行",
+      "exchange": "SZ",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "002936",
+      "name": "郑州银行",
+      "exchange": "SZ",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "002948",
+      "name": "青岛银行",
+      "exchange": "SZ",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "002966",
+      "name": "苏州银行",
+      "exchange": "SZ",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "600000",
+      "name": "浦发银行",
+      "exchange": "SH",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "600015",
+      "name": "华夏银行",
+      "exchange": "SH",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "600016",
+      "name": "民生银行",
+      "exchange": "SH",
+      "asset_type": "a-share"
+     }
+    ],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "房地产",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "931775",
+      "name": "房地产",
+      "kind": "指数"
+     },
+     {
+      "code": "BK1202",
+      "name": "房地产",
+      "kind": "板块"
+     },
+     {
+      "code": "512200",
+      "name": "房地产ETF南方",
+      "kind": "基金"
+     },
+     {
+      "code": "515060",
+      "name": "房地产ETF华夏",
+      "kind": "基金"
+     },
+     {
+      "code": "000736",
+      "name": "中交发展",
+      "kind": "深A"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "煤炭",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0437",
+      "name": "煤炭",
+      "kind": "板块"
+     },
+     {
+      "code": "000820",
+      "name": "煤炭指数",
+      "kind": "指数"
+     },
+     {
+      "code": "399990",
+      "name": "煤炭等权",
+      "kind": "指数"
+     },
+     {
+      "code": "BK1250",
+      "name": "煤炭开采",
+      "kind": "板块"
+     },
+     {
+      "code": "161032",
+      "name": "煤炭龙头LOF",
+      "kind": "基金"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "钢铁",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0479",
+      "name": "钢铁",
+      "kind": "板块"
+     },
+     {
+      "code": "600001",
+      "name": "邯郸钢铁",
+      "kind": "沪A"
+     },
+     {
+      "code": "600022",
+      "name": "山东钢铁",
+      "kind": "沪A"
+     },
+     {
+      "code": "600569",
+      "name": "安阳钢铁",
+      "kind": "沪A"
+     },
+     {
+      "code": "601005",
+      "name": "重庆钢铁",
+      "kind": "沪A"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [
+     {
+      "code": "000932",
+      "name": "华菱钢铁",
+      "exchange": "SZ",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "600022",
+      "name": "山东钢铁",
+      "exchange": "SH",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "600569",
+      "name": "安阳钢铁",
+      "exchange": "SH",
+      "asset_type": "a-share"
+     },
+     {
+      "code": "601005",
+      "name": "重庆钢铁",
+      "exchange": "SH",
+      "asset_type": "a-share"
+     }
+    ],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "有色金属",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "000819",
+      "name": "有色金属",
+      "kind": "指数"
+     },
+     {
+      "code": "BK0478",
+      "name": "有色金属",
+      "kind": "板块"
+     },
+     {
+      "code": "512400",
+      "name": "有色金属ETF南方",
+      "kind": "基金"
+     },
+     {
+      "code": "159157",
+      "name": "有色金属ETF天弘",
+      "kind": "基金"
+     },
+     {
+      "code": "159881",
+      "name": "有色金属ETF国泰",
+      "kind": "基金"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "汽车零部件",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "931230",
+      "name": "汽车零部件",
+      "kind": "指数"
+     },
+     {
+      "code": "BK0481",
+      "name": "汽车零部件",
+      "kind": "板块"
+     },
+     {
+      "code": "159306",
+      "name": "汽车零部件ETF平安",
+      "kind": "基金"
+     },
+     {
+      "code": "159565",
+      "name": "汽车零部件ETF易方达",
+      "kind": "基金"
+     },
+     {
+      "code": "512740",
+      "name": "汽车零部件ETF广发",
+      "kind": "基金"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "飞行汽车(eVTOL)",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK1157",
+      "name": "飞行汽车(eVTOL)",
+      "kind": "板块"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "智算中心（AIDC）",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK1794",
+      "name": "智算中心（AIDC）",
+      "kind": "板块"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "车联网(车路云)",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0920",
+      "name": "车联网(车路云)",
+      "kind": "板块"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "AI手机",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK1162",
+      "name": "AI手机",
+      "kind": "板块"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "3D打印",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0619",
+      "name": "3D打印",
+      "kind": "板块"
+     },
+     {
+      "code": "PRNT",
+      "name": "The 3D Printing ETF",
+      "kind": "美股"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "3D玻璃",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0881",
+      "name": "3D玻璃",
+      "kind": "板块"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "5G概念",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0714",
+      "name": "5G概念",
+      "kind": "板块"
+     },
+     {
+      "code": "BK1088",
+      "name": "F5G概念",
+      "kind": "板块"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  },
+  {
+   "name": "6G概念",
+   "old_em": {
+    "candidates": [
+     {
+      "code": "BK0964",
+      "name": "6G概念",
+      "kind": "板块"
+     }
+    ],
+    "exact": []
+   },
+   "new_ths": {
+    "candidates": [],
+    "exact": []
+   },
+   "old_result": "",
+   "new_result": "",
+   "same": true
+  }
+ ]
+}

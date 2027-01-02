@@ -4500,6 +4500,12 @@ def _save_market_history(payload: Dict[str, Any], date: str) -> None:
     matrix = payload.get("matrix") or {}
     lines = matrix.get("lines") or []
     strength_all = (payload.get("extra") or {}).get("strength_all") or []
+    if date and strength_all:
+        try:
+            from src.processing.board_main_force import attach_main_force_nd
+            attach_main_force_nd(date, strength_all)
+        except Exception as exc:  # noqa: BLE001
+            print(f"main_force_nd: {exc}", file=sys.stderr)
     # 主线矩阵抓失败不该连带丢掉板块强度：强度是独立数据源，只要有一份能写就写。
     board_flow = (payload.get("extra") or {}).get("board_flow") or {}
     if not lines and not strength_all and not board_flow:

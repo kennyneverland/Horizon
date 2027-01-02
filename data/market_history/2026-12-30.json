@@ -789,1937 +789,3098 @@
   {
    "name": "同花顺中特估100",
    "pct": 1.7,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "中字头股票",
    "pct": 1.69,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "证金持股",
    "pct": 1.63,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "同花顺漂亮100",
    "pct": 1.0,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "高股息精选",
    "pct": 0.77,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "同花顺出海50",
    "pct": 0.63,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "金属钴",
    "pct": 0.61,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "央企国企改革",
    "pct": 0.53,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "石墨电极",
    "pct": 0.45,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "大豆",
    "pct": 0.43,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "特钢概念",
    "pct": 0.38,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "航运概念",
    "pct": 0.36,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "芬太尼",
    "pct": 0.35,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "中船系",
    "pct": 0.33,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "金属锌",
    "pct": 0.32,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "金属铅",
    "pct": 0.29,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "国资云",
    "pct": 0.27,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "钛白粉概念",
    "pct": 0.23,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "氟化工概念",
    "pct": 0.22,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "钠离子电池",
    "pct": 0.22,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "金属铜",
    "pct": 0.19,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "磷化工",
    "pct": 0.18,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "黄金概念",
    "pct": 0.1,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "煤炭概念",
    "pct": 0.09,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "环氧丙烷",
    "pct": 0.08,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "参股券商",
    "pct": 0.04,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "煤化工概念",
    "pct": -0.0,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "小金属概念",
    "pct": -0.01,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "超级品牌",
    "pct": -0.03,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "深圳国企改革",
    "pct": -0.08,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "盐湖提锂",
    "pct": -0.1,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "可燃冰",
    "pct": -0.11,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "动力电池回收",
    "pct": -0.11,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "PVDF概念",
    "pct": -0.13,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "化肥",
    "pct": -0.19,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "跨境支付(CIPS)",
    "pct": -0.23,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "信托概念",
    "pct": -0.28,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "期货概念",
    "pct": -0.3,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "超超临界发电",
    "pct": -0.33,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "稀土永磁",
    "pct": -0.33,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "国产航母",
    "pct": -0.37,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "钒电池",
    "pct": -0.39,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "上海国企改革",
    "pct": -0.45,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "白酒概念",
    "pct": -0.45,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "金属镍",
    "pct": -0.46,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "国企改革",
    "pct": -0.46,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "生物质能发电",
    "pct": -0.48,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "抽水蓄能",
    "pct": -0.49,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "供销社",
    "pct": -0.49,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "青蒿素",
    "pct": -0.53,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "固态电池",
    "pct": -0.53,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "代糖概念",
    "pct": -0.62,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "禽流感",
    "pct": -0.63,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "水泥概念",
    "pct": -0.63,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "民爆概念",
    "pct": -0.64,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "统一大市场",
    "pct": -0.65,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "2026三季报预增",
    "pct": -0.67,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "俄乌冲突概念",
    "pct": -0.68,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "草甘膦",
    "pct": -0.69,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "玉米",
    "pct": -0.69,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "啤酒概念",
    "pct": -0.7,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "雅下水电概念",
    "pct": -0.7,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "丙烯酸",
    "pct": -0.72,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "生态农业",
    "pct": -0.72,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "动物疫苗",
    "pct": -0.74,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "粮食概念",
    "pct": -0.75,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "转基因",
    "pct": -0.75,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "天然气",
    "pct": -0.77,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "医药电商",
    "pct": -0.79,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "化债概念(AMC概念)",
    "pct": -0.83,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "碳交易",
    "pct": -0.83,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "页岩气",
    "pct": -0.84,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "雄安新区",
    "pct": -0.85,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "中韩自贸区",
    "pct": -0.85,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "沪股通",
    "pct": -0.88,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "上海自贸区",
    "pct": -0.88,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "光热发电",
    "pct": -0.9,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "自由贸易港",
    "pct": -0.92,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "举牌",
    "pct": -0.92,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "有机硅概念",
    "pct": -0.96,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "NMN概念",
    "pct": -0.98,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "绿色电力",
    "pct": -1.0,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "参股银行",
    "pct": -1.01,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "房屋检测",
    "pct": -1.04,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "2026中报预增",
    "pct": -1.04,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "天津自贸区",
    "pct": -1.04,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "新疆振兴",
    "pct": -1.04,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "装配式建筑",
    "pct": -1.05,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "维生素",
    "pct": -1.06,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "MLOps概念",
    "pct": -1.07,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "金属回收",
    "pct": -1.08,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "农业种植",
    "pct": -1.09,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "参股保险",
    "pct": -1.09,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "物业管理",
    "pct": -1.11,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "固废处理",
    "pct": -1.12,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "虚拟电厂",
    "pct": -1.12,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "共享单车",
    "pct": -1.14,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "锂电池概念",
    "pct": -1.14,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "国家大基金持股",
    "pct": -1.17,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "超导概念",
    "pct": -1.18,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "POE胶膜",
    "pct": -1.18,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "云办公",
    "pct": -1.18,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "流感",
    "pct": -1.19,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "仿制药一致性评价",
    "pct": -1.19,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "消毒剂",
    "pct": -1.19,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "地下管网",
    "pct": -1.19,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "网络安全",
    "pct": -1.23,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "创新药",
    "pct": -1.23,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "氢能源",
    "pct": -1.23,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "土壤修复",
    "pct": -1.25,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "短剧游戏",
    "pct": -1.26,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "土地流转",
    "pct": -1.26,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "西部大开发",
    "pct": -1.27,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "足球概念",
    "pct": -1.27,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "核污染防治",
    "pct": -1.28,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "一带一路",
    "pct": -1.29,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "国产操作系统",
    "pct": -1.29,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "PPP概念",
    "pct": -1.31,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "宁德时代概念",
    "pct": -1.31,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "燃料电池",
    "pct": -1.32,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "免税店",
    "pct": -1.32,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "可控核聚变",
    "pct": -1.33,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "知识产权保护",
    "pct": -1.33,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "可降解塑料",
    "pct": -1.34,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "肝炎概念",
    "pct": -1.36,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "建筑节能",
    "pct": -1.36,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "污水处理",
    "pct": -1.36,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "眼科医疗",
    "pct": -1.36,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "ETC",
    "pct": -1.37,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "特色小镇",
    "pct": -1.37,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "生物疫苗",
    "pct": -1.37,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "黑龙江自贸区",
    "pct": -1.38,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "毛发医疗",
    "pct": -1.38,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "融资融券",
    "pct": -1.39,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "核电",
    "pct": -1.39,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "猪肉",
    "pct": -1.39,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "阿尔茨海默概念",
    "pct": -1.39,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "AI视频",
    "pct": -1.39,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "光伏建筑一体化",
    "pct": -1.39,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "福建自贸区",
    "pct": -1.4,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "乡村振兴",
    "pct": -1.41,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "电子竞技",
    "pct": -1.41,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "工业大麻",
    "pct": -1.41,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "数据安全",
    "pct": -1.43,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "碳中和",
    "pct": -1.43,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "水利",
    "pct": -1.44,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "华为鲲鹏",
    "pct": -1.45,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "文化传媒概念",
    "pct": -1.45,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "DeepSeek概念",
    "pct": -1.47,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "数字货币",
    "pct": -1.47,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "硅能源",
    "pct": -1.47,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "中芯国际概念",
    "pct": -1.48,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "冷链物流",
    "pct": -1.48,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "长三角一体化",
    "pct": -1.49,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "合成生物",
    "pct": -1.49,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "人造肉",
    "pct": -1.49,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "养鸡",
    "pct": -1.5,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "风电",
    "pct": -1.5,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "京津冀一体化",
    "pct": -1.51,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "蚂蚁集团概念",
    "pct": -1.51,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "AI智能体",
    "pct": -1.52,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "互联网金融",
    "pct": -1.52,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "培育钻石",
    "pct": -1.54,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "汽车拆解概念",
    "pct": -1.54,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "华为欧拉",
    "pct": -1.54,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "高压氧舱",
    "pct": -1.56,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "农村电商",
    "pct": -1.57,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "医美概念",
    "pct": -1.57,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "石墨烯",
    "pct": -1.57,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "财税数字化",
    "pct": -1.57,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "减肥药",
    "pct": -1.58,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "同花顺果指数",
    "pct": -1.58,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "深股通",
    "pct": -1.58,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "电子身份证",
    "pct": -1.6,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "宠物经济",
    "pct": -1.6,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "储能",
    "pct": -1.6,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "创投",
    "pct": -1.6,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "数字乡村",
    "pct": -1.61,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "鸿蒙概念",
    "pct": -1.61,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "高铁",
    "pct": -1.62,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "体育产业",
    "pct": -1.62,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "特高压",
    "pct": -1.63,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "换电概念",
    "pct": -1.64,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "华为手机",
    "pct": -1.64,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "幽门螺杆菌概念",
    "pct": -1.66,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "信创",
    "pct": -1.66,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "阿里巴巴概念",
    "pct": -1.67,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "中俄贸易概念",
    "pct": -1.68,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "猴痘概念",
    "pct": -1.69,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "数字经济",
    "pct": -1.69,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "海工装备",
    "pct": -1.69,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "BC电池",
    "pct": -1.69,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "民营医院",
    "pct": -1.69,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "独角兽概念",
    "pct": -1.7,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "兵装重组概念",
    "pct": -1.71,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "量子科技",
    "pct": -1.71,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "垃圾分类",
    "pct": -1.71,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "多模态AI",
    "pct": -1.72,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "AI应用",
    "pct": -1.72,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "柔性直流输电",
    "pct": -1.73,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "DRG/DIP",
    "pct": -1.74,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "家庭医生",
    "pct": -1.76,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "互联网保险",
    "pct": -1.76,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "ERP概念",
    "pct": -1.77,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "超级电容",
    "pct": -1.77,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "染料",
    "pct": -1.78,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "辅助生殖",
    "pct": -1.78,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "烟草",
    "pct": -1.78,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "NFT概念",
    "pct": -1.79,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "跨境电商",
    "pct": -1.79,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "云计算",
    "pct": -1.8,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "新型城镇化",
    "pct": -1.8,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智能医疗",
    "pct": -1.8,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "两轮车",
    "pct": -1.8,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "车联网(车路协同)",
    "pct": -1.81,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "腾讯概念",
    "pct": -1.81,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智能电网",
    "pct": -1.81,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "碳纤维",
    "pct": -1.83,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "净水概念",
    "pct": -1.83,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "数据要素",
    "pct": -1.83,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "虚拟数字人",
    "pct": -1.84,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智慧城市",
    "pct": -1.84,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "工业互联网",
    "pct": -1.85,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "华为数字能源",
    "pct": -1.85,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "网红经济",
    "pct": -1.85,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "AI语料",
    "pct": -1.86,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "AIGC概念",
    "pct": -1.86,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "电子纸",
    "pct": -1.87,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "同花顺新质50",
    "pct": -1.88,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "云游戏",
    "pct": -1.88,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "安防",
    "pct": -1.88,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "牙科医疗",
    "pct": -1.9,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "重组蛋白",
    "pct": -1.9,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "人工智能",
    "pct": -1.91,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "基因测序",
    "pct": -1.91,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "人民币贬值受益",
    "pct": -1.91,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "光伏概念",
    "pct": -1.91,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "IP经济(谷子经济)",
    "pct": -1.92,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "新股与次新股",
    "pct": -1.92,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "区块链",
    "pct": -1.92,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "MicroLED概念",
    "pct": -1.93,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "在线教育",
    "pct": -1.94,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "养老概念",
    "pct": -1.94,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "食品安全",
    "pct": -1.94,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "数字孪生",
    "pct": -1.96,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "预制菜",
    "pct": -1.96,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "PM2.5",
    "pct": -1.96,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "医疗器械概念",
    "pct": -1.97,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "华为昇腾",
    "pct": -1.97,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "数据中心(AIDC)",
    "pct": -1.97,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "数据中心(AIDC)",
    "pct": -1.97,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "快手概念",
    "pct": -1.97,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智慧政务",
    "pct": -1.99,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "充电桩",
    "pct": -1.99,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "海峡两岸",
    "pct": -1.99,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "钙钛矿电池",
    "pct": -2.0,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "三胎概念",
    "pct": -2.01,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "英伟达概念",
    "pct": -2.01,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "存储芯片",
    "pct": -2.04,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "百度概念",
    "pct": -2.04,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "高压快充",
    "pct": -2.04,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "第三代半导体",
    "pct": -2.06,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "华为概念",
    "pct": -2.07,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智能物流",
    "pct": -2.07,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "光纤概念",
    "pct": -2.08,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "东数西算(算力)",
    "pct": -2.08,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "乳业",
    "pct": -2.1,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "OLED",
    "pct": -2.1,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "飞行汽车(eVTOL)",
    "pct": -2.1,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "托育服务",
    "pct": -2.11,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "低空经济",
    "pct": -2.11,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "冰雪产业",
    "pct": -2.11,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "F5G概念",
    "pct": -2.11,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "共同富裕示范区",
    "pct": -2.11,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "ChatGPT概念",
    "pct": -2.14,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "PET铜箔",
    "pct": -2.15,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "股权转让(并购重组)",
    "pct": -2.15,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "数字水印",
    "pct": -2.15,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "电力物联网",
    "pct": -2.15,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "数据确权",
    "pct": -2.15,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "6G概念",
    "pct": -2.17,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "高端装备",
    "pct": -2.18,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "职业教育",
    "pct": -2.19,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "粤港澳大湾区",
    "pct": -2.2,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "MR(混合现实)",
    "pct": -2.2,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "大飞机",
    "pct": -2.2,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "Web3.0",
    "pct": -2.23,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "细胞免疫治疗",
    "pct": -2.23,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "一体化压铸",
    "pct": -2.23,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "露营经济",
    "pct": -2.23,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "商业航天",
    "pct": -2.24,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "EDR概念",
    "pct": -2.24,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "小米汽车",
    "pct": -2.25,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "光刻胶",
    "pct": -2.25,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "网络游戏",
    "pct": -2.25,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "先进封装",
    "pct": -2.26,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "无人驾驶",
    "pct": -2.27,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "物联网",
    "pct": -2.27,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智慧灯杆",
    "pct": -2.27,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "算力租赁",
    "pct": -2.27,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "液冷服务器",
    "pct": -2.29,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智谱AI",
    "pct": -2.29,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "人脸识别",
    "pct": -2.3,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "移动支付",
    "pct": -2.31,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "华为海思概念股",
    "pct": -2.31,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "手机游戏",
    "pct": -2.31,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "比亚迪概念",
    "pct": -2.31,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "旅游概念",
    "pct": -2.32,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "新能源汽车",
    "pct": -2.33,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "网约车",
    "pct": -2.34,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "脑机接口",
    "pct": -2.34,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "星闪概念",
    "pct": -2.34,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智能家居",
    "pct": -2.35,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "MiniLED",
    "pct": -2.35,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "HJT电池",
    "pct": -2.36,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "芯片概念",
    "pct": -2.37,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "军工",
    "pct": -2.37,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "虚拟现实",
    "pct": -2.38,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "MLCC概念",
    "pct": -2.39,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "CRO概念",
    "pct": -2.39,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "5G",
    "pct": -2.41,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "长安汽车概念",
    "pct": -2.42,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "注册制次新股",
    "pct": -2.42,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "小米概念",
    "pct": -2.43,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "AI眼镜",
    "pct": -2.44,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "PCB概念",
    "pct": -2.44,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "专精特新",
    "pct": -2.45,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "小红书概念",
    "pct": -2.46,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "空间计算",
    "pct": -2.46,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智能穿戴",
    "pct": -2.47,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "农机",
    "pct": -2.47,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "无线充电",
    "pct": -2.48,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "AI手机",
    "pct": -2.48,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智能座舱",
    "pct": -2.49,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "苹果概念",
    "pct": -2.49,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "无人机",
    "pct": -2.5,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "无线耳机",
    "pct": -2.51,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "特斯拉概念",
    "pct": -2.51,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "租售同权",
    "pct": -2.52,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "华为盘古",
    "pct": -2.52,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "玻璃基板",
    "pct": -2.52,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "元宇宙",
    "pct": -2.52,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "空气能热泵",
    "pct": -2.52,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "汽车电子",
    "pct": -2.52,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "语音技术",
    "pct": -2.54,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "汽车芯片",
    "pct": -2.56,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "MCU芯片",
    "pct": -2.56,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "3D打印",
    "pct": -2.57,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "PEEK材料",
    "pct": -2.58,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "机器人概念",
    "pct": -2.58,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "卫星导航",
    "pct": -2.58,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "消费电子概念",
    "pct": -2.59,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "新型烟草(电子烟)",
    "pct": -2.59,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "家用电器",
    "pct": -2.59,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "海南自贸区",
    "pct": -2.61,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "TOPCON电池",
    "pct": -2.63,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "铜缆高速连接",
    "pct": -2.65,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "科创次新股",
    "pct": -2.67,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "ST板块",
    "pct": -2.67,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "军工信息化",
    "pct": -2.68,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "军民融合",
    "pct": -2.72,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "共封装光学(CPO)",
    "pct": -2.74,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "毫米波雷达",
    "pct": -2.75,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "柔性屏(折叠屏)",
    "pct": -2.76,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "航空发动机",
    "pct": -2.77,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "血氧仪",
    "pct": -2.77,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "智能音箱",
    "pct": -2.78,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "光刻机",
    "pct": -2.81,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "华为汽车",
    "pct": -2.83,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "拼多多概念",
    "pct": -2.86,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "汽车热管理",
    "pct": -2.87,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "C2M概念",
    "pct": -2.88,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "富士康概念",
    "pct": -2.89,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "传感器",
    "pct": -2.89,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "横琴新区",
    "pct": -2.94,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "广东自贸区",
    "pct": -2.94,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "时空大数据",
    "pct": -2.94,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "赛马概念",
    "pct": -3.0,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "成飞概念",
    "pct": -3.04,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "人形机器人",
    "pct": -3.04,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "太赫兹",
    "pct": -3.08,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "无人零售",
    "pct": -3.13,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "机器视觉",
    "pct": -3.19,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "新型工业化",
    "pct": -3.2,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "摘帽",
    "pct": -3.33,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "工业母机",
    "pct": -3.4,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   },
   {
    "name": "减速器",
    "pct": -3.89,
-   "main_force_net": null
+   "main_force_net": null,
+   "main_force_net_3d": null,
+   "main_force_net_5d": null,
+   "main_force_net_10d": null
   }
  ],
  "lines": [
