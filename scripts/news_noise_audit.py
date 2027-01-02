@@ -24,7 +24,16 @@
      档案不进窗口（LESSONS 第八十条）；
   5. 归因草稿：把当日噪声条目交给模型归类并给 1–3 条「只改 rubric 措辞/示例」的
      最小改动建议，只落盘、不自动上线；
-  6. 已有非模型底稿（judged_by 不以 model 开头，如 12-31 人工补算那份）默认不覆盖。
+  6. 已有非模型底稿（judged_by 不以 model 开头，如 12-31 人工补算那份）默认不覆盖；
+  7. 日指标（day_metrics）：同一份档案里自动落盘周复核要用的当日指标——板块填充
+     （morning_history 入报按 profile 计数）、G/H/T 与两端退化提示、rumor 过线占比、
+     tradability 缺失率（应判 china-market）、同题去重（dedup_trace 同/跨板块剔除、
+     事件折叠、第二角度触发数）、score 旧规则对照（score >= threshold 对比现过线）；
+     只读已落盘文件，不调模型、不改筛选；
+  8. 周汇总（--week）：读截至给定日期的最近 5 个交易日档案（无 day_metrics 的旧档案/
+     人工底稿从原始落盘文件现算，只读不写回），并读 data/theme_next_day/<date>.json
+     的隔日回验分布，写 data/news_audit/weekly_<最后交易日>.json，供每周日 20:00
+     复核直接引用，不必手工回填或取数。
 
 校准（人工底稿回放，待有 DASHSCOPE_API_KEY 的环境执行一次）：
   python scripts/news_noise_audit.py --calibrate
@@ -69,6 +78,16 @@ ROLLING_DAYS = 5         # 最近 5 个交易日的噪声率均值
 BASELINE_PCT = 12.6      # 12-21～24 基线（12/95）
 EXCERPT_LIMIT = 180
 VERDICTS = ("保留", "可留", "噪声")
+PROFILE_QUOTAS = {
+    "finance-news": 8,
+    "china-market": 10,
+    "tech-news": 5,
+    "ai-hardware": 5,
+    "ai-app": 5,
+}
+FINANCE_MIN = 5           # 财经要闻填充判据 ≥5/8
+TRADABILITY_PROFILE = "china-market"   # tradability 应判板块（仅中国股市）
+RUMOR_PCT_LIMIT = 5.0     # rumor 过线占比判据 <5%
 
 RUBRIC = (
     "12-18 审计三档：保留=核心信息或有清晰 A 股/产业传导；"
@@ -592,6 +611,212 @@ def build_attribution(
     }
 
 
+# ── 日指标（周复核输入，只读已落盘文件，不调模型、不改筛选）──────────
+
+
+def _num(value: Any) -> Optional[float]:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _load_analysis_rows(root: Path, date: str) -> Optional[List[Dict[str, Any]]]:
+    p = Path(root) / "data" / "analysis" / ("%s.jsonl" % date.replace("-", ""))
+    if not p.is_file():
+        return None
+    try:
+        text = p.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    rows: List[Dict[str, Any]] = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(obj, dict):
+            rows.append(obj)
+    return rows
+
+
+def collect_day_metrics(
+    root: Path,
+    date: str,
+    history: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """当日周复核输入指标：只读已落盘文件（morning_history / analysis / dedup_trace），
+    不调模型、不改筛选；文件缺失的项留 None，不补 0。"""
+    root = Path(root)
+    dm: Dict[str, Any] = {
+        "date": date,
+        "sources": {},
+        "fill": None,
+        "gate": None,
+        "rumor": None,
+        "tradability_missing": None,
+        "dedup": None,
+        "score_compare": None,
+    }
+    hist = history
+    if hist is None:
+        hist = _read_json(root / "data" / "morning_history" / ("%s.json" % date))
+    if isinstance(hist, dict) and isinstance(hist.get("items"), list):
+        items = [x for x in hist["items"] if isinstance(x, dict)]
+        by: Dict[str, int] = {k: 0 for k in PROFILE_QUOTAS}
+        for it in items:
+            prof = str(it.get("profile") or "unknown")
+            by[prof] = by.get(prof, 0) + 1
+        dm["fill"] = {
+            "reported": len(items),
+            "by_profile": by,
+            "quota": dict(PROFILE_QUOTAS),
+            "finance_meet_5_of_8": by.get("finance-news", 0) >= FINANCE_MIN,
+        }
+        dm["sources"]["morning_history"] = "data/morning_history/%s.json" % date
+
+    rows = _load_analysis_rows(root, date)
+    if rows is not None:
+        dm["sources"]["analysis"] = "data/analysis/%s.jsonl" % date.replace("-", "")
+        gated = [r for r in rows if r.get("gated") is True]
+        g = len(gated)
+        h_items: List[Dict[str, Any]] = []
+        t = 0
+        for r in gated:
+            sc = _num(r.get("score"))
+            if sc is not None and sc >= 8.0:
+                h_items.append(
+                    {
+                        "id": r.get("id"),
+                        "title": str(r.get("title") or "")[:80],
+                        "profile": r.get("profile"),
+                        "score": sc,
+                    }
+                )
+            if r.get("themes"):
+                t += 1
+        deg = None
+        if g >= 3:
+            if t == g:
+                deg = "T=G"
+            elif t == 0:
+                deg = "T=0"
+        dm["gate"] = {
+            "rows": len(rows),
+            "G": g,
+            "H": len(h_items),
+            "T": t,
+            "degenerate": deg,
+            "h_items": h_items,
+        }
+        passed = [r for r in rows if r.get("passed") is True]
+        rumor = [r for r in passed if str(r.get("evidence") or "").strip().lower() == "rumor"]
+        pct = round(100.0 * len(rumor) / len(passed), 2) if passed else None
+        dm["rumor"] = {
+            "passed": len(passed),
+            "rumor": len(rumor),
+            "pct": pct,
+            "over_5pct": (pct > RUMOR_PCT_LIMIT) if pct is not None else None,
+        }
+        cm = [r for r in rows if r.get("profile") == TRADABILITY_PROFILE]
+        miss = sum(1 for r in cm if r.get("tradability") is None)
+        dm["tradability_missing"] = {
+            "profile": TRADABILITY_PROFILE,
+            "rows": len(cm),
+            "missing": miss,
+            "pct": round(100.0 * miss / len(cm), 2) if cm else None,
+        }
+        old: List[Dict[str, Any]] = []
+        for r in rows:
+            sc = _num(r.get("score"))
+            th = _num(r.get("threshold"))
+            if sc is not None and th is not None and sc >= th:
+                old.append(r)
+        old_gated = [r for r in old if r.get("gated") is True]
+        old_by: Dict[str, int] = {}
+        now_by: Dict[str, int] = {}
+        for r in old:
+            k = str(r.get("profile") or "unknown")
+            old_by[k] = old_by.get(k, 0) + 1
+        for r in passed:
+            k = str(r.get("profile") or "unknown")
+            now_by[k] = now_by.get(k, 0) + 1
+        dm["score_compare"] = {
+            "old_pass": len(old),
+            "now_pass": len(passed),
+            "old_pass_but_gated": len(old_gated),
+            "old_pass_by_profile": old_by,
+            "now_pass_by_profile": now_by,
+        }
+
+    dt = _read_json(root / "data" / "dedup_trace" / ("%s.json" % date.replace("-", "")))
+    if isinstance(dt, dict) and isinstance(dt.get("passes"), list):
+        dm["sources"]["dedup_trace"] = "data/dedup_trace/%s.json" % date.replace("-", "")
+        same = cross = collapse = keep_extra = 0
+        for ps in dt["passes"]:
+            if not isinstance(ps, dict):
+                continue
+            stage = str(ps.get("stage") or "")
+            dropped = ps.get("dropped_ids") or []
+            if not isinstance(dropped, list):
+                dropped = []
+            if stage == "topic_dedup":
+                if ps.get("cross_profile"):
+                    cross += len(dropped)
+                else:
+                    same += len(dropped)
+                parsed = ps.get("parsed")
+                if isinstance(parsed, dict) and parsed.get("keep_extra"):
+                    keep_extra += 1
+            elif stage == "event_collapse":
+                collapse += len(dropped)
+        dm["dedup"] = {
+            "passes": len(dt["passes"]),
+            "topic_dedup_same": same,
+            "topic_dedup_cross": cross,
+            "event_collapse_dropped": collapse,
+            "keep_extra_hits": keep_extra,
+        }
+    return dm
+
+
+def format_day_metrics(dm: Optional[Dict[str, Any]]) -> str:
+    dm = dm or {}
+    fill = dm.get("fill") or {}
+    gate = dm.get("gate") or {}
+    rumor = dm.get("rumor") or {}
+    tm = dm.get("tradability_missing") or {}
+    dd = dm.get("dedup") or {}
+    sc = dm.get("score_compare") or {}
+    parts: List[str] = []
+    if fill:
+        by = fill.get("by_profile") or {}
+        parts.append("填充 财经 %d/8" % int(by.get("finance-news", 0) or 0))
+    if gate:
+        deg = ("（退化 %s）" % gate.get("degenerate")) if gate.get("degenerate") else ""
+        parts.append("G=%s/H=%s/T=%s%s" % (gate.get("G"), gate.get("H"), gate.get("T"), deg))
+    if rumor:
+        parts.append("rumor %s/%s" % (rumor.get("rumor"), rumor.get("passed")))
+    if tm:
+        parts.append("tradability 缺失 %s/%s" % (tm.get("missing"), tm.get("rows")))
+    if dd:
+        parts.append(
+            "去重同/跨 %s/%s、事件折叠 %s、第二角度 %s"
+            % (
+                dd.get("topic_dedup_same"),
+                dd.get("topic_dedup_cross"),
+                dd.get("event_collapse_dropped"),
+                dd.get("keep_extra_hits"),
+            )
+        )
+    if sc:
+        parts.append("旧规则过线 %s / 现 %s" % (sc.get("old_pass"), sc.get("now_pass")))
+    return "；".join(parts)
+
+
 # ── 每日审计 ────────────────────────────────────────────────────
 
 def run_day(
@@ -642,6 +867,7 @@ def run_day(
     rolling_raw, valid_days, window = rolling_noise_rate(audit_dir, date, noise_rate)
     alert = build_alert(counts, judged, rolling_raw, window, valid_days)
     attribution = build_attribution(items, call, model)
+    day_metrics = collect_day_metrics(root, date, history=history)
 
     if judged == 0:
         judged_by = f"model_unavailable:{model or 'unknown'}（模型未返回任何判定）"
@@ -664,6 +890,7 @@ def run_day(
         "model": model,
         "alert": alert,
         "attribution": attribution,
+        "day_metrics": day_metrics,
         "items": items,
     }
     audit_dir.mkdir(parents=True, exist_ok=True)
@@ -698,7 +925,252 @@ def run_day(
             "news audit: 归因草稿 %d 类 / %d 条建议（只落盘，不自动上线）"
             % (len(attribution.get("categories") or []), len(attribution.get("suggestions") or []))
         )
+    dm_line = format_day_metrics(day_metrics)
+    if dm_line:
+        log(f"news audit: {date} 日指标 {dm_line}")
     return doc
+
+
+# ── 周汇总（周日复核输入，只读落盘，不调模型、不改筛选）────────────
+
+
+def last_sessions(end_date: str, n: int = ROLLING_DAYS) -> List[str]:
+    """截至 end_date（含）的最近 n 个交易日（market_calendar.is_session 过滤，休市日不占名额）。"""
+    d = datetime.strptime(end_date, "%Y-%m-%d").date()
+    out: List[str] = []
+    for _ in range(40):
+        if len(out) >= n:
+            break
+        ds = d.isoformat()
+        if market_calendar.is_session(ds):
+            out.append(ds)
+        d -= timedelta(days=1)
+    return sorted(out)
+
+
+def run_week(
+    end_date: str,
+    *,
+    root: Path = REPO_ROOT,
+    audit_dir: Optional[Path] = None,
+    dates: Optional[Sequence[str]] = None,
+    log: Callable[[str], None] = print,
+) -> Optional[Dict[str, Any]]:
+    """读截至 end_date 的最近 5 个交易日档案，汇总成 data/news_audit/weekly_<最后交易日>.json。
+    档案无 day_metrics 的旧档案/人工底稿从原始落盘文件现算（只读不写回）；缺项列 missing，不补 0。"""
+    root = Path(root)
+    audit_dir = Path(audit_dir) if audit_dir is not None else root / "data" / "news_audit"
+    days_list = list(dates) if dates else last_sessions(end_date)
+    if not days_list:
+        log(f"news audit: 周汇总 {end_date} 找不到交易日")
+        return None
+    per_day: List[Dict[str, Any]] = []
+    missing: List[Dict[str, Any]] = []
+    for d in days_list:
+        doc = _read_json(audit_dir / ("%s.json" % d)) or {}
+        dm = doc.get("day_metrics") if isinstance(doc.get("day_metrics"), dict) else None
+        src = "audit_file"
+        if not dm or dm.get("date") != d:
+            dm = collect_day_metrics(root, d)
+            src = "recomputed"
+        tnd = _read_json(root / "data" / "theme_next_day" / ("%s.json" % d))
+        tnd_s = None
+        if isinstance(tnd, dict):
+            tnd_s = {
+                "themes": tnd.get("themes"),
+                "distribution": tnd.get("distribution") or {},
+            }
+        alert = doc.get("alert") if isinstance(doc.get("alert"), dict) else {}
+        attr = doc.get("attribution") if isinstance(doc.get("attribution"), dict) else {}
+        row = {
+            "date": d,
+            "noise_rate_pct": doc.get("noise_rate_pct") if isinstance(doc.get("noise_rate_pct"), (int, float)) else None,
+            "noise_counts": doc.get("counts") if isinstance(doc.get("counts"), dict) else None,
+            "alert_level": alert.get("level"),
+            "noise_counts_by_category": attr.get("counts_by_category") if isinstance(attr.get("counts_by_category"), dict) else None,
+            "day_metrics_source": src,
+            "fill": dm.get("fill"),
+            "gate": dm.get("gate"),
+            "rumor": dm.get("rumor"),
+            "tradability_missing": dm.get("tradability_missing"),
+            "dedup": dm.get("dedup"),
+            "score_compare": dm.get("score_compare"),
+            "theme_next_day": tnd_s,
+        }
+        per_day.append(row)
+        miss: List[str] = []
+        if not doc:
+            miss.append("audit_file")
+        for key in ("fill", "gate", "rumor", "tradability_missing", "dedup", "score_compare"):
+            if not dm.get(key):
+                miss.append(key)
+        if tnd_s is None:
+            miss.append("theme_next_day")
+        if miss:
+            missing.append({"date": d, "missing": miss})
+
+    rates = [r["noise_rate_pct"] for r in per_day if isinstance(r["noise_rate_pct"], (int, float))]
+    judged_total = 0
+    noise_total = 0
+    have_counts = False
+    cat_total: Dict[str, int] = {}
+    for r in per_day:
+        c = r.get("noise_counts")
+        if c:
+            have_counts = True
+            judged_total += sum(int(c.get(k, 0) or 0) for k in VERDICTS)
+            noise_total += int(c.get("噪声", 0) or 0)
+        cc = r.get("noise_counts_by_category")
+        if cc:
+            for k, v in cc.items():
+                try:
+                    cat_total[str(k)] = cat_total.get(str(k), 0) + int(v)
+                except (TypeError, ValueError):
+                    continue
+    summary: Dict[str, Any] = {
+        "noise": {
+            "days_with_rate": len(rates),
+            "day_rate_avg_pct": round(sum(rates) / len(rates), 2) if rates else None,
+            "judged_total": judged_total if have_counts else None,
+            "noise_total": noise_total if have_counts else None,
+            "rate_pct": round(100.0 * noise_total / judged_total, 2) if have_counts and judged_total else None,
+            "red_days": [r["date"] for r in per_day if r.get("alert_level") == "red"],
+            "counts_by_category": cat_total or None,
+        },
+    }
+
+    fill_days = [r for r in per_day if r.get("fill")]
+    fin_by_day = {
+        r["date"]: int((r["fill"].get("by_profile") or {}).get("finance-news", 0) or 0)
+        for r in fill_days
+    }
+    summary["fill"] = {
+        "days_with_fill": len(fill_days),
+        "finance_meet_5_of_8_days": sum(1 for v in fin_by_day.values() if v >= FINANCE_MIN),
+        "finance_by_day": fin_by_day,
+        "by_day": {r["date"]: r["fill"].get("by_profile") for r in fill_days},
+    }
+
+    gate_days = [r for r in per_day if r.get("gate")]
+    summary["gate"] = {
+        "days": len(gate_days),
+        "G_total": sum(int(r["gate"].get("G") or 0) for r in gate_days),
+        "H_total": sum(int(r["gate"].get("H") or 0) for r in gate_days),
+        "T_total": sum(int(r["gate"].get("T") or 0) for r in gate_days),
+        "degenerate_days": [
+            {"date": r["date"], "kind": r["gate"].get("degenerate")}
+            for r in gate_days
+            if r["gate"].get("degenerate")
+        ],
+        "by_day": {
+            r["date"]: {
+                "G": r["gate"].get("G"),
+                "H": r["gate"].get("H"),
+                "T": r["gate"].get("T"),
+                "degenerate": r["gate"].get("degenerate"),
+            }
+            for r in gate_days
+        },
+    }
+
+    rumor_days = [r for r in per_day if r.get("rumor")]
+    passed_total = sum(int(r["rumor"].get("passed") or 0) for r in rumor_days)
+    rumor_total = sum(int(r["rumor"].get("rumor") or 0) for r in rumor_days)
+    summary["rumor"] = {
+        "days": len(rumor_days),
+        "passed_total": passed_total,
+        "rumor_total": rumor_total,
+        "pct": round(100.0 * rumor_total / passed_total, 2) if passed_total else None,
+    }
+
+    tm_days = [r["tradability_missing"] for r in per_day if r.get("tradability_missing")]
+    tm_rows = sum(int(x.get("rows") or 0) for x in tm_days)
+    tm_miss = sum(int(x.get("missing") or 0) for x in tm_days)
+    summary["tradability_missing"] = {
+        "days": len(tm_days),
+        "rows_total": tm_rows,
+        "missing_total": tm_miss,
+        "pct": round(100.0 * tm_miss / tm_rows, 2) if tm_rows else None,
+    }
+
+    dd_days = [r["dedup"] for r in per_day if r.get("dedup")]
+    summary["dedup"] = {
+        "days": len(dd_days),
+        "topic_dedup_same_total": sum(int(x.get("topic_dedup_same") or 0) for x in dd_days),
+        "topic_dedup_cross_total": sum(int(x.get("topic_dedup_cross") or 0) for x in dd_days),
+        "event_collapse_dropped_total": sum(int(x.get("event_collapse_dropped") or 0) for x in dd_days),
+        "keep_extra_hits_total": sum(int(x.get("keep_extra_hits") or 0) for x in dd_days),
+    }
+
+    sc_days = [r["score_compare"] for r in per_day if r.get("score_compare")]
+    summary["score_compare"] = {
+        "days": len(sc_days),
+        "old_pass_total": sum(int(x.get("old_pass") or 0) for x in sc_days),
+        "now_pass_total": sum(int(x.get("now_pass") or 0) for x in sc_days),
+        "old_pass_but_gated_total": sum(int(x.get("old_pass_but_gated") or 0) for x in sc_days),
+    }
+
+    tnd_days = [r for r in per_day if r.get("theme_next_day")]
+    dist_total = {"amplified": 0, "flat": 0, "absent": 0}
+    for r in tnd_days:
+        dist = r["theme_next_day"].get("distribution") or {}
+        for k in dist_total:
+            try:
+                dist_total[k] += int(dist.get(k, 0) or 0)
+            except (TypeError, ValueError):
+                continue
+    summary["theme_next_day"] = {
+        "days_with_file": len(tnd_days),
+        "distribution_total": dist_total if tnd_days else None,
+    }
+
+    out_doc = {
+        "week_end": end_date,
+        "dates": days_list,
+        "generated_at": _now_str(),
+        "source": "data/news_audit/<date>.json 的 day_metrics（缺则从 data/morning_history、data/analysis、data/dedup_trace 现算，只读不写回）+ data/theme_next_day/<date>.json；不调模型、不改筛选",
+        "days": per_day,
+        "summary": summary,
+        "missing": missing,
+    }
+    audit_dir.mkdir(parents=True, exist_ok=True)
+    out_path = audit_dir / ("weekly_%s.json" % days_list[-1])
+    out_path.write_text(json.dumps(out_doc, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    nz = summary["noise"]
+    fl = summary["fill"]
+    gt = summary["gate"]
+    rm = summary["rumor"]
+    tm = summary["tradability_missing"]
+    sc = summary["score_compare"]
+    log(
+        "news audit: 周汇总 %s（%s～%s，%d 个交易日）：噪声 %s（%s/%s）；告警红 %d 天；"
+        "财经填充达标 %d/%d 天；G/H/T %d/%d/%d；rumor %s/%s；tradability 缺失 %d/%d；"
+        "旧规则过线 %d / 现 %d；缺项 %d 日"
+        % (
+            out_path.name,
+            days_list[0],
+            days_list[-1],
+            len(days_list),
+            ("%.2f%%" % nz["rate_pct"]) if nz["rate_pct"] is not None else "—",
+            nz["noise_total"] if nz["noise_total"] is not None else "—",
+            nz["judged_total"] if nz["judged_total"] is not None else "—",
+            len(nz["red_days"]),
+            fl["finance_meet_5_of_8_days"],
+            fl["days_with_fill"],
+            gt["G_total"],
+            gt["H_total"],
+            gt["T_total"],
+            rm["rumor_total"],
+            rm["passed_total"],
+            tm["missing_total"],
+            tm["rows_total"],
+            sc["old_pass_total"],
+            sc["now_pass_total"],
+            len(missing),
+        )
+    )
+    return out_doc
 
 
 # ── 校准（人工底稿回放）──────────────────────────────────────────
@@ -919,12 +1391,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--force", action="store_true", help="覆盖已有非模型底稿（慎用）")
     ap.add_argument("--calibrate", action="store_true", help="只跑人工底稿回放校准")
     ap.add_argument("--auto-calibrate", action="store_true", help="calibration.json 不存在时先跑一次校准")
+    ap.add_argument("--week", default="", help="周汇总：传复核日期（周日），取截至该日的最近 5 个交易日写 weekly_<最后交易日>.json")
     ap.add_argument("--timeout", type=float, default=TIMEOUT_SEC)
     args = ap.parse_args(argv)
     root = Path(args.root).resolve() if args.root else REPO_ROOT
     conf = _ai_conf(root)
     if args.calibrate:
         doc = run_calibration(root, conf=conf, timeout=args.timeout)
+        return 0 if doc is not None else 1
+    if args.week:
+        doc = run_week(args.week, root=root)
         return 0 if doc is not None else 1
     if args.auto_calibrate:
         cal = root / "data" / "news_audit" / "calibration.json"

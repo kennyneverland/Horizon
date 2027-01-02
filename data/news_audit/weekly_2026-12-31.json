@@ -1,0 +1,568 @@
+{
+ "week_end": "2027-01-03",
+ "dates": [
+  "2026-12-25",
+  "2026-12-28",
+  "2026-12-29",
+  "2026-12-30",
+  "2026-12-31"
+ ],
+ "generated_at": "2027-01-02 20:22:11",
+ "source": "data/news_audit/<date>.json 的 day_metrics（缺则从 data/morning_history、data/analysis、data/dedup_trace 现算，只读不写回）+ data/theme_next_day/<date>.json；不调模型、不改筛选",
+ "days": [
+  {
+   "date": "2026-12-25",
+   "noise_rate_pct": null,
+   "noise_counts": null,
+   "alert_level": null,
+   "noise_counts_by_category": null,
+   "day_metrics_source": "recomputed",
+   "fill": {
+    "reported": 27,
+    "by_profile": {
+     "finance-news": 5,
+     "china-market": 7,
+     "tech-news": 6,
+     "ai-hardware": 4,
+     "ai-app": 5
+    },
+    "quota": {
+     "finance-news": 8,
+     "china-market": 10,
+     "tech-news": 5,
+     "ai-hardware": 5,
+     "ai-app": 5
+    },
+    "finance_meet_5_of_8": true
+   },
+   "gate": {
+    "rows": 516,
+    "G": 10,
+    "H": 0,
+    "T": 1,
+    "degenerate": null,
+    "h_items": []
+   },
+   "rumor": {
+    "passed": 42,
+    "rumor": 0,
+    "pct": 0.0,
+    "over_5pct": false
+   },
+   "tradability_missing": {
+    "profile": "china-market",
+    "rows": 92,
+    "missing": 12,
+    "pct": 13.04
+   },
+   "dedup": null,
+   "score_compare": {
+    "old_pass": 38,
+    "now_pass": 42,
+    "old_pass_but_gated": 0,
+    "old_pass_by_profile": {
+     "tech-news": 6,
+     "ai-hardware": 4,
+     "finance-news": 14,
+     "china-market": 6,
+     "ai-app": 8
+    },
+    "now_pass_by_profile": {
+     "tech-news": 6,
+     "ai-hardware": 4,
+     "finance-news": 14,
+     "china-market": 10,
+     "ai-app": 8
+    }
+   },
+   "theme_next_day": null
+  },
+  {
+   "date": "2026-12-28",
+   "noise_rate_pct": null,
+   "noise_counts": null,
+   "alert_level": null,
+   "noise_counts_by_category": null,
+   "day_metrics_source": "recomputed",
+   "fill": {
+    "reported": 22,
+    "by_profile": {
+     "finance-news": 7,
+     "china-market": 8,
+     "tech-news": 2,
+     "ai-hardware": 4,
+     "ai-app": 1
+    },
+    "quota": {
+     "finance-news": 8,
+     "china-market": 10,
+     "tech-news": 5,
+     "ai-hardware": 5,
+     "ai-app": 5
+    },
+    "finance_meet_5_of_8": true
+   },
+   "gate": {
+    "rows": 539,
+    "G": 14,
+    "H": 0,
+    "T": 0,
+    "degenerate": "T=0",
+    "h_items": []
+   },
+   "rumor": {
+    "passed": 40,
+    "rumor": 0,
+    "pct": 0.0,
+    "over_5pct": false
+   },
+   "tradability_missing": {
+    "profile": "china-market",
+    "rows": 120,
+    "missing": 36,
+    "pct": 30.0
+   },
+   "dedup": {
+    "passes": 2,
+    "topic_dedup_same": 13,
+    "topic_dedup_cross": 4,
+    "event_collapse_dropped": 0,
+    "keep_extra_hits": 1
+   },
+   "score_compare": {
+    "old_pass": 38,
+    "now_pass": 40,
+    "old_pass_but_gated": 0,
+    "old_pass_by_profile": {
+     "tech-news": 2,
+     "ai-hardware": 8,
+     "china-market": 14,
+     "finance-news": 13,
+     "ai-app": 1
+    },
+    "now_pass_by_profile": {
+     "tech-news": 2,
+     "ai-hardware": 8,
+     "china-market": 16,
+     "finance-news": 13,
+     "ai-app": 1
+    }
+   },
+   "theme_next_day": {
+    "themes": 2,
+    "distribution": {
+     "amplified": 1,
+     "flat": 1,
+     "absent": 0
+    }
+   }
+  },
+  {
+   "date": "2026-12-29",
+   "noise_rate_pct": null,
+   "noise_counts": null,
+   "alert_level": null,
+   "noise_counts_by_category": null,
+   "day_metrics_source": "recomputed",
+   "fill": {
+    "reported": 33,
+    "by_profile": {
+     "finance-news": 9,
+     "china-market": 9,
+     "tech-news": 7,
+     "ai-hardware": 5,
+     "ai-app": 3
+    },
+    "quota": {
+     "finance-news": 8,
+     "china-market": 10,
+     "tech-news": 5,
+     "ai-hardware": 5,
+     "ai-app": 5
+    },
+    "finance_meet_5_of_8": true
+   },
+   "gate": {
+    "rows": 613,
+    "G": 9,
+    "H": 0,
+    "T": 0,
+    "degenerate": "T=0",
+    "h_items": []
+   },
+   "rumor": {
+    "passed": 51,
+    "rumor": 1,
+    "pct": 1.96,
+    "over_5pct": false
+   },
+   "tradability_missing": {
+    "profile": "china-market",
+    "rows": 109,
+    "missing": 25,
+    "pct": 22.94
+   },
+   "dedup": {
+    "passes": 3,
+    "topic_dedup_same": 8,
+    "topic_dedup_cross": 6,
+    "event_collapse_dropped": 1,
+    "keep_extra_hits": 1
+   },
+   "score_compare": {
+    "old_pass": 49,
+    "now_pass": 51,
+    "old_pass_but_gated": 0,
+    "old_pass_by_profile": {
+     "finance-news": 11,
+     "ai-hardware": 14,
+     "tech-news": 7,
+     "ai-app": 6,
+     "china-market": 11
+    },
+    "now_pass_by_profile": {
+     "finance-news": 11,
+     "ai-hardware": 14,
+     "tech-news": 7,
+     "ai-app": 6,
+     "china-market": 13
+    }
+   },
+   "theme_next_day": null
+  },
+  {
+   "date": "2026-12-30",
+   "noise_rate_pct": null,
+   "noise_counts": null,
+   "alert_level": null,
+   "noise_counts_by_category": null,
+   "day_metrics_source": "recomputed",
+   "fill": {
+    "reported": 33,
+    "by_profile": {
+     "finance-news": 10,
+     "china-market": 6,
+     "tech-news": 7,
+     "ai-hardware": 5,
+     "ai-app": 5
+    },
+    "quota": {
+     "finance-news": 8,
+     "china-market": 10,
+     "tech-news": 5,
+     "ai-hardware": 5,
+     "ai-app": 5
+    },
+    "finance_meet_5_of_8": true
+   },
+   "gate": {
+    "rows": 631,
+    "G": 10,
+    "H": 0,
+    "T": 0,
+    "degenerate": "T=0",
+    "h_items": []
+   },
+   "rumor": {
+    "passed": 66,
+    "rumor": 0,
+    "pct": 0.0,
+    "over_5pct": false
+   },
+   "tradability_missing": {
+    "profile": "china-market",
+    "rows": 112,
+    "missing": 30,
+    "pct": 26.79
+   },
+   "dedup": {
+    "passes": 2,
+    "topic_dedup_same": 15,
+    "topic_dedup_cross": 11,
+    "event_collapse_dropped": 0,
+    "keep_extra_hits": 1
+   },
+   "score_compare": {
+    "old_pass": 63,
+    "now_pass": 66,
+    "old_pass_but_gated": 0,
+    "old_pass_by_profile": {
+     "ai-hardware": 13,
+     "tech-news": 11,
+     "ai-app": 8,
+     "finance-news": 17,
+     "china-market": 14
+    },
+    "now_pass_by_profile": {
+     "ai-hardware": 13,
+     "tech-news": 11,
+     "ai-app": 8,
+     "finance-news": 17,
+     "china-market": 17
+    }
+   },
+   "theme_next_day": null
+  },
+  {
+   "date": "2026-12-31",
+   "noise_rate_pct": 9.09,
+   "noise_counts": {
+    "保留": 20,
+    "可留": 10,
+    "噪声": 3
+   },
+   "alert_level": null,
+   "noise_counts_by_category": null,
+   "day_metrics_source": "recomputed",
+   "fill": {
+    "reported": 33,
+    "by_profile": {
+     "finance-news": 8,
+     "china-market": 10,
+     "tech-news": 7,
+     "ai-hardware": 4,
+     "ai-app": 4
+    },
+    "quota": {
+     "finance-news": 8,
+     "china-market": 10,
+     "tech-news": 5,
+     "ai-hardware": 5,
+     "ai-app": 5
+    },
+    "finance_meet_5_of_8": true
+   },
+   "gate": {
+    "rows": 603,
+    "G": 6,
+    "H": 0,
+    "T": 0,
+    "degenerate": "T=0",
+    "h_items": []
+   },
+   "rumor": {
+    "passed": 55,
+    "rumor": 0,
+    "pct": 0.0,
+    "over_5pct": false
+   },
+   "tradability_missing": {
+    "profile": "china-market",
+    "rows": 112,
+    "missing": 39,
+    "pct": 34.82
+   },
+   "dedup": {
+    "passes": 2,
+    "topic_dedup_same": 8,
+    "topic_dedup_cross": 7,
+    "event_collapse_dropped": 0,
+    "keep_extra_hits": 1
+   },
+   "score_compare": {
+    "old_pass": 55,
+    "now_pass": 55,
+    "old_pass_but_gated": 0,
+    "old_pass_by_profile": {
+     "finance-news": 26,
+     "ai-hardware": 4,
+     "tech-news": 8,
+     "ai-app": 4,
+     "china-market": 13
+    },
+    "now_pass_by_profile": {
+     "finance-news": 26,
+     "ai-hardware": 4,
+     "tech-news": 8,
+     "ai-app": 4,
+     "china-market": 13
+    }
+   },
+   "theme_next_day": null
+  }
+ ],
+ "summary": {
+  "noise": {
+   "days_with_rate": 1,
+   "day_rate_avg_pct": 9.09,
+   "judged_total": 33,
+   "noise_total": 3,
+   "rate_pct": 9.09,
+   "red_days": [],
+   "counts_by_category": null
+  },
+  "fill": {
+   "days_with_fill": 5,
+   "finance_meet_5_of_8_days": 5,
+   "finance_by_day": {
+    "2026-12-25": 5,
+    "2026-12-28": 7,
+    "2026-12-29": 9,
+    "2026-12-30": 10,
+    "2026-12-31": 8
+   },
+   "by_day": {
+    "2026-12-25": {
+     "finance-news": 5,
+     "china-market": 7,
+     "tech-news": 6,
+     "ai-hardware": 4,
+     "ai-app": 5
+    },
+    "2026-12-28": {
+     "finance-news": 7,
+     "china-market": 8,
+     "tech-news": 2,
+     "ai-hardware": 4,
+     "ai-app": 1
+    },
+    "2026-12-29": {
+     "finance-news": 9,
+     "china-market": 9,
+     "tech-news": 7,
+     "ai-hardware": 5,
+     "ai-app": 3
+    },
+    "2026-12-30": {
+     "finance-news": 10,
+     "china-market": 6,
+     "tech-news": 7,
+     "ai-hardware": 5,
+     "ai-app": 5
+    },
+    "2026-12-31": {
+     "finance-news": 8,
+     "china-market": 10,
+     "tech-news": 7,
+     "ai-hardware": 4,
+     "ai-app": 4
+    }
+   }
+  },
+  "gate": {
+   "days": 5,
+   "G_total": 49,
+   "H_total": 0,
+   "T_total": 1,
+   "degenerate_days": [
+    {
+     "date": "2026-12-28",
+     "kind": "T=0"
+    },
+    {
+     "date": "2026-12-29",
+     "kind": "T=0"
+    },
+    {
+     "date": "2026-12-30",
+     "kind": "T=0"
+    },
+    {
+     "date": "2026-12-31",
+     "kind": "T=0"
+    }
+   ],
+   "by_day": {
+    "2026-12-25": {
+     "G": 10,
+     "H": 0,
+     "T": 1,
+     "degenerate": null
+    },
+    "2026-12-28": {
+     "G": 14,
+     "H": 0,
+     "T": 0,
+     "degenerate": "T=0"
+    },
+    "2026-12-29": {
+     "G": 9,
+     "H": 0,
+     "T": 0,
+     "degenerate": "T=0"
+    },
+    "2026-12-30": {
+     "G": 10,
+     "H": 0,
+     "T": 0,
+     "degenerate": "T=0"
+    },
+    "2026-12-31": {
+     "G": 6,
+     "H": 0,
+     "T": 0,
+     "degenerate": "T=0"
+    }
+   }
+  },
+  "rumor": {
+   "days": 5,
+   "passed_total": 254,
+   "rumor_total": 1,
+   "pct": 0.39
+  },
+  "tradability_missing": {
+   "days": 5,
+   "rows_total": 545,
+   "missing_total": 142,
+   "pct": 26.06
+  },
+  "dedup": {
+   "days": 4,
+   "topic_dedup_same_total": 44,
+   "topic_dedup_cross_total": 28,
+   "event_collapse_dropped_total": 1,
+   "keep_extra_hits_total": 4
+  },
+  "score_compare": {
+   "days": 5,
+   "old_pass_total": 243,
+   "now_pass_total": 254,
+   "old_pass_but_gated_total": 0
+  },
+  "theme_next_day": {
+   "days_with_file": 1,
+   "distribution_total": {
+    "amplified": 1,
+    "flat": 1,
+    "absent": 0
+   }
+  }
+ },
+ "missing": [
+  {
+   "date": "2026-12-25",
+   "missing": [
+    "audit_file",
+    "dedup",
+    "theme_next_day"
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "missing": [
+    "audit_file"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "missing": [
+    "audit_file",
+    "theme_next_day"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "missing": [
+    "audit_file",
+    "theme_next_day"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "missing": [
+    "theme_next_day"
+   ]
+  }
+ ]
+}

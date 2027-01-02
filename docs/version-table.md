@@ -10,7 +10,7 @@
 | `scripts/long_image.py` | 34,354 | `209779c0` |
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
-| `scripts/news_noise_audit.py` | 37,854 | `a176db98` |
+| `scripts/news_noise_audit.py` | 57,214 | `9d71e924` |
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
 | `src/ai/summarizer.py` | 117,914 | `cfe3e44e` |
 | `src/processing/market_calendar.py` | 11,008 | `b112f855` |
