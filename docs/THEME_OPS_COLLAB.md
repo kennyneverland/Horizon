@@ -411,3 +411,50 @@
   3. **`is_laggard_broken` 规则与回放**：全仓无实现；60 日线缓存 `data/theme_pool/members_60d.json` 已覆盖 5388/5388、全 `ths_financial`、short 17、stale 0；规则（后排成员范围、MA/破位阈值）未定口径，先定口径（只落盘观察、不进决策、不改现有阈值）再用缓存 bars + `theme_pool/pool.json` 成员回放，结果标明数据口径与样本数。
   4. **A6 20 个题材名对拍**：`resolve_codes` 单元测试已有，与旧东财 suggest 的逐条对拍产物仍无（旧接口已从代码移除，需离线样本或手工清单）；需 20 个题材名清单与旧东财 suggest 结果逐条列差异，多结果记 ambiguous 日志、歧义不猜。
 - 原记录位置：`docs/TODO_2027-01-02.md` 第一节（B1、B2）、第三节第 1、2 项（`is_laggard_broken`、A6）；`docs/TODO_2027-01-04.md` 末尾「仍未开工」条。主团队不改动专项代码与文档，进展由专项记录。
+
+
+## 【2027-01-02 夜】移交四项完成落地 + 长期跟踪三项回验（与主文档同步，只追加）
+
+- 用户 2027-01-02 指示「这些可以立即动手完成」，四项移交事项当晚完成；下文列口径、数据与验收点。四项只落盘/只观察，不进任何选择逻辑，阈值未动。新增 `tests/test_theme_ops_0102.py` 5 条；定向测试 42 条（含 `test_post_market.py`、`test_gate_metrics_rendered_1229.py`）与 `test_member_carry.py` 3 条均通过。
+
+### 1. `is_laggard_broken` 规则与回放（只落盘观察）
+
+- 实现：新增 `src/processing/laggard_broken.py`、`scripts/replay_laggard_broken.py`；回放产物 `data/laggard_broken/2026-12-31.json`。
+- 口径：后排＝题材成员 `rank > 5`（rank 缺失或 ≤5 不算）；有效样本＝后排成员中至少 2 只有 ≥21 根日线且最近两日收盘有效；个股破位＝收盘 < MA20 且最新一日涨跌幅 ≤ -3%；题材判 `True`＝有效后排中破位占比 ≥50%，有效后排 <2 只记「数据不足」（不记 False）。
+- 回放（基准日 2026-12-31；成员 `data/theme_pool/pool.json` 759 题材；日线 `data/theme_pool/members_60d.json` built_at 2027-01-02T00:46:25+08:00、short 17、stale 0）：**True 2**（商业地产、金属包装，均 1/2 破位）、**False 698**、**数据不足 59**；有效后排样本 4604 个（题材×个股）、其中破位 57 个。
+- 边界：不进决策、不进页面/推送；尚未接入每日流程，是否每日跑另行决定。
+
+### 2. A6 20 个题材名对拍
+
+- 产物 `data/a6_theme_name_crosscheck_2027-01-02.json`。口径：20 个题材名分别查旧东财 suggest（type=14、count=5，6 位代码且 kind∈深A/沪A/京A/科创板/创业板，名称全等取首条）与同花顺 `fetch_ticker_search`（asset_type=a-share、名称全等 + exchange∈SH/SZ/BJ + 6 位代码）；多结果记 AMBIGUOUS，空为未命中。
+- 结果：**20/20 一致**；仅「机器人」两侧均命中 **300024**，其余 19 个两侧均未命中（题材名≠个股名，名称全等所致）。清单：机器人、半导体、锂电池、军工、白酒、券商概念、银行、房地产、煤炭、钢铁、有色金属、汽车零部件、飞行汽车(eVTOL)、智算中心（AIDC）、车联网(车路云)、AI手机、3D打印、3D玻璃、5G概念、6G概念。
+
+### 3. B1 主营构成换同花顺（主源已改）
+
+- 新通道：同花顺 F10 经营分析页 `operate.html` 的异步接口 `https://basic.10jqka.com.cn/basicapi/operate/index/v1/product_index_query/`（`analysisTypes=product`，取最新报告期 `time_operate_index_item_list` 下 `product_index_item_list` 的 `product_name` 与 `index_analysis_list[index_id=income].account`；占比 ≥10% 的前 3 项，与东财 `parse_profile` 同口径）。
+- 样本确认（300308）：2026-06-30 光通信收发模块 98.99%、其他业务 1.01%；iFinD 连接器 2024-12-31 光通信收发模块 95.91%、汽车光电子 3.19%、光组件 0.90%。
+- 覆盖率：20 只样本（`log/member_profiles_audit.json` 前 20 个有值代码）**18/20=90.0%**，达到 ≥90% 门槛（产物 `data/b1_ths_operate_coverage_2027-01-02.json`）；000002、000009 无有效产品构成，按兜底链回落东财 F10。
+- 改动：`src/processing/member_profile.py` 的 `_fetch` 顺序改为 同花顺经营分析（`source=ths_operate`）→ 东财 F10（`f10`）→ 同花顺 key points（`ths`）；接口异常/空结果按兜底链走。生效时点：下一期使用 `member_profile` 的日报（01-04 起）。
+- 待验：01-04 起日志里 `ths_operate` 占比、耗时与回落条数；若该接口在 CI 超时/不可达会逐只等 8s 再回落（缓存 TTL 30 天、空结果 1 天），大面积回落需把超时下调或降回兜底。
+
+### 4. B2 主力净额 3/5/10 日自算（schema 与回填已落）
+
+- 实现：新增 `src/processing/board_main_force.py`、`scripts/backfill_board_main_force_nd.py`；`scripts/post_market.py` 的 `_save_market_history` 在 `date` 非空且 `strength_all` 非空时调用 `attach_main_force_nd`（函数内判 `date >= 2026-12-28`）。
+- schema：`data/market_history/<date>.json` 的 `strength_all[]` 每行新增 `main_force_net_3d / 5d / 10d`（单位同 `main_force_net`）；窗口＝含当日在内的最近 N 个交易日（交易日历 `data/ths_trading_days.json`）；窗口内任一日早于 2026-12-28，或任一日 `main_force_net` 非数值（缺文件/缺行/null）即留空 `null`，不补 0、不用更早日期顶替。
+- 回填（只从 12-28 起算，12-25 及之前不回填）：12-28（387 行）、12-29（250 行）、12-30（387 行）、12-31（387 行）各新增 3 个字段；**3d/5d/10d 有值均为 0**——四日 `main_force_net` 本身 0/387、0/250、0/387、0/387 有值（主源 CI 超时/空）。回填脚本幂等（重跑后 `git diff --stat` 不变）。
+- 日历依赖：交易日缓存当前只到 2026-12-31；`attach_main_force_nd` 在目标日不在缓存时按 `ths_stock_metrics._flow_trading_window` 同做法调一次 `ths_finance.trading_days` 并合并回缓存（失败按现有缓存走、窗口算不出则留空），已补 1 条测试。
+- 生效与首个可能有值日：晚报自 01-04 起自动写字段；若 01-04 起 `main_force_net` 逐日有值，3 日首个有值日 **01-06**、5 日 **01-08**、10 日 **01-15**（01-04、01-05 窗口仍跨 12-28～12-31 空值，故仍为空）。
+- 验收：01-04 晚报落盘每行含 3 个新字段；首个非空值出现时核对窗口内逐日 `main_force_net` 相加。
+
+### 5. 长期跟踪三项（本次回验/复核/月检）
+
+- **theme_aliases 观察一周回验（12-24 写方落地 → 12-31，6 个交易日：12-24、25、28、29、30、31）**
+  - 结构：168 组 / 550 词；按题材索引（`data/theme_index.json.gz.b64` 四片，804 个题材名）实际生效 **143 组 / 525 词**；**25 组 / 25 词被 `_load_alias_overlay` 静默跳过**（题材名不在索引）——含「人工智能→AI」（w=1.0，最高频词）、「芯片→半导体」，以及 Ⅱ/Ⅲ 同名对 16 组、昨日涨停系 4 组、定增/指数系 3 组。
+  - 冲突：0 个词同时指向两组不同题材；12 组一词对 2–3 个题材（如 出口管制/实体清单 → 国产芯片、半导体设备、半导体材料）；13 个生效词与索引内另一题材名完全同名（汽车↔汽车零部件、房地产↔房地产开发、包装印刷↔包装材料、化学制药↔化学制剂、软件开发↔垂直应用软件、消费电子↔消费电子零部件及组装、光刻胶→半导体材料 等），存在跨题材串味。
+  - 命中：6 日新闻池 3478 条中 1443 条（41.5%）文本含至少一个生效别名词；80 个题材有命中，最高 半导体 304、芯片概念 258、AI智能体 186。
+  - 结论：未见词级冲突；25 组失效与 13 个同名词是漏配/串味风险。建议下一轮只做两处：失效组按现索引名对齐、同名词降权或去重；不动合并逻辑、不加自动合并。
+- **主线映射覆盖率周复核（`scripts/check_mainline_map.py`，2027-01-02 实跑）**：在册 219/759=**28.85%**（12-24 为 211/759=27.8%，+8 名、+1.05pp）；当日可达 77/759=10.14%（12-24 为 84/759=11.1%）；实际使用（RESOLVED now）85/759=11.2%（12-24 为 97/759=12.8%）；矩阵行 14（12-24 为 15）；死行 33（dormant 8 / preseeded 25）；missing 0；history lines 16。目标 ≥70% 未变。
+- **12-27 月度桥接 + 落盘月检验收**：
+  - 桥接：`data/theme_crosswalk.json` built_at **2026-12-27T22:23:10+08:00**（commit 16daa5e0「每月全量重建题材同花顺对照表」；同日 19:21 另有 828e7e76 重建一次），pairs 19166、by_theme 758；当时题材池 built_at 2026-12-27T03:49:42+08:00 → **built_at 晚于题材池，通过**。现池 built_at 2027-01-02T05:50:39+08:00（周更），桥接月更，下次月检核新 built_at。
+  - 落盘月检：`data/size_log.jsonl` 第 1 条（date 2026-12-28，commit 8f7a791a；定时 12-27 20:00 北京，实际提交 12-28 01:56 北京）：仓库 **94.0 MB / 990 文件**、`data/` **74.3 MB / 342 文件**；阈值 800 MB / 400 MB / 单文件 40 MB → 占 11.8% / 18.6%，无越线文件；最大单文件 `data/theme_pool/members_60d.json` 14.9 MB。口径：12-18 本机基线 293.7 MB 含 `.venv`，本次为 CI 无 `.venv`，两者不可直接比；`data/` 由 12-18 的 31.2 MB 增至 74.3 MB（+43.1 MB、+114 文件），最快 `data/(根)` 22.91 MB、`data/theme_pool` 18.65 MB、`data/resonance_replay` 7.61 MB。
+- 完整记录见 `docs/TODO_2027-01-02.md` 第十一节。
