@@ -7604,3 +7604,10 @@ note 写「题材名即成员表概念」。放在 map 之后是为了不改变�
 - **改动（`a0cdffe8`）**：`market_calendar.is_session(day, market)` 作为唯一交易日判据（周末 + 工作日休市表），`scripts/morning_eval.py` 与 `scripts/backfill.py` 共用；`backfill._collect` 三类来源（晚报明日关注、早报、影子记录）遇休市日整日跳过，日志汇总一行「backfill: 休市日档案不进宽表：2027-01-01」。新增 `tests/test_backfill_holiday_0101.py` 2 条。
 - **核对**：真实数据跑 `_collect(2026-12-31, 2027-01-04)`：01-01 影子记录 527 行与早报行全部剔除，12-31 三源行数不变（影子 995 / 早报 142 / 晚报明日关注 4）；定向测试与版本表、契约、路径检查通过。
 - **生效与验收**：01-04 晚报日志出现「backfill: 休市日档案不进宽表：2027-01-01」，`data/backfill/2027-01-04.json` 无 2027-01-01 行。
+
+## 2027-01-02 休市日档案消费端收口：共振窗口 / 隔日回验 / 闸门指标样本（追加）
+
+- **用户拍板**：按检查结论改三处，统一复用 `market_calendar.is_session`（周末 + 工作日休市表），第 3 处顺带把既有样本里的 2026-12-12（周六）清出。
+- **改动（`75698a9a`）**：① `src/processing/resonance.py::load_pool` 先按交易日过滤再取最近 `days` 个文件（窗口按交易日数算，不是文件数）；② `scripts/post_market.py::_prev_analysis_day` 跳过休市日早报埋点并打日志；③ `scripts/compute_gate_metrics.py` 新增 `load_shadow_rows`，carrier 占比样本只收交易日影子记录，跳过日期写入 `sample.skipped_non_session_dates` 与日志。新增 `tests/test_holiday_0101_consumers.py` 4 条。
+- **核对**：仓库真实数据——共振候选池 12-23～12-31 共 7 个交易日 4056 条、无 01-01；`_prev_analysis_day("2027-01-04")=20261231` 且 12-31 被拦题材为 0（01-04 隔日回验整块不印）；影子记录样本日 19 天，跳过 2026-12-12 与 2027-01-01。全量 pytest 通过；版本表、workflow 契约、本机路径检查通过。
+- **生效与验收**：01-04 晚报起生效；验收看 `data/gate_metrics/2027-01-04.json` 的 `sample.skipped_non_session_dates`、日志「theme next day: 休市日早报埋点不进隔日回验：…」与共振块「近 7 天候选池」日期。已发页面与 12-31 及以前的指标文件不回改。
