@@ -17,11 +17,13 @@
 
 from __future__ import annotations
 
+import base64
 import itertools
 import json
+import zlib
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, List, Optional, Set
 
 # \u81ea\u4e3e\u9608\u503c\uff1a\u51e0\u4e4e\u5b8c\u5168\u91cd\u5408\u624d\u7b97\u540c\u4e00\u4ef6\u4e8b\u3002\u8fc7\u4f4e\u4f1a\u628a\u4e0a\u4e0b\u4f4d\u5e76\u6389\u3002
 AUTO_MIN_JACCARD = 0.85
@@ -116,3 +118,108 @@ def combined_mapping(auto: Dict[str, Any]) -> Dict[str, List[str]]:
     for k, spec in MANUAL.items():
         out[k].extend(spec.get("aliases") or [])
     return {k: sorted(set(v)) for k, v in out.items()}
+
+
+# ---------------------------------------------------------------------------
+# 2027-01-03：题材名对齐到当前索引 + 同名词去重（写方与共振自举共用）
+#
+# 背景：成员重合度自举会把「同名反推」当成别名：两个题材名字不同但成员几乎相同
+# （汽车 / 汽车零部件），反推后就会把「另一题材的正名」写成别名，新闻里提
+# 「汽车零部件」时两个题材同时被挂上；另外旧题材名（IT服务Ⅱ、昨日涨停、
+# 增发预案指数）已不在当前索引里，读方按索引名精确匹配永远命不中。
+#
+# 口径（2027-01-03 定）：
+#   1. 题材名不在当前索引：先按 THEME_RENAMES 对齐，再去罗马数字后缀（Ⅱ/Ⅲ）；
+#      仍对不上就整组丢弃，不猜；
+#   2. 别名词对齐后等于本组题材名，或本身就是索引里另一题材的正名 → 去重；
+#      （正名由索引自己匹配，不再当别名的词；不做「降权保留」）
+#   3. 对齐后题材、权重、来源相同的组合并词表。
+# ---------------------------------------------------------------------------
+
+THEME_RENAMES = {"增发预案指数": "定增预案"}
+ROMAN_SUFFIXES = ("Ⅱ", "Ⅲ", "Ⅱ", "Ⅲ")
+
+
+def load_index_names(path: Path) -> Set[str]:
+    """读题材索引（base64 + zlib，分片拼接）里的全部题材名；读不到返回空集。"""
+    path = Path(path)
+    parts = [path] + sorted(path.parent.glob(path.name + ".p[0-9]*"))
+    try:
+        raw = b"".join(p.read_bytes() for p in parts if p.exists())
+    except OSError:
+        return set()
+    if not raw:
+        return set()
+    try:
+        doc = json.loads(zlib.decompress(base64.b64decode(raw)))
+    except (ValueError, zlib.error):
+        return set()
+    return {str(r[1]) for r in (doc.get("themes") or []) if isinstance(r, list) and len(r) > 1}
+
+
+def align_theme_name(name: str, index_names: Set[str]) -> str:
+    """把旧题材名对齐到当前索引名；对不上返回空串。"""
+    name = str(name or "").strip()
+    if not name:
+        return ""
+    if name in index_names:
+        return name
+    renamed = THEME_RENAMES.get(name)
+    if renamed and renamed in index_names:
+        return renamed
+    for suffix in ROMAN_SUFFIXES:
+        if name.endswith(suffix):
+            base = name[: -len(suffix)]
+            if base in index_names:
+                return base
+    return ""
+
+
+def normalize_groups(groups: List[Dict[str, Any]], index_names: Set[str]) -> tuple:
+    """对齐到当前索引名 + 同名词去重 + 同题材同权同源合并。返回 (groups, report)。"""
+    merged: Dict[tuple, Dict[str, Any]] = {}
+    report: Dict[str, List[Any]] = {
+        "aligned": [],
+        "dropped_theme_missing": [],
+        "dropped_term_same_name": [],
+        "dropped_empty": [],
+    }
+    for g in groups:
+        if not isinstance(g, dict):
+            continue
+        themes: List[str] = []
+        for name in g.get("themes") or []:
+            aligned = align_theme_name(name, index_names)
+            if aligned and aligned not in themes:
+                themes.append(aligned)
+            if aligned and aligned != str(name):
+                report["aligned"].append([str(name), aligned])
+        if not themes:
+            report["dropped_theme_missing"].append([str(t) for t in (g.get("themes") or [])])
+            continue
+        terms: List[str] = []
+        for term in g.get("terms") or []:
+            raw_term = str(term or "").strip()
+            if not raw_term:
+                continue
+            aligned_term = align_theme_name(raw_term, index_names)
+            if (aligned_term and aligned_term in themes) or raw_term in index_names:
+                report["dropped_term_same_name"].append([",".join(themes), raw_term])
+                continue
+            kept_term = aligned_term or raw_term
+            if kept_term not in terms:
+                terms.append(kept_term)
+        if not terms:
+            report["dropped_empty"].append(",".join(themes))
+            continue
+        key = (tuple(themes), round(float(g.get("w", 1.0)), 4), g.get("source"))
+        if key in merged:
+            for t in terms:
+                if t not in merged[key]["terms"]:
+                    merged[key]["terms"].append(t)
+        else:
+            ng = dict(g)
+            ng["themes"] = themes
+            ng["terms"] = terms
+            merged[key] = ng
+    return list(merged.values()), report

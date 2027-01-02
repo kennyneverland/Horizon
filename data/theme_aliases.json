@@ -66,7 +66,10 @@
     "jensen huang",
     "nvidia",
     "nvlink",
-    "rubin"
+    "rubin",
+    "nvidia corp",
+    "nvidia geforce",
+    "nvidia rtx"
    ]
   },
   {
@@ -126,7 +129,9 @@
    "terms": [
     "electronic grade chemical",
     "photoresist",
-    "silicon wafer"
+    "silicon wafer",
+    "硅片",
+    "靶材"
    ]
   },
   {
@@ -141,7 +146,8 @@
     "cowos",
     "hybrid bonding",
     "panel-level packaging",
-    "tsv"
+    "tsv",
+    "混合键合"
    ]
   },
   {
@@ -208,7 +214,8 @@
     "gigawatt data",
     "hyperscale",
     "hyperscaler",
-    "hyperscalers"
+    "hyperscalers",
+    "ai data center"
    ]
   },
   {
@@ -368,7 +375,8 @@
     "aec",
     "copper cable",
     "copper interconnect",
-    "dac cable"
+    "dac cable",
+    "铜互连"
    ]
   },
   {
@@ -557,7 +565,8 @@
     "ai glasses",
     "ar glasses",
     "ray-ban meta",
-    "smart glasses"
+    "smart glasses",
+    "ai 眼镜"
    ]
   },
   {
@@ -577,7 +586,11 @@
     "消费电子"
    ],
    "terms": [
-    "consumer electronics"
+    "consumer electronics",
+    "smartphone",
+    "smartphones",
+    "samsung",
+    "galaxy s"
    ]
   },
   {
@@ -722,7 +735,11 @@
    "terms": [
     "data labeling",
     "pretraining corpus",
-    "training data"
+    "training data",
+    "ai 语料",
+    "语料",
+    "语料库",
+    "training corpus"
    ]
   },
   {
@@ -736,7 +753,15 @@
     "ai agent",
     "ai agents",
     "ai copilot",
-    "multi-agent"
+    "multi-agent",
+    "autonomous agent",
+    "agent platform",
+    "ai assistant",
+    "copilot",
+    "智能体",
+    "智能代理",
+    "ai 代理",
+    "智能助手"
    ]
   },
   {
@@ -774,7 +799,13 @@
    "terms": [
     "ai drug discovery",
     "ai-designed drug",
-    "insilico medicine"
+    "insilico medicine",
+    "ai 制药",
+    "ai 医疗",
+    "ai healthcare",
+    "clinical ai",
+    "ai diagnostics",
+    "医疗 ai"
    ]
   },
   {
@@ -785,7 +816,19 @@
    "terms": [
     "industry software",
     "saas",
-    "vertical software"
+    "vertical software",
+    "ai application",
+    "ai applications",
+    "ai app",
+    "ai apps",
+    "ai software",
+    "enterprise ai",
+    "ai adoption",
+    "ai deployment",
+    "ai 应用",
+    "ai应用",
+    "ai 落地",
+    "行业大模型"
    ]
   },
   {
@@ -1125,49 +1168,17 @@
    ]
   },
   {
-   "w": 1.0,
-   "themes": [
-    "AI智能体"
-   ],
-   "terms": [
-    "autonomous agent",
-    "agent platform",
-    "ai assistant",
-    "copilot",
-    "智能体",
-    "智能代理",
-    "ai 代理",
-    "智能助手"
-   ]
-  },
-  {
    "w": 0.85,
    "themes": [
     "AI智能体"
    ],
    "terms": [
     "agent",
-    "agents"
-   ]
-  },
-  {
-   "w": 0.9,
-   "themes": [
-    "垂直应用软件"
-   ],
-   "terms": [
-    "ai application",
-    "ai applications",
-    "ai app",
-    "ai apps",
-    "ai software",
-    "enterprise ai",
-    "ai adoption",
-    "ai deployment",
-    "ai 应用",
-    "ai应用",
-    "ai 落地",
-    "行业大模型"
+    "agents",
+    "anthropic",
+    "claude",
+    "claude code",
+    "anthropic api"
    ]
   },
   {
@@ -1184,35 +1195,12 @@
    ]
   },
   {
-   "w": 1.0,
-   "themes": [
-    "数据中心"
-   ],
-   "terms": [
-    "ai data center"
-   ]
-  },
-  {
    "w": 0.85,
    "themes": [
     "数据中心"
    ],
    "terms": [
     "idc"
-   ]
-  },
-  {
-   "w": 1.0,
-   "themes": [
-    "AI制药（医疗）"
-   ],
-   "terms": [
-    "ai 制药",
-    "ai 医疗",
-    "ai healthcare",
-    "clinical ai",
-    "ai diagnostics",
-    "医疗 ai"
    ]
   },
   {
@@ -1236,27 +1224,6 @@
     "embodied ai",
     "具身智能",
     "人形机器人"
-   ]
-  },
-  {
-   "w": 1.0,
-   "themes": [
-    "AI语料"
-   ],
-   "terms": [
-    "ai 语料",
-    "语料",
-    "语料库",
-    "training corpus"
-   ]
-  },
-  {
-   "w": 1.0,
-   "themes": [
-    "AI眼镜"
-   ],
-   "terms": [
-    "ai 眼镜"
    ]
   },
   {
@@ -1350,15 +1317,6 @@
    ]
   },
   {
-   "w": 1.0,
-   "themes": [
-    "铜缆高速连接"
-   ],
-   "terms": [
-    "铜互连"
-   ]
-  },
-  {
    "w": 0.9,
    "themes": [
     "存储芯片"
@@ -1372,33 +1330,15 @@
    ]
   },
   {
-   "w": 1.0,
-   "themes": [
-    "半导体材料"
-   ],
-   "terms": [
-    "光刻胶",
-    "硅片",
-    "靶材"
-   ]
-  },
-  {
    "w": 0.9,
    "themes": [
     "集成电路制造"
    ],
    "terms": [
     "晶圆厂",
-    "wafer fab"
-   ]
-  },
-  {
-   "w": 1.0,
-   "themes": [
-    "先进封装"
-   ],
-   "terms": [
-    "混合键合"
+    "wafer fab",
+    "foundries",
+    "semiconductor foundry"
    ]
   },
   {
@@ -1466,17 +1406,6 @@
    ]
   },
   {
-   "w": 1.0,
-   "themes": [
-    "英伟达概念"
-   ],
-   "terms": [
-    "nvidia corp",
-    "nvidia geforce",
-    "nvidia rtx"
-   ]
-  },
-  {
    "w": 0.9,
    "themes": [
     "半导体",
@@ -1488,16 +1417,6 @@
    ]
   },
   {
-   "w": 0.9,
-   "themes": [
-    "集成电路制造"
-   ],
-   "terms": [
-    "foundries",
-    "semiconductor foundry"
-   ]
-  },
-  {
    "w": 0.85,
    "themes": [
     "半导体",
@@ -1506,18 +1425,6 @@
    "terms": [
     "chip",
     "chips"
-   ]
-  },
-  {
-   "w": 0.85,
-   "themes": [
-    "AI智能体"
-   ],
-   "terms": [
-    "anthropic",
-    "claude",
-    "claude code",
-    "anthropic api"
    ]
   },
   {
@@ -1535,18 +1442,6 @@
    ]
   },
   {
-   "w": 0.85,
-   "themes": [
-    "消费电子"
-   ],
-   "terms": [
-    "smartphone",
-    "smartphones",
-    "samsung",
-    "galaxy s"
-   ]
-  },
-  {
    "w": 0.8,
    "themes": [
     "液冷服务器"
@@ -1559,413 +1454,6 @@
    ]
   },
   {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "IT服务Ⅱ"
-   ],
-   "terms": [
-    "IT服务Ⅲ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "IT服务Ⅲ"
-   ],
-   "terms": [
-    "IT服务Ⅱ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "其他电子Ⅱ"
-   ],
-   "terms": [
-    "其他电子Ⅲ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "其他电子Ⅲ"
-   ],
-   "terms": [
-    "其他电子Ⅱ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "其他电源设备Ⅱ"
-   ],
-   "terms": [
-    "其他电源设备Ⅲ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "其他电源设备Ⅲ"
-   ],
-   "terms": [
-    "其他电源设备Ⅱ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "军工电子Ⅱ"
-   ],
-   "terms": [
-    "军工电子Ⅲ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "军工电子Ⅲ"
-   ],
-   "terms": [
-    "军工电子Ⅱ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "包装印刷"
-   ],
-   "terms": [
-    "包装材料"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "包装材料"
-   ],
-   "terms": [
-    "包装印刷"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "化学制剂"
-   ],
-   "terms": [
-    "化学制药"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "化学制药"
-   ],
-   "terms": [
-    "化学制剂"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "垂直应用软件"
-   ],
-   "terms": [
-    "软件开发"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "增发募集指数"
-   ],
-   "terms": [
-    "定增股"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "增发预案指数"
-   ],
-   "terms": [
-    "定增预案"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "定增股"
-   ],
-   "terms": [
-    "增发募集指数"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "定增预案"
-   ],
-   "terms": [
-    "增发预案指数"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "家电零部件Ⅱ"
-   ],
-   "terms": [
-    "家电零部件Ⅲ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "家电零部件Ⅲ"
-   ],
-   "terms": [
-    "家电零部件Ⅱ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "房地产"
-   ],
-   "terms": [
-    "房地产开发"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "房地产开发"
-   ],
-   "terms": [
-    "房地产"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "昨日涨停"
-   ],
-   "terms": [
-    "昨日涨停_含一字"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "昨日涨停_含一字"
-   ],
-   "terms": [
-    "昨日涨停"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "昨日炸板"
-   ],
-   "terms": [
-    "昨日触板"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "昨日触板"
-   ],
-   "terms": [
-    "昨日炸板"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "汽车"
-   ],
-   "terms": [
-    "汽车零部件"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "汽车零部件"
-   ],
-   "terms": [
-    "汽车"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "消费电子"
-   ],
-   "terms": [
-    "消费电子零部件及组装"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "消费电子零部件及组装"
-   ],
-   "terms": [
-    "消费电子"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "电子化学品Ⅱ"
-   ],
-   "terms": [
-    "电子化学品Ⅲ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "电子化学品Ⅲ"
-   ],
-   "terms": [
-    "电子化学品Ⅱ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "电机Ⅱ"
-   ],
-   "terms": [
-    "电机Ⅲ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "电机Ⅲ"
-   ],
-   "terms": [
-    "电机Ⅱ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "装修装饰Ⅱ"
-   ],
-   "terms": [
-    "装修装饰Ⅲ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "装修装饰Ⅲ"
-   ],
-   "terms": [
-    "装修装饰Ⅱ"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "auto",
-   "w": 1.0,
-   "themes": [
-    "软件开发"
-   ],
-   "terms": [
-    "垂直应用软件"
-   ],
-   "basis": "成员表反推（Jaccard≥0.85，包含度≥0.95）"
-  },
-  {
-   "source": "manual",
-   "w": 1.0,
-   "themes": [
-    "人工智能"
-   ],
-   "terms": [
-    "AI"
-   ],
-   "basis": "AI 是人工智能的通用英文缩写，新闻里两种写法混用；但 AI 只有两个字母，命中归 loose"
-  },
-  {
    "source": "manual",
    "w": 1.0,
    "themes": [
@@ -1975,24 +1463,266 @@
     "芯片"
    ],
    "basis": "半导体与芯片在产业链上指同一条链（设计-制造-封测），新闻两种写法指同一件事；但成员只重叠一半"
-  },
-  {
-   "source": "manual",
-   "w": 1.0,
-   "themes": [
-    "芯片"
-   ],
-   "terms": [
-    "半导体"
-   ],
-   "basis": "同上，双向"
   }
  ],
- "updated": "2026-12-24T23:43:04+08:00",
+ "updated": "2027-01-02T21:56:17+08:00",
  "generated": {
   "by": "scripts/build_theme_aliases.py",
-  "auto_groups": 36,
-  "manual_groups": 3,
-  "kept_manual_overlay_groups": 129
+  "auto_groups": 0,
+  "manual_groups": 1,
+  "kept_manual_overlay_groups": 116,
+  "normalized": {
+   "index_names": 804,
+   "aligned_themes": [
+    [
+     "IT服务Ⅱ",
+     "IT服务"
+    ],
+    [
+     "IT服务Ⅲ",
+     "IT服务"
+    ],
+    [
+     "其他电子Ⅱ",
+     "其他电子"
+    ],
+    [
+     "其他电子Ⅲ",
+     "其他电子"
+    ],
+    [
+     "其他电源设备Ⅱ",
+     "其他电源设备"
+    ],
+    [
+     "其他电源设备Ⅲ",
+     "其他电源设备"
+    ],
+    [
+     "军工电子Ⅱ",
+     "军工电子"
+    ],
+    [
+     "军工电子Ⅲ",
+     "军工电子"
+    ],
+    [
+     "增发预案指数",
+     "定增预案"
+    ],
+    [
+     "家电零部件Ⅱ",
+     "家电零部件"
+    ],
+    [
+     "家电零部件Ⅲ",
+     "家电零部件"
+    ],
+    [
+     "电子化学品Ⅱ",
+     "电子化学品"
+    ],
+    [
+     "电子化学品Ⅲ",
+     "电子化学品"
+    ],
+    [
+     "电机Ⅱ",
+     "电机"
+    ],
+    [
+     "电机Ⅲ",
+     "电机"
+    ],
+    [
+     "装修装饰Ⅱ",
+     "装修装饰"
+    ],
+    [
+     "装修装饰Ⅲ",
+     "装修装饰"
+    ]
+   ],
+   "dropped_theme_missing": [
+    [
+     "增发募集指数"
+    ],
+    [
+     "定增股"
+    ],
+    [
+     "昨日涨停"
+    ],
+    [
+     "昨日涨停_含一字"
+    ],
+    [
+     "昨日炸板"
+    ],
+    [
+     "昨日触板"
+    ],
+    [
+     "人工智能"
+    ],
+    [
+     "芯片"
+    ]
+   ],
+   "dropped_term_same_name": [
+    [
+     "IT服务",
+     "IT服务Ⅲ"
+    ],
+    [
+     "IT服务",
+     "IT服务Ⅱ"
+    ],
+    [
+     "其他电子",
+     "其他电子Ⅲ"
+    ],
+    [
+     "其他电子",
+     "其他电子Ⅱ"
+    ],
+    [
+     "其他电源设备",
+     "其他电源设备Ⅲ"
+    ],
+    [
+     "其他电源设备",
+     "其他电源设备Ⅱ"
+    ],
+    [
+     "军工电子",
+     "军工电子Ⅲ"
+    ],
+    [
+     "军工电子",
+     "军工电子Ⅱ"
+    ],
+    [
+     "包装印刷",
+     "包装材料"
+    ],
+    [
+     "包装材料",
+     "包装印刷"
+    ],
+    [
+     "化学制剂",
+     "化学制药"
+    ],
+    [
+     "化学制药",
+     "化学制剂"
+    ],
+    [
+     "垂直应用软件",
+     "软件开发"
+    ],
+    [
+     "定增预案",
+     "定增预案"
+    ],
+    [
+     "定增预案",
+     "增发预案指数"
+    ],
+    [
+     "家电零部件",
+     "家电零部件Ⅲ"
+    ],
+    [
+     "家电零部件",
+     "家电零部件Ⅱ"
+    ],
+    [
+     "房地产",
+     "房地产开发"
+    ],
+    [
+     "房地产开发",
+     "房地产"
+    ],
+    [
+     "汽车",
+     "汽车零部件"
+    ],
+    [
+     "汽车零部件",
+     "汽车"
+    ],
+    [
+     "消费电子",
+     "消费电子零部件及组装"
+    ],
+    [
+     "消费电子零部件及组装",
+     "消费电子"
+    ],
+    [
+     "电子化学品",
+     "电子化学品Ⅲ"
+    ],
+    [
+     "电子化学品",
+     "电子化学品Ⅱ"
+    ],
+    [
+     "电机",
+     "电机Ⅲ"
+    ],
+    [
+     "电机",
+     "电机Ⅱ"
+    ],
+    [
+     "装修装饰",
+     "装修装饰Ⅲ"
+    ],
+    [
+     "装修装饰",
+     "装修装饰Ⅱ"
+    ],
+    [
+     "软件开发",
+     "垂直应用软件"
+    ]
+   ],
+   "dropped_empty_groups": [
+    "IT服务",
+    "IT服务",
+    "其他电子",
+    "其他电子",
+    "其他电源设备",
+    "其他电源设备",
+    "军工电子",
+    "军工电子",
+    "包装印刷",
+    "包装材料",
+    "化学制剂",
+    "化学制药",
+    "垂直应用软件",
+    "定增预案",
+    "定增预案",
+    "家电零部件",
+    "家电零部件",
+    "房地产",
+    "房地产开发",
+    "汽车",
+    "汽车零部件",
+    "消费电子",
+    "消费电子零部件及组装",
+    "电子化学品",
+    "电子化学品",
+    "电机",
+    "电机",
+    "装修装饰",
+    "装修装饰",
+    "软件开发"
+   ]
+  }
  }
 }

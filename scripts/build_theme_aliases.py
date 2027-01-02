@@ -26,7 +26,7 @@ import json
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -36,7 +36,13 @@ from src.processing import theme_alias  # noqa: E402
 
 ALIAS_PATH = Path("data/theme_aliases.json")
 MEMBERS_PATH = Path("data/concept_cache.json")
+INDEX_PATH = Path("data/theme_index.json.gz.b64")
 GENERATED_SOURCES = {"auto", "manual"}
+
+# 2027-01-03：对齐到当前索引名 + 同名词去重的口径与实现在 theme_alias（单点归一化），
+# 写方只负责传入索引名。
+normalize_groups = theme_alias.normalize_groups
+load_index_names = theme_alias.load_index_names
 
 
 def build_groups(members: Dict[str, set]) -> List[Dict[str, Any]]:
@@ -79,25 +85,47 @@ def build_groups(members: Dict[str, set]) -> List[Dict[str, Any]]:
 
 
 def build_document(
-    existing: Dict[str, Any], members: Dict[str, set], now: str
+    existing: Dict[str, Any],
+    members: Dict[str, set],
+    now: str,
+    index_names: Optional[set] = None,
 ) -> Dict[str, Any]:
-    """旧文件里的手工组原样保留，只替换上次生成的 auto/manual 组。"""
+    """旧文件里的手工组原样保留，只替换上次生成的 auto/manual 组。
+
+    2027-01-03：传入 index_names 时，对 kept + gen 统一做「题材名对齐到当前索引 +
+    同名词去重 + 同题材同权同源合并」，处置明细写进 generated["normalized"]。
+    """
     kept = [
         g
         for g in (existing.get("groups") or [])
         if isinstance(g, dict) and g.get("source") not in GENERATED_SOURCES
     ]
     gen = build_groups(members)
+    groups = kept + gen
+    normalized = None
+    if index_names:
+        groups, report = normalize_groups(groups, index_names)
+        normalized = {
+            "index_names": len(index_names),
+            "aligned_themes": report["aligned"],
+            "dropped_theme_missing": report["dropped_theme_missing"],
+            "dropped_term_same_name": report["dropped_term_same_name"],
+            "dropped_empty_groups": report["dropped_empty"],
+        }
     doc = dict(existing)
     doc["version"] = int(existing.get("version") or 1)
     doc["updated"] = now
-    doc["groups"] = kept + gen
+    doc["groups"] = groups
     doc["generated"] = {
         "by": "scripts/build_theme_aliases.py",
-        "auto_groups": sum(1 for g in gen if g["source"] == "auto"),
-        "manual_groups": sum(1 for g in gen if g["source"] == "manual"),
-        "kept_manual_overlay_groups": len(kept),
+        "auto_groups": sum(1 for g in groups if g.get("source") == "auto"),
+        "manual_groups": sum(1 for g in groups if g.get("source") == "manual"),
+        "kept_manual_overlay_groups": sum(
+            1 for g in groups if g.get("source") not in GENERATED_SOURCES
+        ),
     }
+    if normalized is not None:
+        doc["generated"]["normalized"] = normalized
     return doc
 
 
@@ -106,6 +134,7 @@ def main() -> int:
     ap.add_argument("--apply", action="store_true", help="写回 data/theme_aliases.json")
     ap.add_argument("--out", default=str(ALIAS_PATH))
     ap.add_argument("--members", default=str(MEMBERS_PATH))
+    ap.add_argument("--index", default=str(INDEX_PATH))
     args = ap.parse_args()
     out = Path(args.out)
     existing: Dict[str, Any] = {}
@@ -122,8 +151,14 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+    index_names = load_index_names(Path(args.index))
+    if not index_names:
+        print(
+            f"aliases: 题材索引读不到（{args.index}），跳过对齐与同名词去重",
+            file=sys.stderr,
+        )
     now = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
-    doc = build_document(existing, members, now)
+    doc = build_document(existing, members, now, index_names or None)
     gen = doc["generated"]
     print(
         "aliases: groups=%d（手工英文 overlay 保留 %d，自动 %d，显式 %d），成员表题材 %d"
@@ -136,6 +171,19 @@ def main() -> int:
         ),
         file=sys.stderr,
     )
+    norm = gen.get("normalized")
+    if norm:
+        print(
+            "aliases: 索引 %d 名；对齐 %d 个旧名；丢组（题材不在索引）%d；去同名/自名词 %d；去空组 %d"
+            % (
+                norm["index_names"],
+                len(norm["aligned_themes"]),
+                len(norm["dropped_theme_missing"]),
+                len(norm["dropped_term_same_name"]),
+                len(norm["dropped_empty_groups"]),
+            ),
+            file=sys.stderr,
+        )
     if not args.apply:
         print("aliases: 未加 --apply，只报告不写回", file=sys.stderr)
         return 0
