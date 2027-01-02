@@ -2,7 +2,7 @@
  "schema": 1,
  "date": "2027-01-04",
  "source_date": "2026-12-31",
- "generated_at": "2027-01-02T21:34:16+08:00",
+ "generated_at": "2027-01-02T21:41:16+08:00",
  "source": "data/focus_themes/2026-12-31.json + data/market_history/2026-12-31.json（lines/strength_all/board_flow）",
  "switch": "on",
  "confirmed": [
@@ -23,7 +23,8 @@
    "confirm_reasons": [
     "主线连续 7 日",
     "涨停 31 家"
-   ]
+   ],
+   "missed_streak": 0
   },
   {
    "theme": "机器人概念",

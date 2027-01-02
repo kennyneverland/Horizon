@@ -601,6 +601,8 @@ def _fill_group_quotas(
 
 
 SUBJECT_CAP = 2
+# 2027-01-02 优化建议方案 建议一：同一前日晚报确认热点每日入报最多 2 条（软上限，只压热点命中条数，不动分数）。
+HOT_THEME_CAP = 2
 
 
 def _subject_of(item) -> str:
@@ -659,6 +661,61 @@ def cap_by_subject(orchestrator, selected, pool, *, cap: int = SUBJECT_CAP, log:
         detail = "、".join(_subject_of(i) for i in removed[:5])
         orchestrator.console.print(
             f"{orchestrator.icons['balance']} Subject cap {cap}: dropped "
+            f"{len(removed)} item(s) ({detail}) → {len(kept)} items\n"
+        )
+    return kept, len(removed)
+
+
+def _hot_theme_of(item) -> str:
+    """2027-01-02 建议一：这条新闻命中的前日晚报确认热点题材名，空串表示未命中。"""
+    analysis = getattr(getattr(item, "processing", None), "analysis", None)
+    raw = getattr(analysis, "hot_theme_match", "")
+    return str(raw or "").strip()
+
+
+def cap_by_hot_theme(orchestrator, selected, pool, *, cap: int = HOT_THEME_CAP, log: bool = True):
+    """同一确认热点每日入报最多 ``cap`` 条（软上限），多出的用池子里次选补位。
+
+    只数模型标了 ``hot_theme_match`` 的条目；未命中热点的条目不占名额。被挤出的位置
+    优先由不命中该热点（或未达上限）的次高分补上，总数不变。只记录、不改分数。
+    """
+    if not selected or cap <= 0:
+        return selected, 0
+
+    counts: dict = {}
+    kept = []
+    removed = []
+    for item in selected:
+        name = _hot_theme_of(item)
+        if name:
+            used = counts.get(name, 0)
+            if used >= cap:
+                removed.append(item)
+                continue
+            counts[name] = used + 1
+        kept.append(item)
+
+    if not removed:
+        return selected, 0
+
+    chosen = {id(item) for item in kept}
+    for item in sorted(pool, key=_score_of, reverse=True):
+        if len(kept) >= len(selected):
+            break
+        if id(item) in chosen:
+            continue
+        name = _hot_theme_of(item)
+        if name and counts.get(name, 0) >= cap:
+            continue
+        kept.append(item)
+        chosen.add(id(item))
+        if name:
+            counts[name] = counts.get(name, 0) + 1
+
+    if log:
+        detail = "、".join(_hot_theme_of(i) for i in removed[:5])
+        orchestrator.console.print(
+            f"{orchestrator.icons['balance']} Hot-theme cap {cap}: dropped "
             f"{len(removed)} item(s) ({detail}) → {len(kept)} items\n"
         )
     return kept, len(removed)
@@ -733,6 +790,7 @@ def apply_digest_with_rules(orchestrator, items, base_balance, *, log: bool = Tr
     selected = list(result.items)
     selected, _ = _ensure_priority_slots(orchestrator, items, selected, log=log)
     selected, _ = cap_by_subject(orchestrator, selected, items, log=log)
+    selected, _ = cap_by_hot_theme(orchestrator, selected, items, log=log)
 
     digest = orchestrator.config.digest
     max_items = digest.max_items

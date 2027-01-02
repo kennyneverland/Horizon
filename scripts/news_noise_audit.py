@@ -660,6 +660,8 @@ def collect_day_metrics(
         "tradability_missing": None,
         "dedup": None,
         "score_compare": None,
+        "by_profile": None,
+        "hot": None,
     }
     hist = history
     if hist is None:
@@ -751,6 +753,40 @@ def collect_day_metrics(
             "old_pass_by_profile": old_by,
             "now_pass_by_profile": now_by,
         }
+        # 2027-01-02 建议三/四：分板块漏斗（分析 → 过线 → 被闸门拦 → 挂题材 → ≥8）
+        by_prof: Dict[str, Any] = {}
+        for r in rows:
+            k = str(r.get("profile") or "unknown")
+            b = by_prof.setdefault(k, {"analyzed": 0, "passed": 0, "gated": 0, "themed": 0, "high": 0})
+            b["analyzed"] += 1
+            if r.get("passed") is True:
+                b["passed"] += 1
+            if r.get("gated") is True:
+                b["gated"] += 1
+            if r.get("themes"):
+                b["themed"] += 1
+            sc0 = _num(r.get("score"))
+            if sc0 is not None and sc0 >= 8.0:
+                b["high"] += 1
+        for b in by_prof.values():
+            b["themed_pct"] = round(100.0 * b["themed"] / b["analyzed"], 2) if b["analyzed"] else None
+        dm["by_profile"] = by_prof
+        # 建议四：热点覆盖（hot_* 字段来自模型输出，morning_context 给确认热点数）
+        hot_rows = [r for r in rows if str(r.get("hot_theme_match") or "").strip()]
+        boosted = [r for r in rows if (_num(r.get("hot_boost")) or 0) > 0]
+        dm["hot"] = {
+            "rows": len(rows),
+            "hot_match": len(hot_rows),
+            "hot_boosted": len(boosted),
+            "hot_passed": sum(1 for r in hot_rows if r.get("passed") is True),
+        }
+
+    mc_doc = _read_json(root / "data" / "morning_context" / ("%s.json" % date))
+    if isinstance(mc_doc, dict):
+        dm["sources"]["morning_context"] = "data/morning_context/%s.json" % date
+        hot = dict(dm.get("hot") or {})
+        hot["confirmed_themes"] = len(mc_doc.get("confirmed") or [])
+        dm["hot"] = hot
 
     dt = _read_json(root / "data" / "dedup_trace" / ("%s.json" % date.replace("-", "")))
     if isinstance(dt, dict) and isinstance(dt.get("passes"), list):
@@ -995,13 +1031,15 @@ def run_week(
             "tradability_missing": dm.get("tradability_missing"),
             "dedup": dm.get("dedup"),
             "score_compare": dm.get("score_compare"),
+            "by_profile": dm.get("by_profile"),
+            "hot": dm.get("hot"),
             "theme_next_day": tnd_s,
         }
         per_day.append(row)
         miss: List[str] = []
         if not doc:
             miss.append("audit_file")
-        for key in ("fill", "gate", "rumor", "tradability_missing", "dedup", "score_compare"):
+        for key in ("fill", "gate", "rumor", "tradability_missing", "dedup", "score_compare", "by_profile", "hot"):
             if not dm.get(key):
                 miss.append(key)
         if tnd_s is None:
@@ -1108,6 +1146,26 @@ def run_week(
         "old_pass_total": sum(int(x.get("old_pass") or 0) for x in sc_days),
         "now_pass_total": sum(int(x.get("now_pass") or 0) for x in sc_days),
         "old_pass_but_gated_total": sum(int(x.get("old_pass_but_gated") or 0) for x in sc_days),
+    }
+
+    bp_total: Dict[str, Dict[str, int]] = {}
+    for r in per_day:
+        for k, b in (r.get("by_profile") or {}).items():
+            t = bp_total.setdefault(k, {"analyzed": 0, "passed": 0, "gated": 0, "themed": 0, "high": 0})
+            for f in t:
+                try:
+                    t[f] += int(b.get(f) or 0)
+                except (TypeError, ValueError):
+                    continue
+    summary["by_profile"] = bp_total
+
+    hot_days = [r["hot"] for r in per_day if r.get("hot")]
+    summary["hot"] = {
+        "days": len(hot_days),
+        "confirmed_themes_total": sum(int(x.get("confirmed_themes") or 0) for x in hot_days),
+        "hot_match_total": sum(int(x.get("hot_match") or 0) for x in hot_days),
+        "hot_boosted_total": sum(int(x.get("hot_boosted") or 0) for x in hot_days),
+        "hot_passed_total": sum(int(x.get("hot_passed") or 0) for x in hot_days),
     }
 
     tnd_days = [r for r in per_day if r.get("theme_next_day")]

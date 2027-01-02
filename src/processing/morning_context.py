@@ -32,6 +32,7 @@ TOP_N = 10
 STREAK_MIN = 2
 LIMIT_UP_MIN = 5
 CITED_SIMILARITY = 0.8
+DEMOTE_MISS_DAYS = 3
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -54,6 +55,81 @@ def prev_session(date: str) -> Optional[str]:
             return ds
         d -= timedelta(days=1)
     return None
+
+
+def _sessions_before(date: str, n: int) -> List[str]:
+    """``date`` 之前最近的 n 个交易日，倒序（第 0 个＝前一日）。"""
+    out: List[str] = []
+    try:
+        d = datetime.strptime(date, "%Y-%m-%d").date() - timedelta(days=1)
+    except ValueError:
+        return out
+    for _ in range(40):
+        if len(out) >= n:
+            break
+        ds = d.isoformat()
+        if market_calendar.is_session(ds):
+            out.append(ds)
+        d -= timedelta(days=1)
+    return out
+
+
+def _next_session(day: str) -> Optional[str]:
+    try:
+        d = datetime.strptime(day, "%Y-%m-%d").date() + timedelta(days=1)
+    except ValueError:
+        return None
+    for _ in range(20):
+        ds = d.isoformat()
+        if market_calendar.is_session(ds):
+            return ds
+        d += timedelta(days=1)
+    return None
+
+
+def _focus_themes_of(root: Path, day: str) -> List[str]:
+    doc = _load(root / "data" / "focus_themes" / ("%s.json" % day))
+    if not isinstance(doc, dict):
+        return []
+    out: List[str] = []
+    for rows in (doc.get("buckets") or {}).values():
+        for row in rows or []:
+            if isinstance(row, dict) and row.get("theme"):
+                out.append(str(row["theme"]).strip())
+    return out
+
+
+def _pct_on(root: Path, day: Optional[str], theme: str) -> Optional[float]:
+    if not day:
+        return None
+    mh = _load(root / "data" / "market_history" / ("%s.json" % day))
+    if not isinstance(mh, dict):
+        return None
+    for row in mh.get("strength_all") or []:
+        if isinstance(row, dict) and str(row.get("name") or "") == theme:
+            return _num(row.get("pct"))
+    return None
+
+
+def _missed_streak(root: Path, date: str, theme: str, days: int = DEMOTE_MISS_DAYS) -> int:
+    """从最近一个交易日往前数：连续多少日「进了焦点题材但次日涨幅回落（≤0）」。"""
+    missed = 0
+    for d in _sessions_before(date, days + 2):
+        nxt = _next_session(d)
+        if not nxt or nxt >= date:
+            continue  # 次日行情还没出（或就是今天），不计入未兑现
+        pct = _pct_on(root, nxt, theme)
+        if pct is None:
+            continue
+        if theme not in _focus_themes_of(root, d):
+            break
+        if pct <= 0:
+            missed += 1
+            if missed >= days:
+                break
+        else:
+            break
+    return missed
 
 
 def _load(path: Path) -> Any:
@@ -143,6 +219,16 @@ def build(date: str, root: Optional[Path] = None) -> Optional[Dict[str, Any]]:
                     "confirm_reasons": reasons,
                 }
             )
+    # 2027-01-02 建议一：连续 3 日未兑现（次日涨幅回落）的热点降权，不再进确认清单
+    for t in themes:
+        if not t["is_confirmed"]:
+            continue
+        missed = _missed_streak(root, date, t["theme"])
+        t["missed_streak"] = missed
+        if missed >= DEMOTE_MISS_DAYS:
+            t["is_confirmed"] = False
+            t["demote_reason"] = "连续 %d 日未兑现（次日回落）" % missed
+
     doc = {
         "schema": 1,
         "date": date,

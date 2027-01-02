@@ -10,7 +10,7 @@
 | `scripts/long_image.py` | 34,354 | `209779c0` |
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
-| `scripts/news_noise_audit.py` | 57,214 | `9d71e924` |
+| `scripts/news_noise_audit.py` | 59,941 | `47920052` |
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
 | `src/ai/summarizer.py` | 117,914 | `cfe3e44e` |
 | `src/processing/market_calendar.py` | 11,008 | `b112f855` |
@@ -26,7 +26,7 @@
 | `src/processing/turnover.py` | 7,766 | `256108db` |
 | `src/processing/ths_quotes.py` | 7,339 | `bec0fc2d` |
 | `src/processing/lianban_calendar.py` | 9,499 | `288f8dca` |
-| `src/processing/digest_rules.py` | 34,439 | `ad8b0d3f` |
+| `src/processing/digest_rules.py` | 36,624 | `ee54beb3` |
 | `src/processing/focus_ledger.py` | 31,994 | `90d6bdb3` |
 | `src/processing/focus_history.py` | 24,258 | `5ecda87e` |
 | `src/processing/price_stage.py` | 20,443 | `814f98d7` |
