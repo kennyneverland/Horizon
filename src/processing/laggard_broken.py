@@ -11,6 +11,8 @@
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 MIN_RANK = 5
@@ -105,3 +107,52 @@ def replay(pool: Dict[str, Any], bars_by_code: Dict[str, List[list]], date: Opti
         "state_counts": counts,
         "items": items,
     }
+
+
+def save_day(
+    date: Optional[str] = None,
+    *,
+    root: Optional[Path] = None,
+    pool_path: str = "data/theme_pool/pool.json",
+    cache_path: str = "data/theme_pool/members_60d.json",
+    out_dir: str = "data/laggard_broken",
+) -> Optional[Dict[str, Any]]:
+    """每日落盘：读题材池与 60 日线缓存算一遍，写到 <out_dir>/<date>.json。
+
+    - date 缺省取缓存里最新交易日；
+    - 缓存最新 K 线日期早于 date 就不写，返回 None（当日 K 线还没到，不拿旧数据充数）；
+    - 同一日期重复调用覆盖同一文件（幂等）；文件统一 LF。
+    """
+    base = Path(root) if root else Path(__file__).resolve().parents[2]
+    try:
+        pool = json.loads((base / pool_path).read_text(encoding="utf-8"))
+        cache = json.loads((base / cache_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    bars = cache.get("bars") or {}
+    latest = ""
+    for rows in bars.values():
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            if isinstance(row, list) and row and str(row[0]) > latest:
+                latest = str(row[0])
+    date = str(date or latest)
+    if not date or latest < date:
+        return None
+    result = replay(pool, bars, date=date)
+    result["source"] = {
+        "bars": cache_path,
+        "members": pool_path,
+        "bars_built_at": cache.get("built_at"),
+        "short": len(cache.get("short") or []),
+        "stale": len(cache.get("stale") or []),
+    }
+    out = base / out_dir / f"{date}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps(result, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    return result

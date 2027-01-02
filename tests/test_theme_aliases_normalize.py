@@ -89,3 +89,22 @@ def test_committed_aliases_clean_against_current_index():
         for term in g.get("terms") or []:
             assert term not in g.get("themes", []), (g["themes"], term)
             assert term not in names, (g["themes"], term)
+
+
+def test_normalize_mapping_aligns_and_dedupes():
+    mapping = {
+        # 键不在索引 → 丢
+        "芯片": ["半导体"],
+        "昨日涨停": ["昨日涨停_含一字"],
+        # 值是另一题材正名 → 去重；去完无值 → 丢键
+        "汽车": ["汽车零部件"],
+        "包装印刷": ["包装材料"],
+        # 值不是索引题材名 → 保留
+        "半导体": ["芯片"],
+        # 旧名对齐后等于键 → 去重
+        "增发预案指数": ["定增预案"],
+        # 旧名对齐成索引名，键本身就在索引
+        "软件开发": ["垂直应用软件"],
+    }
+    out = theme_alias.normalize_mapping(mapping, INDEX)
+    assert out == {"半导体": ["芯片"]}

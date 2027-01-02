@@ -223,3 +223,33 @@ def normalize_groups(groups: List[Dict[str, Any]], index_names: Set[str]) -> tup
             ng["terms"] = terms
             merged[key] = ng
     return list(merged.values()), report
+
+
+def normalize_mapping(
+    mapping: Dict[str, List[str]], index_names: Set[str]
+) -> Dict[str, List[str]]:
+    """同义表（题材名 → 同义词）与别名表同口径：对齐到当前索引名 + 去同名对。
+
+    - 键对不上索引：按 THEME_RENAMES / 去罗马数字后缀对齐，仍对不上整条丢弃；
+    - 值对齐后等于键，或值本身就是索引里另一题材的正名 → 去重；
+    - 去重后无值的键丢弃。
+    """
+    out: Dict[str, List[str]] = {}
+    for name, vals in (mapping or {}).items():
+        key = align_theme_name(name, index_names)
+        if not key:
+            continue
+        keep: List[str] = []
+        for val in vals or []:
+            raw = str(val or "").strip()
+            if not raw:
+                continue
+            aligned = align_theme_name(raw, index_names)
+            if (aligned and aligned == key) or raw in index_names:
+                continue
+            token = aligned or raw
+            if token not in keep:
+                keep.append(token)
+        if keep:
+            out[key] = sorted(keep)
+    return out

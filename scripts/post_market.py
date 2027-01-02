@@ -54,6 +54,7 @@ from src.processing import (  # noqa: E402
     eastmoney,
     failure_stats,
     focus_ledger,
+    laggard_broken,
     macro,
     market_calendar,
     market_cap_loop,
@@ -10547,11 +10548,27 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Exception as exc:  # noqa: BLE001
             payload.setdefault("errors", []).append(f"theme_next_day: {exc}")
             print(f"source failed: theme_next_day: {exc}", file=sys.stderr)
+
+    # 2027-01-03：后排成员破位（is_laggard_broken）每日落盘，只观察，不进模型/页面/推送。
+    # 当日 K 线还没到就不写（宁可不落，不拿旧数据充数）；失败只记错，不挡晚报。
+    if not args.dump_model_input:
+        try:
+            _laggard = laggard_broken.save_day(date)
+            if _laggard is None:
+                print("  laggard_broken: 60日线缓存未覆盖当日，跳过落盘", file=sys.stderr)
+            else:
+                print(
+                    f"  laggard_broken: 题材 {_laggard['themes_total']}，"
+                    f"{_laggard['state_counts']}"
+                )
+        except Exception as exc:  # noqa: BLE001
+            payload.setdefault("errors", []).append(f"laggard_broken: {exc}")
+            print(f"source failed: laggard_broken: {exc}", file=sys.stderr)
     # 题材与新闻共振：盘面侧算连续强度，新闻侧回查候选池。
     # 独立成块，不占主线、活跃、补涨任何块的名额。取不到就少一块，不挡整份。
     try:
         # 同义表：自举（成员几乎完全重合）+ 显式（半导体/芯片 这类成员不重合的）。
-        _alias = theme_alias.combined_mapping(
+        _alias_raw = theme_alias.combined_mapping(
             theme_alias.build_from_members(
                 theme_alias.load_members(Path("data/concept_cache.json"))
             )
@@ -10560,12 +10577,26 @@ def main(argv: Optional[List[str]] = None) -> int:
         # 读不到就是数据没带上，必须显式告警：自举归零后只剩显式表，
         # 共振的别名匹配基本等于没开，不能让它静默退化。
         _manual_n = len(theme_alias.MANUAL)
-        if len(_alias) <= _manual_n:
+        if len(_alias_raw) <= _manual_n:
             print(
-                f"  ::warning::resonance: 同义表仅 {len(_alias)} 个题材名"
+                f"  ::warning::resonance: 同义表仅 {len(_alias_raw)} 个题材名"
                 f"（= 显式表 {_manual_n} 个），自举为空，检查 data/concept_cache.json"
             )
-        print(f"  resonance: 同义表 {len(_alias)} 个题材名")
+        # 2027-01-03：同义表与别名表同口径（theme_alias.normalize_mapping）——
+        # 键必须是当前索引里的题材名，值不能是另一题材的正名，否则新闻提
+        # 「汽车零部件」会被算成「汽车」的共振证据。索引读不到就不做这一步。
+        _alias_index = theme_alias.load_index_names(Path("data/theme_index.json.gz.b64"))
+        _alias = (
+            theme_alias.normalize_mapping(_alias_raw, _alias_index)
+            if _alias_index
+            else _alias_raw
+        )
+        if not _alias_index:
+            print("  ::warning::resonance: 题材索引读不到，同义表未做对齐去重")
+        print(
+            f"  resonance: 同义表 {len(_alias)} 个题材名"
+            f"（对齐去重前 {len(_alias_raw)}）"
+        )
         _overheat = _overheat_map(payload)
         _streaks = theme_streak.compute_streaks(
             theme_streak.load_history(HISTORY_DIR),
