@@ -94,9 +94,11 @@ def write_morning_history(
                     getattr(_analysis_of(item), "hot_theme_match", "") or ""
                 ),
                 "hot_boost": getattr(_analysis_of(item), "hot_boost", 0.0) or 0.0,
+                "hot_boost_applied": getattr(_analysis_of(item), "hot_boost_applied", 0.0) or 0.0,
                 "hot_reason": str(
                     getattr(_analysis_of(item), "hot_reason", "") or ""
                 ),
+                "market_recap": bool(getattr(_analysis_of(item), "market_recap", False)),
             }
         )
     doc = {

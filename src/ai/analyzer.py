@@ -158,8 +158,9 @@ class ContentAnalyzer:
 
         # 2027-01-02 建议一：前日晚报热点上下文（只作上下文，不改硬规则）
         focus_section = ""
-        if self.focus_context and morning_context.mode() != "off":
-            focus_section = morning_context.prompt_block(self.focus_context)
+        # 2027-01-02 复核：仅 on 注入；shadow 不注入 prompt（严格只留痕不改筛选）
+        if self.focus_context:
+            focus_section = morning_context.focus_prompt(self.focus_context)
 
         # Generate user prompt
         user_prompt = analysis_user_prompt(item, content_section, discussion_section, focus_section)
@@ -202,8 +203,16 @@ class ContentAnalyzer:
             analysis = boost_analysis(item, adjusted)
             # 2027-01-02 审计修复：hot_boost 不再只靠提示词，代码落分；
             # shadow 只记录命中与拟加分，不改分。
+            # 2027-01-02 复核：热点名须在当日 confirmed 白名单内，写错/幻觉的命中清空。
             if morning_context.mode() == "on":
-                analysis = morning_context.apply_hot_boost(analysis)
+                confirmed = set()
+                if isinstance(self.focus_context, dict):
+                    confirmed = {
+                        str(x).strip()
+                        for x in (self.focus_context.get("confirmed") or [])
+                        if str(x).strip()
+                    }
+                analysis = morning_context.apply_hot_boost(analysis, allowed=confirmed)
             item.processing.analysis = analysis
 
     @classmethod

@@ -10,7 +10,8 @@
 - 只取市场确认热点：满足「主线连续 ≥2 日」或「涨停 ≥5 家」或「涨幅前 10」或
   「主力净额前 10」之一，记 ``is_confirmed=True``；不取晚报主观推荐。
 - 开关 ``FOCUS_CONTEXT=off|shadow|on``（默认 ``on``，用户 2027-01-02 要求直接落地；
-  ``shadow`` 只记录不改分，``off`` 不注入）。``on`` 时才把清单写进分析 prompt。
+  ``shadow`` 严格只留痕：不注入 prompt、不改分、不改筛选；``off`` 不注入也不留痕）。
+  ``on`` 时才把清单写进分析 prompt。
 - 晚报当晚已引用的新闻（``cited_news``）按标题指纹剔除（相似度 ≥0.8），
   避免拿晚报证明晚报。
 """
@@ -325,12 +326,20 @@ def prompt_block(doc: Optional[Dict[str, Any]]) -> str:
             bits.append("主力净额 %s" % t.get("net"))
         lines.append("- %s（%s；%s）" % (t.get("theme"), t.get("focus_bucket") or "", "，".join(bits) or "市场确认"))
     lines.append(
-        "评分口径：按本板块评分口径，新闻若针对以上热点给出新增事实或催化（政策/预算、订单/中标、业绩、"
-        "数据公布、公司公告、海外映射、价格/供需变化、攻击事件、技术路线），可评 5-7 分并在 hot_reason "
-        "写明依据；单条加分上限 +2、最终不超过 7 分（独立达 8 分以上不受限）。"
-        "仅盘面复盘、板块拉升、涨停潮、收评、ETF 推介、券商评级/目标价复述仍按低分处理，不因热点加分。"
+        "评分口径：score 填不含热点加分的基础分，按本板块评分口径正常打分。新闻若针对以上热点给出新增事实或催化"
+        "（政策/预算、订单/中标、业绩、数据公布、公司公告、海外映射、价格/供需变化、攻击事件、技术路线），"
+        "在 hot_theme_match 写热点题材名、hot_boost 写 0-2 的加分额、hot_reason 写依据，由程序加到基础分："
+        "单条加分上限 +2、最终不超过 7 分（基础分已达 8 分以上不加分）；不要自行把热点加分计入 score。"
+        "仅盘面复盘、板块拉升、涨停潮、收评、ETF 推介、券商评级/目标价复述仍按低分处理，不因热点加分（hot_boost 写 0）。"
     )
     return "\n".join(lines)
+
+
+def focus_prompt(doc: Optional[Dict[str, Any]]) -> str:
+    """分析 prompt 里的热点段落：仅 ``on`` 注入；``shadow``/``off`` 返回空串（严格只留痕不改筛选）。"""
+    if mode() != "on":
+        return ""
+    return prompt_block(doc)
 
 
 def filter_cited(items, doc: Optional[Dict[str, Any]]):
@@ -352,11 +361,13 @@ def filter_cited(items, doc: Optional[Dict[str, Any]]):
     return kept, dropped
 
 
-def apply_hot_boost(analysis, *, cap: float = 2.0, ceiling: float = 7.0):
-    """把模型给的 ``hot_boost`` 落到分数：单条上限 +2、最终不超过 7 分。
+def apply_hot_boost(analysis, *, allowed=None, cap: float = 2.0, ceiling: float = 7.0):
+    """把模型给的 ``hot_boost`` 落到基础分：单条上限 +2、最终不超过 7 分。
 
-    2027-01-02 审计修复：此前只由提示词约束。仅 ``mode()=="on"`` 时由分析器调用；
-    独立已达 8 分以上不加分也不设 7 分上限。未命中热点或 hot_boost<=0 原样返回。
+    2027-01-02 审计修复：仅 ``mode()=="on"`` 时由分析器调用；独立已达 8 分以上不加分
+    也不设 7 分上限；未命中热点或 hot_boost<=0 原样返回。
+    2027-01-02 复核：``allowed`` 为当日 confirmed 热点集合，模型写错/幻觉的热点名不在其中时
+    清空命中与申报加分（不占软上限名额）；``hot_boost_applied`` 记实际加分差（非申报值）。
     """
     score = getattr(analysis, "score", None)
     if score is None:
@@ -366,6 +377,16 @@ def apply_hot_boost(analysis, *, cap: float = 2.0, ceiling: float = 7.0):
         boost = float(getattr(analysis, "hot_boost", 0) or 0)
     except (TypeError, ValueError):
         boost = 0.0
+    if theme and allowed is not None and theme not in allowed:
+        try:
+            return analysis.model_copy(
+                update={"hot_theme_match": "", "hot_boost": 0.0, "hot_boost_applied": 0.0}
+            )
+        except AttributeError:
+            analysis.hot_theme_match = ""
+            analysis.hot_boost = 0.0
+            analysis.hot_boost_applied = 0.0
+            return analysis
     if not theme or boost <= 0:
         return analysis
     if float(score) >= 8.0:
@@ -374,14 +395,20 @@ def apply_hot_boost(analysis, *, cap: float = 2.0, ceiling: float = 7.0):
     new_score = round(min(float(score) + amount, ceiling), 1)
     if new_score == float(score):
         return analysis
+    applied = round(new_score - float(score), 1)
     reason = getattr(analysis, "reason", "") or ""
-    note = "前日晚报确认热点「%s」驱动新闻，按上限 +%g 分" % (theme, amount)
+    note = "前日晚报确认热点「%s」驱动新闻，按上限 +%g 分" % (theme, applied)
     try:
         return analysis.model_copy(
-            update={"score": new_score, "reason": f"{reason}；{note}" if reason else note}
+            update={
+                "score": new_score,
+                "hot_boost_applied": applied,
+                "reason": f"{reason}；{note}" if reason else note,
+            }
         )
     except AttributeError:
         analysis.score = new_score
+        analysis.hot_boost_applied = applied
         analysis.reason = f"{reason}；{note}" if reason else note
         return analysis
 

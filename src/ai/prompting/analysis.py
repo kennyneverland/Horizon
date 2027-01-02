@@ -24,7 +24,8 @@ ANALYSIS_RULES = f"""You are a content curator evaluating an item under the supp
   评论/观点/预测稿（社论、专栏、观点访谈，没有新增事实）；
   泛低价值产品（泛泛的 AI 工具/功能上线、单一创业公司产品发布，无定价、付费客户、收入或成本影响）。
   近期实例（12-21～12-31 审计噪声，按内容判断不是关键词）：IMVARIA 获 FDA 肺结节检测许可、Progressive 收购 Fetch Pet Insurance（海外低传导）；Nvidia 投资 AI 公司的评论稿、Quoting Artificial Analysis（评论/观点）；Friend's AI 吊坠月费 999 美元、Meta 把聊天变社交广告（泛低价值产品）。
-- 前日晚报确认热点（user prompt 附「前日晚报市场确认热点清单」时生效）：新闻若针对清单中的热点给出新增事实或催化（政策/预算、订单/中标、业绩、数据公布、公司公告、海外映射、价格/供需变化、攻击事件、技术路线），按本板块评分口径可给 5-7 分，并填 hot_theme_match/hot_boost/hot_reason；单条加分上限 +2、最终不超过 7 分（独立达 8 分以上不受限）；仅盘面复盘、板块拉升、涨停潮、收评、ETF 推介、券商评级复述不因热点加分。
+- 前日晚报确认热点（user prompt 附「前日晚报市场确认热点清单」时生效）：score 填不含热点加分的基础分，按本板块评分口径正常打分；新闻若针对清单中的热点给出新增事实或催化（政策/预算、订单/中标、业绩、数据公布、公司公告、海外映射、价格/供需变化、攻击事件、技术路线），填 hot_theme_match（须是清单里的热点题材名）、hot_boost（0-2，由程序加到基础分：单条上限 +2、最终不超过 7 分，基础分已达 8 分以上不加分）、hot_reason（依据）；不要把热点加分自行计入 score；仅盘面复盘、板块拉升、涨停潮、收评、ETF 推介、券商评级复述不因热点加分（hot_boost 写 0）。
+- market_recap：纯盘面复盘、板块拉升、涨停潮、收评、ETF 推介、指数涨跌或券商评级/目标价复述等没有新增事实的稿件填 true，其余填 false。
 - subject 必须是真实主体名，不要写「多家公司」「行业」「市场」这类泛称；同一主体最多 2 条，第三条会被挤出。
 - tags 必须来自正文/标题里实际写到的人名、机构、事件或概念，不得照抄参考链接里的无关条目；正文没提的事件不能进标签。
 - 新闻主体是某个产业/题材（如工信部发布人形机器人标准）时，优先使用该题材同名概念（如「人形机器人」），不要用泛相关概念（如「特斯拉概念」）替代；正文题材名与摘要里的题材名必须一致。
@@ -37,7 +38,7 @@ def analysis_system_prompt(profile: LoadedProfile, hot_context: bool = False) ->
     if hot_context:
         hot_extra = (
             ',\n  "hot_theme_match": "<命中的前日晚报确认热点题材名；未命中写空字符串>",'
-            '\n  "hot_boost": <0 到 2 的加分数；无加分写 0>,'
+            '\n  "hot_boost": <0 到 2 的加分额；由程序加到基础分，无加分写 0>,'
             '\n  "hot_reason": "<加分依据：新闻里的新增事实；无写空字符串>"'
         )
     return f"""{ANALYSIS_RULES}
@@ -56,7 +57,8 @@ Return valid JSON only:
   "tags": ["<tag>", "..."],
   "evidence": "hard | planned | rumor",
   "subject": "<这条新闻的主角：公司/机构/政府/国家名，如「字节跳动」「英伟达」；主角不明写空字符串>",
-  "event_key": "<lowercase-hyphen-event-slug，如 nvidia-h200-export-rule；无法判断写空字符串>"{hot_extra}
+  "event_key": "<lowercase-hyphen-event-slug，如 nvidia-h200-export-rule；无法判断写空字符串>",
+  "market_recap": <true 表示纯盘面复述类稿件；否则 false>{hot_extra}
 }}"""
 
 

@@ -303,3 +303,6 @@
 - 2026-12-31 两次 localized-tests 标红（提交 8ca24f6、22f268b）：localized 测试全绿，失败在 contract 的 `version_table.py --check`——改了 `scripts/post_market.py`、`scripts/lianban_extra.py` 未同步 `docs/version-table.md`（表里 post_market 525,772/a2659544、lianban_extra 100,931/ba4415e8，实际分别到 526,433/56bcf7ac、101,276/be7d297b），触发 notify-failure 发 Server酱 微信通知。
 - 已修复：2027-01-02 提交 e71b45af 同步版本表，当前 main 复跑 `version_table.py --check` 为「版本表一致：38 行」；12-31 两条历史运行记录不回改。
 - 规则（防再犯）：凡改动 `scripts/` 下受版本表管理的脚本，提交前必跑 `python scripts/version_table.py --write` 并把 `docs/version-table.md` 一起提交；CI 的 contract 检查继续兜底。
+## 新闻筛选 01-02 复核修复（2027-01-02 追加）
+- 评分口径定稿：`score` 是基础分（模型按板块口径自评、不含热点加分），热点加分由程序按 `hot_boost` 落分（+2 上限、最终 ≤7、基础分 ≥8 不加分），实际加分差记 `hot_boost_applied`；热点名须在当日 `confirmed` 白名单内，写错/幻觉清空；`shadow` 不注入 prompt、不改分、不改筛选，严格只留痕。
+- 纯盘面复述改由模型单列字段 `market_recap` 判定，审计 `hot.recap_reported`/`recap_judged` 为准，`hot_reported_noboost` 只作代理指标；12-31 `cited_news` 已按 `ai_trace` 当晚 catalysts 补生成 8 条（标题取【】内标题），`morning_context/2027-01-04.json` 已重生成。

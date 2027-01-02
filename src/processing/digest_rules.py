@@ -834,7 +834,12 @@ def apply_digest_with_rules(orchestrator, items, base_balance, *, log: bool = Tr
 
     digest = orchestrator.config.digest
     max_items = digest.max_items
-    counts = dict(result.group_counts)
+    # 2027-01-02 复核：cap_by_subject / cap_by_hot_theme 换组补位后按新 selected 重算分组计数，
+    # 否则后续补位循环按旧计数判断组容量，极端情况下会超出某组配额。
+    counts: dict = {}
+    for item in selected:
+        gk = _group_key_for(orchestrator, item)
+        counts[gk] = counts.get(gk, 0) + 1
     limits = dict(result.group_limits)
     duplicate_categories = result.duplicate_categories
 

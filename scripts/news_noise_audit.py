@@ -241,11 +241,17 @@ def collect_sample(
         ]
         hot_match = str(it.get("hot_theme_match") or "").strip()
         hot_boost = _num(it.get("hot_boost")) or 0.0
+        hit = hot_index.get(str(it.get("id") or "")) or hot_index.get(title) or {}
         if not hot_match:
-            hit = hot_index.get(str(it.get("id") or "")) or hot_index.get(title) or {}
             hot_match = str(hit.get("hot_theme_match") or "").strip()
             if not hot_boost:
                 hot_boost = _num(hit.get("hot_boost")) or 0.0
+        hot_applied = _num(it.get("hot_boost_applied"))
+        if hot_applied is None:
+            hot_applied = _num(hit.get("hot_boost_applied"))
+        recap = it.get("market_recap")
+        if recap is None:
+            recap = hit.get("market_recap")
         rows.append(
             {
                 "i": len(rows) + 1,
@@ -257,6 +263,8 @@ def collect_sample(
                 "excerpt": excerpt,
                 "hot_theme_match": hot_match,
                 "hot_boost": hot_boost,
+                "hot_boost_applied": hot_applied,
+                "market_recap": recap if isinstance(recap, bool) else None,
             }
         )
     return rows
@@ -463,6 +471,8 @@ def build_items(
                 "themes": it["themes"],
                 "hot_theme_match": str(it.get("hot_theme_match") or ""),
                 "hot_boost": it.get("hot_boost") or 0.0,
+                "hot_boost_applied": it.get("hot_boost_applied"),
+                "market_recap": it.get("market_recap"),
                 "verdict": verdict,
                 "noise_category": cat,
                 "reason": reason,
@@ -863,16 +873,20 @@ def collect_day_metrics(
             and (_num(r.get("score")) or 0) >= 8.0
             and str(r.get("hot_theme_match") or "").strip()
         ]
-        # 入报条目里的热点命中 / 纯盘面复述口径（命中热点但 hot_boost<=0，含盘面复述与非驱动稿）
+        # 入报条目里的热点命中 / 代理指标 / 纯盘面复述单列字段
+        # hot_reported_noboost 只是代理（命中热点但 hot_boost<=0），不等于纯盘面复述；
+        # 纯盘面复述改用模型单列字段 market_recap（2027-01-02 复核），旧档案缺该字段时 recap_judged=0。
         row_by_id = {str(r.get("id") or ""): r for r in rows}
         row_by_title = {str(r.get("title") or ""): r for r in rows}
         hot_reported = 0
         hot_reported_noboost = 0
+        recap_reported = 0
+        recap_judged = 0
         for it in hist_items:
             hm = str(it.get("hot_theme_match") or "").strip()
             hb = _num(it.get("hot_boost")) or 0.0
+            src = row_by_id.get(str(it.get("id") or "")) or row_by_title.get(str(it.get("title") or ""))
             if not hm:
-                src = row_by_id.get(str(it.get("id") or "")) or row_by_title.get(str(it.get("title") or ""))
                 if src:
                     hm = str(src.get("hot_theme_match") or "").strip()
                     if not hb:
@@ -881,13 +895,25 @@ def collect_day_metrics(
                 hot_reported += 1
                 if hb <= 0:
                     hot_reported_noboost += 1
+            mr = it.get("market_recap")
+            if not isinstance(mr, bool):
+                mr = (src or {}).get("market_recap")
+            if isinstance(mr, bool):
+                recap_judged += 1
+                if mr:
+                    recap_reported += 1
         dm["hot"] = {
             "rows": len(rows),
             "hot_match": len(hot_rows),
             "hot_boosted": len(boosted),
+            "hot_boosted_applied": sum(
+                1 for r in rows if (_num(r.get("hot_boost_applied")) or 0) > 0
+            ),
             "hot_passed": sum(1 for r in hot_rows if r.get("passed") is True),
             "hot_reported": hot_reported,
             "hot_reported_noboost": hot_reported_noboost,
+            "recap_reported": recap_reported,
+            "recap_judged": recap_judged,
             "gated_high": len(gated_high),
             "gated_high_items": gated_high,
         }
@@ -995,6 +1021,8 @@ def run_day(
         info = {
             "hot_theme_match": str(r.get("hot_theme_match") or ""),
             "hot_boost": r.get("hot_boost") or 0.0,
+            "hot_boost_applied": r.get("hot_boost_applied"),
+            "market_recap": r.get("market_recap"),
         }
         if r.get("id"):
             analysis_index[str(r.get("id"))] = info
@@ -1300,9 +1328,12 @@ def run_week(
         "confirmed_themes_total": sum(int(x.get("confirmed_themes") or 0) for x in hot_days),
         "hot_match_total": sum(int(x.get("hot_match") or 0) for x in hot_days),
         "hot_boosted_total": sum(int(x.get("hot_boosted") or 0) for x in hot_days),
+        "hot_boosted_applied_total": sum(int(x.get("hot_boosted_applied") or 0) for x in hot_days),
         "hot_passed_total": sum(int(x.get("hot_passed") or 0) for x in hot_days),
         "hot_reported_total": sum(int(x.get("hot_reported") or 0) for x in hot_days),
         "hot_reported_noboost_total": sum(int(x.get("hot_reported_noboost") or 0) for x in hot_days),
+        "recap_reported_total": sum(int(x.get("recap_reported") or 0) for x in hot_days),
+        "recap_judged_total": sum(int(x.get("recap_judged") or 0) for x in hot_days),
         "gated_high_total": sum(int(x.get("gated_high") or 0) for x in hot_days),
     }
 

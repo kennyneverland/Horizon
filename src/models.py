@@ -93,11 +93,15 @@ class ContentAnalysis(BaseModel):
     # 用于同事件去重前置：跨板块同键只留 1 条主稿，同板块最多 1 主稿 + 1 第二角度；
     # 空字符串或缺失表示模型无法判断单一事件，走原有 AI 语义去重兜底。
     event_key: Optional[str] = Field(default=None)
-    # 2027-01-02 建议一（前日晚报热点上下文）：命中的确认热点题材、拟加分数（0-2）与依据；
-    # 只记录与抽查，不改阈值判定（score 里已含模型自评的分，这里只留痕）。
+    # 2027-01-02 建议一（前日晚报热点上下文）：命中的确认热点题材、模型申报加分（0-2）与依据。
+    # 2027-01-02 复核：score 口径统一为「基础分（模型自评）+ hot_boost_applied（代码实际加分）」，
+    # 模型不要把热点加分自行计入 score；hot_boost 是申报值，hot_boost_applied 是实际加分差。
     hot_theme_match: str = Field(default="")
     hot_boost: float = Field(default=0.0, ge=0, le=2)
+    hot_boost_applied: float = Field(default=0.0, ge=0, le=2)
     hot_reason: str = Field(default="")
+    # 2027-01-02 复核：纯盘面复盘/板块拉升/涨停潮/收评/ETF 推介/券商评级复述等无新增事实稿件。
+    market_recap: bool = Field(default=False)
 
 
 class ArtifactSource(BaseModel):

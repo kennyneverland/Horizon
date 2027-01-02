@@ -13,7 +13,8 @@ catalysts 是晚报唯一可引用的当日快讯源，条目里没有 URL，只
     schema      1
     date        YYYY-MM-DD，晚报当日
     buckets     主线 / 活跃 / 蓄势 三档（JSON 键名仍是 潜伏），每档 [{theme, role, stocks}]
-    cited_news  当日 catalysts 全部条目 [{time, title, source}]
+    cited_news  当日 catalysts 全部条目 [{time, title, source}]；catalysts 只有 text，
+                title 取正文开头【】里的标题（无【】时退回全文）
     counts      各档题材数、个股数、被引新闻条数
 
 空值写空数组或空串，不补 0，不造数据。
@@ -63,6 +64,16 @@ def _bucket_rows(read: Any, bucket: str) -> List[Dict[str, Any]]:
     return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
 
 
+def _headline(text: str) -> str:
+    """catalysts 的 text 形如「【标题】正文…」，取【】内标题做指纹；没有【】退回全文。"""
+    t = _text(text)
+    if t.startswith("【"):
+        end = t.find("】")
+        if end > 1:
+            return t[1:end].strip()
+    return t
+
+
 def _cited_news(payload: Any) -> List[Dict[str, str]]:
     items = ((payload or {}).get("catalysts") or {}).get("items") or []
     out: List[Dict[str, str]] = []
@@ -71,7 +82,9 @@ def _cited_news(payload: Any) -> List[Dict[str, str]]:
             continue
         # 2027-01-02 审计修复：catalysts 条目字段是 text（不是 title），
         # 此前只读 title 导致 19 期 cited_news 全为 0。
-        title = _text(item.get("title")) or _text(item.get("text")) or _text(item.get("content"))
+        title = _headline(
+            _text(item.get("title")) or _text(item.get("text")) or _text(item.get("content"))
+        )
         if not title:
             continue
         out.append(
