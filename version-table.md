@@ -30,7 +30,7 @@
 | `src/processing/focus_ledger.py` | 31,994 | `90d6bdb3` |
 | `src/processing/focus_history.py` | 24,258 | `5ecda87e` |
 | `src/processing/price_stage.py` | 20,443 | `814f98d7` |
-| `.github/workflows/daily-summary.yml` | 22,042 | `5da01e0b` |
+| `.github/workflows/daily-summary.yml` | 22,063 | `9302f5d3` |
 | `.github/workflows/post-market.yml` | 30,092 | `03c46628` |
 | `.github/workflows/theme-pool-60d.yml` | 4,027 | `a6aec0a7` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
