@@ -141,3 +141,10 @@
 - 核实提交 2398de8c；定向测试 33 条通过。已修：主力净额读 net 并重生成 01-04（确认数字经济、机器人概念）；软上限只数 hot_boost 读 text、filter_cited 接入；hot_boost 落分；三类噪声补实例；未兑现降权补涨停回落；by_profile 补去重后/入报/噪声率；hot 补入报/未加分/被拦高分；⑩-4 字段已补。
 - 仍存：①shadow 仍注入带评分口径的 focus prompt，并非严格只留痕；②apply_hot_boost 未校验 hot_theme_match 属于当日 confirmed；③提示词与代码都加分，存在重复加分歧义，日志 hot_boost 非实际加分差；④12-31 cited_news 仍空，01-04 无法剔除已引新闻，01-05 起生效；⑤hot_reported_noboost 是代理，不等于纯盘面复述条数；⑥apply_digest_with_rules 的 counts 未在 cap 换组后重算，后续补位可能超组配额。
 - 结论：可进入 01-04 观察；建议先修 ①③⑥，其余列入首周复核。
+
+
+## 十五、开发团队再修后的核查（2027-01-02 追加）
+
+- 核实提交 0c61ca4d；定向测试 39 条通过。6 项残留均已处理：shadow 不注入 prompt（focus_prompt 仅 on 生效）；apply_hot_boost 增加 allowed 白名单并清空非 confirmed 热点；prompt/rubric 统一 score 为基础分、程序按 hot_boost 加分并记 hot_boost_applied；12-31 focus_themes 补 8 条 cited_news、01-04 morning_context cited_news=8；新增 market_recap 字段与 recap_reported/recap_judged；apply_digest_with_rules 在 cap 后按新 selected 重算 counts。
+- 仍存问题：① analysis_log.py 未写 hot_boost_applied 与 market_recap，导致 data/analysis 行缺字段，news_noise_audit 的 hot_boosted_applied 按 rows 统计恒为 0（tests 未覆盖）；② apply_hot_boost 清空非法热点时未清 hot_reason，留痕会出现 match 空但 reason 有值。
+- 结论：6 项复核问题已修，可进入 01-04 观察；建议补 analysis_log 两字段并加回归测试。
