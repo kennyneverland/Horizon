@@ -4,6 +4,10 @@
 优先读 data/theme_verify/<date>.json；缺失时用 data/focus_themes 上一交易日 +
  data/news_pool 当日标题/摘要复算（与早报 theme_verify 同一判定函数）。
 输出 data/gate_metrics/three_state_lines.json，默认不启用，待消费端接入。
+
+2027-01-02：样本只收 A 股交易日（market_calendar.is_session）；休市日早报留下的档案
+（如 2027-01-01 元旦）与周末档案不进样本、不进 5 日滚动窗，跳过的日期写进
+skipped_non_session_dates 并在日志打印。
 """
 from __future__ import annotations
 
@@ -14,7 +18,7 @@ from typing import Any, Dict, List
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.processing import theme_verify  # noqa: E402
+from src.processing import market_calendar, theme_verify  # noqa: E402
 
 
 def _load(p: Path) -> Any:
@@ -56,8 +60,12 @@ def _reconstruct(date: str) -> Dict[str, int]:
 
 def main() -> int:
     days: List[Dict[str, Any]] = []
+    skipped: List[str] = []
     tv_dir = ROOT / "data" / "theme_verify"
     for p in sorted(tv_dir.glob("*.json")) if tv_dir.exists() else []:
+        if not market_calendar.is_session(p.stem):
+            skipped.append(p.stem)
+            continue
         doc = _load(p) or {}
         dist = doc.get("distribution") or {}
         total = sum(int(dist.get(k) or 0) for k in ("new", "none", "adverse"))
@@ -65,6 +73,9 @@ def main() -> int:
             days.append({"date": p.stem, "total": total, **{k: round(100.0 * int(dist.get(k) or 0) / total, 2) for k in ("new", "none", "adverse")}})
     if not days:
         for p in sorted((ROOT / "data" / "news_pool").glob("*.json")):
+            if not market_calendar.is_session(p.stem):
+                skipped.append(p.stem)
+                continue
             dist = _reconstruct(p.stem)
             total = sum(dist.values())
             if total:
@@ -84,6 +95,7 @@ def main() -> int:
         "schema": 1,
         "source": "theme_verify" if (ROOT / "data" / "theme_verify").exists() and any((ROOT / "data" / "theme_verify").glob("*.json")) else "focus_themes+news_pool_recompute",
         "sample_days": len(days),
+        "skipped_non_session_dates": sorted(set(skipped)),
         "days": days,
         "rolling": rolling,
         "lines_pct": lines,
@@ -95,6 +107,8 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"three_state_lines: 样本 {len(days)} 天，写入 {out_path}")
+    if skipped:
+        print("three_state_lines: 跳过休市日档案 " + ", ".join(sorted(set(skipped))))
     if last:
         print("last_5d_mean_pct", out["last_5d_mean_pct"])
     return 0
