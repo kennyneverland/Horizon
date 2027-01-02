@@ -466,3 +466,10 @@
 - 验收：幂等（两次 --apply groups md5 一致）；新闻 A/B 3478 条命中 1960 → 1960（仅 4 条变化）；新增 7 条测试、相关 17 条全过；`git diff --check` 无告警。
 - 未做/待定：`is_laggard_broken` 定为每日落盘只观察，接线下轮；共振自举同义表（39 键中 25 键不在索引、14 个值为另一题材正名）下轮用同一归一化处理；这两项已记 `docs/OPEN_ITEMS.md`。
 - 周期登记：`docs/THEME_OPS_MEMORY.md` 新增「每周日 20:00 复核」节（六项清单 + 记录位置 + 首跑 2027-01-03 20:00）。
+
+**2027-01-02 夜（续二）：两项下轮事项已完成（只追加）**
+
+- 用户 2027-01-02 指示「做完」两项（共振同义表同源问题、is_laggard_broken 接入每日流程）。
+- 共振同义表：新增 `theme_alias.normalize_mapping`，`post_market.py` 共振块接入；39 键 → 1 键（半导体→芯片）；回验：12-31 共振结论不变（resonated 2、strong_only 8、dropped_by_flow 0），全池 759 题材 full 标题命中 342→296（汽车零部件 45→2）；阀值未动。
+- is_laggard_broken：`post_market.py` 在 `theme_next_day` 之后调 `laggard_broken.save_day(date)`；`post-market.yml` 提交路径加 `data/laggard_broken`；未覆盖当日 K 线不写并告警；12-31 产物字节一致；自 01-04 晚报起每日落盘；只观察。
+- 验收：新增 4 条测试；全量测试通过；`git diff --check` 无告警。
