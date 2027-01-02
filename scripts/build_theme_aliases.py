@@ -188,7 +188,7 @@ def main() -> int:
         print("aliases: 未加 --apply，只报告不写回", file=sys.stderr)
         return 0
     tmp = out.with_suffix(out.suffix + ".tmp")
-    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     tmp.replace(out)
     print(f"aliases: 已写回 {out}", file=sys.stderr)
     return 0
