@@ -18,6 +18,7 @@ from .errors import AIProviderUnavailableError
 from ..models import ContentAnalysis, ContentItem
 from ..processing.china_focus import boost_analysis
 from ..processing.citation_check import adjust_analysis
+from ..processing import morning_context
 from ..processing.content import select_content, split_content
 from ..processing.profiles import ProfileRegistry
 
@@ -34,6 +35,7 @@ class ContentAnalyzer:
         concurrency: int = 1,
         throttle_sec: float = 0.0,
         ashare_themes: bool = True,
+        focus_context: Optional[dict] = None,
     ):
         self.client = ai_client
         self.profiles = profiles
@@ -47,6 +49,9 @@ class ContentAnalyzer:
         # (background + impact blocks), so matching here spent the shared
         # lianban request budget on candidates that were about to be dropped.
         self.ashare_themes = bool(ashare_themes)
+        # 2027-01-02 建议一：前日晚报市场确认热点清单（data/morning_context/<date>.json）；
+        # 只在开关不是 off 时注入分析 user prompt，不改 system 硬规则。
+        self.focus_context = focus_context if isinstance(focus_context, dict) else None
 
     @staticmethod
     def _parse_json_response(response: str) -> Optional[dict]:
@@ -151,19 +156,24 @@ class ContentAnalyzer:
 
         discussion_section = "\n".join(discussion_parts) if discussion_parts else ""
 
+        # 2027-01-02 建议一：前日晚报热点上下文（只作上下文，不改硬规则）
+        focus_section = ""
+        if self.focus_context and morning_context.mode() != "off":
+            focus_section = morning_context.prompt_block(self.focus_context)
+
         # Generate user prompt
-        user_prompt = analysis_user_prompt(item, content_section, discussion_section)
+        user_prompt = analysis_user_prompt(item, content_section, discussion_section, focus_section)
 
         # Get AI completion
         response = await self.client.complete(
-            system=analysis_system_prompt(profile),
+            system=analysis_system_prompt(profile, hot_context=bool(focus_section)),
             user=user_prompt,
         )
 
         result, failure = self._validate_analysis_response(response)
         if result is None:
             repair_response = await self.client.complete(
-                system=analysis_system_prompt(profile),
+                system=analysis_system_prompt(profile, hot_context=bool(focus_section)),
                 user=(
                     user_prompt
                     + "\n\nYour previous response did not satisfy the output contract "

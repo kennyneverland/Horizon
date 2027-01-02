@@ -20,13 +20,24 @@ ANALYSIS_RULES = f"""You are a content curator evaluating an item under the supp
   泛泛的 AI 工具/模型发布，未给出定价、付费客户、收入或成本影响；
   香港本地养老金、收费等与 A 股题材无关的本地金融新闻；
   券商评级复述、单一目标价调整，未给出新的基本面事实或可核对传导。
+  海外低传导（海外小公司融资/获批/招聘、非科技主线的海外社会与政治稿件）；
+  评论/观点/预测稿（社论、专栏、观点访谈，没有新增事实）；
+  泛低价值产品（泛泛的 AI 工具/功能上线、单一创业公司产品发布，无定价、付费客户、收入或成本影响）。
 - subject 必须是真实主体名，不要写「多家公司」「行业」「市场」这类泛称；同一主体最多 2 条，第三条会被挤出。
 - tags 必须来自正文/标题里实际写到的人名、机构、事件或概念，不得照抄参考链接里的无关条目；正文没提的事件不能进标签。
 - 新闻主体是某个产业/题材（如工信部发布人形机器人标准）时，优先使用该题材同名概念（如「人形机器人」），不要用泛相关概念（如「特斯拉概念」）替代；正文题材名与摘要里的题材名必须一致。
 - event_key 是这条新闻的事件键，用于去重：写成「主体-事件」的全小写英文连字符短语（最多 5 个词，如 nvidia-h200-export-rule、ecb-rate-hike），只描述标题的主事件；同一事件的不同来源、不同语言报道必须给同一个 event_key；无法判断单一事件时写空字符串。"""
 
 
-def analysis_system_prompt(profile: LoadedProfile) -> str:
+def analysis_system_prompt(profile: LoadedProfile, hot_context: bool = False) -> str:
+    # 2027-01-02 建议一：有前日晚报热点上下文时才在输出契约里追加三个留痕字段。
+    hot_extra = ""
+    if hot_context:
+        hot_extra = (
+            ',\n  "hot_theme_match": "<命中的前日晚报确认热点题材名；未命中写空字符串>",'
+            '\n  "hot_boost": <0 到 2 的加分数；无加分写 0>,'
+            '\n  "hot_reason": "<加分依据：新闻里的新增事实；无写空字符串>"'
+        )
     return f"""{ANALYSIS_RULES}
 
 # Profile policy
@@ -43,7 +54,7 @@ Return valid JSON only:
   "tags": ["<tag>", "..."],
   "evidence": "hard | planned | rumor",
   "subject": "<这条新闻的主角：公司/机构/政府/国家名，如「字节跳动」「英伟达」；主角不明写空字符串>",
-  "event_key": "<lowercase-hyphen-event-slug，如 nvidia-h200-export-rule；无法判断写空字符串>"
+  "event_key": "<lowercase-hyphen-event-slug，如 nvidia-h200-export-rule；无法判断写空字符串>"{hot_extra}
 }}"""
 
 
@@ -51,6 +62,7 @@ def analysis_user_prompt(
     item: ContentItem,
     content_section: str,
     discussion_section: str,
+    focus_section: str = "",
 ) -> str:
     return f"""Analyze the following content.
 
@@ -59,4 +71,4 @@ Source: {item.source_type.value}
 Author: {item.author or "Unknown"}
 URL: {item.url}
 {content_section}
-{discussion_section}"""
+{discussion_section}{focus_section}"""

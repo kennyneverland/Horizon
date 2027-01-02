@@ -1,0 +1,53 @@
+{
+ "schema": 1,
+ "date": "2027-01-04",
+ "source_date": "2026-12-31",
+ "generated_at": "2027-01-02T21:34:16+08:00",
+ "source": "data/focus_themes/2026-12-31.json + data/market_history/2026-12-31.json（lines/strength_all/board_flow）",
+ "switch": "on",
+ "confirmed": [
+  "数字经济"
+ ],
+ "cited_news": [],
+ "themes": [
+  {
+   "theme": "数字经济",
+   "line": "数字经济",
+   "streak": 7,
+   "limit_up": 31,
+   "pct": 3.59,
+   "net": null,
+   "focus_bucket": "主线",
+   "source_date": "2026-12-31",
+   "is_confirmed": true,
+   "confirm_reasons": [
+    "主线连续 7 日",
+    "涨停 31 家"
+   ]
+  },
+  {
+   "theme": "机器人概念",
+   "line": "",
+   "streak": null,
+   "limit_up": null,
+   "pct": 2.58,
+   "net": null,
+   "focus_bucket": "主线",
+   "source_date": "2026-12-31",
+   "is_confirmed": false,
+   "confirm_reasons": []
+  },
+  {
+   "theme": "金属锌",
+   "line": "",
+   "streak": null,
+   "limit_up": null,
+   "pct": 2.8,
+   "net": null,
+   "focus_bucket": "潜伏",
+   "source_date": "2026-12-31",
+   "is_confirmed": false,
+   "confirm_reasons": []
+  }
+ ]
+}

@@ -93,6 +93,11 @@ class ContentAnalysis(BaseModel):
     # 用于同事件去重前置：跨板块同键只留 1 条主稿，同板块最多 1 主稿 + 1 第二角度；
     # 空字符串或缺失表示模型无法判断单一事件，走原有 AI 语义去重兜底。
     event_key: Optional[str] = Field(default=None)
+    # 2027-01-02 建议一（前日晚报热点上下文）：命中的确认热点题材、拟加分数（0-2）与依据；
+    # 只记录与抽查，不改阈值判定（score 里已含模型自评的分，这里只留痕）。
+    hot_theme_match: str = Field(default="")
+    hot_boost: float = Field(default=0.0, ge=0, le=2)
+    hot_reason: str = Field(default="")
 
 
 class ArtifactSource(BaseModel):

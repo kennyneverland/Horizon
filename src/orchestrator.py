@@ -1801,11 +1801,23 @@ class HorizonOrchestrator:
         """
         self.console.print(f"{self.icons['ai']} Analyzing content with AI...")
 
+        # 2027-01-02 建议一：前日晚报市场确认热点上下文（data/morning_context/<date>.json）
+        focus_context = None
+        try:
+            from .processing import morning_context
+
+            if morning_context.mode() != "off":
+                today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+                focus_context = morning_context.ensure(today)
+        except Exception as exc:  # noqa: BLE001 - 上下文缺失不该挡早报
+            self.console.print(f"   [yellow]Morning context skipped: {exc}[/yellow]")
+
         ai_client = self.ai_client
         analyzer = ContentAnalyzer(
             ai_client, self.profiles, console=self.console,
             concurrency=self.config.ai.analysis_concurrency,
             throttle_sec=self.config.ai.throttle_sec,
+            focus_context=focus_context,
         )
 
         return await analyzer.analyze_batch(items)
