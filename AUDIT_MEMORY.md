@@ -134,3 +134,10 @@
 - 实现缺陷：①morning_context 读 board_flow 的 main_force_net，实际字段为 net，01-04 基线 net 全 null，12-31 机器人概念主力净额 112.66 亿排第 8 却未确认；②同热点≤2 软上限之后仍有补位循环，被挤出的热点稿可被补回，且补位不校验板块配额；③周复核⑩-4 需 news_audit items 的 hot_theme_match，但 build_items 未输出该字段；④热点 5-7 档只写进 china-market rubric，focus_section 却注入全部板块。
 - 待确认：软上限是否只数 hot_boost 仅留痕未入分、无代码校验单条+2/最终≤7；3 日未兑现只看次日涨幅≤0；建议二未配 3-5 条实例。
 - 待观察：01-04 早报未运行，模型侧效果与落盘字段待实测。
+
+
+## 十四、开发团队按审计修复后的复核（2027-01-02 追加）
+
+- 核实提交 2398de8c；定向测试 33 条通过。已修：主力净额读 net 并重生成 01-04（确认数字经济、机器人概念）；软上限只数 hot_boost 读 text、filter_cited 接入；hot_boost 落分；三类噪声补实例；未兑现降权补涨停回落；by_profile 补去重后/入报/噪声率；hot 补入报/未加分/被拦高分；⑩-4 字段已补。
+- 仍存：①shadow 仍注入带评分口径的 focus prompt，并非严格只留痕；②apply_hot_boost 未校验 hot_theme_match 属于当日 confirmed；③提示词与代码都加分，存在重复加分歧义，日志 hot_boost 非实际加分差；④12-31 cited_news 仍空，01-04 无法剔除已引新闻，01-05 起生效；⑤hot_reported_noboost 是代理，不等于纯盘面复述条数；⑥apply_digest_with_rules 的 counts 未在 cap 换组后重算，后续补位可能超组配额。
+- 结论：可进入 01-04 观察；建议先修 ①③⑥，其余列入首周复核。
