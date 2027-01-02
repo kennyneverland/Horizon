@@ -4802,13 +4802,22 @@ def _save_zt_pool(payload: Dict[str, Any], date: str) -> None:
 
 
 def _prev_analysis_day(day: str) -> str:
-    """data/analysis 里早于 day 的最近一份早报埋点（yyyymmdd）。"""
+    """data/analysis 里早于 day 的最近一份交易日早报埋点（yyyymmdd）。
+
+    2027-01-01 起：休市日的早报埋点不算「昨日早报」——01-01 元旦那份埋点
+    （data/analysis/20270101.jsonl）会让 01-04 的隔日回验拿休市日早报当昨日，
+    正确的上一交易日 12-31 反而没被检验。
+    """
     if not day:
         return ""
     key = day.replace("-", "")
-    files = sorted(
-        p.stem for p in Path("data/analysis").glob("*.jsonl") if p.stem < key
-    )
+    stems = sorted(p.stem for p in Path("data/analysis").glob("*.jsonl") if p.stem < key)
+    files = []
+    for stem in stems:
+        if market_calendar.is_session(stem):
+            files.append(stem)
+        else:
+            print(f"theme next day: 休市日早报埋点不进隔日回验：{stem}", file=sys.stderr)
     return files[-1] if files else ""
 
 

@@ -29,6 +29,8 @@ import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from . import market_calendar
+
 DEFAULT_NEWS_DAYS = 7  # 新闻回查窗口：比盘面的 10 交易日短，因为太久以前的新闻解释不了今天的走强
 MIN_TOKEN_LEN = 2
 
@@ -90,11 +92,16 @@ def _tokens_of(name: str) -> List[str]:
 
 
 def load_pool(out_dir: Path, *, days: int = DEFAULT_NEWS_DAYS) -> List[Dict[str, Any]]:
-    """按日期升序读候选池，只取最近 days 个文件。"""
+    """按日期升序读候选池，只取最近 days 个交易日文件。
+
+    2027-01-01 起：休市日的候选池不进窗口。窗口按交易日数算，不是按文件数算——
+    01-01 元旦早报留下的 data/news_pool/2027-01-01.json 占掉一个名额，会把窗口
+    最老的交易日挤出（01-04 只剩 6 个交易日，页面仍写「近 7 天」）。
+    """
     out_dir = Path(out_dir)
     if not out_dir.exists():
         return []
-    files = sorted(out_dir.glob("*.json"))[-days:]
+    files = [p for p in sorted(out_dir.glob("*.json")) if market_calendar.is_session(p.stem)][-days:]
     rows: List[Dict[str, Any]] = []
     for path in files:
         try:

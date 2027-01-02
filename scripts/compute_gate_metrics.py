@@ -5,6 +5,9 @@
 - 推荐票：`log/gate_shadow.jsonl` 当日出现过的去重代码（与 `data/morning_history` 当日最终上版
   股票代码逐一核对一致：12-18 均为 129 只）。票级判档：任一主题 benefit → benefit；
   否则任一主题 carrier → carrier；否则 drop。另给行级（推荐票×题材对）口径作对照。
+- 样本日（2027-01-01 起）：只收交易日（`market_calendar.is_session`，周末 + 工作日休市表）。
+  休市日的影子记录（如 2026-12-12 周六、2027-01-01 元旦）不进 carrier 占比样本，跳过的
+  日期记在 `sample.skipped_non_session_dates`。
 - 涨停漏判：`data/zt_pool/<date>.json` 当日涨停/连板票中，在 `pool.json` 有题材映射的票；
   用 `src.ai.gate_shadow.classify` 按池内全部所属题材判档，票级为 drop 的计为漏判。
 - 资金承载标注（2026-12-27 修订，供 --date 日跑；2026-12-28 起口径统一到 gate_shadow 四档；
@@ -38,6 +41,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 sys.path.insert(0, ROOT)
 from src.ai import gate_shadow as gs  # noqa: E402
+from src.processing import market_calendar  # noqa: E402
 from src.processing.theme_key import normalize_theme_label  # noqa: E402
 
 LABEL = '主营无对应，属资金承载'
@@ -171,6 +175,29 @@ def extract_labeled_pairs(date):
     return pairs, files
 
 
+def load_shadow_rows(path, date):
+    """读影子记录，按日期归组；只收交易日样本（周末 + 工作日休市表）。
+
+    2027-01-01 起：休市日的影子记录（2026-12-12 周六 881 行、2027-01-01 元旦
+    527 行）不进 carrier 占比样本，否则非交易日会占掉均值里的一个样本日。
+    返回 (by_date, skipped_dates)。
+    """
+    by_date = collections.defaultdict(list)
+    skipped = set()
+    for line in io.open(path, encoding='utf-8'):
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        d = str(r.get('date') or '')
+        if not d or d > date:
+            continue
+        if not market_calendar.is_session(d):
+            skipped.add(d)
+            continue
+        by_date[d].append(r)
+    return by_date, sorted(skipped)
+
+
 def main():
     parser = argparse.ArgumentParser(description='主营闸门回看三项指标')
     parser.add_argument('--date', default=None, help='统计日期 YYYY-MM-DD；默认北京时间当天')
@@ -192,12 +219,7 @@ def main():
             tops_cache[th] = gs.tops(ms, ind)
         return tops_cache[th]
 
-    rows = [json.loads(x) for x in io.open('log/gate_shadow.jsonl', encoding='utf-8') if x.strip()]
-    by_date = collections.defaultdict(list)
-    for r in rows:
-        d = str(r.get('date') or '')
-        if d and d <= date:
-            by_date[d].append(r)
+    by_date, skipped_dates = load_shadow_rows('log/gate_shadow.jsonl', date)
 
     days = []
     for d in sorted(by_date):
@@ -359,7 +381,7 @@ def main():
         'rule_version': gs.RULE_VERSION,
         'sample': {'gate_shadow_dates': len(days), 'zt_pool_dates': len(zt_days),
                    'first_date': days[0]['date'] if days else None, 'last_date': days[-1]['date'] if days else None,
-                   'coverage_date': date},
+                   'coverage_date': date, 'skipped_non_session_dates': skipped_dates},
         'carrier_ratio': {
             'threshold_pct': '>=5 (20-day mean)',
             'avg_stock_pct': avg('carrier_ratio_stock_pct', days),
@@ -378,6 +400,8 @@ def main():
     out = os.path.join('data', 'gate_metrics', date + '.json')
     io.open(out, 'w', encoding='utf-8').write(json.dumps(summary, ensure_ascii=False, indent=1))
     print('WROTE', out)
+    if skipped_dates:
+        print(' skipped non-session gate_shadow dates:', ', '.join(skipped_dates))
     print('carrier_ratio stock avg=%s%% row avg=%s%% any_carrier=%s%% (threshold >=5%%)' % (summary['carrier_ratio']['avg_stock_pct'], summary['carrier_ratio']['avg_row_pct'], summary['carrier_ratio']['avg_any_carrier_pct']))
     print('limit_up_miss avg=%s%% (threshold <=10%%)' % summary['limit_up_miss']['avg_miss_pct'])
     print('label_coverage=%s%% (%s/%d pairs) occurrences=%s (occ_pct=%s%%) logged=%d gap=%d date=%s pool_carrier=%d rendered_pairs=%d all_pairs=%d scan_files=%d' % (coverage['coverage_pct'], coverage['labeled_pairs'], coverage['carrier_rows_total'], coverage['labeled_occurrences'], coverage['coverage_occurrences_pct'], coverage['carrier_rows_logged'], len(coverage['carrier_rows_log_gap']), date, coverage['carrier_rows_pool_total'], coverage['rendered_pairs'], coverage['rendered_pairs_all'], len(coverage['scan_files'])))
