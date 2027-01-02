@@ -10,6 +10,7 @@
 | `scripts/long_image.py` | 34,354 | `209779c0` |
 | `scripts/dispatch_guard.py` | 7,942 | `fcce227a` |
 | `scripts/audit_llm_usage.py` | 14,506 | `51e2079b` |
+| `scripts/news_noise_audit.py` | 37,854 | `a176db98` |
 | `src/ai/enricher.py` | 70,329 | `15a1c237` |
 | `src/ai/summarizer.py` | 117,914 | `cfe3e44e` |
 | `src/processing/market_calendar.py` | 11,008 | `b112f855` |
@@ -29,7 +30,7 @@
 | `src/processing/focus_ledger.py` | 31,994 | `90d6bdb3` |
 | `src/processing/focus_history.py` | 24,258 | `5ecda87e` |
 | `src/processing/price_stage.py` | 20,443 | `814f98d7` |
-| `.github/workflows/daily-summary.yml` | 21,178 | `f957e7cb` |
+| `.github/workflows/daily-summary.yml` | 22,042 | `5da01e0b` |
 | `.github/workflows/post-market.yml` | 30,092 | `03c46628` |
 | `.github/workflows/theme-pool-60d.yml` | 4,027 | `a6aec0a7` |
 | `.github/workflows/mainline-matrix.yml` | 4,687 | `8f1fae85` |
