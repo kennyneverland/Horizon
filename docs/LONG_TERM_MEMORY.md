@@ -297,3 +297,9 @@
 - **周复核清单新增第⑩项：优化建议方案 v2 已落地项的周观察（2027-01-02 用户要求加入）**：本轮按审计方优化建议落地的全部改动自 2027-01-04 早报起生效，自 01-10（周日）20:00 第一次正式周复核起（覆盖 01-04～01-08）逐周观察，01-03 基线复核只记基线。七个子项：⑩-1 热点驱动覆盖与质量（`summary.hot`、`hot_reason` 抽查加分依据、热点日 ≥1 条驱动新闻、纯盘面复述稿入报 0 或可解释、热点相关被拦高分清单）；⑩-2 同热点 ≤2 条软上限执行（日志 `Hot-theme cap 2: dropped …` 触发与是否误伤高分驱动稿）；⑩-3 连续 3 日未兑现降权（`missed_streak`/`demote_reason`，是否误杀持续热点或长期零触发，必要时复核口径）；⑩-4 热点相关噪声率（审计 items × `hot_theme_match`，对照 12.6% 基线，升高或走势复述入报即回滚 `FOCUS_CONTEXT=off`）；⑩-5 分板块供给诊断（`by_profile` 分析→过线→被闸门拦→挂题材→≥8，区分供给不足/同题集中/闸门误拦/配额溢出，重点 AI应用与智能体、其他科技动态，先诊断不调阈值）；⑩-6 分板块噪声率与三类噪声负面清单效果（按审计 items 的 profile 现算，两高噪声板块 ≤12.6%、整体 ≤10%、保留率不降，不漏国内大模型/算力/应用商业化稿）；⑩-7 回滚与调参判定（任一恶化即提回滚或调口径建议，经用户确认后下一期验证）。清单全文见 `docs/NEWS_FILTER_MODEL.md` 第十四节。
 
 - **2027-01-02 审计修复（《新闻筛选开发修改结果审计_2027-01-02》逐项改完）**：主力净额字段改读 `net`（机器人概念 112.66 亿排第 8 已确认，01-04 确认热点＝数字经济、机器人概念）；同热点 ≤2 条软上限只数 `hot_boost>0` 驱动稿且补位守板块配额、后续补位循环不再补回；晚报已引新闻剔除接入分析前（`on` 剔除、`shadow` 只记数），根因 `focus_themes` 读 `title` 实际字段是 `text` 已修（历史 19 期不回改）；`shadow` 改为只留痕不改分不改选择；`hot_boost` 代码落分（+2 上限、最终 ≤7、独立 ≥8 不受限）；三类噪声补 3–5 条近期实例；未兑现降权补涨停家数回落；分板块漏斗补「去重后」「入报」与分板块噪声率，热点覆盖补 `hot_reported`、`hot_reported_noboost`（纯盘面复述口径）、`gated_high`（热点相关被拦 ≥8）；`morning_history` 与审计 items 带 `hot_theme_match`/`hot_boost`，周复核 ⑩-4 可执行。
+
+## CI 版本表漏同步教训（2027-01-02 追加）
+
+- 2026-12-31 两次 localized-tests 标红（提交 8ca24f6、22f268b）：localized 测试全绿，失败在 contract 的 `version_table.py --check`——改了 `scripts/post_market.py`、`scripts/lianban_extra.py` 未同步 `docs/version-table.md`（表里 post_market 525,772/a2659544、lianban_extra 100,931/ba4415e8，实际分别到 526,433/56bcf7ac、101,276/be7d297b），触发 notify-failure 发 Server酱 微信通知。
+- 已修复：2027-01-02 提交 e71b45af 同步版本表，当前 main 复跑 `version_table.py --check` 为「版本表一致：38 行」；12-31 两条历史运行记录不回改。
+- 规则（防再犯）：凡改动 `scripts/` 下受版本表管理的脚本，提交前必跑 `python scripts/version_table.py --write` 并把 `docs/version-table.md` 一起提交；CI 的 contract 检查继续兜底。
